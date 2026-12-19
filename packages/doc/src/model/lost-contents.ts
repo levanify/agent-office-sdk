@@ -2,7 +2,7 @@ import { placeFrom, type Place } from '@office/core'
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
-import { noteMarks } from './reached-stories.ts'
+import { noteMarks } from './what-is-drawn.ts'
 import type { Step } from './steps.ts'
 import { idOf } from './tree.ts'
 

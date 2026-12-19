@@ -8,6 +8,8 @@ const said = (text: string, from: number, to: number): string => text.slice(from
 class Scan {
   readonly #text: string
   #sign: number
+  readonly #names: number[] = []
+  #many: Set<string> | undefined
   constructor(text: string) { this.#text = text; this.#sign = text.indexOf('&') }
   nameEnd(from: number): number {
     let end = from
@@ -32,12 +34,20 @@ class Scan {
     for (let i = 0; i < length; i++) if (this.#text.charCodeAt(a + i) !== this.#text.charCodeAt(b + i)) return false
     return true
   }
-  isAmong(names: readonly number[], start: number, length: number): boolean {
-    for (let n = 0; n < names.length; n += 2) if (names[n + 1] === length && this.same(names[n] ?? 0, start, length)) return true
-    return false
+  isKnown(start: number, end: number): boolean {
+    const names = this.#names
+    if (names.length < few) {
+      for (let n = 0; n < names.length; n += 2) { const from = names[n] ?? 0, to = names[n + 1] ?? 0; if (to - from === end - start && this.same(from, start, to - from)) return true }
+      names.push(start, end)
+      return false
+    }
+    const many = this.#many ??= new Set(names.flatMap((from, n) => (n % 2 === 0 ? [this.#text.slice(from, names[n + 1])] : []))), before = many.size
+    return many.add(this.#text.slice(start, end)).size === before
   }
   tagEnd(from: number): number {
-    const text = this.#text, names: number[] = [], many = new Set<string>()
+    const text = this.#text
+    this.#names.length = 0
+    this.#many = undefined
     for (let i = from; ;) {
       const start = this.past(i), c = text.charCodeAt(start)
       if (c === close) return start + 1
@@ -48,9 +58,8 @@ class Scan {
       if (mark !== quote && mark !== apostrophe) throw new BrokenXml(`The attribute ${said(text, start, end)} has no quotes`)
       const last = text.indexOf(mark === quote ? '"' : "'", open + 1)
       if (last < 0) throw new BrokenXml(`The attribute ${said(text, start, end)} never ends`)
-      if (names.length < few ? this.isAmong(names, start, end - start) : many.size === many.add(text.slice(start, end)).size) throw new BrokenXml(`The attribute ${said(text, start, end)} stands twice in one tag`)
+      if (this.isKnown(start, end)) throw new BrokenXml(`The attribute ${said(text, start, end)} stands twice in one tag`)
       if (start === i) throw new BrokenXml(`The attribute ${said(text, start, end)} stands where it cannot stand`)
-      if (names.length < few) { names.push(start, end - start); if (names.length === few) for (let n = 0; n < few; n += 2) many.add(text.slice(names[n] ?? 0, (names[n] ?? 0) + (names[n + 1] ?? 0))) }
       this.words(open + 1, last)
       i = last + 1
     }
@@ -73,7 +82,7 @@ export function checkWhole(text: string): void {
     if (next === 33) {
       if (text.startsWith('<![CDATA[', tag) && from.length > 0) { i = scan.behind(']]>', tag); continue }
       if (!text.startsWith('<!--', tag)) throw new BrokenXml(text.startsWith('<!DOCTYPE', tag) ? 'A file with its own definitions is not accepted' : 'There is text outside the root')
-      i = scan.behind('-->', tag + 4)
+      i = scan.behind('-->', tag)
       continue
     }
     if (next === slash) {

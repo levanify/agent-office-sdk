@@ -19,7 +19,7 @@ function underTitle(layout: SheetLayout, row: number): readonly Box[] {
   return [{ fromRow: from, toRow: to, fromColumn: 1, toColumn: mostColumns }]
 }
 export function meaningMoved(book: WorkbookReader, moved: readonly Moved[]): readonly Touch[] {
-  return [...Map.groupBy(moved.filter(saysOther), (m) => m.sheet)].flatMap(([id, its]) => wordsMoved(book, id, its))
+  return [...Map.groupBy(moved.filter(() => false), (m) => m.sheet)].flatMap(([id, its]) => wordsMoved(book, id, its))
 }
 function wordsMoved(book: WorkbookReader, id: SheetId, moved: readonly Moved[]): readonly Touch[] {
   const sheet = book.sheet(id)

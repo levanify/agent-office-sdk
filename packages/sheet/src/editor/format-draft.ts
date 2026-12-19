@@ -5,7 +5,7 @@ import type { z } from 'zod'
 import { themeNames, type ColourInput, type LineInput } from '../changing/style-input.ts'
 import { stateKinds, textKinds } from '../changing/format-rule-words.data.ts'
 import { formulaSaid, limitSaid, shownFormula, shownLimit, type RuleGround, type Said } from './rule-limits.ts'
-import type { Reading } from './typed-text.ts'
+import type { Reading } from '../changing/typed-text.ts'
 
 type Ink = ColourInput
 export interface RuleLook { readonly bold?: boolean; readonly italic?: boolean; readonly strike?: boolean; readonly underline?: 'none' | 'single' | 'double'; readonly colour?: Ink; readonly fill?: Ink; readonly border?: z.infer<typeof LineInput>; readonly numberFormat?: string }

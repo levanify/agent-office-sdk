@@ -29,7 +29,7 @@ export type ViewingEvent =
   | { readonly kind: 'send'; readonly number: number } | { readonly kind: 'asks'; readonly number: number; readonly question: Question } | { readonly kind: 'again'; readonly number: number; readonly look: Look; readonly before: string } | { readonly kind: 'settled'; readonly number: number; readonly change?: string | undefined }
   | { readonly kind: 'tell'; readonly says: Said | undefined } | { readonly kind: 'undone' }
 
-const begun: Viewing = { stage: { kind: 'starting' }, chosen: undefined, field: undefined, waiting: [], done: [], says: undefined, isTurning: false, isBehind: false }
+const begun: Readonly<Viewing> = { stage: { kind: 'starting' }, chosen: undefined, field: undefined, waiting: [], done: [], says: undefined, isTurning: false, isBehind: false }
 const holds = ({ grid, spots }: Part, spot: string): boolean => (grid === undefined ? spots.some((s) => s.id === spot) : grid.cells.some((c) => c.at === spot) || isOnGrid(grid, spot))
 const isOnGrid = ({ rows, columns }: Grid, at: string): boolean => { const [, column, row] = /^([A-Z]+)(\d+)$/.exec(at) ?? []; return columns.some((c) => c.name === column) && rows.some((r) => r.name === row) }
 function shown(state: Viewing, look: Look): Viewing {

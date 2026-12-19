@@ -48,7 +48,6 @@ export interface DocReader extends HasMargin {
   readonly labels: ReadonlyMap<BlockId, ListLabel>
   readonly resources: number
   readonly treeOf: (step: Readonly<Kept>) => Element
-  readonly rowIsOpen: (row: Element, known: string, look: () => boolean) => boolean
   readonly part: (path: string) => Part | undefined
   readonly tree: (path: string) => Element | undefined
   readonly related: (kind: keyof typeof relationTypes) => string | undefined
@@ -57,7 +56,6 @@ export interface DocReader extends HasMargin {
   readonly media: (path: string) => Media | undefined
   readonly chart: (path: string) => Element | undefined
 }
-interface OpenRow { readonly formatting: Formatting; readonly known: string }
 export interface Holds { readonly fields: boolean; readonly bookmarks: boolean; readonly notes: boolean; readonly objects: boolean }
 export interface DocStart {
   readonly title: string
@@ -95,7 +93,6 @@ export class Doc implements DocReader, WritesMargin {
   readonly #stood = new Map<BlockId, Element>()
   #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
   readonly #inside = new WeakMap<Element, readonly Element[]>()
-  readonly #openRows = new WeakMap<Element, OpenRow>()
   #resources = 0
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
   #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
@@ -177,13 +174,6 @@ export class Doc implements DocReader, WritesMargin {
     if (this.#kept.size > 20_000) this.#kept.clear()
     this.#kept.set(step.xml, known)
     return known
-  }
-  readonly rowIsOpen = (row: Element, known: string, look: () => boolean): boolean => {
-    const { formatting } = this, seen = this.#openRows.get(row)
-    if (seen?.formatting === formatting && seen.known === known) return true
-    const open = look()
-    if (open) this.#openRows.set(row, { formatting, known })
-    return open
   }
   readonly paragraphsOf = (block: Element): readonly Element[] => {
     const known = this.#inside.get(block)

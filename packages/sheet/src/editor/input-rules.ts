@@ -7,7 +7,7 @@ import { shownValue } from '../model/cell.ts'
 import type { InputRule } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { isInside, type Spot } from './states/choosing.ts'
-import type { Typed } from './typed-text.ts'
+import type { Typed } from '../changing/typed-text.ts'
 
 export interface Judged { readonly kind: 'stop' | 'warning' | 'information'; readonly message: string }
 const mostChoices = 1_000

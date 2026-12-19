@@ -1,7 +1,8 @@
 import { Lifetime } from '@office/draw/editor'
+import { report } from '../../connection/failure.ts'
 import { Store } from '../../connection/store.ts'
 import { dress, tellSize } from '../host/dress.ts'
-import { Cancelled, Greeting, HostContext, ToolInput, ToolResult, type HostCapabilities } from '../host/host-forms.ts'
+import { Cancelled, Greeting, HostContext, ToolInput, ToolResult, wordsOf, type HostCapabilities } from '../host/host-forms.ts'
 import { HostLine } from '../host/host-line.ts'
 import { Sight } from '../host/sight.ts'
 import { viewing, type Viewing, type ViewingEvent } from '../states/viewing.ts'
@@ -68,7 +69,7 @@ export class ChatSession {
   async #greet(): Promise<void> {
     const answer = await this.#line.ask('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'agent-office', title: 'Agent Office', version: '1' }, appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }, secondsToGreet), greeting = answer.kind === 'answered' ? Greeting.safeParse(answer.result) : undefined
     if (greeting?.success !== true) { this.#say(words.silent, true); return }
-    const { hostCapabilities, hostContext } = greeting.data
+    const { hostCapabilities = {}, hostContext = {} } = greeting.data
     this.#can = hostCapabilities
     this.#dressed(hostContext)
     this.now.put({ ...this.now.view(), canOpen: hostCapabilities.openLinks !== undefined, canAsk: hostCapabilities.message !== undefined })
@@ -87,7 +88,7 @@ export class ChatSession {
     }
     if (method === 'ui/notifications/tool-result') {
       const result = ToolResult.safeParse(params), opened = OpenReply.safeParse(result.data?.structuredContent)
-      if (result.data?.isError === true) { if (this.#calls === undefined) this.#say(result.data.content.map(({ text }) => text?.replace(/^[a-z_]+: /, '') ?? '').join(' '), false); return }
+      if (result.data?.isError === true) { if (this.#calls === undefined) this.#say(wordsOf(result.data).replace(/^[a-z_]+: /, ''), false); return }
       if (opened.success && this.now.view().address === undefined) this.now.put({ ...this.now.view(), address: opened.data.url })
       this.#begin(opened.data?.place)
     }
@@ -112,7 +113,7 @@ export class ChatSession {
     const round = ++this.#round
     this.#asking = true
     this.#stop()
-    const told = await calls.look(place, since), look = told.kind === 'done' ? await lookFrom(told.reply).catch(() => undefined) : undefined
+    const told = await calls.look(place, since), look = told.kind === 'done' ? await lookFrom(told.reply).catch((error: unknown) => report(error, () => undefined)) : undefined
     if (!this.#life.open) return false
     if (round !== this.#round) return this.#newest
     this.#asking = false

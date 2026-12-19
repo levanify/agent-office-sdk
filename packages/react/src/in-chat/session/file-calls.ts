@@ -1,12 +1,11 @@
 import type { z } from 'zod'
-import { ToolResult } from '../host/host-forms.ts'
+import { ToolResult, wordsOf } from '../host/host-forms.ts'
 import type { HostLine } from '../host/host-line.ts'
 import { freshName } from '../host/unpack.ts'
 import { Basis, EditReply, LookReply, Refused } from './look-forms.ts'
 
 export type Told<T> = { readonly kind: 'done'; readonly reply: T } | { readonly kind: 'refused'; readonly code: string; readonly message: string } | { readonly kind: 'unreached' }
 const secondsToLook = 45, secondsToEdit = 30
-const wordsOf = ({ content }: ToolResult): string => content.map(({ text }) => text ?? '').join(' ').trim()
 
 export class FileCalls {
   readonly #line: HostLine

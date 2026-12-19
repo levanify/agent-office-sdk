@@ -1,5 +1,5 @@
-import type { Reading } from './typed-text.ts'
-import { textForTyping } from './typed-text.ts'
+import type { Reading } from '../changing/typed-text.ts'
+import { textForTyping } from '../changing/typed-text.ts'
 import { writeFormula } from '../calculator/formula-text.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Spot } from './states/choosing.ts'

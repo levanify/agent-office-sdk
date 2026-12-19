@@ -156,11 +156,11 @@ export const faults: readonly Fault[] = [
     happened: 'It finds nothing. With 1,234 it works',
   },
   {
-    name: 'slides-from-another-deck', file: 'packages/deck/src/edits/slides/duplicate-slide.ts', serious: null,
-    from: "afterWhat(deck, 'end')",
-    to: "afterWhat(deck, 'start')",
-    did: 'I took a slide over from another deck and did not say where it should go',
-    expected: 'It comes at the end',
-    happened: 'It came first, before the title slide',
+    name: 'words-in-capitals', file: 'packages/server/src/actions/closest.ts', serious: null,
+    from: 'steps(word.toLowerCase(), k.toLowerCase())',
+    to: 'steps(word, k)',
+    did: 'An agent of ours sent CHANGEID instead of changeId',
+    expected: 'The answer says which name was meant, as it does for other slips',
+    happened: 'It only says that CHANGEID is not known',
   },
 ]

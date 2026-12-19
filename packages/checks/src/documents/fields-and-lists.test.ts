@@ -49,10 +49,10 @@ describe('fields, lists and merged cells', () => {
   it.each([
     ['both lists begin anew', true, true, ['1.A', '1.B', '2.C', '3.D']], ['the second list begins anew', false, true, ['1.A', '1.B', '2.C', '3.D']], ['no list begins anew', false, false, ['1.A', '2.B', '3.C', '4.D']],
   ])('W02 counts two lists of a file that share one definition as other office programs do, when %s', (_how, first, second, expected) => {
-    const listed = (text: string, list: number): string => p(`<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="${list}"/></w:numPr></w:pPr>${r(text)}`), anew = (does: boolean): string => (does ? '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>' : '')
-    const pack = OfficePackage.open(documentWith(listed('A', 1) + listed('B', 2) + listed('C', 1) + listed('D', 2))), part = 'word/numbering.xml'
-    const level = '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>', num = (id: number, more: string): string => `<w:num w:numId="${id}"><w:abstractNumId w:val="1"/>${more}</w:num>`
-    pack.setBytes(part, bytesOfText(`<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="1">${level}</w:abstractNum>${num(1, anew(first))}${num(2, anew(second))}</w:numbering>`))
+    const lists: readonly RawEdit[] = [[1, 3], [2, 4]].map((at) => ({ edit: 'setList', paragraphs: at.map((n) => `paragraph ${n}`), list: { numbers: '1.' } })), texts: RawEdit = { edit: 'insertBlocks', where: 'start', blocks: ['A', 'B', 'C', 'D'].map((paragraph) => ({ paragraph })) }
+    const pack = OfficePackage.open(writeDocument(doc.open(startWith([texts, ...lists]))).bytes), part = 'word/numbering.xml', [one = '', two = ''] = [...textOfBytes(pack.bytes(part) ?? new Uint8Array()).matchAll(/<w:num w:numId="(\w+)"/g)].map((m) => m[1] ?? '')
+    const level = '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>', num = (id: string, anew: boolean): string => `<w:num w:numId="${id}"><w:abstractNumId w:val="1"/>${anew ? '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>' : ''}</w:num>`
+    pack.setBytes(part, bytesOfText(`<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="1">${level}</w:abstractNum>${num(one, first)}${num(two, second)}</w:numbering>`))
     const { doc: made } = readDocument(pack.save(), 'Lists')
     expect(made.blocks.slice(0, 4).map((b) => `${made.label(b.id)?.text ?? ''}${made.inline(b.element).text}`)).toEqual(expected)
   })

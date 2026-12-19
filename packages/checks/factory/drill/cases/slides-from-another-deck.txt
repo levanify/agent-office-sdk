@@ -1,9 +1,0 @@
-import { expect, it } from 'vitest'
-import { filled, TryDeck } from '../../../../checks/src/decks/try-deck.ts'
-import { saveSnapshot } from '../../file/snapshot.ts'
-
-it('P12 puts a slide from another deck at the end', () => {
-  const other = filled(), here = filled('h'), file = new TryDeck(saveSnapshot(here.deck), { others: new Map([['a_other', other.deck]]), names: 'm' }), before = file.deck.slides.map((s) => s.id)
-  file.does({ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: 'a_other', revision: 1 } })
-  expect(file.deck.slides.map((s) => s.id).slice(0, before.length)).toEqual(before)
-})

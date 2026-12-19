@@ -2,7 +2,7 @@ import type { InputRule } from '../model/sheet-parts.ts'
 import { readSpot } from '../model/address.ts'
 import { formulaSaid, limitSaid, shownFormula, shownLimit, type RuleGround, type Said } from './rule-limits.ts'
 import { twoLimits } from './format-draft.ts'
-import type { Reading } from './typed-text.ts'
+import type { Reading } from '../changing/typed-text.ts'
 
 export type Allow = 'list' | 'wholeNumber' | 'number' | 'date' | 'time' | 'textLength' | 'formula' | 'anything'
 export type WhenWrongDo = 'stop' | 'warn' | 'mention' | 'nothing'

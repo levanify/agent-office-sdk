@@ -1,7 +1,7 @@
 import { child, element, elementsOf, withAttributes, withChildren, writeXml, bytesOfText, type Element, type Node } from '@office/ooxml'
 import { UserText } from '@office/core'
 import { base64 } from '../model/base64.ts'
-import { opensOutside } from '../model/clean-tree.ts'
+import { opensOutside } from '../file/clean-copy.ts'
 import type { DocReader } from '../model/doc.ts'
 import { PartPath, SlotKey, type BlockId } from '../model/ids.ts'
 import { wrappers } from '../model/inline.ts'

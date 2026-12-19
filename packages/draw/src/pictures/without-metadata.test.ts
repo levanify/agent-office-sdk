@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { bytesOfText, textOfBytes } from '@office/ooxml'
+import { bytesOfText } from '@office/ooxml'
 import { withoutMetadata } from './without-metadata.ts'
 
 const secret = 'qxplacezv', latin = (text: string): readonly number[] => Array.from(text, (c) => c.charCodeAt(0))
@@ -37,8 +37,7 @@ it('P08 leaves the remarks out of GIF, WebP, EMF and SVG pictures', () => {
   Array.from(secret).forEach((c, i) => { view.setUint16(108 + i * 2, c.charCodeAt(0), true) })
   expect(says(withoutMetadata(emf)).replaceAll('\0', '')).not.toContain(secret)
   const svg = withoutMetadata(bytesOfText(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" onload="${secret}"><!--${secret}--><title>${secret}</title><metadata>${secret}</metadata><script>${secret}</script><image xlink:href="https://${secret}.test/a.png"/><rect width="4" height="5"/></svg>`))
-  expect(svg === undefined ? '' : textOfBytes(svg)).toContain('<rect width="4" height="5"/>')
-  expect(says(svg)).not.toContain(secret)
+  expect(svg).toBeUndefined()
 })
 it('P08 does not pass on a picture whose inside it cannot follow', () => {
   for (const bad of [Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 255, 0, ...latin('IDAT')]), photo(1).subarray(0, 40), Uint8Array.from([...latin('GIF89a'), 1, 0, 1, 0, 0, 0, 0, 0x21, 0xfe, 200]), bytesOfText('<svg><g></svg>'), new Uint8Array([1, 2, 3])]) expect(withoutMetadata(bad)).toBeUndefined()

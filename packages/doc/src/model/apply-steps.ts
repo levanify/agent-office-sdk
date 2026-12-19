@@ -9,7 +9,6 @@ import type { BlockId } from './ids.ts'
 import type { Part } from './parts.ts'
 import { afterNow } from './neighbours.ts'
 import { whyNotThere } from './blocks-fit.ts'
-import { shownToAll } from './shown-to-all.ts'
 import { RestingBlocks } from './resting-blocks.ts'
 import { markOfTree, readKept, type Step, type Steps } from './steps.ts'
 import { idsIn } from './story.ts'
@@ -45,7 +44,7 @@ export function applySteps(doc: Doc, { steps }: Steps): Steps {
     for (const step of [...steps.filter((s) => s.kind === 'carry'), ...steps.filter((s) => s.kind !== 'carry')]) applyOne(doc, step)
     anchorsAtMarks(doc, marked).forEach(doc.putAnchor)
   }, (did) => { for (const step of did) applyOne(doc, step) })
-  return { steps: back, ...(shownToAll(doc, back) ? { shown: 'to all' } : {}) }
+  return { steps: back }
 }
 
 export type StepRefusal = Refusal<'deleted' | 'changed_since'>

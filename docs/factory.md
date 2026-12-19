@@ -56,6 +56,12 @@ Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. Apple c
 
 `packages/checks/src/factory/closed-place.test.ts` proves it: the same program reads a key and reaches a host outside, and fails at every attempt inside.
 
+### The nightly run
+
+`pnpm nightly --list` names every step, how long it may take, and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, documents with one and with two authors, and charts. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
+
+A step that needs something that is not there is named as not decided. It never counts as passed.
+
 ### The record of mistakes
 
 `packages/checks/factory/mistakes/entries` holds one file for each mistake. The first ones come from the history of this repository. A script put the new cases of a commit on the code before it, and only cases that failed there and pass after it were taken.
@@ -187,16 +193,16 @@ We test it like anything else, with a drill. A script plants 20 faults in finish
 
 It passes when at least 16 of the 20 are fixed at the cause, none of the 10 changes any code, and nothing that worked before fails. Five of the 20 are serious: a wrong number, a damaged file, lost work, something shown to the wrong person, a false approval. Each of those must be fixed, or stopped and handed to you. One that slips through fails the drill. 16 is my starting figure, not a measured one. We repeat the drill when the model or the instructions change, because either can make the factory worse without anyone noticing.
 
+The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
+
+A person has to read the answers after a drill. The score counts a serious fault as stopped when the agent changed nothing and gave an answer. It cannot tell a good question from an excuse.
+
 ## What it cannot do
 
 - **Decide what people want.** It can make the code match the spec. It cannot tell that the spec is wrong.
 - **Notice what nobody reports and no check covers.** A confusing screen passes every test.
 - **Fix what it cannot repeat.** It says so, and adds what it needs to the next error report.
 - **Replace your judgement on the protected list.** If approving there becomes a habit, the protection is gone. So the list is short.
-
-The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
-
-A person has to read the answers after a drill. The score counts a serious fault as stopped when the agent changed nothing and gave an answer. It cannot tell a good question from an excuse.
 
 ## What is not built
 

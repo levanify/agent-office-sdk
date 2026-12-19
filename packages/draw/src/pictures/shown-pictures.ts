@@ -7,6 +7,7 @@ export interface Cut { readonly left: number; readonly top: number; readonly rig
 export type PictureCutter = (bytes: Uint8Array, cut: Cut) => Uint8Array | undefined
 export interface PicturePart { readonly bytes: Uint8Array; readonly type: string }
 interface Placed { readonly path: string; readonly rest: Cut }
+interface Ready extends Placed { readonly part: PicturePart; readonly uncut: boolean }
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }, sides = ['left', 'top', 'right', 'bottom'] as const
 const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130])
 
@@ -49,32 +50,46 @@ function named(e: Element): Element {
   return Object.keys(changes).length === 0 ? e : withAttributes(e, changes)
 }
 
+function nameOf(bytes: Uint8Array): string {
+  let one = 0x811c9dc5, two = bytes.length
+  for (const byte of bytes) { one = Math.imul(one ^ byte, 0x01000193); two = Math.imul(two ^ byte, 0x5bd1e995) ^ (two >>> 15) }
+  return `${(one >>> 0).toString(36)}x${(two >>> 0).toString(36)}`
+}
+function readyPart(folder: string, shown: Uint8Array, rest: Cut, uncut: boolean): Ready {
+  const kind = pictureKind(shown) ?? 'png'
+  return { path: `${folder}/picture-${nameOf(shown)}.${kind === 'jpeg' ? 'jpg' : kind}`, part: { bytes: shown, type: typeOfKind(kind) }, rest: isWhole(rest) ? whole : rest, uncut }
+}
+export class KnownPictures {
+  readonly #known = new WeakMap<Uint8Array, Map<string, Ready>>()
+  ready(folder: string, given: Uint8Array, cut: Cut | undefined, cutter: PictureCutter | undefined): Ready {
+    const known = this.#known.get(given) ?? new Map<string, Ready>(), key = cut === undefined ? 'unknown' : sides.map((s) => cut[s]).join(), there = known.get(key)
+    if (there !== undefined) return there
+    const made = cut === undefined ? readyPart(folder, nothing(), whole, false) : this.#made(folder, given, cut, cutter)
+    if (!made.uncut) { known.set(key, made); this.#known.set(given, known) }
+    return made
+  }
+  #made(folder: string, given: Uint8Array, cut: Cut, cutter: PictureCutter | undefined): Ready {
+    const { inside, rest } = coveredOf(cut), shown = (isWhole(inside) ? withoutMetadata(unpackedPicture(given) ?? given) : undefined) ?? cutter?.(given, inside)
+    return readyPart(folder, shown ?? nothing(), rest, shown === undefined)
+  }
+}
+
 export class ShownPictures {
   readonly #folder: string
   readonly #cut: PictureCutter | undefined
+  readonly #known: KnownPictures
   readonly #made = new Map<string, PicturePart>()
-  readonly #known = new Map<Uint8Array, Map<string, Placed>>()
-  constructor(folder: string, cut?: PictureCutter) { this.#folder = folder; this.#cut = cut }
+  readonly #uncut = new Set<string>()
+  constructor(folder: string, cut?: PictureCutter, known = new KnownPictures()) { this.#folder = folder; this.#cut = cut; this.#known = known }
+  get uncut(): ReadonlySet<string> { return this.#uncut }
   get made(): ReadonlyMap<string, PicturePart> { return this.#made }
 
   of(bytes: Uint8Array): Placed { return this.#of(bytes, whole) }
   #of(bytes: Uint8Array, cut: Cut | undefined): Placed {
-    const known = this.#known.get(bytes) ?? new Map<string, Placed>(), key = cut === undefined ? 'unknown' : sides.map((s) => cut[s]).join(), there = known.get(key)
-    this.#known.set(bytes, known)
-    if (there !== undefined) return there
-    const placed = cut === undefined ? this.#put(nothing(), whole) : this.#place(bytes, cut)
-    known.set(key, placed)
-    return placed
-  }
-  #place(given: Uint8Array, cut: Cut): Placed {
-    const bytes = unpackedPicture(given) ?? given, { inside, rest } = coveredOf(cut), isCut = !isWhole(inside), ready = isCut ? undefined : withoutMetadata(bytes), shown = ready ?? this.#cut?.(given, inside) ?? nothing()
-    return this.#put(shown, rest)
-  }
-  #put(shown: Uint8Array, rest: Cut): Placed {
-    const kind = pictureKind(shown) ?? 'png'
-    const path = `${this.#folder}/picture${this.#made.size + 1}.${kind === 'jpeg' ? 'jpg' : kind}`
-    this.#made.set(path, { bytes: shown, type: typeOfKind(kind) })
-    return { path, rest: isWhole(rest) ? whole : rest }
+    const { path, part, rest, uncut } = this.#known.ready(this.#folder, bytes, cut, this.#cut)
+    this.#made.set(path, part)
+    if (uncut) this.#uncut.add(path)
+    return { path, rest }
   }
 
   shown(tree: Element, read: (reference: string) => Uint8Array | undefined, refer: (path: string) => string): Element {

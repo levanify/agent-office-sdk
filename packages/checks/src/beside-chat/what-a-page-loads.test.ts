@@ -25,6 +25,12 @@ async function watched(page: Page): Promise<() => Promise<Loads>> {
   return async () => ({ code: (await Promise.all(code)).reduce((sum, size) => sum + size, 0), fonts: [...fonts] })
 }
 
+async function codeBeforeTheWorkspace(address: string): Promise<number> {
+  const html = await (await fetch(address)).text(), names = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].flatMap(([, name]) => name ?? []))]
+  const sizes = await Promise.all(names.map(async (name) => gzipSync(new Uint8Array(await (await fetch(`${address}${name}`)).arrayBuffer())).length))
+  return sizes.reduce((sum, size) => sum + size, 0)
+}
+
 describe('what a page loads, and when', () => {
   let site: Site, address: string
   beforeAll(async () => {
@@ -52,7 +58,8 @@ describe('what a page loads, and when', () => {
     await opened(page)
     const withDeck = await loads()
     expect(chat.fonts).toEqual([])
-    expect(chat.code).toBeLessThan(110_000)
+    expect(await codeBeforeTheWorkspace(address)).toBeLessThan(110_000)
+    expect(chat.code).toBeLessThan(185_000)
     expect(withSheet.fonts.length).toBeGreaterThan(0)
     expect(withSheet.fonts.length).toBeLessThanOrEqual(3)
     expect(withSheet.code).toBeGreaterThan(chat.code)

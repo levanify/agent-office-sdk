@@ -35,6 +35,7 @@ export function unusedEdges(sections: readonly Element[], evenPages: boolean): R
   return new Set(all.filter((e) => !used.has(e)))
 }
 
+export const noteMarks: ReadonlyMap<string, string> = new Map([['w:footnote', 'w:footnoteReference'], ['w:endnote', 'w:endnoteReference']])
 const separators: ReadonlySet<string | undefined> = new Set(['separator', 'continuationSeparator', 'continuationNotice'])
 export const isSeparator = (note: Element): boolean => separators.has(note.attributes['w:type'])
 export const isUnseenMath = (e: Element): boolean => { const show = e.name === 'm:phant' ? child(child(e, 'm:phantPr'), 'm:show') : undefined; return show !== undefined && !isOn(show.attributes['m:val']) }

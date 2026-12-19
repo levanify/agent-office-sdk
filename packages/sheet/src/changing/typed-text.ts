@@ -1,6 +1,5 @@
 import { formatNumber, isDateFormat, readFormat } from '@office/draw'
 import type { Scalar } from '../model/cell.ts'
-import { isFormulaText } from './states/typing.ts'
 
 export interface Reading { readonly format: string; readonly date1904: boolean; readonly dayFirst: boolean; readonly year: number }
 export interface Typed { readonly value: number | string | boolean | null | { readonly kind: 'text'; readonly text: string }; readonly format?: string }
@@ -79,7 +78,7 @@ export function readTyped(typed: string, reading: Reading): Typed {
   if (/^(true|false)$/i.test(text)) return { value: text.toLowerCase() === 'true' }
   const moment = readMoment(text, reading)
   if (moment !== undefined) return settled({ value: moment.serial, format: moment.format }, reading)
-  if (isFormulaText(text) && /^[+-]\s*[A-Za-z$(\d.]/.test(text)) return { value: `=${text}` }
+  if (/^[+-]\s*[A-Za-z$(\d.]/.test(text) && !/^[+-][\d.,]*$/.test(text)) return { value: `=${text}` }
   return { value: typed.startsWith('=') ? { kind: 'text', text: typed } : typed }
 }
 const settled = ({ value, format }: Typed, reading: Reading): Typed => (format === undefined || reading.format !== 'General' ? { value } : { value, format })

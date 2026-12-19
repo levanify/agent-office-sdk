@@ -7,7 +7,7 @@ import type { z } from 'zod'
 interface Ground { readonly calls: FileCalls; readonly view: () => Viewing; readonly does: (event: ViewingEvent) => void; readonly look: () => Promise<boolean> }
 interface Attempt { readonly seen: string; readonly revision: number; readonly change: string; readonly linksMayGo: boolean }
 const mostTries = 4, moved: readonly string[] = ['changed_since', 'request_closed', 'went_back']
-const notHere: Question = { kind: 'failed', message: 'This place is not shown here any more. Open the file to look at it', again: false }
+const notHere: Readonly<Question> = { kind: 'failed', message: 'This place is not shown here any more. Open the file to look at it', again: false }
 const noAnswer = 'No answer came. It may be saved, or it may not. You can send it again: nothing is ever done twice'
 
 export class Sending {

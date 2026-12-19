@@ -3,7 +3,7 @@ import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import type { StoredFormula } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Spot } from './states/choosing.ts'
-import { readTyped, textForTyping, type Reading } from './typed-text.ts'
+import { readTyped, textForTyping, type Reading } from '../changing/typed-text.ts'
 
 export interface RuleGround { readonly book: WorkbookReader; readonly sheet: SheetReader; readonly spot: Spot; readonly reading: Reading }
 export type Said<T> = { readonly ok: T } | { readonly wrong: string }

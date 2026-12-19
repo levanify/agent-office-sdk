@@ -14,7 +14,7 @@ import { changeOfCss, cssOfStyle } from './clipboard-styles.ts'
 import { copyCells, moveCells, setCells, setStyle, type PasteHow } from './raw-edits.ts'
 import { boxOfPick, currentPick, oneCell, sameChoice, type Choice } from './states/choosing.ts'
 import type { SheetView } from './sheet-view.ts'
-import { readTyped, type Typed } from './typed-text.ts'
+import { readTyped, type Typed } from '../changing/typed-text.ts'
 import { readingAt } from './cell-words.ts'
 
 const mostCells = 400_000

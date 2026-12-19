@@ -27,7 +27,7 @@ export class HostLine {
     const read = Message.safeParse(data)
     if (!read.success) return
     const { id, method, params, result, error } = read.data
-    if (method === undefined) { if (typeof id === 'number') this.#waiting.get(id)?.(error === undefined ? { kind: 'answered', result } : { kind: 'refused', message: error.message }); return }
+    if (method === undefined) { if (typeof id === 'number') this.#waiting.get(id)?.(error === undefined ? { kind: 'answered', result } : { kind: 'refused', message: error.message ?? '' }); return }
     if (id === undefined) { heard.told(method, params); return }
     if (method === 'ui/resource-teardown') heard.leaves()
     this.#send(method === 'ping' || method === 'ui/resource-teardown' ? { id, result: {} } : { id, error: { code: unknownMethod, message: 'This view does not do that' } })

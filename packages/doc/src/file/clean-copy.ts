@@ -3,10 +3,9 @@ import { bytesOfText, canonicalXml, element, elementsOf, everyElement, readXml, 
 import type { DocReader } from '../model/doc.ts'
 import { allowedInDocuments } from '../model/document-names.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
-import { noteMarks } from '../model/reached-stories.ts'
 import { evenPages } from '../model/section-changes.ts'
 import { acceptAll, settled } from '../model/tracked.ts'
-import { isSeparator, unusedEdges } from '../model/what-is-drawn.ts'
+import { isSeparator, noteMarks, unusedEdges } from '../model/what-is-drawn.ts'
 import { pathForAll, relationForAll } from './names-in-copies.ts'
 import { pruned, reached } from './pruned-parts.ts'
 import { shownBlocks, type CleanFor, type Uses } from './shown-blocks.ts'
@@ -14,8 +13,12 @@ import { keptLooks, shownNumbering, shownSettings, shownStyles } from './shown-s
 
 const allowed = /^image\/|\.wordprocessingml\.(document\.main|styles|numbering|settings|footnotes|endnotes|header|footer)\+xml$|\.drawingml\.(chart|chartshapes|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-word\.document\.macroEnabled\.main\+xml$/
 const pictured: ReadonlySet<string> = new Set(['a:blip', 'v:imagedata', 'v:fill', 'v:stroke']), isPicture = (type: string): boolean => type.startsWith('image/')
+export const opensOutside = (r: { readonly type: string; readonly target: string }): boolean => r.type === relationTypes.hyperlink && mayOpen(r.target)
+const pictureRelation = (path: string): string => relationForAll(`picture ${path}`)
 interface Opened { readonly known: ReadonlySet<string>; readonly pictures: (tree: Element) => Element; readonly links: readonly Relation[] }
 
+export interface CopyAsked { readonly use: CleanFor; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
+export interface Copied { readonly parts: ReadonlyMap<string, Part>; readonly uncut: ReadonlySet<string> }
 class CleanCopy {
   readonly #doc: DocReader
   readonly #trees: ReadonlyMap<string, Element>
@@ -24,13 +27,13 @@ class CleanCopy {
   readonly #names = allowedInDocuments()
   readonly #uses: Uses[] = []
   readonly out = new Map<string, Part>()
-  constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor, cut: PictureCutter | undefined) { this.#doc = doc; this.#trees = trees; this.#use = use; this.#pictures = new ShownPictures('word/media', cut) }
+  constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, { use, cut }: CopyAsked) { this.#doc = doc; this.#trees = trees; this.#use = use; this.#pictures = new ShownPictures('word/media', cut) }
   #stays(path: string): boolean { return allowed.test(this.#doc.part(path)?.type ?? '') }
   #opened(part: Part): Opened {
-    const relations = part.relations.filter((r) => (r.external ? r.type === relationTypes.hyperlink && mayOpen(r.target) : this.#stays(r.target)))
+    const relations = part.relations.filter((r) => (r.external ? opensOutside(r) : this.#stays(r.target)))
     const links: Relation[] = relations.filter((r) => r.external || !isPicture(this.#doc.part(r.target)?.type ?? '')).map((r) => ({ ...r, id: relationForAll(r.id), target: r.external ? r.target : pathForAll(r.target) })), given = new Map<string, string>()
     const read = (id: string): Uint8Array | undefined => { const r = relations.find((x) => x.id === id && !x.external), its = r === undefined ? undefined : this.#doc.part(r.target)?.content; return its?.kind === 'bytes' ? its.bytes : undefined }
-    const refer = (target: string): string => { const id = given.get(target) ?? relationForAll(`picture ${target}`); if (!given.has(target)) links.push({ id, type: relationTypes.image, target, external: false }); given.set(target, id); return id }
+    const refer = (target: string): string => { const id = given.get(target) ?? pictureRelation(target); if (!given.has(target)) links.push({ id, type: relationTypes.image, target, external: false }); given.set(target, id); return id }
     return { known: new Set(relations.map((r) => r.id)), pictures: (tree) => this.#pictures.shown(tree, read, refer), links }
   }
   #put(path: string, part: Part, links: readonly Relation[], tree: Element): void {
@@ -59,6 +62,7 @@ class CleanCopy {
     const all = (of: (u: Uses) => ReadonlySet<string>): ReadonlySet<string> => new Set(this.#uses.flatMap((u) => [...of(u)]))
     return { styles: all((u) => u.styles), lists: all((u) => u.lists), labels: all((u) => u.labels), places: all((u) => u.places), marks: this.#uses.some((u) => u.marks) }
   }
+  get uncut(): ReadonlySet<string> { return new Set([...this.#pictures.uncut].flatMap((path) => [path, pictureRelation(path)])) }
   addPictures(): void { for (const [path, { bytes, type }] of this.#pictures.made) this.out.set(path, { type, relations: [], content: { kind: 'bytes', bytes } }) }
 }
 
@@ -74,8 +78,9 @@ function withoutLooseMarks(parts: Map<string, Part>, places: ReadonlySet<string>
   }
 }
 
-export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor = 'file', cut?: PictureCutter, title = doc.title): ReadonlyMap<string, Part> {
-  const copy = new CleanCopy(doc, trees, use, cut), even = evenPages(doc), done = new Set<string>(), edges = new Set<string>()
+export const cleanParts = (doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor = 'file', cut?: PictureCutter, title = doc.title): ReadonlyMap<string, Part> => cleanCopy(doc, trees, { use, cut, title }).parts
+export function cleanCopy(doc: DocReader, trees: ReadonlyMap<string, Element>, asked: CopyAsked): Copied {
+  const copy = new CleanCopy(doc, trees, asked), even = evenPages(doc), done = new Set<string>(), edges = new Set<string>()
   const body = copy.story(doc.main, (tree) => {
     const sections = [...everyElement(tree)].filter((e) => e.name === 'w:sectPr'), unused = unusedEdges(sections, even)
     for (const e of sections.flatMap(elementsOf)) { const path = unused.has(e) ? undefined : doc.relation(doc.main, e.attributes['r:id'])?.target; if (path !== undefined) edges.add(path) }
@@ -93,8 +98,8 @@ export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, 
   copy.addPictures()
   const { out } = copy
   out.set('', { type: '', relations: [{ id: 'rId1', type: relationTypes.document, target: pathForAll(doc.main), external: false }, { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml', external: false }], content: { kind: 'bytes', bytes: new Uint8Array() } })
-  out.set('docProps/core.xml', { type: contentTypes.core, relations: [], content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(title))) } })
+  out.set('docProps/core.xml', { type: contentTypes.core, relations: [], content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(asked.title ?? doc.title))) } })
   const used = pruned(out, new Set(out.keys())), seen = reached(used)
-  return new Map([...used].filter(([path]) => seen.has(path)))
+  return { parts: new Map([...used].filter(([path]) => seen.has(path))), uncut: copy.uncut }
 }
 export const coreProperties = (title: string): Element => element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/', 'xmlns:dcterms': 'http://purl.org/dc/terms/', 'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance' }, [element('dc:title', {}, [title])])

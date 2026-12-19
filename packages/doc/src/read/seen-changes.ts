@@ -113,9 +113,8 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
   const first: Step[] = [], then: Step[] = [], last: Step[] = []
   if (before.doc.main !== after.doc.main) return again
   for (const path of new Set([...before.doc.paths, ...after.doc.paths])) {
-    const found = partCompared(PartPath.parse(path === '' ? 'root' : path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
+    const found = partCompared(PartPath.parse(path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
     if (found === again) return again
-    if (path === '') { if (found.first.length + found.last.length > 0) return again; continue }
     first.push(...found.first)
     then.push(...found.then)
     last.unshift(...found.last)
@@ -124,7 +123,7 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
   if (before.doc.title !== after.doc.title) steps.push({ kind: 'title', title: UserText.parse(after.doc.title) })
   const changed = new Set(then.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : s.kind === 'put' ? idsOf(elementsOf(after.doc.treeOf(s))) : []))), margin = marginCompared(before.doc, after.doc, changed)
   steps.push(...margin.steps)
-  if (after.uncut.size > 0 && JSON.stringify(steps).length > 0 && [...after.uncut].some((path) => JSON.stringify(steps).includes(path))) return again
+  if (after.uncut.size > 0) { const said = JSON.stringify(steps); if ([...after.uncut].some((name) => said.includes(name))) return again }
   const edits: readonly StoredEdit[] = [...(steps.length === 0 ? [] : [{ edit: 'putBack', version: 1, recorded: { steps } }]), ...(margin.comments.length === 0 ? [] : [{ edit: 'putMarginBack', version: 1, recorded: { comments: margin.comments } }])]
   return frozen({ ...recorded, edits, undo: [], touched: steps.length === 0 ? [] : touchesOf(before.doc, { steps }), results: undefined, resultsBefore: undefined })
 }

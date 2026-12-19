@@ -10,7 +10,6 @@ import { contentTypes, declared, relationTypes } from './parts.ts'
 import type { NewPicture } from './picture-size.ts'
 import { neededStyle } from './standard-styles.ts'
 import { standardStyles } from './standard-styles.data.ts'
-import { shownToAll } from './shown-to-all.ts'
 import { withNeighbours } from './neighbours.ts'
 import { KeptBytes, keptXml, keyOf, type Step, type Steps } from './steps.ts'
 import type { StyleKind } from './style-sheet.ts'
@@ -45,7 +44,7 @@ export class Making {
 
   readonly steps = (main: readonly Step[], count?: number): Steps => {
     const steps = withNeighbours(this.doc, [...this.#before, ...insteadOf(this.doc, [...this.#changed.values()]), ...main, ...this.#after])
-    return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }), ...(shownToAll(this.doc, steps) ? { shown: 'to all' } : {}) }
+    return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }) }
   }
   readonly block = (): BlockId => newBlockId(this.context)
   readonly cells = (more: number): Invalid | undefined => {

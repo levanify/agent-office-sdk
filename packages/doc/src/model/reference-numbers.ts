@@ -4,12 +4,11 @@ import { z } from 'zod'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
 import { fieldSeats, saidBy, withResults, type FieldSeat } from './field-results.ts'
-import { BlockId, markOf } from './ids.ts'
+import { BlockId } from './ids.ts'
 import { fieldName, fieldWords, wrappers } from './inline.ts'
 import { changeRuns } from './inline-tree.ts'
 import { numberText } from './number-text.ts'
 import type { ListLabel } from './numbering.ts'
-import { shownToAll } from './shown-to-all.ts'
 import { Anchored, keptXml } from './steps.ts'
 import { idOf, valueOf, wholeOf } from './tree.ts'
 
@@ -120,7 +119,6 @@ function textBetween(doc: DocReader, { mark, paragraph, from, to }: Bookmark, re
   const next = withResults(paragraph, results), shift = doc.inline(next).text.length - doc.inline(paragraph).text.length
   return drawnWords(doc, next, from, bookmarksOf(next).find((m) => m[0] === 'end' && m[1] === mark)?.[3] ?? (to === undefined ? undefined : to + shift))
 }
-const isShown = (doc: DocReader, block: BlockId, xml: KeptXml): boolean => shownToAll(doc, [{ kind: 'instead', of: block, was: markOf(''), xml }])
 export interface SettledNumbers { readonly before: SettledBlocks; readonly after: SettledBlocks; readonly count: number }
 export type Stood = ReadonlyMap<BlockId, Element>
 function keptResults(doc: DocReader, stood: Stood): Numbers {
@@ -146,5 +144,5 @@ export function settledNumbers(doc: DocReader, was: Numbers, now: Numbers, stood
     before.push({ block, xml: keptXml(p) })
     after.push({ block, xml: keptXml(next) })
   }
-  return after.length === 0 ? undefined : { before: { blocks: before }, after: { blocks: after, ...(after.every(({ block, xml }) => isShown(doc, block, xml)) ? { shown: 'to all' } : {}) }, count: after.length }
+  return after.length === 0 ? undefined : { before: { blocks: before }, after: { blocks: after }, count: after.length }
 }

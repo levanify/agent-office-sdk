@@ -9,7 +9,7 @@ import { readingAt, wordsOfCell } from './cell-words.ts'
 import { setCells } from './raw-edits.ts'
 import type { Slow } from './slowly.ts'
 import type { Spot } from './states/choosing.ts'
-import { readTyped } from './typed-text.ts'
+import { readTyped } from '../changing/typed-text.ts'
 
 export interface Wanted { readonly text: string; readonly inside: 'shown' | 'typed'; readonly sameCase: boolean; readonly wholeCell: boolean }
 export interface Match { readonly sheet: SheetId; readonly at: Spot; readonly shown: string; readonly typed: string }

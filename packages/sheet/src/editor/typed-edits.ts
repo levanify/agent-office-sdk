@@ -8,7 +8,7 @@ import { judgeTyped } from './input-rules.ts'
 import { copyCells, setCells, setStyle } from './raw-edits.ts'
 import { boxOfPick, isOneCell } from './states/choosing.ts'
 import type { Sent } from './states/questions.ts'
-import { readTyped } from './typed-text.ts'
+import { readTyped } from '../changing/typed-text.ts'
 
 export type TypedEdits = { readonly edits: readonly RawEdit[]; readonly says: string; readonly notice?: string } | { readonly message: string } | { readonly says: string; readonly confirm: string }
 export const writesMore = (sheet: SheetReader, { everywhere }: Sent): boolean => everywhere !== undefined && !isOneCell(choiceOfKeys(sheet, everywhere))

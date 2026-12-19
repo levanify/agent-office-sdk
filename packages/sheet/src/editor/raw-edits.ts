@@ -1,6 +1,6 @@
 import type { RawEdit } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
-import type { Typed } from './typed-text.ts'
+import type { Typed } from '../changing/typed-text.ts'
 
 export type Written = Typed['value'] | { readonly kind: 'skip' }
 export type StyleChange = Readonly<Record<string, unknown>>

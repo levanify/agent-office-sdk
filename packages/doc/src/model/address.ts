@@ -6,6 +6,7 @@ import { headingsOf } from './headings.ts'
 import { markOf, readBlockId, textOffset, TextMark, type BlockId, type TextOffset } from './ids.ts'
 import { cellNamed, columnLetters, seatOfCell } from './table-grid.ts'
 import { idOf } from './tree.ts'
+import { isSeparator } from './what-is-drawn.ts'
 
 export interface TextPart { readonly from: TextOffset; readonly to: TextOffset; readonly was: TextMark }
 export interface Spot { readonly block: BlockId; readonly words?: TextPart; readonly drawing?: string; readonly inside?: string }
@@ -42,10 +43,10 @@ export function picturesIn(doc: DocReader, p: Element, block: BlockId): readonly
   })
 }
 
-const isSeparator = (doc: DocReader, id: BlockId): boolean => { const [note] = doc.storyOf(id)?.pathTo(id) ?? []; return note !== undefined && (note.name === 'w:footnote' || note.name === 'w:endnote') && (note.attributes['w:type'] ?? 'normal') !== 'normal' }
+const inSeparator = (doc: DocReader, id: BlockId): boolean => { const [note] = doc.storyOf(id)?.pathTo(id) ?? []; return note !== undefined && (note.name === 'w:footnote' || note.name === 'w:endnote') && isSeparator(note) }
 export function locate(doc: DocReader, address: string): Spot | undefined {
   const text = address.trim(), direct = readSpot(text)
-  if (direct !== undefined) return doc.find(direct.block) === undefined || isSeparator(doc, direct.block) ? undefined : direct
+  if (direct !== undefined) return doc.find(direct.block) === undefined || inSeparator(doc, direct.block) ? undefined : direct
   const quoted = /^([^"“]+)["“](.+)["”]$/s.exec(text)
   if (quoted !== null) {
     const outer = locate(doc, quoted[1] ?? ''), words = quoted[2] ?? '', p = outer === undefined ? undefined : doc.find(outer.block)

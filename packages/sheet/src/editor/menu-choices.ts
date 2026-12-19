@@ -6,7 +6,7 @@ import { choicesOf } from './input-rules.ts'
 import { copySheet, deleteSheet, setCells, setSheetView } from './raw-edits.ts'
 import type { Look, MenuShown, SheetView } from './sheet-view.ts'
 import { oneCell } from './states/choosing.ts'
-import { readTyped } from './typed-text.ts'
+import { readTyped } from '../changing/typed-text.ts'
 
 export function itemsOf(view: SheetView, { style, canEdit }: Pick<Look, 'style' | 'canEdit'>, asked: readonly (CommandName | 'line')[]): readonly MenuItem[] {
   const apple = isApple(), names = asked.filter((name) => name === 'line' || isThere(view, name))
