@@ -73,3 +73,9 @@ it('N05 distinguishes a zero depreciation factor from an omitted last argument',
   const book = worked({ A1: '=VDB(2400,300,10,0,1,,TRUE)', A2: '=VDB(2400,300,10,0,1)', A3: '=VDB(2400,300,10,0,1,0,TRUE)' })
   expect(book.values('A1', 'A2', 'A3')).toEqual([0, 480, 0])
 })
+it('N05 deducts the whole elapsed lifetime when switching between declining and straight line depreciation', () => {
+  const book = worked({ A1: '=VDB(90000,300,10,2.9,5.4,1.5)', A2: '=VDB(90000,300,10,2.9,10,1.5)', A3: '=VDB(90000,300,10,0,2.9,1.5)' })
+  expect(book.value('A1')).toBeCloseTo(20119.689959016396, 8)
+  expect(book.value('A2')).toBeCloseTo(55946.625, 8)
+  expect(book.value('A3')).toBeCloseTo(33753.375, 8)
+})
