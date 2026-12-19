@@ -1,8 +1,8 @@
 # What exists, and how far it is proven
 
-Built on 18 and 19 December 2026, on one computer. Nothing is online, published or pushed.
+Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Nothing was pushed, deployed or published to a registry.
 
-**In one sentence:** the first version runs here, with every one of its 241 listed capabilities tested, and it has not been tried in real Excel, PowerPoint or Word, by outside users, or under the load of a hosted service.
+**Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
 ## What you can do with it today
 
@@ -20,11 +20,43 @@ Built on 18 and 19 December 2026, on one computer. Nothing is online, published 
 
 ## What was tested
 
-<!-- results -->
+| Check | Evidence |
+| --- | --- |
+| Local release check | 6,312 tests passed in 486 files. The customer gate classified 86 capabilities as proven, 71 as awaiting Office comparisons and 84 as awaiting owner review. No test was missing or failing. |
+| Code checks | All three type checks, 21 local lint rules, Oxlint, and 451 examples for 27 rules passed. Tests name 241 of 241 capabilities and 47 of 47 known gaps. Coverage alone does not establish correctness. |
+| Browser editors | 235 spreadsheet, 218 deck and 205 document checks passed. All 14 local workbooks opened and 118 sheets scrolled. Of 43 public decks, 40 were changed and reopened and three had no movable shape. Of 36 public documents, 33 accepted typing and three damaged files were refused. |
+| Server and chat | Deck and document server runs passed. The spreadsheet server passed the functional checks. Its idle CPU result depends on preceding activity, as detailed below. Four inspected chat scenarios covered opening and closing an offered file, reconnection after a lost update, links from uploads to reviews, and protection of unsaved text. Delaying the agent and downloading editor code slowly reproduced a layout shift. The repaired page measured zero shift. |
+| Spreadsheet edits | An independent ledger agreed with 10,200 steps across seeds 31–33. All 305 snapshots matched a fresh reopen and 25,388 text readings matched. Earlier long random runs covered about 1.7 million steps after repairs. Neither run establishes long-term service reliability. |
+| Generated files | Microsoft Open XML validation reported zero faults in 10,030 generated files. The complete real-file check passed, including random recalculation, LibreOffice checks and 1,011 tests. |
+| Public files | Opened 463/496 workbooks, 695/718 documents and 345/362 decks. The preservation check found no unexplained loss or new fault across 1,833, 2,524 and 1,128 saves respectively. The 73 files that did not open are outside that result. |
+| Local models | All 14 workbooks survived saving and reopening. Across 12 calculation models, 1,042,580 results matched exactly and 596 to 14 digits. There were 19 known differences and 3,972 results only Excel could verify. |
+| Other calculation checks | No unexplained differences in 709 public workbooks saved by Excel. LibreOffice agreed on 13,647 of 15,520 calls, with 1,873 documented differences. See the separate Excel comparison below. |
+| Distribution | Eight local packages. An empty project following the guide passed 5/5 checks, including TypeScript compilation, sign-in during file opening and saving an edit. The Linux ARM64 bundle with picture support passed 70/70 checks, backup and restore 21/21, and upgrade and rollback against `dd92f9f` 116/116. The dependency inventory checked 126 libraries. |
+| Contract | The first local baseline records 13 actions, 181 edits and 188 kinds of history step. The comparison found no breaking changes or changes needing review. |
+
+The release gate associates the pending owner checks with 19 build units. The list is in `pnpm ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
+
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `pnpm ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 
-<!-- limits -->
+The dedicated speed suite passed 20 of 21 in the full run. At quarter CPU speed the scrolling test missed 6 of 298 frames. The standalone repeat missed zero. This target was not consistently met. Timings below are local observations.
+
+| Operation | Target | Measured |
+| --- | --- | --- |
+| First picture beside chat, 200,000 cells | 1 s | 146, 146 and 167 ms |
+| Search in 10,000 files | 500 ms at the 95th percentile | 335 ms alone, 99/100 in the first five. In a busy run this reached 845 ms. |
+| Search in 50,000 files | 500 ms | 800–1,500 ms in earlier runs |
+| Ordinary cell change | 100 ms | 9–12 ms at the 95th percentile in the largest models |
+| Insert or delete rows in 200,000 rows | 100 ms | About 200 ms in earlier runs |
+| Stop access to an open editor | 1 s | Up to 1.5 s in earlier runs |
+| Live editor at rest | Below 5 ms CPU per second | 6.1 and 5.6 ms after the full sequence, 2.8 ms alone. A diagnostic run measured 7.2 ms as heap use fell by 12.7 MB, then 2.9 and 3.2 ms. The cause of the first interval is unconfirmed. |
+| Full calculation | 200 ms | 169–185 ms warm, 289–301 ms on first calculation |
+| Open a large model and memory use | 5 s and 500 MB | 1.7 s and 314–315 MB |
+| Open workspace and folder | 1 s and 100 ms | 841–847 ms for the workspace, 30–62 ms to open a 505-file folder |
+| Key to screen | 50 ms | Up to 17 ms for letters and 21 ms for arrows. Enter followed by a letter took up to 64 ms against 100 ms. |
+
+The large edit check measured 267 ms of work for 5,000 independent formulas and 204 ms for 50 rows with totals. For a 400-formula edit it measured 16 ms on both 4,000- and 32,000-formula sheets.
 
 ## What is not built
 
@@ -44,21 +76,24 @@ The known limits of each part are listed where the part is described: [spreadshe
 
 ## What is not proven
 
-1. **Real Office.** Files were checked with Microsoft's own validator, with LibreOffice and against what Excel had saved. Nobody has opened them in Excel, PowerPoint or Word yet. 71 lines of [capabilities.md](capabilities.md) need that.
-2. **Functions.** 235 are calculated. For 138 of them we have fewer answers from Excel than we ask for, and for 20 of those none. A workbook with 14,611 calls is ready. It has to be opened and saved once in Excel, and then the answers are compared by a script.
-3. **How pages look.** Pictures were compared with LibreOffice only, and no minimum score is set.
-4. **Real agents.** The plan asks for 50 tasks done by agents. That costs money and has not been done. One trial with an agent found a list of problems, which are fixed. After that only scripts have played the agent.
-5. **Other surroundings.** Windows, Safari, Firefox, touch, screen readers, real keyboards for Asian languages, real sign-in providers, Claude itself or another chat application, and the container on Intel processors.
-6. **A hosted service.** Its speed over the internet, and many organisations at once.
-7. **A full night.** The random runs passed in short form. Runs of 10,000 steps have not been done.
+1. **Office compatibility.** Excel, PowerPoint and Word for Mac 16.118 opened a generated workbook, slide deck and document. Excel also calculated and saved the comparison workbook. These spot checks do not establish fidelity for the 71 capabilities requiring real Office evidence. No sign-off was inferred from a file opening.
+2. **Calculations.** The checked-in Excel examples and public workbooks meet the minimum sample requirements. They cover matching cases. The broader comparison still disagrees with Excel on 222 of 15,756 calls. These include Mac character encoding, error precedence in lookups, text and logical coercion, rounding, coupon dates and depreciation. TODAY and NOW use separate clock tests. For a fresh comparison, run `node packages/checks/run/functions.mjs --workbook calls.xlsx`, calculate and save in Excel, then run `node packages/checks/run/functions.mjs --answers calls.xlsx --all`. Review the differences before relying on financial results.
+3. **Page appearance.** Automated image comparisons use LibreOffice. No minimum similarity score is set. Selected browser screens were inspected. The inner editor files were checked by tooling and targeted reading, without a complete line-by-line read.
+4. **Agents.** The 50 tasks with real agents and the paid 30-run factory drill remain untested. Scripted chat tests use the example agent.
+5. **Other environments.** Windows, Safari, Firefox, touch, screen readers, Asian-language input methods, real sign-in providers, integration in an external chat application and the container on Intel remain unverified.
+6. **Hosting.** No production traffic, real tenants or internet latency were tested. Local results do not predict hosted capacity.
 
-## What the owner decides
+## Other limits a user can encounter
 
-| Question | Why it waits |
-| --- | --- |
-| May the licensed test models be used to develop a commercial product? | They are licensed research. They never left this computer and are in no commit |
-| May the checks look inside the packages? | Our rule says nobody reaches into another package. The checks folder does so in many places, because it plays the part of Excel or damages a file on purpose. Either the rule gets an exception for that folder, or each place gets its own |
-| Are the ten exceptions in the product acceptable? | [exceptions.json](../exceptions.json) lists them with a reason each |
-| Should lint and types run before every commit? | It changes the settings of the repository and makes each commit slower. See [factory.md](factory.md#a-check-before-each-commit) |
-| Should the nightly run have a schedule, and may the drill with agents run? | The drill is 30 runs of an agent and costs money |
-| Who compares the files in real Office? | See the first point above |
+- A download omits a formula that reads another workbook and notes the omission. A sensitivity table with a deleted input keeps the old numbers marked stale. A circular calculation that never settles depends on the number of passes. Check SUBTOTAL on manually hidden rows. Linked pastes stop at 500 cells. A note cannot be copied over a comment. A concurrent sheet copy captures the state before or after the other change.
+- Page numbers in an edited table of contents use the local layout. Nested fields can be wrong. Editing comments from before Office 2013 loses reply links. Undoing a move can require review if a neighbouring slide or shape changed.
+- Hidden slides reach viewers and search includes hidden rows. Hiding content is unsuitable for restricting access. Search does not find folders by name.
+- One key permits 600 requests per minute, roughly 13 cold page loads. Exceeding it or opening an unknown address can show raw JSON. Switching users drops unsent work.
+- One missing file blocks new backups. Moving a restore to another machine requires confirmation. Access restored after the backup may be revoked again on restore.
+- Missing linked numbers are covered in the editor and marked `[number missing]` on download. IFERROR around a lost number can show `#REF!` in the editor. Chat state clears when access ends. TODAY updates at the first edit. Strict Office files save in the usual format.
+
+## Decisions before wider use
+
+The owner approved the original 13 exceptions and scoped access to internals for local checks. [The exception list](../exceptions.json) now has 10 product and 14 test entries through 31 December 2027. One obsolete entry was removed. Test imports are limited to named modules.
+
+Commercial rights to the licensed research remain unresolved. No licensed workbooks are distributed. A public service still needs hosting accounts, a domain, a name, prices and licence terms. Further interoperability evidence needs representative add-in models, decks and reports. No commit hooks, scheduled runs or paid agent jobs were enabled.

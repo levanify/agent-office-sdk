@@ -2,7 +2,7 @@
 
 Start here, whether you are a person or an agent.
 
-**Status, 19 December 2026.** The first version is built and runs on one computer. Nothing is online or published. [status.md](status.md) says what works, how far it is proven and what does not work yet. GPT-6.3 and Gemini 4 Neon reviewed the plan in seven rounds, and GPT-6.3 also reviewed the code. [What they found and what changed](research/reviews.md).
+**Status, 20 December 2026.** The first version is packaged and tested locally. Customer release is on hold. Nothing is online. [status.md](status.md) says what works, how far it is proven and what does not work yet. GPT-6.3 and Gemini 4 Neon reviewed the plan in seven rounds, and GPT-6.3 also reviewed the code. [What they found and what changed](research/reviews.md).
 
 ## What it is
 
@@ -12,7 +12,6 @@ An SDK that gives a chat application spreadsheets, slide decks and documents tha
 
 | Document | Answers |
 | --- | --- |
-| [handover.md](handover.md) | What is left to do, and how does another agent take over? |
 | [status.md](status.md) | What exists, how far is it proven, and what is missing? |
 | [guide/run-it.md](guide/run-it.md), [guide/put-it-in-your-app.md](guide/put-it-in-your-app.md), [guide/agents.md](guide/agents.md) | How do I run it, put it into my own app, and connect an agent? |
 | [plan.md](plan.md) | What are we building, and why? |
