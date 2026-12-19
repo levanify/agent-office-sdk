@@ -1,0 +1,54 @@
+import { readFile } from 'node:fs/promises'
+import { isRefusal, type Refusal } from '@office/core'
+import { loadFonts } from '@office/draw'
+import { workbooks } from '@office/sheet'
+import { expect, it } from 'vitest'
+import { fontFolder } from '../access/office-with-real-files.ts'
+
+const host = () => {
+  let next = 0
+  return { context: () => ({ now: '2026-12-19T09:00:00.000Z', author: 'local', ids: { next: () => `place${++next}` }, linked: () => undefined, upload: () => undefined }) }
+}
+function success<T>(value: T | Refusal): T {
+  if (isRefusal(value)) throw new Error(value.message)
+  return value
+}
+it('U01 S10 edits a named range, renders the result, reopens Office bytes and undoes one batch', async () => {
+  const session = workbooks.create('Budget', host()), changes: string[] = []
+  const stop = session.subscribe((event) => { changes.push(`${event.kind} ${event.revision}`) })
+  success(session.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[2, 3, '=A1*B1']] }, { edit: 'setName', name: 'Inputs', means: 'Sheet1!A1:B1' }]))
+  const inputs = success(session.range('Inputs')), total = success(session.range('Sheet1!C1'))
+  expect(success(total.read()).cells).toMatchObject([[{ value: 6 }]])
+  success(inputs.set([[5, 7]]))
+  expect(success(total.read()).cells).toMatchObject([[{ value: 35 }]])
+  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)))
+  expect(success(total.pages(fonts)).page(0)).toBeDefined()
+  const file = success(session.exportOffice()), copy = success(workbooks.importOffice(file.bytes, 'Budget.xlsx', host()))
+  expect(success(success(copy.range('Sheet1!C1')).read()).cells).toMatchObject([[{ value: 35 }]])
+  success(session.undo())
+  expect(success(total.read()).cells).toMatchObject([[{ value: 6 }]])
+  success(session.redo())
+  expect(success(total.read()).cells).toMatchObject([[{ value: 35 }]])
+  stop()
+  session.dispose()
+  session.dispose()
+  expect(changes).toEqual(['edit 1', 'edit 2', 'undo 3', 'redo 4'])
+  expect(inputs.read()).toMatchObject({ refused: 'deleted' })
+  copy.dispose()
+})
+it('S02 S03 follows inserted rows, refuses removed targets and rolls back a failed batch', () => {
+  const session = workbooks.create('Revenue', host())
+  success(session.edit([{ edit: 'setCells', at: 'Sheet1!B3', values: [[9]] }]))
+  const cell = success(session.range('Sheet1!B3')), before = success(session.save())
+  expect(session.edit([{ edit: 'setCells', at: 'Sheet1!B3', values: [[10]] }, { edit: 'setCells', at: 'Gone!A1', values: [[12]] }])).toHaveProperty('refused')
+  expect(success(cell.read()).cells).toMatchObject([[{ value: 9 }]])
+  expect(cell.set([[10, 11]])).toHaveProperty('refused')
+  success(session.edit([{ edit: 'insertRows', before: 'Sheet1!2', count: 1 }]))
+  expect(success(cell.read()).range).toBe('Sheet1!B4')
+  expect(success(session.compare(before)).revision).toBe(2)
+  success(session.edit([{ edit: 'deleteRows', rows: 'Sheet1!4:4' }]))
+  expect(cell.set([[77]])).toMatchObject({ refused: 'deleted' })
+  success(session.undo())
+  expect(success(cell.read()).cells).toMatchObject([[{ value: 9 }]])
+  session.dispose()
+})
