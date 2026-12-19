@@ -1,4 +1,4 @@
-import { Activity, useState, type ReactNode } from 'react'
+import { Activity, lazy, Suspense, useState, type ReactNode } from 'react'
 import { IconPress, Press } from '@office/draw/editor'
 import type { Me } from '../connection/person-pages.ts'
 import type { Screen } from '../connection/office.ts'
@@ -11,12 +11,15 @@ import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
 import { DraftScreen } from '../review/draft-screen.tsx'
-import { FileScreen } from './file-screen.tsx'
+import { report } from '../connection/failure.ts'
+import { OldPage } from './old-page.tsx'
 import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
 import { SettingsScreen } from './settings.tsx'
 import { ChooseOrganisation, SignIn } from './sign-in.tsx'
 import { TabStrip } from './tab-strip.tsx'
+
+const FileScreen = lazy(() => import('./file-screen.tsx').then(({ FileScreen }) => ({ default: FileScreen })).catch((error: unknown) => report(error, () => ({ default: OldPage }))))
 
 export interface WorkspaceProps { readonly files: boolean; readonly ownApp: boolean }
 export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
@@ -43,7 +46,7 @@ function Inside({ me, files, ownApp }: { readonly me: Me; readonly files: boolea
         { says: 'Bin', icon: 'bin', onPress: () => { office.show({ at: 'bin' }) } }, { says: 'Settings', icon: 'settings', lineAbove: true, onPress: () => { office.show({ at: 'settings' }) } },
       ]} />
       {me.notice === undefined ? null : <ul className="ao-notices" role="status"><li>{me.notice}</li></ul>}
-      {recent.map((id) => <Activity key={id} mode={id === here ? 'visible' : 'hidden'}><FileScreen id={id} /></Activity>)}
+      {recent.map((id) => <Activity key={id} mode={id === here ? 'visible' : 'hidden'}><Suspense fallback={<Waiting says="Opening the file" lines={10} />}><FileScreen id={id} /></Suspense></Activity>)}
       {here === undefined ? <div className="ao-screen"><div className="ao-narrow-search"><SearchBox /></div><Shown screen={screen} me={me} /></div> : null}
     </main>
     <ApprovalQuestion /><LeavingQuestion /><Sayings />
