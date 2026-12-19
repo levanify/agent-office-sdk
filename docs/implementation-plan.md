@@ -1291,6 +1291,8 @@ Every check is itself tested. We break something on purpose and confirm that the
 - **Limits on how often something may be asked count fixed minutes.** At the turn of a minute, twice the number can pass within a short time.
 - **Original properties of an uploaded file** stay in the full copy, which editors get. The clean copy does not have them, but in a clean deck the path of a linked source stays.
 - **Sharing by address tells something in the end.** When a customer's user has said yes, the file is shared, or the answer is that nobody has this address. If it is shared, the person has access, and the sharing is recorded.
+- **Reading again does not always replace what was read before.** If an agent has read a small range, the range changes, and the agent then reads the whole sheet, its edit can still be refused as `changed_since`. The refusal says what to do: name in `reliedOn` only the replies that the edit depends on.
+- **A restored copy does not tell people what went back.** Whoever restores tells them the time of the backup. Access that was taken away and given back after the backup is taken away again, and the restore says so.
 
 ## 16. What I need from you
 

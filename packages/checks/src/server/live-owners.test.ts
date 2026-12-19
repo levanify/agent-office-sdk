@@ -71,14 +71,28 @@ describe('whose change and whose file it is', () => {
       expect(await acme.boss.on(second).lines(id, { draft })).toEqual(['under the lock', 'b'])
     } finally { await second.close() }
   })
-  it('E04 takes a file for a draft that is saved without a live line, and drops locks of the time before', async () => {
+  it('E04 saves a draft without a live line on either server, and both read the same', async () => {
     const { id } = await begins('Draft takes it', ['a']), draft = idIn(await acme.boss.edit(id, [{ edit: 'insertLine', after: 'L1', line: { text: 'b' } }], { draft: 'new' }), 'draft'), second = openOffice(place)
     try {
-      expect(await acme.boss.on(second).tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }], { draft })).toMatchObject({ refused: 'moved' })
-      await place.database.ask("update artifact set server_until = now() - interval '1 second' where id = $1", [id])
       await acme.boss.on(second).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }], { draft })
-      expect(await acme.boss.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'y' } }], { draft })).toMatchObject({ refused: 'moved' })
+      expect(await acme.boss.lines(id, { draft })).toEqual(['x', 'b'])
+      await place.database.ask("update artifact set server_until = now() - interval '1 second' where id = $1", [id])
+      await acme.boss.on(second).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'y' } }], { draft, baseRevision: 2 })
+      await acme.boss.edit(id, [{ edit: 'setLine', at: 'L2', to: { text: 'z' } }], { draft })
+      for (const its of [office, second]) expect(await acme.boss.on(its).lines(id, { draft })).toEqual(['y', 'z'])
     } finally { await second.close() }
+  })
+  it('E04 answers a person whose line opened in the moment in which the server started', async () => {
+    for (const n of [1, 2, 3]) {
+      const { id, a } = await begins(`Just started ${n}`, ['a'])
+      await place.database.ask('update artifact set server_until = null where id = $1', [id])
+      const started = openOffice(place)
+      try {
+        const { person } = await live(ben.on(started), id, 1, { on: started })
+        person.say(changing(1, 1, [puts(a, 'typed')]))
+        expect(await answered(person, 1)).toMatchObject({ kind: 'changed', change: { revision: 2 } })
+      } finally { await started.close() }
+    }
   })
   it('E05 tells a page that was away for long to load again, without reading all that it missed, and has lost and doubled nothing when another server owns the file', async () => {
     const { id, a } = await begins('Long past', ['a']), agent = await live(ben, id), sent = Array.from({ length: 520 }, (_, n) => `g1-${randomUUID()}-${n + 1}`)

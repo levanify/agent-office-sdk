@@ -6,7 +6,7 @@ import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
-export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId' | 'request' | 'seen'> & { readonly changeId?: string; readonly request?: string; readonly seen?: readonly string[] }
+export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId'> & { readonly changeId?: string }
 type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
 const replies: Readonly<{ readonly [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
