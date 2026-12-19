@@ -1877,6 +1877,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['COLUMNS(INDIRECT("3:3"))', 16384], ['SUM(INDIRECT("C22",FALSE))', 336.5], ['COLUMNS(INDIRECT("R3",FALSE))', 16384], ['ROWS(INDIRECT("S1:S"&4))', 4], ['INDIRECT(T6)', '#N/A'],
   ],
   'ADDRESS': [
+    ['ADDRESS(2,3,1,FALSE,"[Book1]Sheet1")', '[Book1]Sheet1!R2C3'],
     ['ADDRESS(100,16384,-1,1)', '#VALUE!'], ['ADDRESS(-1,16385)', '#VALUE!'], ['ADDRESS(5,16384)', '$XFD$5'], ['ADDRESS(100,16384,4)', 'XFD100'], ['ADDRESS(1,16384,3,T4,"Q1")', '\'Q1\'!R[1]C16384'],
     ['ADDRESS(3.7,27,13)', '#VALUE!'], ['ADDRESS(0,1,-1,FALSE,"Net income")', '#VALUE!'], ['ADDRESS(0,27)', '#VALUE!'], ['ADDRESS(1048577,26,5,TRUE,"Q1")', '#VALUE!'], ['ADDRESS(100,3,13,1,"")', '#VALUE!'],
     ['ADDRESS(1048577,2.2,3,O1)', '#VALUE!'], ['ADDRESS(0,26)', '#VALUE!'], ['ADDRESS(3.7,3)', '$C$3'], ['ADDRESS(-1,3,1.9,FALSE,"2024")', '#VALUE!'], ['ADDRESS(0,703)', '#VALUE!'],
@@ -3123,6 +3124,8 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['FIXED(12345678.125,-1)', '12,345,680'], ['FIXED(999.995,2.9,T4)', '1,000.00'], ['FIXED(1234.5,128)', '#VALUE!'],
   ],
   'DOLLAR': [
+    ['DOLLAR(-0.004,2.9)', '($0.00)'],
+    ['DOLLAR(-0.004)', '($0.00)'],
     ['DOLLAR(-0.5,T4)', '($1)'], ['DOLLAR(12345678.125,5)', '$12,345,678.12500'], ['DOLLAR(1E+12)', '$1,000,000,000,000.00'], ['DOLLAR(0,T4)', '$0'], ['DOLLAR(44.4449,1)', '$44.4'],
     ['DOLLAR(1E+12,-2)', '$1,000,000,000,000'], ['DOLLAR(0)', '$0.00'], ['DOLLAR(S11,-0.5)', '$3'], ['DOLLAR(-1234.567,-0.5)', '($1,235)'], ['DOLLAR(1E+12,0)', '$1,000,000,000,000'],
     ['DOLLAR(999.995,2)', '$1,000.00'], ['DOLLAR(12345678.125,2.9)', '$12,345,678.13'], ['DOLLAR(-1234.567,1)', '($1,234.6)'], ['DOLLAR(S11,2.9)', '$2.68'], ['DOLLAR(S11,5)', '$2.67500'],
@@ -3137,6 +3140,9 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['DOLLAR(999.995,5)', '$999.99500'],
   ],
   'NUMBERVALUE': [
+    ['NUMBERVALUE("1/2/2024")', 45293],
+    ['NUMBERVALUE("(3)")', -3],
+    ['NUMBERVALUE("$5")', 5],
     ['NUMBERVALUE("2.500,27",",",".")', 2500.27], ['NUMBERVALUE("3,5%",",")', 0.035], ['NUMBERVALUE("1 234,5",","," ")', 1234.5], ['NUMBERVALUE("9%%")', 0.0009], ['NUMBERVALUE("")', 0],
     ['NUMBERVALUE("x")', '#VALUE!'], ['NUMBERVALUE("1,2,3")', 123], ['NUMBERVALUE("-4,25",",")', -4.25], ['NUMBERVALUE("1.5.2")', '#VALUE!'], ['NUMBERVALUE("1.5,2")', '#VALUE!'],
     ['NUMBERVALUE("1e3")', 1000], ['NUMBERVALUE(" 1 2 ")', 12], ['NUMBERVALUE("5",".",".")', '#VALUE!'], ['NUMBERVALUE("12,345.67")', 12345.67], ['NUMBERVALUE(T6)', '#N/A'], ['NUMBERVALUE("-5%")', -0.05],

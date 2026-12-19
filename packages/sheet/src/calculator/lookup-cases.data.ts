@@ -45,7 +45,7 @@ export const lookupCases: Readonly<Record<string, readonly (readonly [formula: s
     ['ADDRESS(0,703)', '#VALUE!'], ['ADDRESS(5,16385)', '#VALUE!'], ['ADDRESS(1048577,703,3,1>2,"a\'b")', '#VALUE!'], ['ADDRESS(-1,3,-1,O2,"S")', '#VALUE!'], ['ADDRESS(2,3)', '$C$2'],
     ['ADDRESS(5,1,1)', '$A$5'], ['ADDRESS(0,702,13)', '#VALUE!'], ['ADDRESS(5,3)', '$C$5'], ['ADDRESS(2,16385,3,0,"S")', '#VALUE!'], ['ADDRESS(1048576,703,1,0)', 'R1048576C703'],
     ['ADDRESS(1048577,0)', '#VALUE!'], ['ADDRESS(2,1)', '$A$2'], ['ADDRESS(-1,703,5)', '#VALUE!'], ['ADDRESS(2,2.2,12,0,"")', '#VALUE!'], ['ADDRESS(1048576,0)', '#VALUE!'],
-    ['ADDRESS(1,0,0,1,"")', '#VALUE!'], ['ADDRESS(100,16384,1)', '$XFD$100'], ['ADDRESS(-1,703)', '#VALUE!'], ['ADDRESS(2,3,1,FALSE,"[Book1]Sheet1")', '\'[Book1]Sheet1\'!R2C3'],
+    ['ADDRESS(1,0,0,1,"")', '#VALUE!'], ['ADDRESS(100,16384,1)', '$XFD$100'], ['ADDRESS(-1,703)', '#VALUE!'],
   ],
   'ROWS': [
     ['ROWS(S1:S12)', 12], ['ROWS(S1:X12)', 12], ['ROWS(T2)', 1], ['ROWS(A:A)', 1048576], ['ROWS(3:3)', 1], ['ROWS(S20:U22)', 3], ['ROWS({1,2;3,4;5,6})', 3], ['ROWS(T6)', 1], ['ROWS({1;2})', 2],

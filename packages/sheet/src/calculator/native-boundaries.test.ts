@@ -45,3 +45,20 @@ it('N05 approximate matching orders numbers, text, logical values and blanks wit
   const book = worked({ A1: 1, A2: 9, A5: 4, B1: 'ant', B2: 'lark', C1: '=XLOOKUP("4",A1:A2,B1:B2,,-1)', C2: '=XMATCH("a",A1:A5,1)', C3: '=XMATCH("a",A1:A5,1,-1)', C4: '=XMATCH(D1,A1:A2,-1)', C5: '=XMATCH(TRUE,A1:A5,-1)', C6: '=XMATCH(2,B1:B2,1)', C7: '=XMATCH("4",A1:A5,0)' })
   expect(book.values('C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7')).toEqual(['lark', 3, 4, 2, 2, 1, '#N/A'])
 })
+
+it('N05 TEXT removes an automatic minus after rounding to zero but keeps an explicit negative pattern', () => {
+  const book = worked({ A1: '=TEXT(-1,"#,##0.0,")', A2: '=TEXT(-0.004,"$0.00")', A3: '=TEXT(-0.01,"0.0;(0.0)")', A4: '=DOLLAR(-0.004)', A5: '=TEXT(1/3,"@")', A6: '=TEXT(1E-9,"@")' })
+  expect(book.values('A1', 'A2', 'A3', 'A4', 'A5', 'A6')).toEqual(['0.0', '$0.00', '(0.0)', '($0.00)', '0.333333333', '0.000000001'])
+})
+it('N05 converts currency, accounting negatives and dates with the default separators', () => {
+  const book = worked({ A1: '=NUMBERVALUE("$5")', A2: '=NUMBERVALUE("(3)")', A3: '=NUMBERVALUE("1/2/2024")', A4: '=NUMBERVALUE("2.500,27",",",".")' })
+  expect(book.values('A1', 'A2', 'A3', 'A4')).toEqual([5, -3, 45293, 2500.27])
+})
+it('N05 fits up to twenty characters before converting a numeric argument to exponential notation', () => {
+  const book = worked({ A1: '=CONCATENATE(1E19)', A2: '=CONCATENATE(1E20)', A3: '=CONCATENATE(1E-18)', A4: '=CONCATENATE(1E-19)', A5: '=CONCATENATE(1.23456789012345E-8)' })
+  expect(book.values('A1', 'A2', 'A3', 'A4', 'A5')).toEqual(['10000000000000000000', '1E+20', '0.000000000000000001', '1E-19', '1.23456789012345E-08'])
+})
+it('N05 checks empty inputs, the last search position and external workbook qualifiers', () => {
+  const book = worked({ A1: '=SEARCH("",D1)', A2: '=SEARCH("","a",2)', A3: '=SEARCH("","a")', A4: '=PERCENTRANK(D5:D8,3)', A5: '=ADDRESS(2,3,1,FALSE,"[Book1]Sheet1")', A6: '=ADDRESS(2,3,1,FALSE,"[Book 1]Sheet1")' })
+  expect(book.values('A1', 'A2', 'A3', 'A4', 'A5', 'A6')).toEqual(['#VALUE!', '#VALUE!', 1, '#N/A', '[Book1]Sheet1!R2C3', "'[Book 1]Sheet1'!R2C3"])
+})

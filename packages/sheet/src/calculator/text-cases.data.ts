@@ -139,16 +139,16 @@ export const textCases: Readonly<Record<string, readonly (readonly [formula: str
     ['FIXED(0,5,1)', '0.00000'], ['FIXED(999.995,2.9,T4)', '1,000.00'],
   ],
   'DOLLAR': [
-    ['DOLLAR(12345678.125,5)', '$12,345,678.12500'], ['DOLLAR(0,T4)', '$0'], ['DOLLAR(-0.004)', '$0.00'], ['DOLLAR(0)', '$0.00'], ['DOLLAR(999.995,2)', '$1,000.00'],
+    ['DOLLAR(12345678.125,5)', '$12,345,678.12500'], ['DOLLAR(0,T4)', '$0'], ['DOLLAR(0)', '$0.00'], ['DOLLAR(999.995,2)', '$1,000.00'],
     ['DOLLAR(12345678.125,2.9)', '$12,345,678.13'], ['DOLLAR(S11,5)', '$2.67500'], ['DOLLAR(12345678.125,3)', '$12,345,678.125'], ['DOLLAR(1E+12,-1)', '$1,000,000,000,000'], ['DOLLAR(0.005)', '$0.01'],
     ['DOLLAR(0,2)', '$0.00'], ['DOLLAR(1234.567,1)', '$1,234.6'], ['DOLLAR(1234.567,-2)', '$1,200'], ['DOLLAR(1E+12,-4)', '$1,000,000,000,000'], ['DOLLAR(0,5)', '$0.00000'], ['DOLLAR(0,0)', '$0'],
     ['DOLLAR(1234.567,5)', '$1,234.56700'], ['DOLLAR(999.995,1)', '$1,000.0'], ['DOLLAR(12345678.125,-1)', '$12,345,680'], ['DOLLAR(-0.004,-1)', '$0'], ['DOLLAR(-0.004,-0.5)', '$0'], ['DOLLAR(0,-4)', '$0'],
-    ['DOLLAR(-0.004,2.9)', '$0.00'], ['DOLLAR(999.995,5)', '$999.99500'],
+    ['DOLLAR(999.995,5)', '$999.99500'],
   ],
   'NUMBERVALUE': [
     ['NUMBERVALUE("2.500,27",",",".")', 2500.27], ['NUMBERVALUE("3,5%",",")', 0.035], ['NUMBERVALUE("1 234,5",","," ")', 1234.5], ['NUMBERVALUE("9%%")', 0.0009], ['NUMBERVALUE("x")', '#VALUE!'],
-    ['NUMBERVALUE("-4,25",",")', -4.25], ['NUMBERVALUE("1.5.2")', '#VALUE!'], ['NUMBERVALUE("1.5,2")', '#VALUE!'], ['NUMBERVALUE("$5")', '#VALUE!'], ['NUMBERVALUE("1e3")', 1000],
-    ['NUMBERVALUE("(3)")', '#VALUE!'], ['NUMBERVALUE(" 1 2 ")', 12], ['NUMBERVALUE("5",".",".")', '#VALUE!'], ['NUMBERVALUE("1/2/2024")', '#VALUE!'], ['NUMBERVALUE(T6)', '#N/A'],
+    ['NUMBERVALUE("-4,25",",")', -4.25], ['NUMBERVALUE("1.5.2")', '#VALUE!'], ['NUMBERVALUE("1.5,2")', '#VALUE!'], ['NUMBERVALUE("1e3")', 1000],
+    ['NUMBERVALUE(" 1 2 ")', 12], ['NUMBERVALUE("5",".",".")', '#VALUE!'], ['NUMBERVALUE(T6)', '#N/A'],
     ['NUMBERVALUE("-5%")', -0.05], ['NUMBERVALUE("5","")', '#VALUE!'],
   ],
 }
