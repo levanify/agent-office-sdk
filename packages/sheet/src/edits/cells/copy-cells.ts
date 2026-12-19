@@ -44,7 +44,7 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   touches: (book, { from, area, pasted, bring }) => {
     const touches = new Touches(book), here = hereOf(book, from, area), sheet = book.sheet(pasted.sheet)
     if (here !== undefined) for (const what of ['content', 'meaning', 'existence'] as const) touches.boxes(here.sheet, [here.box], 'uses', what)
-    if (here !== undefined && bring !== undefined) { touches.linksAndRules(here.sheet, [here.box], 'uses'); if (bring.notes) touches.notes(here.sheet, [here.box], 'uses') }
+    if (here !== undefined && bring !== undefined) { touches.boxes(here.sheet, [here.box], 'uses', 'format'); touches.linksAndRules(here.sheet, [here.box], 'uses'); if (bring.notes) touches.notes(here.sheet, [here.box], 'uses') }
     touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)), 'may grow')
     if (sheet !== undefined) touches.looks(sheet, pasted.looks)
     usesTaken(touches, book, pasted.taken)

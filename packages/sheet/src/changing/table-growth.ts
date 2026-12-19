@@ -61,15 +61,16 @@ export function growthOf(sheet: SheetReader, table: Table, box: Box, arriving: A
   }
   return { next: undefined, stopped }
 }
-export interface GrownTable { readonly table: Table; readonly read: readonly Box[]; readonly columns: readonly ColumnKey[] }
+export interface GrownTable { readonly table: Table; readonly taken: readonly Box[]; readonly read: readonly Box[]; readonly columns: readonly ColumnKey[] }
 export const growthsBy = (sheet: SheetReader, arriving: Arriving): readonly GrownTable[] => tableBoxes(sheet).map(({ table, box }) => {
-  const read: Box[] = [], columns: ColumnKey[] = []
+  const read: Box[] = [], taken: Box[] = [], columns: ColumnKey[] = []
   let now = box
   for (;;) {
     const { next, stopped } = growthOf(sheet, table, now, arriving)
     addAll(read, stopped)
-    if (next === undefined) return { table, read, columns }
+    if (next === undefined) return { table, taken, read, columns }
     const { line } = next, added = next.way === 'right' ? sheet.columns.keyAt(line.fromColumn) : undefined
+    taken.push(line)
     if (added !== undefined) columns.push(added)
     if (next.way === 'right' && table.headings) read.push({ ...line, toRow: line.fromRow })
     if (next.way === 'down') for (const { column, formula } of table.columns) { const at = formula === undefined ? undefined : sheet.columns.positionOf(column); if (at !== undefined) read.push({ ...line, fromColumn: at, toColumn: at }) }

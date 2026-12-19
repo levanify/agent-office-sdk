@@ -61,8 +61,9 @@ export class Touches {
       const written = new Map(table.headings ? list.flatMap((c) => (c.row === table.area.fromRow ? [[c.column, wantedHeading(c)] as const] : [])) : [])
       for (const [column, { tried }] of namesWritten(table, written)) this.headings(table, [...tried, ...table.columns.flatMap((c) => (c.column === column ? [c.name] : []))])
     }
-    if (tables === 'may grow' && sheet.parts.tables.length > 0) for (const { table, read, columns } of growthsBy(sheet, new Arriving(sheet, list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined }))))) {
+    if (tables === 'may grow' && sheet.parts.tables.length > 0) for (const { table, taken, read, columns } of growthsBy(sheet, new Arriving(sheet, list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined }))))) {
       this.boxes(sheet, read, 'uses', 'content')
+      this.boxes(sheet, taken, 'uses', 'existence')
       const wanted = columns.map((column) => { const own = list.find((c) => c.row === table.area.fromRow && c.column === column); return table.headings ? own === undefined ? headingText(sheet.cell(table.area.fromRow, column)) : wantedHeading(own) : '' })
       this.headings(table, namesAdded(table, wanted).flatMap((given) => given.tried), 'uses')
     }
