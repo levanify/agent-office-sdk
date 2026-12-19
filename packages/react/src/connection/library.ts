@@ -1,4 +1,4 @@
-import { fileKinds, type FileKind } from '@office/core'
+import { fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
@@ -20,14 +20,13 @@ const nothingChanged = (): Changed => ({ isAll: false, named: new Set() })
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
-const entryKinds: readonly EntryKind[] = ['spreadsheet', 'deck', 'document', 'folder', 'workspace']
+const entryKinds: readonly EntryKind[] = [...fileKinds, 'folder', 'workspace']
 const kindOf = (word: string): EntryKind | undefined => entryKinds.find((kind) => kind === word)
 const entriesFrom = (items: readonly (Lately & { readonly id: string; readonly type: string; readonly title: string })[]): readonly Entry[] =>
   items.flatMap(({ id, type, title, at, by, review }) => { const kind = kindOf(type); return kind === undefined ? [] : [{ id, kind, title, at, by, review }] })
 export const isFile = (kind: EntryKind): boolean => fileKinds.some((k) => k === kind)
-const endings: Readonly<Record<string, FileKind>> = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', csv: 'spreadsheet', tsv: 'spreadsheet', pptx: 'deck', docx: 'document' }
-export const acceptedEndings = (): string => Object.keys(endings).map((ending) => `.${ending}`).join(',')
-export function kindOfName(name: string): FileKind | undefined { return endings[name.split('.').at(-1)?.toLowerCase() ?? ''] }
+export const acceptedEndings = (): string => fileKinds.flatMap((kind) => fileFormats[kind].endings.map((ending) => `.${ending}`)).join(',')
+export const kindOfName = fileKindForName
 
 export class Library {
   readonly #wire: Wire

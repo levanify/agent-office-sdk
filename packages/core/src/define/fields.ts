@@ -1,9 +1,22 @@
 import { z } from 'zod'
+import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
 export const kinds = [...fileKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]
+
+export const fileFormats = frozen({
+  spreadsheet: { title: 'Spreadsheet', icon: 'sheet', office: 'Excel file', csv: true, endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'] },
+  deck: { title: 'Deck', icon: 'deck', office: 'PowerPoint file', csv: false, endings: ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm'] },
+  document: { title: 'Document', icon: 'doc', office: 'Word file', csv: false, endings: ['docx', 'docm', 'dotx', 'dotm'] },
+} as const satisfies Record<FileKind, { readonly title: string; readonly icon: string; readonly office: string; readonly csv: boolean; readonly endings: readonly string[] }>)
+export function fileKindForName(name: string): FileKind | undefined {
+  const dot = name.lastIndexOf('.')
+  if (dot < 0) return undefined
+  const ending = name.slice(dot + 1).toLowerCase()
+  return fileKinds.find((kind) => fileFormats[kind].endings.some((item) => item === ending))
+}
 
 export const id = z.string().max(200).describe('An ID we gave you. Do not take it apart')
 export const version = z.int().nonnegative()

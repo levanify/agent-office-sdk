@@ -1,5 +1,5 @@
 import type { PictureCutter } from '@office/draw'
-import { refuse, type Refusal } from '@office/core'
+import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
 import type { Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -13,7 +13,7 @@ import { writeWorkbook } from './write-workbook.ts'
 
 export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
 export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly { readonly place: string; readonly state: NotCurrent['state']; readonly lastKnown?: string | number | boolean | null; readonly confirmable?: true; readonly formulaRemoved?: true; readonly noted: boolean }[] }
-export const officeEndings = ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'] as const
+export const officeEndings = fileFormats.spreadsheet.endings
 const beforeEnding = (name: string): string => name.replace(/\.[^.]+$/, '')
 
 export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {

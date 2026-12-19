@@ -30,24 +30,22 @@ export interface Followed { readonly at: Place | undefined; readonly hasMoved: b
 export type TrailOf = (happened: readonly Happened[], way?: 'on' | 'back') => (place: Place, since: number) => Followed
 export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 
-export interface ServedType<Reader, Writer extends Reader> {
+type OptionalProvider<T> = T | { readonly [Key in keyof T]?: never }
+export type ServedType<Reader, Writer extends Reader> = ArtifactProvider<Reader, Writer> & OptionalProvider<OfficeProvider<Reader>> & OptionalProvider<LinkProvider<Reader>>
+
+interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly name: FileKind
   readonly core: ArtifactType<string, Reader, Writer>
   readonly common: readonly string[]
-  readonly endings: readonly string[]
-  readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
-  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
-  readonly pages: (reader: Reader, place: string | undefined, title: string) => Pages | Refusal
+  readonly pages?: (reader: Reader, place: string | undefined, title: string) => Pages | Refusal
   readonly seen?: (reader: Reader, place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined
-  readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined
+  readonly valueAt?: (reader: Reader, address: string) => SourceValue | undefined
   readonly marks: (reader: Reader) => (place: Place) => string | undefined
-  readonly links: (reader: Reader) => readonly PlacedLink[]
-  readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
-  readonly cites: (reader: Reader) => readonly CitedFile[]
+  readonly cites?: (reader: Reader) => readonly CitedFile[]
   readonly leftAsItWas?: (reader: Reader, edits: readonly RawEdit[]) => readonly string[]
   readonly changed: (reader: Reader, recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
@@ -65,4 +63,15 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly trail?: TrailOf
   readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]
   readonly changeFor: (recorded: Recorded, role: Role, reader: Reader) => Recorded | 'open it again'
+}
+
+interface OfficeProvider<Reader> {
+  readonly endings: readonly string[]
+  readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
+  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
+}
+
+interface LinkProvider<Reader> {
+  readonly links: (reader: Reader) => readonly PlacedLink[]
+  readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
 }

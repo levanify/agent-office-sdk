@@ -23,7 +23,9 @@ it('U01 F02 D06 W01 matches customer import choices with all three deployed file
 
 it('U01 an engine without Office or page providers cannot advertise or serve those formats', () => {
   const { endings, readOffice, writeOffice, pages, seen, links, linksShown, cites, valueAt, ...basic } = notesType
-  expect([endings, readOffice, writeOffice, pages, seen, links, linksShown, cites, valueAt].some(Boolean)).toBe(true)
+  expect(endings).toEqual(['txt'])
+  expect(seen).toBeUndefined()
+  for (const provider of [readOffice, writeOffice, pages, links, linksShown, cites, valueAt]) expect(provider).toBeTypeOf('function')
   const type = serve(basic), file = type.open(type.empty('Test'))
   expect(type.endings).toEqual([])
   expect(type.capabilities).toMatchObject({ office: false, pages: false, links: false, citations: false, view: false, values: false })

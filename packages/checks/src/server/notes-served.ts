@@ -13,6 +13,7 @@ const markAt = (file: NotesReader, place: Place): string | undefined => {
 const Signed = z.object({ remark: z.object({ by: z.string() }) })
 const ranks = { viewer: 1, commenter: 2, editor: 3, owner: 4 } as const
 const remarksFor = (file: NotesReader, rank: number) => [...file.remarks.values()].filter((r) => rank >= (r.secret ? 3 : 2))
+const links = (file: NotesReader) => file.order.flatMap((id, i) => { const c = file.lines.get(id); return c?.kind === 'linked' ? [{ id, shownAt: `L${i + 1}`, artifact: c.source.artifact, address: Address.parse(c.source.address), sourcePlace: placeFrom(c.source.place), revision: c.source.at, mark: c.source.mark, shown: String(c.number) }] : [] })
 export const notesType: ServedType<NotesReader, Notes> = {
   name: 'document', core: notesCore, withoutNumbers: () => [], common: ['setLine', 'insertLine'], endings: ['txt'],
   readOffice: (bytes, name) => {
@@ -52,8 +53,7 @@ export const notesType: ServedType<NotesReader, Notes> = {
     const number = place === totalPlace ? file.results.total : content === undefined || content.kind === 'text' ? undefined : content.number
     return mark === undefined || number === undefined ? undefined : { mark, format: undefined, rows: [[{ kind: 'number', number: Amount.parse(number) }]], shown: [[String(number)]], old: false }
   },
-  links: (file) => file.order.flatMap((id, i) => { const c = file.lines.get(id); return c?.kind === 'linked' ? [{ id, shownAt: `L${i + 1}`, artifact: c.source.artifact, address: Address.parse(c.source.address), sourcePlace: placeFrom(c.source.place), revision: c.source.at, mark: c.source.mark, shown: String(c.number) }] : [] }),
-  linksShown: (file) => notesType.links(file),
+  links, linksShown: links,
   cites: () => [],
   changed: (file, recorded, { most }) => {
     const written = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [t.writes] : []))), out = [...written].flatMap((place) => { const at = nameOfPlace(file, place), id = file.order.find((x) => placeOf(x) === place), c = id === undefined ? undefined : file.lines.get(id); return at === undefined || c === undefined ? [] : [{ place, shownAt: at, now: cellOf(c), wrote: true as const }] })

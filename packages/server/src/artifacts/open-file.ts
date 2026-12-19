@@ -44,6 +44,7 @@ export interface OpenFile {
 }
 export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
 export interface Served {
+  readonly capabilities: Readonly<Record<'office' | 'pages' | 'view' | 'links' | 'citations' | 'values', boolean>>
   readonly name: FileKind
   readonly common: readonly string[]
   readonly endings: readonly string[]
@@ -63,6 +64,8 @@ function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: 
   return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i]) ? change : { ...change, recorded: { ...change.recorded, ...now } }
 }
 export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
+  const noOffice = (): Refusal => refuse('unsupported', `A ${type.name} has no Office file provider`)
+  const capabilities = Object.freeze({ office: type.readOffice !== undefined, pages: type.pages !== undefined, view: type.seen !== undefined, links: type.links !== undefined, citations: type.cites !== undefined, values: type.valueAt !== undefined })
   const open = (snapshot: Uint8Array): OpenFile => {
     const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role, cut?: PictureCutter): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader)
     return {
@@ -75,19 +78,19 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       settle: (context) => file.settle(context),
       settledWith: (unsettled, context) => file.settledWith(unsettled, context),
       save: () => file.save(),
-      writeOffice: (how) => type.writeOffice(file.reader, how),
+      writeOffice: (how) => type.writeOffice?.(file.reader, how) ?? noOffice(),
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
-      pages: (place, title) => type.pages(file.reader, place, title),
+      pages: (place, title) => type.pages?.(file.reader, place, title) ?? refuse('unsupported', `A ${type.name} has no page provider`),
       seen: (place) => type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),
-      valueAt: (address) => type.valueAt(file.reader, address),
+      valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),
       marks: () => type.marks(file.reader),
-      links: (role = 'owner') => type.links(shownTo(role)),
-      linksShown: (role, place) => type.linksShown(shownTo(role), place),
-      cites: (role = 'owner') => type.cites(shownTo(role)),
+      links: (role = 'owner') => type.links?.(shownTo(role)) ?? [],
+      linksShown: (role, place) => type.linksShown?.(shownTo(role), place) ?? [],
+      cites: (role = 'owner') => type.cites?.(shownTo(role)) ?? [],
       leftAsItWas: (edits) => type.leftAsItWas?.(file.reader, edits) ?? [],
       changed: (recorded, asked) => type.changed(file.reader, recorded, asked),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
@@ -113,7 +116,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
     }
   }
   return Object.freeze({
-    name: type.name, common: type.common, endings: type.endings, readOffice: type.readOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })), open,
+    name: type.name, common: type.common, capabilities, endings: type.endings ?? [], readOffice: type.readOffice ?? noOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })), open,
     edits: type.core.edits.map((e) => ({ name: e.name, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
     records: [...type.core.edits, ...type.core.inverses].flatMap((s) => [s, ...s.older].map((o) => `${s.name} ${o.version}`)),
     empty: (title: string) => type.core.empty(title),

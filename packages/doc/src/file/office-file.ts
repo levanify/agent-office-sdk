@@ -1,5 +1,5 @@
 import type { PictureCutter } from '@office/draw'
-import { refuse, type Refusal } from '@office/core'
+import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readDocument } from './read-document.ts'
@@ -10,7 +10,7 @@ import { writeDocument, type PageOf } from './write-document.ts'
 export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
 export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | null }
 export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
-export const endings = ['docx', 'docm', 'dotx', 'dotm'] as const
+export const endings = fileFormats.document.endings
 
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
