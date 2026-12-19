@@ -38,7 +38,7 @@ function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): Dr
   if (held === undefined) return 'it is of a newer kind'
   const { files, broken } = freshChart(book, held), opened = openChart(files), name = nameIn(drawing, 'A chart')
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
-  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), old = oldCells(book, files)
+  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book), 'sheet'), old = oldCells(book, files)
   return { readsCells: true, instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
 const isLeftOut = ({ kept }: Drawing): boolean => kept !== undefined && /\shidden="(?:1|true)"/.test(/<xdr:cNvPr [^>]*>/.exec(kept)?.[0] ?? '') && !kept.includes('a14:compatExt')

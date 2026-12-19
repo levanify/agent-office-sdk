@@ -1,4 +1,4 @@
-import { child } from '@office/ooxml'
+import { child, element, type Element } from '@office/ooxml'
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
@@ -77,8 +77,10 @@ function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trende
   }
   return plot.groups.flatMap((g) => g.series.map((s): Trended => { const { categories, scale } = sideOf(g, space); return { kept: s.kept, curved: scale.log, spots: (categories?.order ?? []).flatMap((row) => { const y = numberAt(s.values, row); return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y }] }), placed: (p) => (scale.log && p.y <= 0 ? undefined : { x: p.x, y: scale.place(p.y) }) } }))
 }
-export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: ChartTheme): DrawnChart {
-  const { spec } = chart, words = new ChartWords(fonts, theme, spec.words), looks = new LookPainter(theme), pens: Pens = { words, looks, labels: new LabelPainter(words, looks, frame, spec.from1904) }, out: Instruction[] = [...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, spec.look, {})]
+const inked = (name: string, shade: readonly Element[] = []): Element => element('a:solidFill', {}, [element('a:schemeClr', { val: name }, [...shade])])
+const unsaidOnSheets = (): Element => element('c:spPr', {}, [inked('bg1'), element('a:ln', { w: 9_525 }, [inked('tx1', [element('a:tint', { val: 75_000 })])])])
+export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: ChartTheme, on: 'sheet' | 'page' = 'page'): DrawnChart {
+  const { spec } = chart, words = new ChartWords(fonts, theme, spec.words), looks = new LookPainter(theme), pens: Pens = { words, looks, labels: new LabelPainter(words, looks, frame, spec.from1904) }, out: Instruction[] = [...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, spec.look ?? (on === 'sheet' ? unsaidOnSheets() : undefined), {})]
   if (frame.width < tightest || frame.height < tightest) return { instructions: out, notExact: [] }
   const edge = Math.min(widestEdge, frame.width / 8, frame.height / 8)
   const title = titleOf(spec), top = title === undefined ? undefined : drawTitle(title, frame, pens, spec.words !== undefined), start = top === undefined ? edge : Math.min(top.below, frame.height * 0.5)

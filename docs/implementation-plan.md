@@ -733,6 +733,7 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 - **A written minimum of 0 goes away when an edit here brings a number below 0**, also through a link or a row that is shown again. The reply says so, and undo brings the 0 back. A 0 that a person asked for looks the same in the file, and goes away too. Any other minimum stays, and the reply and the panel say that numbers lie outside the axis. A 0 that a person sets while a hidden row already holds a number below 0 also stays when the row is shown.
 - **We have not tried what Excel does when somebody types a negative number there into a chart with a written minimum of 0.** We expect that it keeps the minimum and draws no column. A file saved like that is drawn the same here, and its notes say that numbers lie outside the axis.
 - **Blank cells and `#N/A` follow [Excel's own pictures](https://peltiertech.com/plot-blank-cells-na-in-excel-charts/), kind by kind.** For example, a stacked line or area always drops to zero. There is no setting in Excel for a gap there. Older versions of Excel, and LibreOffice, also drop a plain area to zero where the setting says "gap".
+- **A chart on a sheet whose file does not say how its area looks** (no `c:spPr`) gets a white area and a thin grey frame. We compared this with LibreOffice only, not with Excel. In decks and documents nothing is drawn there.
 
 We do not know these for certain, because no public source shows them:
 

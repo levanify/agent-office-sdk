@@ -31,10 +31,11 @@ async function inside(run, length) {
   process.exit(0)
 }
 async function watch(name, run, length) {
-  const told = { chains: 0, steps: 0, wrong: 0, last: seed - 1, worked: 0 }, sums = {}, from = Date.now()
+  const told = { chains: 0, steps: 0, wrong: 0, last: seed - 1, worked: 0, spoke: Date.now() }, sums = {}, from = Date.now()
+  const sofar = () => `${name}: ${told.chains} chains with ${told.steps} steps from seed ${seed} to ${told.last}, ${told.wrong} wrong${Object.entries(sums).map(([what, n]) => `, ${what} ${n}`).join('')}, ${Math.round((Date.now() - from) / 1_000)} s, ${Math.round(told.worked)} s of work. Go on with --seed ${told.last + 1}`
   const command = (at) => [...process.execArgv, '--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), name, '--inside', '--seed', String(at), '--steps', String(steps - told.steps), '--chains', String(chains - (at - seed)), '--length', String(length), '--most', String(most - told.wrong), '--shorten-minutes', values['shorten-minutes'], ...(only === undefined ? [] : ['--only', values.only])]
   for (let at = seed, isOver = false; !isOver;) {
-    const child = spawn(process.execPath, command(at), { stdio: ['ignore', 'pipe', 'inherit'] }), state = { now: at, hung: 0, timer: undefined }, ended = new Promise((go) => { child.on('close', go) }), stops = () => { child.kill('SIGKILL'); process.exit(1) }
+    const child = spawn(process.execPath, command(at), { stdio: ['ignore', 'pipe', 'inherit'] }), state = { now: at, hung: 0, timer: undefined }, ended = new Promise((go) => { child.on('close', go) }), stops = () => { child.kill('SIGKILL'); console.log(`Stopped. ${sofar()}`); process.exit(1) }
     const wait = (seconds) => { clearTimeout(state.timer); state.timer = setTimeout(() => { state.hung = seconds; child.kill('SIGKILL') }, seconds * 1_000) }
     for (const stop of ['SIGINT', 'SIGTERM']) process.on(stop, stops)
     wait(longest)
@@ -51,7 +52,7 @@ async function watch(name, run, length) {
       told.chains++; told.steps += taken; told.last = played
       for (const [what, n] of Object.entries(counts)) sums[what] = (sums[what] ?? 0) + n
       if (wrong !== undefined) { told.wrong++; console.log(`${name}, seed ${played}: ${wrong.slice(0, 1_500)}`) }
-      if (told.chains % 200 === 0) console.log(`${told.steps} steps, seed ${played}`)
+      if (Date.now() - told.spoke > 120_000) { told.spoke = Date.now(); console.log(`${told.steps} steps, seed ${played}, ${told.wrong} wrong`) }
     }
     clearTimeout(state.timer)
     const code = await ended
@@ -64,7 +65,7 @@ async function watch(name, run, length) {
     at = state.now + 1
     isOver = told.chains === 0 && state.now === seed && state.hung === 0 || only !== undefined || told.wrong >= most || at - seed >= chains
   }
-  console.log(`${name}: ${told.chains} chains with ${told.steps} steps from seed ${seed} to ${told.last}, ${told.wrong} wrong${Object.entries(sums).map(([what, n]) => `, ${what} ${n}`).join('')}, ${Math.round((Date.now() - from) / 1_000)} s, ${Math.round(told.worked)} s of work. Go on with --seed ${told.last + 1}`)
+  console.log(sofar())
   return told.wrong === 0 && told.chains > 0
 }
 

@@ -184,14 +184,16 @@ describe('work that somebody has begun and not finished', () => {
     file.close()
   })
   it('U08 lets a person type on while the page signs in again, when only the session has ended', async () => {
-    let told = 0, turn = 0
-    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => ++turn === 2 ? pause(400).then(() => Promise.reject(new Failure('signed_out', 'Sign in again'))) : Promise.resolve('t'))
+    let told = 0, isOver = false
+    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => isOver ? Promise.reject(new Failure('signed_out', 'Sign in again')) : Promise.resolve('t'))
     await ready(file)
-    const draft = begin(file, 'a', '1')
-    draft.typed('half ')
-    const seen: unknown[] = [], stop = file.subscribe(() => { seen.push(file.view().ended) })
+    const draft = begin(file, 'a', '1'), seen: unknown[] = [], stop = file.subscribe(() => { seen.push(file.view().ended) })
+    draft.typed('6')
+    isOver = true
     server.closeAll('no_access')
+    await until(() => file.view().line === 'offline', 'the session is over')
     draft.typed('7')
+    isOver = false
     file.refresh()
     await until(() => file.view().line === 'connected', 'it is there again')
     await pause(1_600)

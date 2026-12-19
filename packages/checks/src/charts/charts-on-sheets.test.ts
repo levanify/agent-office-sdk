@@ -1,6 +1,6 @@
 import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
-import { chartSays, loadFonts, openChart, shelfContext, type Chart, type ChartSays, type FontBook } from '@office/draw'
-import { attribute, everyElement, OfficePackage, readXml, type Element } from '@office/ooxml'
+import { chartSays, drawChart, loadFonts, plainTheme, openChart, shelfContext, type Chart, type ChartSays, type FontBook } from '@office/draw'
+import { attribute, element, everyElement, OfficePackage, readXml, type Element } from '@office/ooxml'
 import { chartsRead, emptyWorkbook, readSheet, readWorkbook, sheet as sheetType, SheetMetrics, viewInstructions, writeWorkbook, type Workbook } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -81,6 +81,19 @@ describe('charts on a sheet', () => {
     expect([least(file), least(file.again())]).toEqual([undefined, undefined])
     back()
     expect([least(file), least(file.again())]).toEqual([0, 0])
+  })
+  it('H14 draws a white area and a grey frame for a chart on a sheet whose file does not say how its area looks, and follows a file that does', () => {
+    const file = newBook()
+    file.add('column', whole)
+    const { files } = chartsRead(file.book).charts, held = files(String(chartsRead(file.book).charts.find('Sheet1!Chart 1')))
+    const area = (looks: readonly Element[], on: 'sheet' | 'page'): readonly unknown[] => {
+      const found = held === undefined ? undefined : openChart({ ...held, xml: { ...held.xml, children: [...held.xml.children.filter((c) => typeof c === 'string' || c.name !== 'c:spPr'), ...looks] } })
+      if (found?.kind !== 'editable') throw new Error('The chart cannot be read')
+      return drawChart(found.chart, { x: 0, y: 0, width: 480, height: 288 }, fonts, plainTheme(), on).instructions.filter((i) => i.kind === 'path' && i.path.startsWith('M0 0H480'))
+    }
+    expect(area([], 'sheet')).toMatchObject([{ fill: { colour: '#FFFFFF' } }, { stroke: { width: 0.75 } }])
+    expect(area([], 'page')).toEqual([])
+    expect(area([element('c:spPr', {}, [element('a:noFill'), element('a:ln', {}, [element('a:noFill')])])], 'sheet')).toEqual([])
   })
   it('H14 keeps a minimum of zero that stands in a file beside a number below zero, because Excel does', () => {
     const file = newBook()
