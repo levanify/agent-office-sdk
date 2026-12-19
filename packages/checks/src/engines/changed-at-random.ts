@@ -59,9 +59,10 @@ export function changeAtRandom(file: OpenSheet, turns: Turns, length: number): C
   const weights = kinds.flatMap((kind) => Array.from({ length: kind[1] }, () => kind))
   if (!asks([{ edit: 'addSheet', name: ours }, { edit: 'setCalculation', loops: true, loopCount: 100, loopChange: 1e-9 }, ...names.map((name) => ({ edit: 'setName', name, means: `${quotedSheet(ours)}!A1` })), { edit: 'setCells', at: `${quotedSheet(ours)}!A1`, values: Array.from({ length: rows }, (_, i) => [i % 4, 1]) }], -1)
     && !asks([{ edit: 'addSheet', name: ours }, ...names.map((name) => ({ edit: 'setName', name, means: `${quotedSheet(ours)}!A1` })), { edit: 'setCells', at: `${quotedSheet(ours)}!A1`, values: Array.from({ length: rows }, (_, i) => [i % 4, 1]) }], -2)) return { counts, wrong: 'The sheet for the run was refused' }
+  const inCircles = (): number => calculatorOf(file.reader)?.loops().length ?? 0, takeBack = (): void => { const last = undo.pop(); if (last !== undefined) { file.accept(last, atNine, {}, 'undo'); add('new circles taken back') } }
   for (const step of turns.steps(length)) {
     const [kind, , make] = weights[random(weights.length)] ?? ['none', 0, () => ({ says: '', edits: [] })], last = random(6) === 0 && undo.length > 1 ? undo.pop() : undefined
-    if (last !== undefined) { turns.say('undo'); add('undone'); file.accept(last, atNine, {}, 'undo') } else { const { says, edits } = make(); turns.say(`${kind}: ${says}`); add(asks(edits, step) ? kind : 'refused') }
+    if (last !== undefined) { turns.say('undo'); add('undone'); file.accept(last, atNine, {}, 'undo') } else { const { says, edits } = make(), circles = inCircles(); turns.say(`${kind}: ${says}`); add(asks(edits, step) ? kind : 'refused'); if (kind !== 'circles' && inCircles() > circles) takeBack() }
     const wrong = unlikeAFullCalculation(file.reader)
     if (wrong !== undefined) return { counts, wrong: `After change ${step + 1} (${last === undefined ? kind : 'undo'}): ${wrong}` }
     add('compared')
