@@ -153,6 +153,20 @@ describe('a spreadsheet on the real server', () => {
     await mcp.do('undo', { of: [idIn(clear, 'change')] })
     expect((await values(http))[0]?.[0]).toBe('#SPILL!')
   })
+  it('N05 E03 redraws a generated matrix over MCP and reproduces the original seed over HTTP', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Seeded inputs' }))
+    const seed = { edit: 'setCalculation', seed: 19 }
+    await http.edit(id, [seed, { edit: 'setCells', at: 'Sheet1!A1', values: [['=RANDARRAY(2,3)']] }])
+    const read = async (caller: Caller) => listIn(await caller.read(id, { place: 'Sheet1!A1:C2' }), 'cells', z.array(Any)).flat().map((c) => c['value'])
+    const before = await read(mcp)
+    expect(before).toHaveLength(6)
+    expect(before.every((n) => typeof n === 'number' && n >= 0 && n < 1)).toBe(true)
+    await mcp.edit(id, [{ edit: 'recalculate', random: true }])
+    expect(await read(http)).not.toEqual(before)
+    await http.edit(id, [seed])
+    expect(await read(mcp)).toEqual(before)
+  })
   it('N12 E03 finds the same principal for a monthly payment over HTTP and MCP, refuses an impossible target and undoes only the accepted solve', async () => {
     const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
     const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Payments' }))

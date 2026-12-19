@@ -120,6 +120,10 @@ export const mathsCases: Readonly<Record<string, readonly (readonly [formula: st
   'RAND': [
     ['RAND()>=0', true], ['RAND()<1', true],
   ],
+  'RANDARRAY': [
+    ['ROWS(RANDARRAY(3,2))', 3], ['COLUMNS(RANDARRAY(3,2))', 2], ['RANDARRAY()>=0', true], ['RANDARRAY()<1', true],
+    ['SUM(RANDARRAY(2,3,5,5,TRUE))', 30], ['RANDARRAY(1,1,5,1)', '#VALUE!'], ['RANDARRAY(1,D1)', '#DIV/0!'],
+  ],
   'RANDBETWEEN': [
     ['RANDBETWEEN(3,3)', 3], ['RANDBETWEEN(1.2,2)', 2], ['RANDBETWEEN("x",2)', '#VALUE!'], ['RANDBETWEEN(1,D1)', '#DIV/0!'], ['AND(RANDBETWEEN(-5,5)>=-5,RANDBETWEEN(-5,5)<=5)', true],
     ['RANDBETWEEN(-7.9,-7)', -7], ['MOD(RANDBETWEEN(1,100),1)', 0],
