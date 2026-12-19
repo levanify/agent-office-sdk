@@ -19,7 +19,7 @@ describe('formulas that take very long', () => {
   const told: unknown[] = []
   let its: RealOffice, acme: Company, bolt: Company, agent: Caller
   beforeAll(async () => {
-    its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }) })
+    its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }, { secondsToStart: 300 }) })
     acme = await company(its.office, 'acme'); bolt = await company(its.office, 'bolt'); agent = await agentOf(acme.boss)
   }, 600_000)
   afterAll(async () => { await its.close() })

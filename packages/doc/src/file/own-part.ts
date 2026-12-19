@@ -3,6 +3,7 @@ import { Link, Source, type MarginReader } from '@office/draw'
 import { bytesOfText, element, everyElement, readXml, textOf, textOfBytes, writeXml, type Element, type Node } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../model/doc.ts'
+import { readLinked } from './linked-in-files.ts'
 import { blockHolding, bookmark, rangeOf, type Mark } from '../model/marks.ts'
 import { relationTypes, type Part } from '../model/parts.ts'
 import { paragraphsIn } from '../model/flow.ts'
@@ -19,10 +20,10 @@ export const ownPath = (doc: DocReader): string | undefined => doc.part(doc.main
 
 export function readOwnPart(doc: Doc): void {
   const path = ownPath(doc), content = path === undefined ? undefined : doc.part(path)?.content
-  if (path === undefined || content?.kind !== 'bytes') return
+  if (path === undefined || content?.kind !== 'bytes') { readLinked(doc, []); return }
   const read = Held.safeParse(jsonIn(textOf(readXml(textOfBytes(content.bytes)))))
   forget(doc, path)
-  if (!read.success) return
+  if (!read.success) { readLinked(doc, []); return }
   const held = read.data, anchors = new Map<string, string>()
   for (const m of held.marks) {
     const block = blockHolding(doc, (e) => e.name === 'w:bookmarkStart' && e.attributes['w:name'] === m.name), wanted = block === undefined ? undefined : around(doc, block, m.element)
@@ -30,9 +31,9 @@ export function readOwnPart(doc: Doc): void {
   }
   const moved = (at: UserText): UserText => UserText.parse(anchors.get(at) ?? at)
   for (const link of held.links) {
-    const own = blockHolding(doc, (e) => e.name === 'w:tag' && e.attributes['w:val'] === `office:${link.id}`)
-    if (own !== undefined || anchors.has(link.at)) doc.margin.putLink(link.id, { ...link, at: own === undefined ? moved(link.at) : UserText.parse(`${own}/${link.id}`) })
+    if (anchors.has(link.at)) doc.margin.putLink(link.id, { ...link, at: moved(link.at) })
   }
+  readLinked(doc, held.links)
   for (const source of held.sources) if (anchors.has(source.at)) doc.margin.putSource(source.id, { ...source, at: moved(source.at) })
   dropOwnMarks(doc, held.marks.map((m) => m.name))
 }

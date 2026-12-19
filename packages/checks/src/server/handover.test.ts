@@ -211,7 +211,7 @@ describe('letting an agent decide one merge', () => {
     expect(await other.merge()).toMatchObject({ status: 'merged' })
     expect([await boss.lines(other.id), await boss.lines(second)]).toEqual([['12', '20'], ['5', '2']])
     const whole = await request(other.id)
-    expect(whole?.['edited']).toBeUndefined()
+    expect([whole?.['edited'], (await request(second))?.['edited']]).toEqual([false, undefined])
     expect(whole?.decisions?.some((d) => d.choice === 'main' && d.by === 'mia')).toBe(true)
     expect(await boss.do('undo', { of: [whole?.['request']] })).toMatchObject({ status: 'done' })
     expect([await boss.lines(other.id), await boss.lines(second)]).toEqual([['12', '20'], ['1', '2']])

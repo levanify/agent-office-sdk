@@ -1,12 +1,13 @@
-import { child, elementsOf, type Element } from '@office/ooxml'
+import { elementsOf, type Element } from '@office/ooxml'
 import { controlled, footnotesIn, picturesOf, readSpot } from './address.ts'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
+import { tagOf } from './inline.ts'
 import { idOf } from './tree.ts'
 
 export function linkedStretch(doc: DocReader, paragraph: Element, link: string): { readonly from: number; readonly to: number } | undefined {
-  const pieces = doc.inline(paragraph).pieces.filter((x) => x.control !== undefined && child(child(x.control, 'w:sdtPr'), 'w:tag')?.attributes['w:val'] === `office:${link}`), [first] = pieces, last = pieces.at(-1)
+  const pieces = doc.inline(paragraph).pieces.filter((x) => x.controls.some((c) => tagOf(c) === `office:${link}`)), [first] = pieces, last = pieces.at(-1)
   return first === undefined || last === undefined ? undefined : { from: first.from, to: last.to }
 }
 function orderOf(doc: DocReader, id: BlockId): readonly number[] {

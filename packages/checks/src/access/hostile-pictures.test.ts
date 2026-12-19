@@ -24,7 +24,7 @@ const pictures: readonly (readonly [string, string, Uint8Array])[] = [
 describe('pictures made to break something', () => {
   const told: unknown[] = []
   let its: RealOffice, acme: Company
-  beforeAll(async () => { its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }) }); acme = await company(its.office, 'acme') }, 60_000)
+  beforeAll(async () => { its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }, { secondsToStart: 300 }) }); acme = await company(its.office, 'acme') }, 60_000)
   afterAll(async () => { await its.close() })
   it.each(pictures)('V11 refuses %s, or shows the file without it, and gives no script to a browser', async (_name, file, bytes) => {
     its.clock.passes(61_000)

@@ -4,6 +4,7 @@ import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot, type Spot, type TextPart } from './address.ts'
 import type { DocReader } from './doc.ts'
 import { markOf, textOffset, type BlockId } from './ids.ts'
+import { tagOf } from './inline.ts'
 import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
@@ -55,8 +56,7 @@ export function anchorsAfter(doc: DocReader, before: Element, after: Element): A
 }
 
 function seatIn(doc: DocReader, p: Element, { drawing, inside }: Spot): number | undefined {
-  const is = (e: Element): boolean => (drawing === undefined ? e.attributes['w:val'] === `office:${inside ?? ''}` : e.name === 'wp:docPr' && e.attributes['id'] === drawing)
-  return doc.inline(p).pieces.find((piece) => [piece.control, piece.node].some((e) => e !== undefined && [...everyElement(e)].some(is)))?.from
+  return doc.inline(p).pieces.find(({ controls, node }) => (drawing === undefined ? controls.some((c) => tagOf(c) === `office:${inside ?? ''}`) : [...everyElement(node)].some((e) => e.name === 'wp:docPr' && e.attributes['id'] === drawing)))?.from
 }
 export function anchorsCarried(doc: DocReader, step: CarryStep): readonly Anchor[] {
   const p = doc.find(step.block), text = p?.name === 'w:p' ? doc.inline(p).text : undefined

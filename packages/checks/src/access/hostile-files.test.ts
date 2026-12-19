@@ -36,7 +36,7 @@ describe('files made to break something', () => {
   const told: unknown[] = []
   let its: RealOffice, acme: Company, good: Readonly<Record<'xlsx' | 'pptx' | 'docx', Uint8Array>>
   beforeAll(async () => {
-    its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }) }); acme = await company(its.office, 'acme')
+    its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }, { secondsToStart: 300 }) }); acme = await company(its.office, 'acme')
     const { boss } = acme, book = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Book' })), deck = idIn(await boss.do('create', { type: 'deck', title: 'Deck' }))
     await boss.edit(book, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['One', 1]] }]); await boss.edit(deck, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'One' }])
     const office = async (id: string): Promise<Uint8Array> => bytesAt(await boss.do('download', { id, format: 'office' }))

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { cellsIn, clashesIn, eitherSide, merges, openFiles, settles, sheetWith, textsOf, type Files } from './changed-in-office.ts'
 import { agentOf, anyText, emailOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 
+const Shown = z.looseObject({ value: z.unknown() })
 const set = (at: string, value: string | number) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] })
 const total = (artifact: string) => ({ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'X' }, artifact, address: 'Sheet1!B4' })
 
@@ -46,6 +47,33 @@ describe('a draft over several files', () => {
     expect(await settles(boss, deck, draft, eitherSide('draft'))).toMatchObject({ status: 'merged' })
     expect([await textsOf(mia, deck), await cellsIn(mia, model, 'Sheet1!B2:B4'), await trace(mia, deck)]).toEqual([['Costs are 17'], [[12], [5], [17]], ['current']])
   })
+  it('E14 writes no number into the deck that the reviewer has not seen, whatever somebody else changes before and during the review', async () => {
+    const changes: readonly (readonly [string, 'model' | 'deck', readonly Readonly<Record<string, unknown>>[]])[] = [
+      ['nothing', 'model', []], ['the same input', 'model', [set('B2', 11)]], ['another input of the total', 'model', [set('B3', 5)]], ['the unit', 'model', [set('B1', 'Cost in thousands')]], ['a cell that nothing uses', 'model', [set('D9', 1)]],
+      ['a row above the total', 'model', [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 7]] }]], ['another slide', 'deck', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Budget' }]],
+    ]
+    const ends = new Map<string, number>()
+    for (const [early, where, edits] of changes) for (const [late, lateWhere, lateEdits] of changes) {
+      const says = `${early}, then ${late}`, its = await both(says), seen = new Set(['Costs are 12'])
+      if (edits.length > 0) await mia.edit(its[where], edits)
+      let reply = good(await merges(boss, its.deck, its.draft)), hasMoved = false, turns = 1
+      for (; reply['status'] === 'needs_review' && turns < 8; turns++) {
+        const clashes = [...await clashesIn(boss, its.deck, its.draft), ...await clashesIn(boss, its.model, its.draft)]
+        for (const { merged } of clashes) if (merged !== undefined) seen.add(`Costs are ${String(Shown.parse(merged).value)}`)
+        if (!hasMoved && lateEdits.length > 0) { await mia.edit(its[lateWhere], lateEdits); hasMoved = true }
+        const open = clashes.filter((c) => c.choice === undefined)
+        if (open.length > 0) await boss.do('decide', { id: its.draft, decisions: open.map((c) => ({ item: c.item, choice: 'draft' })) })
+        reply = good(await merges(boss, its.deck, its.draft))
+      }
+      expect(reply, says).toMatchObject({ status: 'merged' })
+      const [total] = (await cellsIn(boss, its.model, 'Sheet1!A1:B9')).filter(([name]) => name === 'Costs'), [shown] = await textsOf(boss, its.deck)
+      expect(shown, says).toBe(`Costs are ${String(total?.[1])}`)
+      expect([...seen], says).toContain(shown)
+      expect(await trace(boss, its.deck), says).toEqual(['current'])
+      ends.set(`${turns} turns`, (ends.get(`${turns} turns`) ?? 0) + 1)
+    }
+    expect(ends.size).toBeGreaterThan(1)
+  }, 600_000)
   it('E09 refuses files that show each other\'s numbers in a circle, and names them', async () => {
     const one = await modelIn('Round one', files.acme.shared), two = await modelIn('Round two', files.acme.shared), draft = idIn(await boss.edit(one, [{ edit: 'linkTo', at: 'Sheet1!C1', artifact: two, address: 'Sheet1!B4' }], { draft: 'new' }), 'draft')
     await boss.edit(two, [{ edit: 'linkTo', at: 'Sheet1!C1', artifact: one, address: 'Sheet1!B4' }], { draft, baseRevision: 0 })

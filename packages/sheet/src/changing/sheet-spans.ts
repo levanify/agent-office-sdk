@@ -35,7 +35,7 @@ export function sheetGoes(book: WorkbookReader, id: SheetId): NonEmpty<Touch> {
     if (first !== id && last !== id || other === id) continue
     touches.push({ uses: placeFrom('sheets'), what: 'format' })
     const beside = order[there < at ? at - 1 : at + 1]
-    if (beside !== undefined) touches.push({ uses: placeFrom(beside), what: 'existence' })
+    if (beside !== undefined) touches.push({ uses: gapAfter(beside, beside), what: 'content' })
     if (there < at) touches.push({ writes: gapAfter(order[at - 1] ?? null, id), what: 'content' })
     if (Math.abs(there - at) !== 1 || gone === undefined || stays === undefined) continue
     const { area, shape } = first === id ? onOther(reference, gone, stays) : reference

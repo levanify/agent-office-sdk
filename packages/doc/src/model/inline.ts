@@ -4,7 +4,7 @@ export type PieceKind = 'text' | 'tab' | 'line' | 'page' | 'column' | 'object' |
 export interface Field { readonly code: string; readonly simple: boolean; readonly start: Element }
 export interface Around {
   readonly link: Element | undefined
-  readonly control: Element | undefined
+  readonly controls: readonly Element[]
   readonly inserted: Element | undefined
   readonly deleted: Element | undefined
   readonly field: Field | undefined
@@ -44,7 +44,7 @@ function symbolOf(node: Element): string {
 }
 
 interface OpenField { readonly start: Element; readonly code: string; readonly result: boolean; readonly from: number }
-const nothing: Readonly<Around> = { link: undefined, control: undefined, inserted: undefined, deleted: undefined, field: undefined }
+const nothing: Readonly<Around> = { link: undefined, controls: [], inserted: undefined, deleted: undefined, field: undefined }
 
 export function readInline(p: Element): Inline {
   const pieces: Piece[] = [], fields: OpenField[] = []
@@ -89,8 +89,10 @@ function aroundWith(c: Element, around: Around): Around {
   if (inserts.has(c.name)) return { ...around, inserted: c }
   if (deletes.has(c.name)) return { ...around, deleted: c }
   if (c.name === 'w:hyperlink') return { ...around, link: c }
-  if (c.name === 'w:sdt') return { ...around, control: c }
+  if (c.name === 'w:sdt') return { ...around, controls: [...around.controls, c] }
   return c.name === 'w:fldSimple' ? { ...around, field: { code: c.attributes['w:instr'] ?? '', simple: true, start: c } } : around
 }
+export const tagOf = (control: Element): string | undefined => child(child(control, 'w:sdtPr'), 'w:tag')?.attributes['w:val']
+export const isLinkedControl = (control: Element): boolean => tagOf(control)?.startsWith('office:l_') === true
 export const fieldWords = (code: string): readonly string[] => [...code.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? '')
 export const fieldName = (code: string): string => (fieldWords(code)[0] ?? '').toUpperCase()

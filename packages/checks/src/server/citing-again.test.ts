@@ -61,7 +61,7 @@ describe('writing over a number that is cited or linked, and citing the new one 
     const typed = { edit: 'setText', at, text: 'Sales 10 and 25' }, link = (find: string, address: string) => ({ edit: 'linkTo', at, part: { find }, artifact: source, address })
     const first = await deck()
     for (const edits of [[typed], [typed, link('10', 'Sheet1!A1')], [typed, cite('Slide 1')]]) expect(await agent.triesEdits(first, edits), JSON.stringify(edits)).toMatchObject({ refused: 'invalid', message: saying('in the same call') })
-    good(await agent.triesEdits(first, [typed, link('10', 'Sheet1!A1'), link('25', 'Sheet1!B1')]))
+    good(await agent.triesEdits(first, [typed, link('25', 'Sheet1!C1')]))
     good(await agent.triesEdits(first, [{ edit: 'setText', at, text: [linked('Sheet1!C1'), { text: ' and ' }, linked('Sheet1!A1')] }]))
     good(await agent.triesEdits(first, [{ edit: 'replaceText', find: ' and ', replacement: ' or ' }]))
     good(await agent.triesEdits(first, [{ edit: 'setText', at, text: 'Sales 31' }, cite(at), cite(at, 'https://example.com/other')]))

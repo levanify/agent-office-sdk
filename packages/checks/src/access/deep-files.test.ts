@@ -19,7 +19,7 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
   const told: unknown[] = []
   let its: RealOffice, acme: Company, vic: Caller, deck: Uint8Array, book: Uint8Array
   beforeAll(async () => {
-    its = await realOffice(inWorkers ? { workshop: fileWorkers(fontFolder, (error) => { told.push(error) }) } : {}); acme = await company(its.office, 'acme'); vic = await joins(its.office, acme, 'vic')
+    its = await realOffice(inWorkers ? { workshop: fileWorkers(fontFolder, (error) => { told.push(error) }, { secondsToStart: 300 }) } : {}); acme = await company(its.office, 'acme'); vic = await joins(its.office, acme, 'vic')
     const { boss } = acme, plain = idIn(await boss.do('create', { type: 'deck', title: 'plain' })), cells = idIn(await boss.do('create', { type: 'spreadsheet', title: 'plain' }))
     await boss.edit(plain, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'One' }])
     await boss.edit(cells, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['x', 1]] }, { edit: 'addChart', on: 'Sheet1!D4', kind: 'column', title: 'T', data: { range: 'A1:B1' } }])

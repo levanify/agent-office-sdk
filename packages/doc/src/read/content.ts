@@ -42,9 +42,10 @@ export function notesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] 
 const paged: ReadonlySet<string> = new Set(['NUMPAGES', 'PAGEREF'])
 export const countsPages = (doc: DocReader): boolean => doc.stories.some((s) => s.blocks.some((b) => doc.holds(b).fields && [...paragraphsIn([b])].some((p) => doc.holds(p).fields && fieldSeats(p).some((f) => paged.has(fieldName(f.code))))))
 const liveIn = (doc: DocReader, pages: PageNumbers | undefined): LiveField | undefined => (pages === undefined ? undefined : livePages(doc, pages.numberOf, pages.count))
-const isEdge = (e: Element): boolean => e.name === 'w:hdr' || e.name === 'w:ftr'
+const referredTo = (doc: DocReader): ReadonlySet<string | undefined> => new Set(doc.sections.flatMap((s) => elementsOf(s.properties).flatMap((e) => (e.name === 'w:headerReference' || e.name === 'w:footerReference' ? [doc.relation(doc.main, e.attributes['r:id'])?.target] : []))))
 export function edgesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] {
-  return doc.stories.filter((s) => isEdge(s.container)).flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = textOfBlock(doc, b, live); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
+  const shown = referredTo(doc)
+  return doc.stories.filter((s) => shown.has(s.path)).flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = textOfBlock(doc, b, live); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
 }
 export function* everyEntry(doc: DocReader, pages?: PageNumbers): Generator<TextEntry> {
   const live = liveIn(doc, pages)

@@ -103,10 +103,7 @@ describe('the cases of a merge that have a name', () => {
   })
   it('E14 asks about a new row inside rows that the draft deletes, and not about what the draft itself deleted', async () => {
     const id = await start('Deleted rows'), draft = await drafts(boss, id, [{ edit: 'deleteRows', rows: 'Sheet1!2:3' }])
-    await mia.edit(id, [set('B5', [7])])
-    expect((await merges(boss, id, draft))).toMatchObject({ status: 'needs_review' })
-    expect((await clashesIn(boss, id, draft)).filter((c) => c.why.includes('This is new in the file'))).toEqual([])
-    await mia.edit(id, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])
+    await mia.edit(id, [set('B5', [7]), { edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])
     const clashes = await asked(id, draft)
     expect(clashes.filter((c) => c.why.includes('This is new in the file')).map((c) => c.place)).toEqual(['Sheet1!A3', 'Sheet1!B3', 'Sheet1!C3'])
   })

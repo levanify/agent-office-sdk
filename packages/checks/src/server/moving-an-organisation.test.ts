@@ -100,7 +100,7 @@ describe('moving an organisation', () => {
     const opening = await finishes(all, done.receipt)
     for (const who of [its.boss, ben, agent]) expect(await who.send('fetch', { id: plan, what: 'content' })).toMatchObject({ refused: 'no_session' })
     const { arrival: comes } = await office.signIn.arrive({ issuer: 'https://test', subject: 'boss@acme', email: 'boss@acme.test', emailChecked: true, name: 'boss' })
-    expect(await office.signIn.closed(comes)).toEqual([{ id: its.id, name: 'acme', says: saying('boss'), mayBringBack: false }])
+    expect(await office.signIn.closed(comes)).toMatchObject([{ id: its.id, closed_for: 'moved', closed_by: 'boss' }])
     expect((await fetch(new URL(new URL(idIn(link, 'url')).pathname + new URL(idIn(link, 'url')).search, `http://127.0.0.1:${(await office.listen({ port: 0 })).port}`))).status).toBe(404)
     expect(await comesBack(office, its, 'boss', 'acme')).toBeUndefined()
     await expect(stayHere(here.database.owner, its.id)).rejects.toMatchObject({ reason: 'has_moved' })

@@ -9,7 +9,7 @@ import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { joinedTypes } from './joined-types.ts'
 import { every } from './lifetime.ts'
-import { WorkerPool } from './worker-pool.ts'
+import { WorkerPool, type PoolOptions } from './worker-pool.ts'
 
 export interface LicenceFile { readonly file: string; readonly publicKey: string }
 export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans' | 'outsideList'> {
@@ -25,7 +25,7 @@ export interface Started { readonly office: Office; readonly address: string; re
 
 export const lineFor = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}${error.cause === undefined ? '' : `\nCaused by: ${lineFor(error.cause)}`}` : String(error))
 const toTheLog = (error: unknown): void => { process.stderr.write(`${lineFor(error)}\n`) }
-export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: { readonly workers?: number; readonly seconds?: number; readonly megabytes?: number } = {}): WorkerPool =>
+export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes'> = {}): WorkerPool =>
   new WorkerPool({ ...limits, entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
 
 const reasons: ReadonlyMap<string, string> = new Map([

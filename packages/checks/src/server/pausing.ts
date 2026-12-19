@@ -21,5 +21,5 @@ export async function pausedAfter(place: Place, event: 'insert' | 'update' | 'de
 export async function waitsOrEnds(place: Place, work: Promise<unknown>): Promise<void> {
   const state = { ended: false }
   void Promise.allSettled([work]).then(() => { state.ended = true })
-  await until(async () => state.ended || Number((await place.database.ask('select count(*)::int as n from pg_locks l join pg_stat_activity a on a.pid = l.pid where not l.granted and a.datname = current_database()'))[0]?.['n']) > 0, 'the work waits for a lock, or ends')
+  await until(async () => state.ended || Number((await place.database.ask('select count(*)::int as n from pg_stat_activity a join pg_stat_activity b on b.pid = any (pg_blocking_pids(a.pid)) where a.datname = current_database() and b.wait_event = 'PgSleep''))[0]?.['n']) > 0, 'the work waits for what is paused, or ends')
 }

@@ -92,7 +92,8 @@ export function lostLinks(deck: DeckReader, place: Anchor, before: Element | und
 const holderOf = (anchor: string): string => anchor.split('/').filter((part) => !part.startsWith('t_')).join('/')
 export function keepsLinks(deck: DeckReader, lost: readonly DeckChange[], may: boolean | undefined, { linked = [], later }: { readonly linked?: readonly DeckChange[]; readonly later?: readonly RawEdit[] | undefined }): Invalid | undefined {
   if (lost.length === 0 || may === true) return undefined
-  const gone = lost.flatMap((c) => (c.kind === 'link' ? deck.margin.links.filter((l) => l.id === c.id).map((l) => holderOf(l.at)) : [])), cited = citedLater(later).flatMap((at) => deck.anchorFor(at) ?? [])
+  const ids = new Set(lost.flatMap((c) => (c.kind === 'link' ? [c.id] : []))), gone = deck.margin.links.filter((l) => ids.has(l.id)).map((l) => holderOf(l.at)), stay = deck.margin.links.filter((l) => !ids.has(l.id) && gone.includes(holderOf(l.at)))
+  const cited = citedLater(later, stay).flatMap((at) => deck.anchorFor(at) ?? [])
   const again = [...linked.flatMap((c) => (c.kind === 'link' && c.link !== undefined ? [c.link.at] : [])), ...cited].map(holderOf)
   return eachCitedAgain(gone, again, (lostAt, at) => lostAt === at) ? undefined : refuse('invalid', linksAgain)
 }

@@ -98,7 +98,7 @@ function barFaults({ d, seen, frame, flat, scales, along }: Sheet, only: readonl
         if (bar !== undefined) { across = flat ? bar.y + bar.height / 2 : bar.x + bar.width / 2; loose = 0 }
         if (bar === undefined && Math.abs(a - b) > near) wrong.push(`the bar of ${p.value} in row ${row + 1} of series ${i + 1} should reach from ${a} to ${b}`)
       }
-      if (!p.silent && (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high)))) marks.push({ value: p.value, sure: sure && !hidden, loose, at: flat ? { x: b, y: across } : { x: across, y: b } })
+      if (!p.silent && (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high)))) marks.push({ value: p.value, sure: hidden ? p.value === 0 && log === undefined && scale.low <= p.to && scale.high >= p.to : sure, loose, at: flat ? { x: b, y: across } : { x: across, y: b } })
     }
     const most = wanted.filter(({ a, b }) => Math.abs(a - b) > 0.005).length
     if (own.length > most) wrong.push(`${own.length} bars of series ${i + 1}, and ${most} numbers`)

@@ -1,8 +1,8 @@
 import { idIn, type Caller } from '../server/test-office.ts'
 
 const years = ['2023', '2024', '2025', '2026E', '2027E', '2028E'], columns = ['C', 'D', 'E', 'F', 'G', 'H'], lastRow = 14
-export async function model(who: Caller, title = 'Group budget 2027', extra: readonly Readonly<Record<string, unknown>>[] = []): Promise<string> {
-  const id = idIn(await who.do('create', { type: 'spreadsheet', title }))
+export async function model(who: Caller, title = 'Group budget 2027', into?: string, extra: readonly Readonly<Record<string, unknown>>[] = []): Promise<string> {
+  const id = idIn(await who.do('create', { type: 'spreadsheet', title, ...(into === undefined ? {} : { in: into }) }))
   await who.edit(id, [
     { edit: 'setCells', at: 'Sheet1!B2', values: [['Group budget'], ['In millions of dollars']] },
     { edit: 'setCells', at: 'Sheet1!B5', values: [['', ...years], ['Revenue', 812, 874, 931, 1004, 1092, 1180], ['Cost of sales', ...columns.map((c, i) => (i < 3 ? [-402, -428, -447][i] ?? 0 : `=-ROUND(${c}6*0.475,0)`))], ['Gross profit', ...columns.map((c) => `=${c}6+${c}7`)], ['Staff', -188, -197, -205, -216, -231, -244], ['Other costs', -71, -74, -80, -83, -88, -92], ['Operating profit', ...columns.map((c) => `=SUM(${c}8:${c}10)`)], [], ['Gross margin', ...columns.map((c) => `=${c}8/${c}6`)], ['Operating margin', ...columns.map((c) => `=${c}11/${c}6`)]] },

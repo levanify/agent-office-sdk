@@ -149,12 +149,12 @@ export function meanwhileChecks({ test, open, mod }) {
       const now = [await cell(page, 'Sheet1', 2, 2), await cell(page, 'Sheet1', 3, 2)]; test(now.join() === '1,900' && await asked(page) !== '', `The number of the other person stays: ${now}, "${await asked(page)}"`)
     }],
     ['S05 a cell changes while the question about it is open', async (page) => {
-      await seed(page, [['Sheet1!A1', 1], ['Sheet1!B1', 2]]); await goTo(page, 'A1:B1'); await page.getByRole('button', { name: 'Merge cells', exact: true }).click(); await page.waitForTimeout(80)
+      await seed(page, [['Sheet1!A1', 1], ['Sheet1!B1', 2]]); await goTo(page, 'A1:B1'); const merge = page.getByRole('button', { name: 'Merge cells', exact: true }); if (await merge.count() > 0) await merge.click(); else await command(page, 'More', 'Merge cells'); await page.waitForTimeout(80)
       const title = await asked(page); await other(page, typed('Sheet1!B1', 900)); await page.waitForTimeout(60); await press(page, 'Do it anyway'); await settled(page)
       test(title !== '' && await cell(page, 'Sheet1', 1, 2) === 900 && await asked(page) !== '', `"Do it anyway" holds for what stood there when it was asked: "${title}", ${await cell(page, 'Sheet1', 1, 2)}, "${await asked(page)}"`)
     }],
     ['S17 a cell changes while a dialog that writes it is open', async (page) => {
-      await seed(page, [['Sheet1!A1', 3], ['Sheet1!B1', '=A1*2']]); await goTo(page, 'B1'); await command(page, 'Data', 'Find an input for a result'); const field = (name) => page.locator('dialog[open]').getByLabel(name)
+      await seed(page, [['Sheet1!A1', 3], ['Sheet1!B1', '=A1*2']]); await goTo(page, 'B1'); await command(page, 'Formulas', 'Find an input for a result'); const field = (name) => page.locator('dialog[open]').getByLabel(name)
       await field('Make the result in').fill('B1'); await field('Equal to').fill('100'); await field('By changing the number in').fill('A1'); await other(page, typed('Sheet1!A1', 900)); await page.waitForTimeout(60); await press(page, 'Find it'); await settled(page)
       test(await cell(page, 'Sheet1', 1, 1) === 900 && await asked(page) !== '', `The number of the other person stays: ${await cell(page, 'Sheet1', 1, 1)}, "${await asked(page)}"`)
     }],

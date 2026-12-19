@@ -23,7 +23,7 @@ export const drawingDecisions: Readonly<NameDecisions> = {
     'ahyp:hlinkClr thm15:extLst thm15:themeFamily thm15:themeVariant thm15:themeVariantLst',
   texts: {
     name: nameForAll, descr: textForAll, title: textForAll, 'r:embed': idLike, 'r:id': idLike, 'r:link': 'left out', typeface: font, 'a:font/script': idLike, 'a:buChar/char': /^.{1,8}$/su, 'a:t/#': 'as it stands',
-    lang: language, altLang: language, bmk: 'left out', uri: 'left out', 'a:graphicData/uri': /^https?:\/\/schemas\.(?:openxmlformats\.org|microsoft\.com)\/[\w./-]+$/, 'a:fld/type': idLike, 'a:tableStyleId/#': idLike, styleName: () => 'Table style',
+    lang: language, altLang: language, bmk: 'left out', uri: 'left out', 'a:graphicData/uri': /^https?:\/\/(?:schemas\.(?:openxmlformats\.org|microsoft\.com)|purl\.oclc\.org\/ooxml)\/[\w./-]+$/, 'a:fld/type': idLike, 'a:tableStyleId/#': idLike, styleName: () => 'Table style',
     'a:theme/name': () => 'Theme', 'a:clrScheme/name': () => 'Colours', 'a:fontScheme/name': () => 'Fonts', 'a:fmtScheme/name': () => 'Looks', 'a:cont/name': idLike, 'a:effectDag/name': idLike, 'a:effect/ref': idLike, 'a:gd/name': idLike, fmla: guide,
     gdRefR: idLike, minR: idLike, maxR: idLike, gdRefAng: idLike, minAng: idLike, maxAng: idLike, gdRefX: idLike, minX: idLike, maxX: idLike, gdRefY: idLike, minY: idLike, maxY: idLike, wR: idLike, hR: idLike, stAng: idLike, swAng: idLike, ang: idLike, x: idLike, y: idLike, 'a:rect/l': idLike, 'a:rect/t': idLike, 'a:rect/r': idLike, 'a:rect/b': idLike,
     tooltip: 'as it stands', invalidUrl: 'left out', tgtFrame: 'left out', action: /^ppaction:\/\/(?:hlinkshowjump\?jump=\w+|hlinksldjump)$/,

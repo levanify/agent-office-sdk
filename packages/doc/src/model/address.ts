@@ -108,6 +108,13 @@ export function controlled(doc: DocReader, link: string, near?: BlockId): Contro
   for (const story of doc.stories) for (const p of paragraphsIn(story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))) { const id = idOf(p); if (id !== undefined && holdsTag(p, link)) return { id, paragraph: p } }
   return undefined
 }
+function betweenMarks(doc: DocReader, paragraph: Element, number: string): string {
+  const all = [...everyElement(paragraph)], at = (name: string): number => all.findIndex((x) => x.name === name && x.attributes['w:id'] === number), from = at('w:commentRangeStart'), to = at('w:commentRangeEnd')
+  if (from < 0 || to < from) return ''
+  const runs = new Set(all.slice(from, to))
+  return doc.inline(paragraph).pieces.flatMap((x) => (x.deleted === undefined && x.run !== undefined && runs.has(x.run) ? [x.text] : [])).join('')
+}
+const withWords = (where: string, has: string, said: string): string => (said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`)
 export function addressOf(doc: DocReader, anchor: UserText): string | undefined {
   const spot = readSpot(anchor), e = spot === undefined ? undefined : doc.find(spot.block)
   if (spot?.inside?.startsWith('l_') === true && (e === undefined || !holdsTag(e, spot.inside))) { const moved = controlled(doc, spot.inside); return moved === undefined ? undefined : `${describe(doc, moved.id, moved.paragraph)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}` }
@@ -115,11 +122,12 @@ export function addressOf(doc: DocReader, anchor: UserText): string | undefined 
   const where = describe(doc, spot.block, e)
   if (spot.drawing !== undefined) { const all = picturesOf(doc), mine = all.find((p) => p.block === spot.block && p.number === spot.drawing); return mine === undefined ? undefined : `${mine.chart ? 'chart' : 'picture'} ${all.filter((p) => p.chart === mine.chart).indexOf(mine) + 1}` }
   if (spot.inside?.startsWith('l_') === true) return `${where}/link ${linksIn(e).indexOf(spot.inside) + 1}`
-  if (spot.inside !== undefined) return /^c-?\d/.test(spot.inside) || [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}`) ? where : undefined
+  const comment = /^c(-?\d+)$/.exec(spot.inside ?? '')?.[1]
+  if (comment !== undefined) { const said = e.name === 'w:p' ? betweenMarks(doc, e, comment) : '', all = doc.inline(e).text; return said === all ? where : withWords(where, all, said) }
+  if (spot.inside !== undefined) return [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}`) ? where : undefined
   const words = spot.words, has = words === undefined || e.name !== 'w:p' ? undefined : doc.inline(e).text
   if (words === undefined || has === undefined || markOf(has) !== words.was) return where
-  const said = has.slice(words.from, words.to)
-  return said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`
+  return withWords(where, has, has.slice(words.from, words.to))
 }
 export function describe(doc: DocReader, id: BlockId, e: Element): string {
   const at = doc.blockAt(id), top = at === undefined ? undefined : doc.blocks[at]

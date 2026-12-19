@@ -1,7 +1,6 @@
 import { child, elementsOf, textOf, withChildren, type Element } from '@office/ooxml'
-import { fieldName, readInline, wrappers, type Piece } from './inline.ts'
+import { fieldName, isLinkedControl, readInline, wrappers, type Piece } from './inline.ts'
 import { changeRuns, nodesAt } from './inline-tree.ts'
-import { valueOf } from './tree.ts'
 
 export interface Reach { readonly from: number; readonly to: number }
 interface FieldThere extends Reach { readonly nodes: readonly Element[]; readonly code: string }
@@ -23,8 +22,7 @@ export const withoutNodes = (p: Element, gone: ReadonlySet<Element>, left: (run:
 
 const worked: ReadonlySet<string> = new Set(['PAGE', 'NUMPAGES', 'SECTIONPAGES', 'SECTION', 'PAGEREF', 'SEQ', 'REF', 'NOTEREF'])
 const isWorkedOut = (code: string): boolean => worked.has(fieldName(code))
-const isLinked = (control: Element): boolean => valueOf(child(control, 'w:sdtPr'), 'w:tag')?.startsWith('office:l_') === true
-const ownersOf = ({ control, field }: Piece): readonly Element[] => [...(control !== undefined && isLinked(control) ? [control] : []), ...(field?.simple === true ? [field.start] : [])]
+const ownersOf = ({ controls, field }: Piece): readonly Element[] => [...controls.filter(isLinkedControl), ...(field?.simple === true ? [field.start] : [])]
 function wrapped(p: Element): ReadonlyMap<Element, Reach> {
   const out = new Map<Element, Reach>()
   for (const piece of readInline(p).pieces) for (const owner of ownersOf(piece)) out.set(owner, { from: out.get(owner)?.from ?? piece.from, to: piece.to })
