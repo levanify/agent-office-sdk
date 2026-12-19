@@ -82,3 +82,36 @@ it('N05 S10 recalculates selected, expanded and wrapped arrays from an exported 
   copy.dispose()
   session.dispose()
 })
+it('S11 S13 builds a linked dashboard from a blank workbook and verifies the margin in the agent guide', () => {
+  const book = workbooks.create('Dashboard', host())
+  const result = book.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [
+      ['Region', 'Quarter', 'Sales', 'Cost'],
+      ['North', 'Q1', 12, 8], ['North', 'Q2', 14, 9],
+      ['South', 'Q1', 10, 7], ['South', 'Q2', 15, 10]
+    ] },
+    { edit: 'setTable', name: 'Deals', range: 'Sheet1!A1:D5' },
+    { edit: 'setPivot', at: 'Sheet1!F1', source: 'Deals', rows: 'Region',
+      columns: 'Quarter', values: 'Sales' },
+    { edit: 'setPivot', at: 'Sheet1!K1', source: 'Deals', rows: 'Region',
+      columns: 'Quarter', values: 'Sales', aggregate: 'count', filtersFrom: 'Sheet1!F1' },
+    { edit: 'addChart', on: 'Sheet1!F8', kind: 'column', name: 'Trend',
+      data: { range: 'Sheet1!F2:H4' } },
+    { edit: 'setPivot', at: 'Sheet1!F1', chart: 'Sheet1!Trend' }
+  ])
+  success(result)
+  const changed = book.edit([{
+    edit: 'setPivot', at: 'Sheet1!F1',
+    filter: { field: 'Region', members: ['North'] },
+    expression: { name: 'Margin', formula: '([Sales]-[Cost])/[Sales]', scope: 'group' }
+  }])
+  success(changed)
+  const cell = (at: string) => success(success(book.range(at)).read()).cells[0]?.[0]?.value
+  expect(cell('Sheet1!I4')).toBeCloseTo(9 / 26)
+  expect(cell('Sheet1!N4')).toBe(2)
+  expect(success(book.pivotRows('Sheet1!I4')).total).toBe(2)
+  expect(success(book.exportOffice('numbers')).bytes.length).toBeGreaterThan(0)
+  success(book.undo())
+  expect(cell('Sheet1!I5')).toBe(51)
+  book.dispose()
+})

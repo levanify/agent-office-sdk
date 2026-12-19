@@ -211,3 +211,45 @@ The link from `download` works for a short time. Whoever has it can get the file
 ## Limits
 
 One key can make 600 calls in a minute. One call can have up to 1,000 edits.
+
+## Analyze a table
+
+A workbook session accepts the same edit objects as the server. On HTTP or MCP, first fetch the edit description for `setPivot` and use the current revision and request information. A viewer cannot edit a pivot. To retry a request after losing its response, send the original request with its original change ID.
+
+For a workbook with an empty `Sheet1`, use this batch to create a sales summary, a second count summary and a chart. The initial range excludes totals. Once bound, the chart follows the summary as members and fields change.
+
+```ts
+const result = book.edit([
+  { edit: 'setCells', at: 'Sheet1!A1', values: [
+    ['Region', 'Quarter', 'Sales', 'Cost'],
+    ['North', 'Q1', 12, 8], ['North', 'Q2', 14, 9],
+    ['South', 'Q1', 10, 7], ['South', 'Q2', 15, 10]
+  ] },
+  { edit: 'setTable', name: 'Deals', range: 'Sheet1!A1:D5' },
+  { edit: 'setPivot', at: 'Sheet1!F1', source: 'Deals', rows: 'Region',
+    columns: 'Quarter', values: 'Sales' },
+  { edit: 'setPivot', at: 'Sheet1!K1', source: 'Deals', rows: 'Region',
+    columns: 'Quarter', values: 'Sales', aggregate: 'count', filtersFrom: 'Sheet1!F1' },
+  { edit: 'addChart', on: 'Sheet1!F8', kind: 'column', name: 'Trend',
+    data: { range: 'Sheet1!F2:H4' } },
+  { edit: 'setPivot', at: 'Sheet1!F1', chart: 'Sheet1!Trend' }
+])
+```
+
+Check for a refusal before continuing. The following change shows the margin for North. Both summaries and the chart update in one change. The count summary keeps its own measure.
+
+```ts
+const changed = book.edit([{
+  edit: 'setPivot', at: 'Sheet1!F1',
+  filter: { field: 'Region', members: ['North'] },
+  expression: { name: 'Margin', formula: '([Sales]-[Cost])/[Sales]', scope: 'group' }
+}])
+```
+
+The total margin is 9/26. With `scope: 'group'` each subtotal aggregates the fields before evaluating the formula. With `scope: 'row'` it aggregates the individual row margins. Expressions accept source fields, numbers, parentheses, addition, subtraction, multiplication and division. Avoid a zero denominator.
+
+Use `book.pivots()` to inspect the reports and `book.pivotRows('Sheet1!I4')` for contributing rows. On the server, fetch the outline and then trace the result cell. Follow the cursor for more inputs. Use the editor's **Analyze** section to set a member selection, choose a date interval, link an existing chart or calculate a measure.
+
+After changing the underlying table, refresh with `{ edit: 'setPivot', at: 'Sheet1!F1' }`. Clear the selection with `filter: null`. Clear the calculation with `expression: null`. Detach the chart with `chart: null` before replacing its data. Detach the count summary with `filtersFrom: null` at K1 before deleting the summary at F1. If expanding a report would cover other data, the whole edit stops.
+
+Keep an editable SDK snapshot with `book.save()`. Excel export supports a narrower set of pivots. Inspect `nativeProblem` for each report. For a static copy, `book.exportOffice('numbers')` exports the results without live pivots.
