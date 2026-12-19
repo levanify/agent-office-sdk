@@ -20,7 +20,7 @@ const whereOf = (path: string): Where | undefined => ends[path.slice(path.lastIn
 const named: Readonly<Record<Where, (file: Uint8Array) => readonly string[]>> = {
   deck: (file) => { const shown = showDeck(readDeck(file, 'Charts').deck, asked); return 'refused' in shown ? [] : (shown.text ?? []).flatMap((t) => (t.kind === 'chart' ? [t.place] : [])) },
   text: (file) => { const shown = showDocument(readDocument(file, 'Charts').doc, asked); return 'refused' in shown ? [] : [...(shown.text ?? [])].flatMap((t) => (t.kind === 'chart' ? [t.place] : [])) },
-  sheet: (file) => { const { book } = readWorkbook(file, { title: 'Charts', zone: 'UTC' }), shown = readSheet(book, { ...asked, what: 'outline' }); return 'refused' in shown ? [] : shown.outline.flatMap((o) => { const name = /^Chart (.+?)(?:: .*)?$/.exec(o.title)?.[1]; return name === undefined ? [] : [`${o.place.slice(0, o.place.lastIndexOf('!'))}!${name}`] }) },
+  sheet: (file) => { const { book } = readWorkbook(file, { title: 'Charts', zone: 'UTC' }), shown = readSheet(book, { ...asked, what: 'outline' }); return 'refused' in shown ? [] : (shown.outline ?? []).flatMap((o) => { const name = /^Chart (.+?)(?:: .*)?$/.exec(o.title)?.[1]; return name === undefined ? [] : [`${o.place.slice(0, o.place.lastIndexOf('!'))}!${name}`] }) },
 }
 const madeByOffice = (file: Uint8Array): boolean => {
   try { const pack = OfficePackage.open(file); return pack.paths.some((p) => /\/charts\/chart[^/]*\.xml$/.test(p)) && /<(?:\w+:)?Application>Microsoft (?:Macintosh )?(?:Office )?(?:Excel|PowerPoint|Word)</.test(pack.text('docProps/app.xml') ?? '') } catch (error) { if (error instanceof NotAnOfficeFile) return false; throw error }

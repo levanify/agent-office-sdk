@@ -41,6 +41,6 @@ export function trialsOfDecks(): Trials {
   ], deck.edits)
 }
 export const trialsOfDocuments = (): Trials => trials([sampleDocument(), trackedDocument()], doc.edits.flatMap((e): readonly Trial[] => {
-  const all = editsOfExample(e.name, e.name === 'setFinanceParts' ? { ...e.example, totals: ['2025'] } : e.example), edit = all.at(-1)
+  const all = editsOfExample(e.name, e.example), last = all.at(-1), edit = last?.edit === 'setFinanceParts' ? { ...last, totals: ['2025'] } : last
   return edit === undefined ? [] : [{ start: e.name === 'reviewChanges' ? 1 : 0, before: all.slice(0, -1), edit, context: contextFrom('e') }]
 }), doc.edits)

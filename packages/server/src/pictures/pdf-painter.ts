@@ -10,6 +10,7 @@ const hex = (n: number): string => n.toString(16).padStart(4, '0')
 export type Cutting = (picture: ReadyPicture, cut: Cut) => Uint8Array | undefined
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }
 
+const damaged = 'A damaged picture is left out of the PDF'
 export class PdfPainter {
   readonly #document: PDFDocument
   readonly #fonts: FontBook
@@ -89,12 +90,12 @@ export class PdfPainter {
   }
   #image(picture: ReadyPicture): PdfImage | undefined {
     if (this.#opened.has(picture)) return this.#opened.get(picture)
-    const bytes = inPdfKind(picture), made = bytes === undefined ? undefined : this.#embedded(bytes)
+    const made = this.#embedded(inPdfKind(picture))
     this.#opened.set(picture, made)
     return made
   }
-  #embedded(bytes: Uint8Array): PdfImage | undefined {
-    const made = this.#readByPdfkit(bytes)
+  #embedded(bytes: Uint8Array | undefined): PdfImage | undefined {
+    const made = bytes === undefined ? refuse('invalid', damaged) : this.#readByPdfkit(bytes)
     if (!isRefusal(made)) return made
     this.#notes.add(made.message)
     return undefined
@@ -107,7 +108,7 @@ export class PdfPainter {
       return image
     } catch {
       image?.obj?.end()
-      return refuse('invalid', 'A damaged picture is left out of the PDF')
+      return refuse('invalid', damaged)
     }
   }
   #drawing(picture: ReadyPicture, mark: Instruction, opacity: number): void {

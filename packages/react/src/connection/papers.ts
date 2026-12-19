@@ -57,7 +57,10 @@ export class Papers {
     const reply = await this.#wire.calls.act('download', { id, format, limit: oldNumbersAtOnce, ...more })
     return { url: reply.url, list: reply.listUrl, ...outcomeOf(reply.approvalUrl), copy: reply.copy, revision: reply.revision ?? 0, notCurrent: reply.notCurrent ?? [], notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined, notExact: reply.notExact ?? [], notes: reply.notes ?? [] }
   }
-  readonly stillHold = async (id: string, baseRevision: number): Promise<Outcome> => outcomeOf((await this.#wire.calls.act('edit', { id, baseRevision, edits: [{ edit: 'confirmResults', oldIsFine: true }] })).approvalUrl)
+  readonly stillHold = async (id: string, baseRevision: number): Promise<Outcome> => {
+    const { request, seen } = await this.#wire.calls.act('fetch', { id, what: 'outline', limit: 1 })
+    return outcomeOf((await this.#wire.calls.act('edit', { id, request, seen: [seen], baseRevision, edits: [{ edit: 'confirmResults', oldIsFine: true }] })).approvalUrl)
+  }
   readonly decide = async (id: string, decisions: readonly { readonly item: string; readonly choice: string }[]): Promise<void> => { await this.#wire.calls.act('decide', { id, decisions: [...decisions] }) }
   readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> => this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
   readonly followAgent = (): Promise<void> => this.draft.refresh((key) => { const now = this.draft.of(key).view(); return now.state === 'ready' && now.value.handedOver !== undefined })

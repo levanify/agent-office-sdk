@@ -6,6 +6,7 @@ import type { Reply } from '@office/server'
 import { openSnapshot as openSheet, sheet, writeWorkbook } from '@office/sheet'
 import { z } from 'zod'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trial } from '../contracts/every-edit.ts'
+import { contextFrom } from '../documents/sample-document.ts'
 import { sent, type Files } from './changed-in-office.ts'
 import { pause } from './faulty-door.ts'
 import { cellsForExcel, neededOnAServer, type Needed } from './needed-on-a-server.data.ts'
@@ -24,7 +25,7 @@ async function patiently(asks: () => Promise<Reply | Refusal>): Promise<Reply | 
   for (let tries = 0; ; tries++) { const reply = await asks(); if (tries === 20 || !isRefusal(reply) || reply.refused !== 'again') return reply; await pause(500) }
 }
 function withWhatExcelKnows(): Uint8Array {
-  const book = new OpenArtifact(sheet, sheet.empty('From Excel')), made = book.request(cellsForExcel, { ids: { next: () => 'c1' }, author: 'boss', authorName: 'boss', now: '2026-12-19T00:00:00Z' }, { now: '2026-12-19T00:00:00', fresh: 'no' })
+  const book = new OpenArtifact(sheet, sheet.empty('From Excel')), made = book.request(cellsForExcel, contextFrom('c'), { now: '2026-12-19T00:00:00', fresh: 'no' })
   if ('refusal' in made) throw new Error(made.refusal.message)
   return withWhatOnlyExcelKnows(written_.spreadsheet(book.save()))
 }

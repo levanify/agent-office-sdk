@@ -16,8 +16,8 @@ export class AccessNews {
   }
   isDeaf(): boolean { return this.#hearing.state !== 'hearing' || performance.now() - this.#hearing.knownAt > patience }
   listen(): Promise<void> {
-    if (this.#isClosed) return Promise.resolve()
-    return this.#work ??= (this.#hearing.state === 'hearing' ? this.#ask(this.#hearing.client) : this.#connect()).finally(() => { this.#work = undefined })
+    if (this.#isClosed || this.#work !== undefined) return Promise.resolve()
+    return this.#work = (this.#hearing.state === 'hearing' ? this.#ask(this.#hearing.client) : this.#connect()).finally(() => { this.#work = undefined })
   }
   async #ask(client: PoolClient): Promise<void> {
     const knownAt = performance.now()

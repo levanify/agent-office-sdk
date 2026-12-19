@@ -1,9 +1,9 @@
-import { z } from 'zod'
 import type { NotTaken } from '@office/core'
 import type { Element } from '@office/ooxml'
-import { addressOfCopied, plainMessage, samePlace, spanOfCopied, textBetween, type CopiedCells, type HtmlCell, type PasteWay, type Spot, type Stretch } from '@office/draw/editor'
+import { addressOfCopied, pictureOfCells, plainMessage, samePlace, spanOfCopied, textBetween, type CopiedCells, type HtmlCell, type PasteWay, type PictureOfCells, type Spot, type Stretch } from '@office/draw/editor'
 import type { BlockInput, CellInput, RunInput } from '../model/content-input.ts'
 import { readBlockId } from '../model/ids.ts'
+import { roomAt } from '../model/measures.ts'
 import type { DocView } from './doc-view.ts'
 import { pastedBlocks } from './pasting.ts'
 import { deleteBlocks, insertBlocks, setTableCells, setText } from './raw-edits.ts'
@@ -14,7 +14,7 @@ export type CopiedGrid = readonly (readonly (HtmlCell | undefined)[])[]
 type Home = { readonly kind: 'one' } | { readonly kind: 'cells'; readonly into: InTable } | { readonly kind: 'block' }
 type There = { readonly kind: 'one'; readonly over: Stretch } | { readonly kind: 'block'; readonly id: string; readonly last: string } | { readonly kind: 'cells'; readonly id: string }
 interface Awaited { readonly after: After; readonly links: ReadonlySet<string>; readonly blocks: ReadonlySet<string>; readonly rest: number }
-const mostLinked = 500, mostColumns = 63, atTheEnd = Number.MAX_SAFE_INTEGER, chip = { width: 46, height: 34, gap: 6 } as const, Drawn = z.object({ picture: z.string(), next: z.string().optional() })
+const mostLinked = 500, pixelsInAPoint = 2, mostColumns = 63, atTheEnd = Number.MAX_SAFE_INTEGER, chip = { width: 46, height: 34, gap: 6 } as const
 const says = 'Paste cells', named = { linked: 'linked cells', plain: 'plain text', picture: 'a picture' } as const
 const links = (cell: HtmlCell | undefined): boolean => cell?.kept?.value !== undefined && cell.text !== ''
 const isBold = (cell: HtmlCell | undefined): boolean => { const weight = cell?.style.get('font-weight') ?? ''; return weight === 'bold' || Number(weight) >= 600 }
@@ -61,10 +61,10 @@ export class PastedCells {
     if (this.#content !== this.#was) { view.showPasted(undefined); view.say('This has changed since you pasted it, so it stays as it is. Paste again'); return }
     if (way !== 'picture') { this.#put(way); return }
     view.say('Making a picture of the cells')
-    this.#sendPicture().then((upload) => {
+    pictureOfCells(view.host, this.#from).then((picture) => {
       if (view.pasted !== this) view.say('No picture was put in, because you went on meanwhile')
-      else if (upload === undefined) view.say('Those cells are too many for one picture')
-      else { view.say(undefined); this.#put('picture', { upload }) }
+      else if (picture === undefined) view.say('Those cells are too many for one picture')
+      else { view.say(undefined); this.#put('picture', { picture }) }
     }, report)
   }
   readonly fileChanged = (): void => {
@@ -103,11 +103,6 @@ export class PastedCells {
     return this.#paragraphs(there.id).map((p) => doc.inline(p).text).join('\n')
   }
   #paragraphs(block: string): readonly Element[] { const { doc } = this.#view, id = readBlockId(block), e = id === undefined ? undefined : doc.find(id); return e === undefined ? [] : doc.paragraphsOf(e) }
-  async #sendPicture(): Promise<string | undefined> {
-    const { host } = this.#view, { picture, next } = await host.ask('fetch', { id: this.#from.file, what: 'picture', place: spanOfCopied(this.#from) }, Drawn), bytes = Uint8Array.from(atob(picture), (c) => c.charCodeAt(0))
-    return next === undefined ? host.sendFile({ name: 'cells.png', size: bytes.length, bytes: () => Promise.resolve(bytes) }) : undefined
-  }
-
   #run(way: PasteWay, r: number, c: number, oldIsFine: boolean): RunInput {
     const cell = this.#grid[r]?.[c], address = way === 'linked' && links(cell) ? addressOfCopied(this.#from, r, c) : undefined
     return address === undefined ? { text: (cell?.text ?? '').replaceAll('\n', '\v') } : { linked: { artifact: this.#from.file, address, ...(oldIsFine ? { oldIsFine } : {}) } }
@@ -116,14 +111,14 @@ export class PastedCells {
     const columns = Math.max(...this.#grid.map((r) => r.length))
     return this.#grid.map((row, r) => Array.from({ length: columns }, (_, c) => ({ text: [this.#run(way, r, c, oldIsFine)], ...(isBold(row[c]) ? { style: { bold: true } } : {}) })))
   }
-  #made(way: PasteWay, { upload, allowed }: { readonly upload?: string; readonly allowed?: string }): Made | undefined {
+  #made(way: PasteWay, { picture, allowed }: { readonly picture?: PictureOfCells; readonly allowed?: string }): Made | undefined {
     const { doc, writing } = this.#view, flow = this.#view.flowOf(this.#over.from.block), there = this.#there, home = this.#home, old = allowed === 'oldIsFine', mayGo = there !== undefined || allowed === 'linksMayGo' ? { linksMayGo: true } : {}
     if (home.kind === 'cells') {
       const { table, fromRow, fromColumn, rows, columns } = home.into, content = this.#rows(way, old).slice(0, rows - fromRow).map((r) => r.slice(0, columns - fromColumn)), wide = Math.max(...content.map((r) => r.length))
       return { edits: [{ ...setTableCells(table, areaAddress({ fromRow, fromColumn, toRow: fromRow + content.length - 1, toColumn: fromColumn + wide - 1 }), { content }), ...mayGo }], after: { block: writing.writer.state.head.block, by: 0, at: 0 } }
     }
     if (there?.kind === 'one') { const { from, to } = there.over; return { edits: [{ ...setText(from.block, [this.#run(way, 0, 0, old)], { from: from.at, to: to.at }), ...mayGo }], after: { block: from.block, by: 0, at: atTheEnd } } }
-    const block: BlockInput = home.kind === 'one' ? { paragraph: [this.#run(way, 0, 0, old)] } : way === 'picture' ? { picture: { upload: upload ?? '', description: `Cells ${spanOfCopied(this.#from)}` } } : { table: { content: this.#rows(way, old).map((r) => [...r]), headingRows: 1, totalRow: false } }
+    const block: BlockInput = home.kind === 'one' ? { paragraph: [this.#run(way, 0, 0, old)] } : picture !== undefined ? { picture: { upload: picture.upload, description: `Cells ${spanOfCopied(this.#from)}`, width: Math.min(picture.width / pixelsInAPoint, roomAt(doc, readBlockId(this.#spot.block) ?? null).width) } } : { table: { content: this.#rows(way, old).map((r) => [...r]), headingRows: 1, totalRow: false } }
     if (there?.kind === 'block') {
       const here = this.#view.flowOf(there.last), at = here?.at.get(there.last) ?? 0, next = here?.ids[at + 1], first = this.#paragraphs(there.id)[0]?.attributes['k'] ?? there.last, before = here?.ids[(here.at.get(first) ?? 0) - 1], count = way === 'picture' ? 1 : this.#grid.length * Math.max(...this.#grid.map((r) => r.length))
       return { edits: [insertBlocks({ after: there.id }, [block]), { ...deleteBlocks([there.id]), ...mayGo }], after: next === undefined ? { block: before ?? there.last, by: count, at: atTheEnd } : { block: next, by: -1, at: atTheEnd } }
@@ -131,7 +126,7 @@ export class PastedCells {
     const made = flow === undefined ? undefined : pastedBlocks(doc, flow, this.#over, [block])
     return made === undefined ? undefined : { edits: allowed === 'linksMayGo' ? made.edits.map((e) => (/^(?:setText|deleteBlocks)$/.test(e.edit) ? { ...e, ...mayGo } : e)) : made.edits, after: { ...made.after, at: atTheEnd } }
   }
-  #put(way: PasteWay, how: { readonly upload?: string } = {}): boolean {
+  #put(way: PasteWay, how: { readonly picture?: PictureOfCells } = {}): boolean {
     const view = this.#view, { doc, host } = view, made = this.#made(way, how), before = this.#way, isFirst = before === undefined, { from, to } = this.#there?.kind === 'one' ? this.#there.over : this.#over, block = readBlockId(from.block)
     if (made === undefined || block === undefined) return false
     const back = (why: NotTaken): void => { draft.cancel(); this.#awaited = undefined; this.#way = before; this.#refused(way, isFirst, why) }
