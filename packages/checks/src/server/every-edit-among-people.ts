@@ -48,5 +48,16 @@ export async function takesBack(who: Caller, changes: readonly string[]): Promis
   for (const change of changes) { const back = await who.send('undo', { of: [change], changeId: who.changeId() }); if (isRefusal(back)) return back.message; if (back['status'] !== 'done') return `It ${String(back['status'])}` }
   return undefined
 }
+const sheetIn = (text: string): string | undefined => /"(Revenue|Deals|Model)[!"]/.exec(text)?.[1], slideIn = (text: string): string | undefined => /"(Slide \d)/.exec(text)?.[1]
+const blockIn = (text: string): string | undefined => /"((?:Results, )?(?:paragraph|table|picture|chart) \d|Summary|Outlook)/.exec(text)?.[1]
+const deletions: Readonly<Record<Kind, (text: string) => RawEdit | undefined>> = {
+  spreadsheet: (text) => { const sheet = sheetIn(text); return sheet === undefined ? undefined : { edit: 'deleteSheet', sheet, linksMayGo: true } },
+  deck: (text) => { const slide = slideIn(text); return slide === undefined ? undefined : { edit: 'deleteSlides', slides: [slide] } },
+  document: (text) => { const block = blockIn(text); return block === undefined ? undefined : { edit: 'deleteBlocks', blocks: [block] } },
+}
+export function withoutItsTarget(kind: Kind, edit: RawEdit): RawEdit | undefined {
+  const { comment } = edit
+  return typeof comment === 'string' ? { edit: 'deleteComment', comment } : deletions[kind](JSON.stringify({ ...edit, to: undefined, data: undefined }))
+}
 export const answered = (reply: Reply | Refusal): string => (isRefusal(reply) ? `refused, ${reply.refused}: ${reply.message}` : String(reply['status']))
 export const isDone = (reply: Reply | Refusal): reply is Reply => !isRefusal(reply) && good(reply)['status'] === 'done'

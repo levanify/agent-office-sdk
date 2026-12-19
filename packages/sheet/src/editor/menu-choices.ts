@@ -47,7 +47,7 @@ export function itemsFor(view: SheetView, menu: MenuShown): readonly MenuItem[] 
     case 'rows': return itemsOf(view, view.look, [...clips, 'insertRows', 'deleteRows', 'clear', 'line', 'size', 'hideRows', 'showRows', 'line', 'groupRows', 'ungroupRows', 'line', 'format'])
     case 'columns': return itemsOf(view, view.look, [...clips, 'insertColumns', 'deleteColumns', 'clear', 'line', 'size', 'hideColumns', 'showColumns', 'line', 'groupColumns', 'ungroupColumns', 'line', 'sortUp', 'sortDown', 'format'])
     case 'tab': return tabItems(view, menu.id)
-    case 'list': return listItems(view)
+    case 'list': return listItems(view, menu)
     case 'drawing': return drawingItems(view)
     case 'filter': return []
   }

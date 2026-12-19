@@ -1,7 +1,6 @@
 import { fixed } from './fixed.ts'
 import type { Place, Overlap, Gap, Touch } from './place.ts'
-import type { StoredEdit } from '../changes/change.ts'
-import { inNewestShape } from './older-shape.ts'
+import { inNewestShape, type InShape } from './older-shape.ts'
 import type { Refusal } from './refusal.ts'
 import type { AnyStep, ListedEdit, ListedInverse } from './edit.ts'
 import type { MustBeReadonly } from './recordable.ts'
@@ -38,7 +37,7 @@ export interface SettleContext {
 export interface ArtifactType<Name extends string, Reader, Writer extends Reader> extends TypeDefinition<Name, Reader, Writer> {
   readonly step: (name: string) => AnyStep<Reader, Writer> | undefined
   readonly listed: (name: string) => ListedEdit<Reader, Writer> | undefined
-  readonly inNewestShape: (stored: StoredEdit) => StoredEdit | Refusal
+  readonly inNewestShape: (stored: InShape) => InShape | Refusal
   readonly overlapIn: (state: Reader) => Overlap
 }
 
@@ -51,7 +50,7 @@ export function defineType<Reader, Writer extends Reader>() {
       ...all,
       step: (name: string) => steps.get(name),
       listed: (name: string) => edits.get(name),
-      inNewestShape: (stored: StoredEdit) => { const step = steps.get(stored.edit); return step === undefined ? stored : inNewestShape(step, stored) },
+      inNewestShape: (stored: InShape) => { const step = steps.get(stored.edit); return step === undefined ? stored : inNewestShape(step, stored) },
       overlapIn: (state: Reader): Overlap => (a, b) => t.overlaps(state, a, b),
     })
   }

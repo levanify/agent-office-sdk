@@ -3,7 +3,7 @@ import { Empty, IconPress, inFileOrder, Part, Press, Tick, usePart, usePartOfFil
 import type { Comment } from '@office/draw'
 import { columnLetters, quotedSheet } from '../model/address.ts'
 import { orderOfPlace } from './choice-keys.ts'
-import type { Open } from './panel-fields.tsx'
+import { isStill, type Open } from './panel-fields.tsx'
 import { addComment, deleteComment, editComment, replyToComment, resolveComment, setNote } from './raw-edits.ts'
 import { spotKey } from './sheet-marks.ts'
 
@@ -28,7 +28,7 @@ export function CommentsPanel({ view }: Open): ReactNode {
   return <>
     {view.can('addComment') ? <Part title={`Comment on ${address}`}><WritingBox key={key} says="Write a comment" button="Comment" off={!may} onSave={(text) => view.edit([addComment(here, text)], `Comment on ${address}`)} /></Part> : null}
     <Part title={note === undefined ? `Note on ${address}` : `Note on ${address}${note.by === '' ? '' : `, by ${note.by}`}`}>
-      <WritingBox key={`${key} ${note?.text ?? ''}`} says="Write a note" button={note === undefined ? 'Add the note' : 'Save the note'} initialText={note?.text ?? ''} off={!canEdit} onSave={(text) => view.edit([setNote(here, text)], `Note on ${address}`)} />
+      <WritingBox key={`${key} note`} says="Write a note" button={note === undefined ? 'Add the note' : 'Save the note'} initialText={note?.text ?? ''} off={!canEdit} onSave={(text, was) => isStill(view, `Note on ${address}`, was, note?.text) && view.edit([setNote(here, text)], `Note on ${address}`)} />
       {note === undefined ? <p className="ao-quiet">A note is plain text that Excel shows on the cell. Nobody can reply to it</p> : <Press says="Delete the note" look="plain" off={!canEdit} onPress={() => { view.edit([setNote(here, null)], `Delete the note on ${address}`) }} />}
     </Part>
     {comments.some((c) => !c.open) ? <div className="ao-panel-part"><Tick says="Show closed discussions" on={closed} onTurn={setClosed} /></div> : null}

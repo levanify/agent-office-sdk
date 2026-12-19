@@ -34,7 +34,7 @@ export class DrawingsHere {
     return facts
   }
   get theme(): readonly ChartInk[] { const { colours } = this.#view.book.theme; return inChart.flatMap((name, i) => { const colour = colours[i]; return colour === undefined ? [] : [{ name, colour }] }) }
-  readonly place = (id: string, { x, y, width, height }: Frame, says: string, since?: number): void => {
+  readonly place = (id: string, { x, y, width, height }: Frame, says: string, since = this.#view.begun.since): void => {
     const { metrics } = this.#view.measured(), { row, column } = metrics.spotAt(x, y)
     this.#view.edit([placeOnSheet(id, { at: addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), right: x - metrics.columns.start(column), down: y - metrics.rows.start(row), width, height })], says, { since })
   }

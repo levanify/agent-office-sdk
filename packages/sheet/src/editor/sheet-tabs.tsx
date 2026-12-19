@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { IconPress, Menu, takeKeys, usePart, useRead } from '@office/draw/editor'
 import { moveSheet, renameSheet } from './raw-edits.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -9,10 +9,10 @@ import type { SheetView } from './sheet-view.ts'
 interface Open { readonly view: SheetView }
 interface TabShown { readonly id: SheetId; readonly name: string; readonly visibility: SheetReader['visibility']; readonly colour: string | undefined }
 function NameField({ view, sheet }: Open & { readonly sheet: TabShown }): ReactNode {
-  const save = (name: string): void => {
+  const [{ since }] = useState(() => view.begun), save = (name: string): void => {
     if (view.renaming !== sheet.id) return
     view.rename(undefined)
-    if (name.trim() !== '' && name.trim() !== sheet.name) view.edit([renameSheet(sheet.name, name.trim())], 'Rename a sheet')
+    if (name.trim() !== '' && name.trim() !== sheet.name) view.edit([renameSheet(sheet.name, name.trim())], 'Rename a sheet', { since })
   }
   const press = (event: KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Enter') { event.preventDefault(); save(event.currentTarget.value) }

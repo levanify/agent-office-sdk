@@ -11,7 +11,7 @@ interface Found extends Matches { readonly wanted: Wanted; readonly where: 'shee
 export function FindPanel({ view }: Open): ReactNode {
   const may = usePart(view.followers, 'state', () => view.canEdit), version = usePartOfFile(view.host, (v) => v.version), [wanted, setWanted] = useState<Wanted>({ text: '', inside: 'typed', sameCase: false, wholeCell: false }), [by, setBy] = useState(''), [where, setWhere] = useState<'sheet' | 'book'>('sheet'), [found, setFound] = useState<Found>(), [index, setIndex] = useState(0), [said, setSaid] = useState<string>()
   const go = (match: Match | undefined): void => { if (match !== undefined) view.goTo(match.sheet, oneCell(match.at).picks[0]) }
-  const search = (then: (found: Found) => void): void => { if (wanted.text !== '') slowly(view.lifetime, findIn(view.book, where === 'sheet' ? [view.sheet] : view.book.sheets.filter((s) => s.visibility === 'visible'), wanted), (matches) => { const next = { ...matches, wanted, where, version: view.host.view().version }; setFound(next); then(next) }) }
+  const search = (then: (found: Found) => void): void => { const { version } = view.host.view(); if (wanted.text !== '') slowly(view.lifetime, findIn(view.book, where === 'sheet' ? [view.sheet] : view.book.sheets.filter((s) => s.visibility === 'visible'), wanted), (matches) => { const next = { ...matches, wanted, where, version }; setFound(next); then(next) }) }
   const step = (way: 1 | -1): void => {
     if (found?.wanted !== wanted || found.where !== where || found.version !== version) { setSaid(undefined); search((next) => { const first = matchFrom(next.list, view.book.sheets.map((s) => s.id), { sheet: view.sheet.id, at: view.state.choice.active }, way); setIndex(first); go(next.list[first]) }); return }
     if (found.list.length === 0) return
@@ -20,15 +20,17 @@ export function FindPanel({ view }: Open): ReactNode {
     go(found.list[next])
   }
   const swap = (all: boolean): void => {
+    const { shape } = view.begun
     search((now) => {
       if (all && now.count > mostMatches && !wanted.wholeCell) {
         const places = where === 'sheet' ? { in: [view.sheet.name] } : {}
         if (view.edit([replaceText({ find: wanted.text, replacement: by, matchCase: wanted.sameCase, formulas: 'change', ...places })], `Replace ${wanted.text}`)) { setSaid('Replaced everywhere in texts and formulas. Numbers stay as they are'); search((after) => { setIndex(0); go(after.list[0]) }) }
         return
       }
-      const { active } = view.state.choice, sheet = view.sheet.id, one = now.list.find((m) => m.sheet === sheet && m.at.row === active.row && m.at.column === active.column) ?? now.list[0], edits = replacing(view.book, all ? now.list : one === undefined ? [] : [one], wanted, by)
+      const { active } = view.state.choice, sheet = view.sheet.id, one = now.list.find((m) => m.sheet === sheet && m.at.row === active.row && m.at.column === active.column), edits = replacing(view.book, all ? now.list : one === undefined ? [] : [one], wanted, by)
+      if (!all && one === undefined && now.list.length > 0) { const next = matchFrom(now.list, view.book.sheets.map((s) => s.id), { sheet, at: active }, 1); setIndex(next); go(now.list[next]); setSaid('Press Replace again to change this cell'); return }
       if (edits.length === 0) { setSaid('Nothing to replace. Results of formulas are not typed text'); return }
-      if (view.edit(edits, all ? `Replace ${wanted.text}` : 'Replace in one cell')) { setSaid(`${edits.length} ${edits.length === 1 ? 'cell' : 'cells'} replaced`); search((after) => { const next = after.list.findIndex((m) => m.sheet === sheet && (m.at.row > active.row || m.at.row === active.row && m.at.column > active.column)); setIndex(Math.max(0, next)); if (!all) go(after.list[Math.max(0, next)]) }) }
+      if (view.edit(edits, all ? `Replace ${wanted.text}` : 'Replace in one cell', { shape })) { setSaid(`${edits.length} ${edits.length === 1 ? 'cell' : 'cells'} replaced`); search((after) => { const next = after.list.findIndex((m) => m.sheet === sheet && (m.at.row > active.row || m.at.row === active.row && m.at.column > active.column)); setIndex(Math.max(0, next)); if (!all) go(after.list[Math.max(0, next)]) }) }
     })
   }
   const keys = (event: KeyboardEvent<HTMLDivElement>): void => { if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type === 'text') { event.preventDefault(); step(event.shiftKey ? -1 : 1) } }

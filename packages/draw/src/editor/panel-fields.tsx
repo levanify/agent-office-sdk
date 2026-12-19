@@ -25,8 +25,9 @@ export function Chosen<Value extends string>({ says, value, options, off, onChoo
   return <label className="ao-field">{says}<select className="ao-choice ao-boxed" value={value} disabled={off} onChange={(event) => { const found = options.find((o) => o.value === event.currentTarget.value); if (found !== undefined) onChoose(found.value) }}>{options.map((o) => <option key={o.value} value={o.value}>{o.says}</option>)}</select></label>
 }
 export function Empty({ children }: { readonly children: ReactNode }): ReactNode { return <p className="ao-empty">{children}</p> }
-export function WritingBox({ says, button, initialText, off, rows, onSave }: { readonly says: string; readonly button: string; readonly initialText?: string; readonly off: boolean; readonly rows?: number; readonly onSave: (text: string) => boolean }): ReactNode {
-  const [text, setText] = useState(initialText ?? ''), save = (): void => { if (text.trim() !== '' && onSave(text.trim())) setText(initialText === undefined ? '' : text.trim()) }
-  return <div className="ao-writing"><textarea className="ao-input" rows={rows ?? 2} aria-label={says} placeholder={says} value={text} disabled={off} onChange={(event) => { setText(event.currentTarget.value) }} onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); save() } }} />
-    {text.trim() === (initialText ?? '') ? null : <div className="ao-panel-buttons"><Press says={button} look="main" off={off} onPress={save} /></div>}</div>
+export function WritingBox({ says, button, initialText, off, rows, onSave }: { readonly says: string; readonly button: string; readonly initialText?: string; readonly off: boolean; readonly rows?: number; readonly onSave: (text: string, was: string) => boolean }): ReactNode {
+  const [typed, setTyped] = useState<{ readonly text: string; readonly was: string }>(), now = initialText ?? '', text = typed?.text ?? now
+  const save = (): void => { if (text.trim() !== '') setTyped(onSave(text.trim(), typed?.was ?? now) ? undefined : { text, was: now }) }
+  return <div className="ao-writing"><textarea className="ao-input" rows={rows ?? 2} aria-label={says} placeholder={says} value={text} disabled={off} onChange={(event) => { setTyped({ text: event.currentTarget.value, was: typed?.was ?? now }) }} onKeyDown={(event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); save() } }} />
+    {text.trim() === now ? null : <div className="ao-panel-buttons"><Press says={button} look="main" off={off} onPress={save} /></div>}</div>
 }

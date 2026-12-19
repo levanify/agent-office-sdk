@@ -1,6 +1,6 @@
 import { BrokenXml, unescape } from './read.ts'
 
-const quote = 34, apostrophe = 39, slash = 47, less = 60, equals = 61, close = 62, deepest = 1_000
+const quote = 34, apostrophe = 39, slash = 47, less = 60, equals = 61, close = 62, deepest = 1_000, few = 24
 const blank = (c: number): boolean => c <= 32
 const endsName = (c: number): boolean => c !== c || c <= 32 || c === quote || c === 38 || c === apostrophe || c === slash || (c >= less && c <= close)
 const said = (text: string, from: number, to: number): string => text.slice(from, Math.min(to, from + 40))
@@ -32,8 +32,12 @@ class Scan {
     for (let i = 0; i < length; i++) if (this.#text.charCodeAt(a + i) !== this.#text.charCodeAt(b + i)) return false
     return true
   }
+  isAmong(names: readonly number[], start: number, length: number): boolean {
+    for (let n = 0; n < names.length; n += 2) if (names[n + 1] === length && this.same(names[n] ?? 0, start, length)) return true
+    return false
+  }
   tagEnd(from: number): number {
-    const text = this.#text, names: number[] = []
+    const text = this.#text, names: number[] = [], many = new Set<string>()
     for (let i = from; ;) {
       const start = this.past(i), c = text.charCodeAt(start)
       if (c === close) return start + 1
@@ -44,9 +48,9 @@ class Scan {
       if (mark !== quote && mark !== apostrophe) throw new BrokenXml(`The attribute ${said(text, start, end)} has no quotes`)
       const last = text.indexOf(mark === quote ? '"' : "'", open + 1)
       if (last < 0) throw new BrokenXml(`The attribute ${said(text, start, end)} never ends`)
-      for (let n = 0; n < names.length; n += 2) if (names[n + 1] === end - start && this.same(names[n] ?? 0, start, end - start)) throw new BrokenXml(`The attribute ${said(text, start, end)} stands twice in one tag`)
+      if (names.length < few ? this.isAmong(names, start, end - start) : many.size === many.add(text.slice(start, end)).size) throw new BrokenXml(`The attribute ${said(text, start, end)} stands twice in one tag`)
       if (start === i) throw new BrokenXml(`The attribute ${said(text, start, end)} stands where it cannot stand`)
-      names.push(start, end - start)
+      if (names.length < few) { names.push(start, end - start); if (names.length === few) for (let n = 0; n < few; n += 2) many.add(text.slice(names[n] ?? 0, (names[n] ?? 0) + (names[n + 1] ?? 0))) }
       this.words(open + 1, last)
       i = last + 1
     }

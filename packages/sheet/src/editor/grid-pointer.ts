@@ -20,7 +20,7 @@ import { mayPoint } from './states/typing.ts'
 type Press = PointerEvent<HTMLElement>
 interface Point { readonly x: number; readonly y: number }
 type Grip = { readonly kind: 'fill' } | { readonly kind: 'move' } | { readonly kind: 'button' } | { readonly kind: 'list' } | { readonly kind: 'object'; readonly id: string; readonly edge: Edge } | { readonly kind: 'group'; readonly group: Group; readonly of: 'rows' | 'columns' } | { readonly kind: 'plain' }
-type Going = { readonly kind: 'drag' } | { readonly kind: 'point'; readonly from: Spot; readonly whole: 'cells' | 'rows' | 'columns' } | undefined
+type Going = { readonly kind: 'drag'; readonly since: number } | { readonly kind: 'point'; readonly from: Spot; readonly whole: 'cells' | 'rows' | 'columns' } | undefined
 const inFrame = ({ x, y }: Point, f: Frame, more = 0): boolean => x >= f.x - more && x <= f.x + f.width + more && y >= f.y - more && y <= f.y + f.height + more
 const oneBox = ({ row, column }: Spot): { readonly fromRow: number; readonly toRow: number; readonly fromColumn: number; readonly toColumn: number } => ({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 
@@ -80,7 +80,7 @@ export class GridPointer {
     this.#hold(event)
     const drag = this.#begin(at, hit, grip, event.shiftKey, add)
     if (drag === undefined) return
-    this.#going = { kind: 'drag' }
+    this.#going = { kind: 'drag', since: view.begun.since }
     view.send({ kind: 'drag', drag })
   }
   #hold(event: Press): void { this.#finger = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId) }
@@ -147,37 +147,37 @@ export class GridPointer {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
     if (going?.kind !== 'drag' || doing.kind !== 'dragging') return
     view.send({ kind: 'drop' })
-    this.#done(doing.drag)
+    this.#done(doing.drag, { since: going.since })
   }
   readonly lost = (event: Press): void => { if (this.#finger !== event.pointerId) return; this.#finger = undefined; this.#going = undefined; this.#pulling?.(); this.#pulling = undefined; if (this.#view.state.doing.kind === 'dragging') this.#view.send({ kind: 'cancel' }) }
-  #done(drag: Dragging): void {
+  #done(drag: Dragging, begun: { readonly since: number }): void {
     const view = this.#view, { panes, ground } = view
     if (drag.kind === 'select') { if (!sameSpot(drag.to, currentPick(view.state.choice).to)) view.send({ kind: 'choose', with: { kind: 'reach', to: drag.to } }); return }
     if (panes === undefined) return
     if (drag.kind === 'size') {
       if (Math.abs(drag.now - drag.began) < 1) return
       const picked = boxOfPick(currentPick(view.state.choice)), many = currentPick(view.state.choice).whole === drag.of && (drag.of === 'rows' ? drag.line >= picked.fromRow && drag.line <= picked.toRow : drag.line >= picked.fromColumn && drag.line <= picked.toColumn)
-      view.edit([setSize(drag.of, addressOfBox(view, many ? picked : oneBox({ row: drag.line, column: drag.line }), drag.of), Math.round(sizedTo(drag) / panes.zoom) * 0.75)], drag.of === 'rows' ? 'Set the row height' : 'Set the column width')
+      view.edit([setSize(drag.of, addressOfBox(view, many ? picked : oneBox({ row: drag.line, column: drag.line }), drag.of), Math.round(sizedTo(drag) / panes.zoom) * 0.75)], drag.of === 'rows' ? 'Set the row height' : 'Set the column width', begun)
     } else if (drag.kind === 'fill') {
       const filled = fillBox(drag)
       if (filled === undefined) return
       const whole = { fromRow: Math.min(drag.of.fromRow, filled.box.fromRow), toRow: Math.max(drag.of.toRow, filled.box.toRow), fromColumn: Math.min(drag.of.fromColumn, filled.box.fromColumn), toColumn: Math.max(drag.of.toColumn, filled.box.toColumn) }, down = filled.way === 'down' || filled.way === 'up'
       const from = down ? drag.of.toRow - drag.of.fromRow + 1 : drag.of.toColumn - drag.of.fromColumn + 1
-      if (view.edit([fillCells(addressOfBox(view, whole), filled.way, this.#goesOn(drag.of) ? 'series' : 'copy', from)], 'Fill cells')) view.send({ kind: 'choose', with: { kind: 'replace', choice: { active: view.state.choice.active, picks: [{ from: { row: whole.fromRow, column: whole.fromColumn }, to: { row: whole.toRow, column: whole.toColumn }, whole: 'cells' }], current: 0 } } })
+      if (view.edit([fillCells(addressOfBox(view, whole), filled.way, this.#goesOn(drag.of) ? 'series' : 'copy', from)], 'Fill cells', begun)) view.send({ kind: 'choose', with: { kind: 'replace', choice: { active: view.state.choice.active, picks: [{ from: { row: whole.fromRow, column: whole.fromColumn }, to: { row: whole.toRow, column: whole.toColumn }, whole: 'cells' }], current: 0 } } })
     } else if (drag.kind === 'move') {
       const to = movedBox(drag)
       if (to.fromRow === drag.of.fromRow && to.fromColumn === drag.of.fromColumn || to.toRow > ground.rows || to.toColumn > ground.columns) return
       const { whole } = currentPick(view.state.choice), lines = whole === 'sheet' ? 'rows' : whole, from = addressOfBox(view, drag.of, lines), at = lines === 'cells' ? addressOfBox(view, oneBox({ row: to.fromRow, column: to.fromColumn })) : addressOfBox(view, { ...to, toRow: to.fromRow, toColumn: to.fromColumn }, lines)
-      if (view.edit([drag.copy ? copyCells(from, at) : moveCells(from, at)], drag.copy ? 'Copy cells' : 'Move cells')) view.send({ kind: 'choose', with: { kind: 'pick', at: { row: to.fromRow, column: to.fromColumn }, to: { row: to.toRow, column: to.toColumn }, whole } })
-    } else this.#placeObject(drag, panes)
+      if (view.edit([drag.copy ? copyCells(from, at) : moveCells(from, at)], drag.copy ? 'Copy cells' : 'Move cells', begun)) view.send({ kind: 'choose', with: { kind: 'pick', at: { row: to.fromRow, column: to.fromColumn }, to: { row: to.toRow, column: to.toColumn }, whole } })
+    } else this.#placeObject(drag, panes, begun)
   }
   #goesOn(box: { readonly fromRow: number; readonly toRow: number; readonly fromColumn: number; readonly toColumn: number }): boolean {
     const { ground } = this.#view, cell = ground.cellAt(box.fromRow, box.fromColumn)
     return cell?.formula === undefined && (box.fromRow !== box.toRow || box.fromColumn !== box.toColumn || typeof cell?.typed === 'string' && /\d|^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(cell.typed) || typeof cell?.typed === 'number' && /[dy]/i.test(this.#view.book.style(cell.style).numberFormat.replace(/"[^"]*"/g, '')))
   }
-  #placeObject(drag: Extract<Dragging, { readonly kind: 'object' }>, panes: Panes): void {
+  #placeObject(drag: Extract<Dragging, { readonly kind: 'object' }>, panes: Panes, { since }: { readonly since: number }): void {
     const placed = this.#view.measured().marks.drawings.find((d) => d.drawing.id === drag.id), x = (drag.now.column - drag.began.column) / panes.scale, y = (drag.now.row - drag.began.row) / panes.scale
-    if (placed !== undefined && Math.abs(x) + Math.abs(y) >= 1.5) this.#view.drawings.place(drag.id, reshaped(placed.frame, { edge: drag.edge, keep: drag.keep, x, y }), isInsideEdge(drag.edge) ? 'Move a drawing' : 'Resize a drawing')
+    if (placed !== undefined && Math.abs(x) + Math.abs(y) >= 1.5) this.#view.drawings.place(drag.id, reshaped(placed.frame, { edge: drag.edge, keep: drag.keep, x, y }), isInsideEdge(drag.edge) ? 'Move a drawing' : 'Resize a drawing', since)
   }
   #fold(of: 'rows' | 'columns', group: Group): void { this.#view.edit([setGroup(of, addressOfBox(this.#view, of === 'rows' ? { fromRow: group.from, toRow: group.to, fromColumn: 1, toColumn: 1 } : { fromRow: 1, toRow: 1, fromColumn: group.from, toColumn: group.to }, of), { closed: !group.folded })], group.folded ? 'Open a group' : 'Close a group') }
   #over(at: Point, sheet: HTMLElement, panes: Panes): void {

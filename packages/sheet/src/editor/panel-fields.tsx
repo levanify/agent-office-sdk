@@ -11,6 +11,11 @@ export function useEditAsOpened(initialView: SheetView): (edits: readonly RawEdi
   const [begun, setBegun] = useState(() => initialView.begun)
   return (edits, says) => { setBegun(initialView.begun); return initialView.edit(edits, says, begun) }
 }
+export function isStill(view: SheetView, says: string, was: string, now = ''): boolean {
+  if (was === now) return true
+  view.refuse(says, now === '' ? 'Somebody took this text out while you wrote. Save again to put yours in' : `Somebody changed this while you wrote. It now says: ${now}. Save again to put yours in its place`)
+  return false
+}
 export function Jump({ view, sheet, at, says, shown, here }: Open & { readonly sheet: SheetId; readonly at: Spot; readonly says: string; readonly shown?: string; readonly here?: string | undefined }): ReactNode {
   const on = useRead(view.host, () => { const { id, name } = view.sheetOf(sheet); return { id, name } }), shownNow = usePart(view.followers, 'state', () => view.sheet.id), address = here ?? `${on.id === shownNow ? '' : `${quotedSheet(on.name)}!`}${columnLetters(at.column)}${at.row}`
   return <button type="button" className="ao-jump" onClick={() => { view.goTo(sheet, oneCell(at).picks[0]) }}><b>{address}</b><span>{says}</span>{shown === undefined ? null : <em>{shown}</em>}</button>

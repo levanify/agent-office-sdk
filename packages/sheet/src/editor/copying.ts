@@ -58,8 +58,8 @@ export function copyText(view: SheetView, text: string, done: () => void): void 
   const report = (): void => { view.say('Your browser does not let this page use the clipboard. Select the text and copy it with the keys') }
   navigator.clipboard.writeText(text).then(done, report)
 }
-export function pasteHere(view: SheetView, how: PasteHow): void {
-  const { sheet, keys, begun: { since } } = view, report = (): void => { view.say('Your browser does not let this page use the clipboard. Press the keys for pasting instead') }
+export function pasteHere(view: SheetView, how: PasteHow, since = view.begun.since): void {
+  const { sheet, keys } = view, report = (): void => { view.say('Your browser does not let this page use the clipboard. Press the keys for pasting instead') }
   const isSame = (): boolean => view.sheet.id === sheet.id && sameChoice(view.state.choice, choiceOfKeys(view.sheet, keys)) && view.state.doing.kind === 'looking'
   readClipboard().then((clip) => { if (isSame()) pasteClip(view, clip, how, since); else view.say('You went on to other cells, so nothing was pasted. Paste again') }, report)
 }

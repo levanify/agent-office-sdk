@@ -13,7 +13,7 @@ import { oneCell, type Spot, type SpotKeys } from './states/choosing.ts'
 import type { Question, Sent } from './states/questions.ts'
 import { fieldOf, questionShown, type Doing, type SheetEditor } from './states/sheet-editor.ts'
 import type { Begin, Typing } from './states/typing.ts'
-import { typedEdits } from './typed-edits.ts'
+import { typedEdits, writesMore } from './typed-edits.ts'
 
 interface Suggested { readonly start: number; readonly end: number; readonly list: readonly Suggestion[]; readonly index: number }
 interface Held { readonly words: HeldWords; readonly original: HeldWords | undefined; readonly pointing: SpotKeys | undefined }
@@ -23,9 +23,12 @@ class Drafted {
   readonly was: HeldWords
   #held: Held
   #sent: Sent | undefined
+  #followed = false
   constructor(draft: Draft, was: HeldWords, held: Held) { this.draft = draft; this.was = was; this.#held = held; draft.typed(held.words.text) }
   get held(): Held { return this.#held }
   get sent(): Sent | undefined { return this.#sent }
+  get followed(): boolean { return this.#followed }
+  readonly follows = (): void => { this.#followed = true }
   readonly typed = (held: Held): void => { this.#held = held; this.draft.typed(held.words.text) }
   readonly leaves = (sent: Sent): void => { this.#sent = sent }
 }
@@ -119,7 +122,7 @@ export class CellTyping {
   readonly now = (home: SheetReader, { attempt, field, pointing }: Typed): { readonly field: Typing; readonly pointing: Spot | undefined } | undefined => {
     const at = spotOfKeys(home, field.cell), one = this.#drafts.get(attempt), { book, sheet } = this.#view
     if (at === undefined || one === undefined) return undefined
-    if (wordsNow(book, home, one.was).text === wordsOfCell(book, home, at)) one.draft.fitted()
+    one.follows()
     const { text, at: to } = wordsNow(book, home, one.held.words), original = one.held.original === undefined ? undefined : wordsNow(book, home, one.held.original).text
     return { field: { ...field, at, text, original, from: to(field.from), to: to(field.to), pointed: field.pointed === undefined ? undefined : { start: to(field.pointed.start), end: to(field.pointed.end) } }, pointing: one.held.pointing === undefined || pointing === undefined ? undefined : spotOfKeys(sheet, one.held.pointing) }
   }
@@ -141,9 +144,10 @@ export class CellTyping {
   }
   #end(attempt: number): void { this.#drafts.get(attempt)?.draft.cancel(); this.#drafts.delete(attempt) }
   #deliver(sent: Sent): void {
-    const view = this.#view, one = this.#drafts.get(sent.draft), made = typedEdits(view.book, view.sheetOf(sent.sheet), sent)
+    const view = this.#view, home = view.sheetOf(sent.sheet), one = this.#drafts.get(sent.draft), made = typedEdits(view.book, home, sent)
+    if (one?.followed === true && !writesMore(home, sent) && wordsNow(view.book, home, one.was).text === wordsOfCell(view.book, home, sent.at)) one.draft.fitted()
     if ('confirm' in made) { view.send({ kind: 'saved', id: sent.id }); view.send({ kind: 'ask', question: { kind: 'doubt', sent, says: made.says, message: made.confirm } }); return }
-    const message = 'message' in made ? made.message : view.request(made.edits, made.says, one?.draft)
+    const message = 'message' in made ? made.message : view.request(made.edits, made.says, { draft: one?.draft })
     if (message !== undefined) { const { sheet, cell, text, draft } = sent; view.send({ kind: 'saved', id: sent.id }); view.send({ kind: 'ask', question: { kind: 'notSaved', sheet, cell, text, draft, why: 'refused', message: plainMessage(message) } }); return }
     one?.leaves(sent)
     this.#drafts.delete(sent.draft)

@@ -291,13 +291,13 @@ export class SheetView {
     const choice = home === undefined ? oneCell(firstShown(this.ground, { row: 1, column: 1 })) : choiceOfKeys(home, this.#keys)
     this.send({ kind: 'moved', sheet: shown.id, choice, field: typed?.field, pointing: typed?.pointing, message: home === undefined ? 'Somebody deleted the sheet you were typing in' : 'Somebody deleted the cell you were typing in' })
   }
-  readonly request = (edits: readonly RawEdit[], says: string, by: { readonly draft?: Draft | undefined; readonly since?: number | undefined } = {}): string | undefined => {
+  readonly request = (edits: readonly RawEdit[], says: string, by: { readonly draft?: Draft | undefined; readonly since?: number } = {}): string | undefined => {
     if (edits.length === 0) return undefined
     const before = this.waiting.before(this.book, edits), attempt = by.draft === undefined ? this.host.edit(edits, says, by.since) : by.draft.send(edits, says)
     if (attempt === undefined) this.waiting.made(this.book, edits, before)
     return attempt?.refusal.message
   }
-  readonly edit = (edits: readonly RawEdit[], says: string, { since, shape = this.#shape }: Partial<Begun> = {}): boolean => {
+  readonly edit = (edits: readonly RawEdit[], says: string, { since = this.begun.since, shape = this.#shape }: Partial<Begun> = {}): boolean => {
     if (shape !== this.#shape) { this.refuse(says, 'Rows, columns or sheets have moved since you opened this, so its cells may not be the ones you mean. Nothing was changed. Look at the cells, and do it again'); return false }
     const message = this.request(edits, says, { since })
     if (message === undefined) { this.takeKeys(); return true }

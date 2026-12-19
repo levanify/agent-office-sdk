@@ -6,11 +6,12 @@ import { choiceOfKeys } from './choice-keys.ts'
 import { closedBrackets } from './formula-words.ts'
 import { judgeTyped } from './input-rules.ts'
 import { copyCells, setCells, setStyle } from './raw-edits.ts'
-import { boxOfPick } from './states/choosing.ts'
+import { boxOfPick, isOneCell } from './states/choosing.ts'
 import type { Sent } from './states/questions.ts'
 import { readTyped } from './typed-text.ts'
 
 export type TypedEdits = { readonly edits: readonly RawEdit[]; readonly says: string; readonly notice?: string } | { readonly message: string } | { readonly says: string; readonly confirm: string }
+export const writesMore = (sheet: SheetReader, { everywhere }: Sent): boolean => everywhere !== undefined && !isOneCell(choiceOfKeys(sheet, everywhere))
 export function typedEdits(book: WorkbookReader, sheet: SheetReader, { at, text, everywhere, sure }: Sent): TypedEdits {
   const reading = readingAt(book, sheet, at), { value, format } = readTyped(text.startsWith('=') ? closedBrackets(text) : text, reading), name = `${quotedSheet(sheet.name)}!`, here = writeBox({ fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })
   const judged = judgeTyped(book, sheet, at, value), says = `Type in ${here}`
