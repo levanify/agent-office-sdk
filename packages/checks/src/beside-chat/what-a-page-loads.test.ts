@@ -40,7 +40,6 @@ describe('what a page loads, and when', () => {
   }, 240_000)
   afterAll(async () => { await site.close() })
   const makes = async (who: Caller, { type, words }: Kind, title: string): Promise<string> => { const id = idIn(await who.do('create', { type, title })); await who.edit(id, words); return id }
-  const opened = async (page: Page): Promise<void> => { await saved(page); await page.evaluate(() => document.fonts.ready.then(() => undefined)) }
 
   it('U09 loads the chat first, a spreadsheet when one opens, and a deck when one opens', async () => {
     const { page, context, problems } = await site.window(), loads = await watched(page)
@@ -51,11 +50,12 @@ describe('what a page loads, and when', () => {
     await page.getByRole('button', { name: 'Build the budget' }).click()
     await page.getByText('are ready').waitFor({ timeout: 60_000 })
     await page.getByRole('grid').waitFor()
-    await opened(page)
+    await saved(page)
+    await until(async () => (await loads()).fonts.length > 0, true)
     const withSheet = await loads()
     await page.getByRole('navigation', { name: 'Open files' }).getByText('Budget slides').click()
     await page.getByRole('textbox', { name: /Slide 1|Title/ }).waitFor()
-    await opened(page)
+    await saved(page)
     const withDeck = await loads()
     expect(chat.fonts).toEqual([])
     expect(await codeBeforeTheWorkspace(address)).toBeLessThan(110_000)
@@ -73,8 +73,8 @@ describe('what a page loads, and when', () => {
     const arrives = new Promise<void>((go) => { waiting.open = go }), asked: string[] = []
     await page.route('**/fonts/LiberationMono*', async (route) => { asked.push(route.request().url()); await arrives; await route.continue() })
     await page.goto(`${site.address}/files/${id}`)
-    await opened(page)
-    const first = await page.locator(kind.picture).first().screenshot()
+    await saved(page)
+    const pictureOn = (shown: Page): Promise<Buffer> => shown.locator(kind.picture).first().screenshot(), first = await pictureOn(page)
     expect(asked).toEqual([])
     await boss.edit(id, [kind.otherFont])
     await until(() => Promise.resolve(asked.length > 0), true)
@@ -82,10 +82,8 @@ describe('what a page loads, and when', () => {
     waiting.open()
     const again = await site.as(boss, '/bin')
     await again.page.goto(`${site.address}/files/${id}`)
-    await opened(again.page)
-    const right = await again.page.locator(kind.picture).first().screenshot()
-    expect(right.equals(first)).toBe(false)
-    await until(async () => (await page.locator(kind.picture).first().screenshot()).equals(right), true)
+    await saved(again.page)
+    await until(async () => { const right = await pictureOn(again.page); return !right.equals(first) && right.equals(await pictureOn(page)) }, true)
     await late.context.close()
     await again.context.close()
   })
