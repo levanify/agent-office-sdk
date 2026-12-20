@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
+      "digest": "41d2ace9f4b4cce50125888781275d49db8350d319ee825f27795a242e26b489"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/hypgeom-dist.ts",
@@ -113,7 +113,7 @@
     "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
     "log": ".local/evidence/hypergeo-red.log"
   },
-  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
+  "build": "16b77596c531e698b748b0327b0dd6af8ebfefa9",
   "results": [
     "Six failures at 5ccce9fd and six passes on the same command after implementation.",
     "862 focused tests passed. Scoped lint and server types passed."
