@@ -1,0 +1,61 @@
+{
+  "id": "PD-03",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-03.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/layout/navigation.ts",
+      "digest": "5fb0046ad39895ab2b78427bd33a4225d1cd7f2b0c8f165795aebfa56d035dc2"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "4f2b330c071a208d18535335674b7f1ab34a85875f7557689c09457722ac8b6a"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "0f9508378518723aa9f4fa2ef967cecf29f320cefc54a1742a633b1620054c56"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 holds a chosen PDF point under the pointer across zoom, rotation and navigation [cap:PD-03]",
+      "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses invalid navigation before changing the current view [cap:PD-03]",
+      "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "aa15724992564e1ef7ffe6bc50cb813c45d03b5d",
+  "assertion": "2 failed because navigate was missing from the opened PDF. 6 reader cases passed.",
+  "build": "bd2cc472ac2cbb00167c3d30eebac53586eca8ae",
+  "results": [
+    "8/8 PDF cases passed",
+    "Strict scoped TypeScript passed. 23 package registration lint failures pending main."
+  ],
+  "artifacts": [
+    "For rotations 0,90,180,270 the nonzero crop mapped PDF point (40,30) to (30,60), (10,30), (150,10), (60,150). Zoom 0.5,2,4 kept it at (110,80) and inverse mapping restored (40,30).",
+    "Navigating to page 2 at zoom 2 returned bounds 400 by 200 without reading unsupported drawing commands."
+  ],
+  "limitations": [
+    "SDK geometry only. Interactive pan and zoom, HTTP, MCP, permissions and performance still open."
+  ],
+  "dependencies": [
+    "Main to aggregate layer and registration. Platform to exercise host navigation and permissions."
+  ],
+  "next": "Verify selected-point navigation through the integrated reader."
+}

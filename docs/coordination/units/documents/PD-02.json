@@ -67,5 +67,27 @@
   "dependencies": [
     "Main owns pdf registration, types and lockfile. Platform to verify preview navigation and revision checks."
   ],
-  "next": "Measure memory and latency on the full corpus after integration."
+  "next": "Measure memory and latency on the full corpus after integration.",
+  "regression": {
+    "build": "bd2cc472ac2cbb00167c3d30eebac53586eca8ae",
+    "updatedFiles": [
+      {
+        "file": "packages/pdf/src/public.ts",
+        "digest": "0f9508378518723aa9f4fa2ef967cecf29f320cefc54a1742a633b1620054c56"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+      }
+    ],
+    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
+  }
 }

@@ -97,23 +97,27 @@
     "PD-01.pdf": "a013845d588694e464e9144d926ce86d57fe48037d3c5028de2bee475ab83dca"
   },
   "regression": {
-    "build": "10f5c80a5d2f3d376d14e5298bf07389ca55d3e0",
+    "build": "bd2cc472ac2cbb00167c3d30eebac53586eca8ae",
     "updatedFiles": [
       {
+        "file": "packages/pdf/src/layout/render-page.ts",
+        "digest": "4f2b330c071a208d18535335674b7f1ab34a85875f7557689c09457722ac8b6a"
+      },
+      {
         "file": "packages/pdf/src/public.ts",
-        "digest": "395ebeafb3ade9a887411c4e193bbdf6588606c8acd87f1b422e89858ef213b8"
+        "digest": "0f9508378518723aa9f4fa2ef967cecf29f320cefc54a1742a633b1620054c56"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
       }
     ],
     "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
