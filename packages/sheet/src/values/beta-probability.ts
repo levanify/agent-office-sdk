@@ -69,8 +69,6 @@ function probability(desk: Desk, a: number, b: number, x: number, y: number, bas
   return upper ? 1 - tail : tail
 }
 
-const logOddsLimit = logarithm(Number.MAX_VALUE) - logarithm(Number.MIN_VALUE) + 1
-
 function coordinates(logOdds: number) {
   const common = -logOnePlus(exponent(-Math.abs(logOdds)))
   const logX = common + Math.min(0, logOdds), logY = common - Math.max(0, logOdds)
@@ -90,6 +88,7 @@ export function betaQuantile(desk: Desk, area: number, alpha: number, beta: numb
   if (area === 1) return end
   const upper = area > 0.5, target = upper ? complement(area) : area
   const a = upper ? beta : alpha, b = upper ? alpha : beta
+  const logOddsLimit = logarithm(Number.MAX_VALUE) - logarithm(Number.MIN_VALUE) + 1
   let low = -logOddsLimit, high = logOddsLimit
   for (let i = 0; i < 72; i++) {
     desk.spend(1)
