@@ -67,6 +67,7 @@ class Reader {
   }
 }
 
+export type ObjectBody = Uint8Array | { readonly generation: number }
 export interface ObjectFile {
   readonly root: string
   readonly resolve: Resolve

@@ -6,14 +6,12 @@ import type { ImageReader } from '../model/placed-image.ts'
 import type { Layer } from '../model/layers.ts'
 import { layerObjects, type Groups } from './optional-content.ts'
 import type { Bookmark } from '../model/outline.ts'
-import { invalid, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
+import { invalid, reference, unsupported, type ObjectBody, type ObjectFile, type Value } from './objects.ts'
 import { outlineObjects } from './outlines.ts'
 import type { Annotation } from './page-links.ts'
 import type { Sheet } from './page-tree.ts'
 
 const ascii = (text: string): Uint8Array => Uint8Array.from(text, (c) => c.charCodeAt(0))
-
-type Body = Uint8Array | { readonly generation: number }
 
 function retained(value: Value, limit: number, free: ReadonlyMap<number, number>, reserved: ReadonlySet<string>, seen: (id: string) => void): boolean {
   if (typeof value === 'object') {
@@ -45,7 +43,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     if (page !== undefined && stream !== undefined && (text.stories.has(id) || text.imagePages.has(id))) owners.set(page.id, stream)
   }
   const reserved = new Set(owners.values())
-  const bodies: Body[] = [], references = new Map<string, number>()
+  const bodies: ObjectBody[] = [], references = new Map<string, number>()
   const seen = (id: string): void => { references.set(id, (references.get(id) ?? 0) + 1) }
   let remaining = file.bytes.length
   for (let i = 1; i <= limit; i++) {
@@ -69,7 +67,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
   return { bodies, ...importedRuns(pages, file.resolve, text, references) }
 }
 
-export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Body[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[], text: PageData, state: ImageReader): Uint8Array | Refusal {
+export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[], text: PageData, state: ImageReader): Uint8Array | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const pageTree = reference(catalog.fields.get('/Pages'))

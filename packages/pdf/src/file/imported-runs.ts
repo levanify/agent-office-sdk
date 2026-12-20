@@ -2,7 +2,7 @@ import { isRefusal } from '@office/core'
 import { Literal, RunId, width, type SourceRun } from '../model/imported-run.ts'
 import { transform } from '../model/page-space.ts'
 import { metrics } from './letters.ts'
-import { latin, reference, type Resolve } from './objects.ts'
+import { latin, reference, type ObjectBody, type Resolve } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 import type { TextPages } from './text-boxes.ts'
 
@@ -64,7 +64,7 @@ export function importedRuns(pages: readonly Sheet[], resolve: Resolve, managed:
   return { runs, limited: budget < 0 || glyphs < 0 }
 }
 
-export function replaceStreams(bodies: readonly Uint8Array[], runs: ReadonlyMap<RunId, Run>, changes: ReadonlyMap<RunId, Literal>): readonly Uint8Array[] {
+export function replaceStreams(bodies: readonly ObjectBody[], runs: ReadonlyMap<RunId, Run>, changes: ReadonlyMap<RunId, Literal>): readonly ObjectBody[] {
   if (changes.size === 0) return bodies
   const updated = [...bodies]
   for (const [id, text] of changes) {
