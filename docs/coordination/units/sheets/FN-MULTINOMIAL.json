@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "870184f2808f241ca36c1d94ffe95c8a1ece1d7f4b48e678e2c856a56530a3eb"
+      "digest": "e9fbce2bbfd2134d13e1cb5a637cfb9807875ba0ac3f21548719bc944bb0749f"
     },
     {
       "path": "packages/sheet/src/formulas/maths/multinomial.ts",
@@ -117,7 +117,7 @@
     "log": ".local/evidence/integer-red.log",
     "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
   },
-  "build": "5023ce88cbf5d6f3a26cf734932f85d917dca310",
+  "build": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc",
   "results": [
     "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
   ],

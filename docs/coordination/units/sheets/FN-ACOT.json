@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "870184f2808f241ca36c1d94ffe95c8a1ece1d7f4b48e678e2c856a56530a3eb"
+      "digest": "e9fbce2bbfd2134d13e1cb5a637cfb9807875ba0ac3f21548719bc944bb0749f"
     },
     {
       "path": "packages/sheet/src/formulas/maths/acot.ts",
@@ -101,7 +101,7 @@
     "log": ".local/evidence/angles-red.log",
     "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4"
   },
-  "build": "5023ce88cbf5d6f3a26cf734932f85d917dca310",
+  "build": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc",
   "results": [
     "Nine selected tests failed before registration and passed after.",
     "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",

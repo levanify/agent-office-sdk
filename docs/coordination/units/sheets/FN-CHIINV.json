@@ -1,0 +1,193 @@
+{
+  "id": "FN-CHIINV",
+  "specification": "docs/coordination/units/sheets/FN-CHIINV.md",
+  "specificationDigest": "c50d0b056aef6a6ad65e20a38712268f638a819332ffafc5e62afc1d3ac67768",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "aee68260f44a17fb44ffebf081767c046cbf871ffd2d37cc786581e6d58c8dda"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "e9fbce2bbfd2134d13e1cb5a637cfb9807875ba0ac3f21548719bc944bb0749f"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/chiinv.ts",
+      "digest": "6b36d8ae937cfb361b32321a1bcdfab4d76af7d0338f646e8fea1afb15db8953"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma-probability.ts",
+      "digest": "bfaefe24d41c1717bca4066ed9018ac82c53a29186e680907c8470623866e4c4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/quantile-examples.data.ts",
+      "digest": "88684e7984bab8f2c65e77a0312a977173af05ca16e86aae7bedb6350f3a76a9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/quantile-round-trip.test.ts",
+      "digest": "a71999698427db3db478dfae3c62c6081a3ce98a5dc96221d7060aedb67b9963",
+      "title": "N05 reopens inverse distributions in an independent XLSX copy [cap:FN-GAMMA_INV] [cap:FN-GAMMAINV] [cap:FN-CHISQ_INV] [cap:FN-CHISQ_INV_RT] [cap:FN-CHIINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/quantile-round-trip.test.ts",
+      "digest": "a71999698427db3db478dfae3c62c6081a3ce98a5dc96221d7060aedb67b9963",
+      "title": "N05 T16 deduplicates concurrent quantile edits in a separate workbook [cap:FN-GAMMA_INV] [cap:FN-GAMMAINV] [cap:FN-CHISQ_INV] [cap:FN-CHISQ_INV_RT] [cap:FN-CHIINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+      "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
+      "title": "N05 compares CHIINV with independent inverse probability references [cap:FN-CHIINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+      "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
+      "title": "N05 checks inverse gamma and chi-square boundaries [cap:FN-GAMMA_INV] [cap:FN-GAMMAINV] [cap:FN-CHISQ_INV] [cap:FN-CHISQ_INV_RT] [cap:FN-CHIINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+      "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
+      "title": "N12 updates inverse gamma and chi-square arrays across probability endpoints [cap:FN-GAMMA_INV] [cap:FN-GAMMAINV] [cap:FN-CHISQ_INV] [cap:FN-CHISQ_INV_RT] [cap:FN-CHIINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/probability-complements.test.ts",
+      "digest": "ea68b684351426798850e2cfc94a6152ebdd867c2dbe3fe9ee2cc491d239ada4",
+      "title": "N05 preserves the small decimal complement of an upper chi-square rank [cap:FN-CHIINV] [cap:FN-CHISQ_INV_RT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/probability-complements.test.ts",
+      "digest": "ea68b684351426798850e2cfc94a6152ebdd867c2dbe3fe9ee2cc491d239ada4",
+      "title": "N05 retains a computed rank between the last decimal input and one [cap:FN-CHIINV] [cap:FN-CHISQ_INV_RT] [cap:FN-GAMMA_INV] [cap:FN-GAMMAINV] [cap:FN-CHISQ_INV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "7aa5b4b10c3ee74a313b9e8865b94e5a5bf9650c",
+    "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+    "title": "N05 compares CHIINV with independent inverse probability references [cap:FN-CHIINV]",
+    "assertion": "AssertionError: CHIINV(1e-05,2): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-quantiles.test.ts packages/checks/src/server/quantile-round-trip.test.ts --maxWorkers=1",
+    "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
+    "log": ".local/evidence/quantile-red.log"
+  },
+  "build": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc",
+  "results": [
+    "Nine initial failures at 7aa5b4b1. Seven passed at 1048b612. Both upper chi-square names missed the original tolerance at probability 0.99999. All nine passed after correcting the complement without changing references or thresholds.",
+    "Two decimal complement cases failed at 46f6089f. The computed probability case passed. All three passed on correction.",
+    "866 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Independent 90-digit Decimal quantiles use finite Poisson sums with 240 bisections for integer shapes, a logarithm for shape one and squared normal quantiles for one degree of freedom. Extra tests cover scaled subnormal values, overflow and computed ranks.",
+    "XLSX reopens in separate workbooks, recalculates on edits and replays undo and redo. Concurrent HTTP and MCP clients verify retries, isolation, access checks and discovery."
+  ],
+  "logs": [
+    ".local/evidence/quantile-red.log",
+    ".local/evidence/quantile-green.log",
+    ".local/evidence/quantile-regression.log",
+    ".local/evidence/quantile-lint.log",
+    ".local/evidence/quantile-types.log",
+    ".local/evidence/quantile-data.py",
+    ".local/evidence/quantile-first.log",
+    ".local/evidence/complement-red.log",
+    ".local/evidence/complement-green.log"
+  ],
+  "limitations": [
+    "Native Excel results are pending for endpoint errors and extreme tails. Near-one decimals that round trip at 15 decimal places use the decimal complement. Intervening computed values retain the binary complement. A computed value landing on the same decimal grid is indistinguishable from a literal. Browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "7aa5b4b10c3ee74a313b9e8865b94e5a5bf9650c",
+      "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+      "title": "N05 compares CHIINV with independent inverse probability references [cap:FN-CHIINV]",
+      "assertion": "AssertionError: CHIINV(1e-05,2): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-quantiles.test.ts packages/checks/src/server/quantile-round-trip.test.ts --maxWorkers=1",
+      "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
+      "log": ".local/evidence/quantile-red.log"
+    },
+    {
+      "commit": "46f6089fa2500fa2d24d056c3c6c7cff7837e9d3",
+      "file": "packages/sheet/src/calculator/probability-complements.test.ts",
+      "title": "N05 preserves the small decimal complement of an upper chi-square rank [cap:FN-CHIINV] [cap:FN-CHISQ_INV_RT]",
+      "digest": "ea68b684351426798850e2cfc94a6152ebdd867c2dbe3fe9ee2cc491d239ada4",
+      "assertion": "AssertionError: CHIINV: expected 1.9984014443252773 to be close to 2, received difference is 0.0015985556747226681, but expected 5e-13",
+      "log": ".local/evidence/complement-red.log",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/probability-complements.test.ts --maxWorkers=1"
+    }
+  ],
+  "latestRegression": {
+    "tests": 866,
+    "logs": [
+      ".local/evidence/quantile-regression.log",
+      ".local/evidence/quantile-lint.log",
+      ".local/evidence/quantile-types.log"
+    ]
+  },
+  "implementationBuild": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc"
+}

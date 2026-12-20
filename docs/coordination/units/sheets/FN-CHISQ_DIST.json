@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "ec600dd892c32bba0ba82861a6c1b63a3f6e0024901a3eaf5f3e98543294e55a"
+      "digest": "aee68260f44a17fb44ffebf081767c046cbf871ffd2d37cc786581e6d58c8dda"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "870184f2808f241ca36c1d94ffe95c8a1ece1d7f4b48e678e2c856a56530a3eb"
+      "digest": "e9fbce2bbfd2134d13e1cb5a637cfb9807875ba0ac3f21548719bc944bb0749f"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/chisq-dist.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/sheet/src/values/gamma-probability.ts",
-      "digest": "c4fa8d42e3fa00797f38c95eeab76a5940439420130fc8282d3bc69fc75d7482"
+      "digest": "bfaefe24d41c1717bca4066ed9018ac82c53a29186e680907c8470623866e4c4"
     },
     {
       "path": "packages/sheet/src/calculator/chi-examples.data.ts",
@@ -109,7 +109,7 @@
     "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
     "log": ".local/evidence/chi-red.log"
   },
-  "build": "5023ce88cbf5d6f3a26cf734932f85d917dca310",
+  "build": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc",
   "results": [
     "Seven failures at 8fd651a7 followed by seven passes using the same command.",
     "856 focused tests passed. Scoped lint and server types passed.",
