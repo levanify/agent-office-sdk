@@ -68,6 +68,7 @@ export class CellTyping {
     view.send({ kind: 'begin', field: { ...this.#begin(field, 'full', place), original, ...(caret === undefined ? {} : { from: caret, to: caret }) } })
     view.takeKeys()
   }
+  readonly resume = (): void => { takeKeys(this.#element); this.#show() }
   #show(): void {
     if (this.#element === undefined) return
     const field = fieldOf(this.#view.state), now = readField(this.#element)
