@@ -1,3 +1,4 @@
+import { prob } from '../formulas/statistics/prob.ts'
 import { hypgeomdist } from '../formulas/statistics/hypgeomdist.ts'
 import { hypgeomDist } from '../formulas/statistics/hypgeom-dist.ts'
 import { negbinomdist } from '../formulas/statistics/negbinomdist.ts'
@@ -8,4 +9,4 @@ import { binomDist } from '../formulas/statistics/binom-dist.ts'
 import { binomdist } from '../formulas/statistics/binomdist.ts'
 import { binomDistRange } from '../formulas/statistics/binom-dist-range.ts'
 
-export const countFunctions = [binomDist, binomdist, binomDistRange, binomInv, critbinom, negbinomDist, negbinomdist, hypgeomDist, hypgeomdist] as const
+export const countFunctions = [prob, binomDist, binomdist, binomDistRange, binomInv, critbinom, negbinomDist, negbinomdist, hypgeomDist, hypgeomdist] as const
