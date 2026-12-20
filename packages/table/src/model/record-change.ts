@@ -46,6 +46,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
     const table = state.tables.get(edit.definition.id)
     if (edit.kind === 'create') return table === undefined ? undefined : stale()
     if (table === undefined) return missing()
+    for (const mapping of state.mappings.values()) if (mapping.table === edit.definition.id) return stale()
     for (const spec of state.forms.values()) if (spec.table === edit.definition.id) return stale()
     for (const { spec } of state.relations.values()) {
       if (spec.sourceTable === edit.definition.id || spec.targetTable === edit.definition.id) return stale()
@@ -61,9 +62,10 @@ export function checkRecord(state: BaseReader, edit: Change) {
     const visible = evaluate(spec, edit.row.values.filter(v => v.display !== null), true)
     if (isRefusal(visible)) return visible
   }
-  if (edit.kind === 'add' || edit.kind === 'submission') return row === undefined ? validateRow(table.schema, edit.row) : stale()
+  if (edit.kind === 'add' || edit.kind === 'submission') return !state.bound(edit.table, edit.row.id) && row === undefined ? validateRow(table.schema, edit.row) : stale()
   if (row === undefined) return missing()
   if (edit.kind === 'delete') {
+    if (state.bound(edit.table, row.id)) return refuse('invalid', 'Remove a synchronized record through its source key')
     for (const { spec, forward, reverse } of state.relations.values()) {
       if ((spec.sourceTable === edit.table && forward.has(row.id)) || (spec.targetTable === edit.table && reverse.has(row.id))) {
         return refuse('invalid', 'Remove links to or from this record before deleting it')

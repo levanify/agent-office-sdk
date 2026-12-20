@@ -1,3 +1,4 @@
+import type { Mapping } from './sync.ts'
 import type { Form } from './form.ts'
 import type { Relation, RelationReader, RelationSpec } from './relation.ts'
 import { isRefusal, lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
@@ -30,9 +31,24 @@ export class Table implements TableReader {
   put(row: Row): void { this.#rows.set(row.id, row) }
   remove(id: Row['id']): void { this.#rows.delete(id) }
 }
-export interface BaseReader { readonly forms: ReadonlyMap<Form['id'], Form>; readonly relations: ReadonlyMap<RelationSpec['id'], RelationReader>; readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
+export interface BaseReader {
+  readonly mappings: ReadonlyMap<string, Mapping>
+  readonly bound: (table: string, id: string) => boolean
+  readonly forms: ReadonlyMap<Form['id'], Form>; readonly relations: ReadonlyMap<RelationSpec['id'], RelationReader>; readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
 export class Base implements BaseReader {
   readonly title: string
+  readonly #mappings = new Map<string, Mapping>()
+  readonly #bound = new Set<string>()
+  get mappings(): ReadonlyMap<string, Mapping> { return this.#mappings }
+  readonly bound = (table: string, id: string): boolean => this.#bound.has(table + '/' + id)
+  bind(key: string, item: Mapping): void {
+    this.#mappings.set(key, item)
+    this.#bound.add(item.table + '/' + item.id)
+  }
+  unbind(key: string, item: Mapping): void {
+    this.#mappings.delete(key)
+    this.#bound.delete(item.table + '/' + item.id)
+  }
   readonly #forms = new Map<Form['id'], Form>()
   get forms(): ReadonlyMap<Form['id'], Form> { return this.#forms }
   putForm(form: Form): void { this.#forms.set(form.id, form) }

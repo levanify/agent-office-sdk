@@ -1,3 +1,4 @@
+import { mapping, sourceKey, validMapping } from '../model/sync.ts'
 import { form, validForm } from '../model/form.ts'
 import { Relation, relationSpec, targets } from '../model/relation.ts'
 import { refuse, type Refusal } from '@office/core'
@@ -8,7 +9,7 @@ import { definition, recordId, Table, ordered, rowData, validateRow, Base, type 
 const stored = z.strictObject({ definition, rows: z.array(rowData) })
 const links = z.strictObject({ source: recordId, targets })
 const relation = z.strictObject({ spec: relationSpec, links: z.array(links) })
-const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional() })
+const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional(), mappings: z.array(mapping).optional() })
 
 export function saveBase(state: BaseReader): Uint8Array {
   const tables = Array.from(state.tables.values(), table => ({ definition: table.definition, rows: ordered(table.rows) }))
@@ -17,7 +18,8 @@ export function saveBase(state: BaseReader): Uint8Array {
     links: Array.from(item.forward, ([source, targets]) => ({ source, targets })).sort((a, b) => a.source < b.source ? -1 : a.source > b.source ? 1 : 0),
   })).sort((a, b) => a.spec.id < b.spec.id ? -1 : a.spec.id > b.spec.id ? 1 : 0)
   const forms = state.forms.size === 0 ? undefined : Array.from(state.forms.values()).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  return bytesOfText(JSON.stringify({ version: 1, title: state.title, tables, relations, forms }))
+  const mappings = state.mappings.size === 0 ? undefined : Array.from(state.mappings.entries()).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, v]) => v)
+  return bytesOfText(JSON.stringify({ version: 1, title: state.title, tables, relations, forms, mappings }))
 }
 export function readBase(bytes: Uint8Array): Base | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 base with valid schemas and unique records')
@@ -48,6 +50,11 @@ export function readBase(bytes: Uint8Array): Base | Refusal {
     const table = base.tables.get(spec.table)
     if (table === undefined || base.forms.has(spec.id) || !validForm(table, spec)) return invalid()
     base.putForm(spec)
+  }
+  for (const item of parsed.data.mappings ?? []) {
+    const key = sourceKey(item.table, item.source, item.key)
+    if (base.mappings.has(key) || base.bound(item.table, item.id) || !validMapping(base, item)) return invalid()
+    base.bind(key, item)
   }
   return base
 }
