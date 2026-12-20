@@ -285,4 +285,12 @@ The core download schema, server action and workbench, deck page layout and Reac
 
 Before these changes the server refused slides and setPrintMaster. All 17 cases in checks/src/server/decks.test.ts then passed, including reader access, editor undo and reopening both master parts. Chrome downloaded all six outputs from the synthetic three-slide deck. Poppler reported 612 × 792 pt pages with embedded Liberation Sans. A two-up master yielded two handout pages, a four-up override one. Neither contained the private notes. The speaker PDF yielded five pages with 95 numbered lines in order and running text on each page. The archive passed unzip verification. These checks do not certify imported templates, rich notes, internal links or application re-saves. Desktop Office checks remain on hold.
 
-Next check proportional chart geometry and PowerPoint shapes, then run the integrated checks.
+### TC06–07 · SL-32 · a55ce37
+
+The draw chart module calculates proportional stacks. The deck edit addMekko makes an editable group of native shapes. The dialog accepts tab-separated cells and simple comma-separated values. The SDK, HTTP and MCP support independent widths, ordering, a combined Other category and horizontal layout. The two product examples passed in draw/src/charts/mekko.test.ts and checks/src/server/decks.test.ts, 21 cases total. Widths 2 and 3 with unit values 5 and 10 gave 8. Percentage stacks occupied 40% and 60% of the width, with first segment areas 30% and 10%. The HTTP and MCP exercise covered reopening the exported PPTX and undo. The Chrome D04 paste scenario blocked a ragged paste, accepted the corrected one and showed the two category widths and mean. These shapes are static. Source binding, ridges, automatic recomputation after manual changes and PowerPoint re-save remain unverified or missing.
+
+### Release checks · 3721571
+
+The previous full check passed 6,505 of 6,507. The board task lacked a consent assertion for the session action. The idle check passed on its own. The two files passed together after 3721571. The customer run at 3721571 passed 6,520 of 6,521 cases across 514 files. L01 and P04 stayed open because the sharing confirmation case exceeded 30 seconds. All seven tests in files-in-our-app.test.ts passed on immediate rerun. That rerun does not replace the customer result. There were 85 proven rows, 71 pending Office and 83 pending owner review. Local archives and the ARM64 image passed 70 smoke, 21 restore and five guide checks. These packages precede T4 printing and TC06–07.
+
+Next rerun the integrated checks, verify release holds and implement chart source refresh and composition.

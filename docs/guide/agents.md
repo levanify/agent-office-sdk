@@ -354,3 +354,13 @@ Editors can fetch `object` at `Notes Master` or `Handout Master`. Use an edit li
 ```json
 {"edit":"setPrintMaster","kind":"handout","header":"Quarterly update","slots":4}
 ```
+
+## Add a Mekko
+
+Choose **Chart** and then **Mekko with units** or **Marimekko · percentage**. Paste cells including the headings. The first column contains category names. For units, put positive widths in the second column. The remaining columns each contain one series. Percentage mode uses the sum of each row for its width. The chart is a snapshot. You can edit the resulting PowerPoint shapes individually.
+
+```json
+{"edit":"addMekko","slide":"Slide 1","mode":"percent","position":{"x":40,"y":100,"width":880,"height":360},"series":["Base","New"],"columns":[{"label":"East","values":[30,10]},{"label":"West","values":[10,50]}]}
+```
+
+Use `order` with `width` or `total` to sort from largest to smallest. Set `otherAfter` to keep the first N categories and combine the rest. Use `horizontal` to turn the stack direction.

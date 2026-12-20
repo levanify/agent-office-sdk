@@ -186,7 +186,7 @@ SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05,"Verify multi-series grouping, point layouts, native editing and source rename"
+SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05 TC06–07,"Check native group editing, resize and linked data updates. Add ridges and multi-series grouping."
 SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03 TC04–05,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
 SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend

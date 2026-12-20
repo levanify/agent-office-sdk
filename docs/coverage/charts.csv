@@ -4,8 +4,8 @@ TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,unassessed,,unverified
 TC03,Clustered columns or bars,SL-32 SL-33 SH-55,1060,unassessed,,unverified
 TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,partial,"chart-specimens.mjs grouped shapes and source column charts · TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
 TC05,Build-down waterfall,SL-32 SL-33 SH-55,1062,partial,"TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
-TC06,Mekko with units,SL-32 SL-33 SH-55,1063,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
-TC07,Percentage Mekko or Marimekko,SL-32 SL-33 SH-55,1064,unassessed,,unverified
+TC06,Mekko with units,SL-32 SL-33 SH-55,1063,partial,"TC06–07 a55ce37 area, widths, native groups, paste and undo. Snapshot only.",unverified
+TC07,Percentage Mekko or Marimekko,SL-32 SL-33 SH-55,1064,partial,"TC06–07 a55ce37 area, widths, native groups, paste and undo. Snapshot only.",unverified
 TC08,Stacked area,SL-32 SL-33 SH-55,1065,unassessed,,unverified
 TC09,Percentage area,SL-32 SL-33 SH-55,1066,unassessed,,unverified
 TC10,Line and rotated profile,SL-32 SL-33 SH-55,1067,unassessed,,unverified
