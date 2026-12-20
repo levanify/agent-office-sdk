@@ -20,6 +20,7 @@ export const insertBreak = defineEdit<DocReader, Doc>()({
   says: 'Starts a new page, a new column or a new section. A new section can have its own page size, margins, columns, headers and page numbers',
   input: z.strictObject({ where: Where, kind: z.enum(['page', 'column', 'section']), starts: z.enum(['next page', 'same page', 'even page', 'odd page']).optional().describe('Where the new section starts') }),
   resolve: (doc, input, context) => {
+    if (input.kind !== 'section' && input.starts !== undefined) return refuse('invalid', 'Only a section break can specify how the next section starts')
     const seat = seatAt(doc, input.where), making = new Making(doc, context)
     if (isRefusal(seat)) return seat
     if (doc.storyOf(seat.inside)?.path !== doc.main || (doc.storyOf(seat.inside)?.pathTo(seat.inside) ?? []).some((e) => e.name === 'w:tbl')) return refuse('invalid', 'A break cannot stand in a table, a header, a footer or a footnote')
