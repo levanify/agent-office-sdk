@@ -47,13 +47,21 @@ function decimalRatio(value: number) {
 }
 
 function exactThreshold(desk: Desk, n: number, p: number, area: number) {
-  const { top, bottom } = decimalRatio(p), rank = decimalRatio(area)
+  const { top, bottom } = p === 0.5 ? { top: 1n, bottom: 2n } : decimalRatio(p)
   const miss = bottom - top
-  let mass = rank.bottom, remaining = rank.top
-  for (let i = 0; i < n; i++) {
-    desk.spend(1)
-    mass *= miss
-    remaining *= bottom
+  let mass = 1n, remaining: bigint
+  if (p === 0.5) {
+    const outcomes = Number(1n << BigInt(n))
+    remaining = BigInt(Math.ceil(area * outcomes))
+  } else {
+    const rank = decimalRatio(area)
+    mass = rank.bottom
+    remaining = rank.top
+    for (let i = 0; i < n; i++) {
+      desk.spend(1)
+      mass *= miss
+      remaining *= bottom
+    }
   }
   for (let k = 0; k < n; k++) {
     desk.spend(1)
@@ -67,7 +75,7 @@ function exactThreshold(desk: Desk, n: number, p: number, area: number) {
 export function binomialThreshold(desk: Desk, trials: number, p: number, area: number) {
   const n = Math.trunc(trials)
   if (trials < 0 || !Number.isSafeInteger(n) || p <= 0 || p >= 1 || area <= 0 || area >= 1) return failures.number
-  if (n <= 64) return exactThreshold(desk, n, p, area)
+  if (n <= (p === 0.5 ? 1023 : 64)) return exactThreshold(desk, n, p, area)
   const upper = area > 0.5, target = upper ? complement(area) : area
   let low = 0, high = n
   while (low < high) {
