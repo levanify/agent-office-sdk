@@ -1,5 +1,5 @@
 import type { Presenting } from './session.ts'
-import { actions, isRefusal, refuse, type CellFind, type SplitFields, type Refusal, type Role } from '@office/core'
+import { actions, isRefusal, refuse, type CellFind, type DuplicateKeys, type SplitFields, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { needs, notThere } from '../access/roles.ts'
 import type { About, Apart, Work } from '../artifacts/keeper.ts'
@@ -28,7 +28,7 @@ import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks; readonly isOnlyALook?: true }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'object' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'presentation' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'object' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'presentation' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
@@ -115,7 +115,7 @@ async function approvalState(work: Work, call: Call, id: string): Promise<Answer
 }
 interface Reading { readonly part: ReadPart; readonly links: readonly PlacedLink[]; readonly revision: number; readonly marks: Marks }
 async function reading(work: Work, about: About, input: Input, what: ReadKind): Promise<Reading | Refusal> {
-  const { role, row, draft: its } = about, branch = its?.draft_id ?? 'main', revision = input.revision ?? now(about), isNow = revision === now(about), ask = { what, place: input.place, after: input.after, limit: input.limit, role: role ?? 'viewer', only: input.only, find: input.find, split: input.split }
+  const { role, row, draft: its } = about, branch = its?.draft_id ?? 'main', revision = input.revision ?? now(about), isNow = revision === now(about), ask = { what, place: input.place, after: input.after, limit: input.limit, role: role ?? 'viewer', only: input.only, find: input.find, split: input.split, duplicates: input.duplicates }
   if (isNow && await isLight(work, about) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)
     if (isRefusal(opened)) return opened
@@ -198,6 +198,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
   wants: (input: Input, isOpen) => (input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main') ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }] : []),
   run: async (work, call, asked: Input) => {
     const input = fromAddress(call.desk.origin, asked)
+    if (input.duplicates !== undefined && (input.what !== 'object' || input.find !== undefined || input.split !== undefined || input.place === undefined)) return refuse('invalid', 'Preview duplicates with an object read on one range without find or split')
     if (input.split !== undefined && (input.what !== 'object' || input.find !== undefined || input.place === undefined)) return refuse('invalid', 'Preview a split with an object read on one column without find')
     if (input.find !== undefined && input.what !== 'object') return refuse('invalid', 'Use find with a spreadsheet object read')
     if (input.what === 'capabilities') {
@@ -221,9 +222,9 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
     if (isRefusal(about)) return about
     const { role, row } = about
     if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-    if ((input.find !== undefined || input.split !== undefined) && row.type !== 'spreadsheet') return refuse('invalid', 'Choose a spreadsheet for cell search')
+    if ((input.find !== undefined || input.split !== undefined || input.duplicates !== undefined) && row.type !== 'spreadsheet') return refuse('invalid', 'Choose a spreadsheet for cell search')
     if (input.what === 'trace' || input.what === 'capabilities' || input.what === 'object') {
-      const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only, input.find, input.split])
+      const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only, input.find, input.split, input.duplicates])
       const after = cursor(input.after, scope)
       if (isRefusal(after)) return after
       const answer = await found(work, call, about, role, { ...input, after }, presenting)

@@ -1,4 +1,4 @@
-import { isRefusal, type CellFind, type SplitFields, type CellReply, type Place, type Refusal, type Role } from '@office/core'
+import { isRefusal, type CellFind, type DuplicateKeys, type SplitFields, type CellReply, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf } from './content.ts'
@@ -9,7 +9,7 @@ import { outlineOf, type OutlineEntry } from './outline.ts'
 import { placeAt, spotAt, spotIn } from './places.ts'
 import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface SheetPart {
   readonly objects?: ObjectPage['objects']

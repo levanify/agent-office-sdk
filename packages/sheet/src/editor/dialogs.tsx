@@ -1,4 +1,5 @@
 import { isRefusal } from '@office/core'
+import { duplicateRows } from '../model/duplicate-rows.ts'
 import { planSplit } from '../model/split-fields.ts'
 import { largest } from '../model/extremes.ts'
 import { useState, type ReactNode } from 'react'
@@ -11,7 +12,7 @@ import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
 import { CalculationDialog, FixedArrayDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
 import { useBegun, useEditAsOpened, type Open } from './panel-fields.tsx'
-import { setSize, sort, splitText, type LineKind, type PasteHow } from './raw-edits.ts'
+import { removeDuplicates, setSize, sort, splitText, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 import type { DialogName } from './sheet-view.ts'
 import { boxOfPick, currentPick } from './states/choosing.ts'
@@ -20,6 +21,30 @@ import { fieldOf } from './states/sheet-editor.ts'
 const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 interface Level { readonly id: number; readonly column: string; readonly way: 'up' | 'down'; readonly part?: 'value' | 'fill' | 'font'; readonly colour?: string }
+function DuplicateDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view), [box] = useState(() => dataBox(view))
+  const width = box.toColumn - box.fromColumn + 1
+  const [columns, setColumns] = useState(() => width > 64 ? '' : Array.from({ length: width }, (_, i) => columnLetters(box.fromColumn + i)).join(', '))
+  const [headings, setHeadings] = useState(true), [matchCase, setMatchCase] = useState(false), [last, setLast] = useState(false)
+  const keys = columns.split(/[,\s]+/).filter((k) => k !== '')
+  const options = { keys, headings, matchCase, keep: last ? 'last' : 'first' } as const
+  const plan = useRead(view.host, () => duplicateRows(view.sheet, box, options))
+  const go = (): void => {
+    if (edit([removeDuplicates(addressOfBox(view, box), options)], 'Remove duplicate rows')) close(view)
+  }
+  return <Question title={`Remove duplicates in ${writeBox(box)}`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Delete duplicate rows" off={isRefusal(plan) || plan.removed.length === 0} look="main" onPress={go} /></>}>
+    <Entry says="Key columns (letters separated by commas)" value={columns} onChange={setColumns} />
+    <Tick says="The first row holds headings" on={headings} onTurn={setHeadings} />
+    <Tick says="Match case" on={matchCase} onTurn={setMatchCase} />
+    <Tick says="Keep the last occurrence" on={last} onTurn={setLast} />
+    {isRefusal(plan) ? <p role="alert">{plan.message}</p> : <>
+      <p>{plan.removed.length} whole rows will be deleted, including any hidden matches.</p>
+      {plan.removed.length === 0 ? null : <table><thead><tr><th>Delete row</th><th>Keep row</th></tr></thead>
+        <tbody>{plan.removed.slice(0, 10).map((f) => <tr key={f.id}><td>{f.row}</td><td>{f.kept}</td></tr>)}</tbody></table>}
+      {plan.removed.length > 10 ? <p>Showing the first ten matches.</p> : null}
+    </>}
+  </Question>
+}
 function SplitDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const [box] = useState(() => boxOfPick(currentPick(view.state.choice)))
@@ -98,6 +123,7 @@ function SizeDialog({ view }: Open): ReactNode {
 }
 function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode {
   switch (name) {
+    case 'duplicates': return <DuplicateDialog view={view} />
     case 'splitText': return <SplitDialog view={view} />
     case 'sort': return <SortDialog view={view} />
     case 'functions': return <FunctionsDialog view={view} />

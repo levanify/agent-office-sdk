@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, record } from '@office/core'
+import { defineEdit, duplicateKeys, isRefusal, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { removeRows } from '../../changing/lines.ts'
@@ -6,6 +6,10 @@ import { newRows, rowRuns } from '../../changing/new-keys.ts'
 import { linesSaid, rowBoxes } from '../../changing/said-lines.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { shiftReasons, whyNotRemove } from '../../changing/splitting.ts'
+import { locate } from '../../changing/where.ts'
+import { Area } from '../../model/cell.ts'
+import { duplicateRows } from '../../model/duplicate-rows.ts'
+import { placeOfArea } from '../../model/place.ts'
 import { closing } from '../../changing/touching.ts'
 import { RowRuns, countOf } from '../../changing/runs.ts'
 import { SheetId } from '../../model/ids.ts'
@@ -15,10 +19,20 @@ import { undoable } from '../undo/put-back.ts'
 
 export const deleteRows = defineEdit<WorkbookReader, Workbook>()({
   name: 'deleteRows', version: 1, role: 'editor', says: 'Delete whole rows. Formulas that used them show #REF!, and ranges around them shrink',
-  input: z.strictObject({ rows: z.union([RangeAddress, z.array(RangeAddress).min(1)]).describe('Such as Revenue!5:7, or several on one sheet') }),
-  stored: record({ sheet: SheetId, rows: RowRuns, fill: RowRuns }),
+  input: z.strictObject({ rows: z.union([RangeAddress, z.array(RangeAddress).min(1)]).describe('Such as Revenue!5:7, or several on one sheet'), duplicates: duplicateKeys.optional().describe('For a cell range. Preview with fetch object and duplicates') }),
+  stored: record({ sheet: SheetId, rows: RowRuns, fill: RowRuns, compared: Area.optional() }),
   refuses: shiftReasons,
-  resolve: (book, { rows }, { ids }) => {
+  resolve: (book, { rows, duplicates }, { ids }) => {
+    if (duplicates !== undefined) {
+      if (typeof rows !== 'string') return refuse('invalid', 'Select one range to remove duplicates')
+      const where = locate(book, rows)
+      if (isRefusal(where)) return where
+      const { sheet, box, area } = where, plan = duplicateRows(sheet, box, duplicates)
+      if (isRefusal(plan)) return plan
+      if (plan.removed.length === 0) return refuse('invalid', 'There are no duplicate rows in this selection')
+      const gone = rowRuns(sheet.rows, plan.removed.map(({ row }) => [row, row]))
+      return { sheet: sheet.id, rows: gone, fill: newRows(ids, sheet.rows, countOf(gone)), compared: area }
+    }
     const said = linesSaid(book, rows, 'rows')
     if (isRefusal(said)) return said
     const gone = rowRuns(said.sheet.rows, said.spans)
@@ -28,7 +42,10 @@ export const deleteRows = defineEdit<WorkbookReader, Workbook>()({
     const sheet = book.sheet(id), boxes = sheet === undefined ? undefined : rowBoxes(sheet, rows)
     return sheet === undefined || boxes === undefined ? missing('One of those rows') : saysNo(whyNotRemove(book, sheet, 'rows', boxes))
   },
-  touches: (book, { sheet, rows }) => closing(book, sheet, rowBoxes(book.sheet(sheet), rows) ?? [], 'rows'),
+  touches: (book, { sheet, rows, compared }) => {
+    const changes = closing(book, sheet, rowBoxes(book.sheet(sheet), rows) ?? [], 'rows')
+    return compared === undefined ? changes : [{ uses: placeOfArea(sheet, compared), what: 'content' }, ...changes]
+  },
   apply: (book, { sheet, rows, fill }) => undoable(book, (to) => { removeRows(to, sheet, rows, fill) }),
   example: { rows: 'Revenue!5:7' },
 })

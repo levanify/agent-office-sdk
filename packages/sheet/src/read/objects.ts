@@ -1,6 +1,8 @@
 import { planSplit } from '../model/split-fields.ts'
-import { isRefusal, refuse, type SplitFields, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
-import { placeOfCell } from '../model/place.ts'
+import { isRefusal, refuse, type DuplicateKeys, type SplitFields, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
+import { quotedSheet } from '../model/address.ts'
+import { duplicateRows } from '../model/duplicate-rows.ts'
+import { placeOfCell, placeOfRows } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { cellAt, cellReply } from './cell-reply.ts'
 import type { ContentAsk } from './content.ts'
@@ -15,8 +17,9 @@ interface CellObject {
   readonly cell: CellReply
   readonly numberFormat: string
 }
+interface DuplicateObject { readonly kind: 'duplicate'; readonly id: Place; readonly place: string; readonly text: string; readonly cell?: never; readonly numberFormat?: never }
 export interface ObjectPage {
-  readonly objects: readonly CellObject[]
+  readonly objects: readonly (CellObject | DuplicateObject)[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
@@ -28,7 +31,19 @@ function matches(cell: CellReply, find: CellFind): boolean {
   const a = find.matchCase ? text : text.toLowerCase(), b = find.matchCase ? find.text : find.text.toLowerCase()
   return find.wholeCell ? a === b : a.includes(b)
 }
-export function objectsOf(book: WorkbookReader, { place, after, limit, find, split }: ContentAsk & { readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+export function objectsOf(book: WorkbookReader, { place, after, limit, find, split, duplicates }: ContentAsk & { readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+  if (duplicates !== undefined) {
+    if (place === undefined || split !== undefined || find !== undefined) return refuse('invalid', 'Choose one range without split or find')
+    const where = spotAt(book, place)
+    if (where === undefined) return notThere(book, place)
+    const { sheet, box } = where, plan = duplicateRows(sheet, box, duplicates)
+    if (isRefusal(plan)) return plan
+    const offset = Number(after ?? 0), count = plan.removed.length
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset >= Math.max(1, count) || !Number.isSafeInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Check the page limit and cursor')
+    const address = (row: number): string => quotedSheet(sheet.name) + '!' + row + ':' + row
+    const objects = plan.removed.slice(offset, offset + limit).map(({ row, id, kept }): DuplicateObject => ({ kind: 'duplicate', id: placeOfRows(sheet.id, id), place: address(row), text: address(kept) }))
+    return { objects, marks: new Map(), ...offset + limit < count ? { next: String(offset + limit) } : {} }
+  }
   if (split !== undefined) {
     if (place === undefined || find !== undefined) return refuse('invalid', 'Select one column without find')
     const where = spotAt(book, place)

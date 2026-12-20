@@ -1,4 +1,4 @@
-import type { RawEdit, SplitFields } from '@office/core'
+import type { DuplicateKeys, RawEdit, SplitFields } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
 import type { Typed } from '../changing/typed-text.ts'
 
@@ -35,6 +35,7 @@ export const setSheetView = (sheet: string, view: StyleChange): RawEdit => ({ ed
 export const setName = (name: string, means: string, more: StyleChange = {}): RawEdit => ({ edit: 'setName', name, means, ...more })
 export const deleteName = (name: string, more: StyleChange = {}): RawEdit => ({ edit: 'deleteName', name, ...more })
 export interface SortBy { readonly column: string; readonly descending: boolean; readonly fill?: string; readonly font?: string }
+export const removeDuplicates = (rows: string, duplicates: DuplicateKeys): RawEdit => ({ edit: 'deleteRows', rows, duplicates })
 export const splitText = (range: string, options: SplitFields, overwrite: boolean): RawEdit => ({ edit: 'splitText', range, ...options, overwrite })
 export const sort = (range: string, by: readonly SortBy[], headings: boolean): RawEdit => ({ edit: 'sort', range, by, headings })
 export interface FilterAsk { readonly column: string; readonly font?: string; readonly fill?: string; readonly values?: readonly string[] | undefined; readonly blanks?: boolean | undefined; readonly conditions?: readonly { readonly is: string; readonly value: string }[] | undefined; readonly both?: boolean | undefined; readonly top?: number | undefined }

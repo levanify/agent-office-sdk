@@ -55,6 +55,10 @@ export const cell = giving({
   error: z.string().optional(),
   formula: z.string().optional(),
 }).meta(forms('state', { empty: [], typed: ['value/error', 'runs?'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?', 'checkbox?']))
+export const duplicateKeys = taking({
+  keys: z.array(z.string().regex(/^[a-zA-Z]{1,3}$/)).min(1).max(64), keep: z.enum(['first', 'last']).optional(), headings: z.boolean().optional(), matchCase: z.boolean().optional(),
+})
+export type DuplicateKeys = z.infer<typeof duplicateKeys>
 export const splitFields = taking({
   delimiter: z.string().min(1).max(32), quote: z.string().max(1).optional(), destination: z.string().min(1).max(500).optional(),
 })

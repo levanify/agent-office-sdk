@@ -1,4 +1,4 @@
-import { isRefusal, LocalSession, refuse, type CellFind, type SplitFields, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
+import { isRefusal, LocalSession, refuse, type CellFind, type DuplicateKeys, type SplitFields, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
@@ -42,8 +42,8 @@ export class WorkbookSession<Edit extends RawEdit> {
   constructor(engine: Engine, snapshot: Uint8Array, host: WorkbookHost, notes?: readonly string[]) {
     this.#session = new LocalSession(engine, snapshot, host, notes)
   }
-  objects(place: string, page?: { readonly split?: SplitFields; readonly find?: CellFind; readonly limit?: number; readonly after?: string }): ObjectPage | Refusal {
-    return this.#session.reader === undefined ? closed() : objectsOf(this.#session.reader, { place, find: page?.find, split: page?.split, limit: page?.limit ?? 100, after: page?.after })
+  objects(place: string, page?: { readonly duplicates?: DuplicateKeys; readonly split?: SplitFields; readonly find?: CellFind; readonly limit?: number; readonly after?: string }): ObjectPage | Refusal {
+    return this.#session.reader === undefined ? closed() : objectsOf(this.#session.reader, { place, find: page?.find, split: page?.split, duplicates: page?.duplicates, limit: page?.limit ?? 100, after: page?.after })
   }
   outline(place?: string, page?: { readonly limit?: number; readonly after?: string }): ReturnType<typeof outlineOf> {
     return this.#session.reader === undefined ? closed() : outlineOf(this.#session.reader, { place, limit: page?.limit ?? 100, after: page?.after })
