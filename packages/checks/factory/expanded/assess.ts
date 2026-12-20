@@ -29,7 +29,7 @@ function sourceName(id: string, { file, title }: Title): string {
   if (formula !== undefined && id === 'FN-' + formula.replaceAll('.', '_')) return key({ file, title: title.replace('works out ' + formula + ' ', 'works out ${name} ') })
   const type = new Map([['SL-32', 'deck'], ['SH-55', 'spreadsheet']]).get(id)
   if (type !== undefined && title.endsWith('saved ' + type)) return key({ file, title: title.slice(0, -type.length) + '${type}' })
-  return key({ file, title })
+  return key({ file, title: title.replace(/\b\d+\b/, '%i') })
 }
 export function assess({ specs, claims, files, changed, titles, ran }: Inventory) {
   const errors: string[] = [], registry = new Map<string, Spec>(), work = new Map<string, Claim>(), children = new Map<string, string[]>()
