@@ -1,24 +1,18 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import type { Matrix } from '@office/draw'
+import { quad, type Quad, type Glyph } from '../model/glyph.ts'
 import { z } from 'zod'
 import { pageId } from '../model/outline.ts'
 import type { Stories, Story } from '../model/text-box.ts'
 import { contents } from '../file/content.ts'
-import { letters, type Glyph } from '../file/letters.ts'
+import { letters } from '../file/letters.ts'
 import { latin, unsupported, type Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
-import { transform } from '../layout/navigation.ts'
+import { transform } from '../model/page-space.ts'
 
 const pageNumber = z.int().positive().optional()
 const Search = z.strictObject({ query: z.string().min(1).max(256).regex(/^[ -~]+$/), first: pageNumber, last: pageNumber, caseSensitive: z.boolean().optional() })
 export type Search = z.infer<typeof Search>
-type Quad = readonly [number, number, number, number, number, number, number, number]
 export interface Match { readonly page: number; readonly id: string; readonly text: string; readonly quads: readonly Quad[] }
-
-function quad([a, b, c, d, e, f]: Matrix, { left, top, right, bottom }: Glyph): Quad {
-  const point = (x: number, y: number): readonly [number, number] => [a * x + c * y + e, b * x + d * y + f]
-  return [...point(left, top), ...point(right, top), ...point(right, bottom), ...point(left, bottom)]
-}
 
 function logicalLines(story: Story | undefined, lines: readonly { readonly text: string; readonly glyphs: readonly Glyph[] }[]) {
   if (story?.fit !== 'wrap') return lines

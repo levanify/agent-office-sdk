@@ -1,6 +1,6 @@
 import { defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
 import type { z } from 'zod'
-import { Literal, RunChange, RunId, RunUpdate, width, type RunReader, type RunWriter } from '../../model/imported-run.ts'
+import { Literal, RunChange, RunId, RunUpdate, checkRun, type RunReader, type RunWriter } from '../../model/imported-run.ts'
 
 export const editText: Edit<RunReader, RunWriter, 'editText', z.infer<typeof RunChange>, RunUpdate> = defineEdit<RunReader, RunWriter>()({
   name: 'editText', role: 'editor', version: 1, input: RunChange, stored: RunUpdate,
@@ -13,14 +13,7 @@ export const editText: Edit<RunReader, RunWriter, 'editText', z.infer<typeof Run
     if (replacement.length !== end - start) return refuse('unsupported', 'Preserve the character count within the selected range')
     return { runId, before, after: Literal.parse(before.slice(0, start) + replacement + before.slice(end)) }
   },
-  check: (state, { runId, before, after }) => {
-    const run = state.runs.get(runId)
-    if (run === undefined) return refuse('deleted', 'That editable run no longer exists')
-    if ((state.changes.get(runId) ?? run.text) !== before) return refuse('changed_since', 'The imported text changed')
-    const total = width(run, after)
-    if (after.length !== before.length || total === undefined || total !== width(run, before)) return refuse('unsupported', 'Use mapped characters with the same total advance')
-    return undefined
-  },
+  check: checkRun,
   touches: (_state, { runId }) => [{ writes: placeOf(runId), what: 'content' }],
   apply: (state, { runId, before, after }) => {
     state.rewrite({ runId, before, after })

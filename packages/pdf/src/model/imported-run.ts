@@ -1,4 +1,5 @@
-import { lastingId, lastingText, record } from '@office/core'
+import { lastingId, lastingText, record, refuse } from '@office/core'
+import type { Matrix } from '@office/draw'
 import { z } from 'zod'
 
 export const RunId = lastingId('PdfRun', 'r_')
@@ -19,9 +20,16 @@ export interface ImportedRun {
   readonly font: string
 }
 export interface SourceRun extends ImportedRun {
+  readonly matrix: Matrix
+  readonly unit: number
+  readonly x: number
+  readonly y: number
+  readonly ascent: number
+  readonly descent: number
   readonly widths: ReadonlyMap<number, number>
 }
 export interface RunReader {
+  readonly limited: boolean
   readonly runs: ReadonlyMap<RunId, SourceRun>
   readonly changes: ReadonlyMap<RunId, Literal>
 }
@@ -41,4 +49,13 @@ export function width(run: SourceRun, value: string): number | undefined {
     total += advance
   }
   return total
+}
+
+export function checkRun(state: RunReader, { runId, before, after }: RunUpdate) {
+  const run = state.runs.get(runId)
+  if (run === undefined) return refuse('deleted', 'That editable run no longer exists')
+  if ((state.changes.get(runId) ?? run.text) !== before) return refuse('changed_since', 'The imported text changed')
+  const total = width(run, after)
+  if (after.length !== before.length || total === undefined || total !== width(run, before)) return refuse('unsupported', 'Use mapped characters with the same total advance')
+  return undefined
 }

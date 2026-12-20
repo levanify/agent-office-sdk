@@ -1,4 +1,6 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { replaceText } from '../edits/text/replace-text.ts'
+import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
 import { editableText, EditText, RunUpdate, type RunId, type Literal, type ImportedRun, type RunWriter } from '../model/imported-run.ts'
 import { replaceStreams } from './imported-runs.ts'
@@ -25,6 +27,8 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
 export interface PdfDraft {
+  readonly previewReplace: (request: ReplaceQuery) => ReplacePlan | Refusal
+  readonly replaceText: (request: ReplacePlan) => number | Refusal
   readonly editableText: () => readonly ImportedRun[]
   readonly editableTextLimited: boolean
   readonly editText: (request: EditText) => number | Refusal
@@ -56,14 +60,14 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   const { bodies, runs, limited } = source, changes = new Map<RunId, Literal>()
   const { targets, slots } = text, stories = new Map(text.stories)
   const initial = Outline.parse(data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })))
-  let outline = initial, revision = 0
+  let outline = initial, revision = 0, latestReplacement: string | undefined
   const numbers = new Map(targets.map((id, i) => [id, i + 1]))
   const links = new Map(annotations.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
     get layers() { return layers },
     changeLayer: (update) => { layers = updated(layers, update) },
-    targets, links, slots, stories, runs, changes,
+    targets, links, slots, stories, runs, changes, limited,
     rewrite: ({ runId, after }) => {
       if (runs.get(runId)?.text === after) changes.delete(runId)
       else changes.set(runId, after)
@@ -99,7 +103,7 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   function travel(redo: boolean): number | Refusal {
     const from = redo ? future : past, to = redo ? past : future, step = from.at(-1)
     if (step === undefined) return refuse('invalid', 'There is no such change')
-    const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox, editText].find((candidate) => candidate.name === step.edit)
+    const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox, editText, replaceText].find((candidate) => candidate.name === step.edit)
     if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
     const prepared = edit.confirm(state, step.recorded)
     if (isRefusal(prepared)) return prepared
@@ -110,6 +114,26 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     return ++revision
   }
   return {
+    previewReplace: (request) => {
+      const parsed = ReplaceQuery.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a query, replacement and scope of next or all')
+      const hits = selectHits(state, parsed.data)
+      return isRefusal(hits) ? hits : { revision, scope: 'imported', ...parsed.data, hits }
+    },
+    replaceText: (request) => {
+      const parsed = ReplacePlan.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Supply a reviewed imported text preview')
+      const { revision: base, ...change } = parsed.data
+      if (base !== revision) {
+        if (base + 1 === revision && latestReplacement === JSON.stringify(parsed.data)) return revision
+        return refuse('changed_since', 'Preview matches on the current revision')
+      }
+      const ready = replaceText.prepare(state, change, context)
+      if (isRefusal(ready)) return ready
+      const result = apply(ready, base, Batch.parse(ready.recorded).every((update) => update.before === update.after))
+      if (result === base + 1) latestReplacement = JSON.stringify(parsed.data)
+      return result
+    },
     editableText: () => editableText(state),
     editableTextLimited: limited,
     editText: (request) => {

@@ -4,7 +4,7 @@ import type { Stories } from '../model/text-box.ts'
 import { z } from 'zod'
 import type { Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
-import { dimensions } from './navigation.ts'
+import { dimensions } from '../model/page-space.ts'
 import { renderPage, type Rendition } from './render-page.ts'
 
 const Thumbnail = z.strictObject({ page: z.int().positive(), size: z.int().min(1).max(512) })

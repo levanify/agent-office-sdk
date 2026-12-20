@@ -1,5 +1,6 @@
 import { isRefusal } from '@office/core'
 import { Literal, RunId, width, type SourceRun } from '../model/imported-run.ts'
+import { transform } from '../model/page-space.ts'
 import { metrics } from './letters.ts'
 import { latin, reference, type Resolve } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
@@ -39,7 +40,8 @@ function readRun(sheet: Sheet, resolve: Resolve, page: number, stream: string, b
   const parsed = Literal.safeParse(text)
   if (!parsed.success || body.slice(at) !== 'ET') return undefined
   const runId = RunId.parse('r_' + stream.replace(' ', 'g').replace(' ', ''))
-  const run = { runId, number: Number.parseInt(stream, 10), prefix: header[0], lengths, widths, page, size, text: parsed.data, font: name.slice(1) }
+  const geometry = { matrix: transform(sheet, 1, 0, 0), unit: sheet.unit, x: Number(header[3]), y: Number(header[4]), ascent: face.ascent, descent: face.descent }
+  const run = { ...geometry, runId, number: Number.parseInt(stream, 10), prefix: header[0], lengths, widths, page, size, text: parsed.data, font: name.slice(1) }
   return width(run, text) === undefined ? undefined : run
 }
 

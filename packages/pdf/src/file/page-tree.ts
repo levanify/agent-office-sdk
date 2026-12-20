@@ -1,9 +1,9 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import type { Box, PageSpace } from '../model/page-space.ts'
 import type { Groups } from './optional-content.ts'
 import { invalid, reference, unsupported, type Resolve, type Value } from './objects.ts'
 
-interface Box { readonly left: number; readonly bottom: number; readonly right: number; readonly top: number }
-export interface Sheet extends Box { readonly groups: Groups; readonly unit: number; readonly annotations: Value | undefined; readonly id: string; readonly angle: number; readonly contents: Value | undefined; readonly resources: Value | undefined }
+export interface Sheet extends PageSpace { readonly groups: Groups; readonly annotations: Value | undefined; readonly id: string; readonly contents: Value | undefined; readonly resources: Value | undefined }
 interface Defaults { readonly media?: Box; readonly crop?: Box; readonly rotation: number; readonly resources: Value | undefined }
 function box(value: Value): Box | Refusal {
   if (typeof value !== 'object' || value.kind !== 'array' || value.items.length !== 4) return invalid()

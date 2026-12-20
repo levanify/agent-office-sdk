@@ -1,10 +1,10 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import type { Glyph } from '../model/glyph.ts'
 import { commands } from './content.ts'
 import { pageImages } from './images.ts'
 import { dictionary, invalid, unsupported, type Dictionary, type Resolve, type Value } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 
-export interface Glyph { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number }
 interface Line { readonly text: string; readonly glyphs: readonly Glyph[] }
 interface Metrics { readonly font: Dictionary; readonly descriptor: Dictionary; readonly widths: readonly Value[]; readonly first: number; readonly ascent: number; readonly descent: number }
 
