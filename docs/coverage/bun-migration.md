@@ -44,3 +44,7 @@ The three WORK-H1 probes and slow startup passed. In a separate guarded run the 
 ### M01 and M07 — deterministic replay and operator commands
 
 The CLI must list the available seeded runs and replay a minimized failure without a Node loader, environment file or dependency installation. Keep the same seed, selected steps, timeout, reporting and exit status. With only the pinned Bun directory on PATH, replay the printed command and observe the same fault. A nightly report must name the Bun repair command with its original report path. The existing diagnostic, line number and timing comparison stay required. Factory help and follow-up commands must select the workspace script, including the isolated test runner. CI must install the pinned runtime, use the frozen lock, retain all the existing verification stages and check a real server response.
+
+### WORK-H1 — worker diagnostics
+
+If the file reader throws, the server must return the existing damaged-file refusal and record the original reason for the operator. No stack frame may contain the executable source of the worker. The existing small notes fixture must report the thrown reason in fewer than 4096 characters and accept the next valid file. This bounds the diagnostic for this one fixture, without truncating reports. Use only the server-provided entry point. Tasks and uploaded content can never specify executable code. Preserve the environment isolation, process budget and recovery checks for file and bundled workers.
