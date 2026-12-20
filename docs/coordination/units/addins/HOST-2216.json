@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "2914d5d84b61024d352f382a22302418521f72c29896353f4b1a5b117417caf6"
+      "digest": "3bf2a0cf4ac626efa6146a56d85d79d868ecfc0bfa96182085c1be3b7510a6e0"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
