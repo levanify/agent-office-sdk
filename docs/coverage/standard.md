@@ -31,3 +31,5 @@ The contracts for FN-UNICHAR and FN-UNICODE use the [Excel UNICHAR rules](https:
 ## Array extensions
 
 The FN-FLATTEN contract uses the [Sheets ordering and blank rules](https://support.google.com/docs/answer/10307761?hl=en-GB). FN-ARRAY_CONSTRAIN follows the [Sheets clipping operation](https://support.google.com/docs/answer/3267036?hl=en). Invalid count and capacity refusals follow the local array policy. Test the two extensions against literal reference matrices and exported formula text. Native desktop Excel evaluation remains outside the verified results.
+
+FN-TIMEVALUE follows [Excel clock text conversion](https://support.microsoft.com/en-us/excel/functions/timevalue-function). The independent examples use elapsed seconds divided by the number of seconds in a day. The shared parser defines the supported input grammar. Test locale-dependent behavior separately before claiming native compatibility.
