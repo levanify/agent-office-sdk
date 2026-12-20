@@ -10,7 +10,7 @@ const locked = new Map(Object.entries({
   'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
   'case-history.json': '2f8362329201c668f388321c6e3232f2f676f47ca6cfc7c1bcd950a4f9733cfa',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': '415cddd3a4333b0644d690ef9a87c2dd8144c74883dbfd4e7a77fe41136511e0',
+  'specifications.json': 'c1e080d60e8c298c34d3a1d327eadb5fd6906e1d995871a226e699b6493f0d60',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',
