@@ -50,3 +50,14 @@ it('M04 keeps every matching CSV edit under its product feature and its action',
   expect(links.length).toBeGreaterThanOrEqual(191)
   expect(new Set(links).size).toBeGreaterThanOrEqual(114)
 })
+
+it('M04 flags a missing or unlinked formula, a stale implementation claim and two names sharing one ID', async () => {
+  const registry = await import('../../factory/expanded/commands.ts')
+  expect(registry).toHaveProperty('formulaDrift')
+  const names = ['STDEV.S', 'BITAND'], specs = ['FN-STDEV_S', 'FN-BITAND', 'FN-UNBUILT']
+  expect(registry.formulaDrift(names, specs, specs.slice(0, 2))).toEqual([])
+  expect(registry.formulaDrift(names, ['FN-BITAND'], ['FN-BITAND']).join(' ')).toContain('missing specification')
+  expect(registry.formulaDrift(names, specs, ['FN-BITAND']).join(' ')).toContain('missing behavioral claim')
+  expect(registry.formulaDrift(names, specs, specs).join(' ')).toContain('not installed')
+  expect(registry.formulaDrift([...names, 'STDEV_S'], specs, specs.slice(0, 2)).join(' ')).toContain('ambiguous')
+})
