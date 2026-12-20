@@ -24,8 +24,12 @@
       "digest": "149f8c96c3f9f8b4119d74a93a0a012fed442d1995171431cd5f2fa0983da8fa"
     },
     {
+      "path": "packages/server/src/artifacts/open-file.ts",
+      "digest": "2925da90ceda4610b3d8c60e07d5dc1cede13d701920e649e9585bd33966bd91"
+    },
+    {
       "path": "packages/server/src/deploy/create-server.ts",
-      "digest": "a22dd8c054cc94b14f91cf6a045705dbcbca86f03fbf3e96371b14091d8a6787"
+      "digest": "01db2b048df99211fe8479f93426bf52db1cd7b3c21f99a714be9cf7cfe0f5fc"
     }
   ],
   "tests": [
@@ -120,6 +124,39 @@
         "export",
         "regression"
       ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 rejects a provider label that disagrees with the engine before loading any snapshot [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 checks complete Office and link groups from JavaScript and allows a provider without either [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk",
+        "persist"
+      ]
     }
   ],
   "red": {
@@ -130,8 +167,8 @@
     "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "4ef60fbfe7ac98dcd0a0e80f34c7e1519affda8e",
-    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed. Host rendering 3/3 then 38/38 in seven files plus 15/15 in five linked trace and note files. Types and lint passed.",
+    "build": "c3fb2401e60533dd8aea855178cdc66e6538af6f",
+    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed. Host rendering 3/3 then 38/38 in seven files plus 15/15 in five linked trace and note files. Types and lint passed. Registration 3/3, 16/16 in eight focused files and a clean final 3/3. The 16-case run exited zero with a PostgreSQL connection termination warning. Server types and lint on all eleven changed TS files passed.",
     "integrated": "pending via main",
     "logs": [
       "k2-installed-red",
@@ -150,20 +187,27 @@
       "k2-host-reg",
       "k2-host-types",
       "k2-host-lint",
-      "k2-affected"
+      "k2-affected",
+      "k2-registration-red",
+      "k2-registration-green",
+      "k2-registration-reg",
+      "k2-registration-types",
+      "k2-registration-lint",
+      "k2-registration-final"
     ]
   },
-  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23. All three kinds reported no pages or view without a local painter and rendered real views and PNGs when restored. A blank sheet refused an unqualified picture and rendered an explicit range. A provider without a view refused the matching poll. With no spreadsheet provider the attempted linked document batch committed neither paragraph. Restoration showed Total 36 and undo restored the initial text.",
+  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23. All three kinds reported no pages or view without a local painter and rendered real views and PNGs when restored. A blank sheet refused an unqualified picture and rendered an explicit range. A provider without a view refused the matching poll. With no spreadsheet provider the attempted linked document batch committed neither paragraph. Restoration showed Total 36 and undo restored the initial text. Registries refused conflicting Word and text implementations in both orders, engine name mismatch and five partial provider definitions. The text engine saved and reopened a snapshot with neither optional group installed.",
   "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification. Custom workshops declare their capabilities through the supplied types. No runtime probe of native drawing support.",
   "dependencies": [
     "core fileKinds, actions and fileFormats",
     "server provider registry",
     "main for new kind, storage and compatibility decisions"
   ],
-  "nextAction": "Coordinate future engine adapters and replay support before registration.",
+  "nextAction": "Main to coordinate additional engine kinds, version negotiation, archive checks and integrated verification.",
   "requestedSharedEdits": [
     "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main.",
-    "Refresh WORK-R2 fetch.ts and SH-65 tools.data.ts after review. Existing linked tests passed. Review Keeper refusal and replay path. No storage or authorization rule changes."
+    "Refresh WORK-R2 fetch.ts and SH-65 tools.data.ts after review. Existing linked tests passed. Review Keeper refusal and replay path. No storage or authorization rule changes.",
+    "Refresh SDK-FORMULAS open-file.ts. Confirm the deployment startup checks before integration. The signatures of serve and registryOf are unchanged."
   ],
   "additionalFailures": [
     {
@@ -179,6 +223,13 @@
       "title": "T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]",
       "assertion": "AssertionError: expected { id: 'spreadsheet', …(9) } to match object { capabilities: { …(5) }, …(1) }",
       "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/host-rendering.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "3a2c6e861c23525ed929eac45233001047f5553d",
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]",
+      "assertion": "AssertionError: expected function to throw an error, but it didn't",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/served/provider-registration.test.ts --maxWorkers=1"
     }
   ],
   "fixtureCorrection": "The unregistered renderer fixture at e7e8c2af1bb26cc1867972a977e72c41074e6049 assumed a blank workbook had a printable page. Before the product commit the replacement at dcde6af54184910d3c1d26b785c4d8c15e75bd19 added a blank refusal assertion and used a named range for the PNG. Both original discovery and poll failures were reproduced. Use dcde6af5 for the unchanged first failure."
