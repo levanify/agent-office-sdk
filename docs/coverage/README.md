@@ -361,7 +361,7 @@ The SDK consumer passed on Node, DOM and React, including undo and Office round 
 
 ### S2 · SH-26
 
-The preview originally returned individual cells. The model in sheet/src/model/duplicate-rows.ts now identifies duplicate rows from case-aware literal keys. The editor in dialogs.tsx uses the same plan as objects.ts and delete-rows.ts. Deletion uses the existing reversible row operation and its conflict and protection checks. The 426-test run included authoring, collaboration, browser, edit and catalog checks. Text 1 and number 1 remained distinct. A blank second key matched another blank. Undo restored row IDs and an adjusted reference went from C8 to C6 and back. The browser showed the matches and the service agreed on the same IDs over HTTP and MCP. The report reopened the surviving value in the SDK. Affected rows with adjacent cells outside the chosen rectangle and formula keys were refused.
+The preview originally returned individual cells. The model in sheet/src/model/duplicate-rows.ts now identifies duplicate rows from case-aware literal keys. The editor in dialogs.tsx uses the same plan as objects.ts and delete-rows.ts. Deletion uses the existing reversible row operation and its conflict and protection checks. The 426-test run included authoring, collaboration, browser, edit and catalog checks. Text 1 and number 1 remained distinct. A blank second key matched another blank. Undo restored row IDs and an adjusted reference went from C8 to C6 and back. The browser showed the matches and the service agreed on the same IDs over HTTP and MCP. The test reopened the surviving value in the SDK. Affected rows with adjacent cells outside the chosen rectangle and formula keys were refused.
 
 The local test harness copied temporary React contract output while another check removed it. The app build in checks/src/beside-chat/built-pages.ts now excludes that transient directory. An uncached app build with a non-copyable entry in the temporary directory produced an index of 1,128 bytes. Contract comparison reported no breaks and 242 items for owner review.
 
@@ -376,3 +376,13 @@ The public workbook SDK tests in checks/src/engines/authoring.test.ts passed all
 The integrated editor and workbook regression run passed 123 tests in 11 files. The conditional scale timing case measured 1.6 ms to adjust one change and 119 ms to recompute the full scale on this Mac.
 
 The full pnpm check at 073f720 passed all static checks and 6,625 of 6,626 tests in 516 files. The existing S09 A01 sheet rename test failed for splitText. The destination was compared with the current sheet name even when the same request renamed it. Resolve an explicitly named destination against permanent sheet identity before planning the fields.
+
+The destination fix in 34c03ad passed all 83 rename and workbook authoring tests.
+
+### S2 · SH-22 · 84f3b60 → 3653204
+
+The first SDK call returned cells without filtering. Sheet calculator/filtering.ts now shares predicates between saved shared filters and private read projections. The server binds object cursors to the private criteria. SDK reads paged through East while West returned its own row identities. A live data change updated the results. Worksheet and table XML were unchanged by the reads.
+
+Two account sessions in files-in-our-app.test.ts read the same file over HTTP and MCP. Both saved Mine in the browser. Two steps down from the header reached D7 for East and D8 for West. After reloading the tab and clearing one view, that account reached D6 while the other still reached D8. The selected cell initially remained D5 even when it became hidden. SheetView now moves focus to a visible cell and the same test passed again. Lint and all three type checks passed.
+
+Named editor views are scoped to the tab, user, workbook and sheet. They use session storage and must be reapplied after reload. The editor currently creates a single exact-value predicate. Agents supply the predicates at read time. There is no account-wide synchronisation. Next work on SH-59 inline trends and SH-69 through SH-71 workbook, sheet and range restrictions. Keep release approval and real Office checks open.

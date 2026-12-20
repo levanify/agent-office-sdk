@@ -443,3 +443,9 @@ Read every page before sending deleteRows with the same range in rows and the sa
 ### Validate a paste
 
 Pass `validate: true` on setCells or copyCells for paste-style validation. A stop rule can refer to another value in the same proposed rectangle. If any stop rule fails, correct the listed cells and retry the batch. A selection with stop rules currently needs literal values. For an internal copy choose `what: 'values'` to paste the calculated results. Omitting validate keeps the standard write and warning behavior.
+
+### Filter for one reader
+
+Fetch an object with a table or rectangular place and `filterView: {name: 'East team', columns: [{column: 'Team', values: ['East']}]}`. The first row contains the headings. The reply lists matching visible row IDs and whole-row addresses. Send the view with each request. Read cell content separately for the rows you need. The query leaves shared visibility and workbook exports unchanged.
+
+In the editor use Data → Personal filters. Apply once or save by name in this browser tab. After a reload, use Personal filters to reapply a saved view. Clear my filter returns to the shared view. Personal filters only affect display and grant no additional access.
