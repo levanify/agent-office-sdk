@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2205",
+  "kind": "red",
+  "build": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
+  "run": "group-red",
+  "fixture": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]",
+  "expected": "expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
+  "actual": "AssertionError: expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
+  "file": "packages/office-addins/src/excel/group.test.ts",
+  "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]"
+}

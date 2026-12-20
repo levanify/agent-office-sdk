@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-PREVIEWPUBLISH",
+  "kind": "red",
+  "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+  "run": "strict-red",
+  "fixture": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
+  "expected": "expected [ 'excel.inspectSelection', …(4) ] to deeply equal []",
+  "actual": "AssertionError: expected [ 'excel.inspectSelection', …(4) ] to deeply equal []",
+  "file": "packages/office-addins/src/model/commands.test.ts",
+  "title": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]"
+}

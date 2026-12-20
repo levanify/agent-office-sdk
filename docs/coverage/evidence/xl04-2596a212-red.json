@@ -1,0 +1,11 @@
+{
+  "id": "XL04",
+  "kind": "red",
+  "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+  "run": "strict-red",
+  "fixture": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+  "expected": "expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+  "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+  "file": "packages/office-addins/src/excel/development.test.ts",
+  "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
+}
