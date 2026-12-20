@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "6bf8464baaedc65ac0bc965807755de58d9dfc4d728e4d7a1a03bb3074b1d9af"
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
     },
     {
       "path": "packages/sheet/src/formulas/extensions/imcoth.ts",
@@ -109,7 +109,7 @@
     "digest": "f71c995d38bd23d2773d09e100aba4bd28a5e20243275acaed1b00da2e5d2760",
     "log": ".local/evidence/complex-red.log"
   },
-  "build": "018e1fd4b0273aeb70fe001897849510f22dba7e",
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
   "results": [
     "Seven failures at the dedicated test commit. All seven passed on the same command after implementation."
   ],
@@ -129,6 +129,7 @@
     "Full pnpm check, native Excel, large benchmarks and release gates pending."
   ],
   "dependencies": [
+    "SH-43",
     "WORK-F3",
     "N05",
     "SDK-FORMULAS",
