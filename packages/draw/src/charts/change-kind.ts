@@ -36,6 +36,7 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, to = onAxes[change.kind]
   if (change.kind === 'scatter' || change.kind === 'bubble') return asDots(spec, change, source)
+  if ((plot.kind === 'pie' && change.kind === 'pie') || (plot.kind === 'rings' && change.kind === 'doughnut')) return chart
   if (spec.finance?.kind === 'growth' && change.kind === 'line') return chart
   if (plot.kind === 'dots') return fromDots(spec, plot, change, house, source)
   const drawn: Drawn = to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] }), derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
@@ -46,10 +47,11 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const was = (l: Line): Drawn => (plot.kind === 'axes' ? homes.get(l.number) ?? 'column' : plot.kind === 'pie' ? 'pie' : 'rings'), next = each(lines, (l) => styledFor(l, was(l), drawn)), common = { ...spec, finance: undefined, source: spec.finance === undefined || spec.finance.kind === 'growth' ? spec.source : source }
   if (to === undefined) {
     const shownLabels = next[0].labels?.shows.length === undefined || next[0].labels.shows.length === 0 ? plainLabels(drawn === 'pie' ? 'outside_end' : undefined, { shows: drawn === 'pie' ? ['category', 'percent'] : ['percent'], separator: drawn === 'pie' ? '\n' : undefined, format: { code: '0%', linked: false }, words: words({ size: house.size - 1, ...(drawn === 'pie' ? {} : { bold: true, colour: { theme: 'light1' } }) }) }) : undefined
-    const slices = each(next, (l) => ({ ...l, labels: shownLabels ?? l.labels, kept: l.kept.filter((k) => k.name !== 'c:trendline' && k.name !== 'c:errBars') })), [shown, ...notShown] = slices, turned = plot.kind === 'axes' ? 0 : plot.turned
+    const slices = each(next, (l) => ({ ...l, labels: shownLabels ?? l.labels, kept: l.kept.filter((k) => k.name !== 'c:trendline' && k.name !== 'c:errBars') })), [shown, ...notShown] = slices
+    const round = { rows: plot.rows, turned: plot.kind === 'axes' ? 0 : plot.turned, pin: plot.kind === 'axes' ? undefined : plot.pin, varied: true, kept: [] }
     if (drawn === 'pie' && shown.values.values.some((v) => typeof v === 'number' && v < 0)) return refuse('not_that_kind', 'A pie cannot show a value below zero')
     const legend = drawn === 'rings' ? spec.legend ?? legendAt('bottom') : spec.legend === undefined ? undefined : { ...spec.legend, leftOut: [] }
-    return settled({ ...common, straights: [], legend, plot: drawn === 'pie' ? { kind: 'pie', rows: plot.rows, shown, notShown, turned, varied: true, kept: [] } : { kind: 'rings', rows: plot.rows, series: slices, hole: 60, turned, varied: true, kept: [] } })
+    return settled({ ...common, straights: [], legend, plot: drawn === 'pie' ? { ...round, kind: 'pie', shown, notShown } : { ...round, kind: 'rings', series: slices, hole: 60 } })
   }
   const [kind, stack] = to, percentBefore = plot.kind === 'axes' && plot.groups.every((g) => g.stack === 'percent'), straight = new Set(spec.straights.map((s) => s.series)), own = some(next.filter((l) => !straight.has(l.number))) ?? next
   if (kind === 'bar' && straight.size > 0) return refuse('kinds_cannot_mix', 'The straight line cannot share a chart with horizontal bars. Remove it first')
