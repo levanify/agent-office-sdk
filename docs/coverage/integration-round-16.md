@@ -17,3 +17,11 @@ The imported text writer must accept the same live and vacant PDF object slots a
 The ordinary test run must collect every test module, including test-bearing cases modules. A pure input builder directly imported by a collected suite is not a standalone suite. Limit this distinction to reviewed fixture content. Any change to such content must restore collection pending review. The inventory check must preserve the existing 200 commands and separately require all additions with exact product parent mappings.
 
 For ACTION-FETCH, retain the visible and hidden source addresses and the literal hidden value 88 in the privacy test. Inspect the full payload for disclosure including unanticipated fields. Opaque request, seen and generation strings identify the envelope only. Matching digits there cannot establish a content leak. Exercise the same digits both in envelope identifiers and in the payload.
+
+## Full check at 21dd687e
+
+* DO-16 and V11 must classify a heading with a terminal quoted selection in linear time. A final quote counts only when an earlier opener is separated from it by at least one character. Preserve all other reserved addresses, case handling and length limits.
+* DO-09, C09, K15 and K18 require distinct public forms for aligned text stops, bars and clear operations. Only text stops can have leaders. Keep the existing limits and saved forms.
+* ROUTE-FETCH and T20 must preserve every field, description and example in the catalog. Keep detailed single-edit rendering. A multi-edit answer needs compact delimiters and must stay below the existing character limits.
+* C09 must compare generated DrawingML row and column identifiers independently of their decimal width. Retain the identity relationships between repeated IDs. Continue comparing slide content, including numeric data and dimensions.
+* M04 requires all original board and record edits and every newly registered edit. Check the exact combined operation set. M01 requires a test workspace outside the repository, with no access to the licensed models. Keep the generator's refusal for output inside the checkout.
