@@ -27,7 +27,7 @@ const move = { edit: 'moveFrame', id: 'b_1', x: -500, y: 200 } satisfies import(
 const lock = { edit: 'lockFrame', id: 'b_1', locked: true } satisfies import('../public.ts').BoardEdit
 
 test('A01 keeps child world bounds on attach and inherits parent motion through undo and redo [cap:BO-02]', () => {
-  expect(board?.listed('addFrame')?.role).toBe('editor')
+  expect(board.listed('addFrame')?.role).toBe('editor')
   const session = boards.create('Scene', host())
   value(session.edit([frame, child, attach]))
   const initial = value(session.save())
@@ -42,7 +42,7 @@ test('A01 keeps child world bounds on attach and inherits parent motion through 
 })
 
 test('A08 rolls back earlier moves on locked ancestry, missing parents and cycles [cap:BO-02] [cap:BO-06]', () => {
-  expect(board?.listed('lockFrame')?.role).toBe('editor')
+  expect(board.listed('lockFrame')?.role).toBe('editor')
   const session = boards.create('Scene', host())
   value(session.edit([frame, child, attach]))
   const before = session.save()
@@ -53,7 +53,7 @@ test('A08 rolls back earlier moves on locked ancestry, missing parents and cycle
 })
 
 test('A01 unlocks explicitly and restores the previous lock and origin together [cap:BO-06]', () => {
-  expect(board?.listed('moveFrame')?.role).toBe('editor')
+  expect(board.listed('moveFrame')?.role).toBe('editor')
   const session = boards.create('Lock', host())
   value(session.edit([frame, lock]))
   const locked = session.save()
@@ -66,7 +66,7 @@ test('A01 unlocks explicitly and restores the previous lock and origin together 
 })
 
 test('A02 reopens an editable frame hierarchy in an independent session [cap:BO-43] [cap:BO-02]', () => {
-  expect(board?.name).toBe('board')
+  expect(board.name).toBe('board')
   const first = boards.create('遠', host())
   value(first.edit([frame, child, attach]))
   const saved = value(first.save())
@@ -79,7 +79,7 @@ test('A02 reopens an editable frame hierarchy in an independent session [cap:BO-
 })
 
 test('F03 refuses cyclic, duplicate, truncated and foreign snapshots [cap:BO-43]', () => {
-  expect(board?.name).toBe('board')
+  expect(board.name).toBe('board')
   const session = boards.create('Bad', host())
   value(session.edit([frame]))
   const saved = value(session.save())
@@ -93,7 +93,7 @@ test('F03 refuses cyclic, duplicate, truncated and foreign snapshots [cap:BO-43]
 })
 
 test('E08 composes independent moves and label changes but detects competing moves on replay [cap:BO-26] [cap:BO-43]', () => {
-  expect(board?.listed('renameFrame')?.role).toBe('editor')
+  expect(board.listed('renameFrame')?.role).toBe('editor')
   const context = host().context()
   const base = new OpenArtifact(board, board.empty('Shared'))
   const settle = { now, fresh: 'no' } satisfies import('@office/core').SettleContext

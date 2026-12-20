@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/table/src/edits/records/set-field.ts",
-      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+      "digest": "ccc1319f48badf9dd3a156aa428ea5a1baeb56a9d08469bc772bf0173d92cec3"
     },
     {
       "path": "packages/table/src/edits/undo/restore-record.ts",
@@ -29,11 +29,11 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "12e555611291ec6f488656289315cc8d11e8554487800eccb87e473726749cb3"
+      "digest": "f30485ddcf94ec499152a051160c4074939cdd47966dbcd36f6266d59ff26e92"
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "209a58ce02ffb6ae6bcdc55a69aed6f97cd78d839fb35ddb561ff74c70a09b91"
+      "digest": "0abab865dd593bb318fc176f8bac430d0829a839c37a58a31961a5d7d0c1514f"
     },
     {
       "path": "packages/table/src/model/record-change.ts",
@@ -52,12 +52,32 @@
     {
       "file": "packages/table/src/file/records.test.ts",
       "title": "F09 exports the selected record and column order with literal CSV escaping [cap:RT-50]",
-      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
       "covers": [
         "behavior",
-        "export",
-        "sdk"
+        "export"
       ]
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "E08 rejects a broken field without consuming the other writer revision [cap:RT-41] [cap:RT-50] [cap:RT-51]",
+      "covers": [
+        "invalid",
+        "concurrency",
+        "undo",
+        "export"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "F09 refuses a lossy CSV header and a malformed record before export [cap:RT-50]",
+      "covers": [
+        "invalid",
+        "export",
+        "boundary"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
     }
   ],
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
@@ -84,6 +104,13 @@
   ],
   "next": "Integrate with platform and expand field types and views",
   "red": [
+    {
+      "commit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "F09 refuses a lossy CSV header and a malformed record before export [cap:RT-50]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 1, \u2026(1) } to match object { refused: 'invalid' }",
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
     {
       "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
       "file": "packages/table/src/file/records.test.ts",

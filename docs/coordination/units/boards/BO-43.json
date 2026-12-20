@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+      "digest": "874acc7df90709087fe22e63fe3debc7711156d03fd5db7ce27c498383baf79c"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+      "digest": "9feae9d7b48d1360385ab86c5eef9d3475d43fded5bf614c603d0d47eddf618b"
     },
     {
       "path": "packages/board/src/public.ts",
@@ -65,19 +65,17 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A02 reopens an editable frame hierarchy in an independent session [cap:BO-43] [cap:BO-02]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "persist",
-        "import",
-        "isolation",
-        "sdk"
+        "import"
       ]
     },
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "F03 refuses cyclic, duplicate, truncated and foreign snapshots [cap:BO-43]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "invalid",
         "import"
@@ -86,7 +84,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "E08 composes independent moves and label changes but detects competing moves on replay [cap:BO-26] [cap:BO-43]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "undo",

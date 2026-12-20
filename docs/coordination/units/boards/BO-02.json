@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+      "digest": "874acc7df90709087fe22e63fe3debc7711156d03fd5db7ce27c498383baf79c"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
@@ -45,11 +45,19 @@
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+      "digest": "9feae9d7b48d1360385ab86c5eef9d3475d43fded5bf614c603d0d47eddf618b"
     },
     {
       "path": "packages/board/src/public.ts",
       "digest": "f96687eef8052434b3d1f749c10715d919518cbdbd3f4ebed928e0c21b382b20"
+    },
+    {
+      "path": "packages/ooxml/src/public.ts",
+      "digest": "0a8dbc31d0432fc2904a43018a0fd5543f3d2eb73ad335c43032e84fcd1301ae"
+    },
+    {
+      "path": "packages/ooxml/src/xml/encoding.ts",
+      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc"
     }
   ],
   "tests": [
@@ -65,7 +73,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A01 keeps child world bounds on attach and inherits parent motion through undo and redo [cap:BO-02]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "undo",
@@ -75,7 +83,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A08 rolls back earlier moves on locked ancestry, missing parents and cycles [cap:BO-02] [cap:BO-06]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "invalid"
       ]
@@ -83,13 +91,11 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A02 reopens an editable frame hierarchy in an independent session [cap:BO-43] [cap:BO-02]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "persist",
-        "import",
-        "isolation",
-        "sdk"
+        "import"
       ]
     },
     {
@@ -99,6 +105,16 @@
       "covers": [
         "invalid"
       ]
+    },
+    {
+      "file": "packages/board/src/file/frames.test.ts",
+      "title": "A02 refuses damaged frame file text and preserves a literal replacement character [cap:BO-02]",
+      "covers": [
+        "invalid",
+        "persist",
+        "regression"
+      ],
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838"
     }
   ],
   "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",

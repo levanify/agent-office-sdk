@@ -1,0 +1,11 @@
+{
+  "id": "BO-06",
+  "kind": "red",
+  "build": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "run": "vitest run packages/board/src/file/frame-precision.test.ts at 80808ccd",
+  "fixture": "F03 rejects a locked saved frame with collapsed bounds [cap:BO-06] [cap:BO-43]",
+  "expected": "expected LocalSession{ notes: [], …(2) } to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected LocalSession{ notes: [], …(2) } to match object { refused: 'invalid' }",
+  "file": "packages/board/src/file/frame-precision.test.ts",
+  "title": "F03 rejects a locked saved frame with collapsed bounds [cap:BO-06] [cap:BO-43]"
+}

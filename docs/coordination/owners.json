@@ -1680,6 +1680,15 @@
     {"id": "SDK-FORMULAS", "primary": "platform", "contributors": ["main", "sheets", "charts", "addins", "documents", "boards"]},
     {"id": "EDITOR-FORMULAS", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "EDITOR-FORMULA-CARET", "primary": "sheets", "contributors": ["main", "platform"]},
-    {"id": "XLSX-SPILL-ERROR", "primary": "sheets", "contributors": ["main", "platform"]}
+    {"id": "XLSX-SPILL-ERROR", "primary": "sheets", "contributors": ["main", "platform"]},
+    {"id": "CMD-BOARD-ADD-FRAME", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-BOARD-LOCK-FRAME", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-BOARD-MOVE-FRAME", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-BOARD-RENAME-FRAME", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-BOARD-REPARENT-FRAME", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-CREATE-TABLE", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-ADD-RECORD", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-DELETE-RECORD", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-SET-FIELD", "primary": "boards", "contributors": ["platform", "main"]}
   ]
 }

@@ -81,6 +81,9 @@ importers:
 
   packages/checks:
     dependencies:
+      '@office/board':
+        specifier: workspace:*
+        version: link:../board
       '@office/core':
         specifier: workspace:*
         version: link:../core
@@ -105,6 +108,9 @@ importers:
       '@office/sheet':
         specifier: workspace:*
         version: link:../sheet
+      '@office/table':
+        specifier: workspace:*
+        version: link:../table
       ajv:
         specifier: 8.20.0
         version: 8.20.0

@@ -19,6 +19,9 @@ export interface Viewport {
 
 const invalid = () => refuse('invalid', 'Use finite coordinates and a positive zoom with a representable visible region')
 function finite(p: PixelPoint | WorldPoint): boolean { return Number.isFinite(p.x) && Number.isFinite(p.y) }
+function inSpace(p: PixelPoint | WorldPoint | null | undefined, space: PixelPoint['space'] | WorldPoint['space']): boolean {
+  return p?.space === space && finite(p)
+}
 function point<T extends PixelPoint | WorldPoint>(p: T): T | Refusal {
   return finite(p) ? p : invalid()
 }
@@ -44,13 +47,13 @@ export function viewport(input: z.input<typeof camera>): Viewport | Refusal {
   const view: Viewport = {
     camera: result.data,
     region: Object.freeze({ left, right, top, bottom }),
-    project: p => p?.space === 'world' && finite(p) ? point({ space: 'pixel', x: project(p.x, center.x) + cx, y: project(p.y, center.y) + cy }) : invalid(),
-    unproject: p => p?.space === 'pixel' && finite(p) ? point({ space: 'world', x: translate(center.x, p.x - cx), y: translate(center.y, p.y - cy) }) : invalid(),
-    pan: p => p?.space === 'pixel' && finite(p) ? viewport({ width, height, zoom, center: { x: translate(center.x, -p.x), y: translate(center.y, -p.y) } }) : invalid(),
+    project: p => inSpace(p, 'world') ? point({ space: 'pixel', x: project(p.x, center.x) + cx, y: project(p.y, center.y) + cy }) : invalid(),
+    unproject: p => inSpace(p, 'pixel') ? point({ space: 'world', x: translate(center.x, p.x - cx), y: translate(center.y, p.y - cy) }) : invalid(),
+    pan: p => inSpace(p, 'pixel') ? viewport({ width, height, zoom, center: { x: translate(center.x, -p.x), y: translate(center.y, -p.y) } }) : invalid(),
     zoomAt: (p, scale) => {
       if (!Number.isFinite(scale) || scale <= 0) return invalid()
       const change = 1 / zoom - 1 / scale
-      return p?.space === 'pixel' && finite(p) ? shift((p.x - cx) * change, (p.y - cy) * change, scale) : invalid()
+      return inSpace(p, 'pixel') ? shift((p.x - cx) * change, (p.y - cy) * change, scale) : invalid()
     },
   }
   return Object.freeze(view)

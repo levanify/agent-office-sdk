@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+      "digest": "874acc7df90709087fe22e63fe3debc7711156d03fd5db7ce27c498383baf79c"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
@@ -45,11 +45,15 @@
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+      "digest": "9feae9d7b48d1360385ab86c5eef9d3475d43fded5bf614c603d0d47eddf618b"
     },
     {
       "path": "packages/board/src/public.ts",
       "digest": "f96687eef8052434b3d1f749c10715d919518cbdbd3f4ebed928e0c21b382b20"
+    },
+    {
+      "path": "packages/board/package.json",
+      "digest": "d45366024b0d258e055e299c4450bca0881c0f8f7f863c4c30223a936dadede8"
     }
   ],
   "tests": [
@@ -64,7 +68,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "R01 keeps distant geometry fixed through anchored zoom and pan [cap:BO-01]",
-      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
+      "digest": "443f30fa596efa5f9927190e56e8f0f901424d450979ff4d4a8f09b4e53208fa",
       "covers": [
         "behavior"
       ]
@@ -72,7 +76,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "A09 refuses nonfinite and degenerate camera operations [cap:BO-01]",
-      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
+      "digest": "443f30fa596efa5f9927190e56e8f0f901424d450979ff4d4a8f09b4e53208fa",
       "covers": [
         "invalid",
         "boundary"
@@ -81,7 +85,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "T01 returns only intersecting world bounds in paint order across distant tiles [cap:BO-01]",
-      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
+      "digest": "443f30fa596efa5f9927190e56e8f0f901424d450979ff4d4a8f09b4e53208fa",
       "covers": [
         "behavior",
         "boundary"
@@ -90,7 +94,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "A09 rejects pixel data that would silently coerce to a number [cap:BO-01]",
-      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
+      "digest": "443f30fa596efa5f9927190e56e8f0f901424d450979ff4d4a8f09b4e53208fa",
       "covers": [
         "invalid",
         "boundary"
