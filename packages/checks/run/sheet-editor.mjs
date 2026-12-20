@@ -286,6 +286,23 @@ async function plantedMistakes() {
 }
 const { rules, typingRules, charts, model, living, percentages, keysBack, reach, stillTabs, chartPlace } = panelChecks({ test, quiet, goTo, keys, received, keptCells, seenCells })
 const groups = {
+  register: async () => {
+    await open('empty', async (page) => {
+      await goTo(page, 'A1')
+      await keys(page, 'Mod+F3')
+      await page.getByRole('button', { name: 'Register function', exact: true }).click()
+      for (const [field, value] of [['Package', 'Sales'], ['Function name', 'Gross'], ['Parameters', 'price number, units number'], ['Expression', '=ROUND(price*units,2)']]) await page.getByRole('textbox', { name: field, exact: true }).fill(value)
+      await page.getByRole('button', { name: 'Register', exact: true }).click()
+      await quiet(page)
+      test((await received(page)).at(-1)?.name === 'AO_Sales_Gross_v1', 'N05 the editor registers a typed version')
+      await goTo(page, 'A1')
+      await page.keyboard.type('=AO_Sales_Gross_v1(7.25,3)')
+      await page.keyboard.press('Enter')
+      await quiet(page)
+      await page.locator('[role=gridcell][id$="-r1c1"]').filter({ hasText: /^21\.75$/ }).waitFor({ state: 'attached' })
+      test((await seenCells(page)).A1 === '21.75', 'N05 the registered function calculates in the editor')
+    })
+  },
   query: async () => {
     await open('empty', async (page) => {
       const put = async (address, value) => { await goTo(page, address); await page.keyboard.type(value); await page.keyboard.press('Enter'); await quiet(page) }
