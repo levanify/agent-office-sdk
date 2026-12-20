@@ -1,0 +1,146 @@
+{
+  "id": "FN-COMBINA",
+  "specification": "docs/coordination/units/sheets/FN-COMBINA.md",
+  "specificationDigest": "92667b4b00222c8e06f6586d0caabc31d9771a444c44f164a6984921ad7ef4c4",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "bf2eab8df3ef18e8ac84f45ba733a19aefd807d584c7dcf5884d41011de04edd"
+    },
+    {
+      "path": "packages/sheet/src/calculator/selections.test.ts",
+      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "613d741e9c18f5e979fa3856e5db1f22a6a9520a148ab47c37f3e6fa029dae25"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/combina.ts",
+      "digest": "f9c098106dbd7c7f9f4488b5a1996fe02b7f3fa539db457da488d8180980b6d0"
+    },
+    {
+      "path": "packages/sheet/src/values/selections.ts",
+      "digest": "9484624f1fa2299ba6dc066405feeb68cd1e82344c2bba919c4223b20b4eae02"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "717bd7a876fe0044a04775972de35f27569650039585c7c5ea74687b40c4c9cc",
+      "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-picker.test.ts",
+      "digest": "b19282a24964b6177714d261d6c80b5f35fdfdc2b636bb44c1dfb9c83c42e1f3",
+      "title": "N12 finds both selection functions and inserts the repeated choice [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "browser",
+        "editor",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/selection-round-trip.test.ts",
+      "digest": "94f140a26b09a00a33401721aa4feefc0b93107e18e32d583abfa83dc4b6dba2",
+      "title": "N05 recalculates selection results after XLSX re-import and undo [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/selection-round-trip.test.ts",
+      "digest": "94f140a26b09a00a33401721aa4feefc0b93107e18e32d583abfa83dc4b6dba2",
+      "title": "N05 T16 updates selection results through both agent transports and retries once [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/selections.test.ts",
+      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950",
+      "title": "N05 handles selection boundaries and propagates errors [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/selections.test.ts",
+      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950",
+      "title": "N05 broadcasts selection counts and updates dependent totals [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/editor/selection-functions.test.ts",
+      "digest": "9bc4b079d91cf5d109d185f83182b371a50bf1b03d19cdc105d7d6fcc43910a0",
+      "title": "N05 distinguishes selections with and without repetition [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "editor",
+        "discover"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "368a12a690570a1e3c7df4156923300ee491bc5c",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
+    "assertion": "COMBINA(0,0): expected null to be 1 // Object.is equality"
+  },
+  "build": "c484c19ab7dd7f0eb9e5a75443a0a2e9e9a26506",
+  "results": [
+    "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
+    "Engine types and focused lint passed.",
+    "Intermediate subtraction preserves a one-unit difference. A final subtraction at this scale uses the established zero cleanup rule, also checked with literal operands."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/selection-examples.data.ts contains 17 Python math.comb examples per function rounded once to binary64.",
+    "Synthetic XLSX worksheet XML stores COMBIN(A1,2) with 6 and _xlfn.COMBINA(A1,2) with 10. A fresh import recalculates to 45 and 55 after changing A1 from 4 to 10. Undo and redo restore each pair.",
+    "Local Chrome lists both functions and inserts COMBINA. MCP edits its precedent and HTTP reads 15."
+  ],
+  "logs": [
+    ".local/evidence/comb-red.log",
+    ".local/evidence/comb-final.log",
+    ".local/evidence/picker-red.log",
+    ".local/evidence/picker-green.log",
+    ".local/evidence/engine.log",
+    ".local/evidence/comb-lint.log"
+  ],
+  "limitations": [
+    "Native confirmation needed for zero and out-of-domain arguments, especially COMBINA when k exceeds n. Browser insertion exercised COMBINA only. No dedicated concurrency or timing claim.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+}
