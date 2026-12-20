@@ -57,7 +57,7 @@ async function review(check: (page: Page) => Promise<void>) {
   }
 }
 
-async function refresh(page: Page, rows: (string | number)[][]) {
+async function refresh(page: Page, rows: readonly (readonly (string | number)[])[]) {
   await page.evaluate((data) => {
     if (!('rows' in window) || !Array.isArray(window.rows)) throw new Error('No fixture')
     window.rows.splice(0, window.rows.length, ...data)
