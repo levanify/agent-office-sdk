@@ -1,3 +1,4 @@
+import { RecentPivots } from './recent-pivots.ts'
 import type { BesideCells } from './beside-cells.ts'
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
@@ -50,6 +51,7 @@ export interface SheetReader {
   readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
   readonly fixedBlocks?: () => readonly FixedBlock[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
+  readonly recentPivots?: RecentPivots
   readonly columnsTouched?: (since: SheetMoment | undefined) => ColumnsTouched
 }
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
@@ -131,6 +133,7 @@ export class Sheet implements SheetReader {
     const touched = this.#touched ??= new Map<RowKey, number>(), turn = this.#turn
     return { turn, sizes: since === undefined || this.#sized > since, rows: since === undefined ? undefined : since === turn ? [] : [...touched].flatMap(([row, at]) => (at > since ? [row] : [])) }
   }
+  readonly recentPivots = new RecentPivots()
   readonly columnsTouched = (since: SheetMoment | undefined): ColumnsTouched => {
     this.#touched ??= new Map<RowKey, number>()
     const now = { turn: this.#turn, axes: this.#axesNow }

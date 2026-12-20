@@ -101,6 +101,9 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
   if (dates !== undefined && title(dates.column) === undefined) return refuse('deleted', 'Choose a replacement for the removed date field')
   const filter = definition.filter, included = new Set(filter?.members.map(key))
   if (filter !== undefined && title(filter.column) === undefined) return refuse('deleted', 'Choose a replacement for the removed pivot filter field')
+  const signature = JSON.stringify([table.id, table.area, table.headings, table.totals, heading, topName, measure, rows, columns, values, aggregate, definition.rowDates, definition.columnDates, definition.rowOrder, definition.showAs, filter, dates, expression, date1904])
+  const reused = sheet.recentPivots?.read(sheet, signature)
+  if (reused !== undefined) return reused
   const grand = Symbol('total')
   const left = new Map<Label, Label>(), top = new Map<Label, Label>(), grid = new Map<Axis, Map<Axis, Group>>()
   for (let index = source.firstData; index <= source.lastData; index++) {
@@ -164,5 +167,7 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     sources.push(groups.map((group) => group?.rows ?? []))
   }
   for (const [index, line] of projected(lines, definition.showAs).entries()) cells.push([names[index] ?? null, ...line])
-  return { cells, sources, ambiguousBlank: [left, top].some((labels) => labels.has(null) && labels.has('(blank)')) }
+  const report = { cells, sources, ambiguousBlank: [left, top].some((labels) => labels.has(null) && labels.has('(blank)')) }
+  sheet.recentPivots?.keep(sheet, signature, [rows, columns, ...dependencies, ...filter === undefined ? [] : [filter.column], ...dates === undefined ? [] : [dates.column]], report)
+  return report
 }
