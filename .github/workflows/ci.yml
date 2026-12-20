@@ -39,6 +39,7 @@ jobs:
           pnpm exec vitest run packages/core packages/ooxml packages/draw
           packages/sheet packages/deck packages/doc packages/server packages/react
           app/src packages/checks/src/server/packing-a-copy.test.ts
+          packages/checks/src/factory/drill.test.ts
       - run: pnpm --filter @office/app build
       - run: node packaging/packages.mjs
       - name: Check that a fresh server describes its API

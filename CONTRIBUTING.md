@@ -24,6 +24,22 @@ Use the workspace versions in [package.json](package.json). Start with the affec
 
 [CI](.github/workflows/ci.yml) runs the portable checks, package and app tests, archive tests, a build and a local server smoke test on Linux. The full development suite uses macOS tools including sandbox-exec, Chrome, LibreOffice, Poppler and Docker. Run it on a compatible machine before merging product changes. Record any missing tools or failed cases explicitly. Maintainers handle checks that require private inputs.
 
+### Public Office fixtures for the full suite
+
+Seven integration tests need sample files from Apache POI and the Open XML SDK. From the root of a fresh clone, fetch the tested revisions into the ignored `reference/` directory. Keep these checkouts local. If you already have copies there, check their revisions before making any changes.
+
+```sh
+mkdir -p reference
+git clone --filter=blob:none --no-checkout https://github.com/apache/poi.git reference/apache-poi
+git -C reference/apache-poi sparse-checkout set test-data
+git -C reference/apache-poi checkout --detach 3069f50e36db917fa2e92bdf0e3f00b2717c7be4
+git clone --filter=blob:none --no-checkout https://github.com/dotnet/Open-XML-SDK.git reference/open-xml-sdk
+git -C reference/open-xml-sdk sparse-checkout set test
+git -C reference/open-xml-sdk checkout --detach 431ab05cf160248cc3885a4a766026d4f8243792
+```
+
+On macOS, run `cd -P .` in the repository before `pnpm check` if you reached it through a symbolic link. Otherwise TypeScript can treat one module as two distinct types. The separate `pnpm check:files` command needs licensed workbooks and is outside the public contributor workflow.
+
 ## Protect data
 
 Use generated examples or fixtures you have permission to redistribute. Never commit customer documents, licensed models, `.env`, `.local/`, signing keys, session data or raw logs. Review `git diff --cached` before committing. Use [private reporting](SECURITY.md) for security issues.
