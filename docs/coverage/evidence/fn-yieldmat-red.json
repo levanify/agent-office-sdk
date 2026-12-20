@@ -1,0 +1,11 @@
+{
+  "id": "FN-YIELDMAT",
+  "kind": "red",
+  "build": "11e115437551405793b6cca6da8640ddfa722cbd",
+  "run": "quote-red",
+  "fixture": "Synthetic Excel 16.118 quotes for FN-YIELDMAT",
+  "expected": "close to 0.0328231780079439",
+  "actual": "AssertionError: expected 0.03280845162223019 to be close to 0.0328231780079439, received difference is 0.00001472638571370366, but expected 5e-13",
+  "file": "packages/sheet/src/calculator/investment-dates.test.ts",
+  "title": "N05 annualizes maturity yields across leap and US month ends [cap:FN-YIELDMAT]"
+}

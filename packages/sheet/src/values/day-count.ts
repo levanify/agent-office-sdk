@@ -21,8 +21,11 @@ function averageYear(from: Day, to: Day): number {
   const long = from.year === to.year ? yearIsLong(from.year) : leapDayWithin(from, to, from.year) || leapDayWithin(from, to, to.year) || to.month === 2 && to.day === 29
   return long ? 366 : 365
 }
+export function yearLength(from: Day, to: Day, basis: Basis): number {
+  return basis === 1 ? averageYear(from, to) : basis === 3 ? 365 : 360
+}
 export function yearFraction(one: Day, other: Day, basis: Basis): number {
   const [from, to] = one.serial <= other.serial ? [one, other] : [other, one]
   if (from.serial === to.serial) return 0
-  return daysBetween(from, to, basis) / (basis === 1 ? averageYear(from, to) : basis === 3 ? 365 : 360)
+  return daysBetween(from, to, basis) / yearLength(from, to, basis)
 }
