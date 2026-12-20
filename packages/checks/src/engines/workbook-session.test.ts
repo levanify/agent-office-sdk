@@ -190,3 +190,29 @@ it('U01 N05 S02 calculates a versioned function over a query spill in Node and r
   copy.dispose()
   session.dispose()
 })
+
+it('S07 styles a substring across runs without changing adjacent words or calculated results', () => {
+  const session = workbooks.create('Mixed', host()), at = 'Sheet1!A1'
+  success(session.edit([{ edit: 'setCells', at, values: [['ABcdEF', '=LEN(A1)']] }]))
+  const both = success(session.range('Sheet1!A1:B1'))
+  success(session.edit([{ edit: 'setTextStyle', at, from: 2, to: 6, font: { italic: true } }]))
+  const before = success(both.read())
+  success(session.edit([{ edit: 'setTextStyle', at, from: 0, to: 4, font: { bold: true, colour: '#173659' } }]))
+  const cells = success(both.read()).cells
+  expect(cells).toMatchObject([[{ value: 'ABcdEF', runs: [
+    { text: 'AB', font: { bold: true, colour: '#173659' } },
+    { text: 'cd', font: { italic: true, bold: true, colour: '#173659' } },
+    { text: 'EF', font: { italic: true } },
+  ] }, { value: 6 }]])
+  const saved = success(session.exportOffice()), copy = success(workbooks.importOffice(saved.bytes, 'Mixed.xlsx', host()))
+  expect(success(success(copy.range('Sheet1!A1:B1')).read()).cells).toMatchObject(cells)
+  success(session.undo())
+  expect(success(both.read())).toEqual(before)
+  success(session.redo())
+  expect(success(both.read()).cells).toEqual(cells)
+  expect(session.edit([{ edit: 'setTextStyle', at: 'Sheet1!B1', from: 0, to: 1, font: { italic: true } }])).toHaveProperty('refused', 'invalid')
+  success(session.edit([{ edit: 'setCells', at, values: [['a🟢b']] }]))
+  expect(session.edit([{ edit: 'setTextStyle', at, from: 1, to: 2, font: { bold: true } }])).toHaveProperty('refused', 'invalid')
+  session.dispose()
+  copy.dispose()
+})

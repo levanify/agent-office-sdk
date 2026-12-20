@@ -1,3 +1,5 @@
+import { overHttp } from '../server/over-http.ts'
+import { overMcp } from '../server/over-mcp.ts'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
@@ -61,6 +63,26 @@ describe('working in a file in our own app', () => {
     expect(await cellsOf(boss, id, 'Sheet1!B1')).toEqual([[75]])
     await context.close()
   })
+  it('S07 styles a selected phrase in the editor and clears only that phrase over MCP', async () => {
+    const id = await model('Run styles'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const at = 'Sheet1!D1'
+    await http.edit(id, [{ edit: 'setCells', at, values: [['Sales grew']] }, { edit: 'setTextStyle', at, from: 6, to: 10, font: { italic: true } }])
+    const { page, context } = await opens(boss, id)
+    await toCell(page, 'D1')
+    await page.keyboard.press('ControlOrMeta+1')
+    const text = page.getByLabel('Select the text to format')
+    await text.focus({ timeout: 5000 })
+    await text.press('Home')
+    for (let i = 0; i < 5; i++) await text.press('Shift+ArrowRight')
+    await page.getByRole('button', { name: 'Bold selection' }).click({ timeout: 5000 })
+    await saved(page)
+    const read = async (who: Caller) => (await who.do('fetch', { id, what: 'content', place: at }))['cells']
+    await expect.poll(() => read(mcp), { timeout: 5000 }).toMatchObject([[{ value: 'Sales grew', runs: [{ text: 'Sales', font: { bold: true } }, { text: ' ' }, { text: 'grew', font: { italic: true } }] }]])
+    await mcp.edit(id, [{ edit: 'setTextStyle', at, from: 0, to: 5, font: null }])
+    expect(await read(http)).toMatchObject([[{ value: 'Sales grew', runs: [{ text: 'Sales ' }, { text: 'grew', font: { italic: true } }] }]])
+    await context.close()
+  })
+
   it('L01 P04 asks the person before an edit shows numbers to somebody who could not see them', async () => {
     const hidden = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Salaries' })), open = await model('Open to Ben')
     await boss.edit(hidden, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[900]] }])
