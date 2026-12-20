@@ -1,0 +1,11 @@
+{
+  "id": "TC11",
+  "kind": "red",
+  "build": "b3c4be5fe1302af35a563cbeb1d852970be86ca6",
+  "run": "pnpm exec vitest run packages/checks/src/charts/mixed-scales.test.ts --maxWorkers=1",
+  "fixture": "H09 saves the same secondary scale and fresh average when margin moves before or after adding a line [cap:TC11]",
+  "expected": "expected [ …(2) ] to have a length of 1 but got 2",
+  "actual": "AssertionError: expected [ …(2) ] to have a length of 1 but got 2",
+  "file": "packages/checks/src/charts/mixed-scales.test.ts",
+  "title": "H09 saves the same secondary scale and fresh average when margin moves before or after adding a line [cap:TC11]"
+}

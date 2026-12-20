@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2204",
+  "kind": "red",
+  "build": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
+  "run": "fields-red",
+  "fixture": "L01 explains source fields, dates and hidden formulas without retaining host state [cap:HOST-2204] [cap:HOST-2217] [cap:HOST-2225]",
+  "expected": "expected { sheetId: 'source', …(9) } to match object { dateSystem: 'unknown', …(2) }",
+  "actual": "AssertionError: expected { sheetId: 'source', …(9) } to match object { dateSystem: 'unknown', …(2) }",
+  "file": "packages/office-addins/src/excel/fields.test.ts",
+  "title": "L01 explains source fields, dates and hidden formulas without retaining host state [cap:HOST-2204] [cap:HOST-2217] [cap:HOST-2225]"
+}

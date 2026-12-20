@@ -106,3 +106,21 @@ it('M04 binds a changed harness to the exact behavioral case that imports it', (
   for (const text of ['', "import type { Site } from './site.ts'", "import { type Site } from './site.ts'", JSON.stringify(source)]) expect(check(helper, text, digest)).toContain(helper)
   for (const name of ['packages/checks/src/beside-chat/another.test.ts', 'packages/checks/src/beside-chat/../../../server/src/access.ts', 'packages/sheet/src/model/row.ts']) expect(check(name, source, digest)).toContain(name)
 })
+
+it('M04 binds directly imported Office comparison data and same-directory case builders without permitting production code as fixtures', () => {
+  const check = (directory: string, module: string, type = ''): string => {
+    const linked = directory + '/example.test.ts', support = directory + '/' + module
+    const row = { ...test, file: linked, fixtures: [{ path: support, digest }] }
+    return problems({
+      files: new Map([[linked, digest], [path, digest], [support, digest]]), changed: [linked, support],
+      claims: [{ ...claim, tests: [row] }], titles: [row], ran: [{ ...row, state: 'passed' }],
+      harness: new Map([[linked, 'import ' + type + "{ Example } from './" + module + "'"]]),
+    })
+  }
+  const directory = 'packages/pdf/src/file'
+  expect(check(directory, 'physical-page.cases.ts')).toBe('')
+  expect(check('packages/checks/src/server', 'native-counts.data.ts')).toBe('')
+  for (const module of ['page.ts', 'page.data.ts', 'page.test.ts', '../other/page.cases.ts']) expect(check(directory, module)).toContain(module)
+  expect(check(directory, 'page.cases.ts', 'type ')).toContain('page.cases.ts')
+  expect(check('packages/checks/src/server', 'page.test.ts')).toContain('page.test.ts')
+})

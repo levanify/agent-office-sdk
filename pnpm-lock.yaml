@@ -67,8 +67,23 @@ importers:
         specifier: 8.4.4
         version: 8.4.4(@types/node@22.19.3)
 
+  packages/board:
+    dependencies:
+      '@office/core':
+        specifier: workspace:*
+        version: link:../core
+      '@office/ooxml':
+        specifier: workspace:*
+        version: link:../ooxml
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/checks:
     dependencies:
+      '@office/board':
+        specifier: workspace:*
+        version: link:../board
       '@office/core':
         specifier: workspace:*
         version: link:../core
@@ -93,6 +108,9 @@ importers:
       '@office/sheet':
         specifier: workspace:*
         version: link:../sheet
+      '@office/table':
+        specifier: workspace:*
+        version: link:../table
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -175,6 +193,28 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/office-addins:
+    dependencies:
+      '@office/core':
+        specifier: workspace:*
+        version: link:../core
+      '@office/draw':
+        specifier: workspace:*
+        version: link:../draw
+      '@office/sheet':
+        specifier: workspace:*
+        version: link:../sheet
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      playwright-core:
+        specifier: 1.66.1
+        version: 1.66.1
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@22.19.3)
 
   packages/ooxml:
     dependencies:
@@ -268,6 +308,18 @@ importers:
       react:
         specifier: 19.3.1
         version: 19.3.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
+  packages/table:
+    dependencies:
+      '@office/core':
+        specifier: workspace:*
+        version: link:../core
+      '@office/ooxml':
+        specifier: workspace:*
+        version: link:../ooxml
       zod:
         specifier: 4.6.7
         version: 4.6.7

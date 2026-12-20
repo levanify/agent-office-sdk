@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2214",
+  "kind": "red",
+  "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+  "run": "strict-red",
+  "fixture": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]",
+  "expected": "expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
+  "actual": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
+  "file": "packages/office-addins/src/excel/native.test.ts",
+  "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]"
+}

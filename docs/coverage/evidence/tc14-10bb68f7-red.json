@@ -1,0 +1,11 @@
+{
+  "id": "TC14",
+  "kind": "red",
+  "build": "10bb68f7e4e307938b2aead625d7b9c3b1eea8fa",
+  "run": "TC14-red.log",
+  "fixture": "H07 edits bubble sizing independently of the data and text size [cap:TC14]",
+  "expected": "expected { editable: true, why: '', …(20) } to match object { bubbleSize: 'area', bubbleScale: 60 }",
+  "actual": "AssertionError: expected { editable: true, why: '', …(20) } to match object { bubbleSize: 'area', bubbleScale: 60 }",
+  "file": "packages/checks/src/charts/chart-panel.test.ts",
+  "title": "H07 edits bubble sizing independently of the data and text size [cap:TC14]"
+}

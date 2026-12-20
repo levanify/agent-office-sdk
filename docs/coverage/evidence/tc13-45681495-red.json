@@ -1,0 +1,11 @@
+{
+  "id": "TC13",
+  "kind": "red",
+  "build": "45681495d6b12d8f6c5093440e3e29b0a0939322",
+  "run": "TC13-red.log",
+  "fixture": "H07 distinguishes a position absent from one scatter series from a matching X label [cap:TC13]",
+  "expected": "expected { recorded: { …(6) }, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { recorded: { …(6) }, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/checks/src/charts/scatter-points.test.ts",
+  "title": "H07 distinguishes a position absent from one scatter series from a matching X label [cap:TC13]"
+}

@@ -1,0 +1,116 @@
+{
+  "id": "TC10",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC10.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/axis-says.ts",
+      "digest": "37f1cfe296731e5c2071c4d75829e2b53a1fce886410fdd970c325b253baf7f5"
+    },
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "88a95b58abf115b247214bc8f8e7abcaf6369aefa5b7e6048b51431de4ae3ec7"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-says.ts",
+      "digest": "107b8534836b8af08db4a1d74cf78111c367f682fd72c36021e194f4e14c51ba"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-scales.ts",
+      "digest": "4d6d1098d8719d67cef7d59913cc76fda7207ac5460c327a84246aedbfbb65fa"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-spec.ts",
+      "digest": "3973ee7e3344f624a2a71f2afae23489dc286f55000c1a1f5821d752c4dff589"
+    },
+    {
+      "path": "packages/draw/src/charts/convert-series.ts",
+      "digest": "2424ada76058f833a106a222eb19e69b4da52665a8cc9aa4a06d70c5bfc6c048"
+    },
+    {
+      "path": "packages/draw/src/charts/memory.ts",
+      "digest": "eb86a8aa958664bef36f8f9a2ff2bcc9eb1270b05e8d0f7969d09ec909043a30"
+    },
+    {
+      "path": "packages/draw/src/charts/read-chart.ts",
+      "digest": "c1845f71e27ec0ab58e26a2ab4c847aa2a067db57f148a169b508aa7fd7fb238"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
+      "digest": "7628a4a9bbb23cbda4522cc1aa5f8057dc124fa18b22365fbeb77162f7a6a8a4"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-series.ts",
+      "digest": "37c4976cde84febcb8afd1efc6e16376132a9269564261e36d8dd16d2d176198"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/line-gaps.test.ts",
+      "title": "H14 draws a smooth span for one line and a gap for another without fabricating observations [cap:TC10]",
+      "covers": [
+        "behavior",
+        "persist",
+        "import",
+        "export"
+      ],
+      "digest": "2ad0538f8f3c5c864ac326a368c9e4f6a6a804374f946b0b8c4379562d3c2aab"
+    },
+    {
+      "file": "packages/checks/src/charts/line-gaps.test.ts",
+      "title": "H09 keeps a line override through reorder and falls back to the native chart setting without metadata [cap:TC10]",
+      "covers": [
+        "behavior",
+        "editor",
+        "undo",
+        "retry",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "2ad0538f8f3c5c864ac326a368c9e4f6a6a804374f946b0b8c4379562d3c2aab"
+    },
+    {
+      "file": "packages/checks/src/charts/line-gaps.test.ts",
+      "title": "H07 refuses an unsupported interpolation and requires consent to discard a line override [cap:TC10]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "editor",
+        "persist"
+      ],
+      "digest": "2ad0538f8f3c5c864ac326a368c9e4f6a6a804374f946b0b8c4379562d3c2aab"
+    }
+  ],
+  "redCommit": "9bc0d5574a67a6a9135d6609b6af43cdb030d1c6",
+  "assertion": "setSeries did not recognize lineBlanks and returned invalid before resolving the target kind.",
+  "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+  "results": "3 failed before and 3 passed after. The same 3 passed after simplifying panel group detection. Logs in .local/evidence/TC10-{red,green,panel-green,static}.log.",
+  "artifactEvidence": "Reopened a PPTX with two lines and chart-wide zero treatment. One smooth curve crossed the blank and the other line left a gap. Four targets including a true zero. No inserted middle values. Reordering retained the override. Removing the memory extension restored native gap behavior for both series.",
+  "limitations": [
+    "Native readers show the global blank setting. Overrides require the Agent Office extension.",
+    "Independent Office, browser control interaction, SDK, transport and performance proof remain open. Rotated profiles and end labels remain separate."
+  ],
+  "dependencies": [
+    "Sheets, Decks and Documents share the line model, layout and panel. Main owns combined discovery snapshots and the Office runner."
+  ],
+  "nextAction": "Main to aggregate, verify discovery of setSeries lineBlanks, expose the Office difference in export reporting and run the integrated and native gates.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "stopped idle office-dev-2",
+    "types server: no problems",
+    "stopped idle office-dev-2"
+  ],
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
+  }
+}

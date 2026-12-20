@@ -435,5 +435,36 @@
   ],
   "CMD-SPREADSHEET-UPDATE-LINKS": [
     "SH-47"
+  ],
+  "CMD-BOARD-ADD-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-LOCK-FRAME": [
+    "BO-06"
+  ],
+  "CMD-BOARD-MOVE-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-RENAME-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-REPARENT-FRAME": [
+    "BO-02"
+  ],
+  "CMD-RECORDS-CREATE-TABLE": [
+    "RT-01",
+    "RT-51"
+  ],
+  "CMD-RECORDS-ADD-RECORD": [
+    "RT-41",
+    "RT-51"
+  ],
+  "CMD-RECORDS-DELETE-RECORD": [
+    "RT-41",
+    "RT-51"
+  ],
+  "CMD-RECORDS-SET-FIELD": [
+    "RT-41",
+    "RT-51"
   ]
 }

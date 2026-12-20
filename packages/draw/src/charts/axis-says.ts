@@ -69,11 +69,12 @@ export function missingNotes(spec: ChartSpec, list: readonly (Line | Dots)[]): r
     if (typeof v === 'number') continue
     const home = homes.get(s.number)
     if (home !== undefined && (areas.has(home) || gaps.get(home)?.has(i) === true)) continue
-    const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
+    const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks, 'keys' in s ? undefined : s.lineBlanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
     counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
   }
   return [
     ...areaNotes,
+    ...(list.some((s) => 'lineBlanks' in s && s.lineBlanks !== undefined) ? [`Office uses the chart setting for missing values · ${spec.blanks}`] : []),
     ...[...gaps.values()].map((rows) => `A zero base makes percentages undefined at ${rows.size} ${rows.size === 1 ? 'category' : 'categories'}. The chart leaves a gap`),
     ...[...blank].map(([as, n]) => `${n} ${n === 1 ? 'number is' : 'numbers are'} missing, and shown as ${shownAs[as]}`),
     ...[...failed].map(([as, n]) => `${n} ${n === 1 ? 'value is an error' : 'values are errors'}, shown as ${shownAs[as]}`),

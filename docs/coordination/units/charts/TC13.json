@@ -1,0 +1,76 @@
+{
+  "id": "TC13",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC13.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/find-in-chart.ts",
+      "digest": "8a3b8c293afe4a7be5e7579777e054d711f7db68b9e62229958076a8f20be1db"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/scatter-points.test.ts",
+      "title": "H07 distinguishes a position absent from one scatter series from a matching X label [cap:TC13]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "undo",
+        "retry",
+        "isolation",
+        "export",
+        "import"
+      ],
+      "digest": "3500288e233776ec9f132bb952c9c8341f0a319e275069fec993b2ec16966fe8"
+    },
+    {
+      "file": "packages/checks/src/charts/scatter-points.test.ts",
+      "title": "H14 selects distinct scatter points at duplicate X coordinates after independent axis reversal [cap:TC13]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "editor",
+        "import",
+        "persist"
+      ],
+      "digest": "3500288e233776ec9f132bb952c9c8341f0a319e275069fec993b2ec16966fe8"
+    },
+    {
+      "file": "packages/checks/src/charts/scatter-points.test.ts",
+      "title": "H16 refuses an out-of-range year position and keeps visible indexing across a hidden row [cap:TC13]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "export",
+        "import"
+      ],
+      "digest": "3500288e233776ec9f132bb952c9c8341f0a319e275069fec993b2ec16966fe8"
+    }
+  ],
+  "redCommit": "45681495d6b12d8f6c5093440e3e29b0a0939322",
+  "assertion": "Both out-of-range numeric point references were accepted as edits. Position 3 matched X=3 in a two-point series and position 2025 matched a numeric year label.",
+  "build": "e4e64d14f3553eaebee81a8b8d492d34937734b8",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/scatter-points.test.ts --maxWorkers=1",
+  "results": "2 failed and 1 passed before. 3 passed after. Duplicate X hit testing was already passing. See .local/evidence/TC13-{red,green,static}.log.",
+  "artifactEvidence": "Synthetic PPTX with independent series of 3 and 2 points. Ambiguous X rejected. All 5 targets retained their own series, position and value after separate axis reversals. Rejected mixed valid and invalid point edits preserved XML. String 3 labeled native index 0 while number 3 was refused. In XLSX, visible position 2 and label 2025 identified the same third row after unhiding.",
+  "limitations": [
+    "Native Office, browser, transport, SDK, concurrency and large benchmark checks pending. Fit lines, independent label pairs and partition regions are not covered."
+  ],
+  "dependencies": [
+    "Sheets, Decks and Documents share point reference resolution. Keep the existing PointRef distinction between one-based numbers and string names."
+  ],
+  "nextAction": "Main to aggregate cases, compare native scatter markers and run integrated checks.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "stopped idle office-dev-2",
+    "types server: no problems",
+    "stopped idle office-dev-2"
+  ],
+  "scatterRegression": {
+    "build": "e4e64d14f3553eaebee81a8b8d492d34937734b8",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/scatter-regression.log"
+  }
+}

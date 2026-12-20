@@ -1,0 +1,101 @@
+{
+  "id": "XL04",
+  "specification": "docs/coordination/units/addins/XL04.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+    },
+    {
+      "path": "packages/office-addins/src/model/mark-style.ts",
+      "digest": "fe551a34f5b53eae1c7b9269bd440fe904b92a8a58e2a8e5c83de3c44757f2ae"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "9ce3d15c5f56167d1288429b4c86a81ffd6a20f0ae77dc692f6c65e6630fd21f"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
+      "digest": "9a1cfdc2e8220ba77f1e5148f6f39bfa35afbd15ef569ce0a062b283e4de1fae"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "H07 edits and restores a selected mark without changing the worksheet [cap:XL04]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Isolated Chrome with synthetic PC host, Enter selects East, apply style changes fill to #654321. Undo, redo and reset leave source value 30 unchanged.",
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
+  ],
+  "limitations": [
+    "Pane-only styling resets on source reload and preview type change. No saved formatting model or native or transport parity."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Integrate common chart controls and role persistence with Draw.",
+  "redProof": {
+    "id": "XL04",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+    "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "expected": "not to contain",
+    "fixture": "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+      "assertion": "Expected one selectable East mark in the bridge. Found none."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
+  }
+}

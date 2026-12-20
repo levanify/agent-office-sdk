@@ -8,14 +8,14 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | SH-01 through SH-56, SH-61 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
+| Benchmark and additional | 281 + 125 | 73 partial IDs on the integrated branch. See the [dashboard](../coordination/dashboard.md) for branch-specific work. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
 | Plot entries | 43 | B01 through B43. Each variant has a separate entry. |
 | Chart tasks and controls | 72 | Includes TC, CP and DC rows, link, refresh and interoperability requirements. |
 | Add-in and companion | 49 | Host workflows, commands, prototypes and XL01 through XL07. |
-| Registered edits | 189 | Spreadsheet 76, document 58 and deck 55. All have named cases. |
+| Registered edits | 198 | Spreadsheet 76, document 58, deck 55, board 5 and records 4. All have named cases. |
 | Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
 | Local SDK sessions and font measurement | 3 | SDK-LOCAL-EVENTS, SDK-LOCAL-BATCH and DRAW-FONT-METRICS track focused corrections separately from their parents. |
 | Formula discovery and entry | 3 | SDK-FORMULAS, EDITOR-FORMULAS and EDITOR-FORMULA-CARET link the catalog, editor and focus restoration. |
@@ -100,3 +100,17 @@ The packaged consumer found a blocked SEQUENCE reopening as #VALUE!. The generic
 Excel 16.118 opened the synthetic spill workbook via macOS and returned the two SEQUENCE formulas and control values 42, 99 and 8. Its automation interface returned missing values at the two error cells. The attempted save did not write the control change to disk. There is no native round-trip approval. Keep the Excel, pivot and owner holds.
 
 The review through SH-48 passed 50 cases in the calculation and transport batch and 656 in the reference batch. The batches overlap. The evidence covers hidden inputs, date rollover, duplicate and missing keys, filtered areas, query grouping, named functions, fixed regions, iteration, tracing and links at the listed case scope. Original tests predate many specifications. No historical red result was inferred. The register has 579 partial mappings, 1,180 links and 859 unassessed entries, with all 1,438 entries on hold.
+
+## Integrated development review through 7d884261
+
+The structural audit found no errors across 1,447 IDs. The [claims](claims.json) link 1,449 case and capability pairs. They do not imply 1,449 distinct tests. All 406 original audit rows remain on hold. Direct partial rows are SH-01 through SH-56, SH-61, SH-65, SH-69 through SH-71, DO-01, DO-18, SL-32, BO-01, BO-02, BO-06, BO-26, BO-43, RT-01, RT-41, RT-50 and RT-51. Native receipts cover narrow comparisons for 38 IDs. The historical audit and reference results are unchanged.
+
+| Scope | Reproduction and focused verification |
+| --- | --- |
+| Board, table and factory | Six failing cases exposed invalid Unicode acceptance, missing command families and missing test aliases. After correction 57 checks passed. The new engines are local, with public transports and editor integration outstanding. |
+| [Local SDK policy](local-write-guard.md) | The host policy was ignored. Rolling back a workbook also left the dirty flag or new styles. Twelve red cases at b5244fc4, then 88 passes across 17 files. Saved bytes matched after invalid and denied batches. |
+| Platform | 169 checks passed including provider recovery, contract compatibility and both prior server failures. The saved Excel note reopened at B3. |
+| [Chart commands](cross-host-charts.md) | 269 checks passed in 19 files. All twelve supplemental cross-host cases failed on the earlier implementation and passed after integration. Reviewed the optional category IDs, per-line gaps, slice pin, bubble scale, size encoding and closed hole inputs across the three file types. Office has a documented 1% fallback for a zero hole. |
+| Office companions | All 49 focused cases passed in 20 files with clean package lint. Sixteen prior red receipts remain historical after test file changes. Current proofs match the current test bytes. Simulated Excel and PowerPoint behavior, local previews and browser tests leave installation, authenticated publication and live native validation open. |
+
+These are overlapping focused checks. The latest integrated customer release, performance and package runs are still pending. Previous Office differences, installation requirements and owner review holds remain in force.
