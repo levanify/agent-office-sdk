@@ -91,9 +91,9 @@ describe('damage done on purpose', () => {
   beforeAll(async () => { small = await SmallRepository.make(); place = await freshCopy({ repository: small.folder, commit: 'HEAD' }) }, 60_000)
   afterAll(async () => { await removeCopy(place); await small.remove() })
 
-  it('M07 changes operators, numbers, true and false, and refusals, and no type', () => {
+  it('M07 changes operators, numbers, true and false, and refusals, and no type', async () => {
     const text = "const a = (n: 3): boolean => n < 2_000 && true\nconst b = refuse('invalid', 'No')\n"
-    expect(damagesIn('packages/x/src/a.ts', text).map((d) => [d.was, d.now])).toEqual([['&&', '||'], ['<', '<='], ['2_000', '2001'], ['true', 'false'], ["refuse('invalid', 'No')", 'undefined']])
+    expect((await damagesIn('packages/x/src/a.ts', text)).map((d) => [d.was, d.now])).toEqual([['&&', '||'], ['<', '<='], ['2_000', '2001'], ['true', 'false'], ["refuse('invalid', 'No')", 'undefined']])
   })
   it('M07 picks other places on another night, and none twice', () => {
     const nights = [20261219, 20261220, 20261221].map((seed) => someOf(Array.from({ length: 100 }, (_, i) => i), 20, seed))

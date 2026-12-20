@@ -10,6 +10,7 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
+import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
 import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
 
@@ -57,9 +58,9 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       if (source.includes(pattern)) examples.push({ file, title })
     }
   }
-  const harness = new Map<string, string>()
+  const harness = new Map<string, ReadonlySet<string>>()
   for (const claim of claims) for (const { file, fixtures } of claim.tests) {
-    if (fixtures !== undefined && files.has(file) && !harness.has(file)) harness.set(file, await readFile(join(repository, file), 'utf8'))
+    if (fixtures !== undefined && files.has(file) && !harness.has(file)) harness.set(file, await fixturesOf(file, await readFile(join(repository, file), 'utf8')))
   }
   const result = assess({ specs, claims, files, changed, harness, titles: [...titles, ...examples], ran })
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])

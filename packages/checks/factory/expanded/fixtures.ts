@@ -1,13 +1,13 @@
 import { posix } from 'node:path'
-import { isImportDeclaration, isNamedImports, isStringLiteral, ScriptKind, SyntaxKind } from 'typescript/ast'
-import { API } from 'typescript/sync'
+import { isImportDeclaration, isNamedImports, isStringLiteral, SyntaxKind } from 'typescript/ast'
+import { SourceTrees } from '../gate/source-tree.ts'
 
 const modulePath = /^packages\/checks\/src\/[a-z0-9-]+\/[a-z0-9-]+(?:\.data)?\.tsx?$/
-export function fixturesOf(file: string, text: string): ReadonlySet<string> {
+export async function fixturesOf(file: string, text: string): Promise<ReadonlySet<string>> {
   const found = new Set<string>()
-  const api = new API()
+  const trees = new SourceTrees()
   try {
-    const source = api.createSourceFile(file, text, { scriptKind: file.endsWith('x') ? ScriptKind.TSX : ScriptKind.TS }).sourceFile
+    const source = await trees.read(file, text)
     for (const node of source.statements) {
       if (!isImportDeclaration(node) || !isStringLiteral(node.moduleSpecifier)) continue
       const clause = node.importClause, specifier = node.moduleSpecifier.text
@@ -19,7 +19,7 @@ export function fixturesOf(file: string, text: string): ReadonlySet<string> {
       if (sibling || modulePath.test(path)) found.add(path)
     }
   } finally {
-    api.close()
+    await trees.close()
   }
   return found
 }

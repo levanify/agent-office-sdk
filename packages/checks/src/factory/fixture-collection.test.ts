@@ -15,7 +15,7 @@ it('M04 collects every suite and runs pure case builders through a direct suite 
   for (const path of expected) {
     const source = await readFile(join(ourRepository, path), 'utf8')
     if (listed.has(path) && path.includes('.test.') && source.includes('.cases.')) {
-      for (const one of fixturesOf(path, source)) linked.add(one)
+      for (const one of await fixturesOf(path, source)) linked.add(one)
     }
   }
   const suites: string[] = []

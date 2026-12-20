@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { fixturesOf } from './fixtures.ts'
 import type { Ran } from '../release/standing.ts'
 
 const text = z.string().trim().min(1)
@@ -21,7 +20,7 @@ export interface Inventory {
   readonly claims: readonly Claim[]
   readonly files: ReadonlyMap<string, string>
   readonly changed: readonly string[]
-  readonly harness?: ReadonlyMap<string, string>
+  readonly harness?: ReadonlyMap<string, ReadonlySet<string>>
   readonly titles: readonly Title[]
   readonly ran: readonly Ran[] | undefined
 }
@@ -63,7 +62,6 @@ export function assess({ specs, claims, files, changed, titles, ran, harness }: 
     if (one.state !== 'passed') errors.push(one.file + ' ' + one.state + ' ' + one.title)
     runs.set(key(one), [...runs.get(key(one)) ?? [], one])
   }
-  const imports = new Map<string, ReadonlySet<string>>()
   const stages = new Map<string, string[]>()
   for (const claim of claims) {
     const { id, stage, tests, sources, receipts } = claim, spec = registry.get(id)
@@ -79,10 +77,9 @@ export function assess({ specs, claims, files, changed, titles, ran, harness }: 
     for (const one of tests) {
       check(one.file, one.digest)
       if (one.fixtures !== undefined) {
-        const direct = imports.get(one.file) ?? fixturesOf(one.file, harness?.get(one.file) ?? '')
-        imports.set(one.file, direct)
+        const direct = harness?.get(one.file)
         for (const linked of one.fixtures) {
-          if (!direct.has(linked.path) || (changed.includes(linked.path) && (!changed.includes(one.file) || !one.title.includes('[cap:' + id + ']')))) errors.push(id + ' unlinked test fixture ' + linked.path)
+          if (direct?.has(linked.path) !== true || (changed.includes(linked.path) && (!changed.includes(one.file) || !one.title.includes('[cap:' + id + ']')))) errors.push(id + ' unlinked test fixture ' + linked.path)
           else check(linked.path, linked.digest)
         }
       }

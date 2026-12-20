@@ -48,7 +48,7 @@ export async function keepNight(repository: string, earlier: readonly Night[], t
 const inDamage = /^packages\/(core|ooxml|draw|sheet|deck|doc|server)\/src\/(?!editor\/).*\.ts$/, notInDamage = /\.(test|cases|data)\.ts$|\/public(\.docs)?\.ts$/
 export async function damagesSince(repository: string, since: string, commit: string): Promise<readonly Damage[]> {
   const changed = (await run('git', ['diff', '--name-only', '--diff-filter=AM', since, commit], { in: repository })).out.split('\n').filter((path) => inDamage.test(path) && !notInDamage.test(path)), found: Damage[] = []
-  for (const path of changed) found.push(...damagesIn(path, (await run('git', ['show', `${commit}:${path}`], { in: repository })).out))
+  for (const path of changed) found.push(...await damagesIn(path, (await run('git', ['show', `${commit}:${path}`], { in: repository })).out))
   return found
 }
 

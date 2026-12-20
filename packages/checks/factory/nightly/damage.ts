@@ -8,8 +8,8 @@ import { SourceTrees, type Node } from '../gate/source-tree.ts'
 export interface Damage { readonly file: string; readonly line: number; readonly from: number; readonly to: number; readonly was: string; readonly now: string }
 const other: Readonly<Record<string, string>> = { '<': '<=', '<=': '<', '>': '>=', '>=': '>', '+': '-', '-': '+', '*': '/', '/': '*', '===': '!==', '!==': '===', '&&': '||', '||': '&&' }
 
-export function damagesIn(file: string, text: string): readonly Damage[] {
-  const trees = new SourceTrees(), source = trees.read(file, text), found: Damage[] = [], lineOf = (at: number): number => text.slice(0, at).split('\n').length
+export async function damagesIn(file: string, text: string): Promise<readonly Damage[]> {
+  const trees = new SourceTrees(), found: Damage[] = [], lineOf = (at: number): number => text.slice(0, at).split('\n').length
   const add = (node: Node, now: string): void => { const from = node.getStart(), to = node.getEnd(); found.push({ file, from, to, line: lineOf(from), was: text.slice(from, to), now }) }
   const look = (node: Node): void => {
     if (ast.isTypeNode(node) || ast.isImportDeclaration(node)) return
@@ -20,7 +20,7 @@ export function damagesIn(file: string, text: string): readonly Damage[] {
     if (ast.isCallExpression(node) && node.expression.getText() === 'refuse') add(node, 'undefined')
     node.forEachChild(look)
   }
-  try { look(source) } finally { trees.close() }
+  try { look(await trees.read(file, text)) } finally { await trees.close() }
   return found
 }
 export function someOf<T>(all: readonly T[], most: number, seed: number): readonly T[] {

@@ -41,7 +41,7 @@ function compare(before: readonly Node[], after: readonly Node[], where: string,
   return problems
 }
 const statements = (source: Source): readonly Node[] => [...source.statements]
-export function changedCases(path: string, before: string, after: string): readonly string[] {
+export async function changedCases(path: string, before: string, after: string): Promise<readonly string[]> {
   const trees = new SourceTrees()
-  try { return compare(statements(trees.read(path, before)), statements(trees.read(path, after)), '', mentioned(before)) } finally { trees.close() }
+  try { return compare(statements(await trees.read(path, before)), statements(await trees.read(path, after)), '', mentioned(before)) } finally { await trees.close() }
 }
