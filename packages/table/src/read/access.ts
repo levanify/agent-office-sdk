@@ -1,3 +1,5 @@
+import { calculatedId } from '../model/calculations.ts'
+import { calculated } from './calculations.ts'
 import { cards, type CardColumns, type CardFilter } from './cards.ts'
 import { schedule } from './schedule.ts'
 import { kanban } from './kanban.ts'
@@ -13,7 +15,7 @@ import { Relation } from '../model/relation.ts'
 import { query, type Query } from './query.ts'
 import { related } from './related.ts'
 
-const scope = record({ table: tableId, rows: listOf(recordId), read: listOf(fieldId), write: listOf(fieldId) })
+const scope = record({ table: tableId, rows: listOf(recordId), read: listOf(fieldId), write: listOf(fieldId), computed: z.array(calculatedId).max(128).readonly().optional() })
 const permission = record({ role: z.enum(roles), tables: listOf(scope) })
 const patch = record({ table: tableId, record: recordId, field: fieldId, display: z.string().nullable() })
 export type Access = z.input<typeof permission>
@@ -39,6 +41,8 @@ function project(source: BaseReader, grants: z.output<typeof permission>) {
       if (row !== undefined) table.put({ id, values: row.values.filter(value => read.has(value.field)) })
     }
     base.put(table)
+    const definitions = source.calculations.get(grant.table)
+    if (definitions !== undefined && grant.computed !== undefined) base.define(grant.table, definitions.filter(c => grant.computed?.includes(c.id)))
   }
   for (const link of source.relations.values()) {
     const from = base.tables.get(link.spec.sourceTable), to = base.tables.get(link.spec.targetTable)
@@ -82,6 +86,12 @@ export function authorize(session: Host, access: () => Access | undefined, provi
   }
   const host = { current: permittedTable, revision: () => session.revision, patch: applyPatch }
   return Object.freeze({
+    calculated: (table: string, record: string) => {
+      const result = current()
+      if (isRefusal(result)) return result
+      const grant = result.grants.tables.find(t => t.table === table)
+      return calculated(result.base, table, record, grant?.computed ?? [])
+    },
     cards: (id: string, columns: CardColumns, filter?: CardFilter) => {
       const table = permittedTable(id)
       return isRefusal(table) ? table : cards(table, session.revision, columns, filter)

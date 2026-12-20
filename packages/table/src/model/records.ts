@@ -1,3 +1,4 @@
+import type { Column } from './calculations.ts'
 import type { Mapping } from './sync.ts'
 import type { Form } from './form.ts'
 import type { Relation, RelationReader, RelationSpec } from './relation.ts'
@@ -46,11 +47,18 @@ export class Table implements TableReader {
   remove(id: Row['id']): void { this.#rows.delete(id) }
 }
 export interface BaseReader {
+  readonly calculations: ReadonlyMap<Definition['id'], readonly Column[]>
   readonly mappings: ReadonlyMap<string, Mapping>
   readonly bound: (table: string, id: string) => boolean
   readonly forms: ReadonlyMap<Form['id'], Form>; readonly relations: ReadonlyMap<RelationSpec['id'], RelationReader>; readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
 export class Base implements BaseReader {
   readonly title: string
+  readonly #calculations = new Map<Definition['id'], readonly Column[]>()
+  get calculations(): ReadonlyMap<Definition['id'], readonly Column[]> { return this.#calculations }
+  define(table: Definition['id'], columns: readonly Column[]): void {
+    if (columns.length === 0) this.#calculations.delete(table)
+    else this.#calculations.set(table, columns)
+  }
   readonly #mappings = new Map<string, Mapping>()
   readonly #bound = new Set<string>()
   get mappings(): ReadonlyMap<string, Mapping> { return this.#mappings }

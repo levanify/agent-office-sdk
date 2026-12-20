@@ -1,3 +1,6 @@
+import { calculated } from './read/calculations.ts'
+import { setCalculations } from './edits/relations/set-calculations.ts'
+import { restoreCalculations } from './edits/undo/restore-calculations.ts'
 import { reviseForm } from './edits/forms/revise-form.ts'
 import { publications } from './read/intake.ts'
 export type { PublicationAccess } from './read/publication.ts'
@@ -35,10 +38,10 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, setCalculations, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
-  name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreSync, restoreOutline],
+  name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
   empty: title => saveBase(new Base(title)),
   open: bytes => {
     const parsed = readBase(bytes)
@@ -98,6 +101,7 @@ class TableSession {
   outgoing(table: string, source: string, key: string) { return outgoing(this.reader, table, source, key) }
   preview(id: string, answers: Parameters<typeof preview>[2]) { return preview(this.reader, id, answers) }
   links(relation: string, id: string, direction: 'forward' | 'reverse') { return links(this.reader, relation, id, direction) }
+  calculated(table: string, row: string) { return calculated(this.reader, table, row) }
   related(relation: string, id: string, field: string) { return related(this.reader, relation, id, field) }
   query(id: string, input: Query) {
     const table = this.#table(id)

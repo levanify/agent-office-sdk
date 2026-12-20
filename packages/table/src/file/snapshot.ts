@@ -1,8 +1,9 @@
+import { formulas, plan } from '../model/calculations.ts'
 import { validOutline } from '../model/outline.ts'
 import { mapping, sourceKey, validMapping } from '../model/sync.ts'
 import { form, validForm } from '../model/form.ts'
 import { Relation, relationSpec, targets } from '../model/relation.ts'
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { bytesOfText, strictUtf8 } from '@office/ooxml'
 import { z } from 'zod'
 import { definition, recordId, Table, ordered, rowData, validateRow, Base, type BaseReader } from '../model/records.ts'
@@ -10,7 +11,7 @@ import { definition, recordId, Table, ordered, rowData, validateRow, Base, type 
 const stored = z.strictObject({ definition, rows: z.array(rowData) })
 const links = z.strictObject({ source: recordId, targets })
 const relation = z.strictObject({ spec: relationSpec, links: z.array(links) })
-const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional(), mappings: z.array(mapping).optional() })
+const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional(), mappings: z.array(mapping).optional(), calculations: z.array(formulas).optional() })
 
 export function saveBase(state: BaseReader): Uint8Array {
   const tables = Array.from(state.tables.values(), table => ({ definition: table.definition, rows: ordered(table.rows) }))
@@ -20,7 +21,8 @@ export function saveBase(state: BaseReader): Uint8Array {
   })).sort((a, b) => a.spec.id < b.spec.id ? -1 : a.spec.id > b.spec.id ? 1 : 0)
   const forms = state.forms.size === 0 ? undefined : Array.from(state.forms.values()).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   const mappings = state.mappings.size === 0 ? undefined : Array.from(state.mappings.entries()).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, v]) => v)
-  return bytesOfText(JSON.stringify({ version: 1, title: state.title, tables, relations, forms, mappings }))
+  const calculations = state.calculations.size === 0 ? undefined : Array.from(state.calculations, ([table, columns]) => ({ table, columns })).sort((a, b) => a.table < b.table ? -1 : a.table > b.table ? 1 : 0)
+  return bytesOfText(JSON.stringify({ version: 1, title: state.title, tables, relations, forms, mappings, calculations }))
 }
 export function readBase(bytes: Uint8Array): Base | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 base with valid schemas and unique records')
@@ -52,6 +54,10 @@ export function readBase(bytes: Uint8Array): Base | Refusal {
       link.replace(row.source, row.targets)
     }
     base.addRelation(link)
+  }
+  for (const { table, columns } of parsed.data.calculations ?? []) {
+    if (columns.length === 0 || !base.tables.has(table) || base.calculations.has(table) || isRefusal(plan(base, table, columns))) return invalid()
+    base.define(table, columns)
   }
   for (const spec of parsed.data.forms ?? []) {
     const table = base.tables.get(spec.table)

@@ -18,6 +18,7 @@ export function checkLinks(state: BaseReader, change: LinkChange) {
     const existing = state.relations.get(id)
     if (change.kind === 'create') return existing === undefined ? undefined : stale()
     if (existing === undefined) return missing()
+    if (state.calculations.get(sourceTable)?.some(c => 'relation' in c && c.relation === id)) return stale()
     if (existing.forward.size !== 0 || JSON.stringify(existing.spec) !== JSON.stringify(change.spec)) return stale()
     return undefined
   }

@@ -58,6 +58,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
     const table = state.tables.get(edit.definition.id)
     if (edit.kind === 'create') return table === undefined ? undefined : stale()
     if (table === undefined) return missing()
+    if (state.calculations.has(edit.definition.id)) return stale()
     for (const mapping of state.mappings.values()) if (mapping.table === edit.definition.id) return stale()
     for (const spec of state.forms.values()) if (spec.table === edit.definition.id) return stale()
     for (const { spec } of state.relations.values()) {
