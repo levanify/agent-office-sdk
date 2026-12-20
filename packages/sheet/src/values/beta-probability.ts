@@ -5,7 +5,7 @@ import { logOnePlus } from './hyperbolic.ts'
 import { complement } from './probability-complement.ts'
 import { failures } from './value.ts'
 
-function logBeta(small: number, large: number) {
+export function logBetaSmallShape(small: number, large: number) {
   if (large < 12) return logGammaPositive(small) + logGammaPositive(large) - logGammaPositive(large + small)
   return logGammaPositive(small) - small * logarithm(large) + small - (large + small - 0.5) * logOnePlus(small / large)
     + stirlingCorrection(large) - stirlingCorrection(large + small)
@@ -13,7 +13,7 @@ function logBeta(small: number, large: number) {
 
 export function logBetaKernel(a: number, b: number, x: number, y: number, logX = x > 0.5 ? logOnePlus(-y) : logarithm(x), logY = y > 0.5 ? logOnePlus(-x) : logarithm(y)) {
   const small = Math.min(a, b), large = Math.max(a, b)
-  if (small < 12) return a * logX + b * logY - logBeta(small, large)
+  if (small < 12) return a * logX + b * logY - logBetaSmallShape(small, large)
   const center = (logarithm(small) - logOnePlus(small / large)) / 2 - 0.9189385332046728
     + stirlingCorrection(a + b) - stirlingCorrection(a) - stirlingCorrection(b)
   const change = b * x - a * y
