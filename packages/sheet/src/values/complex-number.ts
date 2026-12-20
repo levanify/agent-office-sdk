@@ -102,14 +102,14 @@ function naturalPower(x: number, y: number, by: number): Pair {
   }
   return [r, i]
 }
-type Transform = 'sqrt' | 'ln' | 'log10' | 'log2' | 'power' | 'exp' | 'sin' | 'cos' | 'sinh' | 'cosh' | 'tan' | 'cot' | 'sec' | 'csc' | 'sech' | 'csch'
+type Transform = 'sqrt' | 'log' | 'ln' | 'log10' | 'log2' | 'power' | 'exp' | 'sin' | 'cos' | 'sinh' | 'cosh' | 'tan' | 'tanh' | 'cot' | 'coth' | 'sec' | 'csc' | 'sech' | 'csch'
 export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): Scalar {
   const z = parsed(value)
   if ('error' in z) return z
   const { real: x, imaginary: y, suffix } = z, unit = suffix === '' ? 'i' : suffix
   const result = (pair: Pair | undefined): Scalar => pair === undefined ? failures.number : written(pair[0], pair[1], unit)
   switch (op) {
-    case 'sin': case 'sinh': case 'cos': case 'cosh': case 'tan': case 'cot': case 'sec': case 'sech': case 'csc': case 'csch': break
+    case 'sin': case 'sinh': case 'cos': case 'cosh': case 'tan': case 'tanh': case 'cot': case 'coth': case 'sec': case 'sech': case 'csc': case 'csch': break
     case 'sqrt': case 'power': {
       if (x === 0 && y === 0) return op === 'sqrt' || by > 0 ? '0' : failures.number
       if (op === 'power' && Number.isSafeInteger(by)) {
@@ -125,10 +125,12 @@ export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): S
       const radius = power(size, by), [c, s] = circle(desk, by * angle(x, y))
       return written(radius * c, radius * s, unit)
     }
-    case 'ln': case 'log2': case 'log10': {
+    case 'ln': case 'log': case 'log2': case 'log10': {
+      if (op === 'log' && by <= 0) return failures.number
+      if (op === 'log' && by === 1) return failures.zero
       const size = magnitude(x, y)
       if (typeof size !== 'number' || size === 0) return failures.number
-      const base = op === 'ln' ? 1 : logarithm(op === 'log2' ? 2 : 10)
+      const base = op === 'ln' ? 1 : logarithm(op === 'log' ? by : op === 'log2' ? 2 : 10)
       return written(logarithm(size) / base, angle(x, y) / base, unit)
     }
     case 'exp': {
@@ -136,7 +138,7 @@ export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): S
       return written(radius * c, radius * s, unit)
     }
   }
-  const hyperbolic = op === 'sinh' || op === 'cosh' || op === 'sech' || op === 'csch'
+  const hyperbolic = op === 'sinh' || op === 'cosh' || op === 'sech' || op === 'csch' || op === 'tanh' || op === 'coth'
   const [c, s] = circle(desk, hyperbolic ? y : x)
   const { sh, ch, decay } = scaledHyperbolic(hyperbolic ? x : y)
   const sine: Pair = hyperbolic ? [c * sh, s * ch] : [s * ch, c * sh]
@@ -144,8 +146,8 @@ export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): S
   switch (op) {
     case 'sin': case 'sinh': return written(sine[0] / decay, sine[1] / decay, unit)
     case 'cos': case 'cosh': return written(cosine[0] / decay, cosine[1] / decay, unit)
-    case 'tan': return result(divided(...sine, ...cosine))
-    case 'cot': return result(divided(...cosine, ...sine))
+    case 'tan': case 'tanh': return result(divided(...sine, ...cosine))
+    case 'cot': case 'coth': return result(divided(...cosine, ...sine))
     case 'sec': case 'sech': return result(divided(decay, 0, ...cosine))
     case 'csc': case 'csch': return result(divided(decay, 0, ...sine))
   }
