@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { run } from '../../factory/closed/programs.ts'
@@ -32,4 +32,17 @@ it('M04 resolves the CI test selection with the isolated runner and includes the
   expect(listed.out).toContain('packages/checks/src/server/packing-a-copy.test.ts')
   for (const module of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react', 'board', 'table', 'office-addins', 'pdf']) expect(listed.out).toContain('packages/' + module + '/src/')
   expect(listed.out).toContain('app/src/')
+})
+
+it('M04 reaches the app build from CI and chat with the pinned Bun command alone', async () => {
+  const manifest = z.object({ scripts: z.object({ chat: z.string() }) }).parse(JSON.parse(await readFile(join(ourRepository, 'package.json'), 'utf8')))
+  const ci = (await instructions()).find((item) => item.run?.includes('@office/app'))?.run
+  const local = manifest.scripts.chat.split(' && ')[0]?.replace(/^OFFICE_PAGE=chat /, '')
+  for (const command of [ci, local]) {
+    const args = command?.split(' ') ?? []
+    expect(args[0]).toBe('bun')
+    const help = await run(process.execPath, [...args.slice(1), '--help'], { in: ourRepository, env: { PATH: dirname(process.execPath), TMPDIR: process.env['TMPDIR'] } })
+    expect(help.out).toContain('vite build [root]')
+    expect(help.code).toBe(0)
+  }
 })
