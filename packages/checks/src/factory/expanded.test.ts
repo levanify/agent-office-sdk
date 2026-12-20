@@ -55,3 +55,11 @@ it('M04 resolves named formula cases only against the corresponding function and
   expect(problems({ ...input, specs: [{ ...spec, id: 'FN-N' }], claims: [{ ...claim, id: 'FN-N', tests: [{ ...test, title: short }] }], ran: [{ file, title: short, state: 'passed' }] })).toBe('')
   expect(problems({ ...input, claims: [{ ...claim, id, tests: [{ ...test, title: actual.replace('ODDFPRICE', 'ODDFYIELD') }] }] })).toContain(file)
 })
+
+it('M04 requires the exact numeric variant of a parameterized trace test to execute', () => {
+  const sample = 'L05 reaches the uncited input at depth 61'
+  const linked = { ...claim, tests: [{ ...test, title: sample }] }
+  const input = { claims: [linked], titles: [{ file, title: sample.replace('61', '%i') }], ran: [{ file, title: sample, state: 'passed' }] } as const
+  expect(problems(input)).toBe('')
+  expect(problems({ ...input, ran: [{ file, title: sample.replace('61', '60'), state: 'passed' }] })).toContain(sample)
+})
