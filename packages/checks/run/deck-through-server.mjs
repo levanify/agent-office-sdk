@@ -58,6 +58,12 @@ try {
     for (let i = 0; i < 20 && (await current()).presentation?.status === 'waiting'; i++) await two.waitForTimeout(100)
     const received = await current()
     test(received.presentation.screen.slide === screen.next && received.presentation.status === 'active', 'the presenter confirmed the observed slide')
+    const laser = { action: 'laser', x: 0.5, y: 0.5, ttl: 2200 }
+    const pointer = await act(two, 'session', { id: deck, command: { action: 'send', session, sequence: received.presentation.sequence, control: laser }, changeId: before.generation + '-laser' })
+    test(pointer.status === 'waiting', 'the remote pointer is queued')
+    await audience.locator('svg circle').waitFor({ state: 'visible', timeout: 8_000 })
+    test(await audience.locator('svg circle').getAttribute('cy') === '500', 'the pointer is visible halfway down the slide')
+    await audience.locator('svg circle').waitFor({ state: 'hidden', timeout: 5_000 })
     const closing = one.waitForResponse((r) => r.url().endsWith('/v1/session'))
     await button('Stop agent control')
     await closing
