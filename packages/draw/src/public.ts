@@ -1,3 +1,4 @@
+export { mekko, type Mekko } from './charts/mekko.ts'
 export * from './model/margin.ts'
 export { asTheyStand } from './model/file-order.ts'
 export { chartNumbers } from './changing/chart-numbers.ts'

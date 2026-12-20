@@ -1,3 +1,4 @@
+import { addMekko } from './edits/shapes/add-mekko.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
@@ -50,7 +51,7 @@ import { overlaps } from './model/address.ts'
 import type { Deck, DeckReader } from './model/deck.ts'
 
 const registered = [
-    rename, addPicture, cropPicture, replacePicture, addShape, arrangeShapes, copyShapes, deleteShapes,
+    rename, addPicture, cropPicture, replacePicture, addShape, addMekko, arrangeShapes, copyShapes, deleteShapes,
     groupShapes, setPosition, setShapeStyle, addSlide, deleteSlides, duplicateSlide, moveSlides, setBackground,
     setFooter, setNotes, setPrintMaster, setSlide, addTable, deleteTableColumns, deleteTableRows, insertTableColumns, insertTableRows,
     mergeTableCells, setTableCells, setTableLayout, replaceText, setHyperlink, setParagraphStyle, setTextStyle, setText,

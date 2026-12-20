@@ -5,6 +5,7 @@ import type { DeckView, DialogName } from './deck-view.ts'
 import { FileLinkDialog } from './file-link-dialog.tsx'
 import { linkTargetOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
+import { pastedMekko } from './mekko-input.ts'
 import { placeInMiddle } from './placing.ts'
 import { addChart, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
 
@@ -19,10 +20,34 @@ function TableDialog({ view }: Open): ReactNode {
 }
 const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof firstNumbers] => (kind === 'bridge' || kind === 'football_field' ? firstNumbers[kind] : kind === 'scatter' ? firstNumbers.points : kind === 'bubble' ? firstNumbers.bubbles : kind === 'pie' || kind === 'doughnut' || kind === 'growth_line' ? firstNumbers.one : firstNumbers.table)
 function ChartDialog({ view }: Open): ReactNode {
-  const [kind, setKind] = useState<ChartKind>('column'), [title, setTitle] = useState('')
-  const go = (): void => { close(view); if (view.editNew([addChart(view.choice.slide, kind, firstNumbersOf(kind), title.trim())], 'Add a chart') && view.panel !== 'chart') view.openPanel('chart') }
-  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" onPress={go} /></>}>
-    <div className="ao-stack"><Chosen says="Kind" value={kind} options={chartKinds.map((value) => ({ value, says: chartKindNames[value] }))} onChoose={setKind} /><Entry says="Title" value={title} hint="No title" onChange={setTitle} /><p className="ao-quiet">It starts with example numbers. Type yours in the panel, or take them from a spreadsheet there</p></div>
+  const [kind, setKind] = useState<ChartKind | 'mekko' | 'marimekko'>('column'), [title, setTitle] = useState('')
+  const [units, setUnits] = useState('Region,Width,Price\nNorth,2,5\nSouth,3,10')
+  const [shares, setShares] = useState('Region,Base,New\nEast,30,10\nWest,10,50')
+  const [direction, setDirection] = useState('vertical')
+  const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
+  const input = kind === 'mekko' ? pastedMekko(units, 'units') : kind === 'marimekko' ? pastedMekko(shares, 'percent') : undefined
+  const go = (): void => {
+    if (kind === 'mekko' || kind === 'marimekko') {
+      if (typeof input !== 'object') return
+      const { width, height } = view.deck.size
+      const position = { x: width * 0.06, y: height * 0.2, width: width * 0.88, height: height * 0.72 }
+      if (view.editNew([{ edit: 'addMekko', slide: view.choice.slide, ...input, position, horizontal: direction === 'horizontal', ...title.trim() === '' ? {} : { name: title.trim() } }], 'Add a Mekko')) close(view)
+      return
+    }
+    close(view)
+    if (view.editNew([addChart(view.choice.slide, kind, firstNumbersOf(kind), title.trim())], 'Add a chart') && view.panel !== 'chart') view.openPanel('chart')
+  }
+  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={typeof input === 'string'} onPress={go} /></>}>
+    <div className="ao-stack">
+      <Chosen says="Kind" value={kind} options={options} onChoose={setKind} />
+      {input === undefined ? <><Entry says="Title" value={title} hint="No title" onChange={setTitle} /><p className="ao-quiet">It starts with example numbers. Type yours in the panel, or take them from a spreadsheet there</p></> : <>
+        <Entry says="Group name" value={title} hint="Mekko" onChange={setTitle} />
+        <Chosen says="Orientation" value={direction} options={[{ value: 'vertical', says: 'Vertical' }, { value: 'horizontal', says: 'Horizontal' }]} onChoose={setDirection} />
+        <p>Paste cells with headings. Put categories first, {kind === 'mekko' ? 'then widths, ' : ''}then one column per series. This creates editable shapes with no live data link.</p>
+        <label className="ao-stack">Chart data<textarea rows={6} spellCheck={false} value={kind === 'mekko' ? units : shares} onChange={(event) => { (kind === 'mekko' ? setUnits : setShares)(event.currentTarget.value) }} /></label>
+        {typeof input === 'string' ? <p role="alert">{input}</p> : null}
+      </>}
+    </div>
   </Question>
 }
 function WebLinkDialog({ view }: Open): ReactNode {
