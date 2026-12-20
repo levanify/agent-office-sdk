@@ -18,6 +18,20 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  BIN2OCT: [['BIN2OCT("111")', '7']],
+  BIN2HEX: [['BIN2HEX("111")', '7']],
+  BIN2DEC: [['BIN2DEC("111")', 7]],
+  OCT2BIN: [['OCT2BIN("7")', '111']],
+  OCT2HEX: [['OCT2HEX("7")', '7']],
+  OCT2DEC: [['OCT2DEC("7")', 7]],
+  HEX2BIN: [['HEX2BIN("7")', '111']],
+  HEX2OCT: [['HEX2OCT("7")', '7']],
+  HEX2DEC: [['HEX2DEC("7")', 7]],
+  DEC2BIN: [['DEC2BIN(7)', '111']],
+  DEC2OCT: [['DEC2OCT(7)', '7']],
+  DEC2HEX: [['DEC2HEX(7)', '7']],
+  BASE: [['BASE(15,2,10)', '0000001111']],
+  DECIMAL: [['DECIMAL("111",2)', 7]],
   TIMEVALUE: [['TIMEVALUE("2:24 AM")', 0.1], ['TIMEVALUE("22-Aug-2011 6:35 AM")', 395 / 1440]],
   ODDFPRICE: [['ODDFPRICE(DATE(2024,2,15),DATE(2024,10,15),DATE(2024,1,15),DATE(2024,4,15),0.06,0,100,2,0)', 104]],
   ODDFYIELD: [['ODDFYIELD(DATE(2024,2,15),DATE(2024,10,15),DATE(2024,1,15),DATE(2024,4,15),0.06,104,100,2,0)', 0]],
