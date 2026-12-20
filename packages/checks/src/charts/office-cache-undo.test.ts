@@ -40,3 +40,13 @@ it('H11 retains a small genuine source edit when undoing chart formatting [cap:O
   expect(style.undo()).toBeUndefined()
   expect(Number(sine(work.again().pack()))).toBe(input)
 })
+
+it('H11 distinguishes a changed angle from opening recalculation after a snapshot [cap:OFFICE-1]', async () => {
+  const bytes = await fixture(), original = OfficePackage.open(bytes), work = chartInFile.sheet(bytes, 'g_2a0')
+  expect(work.run('setChartStyle', { font: 'Georgia' }).undo()).toBeUndefined()
+  const copy = work.twin(), angle = copy.run('setCells', { at: 'Numbers!A182', values: [[90]] })
+  const at180 = part(copy.again().pack()).split('Numbers!$B$2:$B$721')[1]?.match(/<c:pt idx="180"><c:v>([^<]+)<\/c:v>/)?.[1]
+  expect(Number(at180)).toBe(1)
+  expect(angle.undo()).toBeUndefined()
+  expect(part(copy.twin().pack()) === part(original)).toBe(true)
+})
