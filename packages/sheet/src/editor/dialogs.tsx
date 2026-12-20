@@ -17,16 +17,29 @@ import { fieldOf } from './states/sheet-editor.ts'
 
 const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
-interface Level { readonly id: number; readonly column: string; readonly way: 'up' | 'down' }
+interface Level { readonly id: number; readonly column: string; readonly way: 'up' | 'down'; readonly part?: 'value' | 'fill' | 'font'; readonly colour?: string }
 function SortDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const [box] = useState(() => dataBox(view)), [headings, setHeadings] = useState(() => hasHeadings(view, box)), columns = Array.from({ length: Math.min(200, box.toColumn - box.fromColumn + 1) }, (_, i) => box.fromColumn + i)
   const [levels, setLevels] = useState<readonly Level[]>(() => [{ id: 0, column: columnLetters(Math.min(box.toColumn, Math.max(box.fromColumn, view.state.choice.active.column))), way: 'up' }])
   const options = columns.map((c) => { const named = headings ? shownText(view, box.fromRow, c) : ''; return { value: columnLetters(c), says: named === '' ? `Column ${columnLetters(c)}` : named } }), change = (id: number, to: Partial<Level>): void => { setLevels(levels.map((l) => (l.id === id ? { ...l, ...to } : l))) }
-  const go = (): void => { close(view); edit([sort(addressOfBox(view, box), levels.map((l) => ({ column: l.column, descending: l.way === 'down' })), headings)], 'Sort') }
+  const go = (): void => { close(view); edit([sort(addressOfBox(view, box), levels.map((l) => ({ column: l.column, descending: l.way === 'down', ...l.part === 'fill' ? { fill: l.colour ?? '#ffc000' } : l.part === 'font' ? { font: l.colour ?? '#ffc000' } : {} })), headings)], 'Sort') }
   return <Question title={`Sort ${writeBox(box)}`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Sort" look="main" onPress={go} /></>}>
     <Tick says="The first row holds headings" on={headings} onTurn={setHeadings} />
-    <div className="ao-levels">{levels.map((l, i) => <div key={l.id} className="ao-level"><Chosen says={i === 0 ? 'Sort by' : 'Then by'} value={l.column} options={options} onChoose={(column) => { change(l.id, { column }) }} /><Chosen says="Order" value={l.way} options={[{ value: 'up', says: 'Small to large' }, { value: 'down', says: 'Large to small' }]} onChoose={(way) => { change(l.id, { way }) }} /><Press says="Remove" look="plain" off={levels.length === 1} onPress={() => { setLevels(levels.filter((x) => x.id !== l.id)) }} /></div>)}</div>
+    <div className="ao-levels">{levels.map((l, i) => {
+      const part = l.part ?? 'value', byColour = part !== 'value'
+      return <div key={l.id} className="ao-stack">
+        <div className="ao-level">
+          <Chosen says={i === 0 ? 'Sort by' : 'Then by'} value={l.column} options={options} onChoose={(column) => { change(l.id, { column }) }} />
+          <Chosen says="Order" value={l.way} options={[{ value: 'up', says: byColour ? 'Matches first' : 'Small to large' }, { value: 'down', says: byColour ? 'Matches last' : 'Large to small' }]} onChoose={(way) => { change(l.id, { way }) }} />
+          <Press says="Remove" look="plain" off={levels.length === 1} onPress={() => { setLevels(levels.filter((x) => x.id !== l.id)) }} />
+        </div>
+        <div className="ao-pair">
+          <Chosen says="Sort on" value={part} options={[{ value: 'value', says: 'Value' }, { value: 'fill', says: 'Saved fill colour' }, { value: 'font', says: 'Saved font colour' }]} onChoose={(part) => { change(l.id, { part }) }} />
+          {byColour ? <label className="ao-field">Match colour<input type="color" value={l.colour ?? '#ffc000'} onChange={(event) => { change(l.id, { colour: event.currentTarget.value }) }} /></label> : null}
+        </div>
+      </div>
+    })}</div>
     <Press says="Add a column" icon="plus" off={levels.length >= columns.length} onPress={() => { setLevels([...levels, { id: largest(levels.map((l) => l.id), 0) + 1, column: columnLetters(columns.find((c) => !levels.some((l) => l.column === columnLetters(c))) ?? box.fromColumn), way: 'up' }]) }} />
   </Question>
 }

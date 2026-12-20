@@ -1,7 +1,8 @@
 import { attribute, child, childrenOf, element, numberAt, textOf, type Element } from '@office/ooxml'
 import { RichText, type FontChange } from '../model/cell.ts'
 import type { Theme } from '../model/workbook.ts'
-import { plainColour, readColour } from './colours.ts'
+import { plainColour } from '../model/plain-colour.ts'
+import { readColour } from './colours.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { flagIn } from './read-styles.ts'
 

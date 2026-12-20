@@ -2,7 +2,8 @@ import { at, attribute, child, childrenOf, elementsOf, flagAt, numberAt, type El
 import { CellStyle, Borders, Fill, plainStyle } from '../model/style.ts'
 import { RuleStyle } from '../model/sheet-parts.ts'
 import type { Theme } from '../model/workbook.ts'
-import { plainColour, readColour } from './colours.ts'
+import { plainColour } from '../model/plain-colour.ts'
+import { readColour } from './colours.ts'
 import { builtInFormats } from './number-formats.data.ts'
 
 export interface FileStyles {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isRefusal } from '@office/core'
 import { richWorkbook } from '../../changing/rich-workbook.ts'
-import { plainColour } from '../../file/colours.ts'
+import { plainColour } from '../../model/plain-colour.ts'
 import { readWorkbook } from '../../file/read-workbook.ts'
 import { writeWorkbook } from '../../file/write-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'

@@ -34,7 +34,7 @@ export const deleteSheet = (sheet: string): RawEdit => ({ edit: 'deleteSheet', s
 export const setSheetView = (sheet: string, view: StyleChange): RawEdit => ({ edit: 'setSheetView', sheet, ...view })
 export const setName = (name: string, means: string, more: StyleChange = {}): RawEdit => ({ edit: 'setName', name, means, ...more })
 export const deleteName = (name: string, more: StyleChange = {}): RawEdit => ({ edit: 'deleteName', name, ...more })
-export interface SortBy { readonly column: string; readonly descending: boolean }
+export interface SortBy { readonly column: string; readonly descending: boolean; readonly fill?: string; readonly font?: string }
 export const sort = (range: string, by: readonly SortBy[], headings: boolean): RawEdit => ({ edit: 'sort', range, by, headings })
 export interface FilterAsk { readonly column: string; readonly values?: readonly string[] | undefined; readonly blanks?: boolean | undefined; readonly conditions?: readonly { readonly is: string; readonly value: string }[] | undefined; readonly both?: boolean | undefined; readonly top?: number | undefined }
 export const setFilter = (range: string, columns: readonly FilterAsk[] | null): RawEdit => ({ edit: 'setFilter', range, columns })

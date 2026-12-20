@@ -1,5 +1,5 @@
 import { NumberFormats, type FontBook, type FontKey, type TextRun } from '@office/draw'
-import { plainColour } from '../file/colours.ts'
+import { plainColour } from '../model/plain-colour.ts'
 import type { Cell, FontChange } from '../model/cell.ts'
 import type { CellStyle, Colour, Font } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'

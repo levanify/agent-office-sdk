@@ -16,10 +16,11 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
+const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
 export const sort = defineEdit<WorkbookReader, Workbook>()({
-  name: 'sort', version: 1, role: 'editor', says: 'Sort rows. Hidden rows stay where they are, and notes, comments and linked numbers go with their rows',
+  name: 'sort', version: 1, role: 'editor', says: 'Sort visible rows by value or saved fill or font colour. Colour matches come first unless descending',
   input: z.strictObject({
-    range: RangeAddress.describe('The name of a table, or a range such as Deals!A1:D20'), by: z.array(z.strictObject({ column: z.string().min(1).max(300).describe('A heading or a letter'), descending: z.boolean().optional() })).min(1).max(64),
+    range: RangeAddress.describe('The name of a table, or a range such as Deals!A1:D20'), by: z.array(z.strictObject({ column: z.string().min(1).max(300).describe('A heading or a letter'), descending: z.boolean().optional(), fill: colour, font: colour })).min(1).max(64),
     headings: z.boolean().optional().describe('Whether the first row holds headings, which stay. true is the default'), oldIsFine: OldIsFine,
   }),
   stored: record({ sheet: SheetId, area: Area, order: RowRuns, by: listOf(record({ column: ColumnKey, down: z.boolean() })), oldIsFine: z.boolean().optional() }),
@@ -30,7 +31,7 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
     const { sheet, box, table } = found, data = table === undefined && !headings ? box : found.data, keys = sortKeys(sheet, box, by, table === undefined ? headings : table.headings), used = { ...data, toRow: Math.max(data.fromRow, Math.min(data.toRow, sheet.used.rows)) }, area = areaIn(sheet, used)
     if (isRefusal(keys)) return keys
     if (area === undefined) return refuse('invalid', 'There is nothing to sort')
-    return { sheet: sheet.id, area, order: runsInOrder(sortedRows(sheet, used, keys)), by: keys, ...(oldIsFine === true ? { oldIsFine } : {}) }
+    return { sheet: sheet.id, area, order: runsInOrder(sortedRows(book, sheet, used, keys)), by: keys.map(({ column, down }) => ({ column, down })), ...(oldIsFine === true ? { oldIsFine } : {}) }
   },
   check: (book, { sheet, area, order, by, oldIsFine = false }) => within(hereOf(book, sheet, area), 'That range', (here) => (rowsIn(order).some((r) => here.sheet.rows.positionOf(r) === undefined) ? refuse('deleted', 'A row of this range is not there any more. Sort it again') : saysNo(whyNotSort(book, here, by, oldIsFine)))),
   touches: (book, { sheet, area }) => {

@@ -1,4 +1,4 @@
-import { plainColour } from '../file/colours.ts'
+import { plainColour } from '../model/plain-colour.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { CellStyle, Colour, type Borders, type Line } from '../model/style.ts'

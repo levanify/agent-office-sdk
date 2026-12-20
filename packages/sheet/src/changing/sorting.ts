@@ -1,9 +1,11 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { compareText } from '@office/draw'
 import type { Box } from '../model/address.ts'
 import type { Run } from '../model/axis.ts'
 import { boxIn, crosses } from '../model/boxes.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
+import { inheritedStyle } from '../model/inherited-style.ts'
+import { plainColour } from '../model/plain-colour.ts'
 import { rowKey, type ColumnKey, type RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { spotsIn, type Here } from './edit-parts.ts'
@@ -14,7 +16,8 @@ import { pivotBoxes } from './pivots.ts'
 import { blocksOf } from './splitting.ts'
 import { nameOf, whyLocked, whyProtected, type WhyNot } from './writing.ts'
 
-export interface SortKey { readonly column: ColumnKey; readonly down: boolean }
+interface Colours { readonly fill?: string | undefined; readonly font?: string | undefined }
+export interface SortKey extends Colours { readonly column: ColumnKey; readonly down: boolean }
 const kind = (value: Scalar): number => (value === null ? 4 : typeof value === 'number' ? 0 : typeof value === 'string' ? 1 : typeof value === 'boolean' ? 2 : 3)
 function compareCells(a: Scalar, b: Scalar, down: boolean): number {
   const ka = kind(a), kb = kind(b), way = down ? -1 : 1
@@ -25,13 +28,25 @@ function compareCells(a: Scalar, b: Scalar, down: boolean): number {
   return typeof a === 'boolean' && typeof b === 'boolean' ? (Number(a) - Number(b)) * way : 0
 }
 const visibleRows = (sheet: SheetReader, box: Box): readonly RowKey[] => Array.from({ length: box.toRow - box.fromRow + 1 }, (_, i) => sheet.rows.keyAt(box.fromRow + i)).filter((r) => r !== undefined).filter((r) => sheet.rowSizes.get(r)?.hidden !== true)
-export function sortedRows(sheet: SheetReader, box: Box, keys: readonly SortKey[]): readonly RowKey[] {
-  const rows = visibleRows(sheet, box).map((row) => ({ row, values: keys.map((k) => shownValue(sheet.cell(row, k.column))) }))
+export function sortedRows(book: WorkbookReader, sheet: SheetReader, box: Box, keys: readonly SortKey[]): readonly RowKey[] {
+  const value = (row: RowKey, key: SortKey): Scalar => {
+    const cell = sheet.cell(row, key.column), wanted = key.fill ?? key.font
+    if (wanted === undefined) return shownValue(cell)
+    const style = book.style(cell?.style ?? inheritedStyle(sheet, row, key.column))
+    const colour = key.font === undefined ? style.fill.colour : style.font.colour
+    return plainColour(colour, book.theme)?.toUpperCase() === wanted.toUpperCase() ? 0 : 1
+  }
+  const rows = visibleRows(sheet, box).map((row) => ({ row, values: keys.map((k) => value(row, k)) }))
   return rows.sort((a, b) => { for (const [i, key] of keys.entries()) { const order = compareCells(a.values[i] ?? null, b.values[i] ?? null, key.down); if (order !== 0) return order } return 0 }).map((r) => r.row)
 }
-export function sortKeys(sheet: SheetReader, box: Box, by: readonly { readonly column: string; readonly descending?: boolean | undefined }[], headings: boolean): readonly SortKey[] | Refusal<'invalid'> {
+export function sortKeys(sheet: SheetReader, box: Box, by: readonly (Colours & { readonly column: string; readonly descending?: boolean | undefined })[], headings: boolean): readonly SortKey[] | Refusal<'invalid'> {
   const keys: SortKey[] = []
-  for (const { column, descending = false } of by) { const found = columnSaid(sheet, box, column, headings); if (isRefusal(found)) return found; keys.push({ column: found, down: descending }) }
+  for (const { column, descending = false, fill, font } of by) {
+    if (fill !== undefined && font !== undefined) return refuse('invalid', 'Choose either a fill colour or a font colour for each sort level')
+    const found = columnSaid(sheet, box, column, headings)
+    if (isRefusal(found)) return found
+    keys.push({ column: found, down: descending, fill, font })
+  }
   return keys
 }
 export function runsInOrder(keys: readonly RowKey[]): readonly Run<'RowKey'>[] {
