@@ -15,6 +15,22 @@ export function visiblePivotValue(desk: Desk, book: WorkbookReader, sheet: Sheet
   }) ?? []
   const found = reports[0]
   if (found === undefined) {
+    const saved = sheet.parts.savedRowReports?.flatMap((report) => {
+      const area = boxIn(sheet, report.area)
+      return area !== undefined && crosses(where, area) ? [{ report, area }] : []
+    }) ?? []
+    const first = saved[0]
+    if (first !== undefined && saved.length === 1) {
+      const { report, area } = first, range = desk.range(where.sheet, area.fromRow, area.fromColumn, area.toRow, area.toColumn)
+      if (!(range instanceof Range) || range.columns !== 2 || range.rows !== report.members + Number(report.total) + 1 || !matches(report.caption, desk.read(range, 0, 1))) return desk.onlyExcelKnows()
+      if (!matches(measure, report.caption) && !matches(measure, report.measure)) return failures.reference
+      const pair = pairs[0]
+      if (pair === undefined) return report.total ? desk.read(range, range.rows - 1, 1) ?? 0 : failures.reference
+      if (pairs.length !== 1 || !matches(pair[0], report.field)) return failures.reference
+      desk.spend(report.members)
+      for (let row = 1; row <= report.members; row++) if (matches(pair[1], desk.read(range, row, 0))) return desk.read(range, row, 1) ?? 0
+      return failures.reference
+    }
     if (book.keptPaths.some((path) => path.includes('/pivotTables/'))) return desk.onlyExcelKnows()
     return failures.reference
   }

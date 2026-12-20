@@ -84,7 +84,11 @@ const ScenarioInput = record({ row: RowKey, column: ColumnKey, value: z.union([A
 export const Scenario = record({ name: UserText, inputs: listOf(ScenarioInput) })
 export type Scenario = z.infer<typeof Scenario>
 
+export const SavedRowReport = record({ area: Area, field: UserText, measure: UserText, caption: UserText, members: Amount, total: z.boolean() })
+export type SavedRowReport = z.infer<typeof SavedRowReport>
+
 export const SheetParts = record({
+  savedRowReports: listOf(SavedRowReport).optional(),
   scenarios: listOf(Scenario).optional(), foreignScenarios: z.boolean().optional(),
   merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), pivots: listOf(Pivot).optional(), filter: Filter.nullable(),
   notes: listOf(Note), view: View, page: Page, protection: Protection.nullable(), drawings: listOf(Drawing), sparklines: listOf(Sparkline),

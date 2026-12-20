@@ -3,7 +3,7 @@ import { readSpot } from '../model/address.ts'
 import { areaIn, cellsIn, crosses, boxIn } from '../model/boxes.ts'
 import { rangeSource } from '../model/pivot-source.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
-import { aggregations, type Pivot } from '../model/sheet-parts.ts'
+import { aggregations, type Pivot, SavedRowReport } from '../model/sheet-parts.ts'
 import type { Sheet, WorkbookStart } from '../model/workbook.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { ChangedPackage, sameBytes } from './changed-package.ts'
@@ -36,6 +36,23 @@ function definition(book: Workbook, sheet: Sheet, file: OpenedFile, path: string
     if (cell?.formula !== undefined || cell?.spilledFrom !== undefined) return undefined
   }
   return { pivot: { ...(sourceArea === undefined ? {} : { sourceArea }), area: at, source: source.id, table: table.id, rows, columns, values, aggregate }, cache, records }
+}
+
+function savedRows(sheet: Sheet, file: OpenedFile, path: string): SavedRowReport[] {
+  const tree = file.tree(path), cache = file.one(path, 'pivotCacheDefinition')
+  if (tree === undefined || cache === undefined || child(tree, 'colFields') !== undefined || child(tree, 'pageFields') !== undefined) return []
+  const location = child(tree, 'location'), box = readSpot(attribute(location, 'ref') ?? '')?.box
+  if (box === undefined || box.toColumn !== box.fromColumn + 1 || numberAt(location, 'firstDataRow') !== 1 || numberAt(location, 'firstDataCol') !== 1) return []
+  const axes = childrenOf(child(tree, 'rowFields'), 'field'), values = childrenOf(child(tree, 'dataFields'), 'dataField')
+  if (axes.length !== 1 || values.length !== 1) return []
+  const rows = childrenOf(child(tree, 'rowItems'), 'i'), total = attribute(rows.at(-1), 't') === 'grand', members = rows.length - Number(total)
+  if (members < 1 || rows.length !== box.toRow - box.fromRow || rows.slice(0, members).some((item) => (attribute(item, 't') ?? 'data') !== 'data')) return []
+  const fields = childrenOf(child(file.tree(cache), 'cacheFields'), 'cacheField')
+  const field = attribute(fields[numberAt(axes[0], 'x') ?? -1], 'name'), measure = attribute(fields[numberAt(values[0], 'fld') ?? -1], 'name')
+  const area = areaIn(sheet, box), caption = attribute(values[0], 'name')
+  if (area === undefined || field === undefined || measure === undefined || caption === undefined) return []
+  const read = SavedRowReport.safeParse({ area, field: readEscaped(field), measure: readEscaped(measure), caption: readEscaped(caption), members, total })
+  return read.success ? [read.data] : []
 }
 
 export function restoredPivots(book: Workbook, start: WorkbookStart, file: OpenedFile, caches: Element | undefined): WorkbookStart {
@@ -75,6 +92,11 @@ export function restoredPivots(book: Workbook, start: WorkbookStart, file: Opene
     verified = true
     return { ...start, kept }
   } finally {
-    if (!verified) for (const sheet of start.sheets) if (sheet.parts.pivots !== undefined) sheet.putPart('pivots', undefined)
+    if (!verified) for (const sheet of start.sheets) {
+      if (sheet.parts.pivots !== undefined) sheet.putPart('pivots', undefined)
+      if (sheet.part === undefined) continue
+      const reports = file.related(sheet.part, 'pivotTable').flatMap((r) => r.external ? [] : savedRows(sheet, file, r.target))
+      if (reports.length > 0) sheet.putPart('savedRowReports', reports)
+    }
   }
 }
