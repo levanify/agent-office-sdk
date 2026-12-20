@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "ba4df97face530768c6f4925d39aefc76c5546e12b9fc2168a88a4726bf09987"
+      "digest": "283c6942eabb6ad570ac3afa570fcabb1c806b3342a59c840814ffe4bff8eb11"
     },
     {
       "path": "packages/board/src/edits/connectors/connect-frames.ts",
@@ -180,6 +180,10 @@
       "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
     },
     {
+      "path": "packages/board/src/file/history.ts",
+      "digest": "ed3089fa96bf09e9e32625694ca6d8d8ba46b56715d036310c301d4b8b13daa9"
+    },
+    {
       "path": "packages/board/src/file/offline.ts",
       "digest": "9df072053a32ee478b37cf57a4a2a89f7c25ab4606c5c70fb13e226161f5afb5"
     },
@@ -250,7 +254,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected true to be false // Object.is equality",
   "results": {
-    "build": "1303dfee0eefc2d2c67921ab8c9851a7f603ff4c",
+    "build": "8e2dae73482b057e8fce1c08c48df2a0b05b5c8c",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",

@@ -1,0 +1,293 @@
+{
+  "id": "BO-29",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/BO-29.md",
+  "sources": [
+    {
+      "path": "packages/board/src/edits/connectors/connect-frames.ts",
+      "digest": "9bb55876521aa9fdb5fd2094f5aa5495d24d0d2440d544f841265b0b3475472a"
+    },
+    {
+      "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
+      "digest": "1a34b6388d3f859b3883970c8d795b329d98878f21e5add326dab73d5316102f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/add-frame.ts",
+      "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/bind-records.ts",
+      "digest": "78c4bf2cc8ccb04ea65e4ba47540c19df21cf86b3c017a7d077afbbc791677df"
+    },
+    {
+      "path": "packages/board/src/edits/frames/draw-stroke.ts",
+      "digest": "8a24cd34778c49e59caddc1b5326db3c012d45e37df2dbf85fcc19541f08f24f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/hide-frame.ts",
+      "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
+    },
+    {
+      "path": "packages/board/src/edits/frames/import-diagram.ts",
+      "digest": "84cf743013f7f088d9a1de73c3b90df15b6014b5751b766f45e7f3928f9fea6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/import-flow.ts",
+      "digest": "451dcb3ac8497ad5f5387935ac00c4752f8de1702d4fb2817313137674311777"
+    },
+    {
+      "path": "packages/board/src/edits/frames/insert-diagram.ts",
+      "digest": "89586562db27c4d81fa591955bf292f17b22caae084258d10c6dceb84449c557"
+    },
+    {
+      "path": "packages/board/src/edits/frames/insert-picture.ts",
+      "digest": "626d0a9b9538489b9be954d99626156c5757537eb2c04b2f442b2c2baec815e1"
+    },
+    {
+      "path": "packages/board/src/edits/frames/lock-frame.ts",
+      "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/move-frame.ts",
+      "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
+    },
+    {
+      "path": "packages/board/src/edits/frames/plot-board-table.ts",
+      "digest": "316ff4d416335c0c5cc74ddecf19151da60fc3d176efde2bf0c6a426b9a12897"
+    },
+    {
+      "path": "packages/board/src/edits/frames/rename-frame.ts",
+      "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
+    },
+    {
+      "path": "packages/board/src/edits/frames/reparent-frame.ts",
+      "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/frames/resize-board-row.ts",
+      "digest": "7be0f21a39cbe853730a2ca1b440934390d437f2967fa27594948c6571771fed"
+    },
+    {
+      "path": "packages/board/src/edits/frames/resize-lane.ts",
+      "digest": "cbe830b710b1b0eda18d358ebf25b9ea4b9519e9acb28d756f3acafeba78f7e3"
+    },
+    {
+      "path": "packages/board/src/edits/frames/resize-picture.ts",
+      "digest": "7a01c695a4d44976b5c010918a18639ee6002df18737b957d089035ebdb1b1bf"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-cell.ts",
+      "digest": "c89a792c3265ea519d3c037ceeb1937ae60275d842d38abb6df5e4e0cc2347c5"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-table.ts",
+      "digest": "e7a2067271ca0474c2592f5e9f83472df47accf480e6e7c1a8ecfaca58c8a40a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-ink-point.ts",
+      "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
+    },
+    {
+      "path": "packages/board/src/edits/frames/stack-frame.ts",
+      "digest": "1310c2c815ead8cac45e4f37287cd9b959ee3b6746d08390c11b659b7cb36750"
+    },
+    {
+      "path": "packages/board/src/edits/frames/style-frame.ts",
+      "digest": "24c728898bb8030be4c073e11388bf51b11970d1f42052905f5647e20709a4ae"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-connector.ts",
+      "digest": "b402d27616b187b46f77910a4495459d5e84feb7dd4d436c807ea979182c461c"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-flow.ts",
+      "digest": "8a2dcc3bb1fdf9890a1ac1c78035299b13238ec914bf9b8fb6ea26ee89e3c0e7"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/history.ts",
+      "digest": "ed3089fa96bf09e9e32625694ca6d8d8ba46b56715d036310c301d4b8b13daa9"
+    },
+    {
+      "path": "packages/board/src/file/offline.ts",
+      "digest": "9df072053a32ee478b37cf57a4a2a89f7c25ab4606c5c70fb13e226161f5afb5"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "9bb98f9be4fdd695bc9e667a3d4769d637dbd0da46b2dc9a05b82e4f1d29d042"
+    },
+    {
+      "path": "packages/board/src/file/templates.ts",
+      "digest": "c6e1eb1e0275ed8d096c23cd6b3619bb47054102965681bc439c7ae71fa18963"
+    },
+    {
+      "path": "packages/board/src/layout/interaction.ts",
+      "digest": "f138e37317cd54666ea62aa12ed9f2b020c7634a4e9d732794cea24560610e8c"
+    },
+    {
+      "path": "packages/board/src/layout/matrix.ts",
+      "digest": "7d48a306859c5aeb31e382ba9aadfa4aaaf0b27614344fbd8784211f1bca379d"
+    },
+    {
+      "path": "packages/board/src/layout/media.ts",
+      "digest": "48aeb87f88be5db91a44f35bdc4df8fb329e5346a5ad6ba9c7794097950dd39d"
+    },
+    {
+      "path": "packages/board/src/layout/presentation.ts",
+      "digest": "3eee468917709f17f3228452ea90896ecbc8ed7de34d8dc831893a7467ce6dda"
+    },
+    {
+      "path": "packages/board/src/layout/routes.ts",
+      "digest": "04224bb041d99cfb631a4f9122feeb467e9786f142f668c76b66cce1702cfb6f"
+    },
+    {
+      "path": "packages/board/src/layout/vector.ts",
+      "digest": "ee31aeb88a059353be848b2cd4f7484c51d48be1d74f4c7202110ca1c64d27dc"
+    },
+    {
+      "path": "packages/board/src/model/binding.ts",
+      "digest": "272669fe104c272e697a32b67b2e1962a9a28f4b767ca5d15c9c6b7004c275b4"
+    },
+    {
+      "path": "packages/board/src/model/connector.ts",
+      "digest": "76f8ae77426db35761241a8ac01f4883c60b157252f327491d76414a7a4ac976"
+    },
+    {
+      "path": "packages/board/src/model/diagram.ts",
+      "digest": "858752d8f1e2be921a645dd95270a23a8a98699bc6d7dfdea0db8cc730022911"
+    },
+    {
+      "path": "packages/board/src/model/facilitation.ts",
+      "digest": "5c400210c38dcd9c0a5b0127830f86bd538ae5d55cd6b08ae117561340ba6244"
+    },
+    {
+      "path": "packages/board/src/model/flow.ts",
+      "digest": "c8e97597db01f00c87d346db8a9c157eb83086a8c78abdda84ed4e34441554b9"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "f465077c58e7bbaf15d219f73a3a6419a006924834f085304ac6d4f863d09e1b"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "431ba7ecce416b786578028846595c69821230c50fb66aab1ea7b4a79eb83246"
+    },
+    {
+      "path": "packages/board/src/model/lane.ts",
+      "digest": "52beb1168f92f9f4e2ff57f6cf1f7487d81d695db9b27c4ba318768c73355a01"
+    },
+    {
+      "path": "packages/board/src/model/matrix.ts",
+      "digest": "7af43082ebf51e17fdb900e01a6132c0607dc8073c8a4071c06953e756632bf9"
+    },
+    {
+      "path": "packages/board/src/model/media.ts",
+      "digest": "34c7e261c7a6633139932445801dbe064b2fb9abb216a7c6ce8eebf0c350020e"
+    },
+    {
+      "path": "packages/board/src/model/semantic.ts",
+      "digest": "110707fff76d26e86018db9c93bd206b588efbf35f514b654bd28fdaa43a164f"
+    },
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/style.ts",
+      "digest": "fe3edde715777a8c2fda153e158c5afcacf19aaaa8c54564699d057b46890071"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "9feae9d7b48d1360385ab86c5eef9d3475d43fded5bf614c603d0d47eddf618b"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "283c6942eabb6ad570ac3afa570fcabb1c806b3342a59c840814ffe4bff8eb11"
+    },
+    {
+      "path": "packages/board/src/read/embedded.ts",
+      "digest": "5bdc2e794e35d5a62073f42a35a97505350a08178b0be851579019cadacba86d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A02 reopens a restored hierarchy with exact port references and separate retained head [cap:BO-29]",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134",
+      "covers": [
+        "behavior",
+        "persist",
+        "import",
+        "isolation",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A06 refuses board restoration after role loss, source revocation or an account switch [cap:BO-29]",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134",
+      "covers": [
+        "behavior",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A05 rejects stale heads, exchanged snapshot bytes and invalid restoration targets [cap:BO-29]",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134",
+      "covers": [
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "8e2dae73482b057e8fce1c08c48df2a0b05b5c8c",
+    "passed": 3,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "passed focused package lint",
+    "oxlint": "passed type-aware"
+  },
+  "artifactEvidence": "Nested clipped group and two linked ports. Previewed changed parents and removed frames, reopened restored hierarchy and moved group independently. Rejected replaced byte content and source revocation.",
+  "limitations": "Host callbacks supplying both versions and committing a validated restore action. Full-file authority only. No server ledger, native, HTTP, MCP or browser verification. Preview focuses on frames and edges or table definitions, calculated columns and row contents.",
+  "dependencies": [
+    "Main to verify board lockfile and aggregate partial evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop",
+    "Main to register @office/draw workspace:* in board lockfile importer"
+  ],
+  "next": "Main and platform to connect actions.restore to atomic publication, history grants and retained snapshots. Extract the shared preview authority check into core.",
+  "red": [
+    {
+      "commit": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A02 reopens a restored hierarchy with exact port references and separate retained head [cap:BO-29]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134"
+    },
+    {
+      "commit": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A06 refuses board restoration after role loss, source revocation or an account switch [cap:BO-29]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134"
+    },
+    {
+      "commit": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+      "file": "packages/board/src/file/history.test.ts",
+      "title": "A05 rejects stale heads, exchanged snapshot bytes and invalid restoration targets [cap:BO-29]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "25fcc530fe12e852e817dfa30b782689b0856dbf7cabf1f4cb2d2d90fe592134"
+    }
+  ]
+}
