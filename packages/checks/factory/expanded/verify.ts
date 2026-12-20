@@ -55,7 +55,11 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       if (source.includes(pattern)) examples.push({ file, title })
     }
   }
-  const result = assess({ specs, claims, files, changed, titles: [...titles, ...examples], ran })
+  const harness = new Map<string, string>()
+  for (const claim of claims) for (const { file, fixtures } of claim.tests) {
+    if (fixtures !== undefined && files.has(file) && !harness.has(file)) harness.set(file, await readFile(join(repository, file), 'utf8'))
+  }
+  const result = assess({ specs, claims, files, changed, harness, titles: [...titles, ...examples], ran })
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
   const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
