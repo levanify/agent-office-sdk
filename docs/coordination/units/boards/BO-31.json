@@ -40,6 +40,10 @@
       "digest": "1310c2c815ead8cac45e4f37287cd9b959ee3b6746d08390c11b659b7cb36750"
     },
     {
+      "path": "packages/board/src/edits/frames/style-frame.ts",
+      "digest": "24c728898bb8030be4c073e11388bf51b11970d1f42052905f5647e20709a4ae"
+    },
+    {
       "path": "packages/board/src/edits/undo/restore-connector.ts",
       "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
     },
@@ -57,7 +61,7 @@
     },
     {
       "path": "packages/board/src/layout/interaction.ts",
-      "digest": "2128952ff75979da09d230947615ba5600402f277614cc1840210307ba42d512"
+      "digest": "d6b5505b9f91745e9124b8b5dee65340bab22e3e937276c0e389af83d7ecbebf"
     },
     {
       "path": "packages/board/src/layout/presentation.ts",
@@ -66,6 +70,10 @@
     {
       "path": "packages/board/src/layout/routes.ts",
       "digest": "31e67f7175f85b4689cb78c42d544ac7740e0ab943c9a9dad9a73f6f57f7400b"
+    },
+    {
+      "path": "packages/board/src/layout/vector.ts",
+      "digest": "236b9a04bd6fea809786ad31ab88e2ebe753a21b5fc81d94a2db3ce65c5d6c18"
     },
     {
       "path": "packages/board/src/model/connector.ts",
@@ -77,15 +85,19 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "86fbb2d36900902dcc30e9d47ffc8a5b85f11b42b0a5e26bba722c1dd35347c0"
+      "digest": "228d5a3bdfbce38f5d69c3733ef138a09f22f71aabc4a68dbba4877a45b5f141"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "7157e0381b562ebe930c10a2a2a380dc17a79757c04f205be02e23fbc84284f0"
+      "digest": "6543ceae20278f5d52e7a0a9bbec67fdefeb0eca4963dc0075359dcc22767ce4"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
       "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/style.ts",
+      "digest": "fe3edde715777a8c2fda153e158c5afcacf19aaaa8c54564699d057b46890071"
     },
     {
       "path": "packages/board/src/model/viewport.ts",
@@ -93,7 +105,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "6764ee12063879c730e0f8881e2860a0a4b1285c5d7f98a7a52359d083e43e11"
+      "digest": "e742cb43ffa771591d526dff50c637fdd185ce4eb5c13483371082f020e04b10"
     }
   ],
   "tests": [
@@ -111,7 +123,7 @@
   "redCommit": "241a957758a2528024d350495fb7073f0eac660a",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "e6ca5bbb3117ed51c45725a0822e958f67ec3cb1",
+    "build": "6558ffc135a1fdbbd2f588cd71eac9b09c728fed",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
