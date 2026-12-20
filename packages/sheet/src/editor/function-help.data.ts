@@ -1,4 +1,9 @@
 export const functionHelp = {
+  BITAND: ['number1, number2', 'Keeps bits set in both numbers'],
+  BITOR: ['number1, number2', 'Keeps bits set in either number'],
+  BITXOR: ['number1, number2', 'Keeps bits set in exactly one number'],
+  BITLSHIFT: ['number, shift_amount', 'Moves bits left, or right for a negative count'],
+  BITRSHIFT: ['number, shift_amount', 'Moves bits right, or left for a negative count'],
   MAKEARRAY: ['rows, columns, lambda', 'Builds an array by calling a function with each row and column number'],
   SCAN: ['initial_value, array, lambda', 'Returns each intermediate result as a function works through the array'],
   AREAS: ['reference', 'Counts the separate areas of a reference'],

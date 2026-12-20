@@ -18,6 +18,11 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  BITAND: [['BITAND(3,5)', 1]],
+  BITOR: [['BITOR(3,5)', 7]],
+  BITXOR: [['BITXOR(3,5)', 6]],
+  BITLSHIFT: [['BITLSHIFT(3,5)', 96]],
+  BITRSHIFT: [['BITRSHIFT(3,5)', 0]],
   BIN2OCT: [['BIN2OCT("111")', '7']],
   BIN2HEX: [['BIN2HEX("111")', '7']],
   BIN2DEC: [['BIN2DEC("111")', 7]],
