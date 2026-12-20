@@ -10,7 +10,7 @@ import { servePage } from './sheet-editor-page.mjs'
 // It ends with 2 when the computer was too busy to decide, which is not a pass.
 const asked = process.argv[2], pause = (ms) => new Promise((go) => setTimeout(go, ms)), half = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
 let problems = 0, undecided = false
-const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
+const test = (ok, text) => { if (!ok) problems++; const log = ok ? console.log : console.error; log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 const unsure = (text) => { undecided = true; console.log(`  not decided  ${text}`) }
 
 const judged = (ok, text) => { if (ok || !busy()) test(ok, text); else unsure(`${text}. The computer was busy with something else (${load()})`) }

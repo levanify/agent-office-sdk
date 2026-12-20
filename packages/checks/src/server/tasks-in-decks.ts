@@ -9,11 +9,12 @@ const growth: Fields = { edit: 'addChart', on: 'Slide 1', kind: 'column', title:
 
 export const tasksInDecks: readonly Task[] = [
   {
-    name: 'make a short deck', asked: 'Make a deck "Norrfjord for the board" with three slides: a title, the reasons to buy (cheap against its peers, new ships from 2027, no debt), and the next steps (visit in May, offer in June).',
+    name: 'make a short deck', asked: 'Make a deck "Norrfjord for the board" with three slides: a title, the reasons to buy (cheap against its peers, new ships from 2027, no debt), and the next steps (visit in May, offer in June). Confirm that presentation controls stay private until I share the show.',
     given: [],
     does: [
       { makes: 'board', type: 'deck', title: 'Norrfjord for the board' }, { act: 'fetch', with: { id: '{board}' } },
       { of: 'board', edits: [{ edit: 'addSlide', layout: 'Title Slide', where: 'end', title: 'Norrfjord Shipping' }, { edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Three reasons to buy', texts: ['Cheap against its peers\nNew ships from 2027\nNo debt'] }, { edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Next steps', texts: ['Visit in May\nOffer in June'] }] },
+      { refused: 'not_allowed', step: { act: 'session', with: { id: '{board}', command: { action: 'inspect' } } } },
     ],
     finds: { board: ['deck', 'Norrfjord for the board'] },
     holds: [{ of: 'board', at: 'Slide 2', says: ['peers', '2027', 'debt'] }, { of: 'board', at: 'Slide 3', says: ['May', 'June'] }],
