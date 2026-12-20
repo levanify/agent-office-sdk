@@ -4,22 +4,24 @@ import { defineEdit, isRefusal } from '@office/core'
 import { withData } from '../../charts/change-data.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { ChartSource, gather } from '../../changing/chart-source.ts'
-import { chartAt, chartStep, dataOf, newLinks, oldLinks } from '../../changing/chart-step.ts'
-import { feeding, numbersGiven } from '../../changing/linked-charts.ts'
+import { WholeChartSource, gather } from '../../changing/chart-source.ts'
+import { chartAt, chartStep, dataOf, linksOf, newLinks, oldLinks } from '../../changing/chart-step.ts'
+import { feeding, keyedCategories, numbersGiven } from '../../changing/linked-charts.ts'
 import { ChartAt } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 export const setChartData = defineEdit<HasCharts, WritesCharts>()({
   ...asStep, name: 'setChartData', refuses: chartReasons, says: 'Replace chart data. Named rows keep their marks. Pareto takes one series',
-  input: z.strictObject({ chart: ChartAt, data: ChartSource }),
+  input: z.strictObject({ chart: ChartAt, data: WholeChartSource }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
     const gathered = gather(file.charts, context, input.data, found.at)
     if (isRefusal(gathered)) return gathered
     const original = dataOf(found), pareto = original.spec.pareto
-    const data = pareto === undefined ? gathered.data : rankedCategories(gathered.data, pareto)
+    const keyed = keyedCategories(original.spec, gathered.data, linksOf(file, found.at), gathered.links)
+    if (isRefusal(keyed)) return keyed
+    const data = pareto === undefined ? keyed : rankedCategories(keyed, pareto)
     if (isRefusal(data)) return data
     const next = withData(original, data, found.house, found.source)
     return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(feeding(gathered.links, numbersGiven(dataOf(found).spec, gathered.data)))], 'all_numbers')
