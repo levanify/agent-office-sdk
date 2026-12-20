@@ -39,7 +39,7 @@ it('H14 keeps real targets and interpolates only missing observations after reve
     const after = targets(), moved = after.find((t) => t.value === 10)
     expect(moved).toMatchObject({ series: 3, seriesId: first?.seriesId, key: first?.key })
     expect(moved?.frame.y ?? NaN).toBeLessThan(first?.frame.y ?? NaN)
-    expect(after.filter((t) => t.point === 2).map((t) => t.value).sort()).toEqual([20, 40])
+    expect(after.filter((t) => t.point === 2).map((t) => t.value).sort((a, b) => a - b)).toEqual([20, 40])
     expect(after.find((t) => t.value === 0)?.series).toBe(3)
     work.run('moveSeries', reverse)
     expect(targets()).toEqual(original)
