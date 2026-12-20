@@ -85,6 +85,8 @@ import { tan } from '../formulas/maths/tan.ts'
 import { cot } from '../formulas/maths/cot.ts'
 import { csc } from '../formulas/maths/csc.ts'
 import { sec } from '../formulas/maths/sec.ts'
+import { roman } from '../formulas/maths/roman.ts'
+import { arabic } from '../formulas/maths/arabic.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -320,6 +322,8 @@ const functions: readonly SheetFunction[] = [
   cot,
   csc,
   sec,
+  roman,
+  arabic,
   abs,
   mround,
   round,
