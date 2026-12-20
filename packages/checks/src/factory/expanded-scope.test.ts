@@ -39,3 +39,14 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(drift(live.slice(1), live).join(' ')).toContain('removed')
   expect(drift(live, live.map((one) => ({ ...one, outputs: 'anything' }))).join(' ')).toContain('changed')
 })
+
+it('M04 keeps every matching CSV edit under its product feature and its action', async () => {
+  const specs = await scopeAt(ourRepository)
+  const parents = new Map(specs.filter((s) => s.family === 'Command').map((s) => [s.operation, s.parents]))
+  expect(parents.get('spreadsheet.edit.copySheet')).toEqual(expect.arrayContaining(['SH-01', 'ACTION-EDIT']))
+  expect(parents.get('document.edit.setTextStyle')).toEqual(expect.arrayContaining(['DO-01', 'DO-02', 'ACTION-EDIT']))
+  expect(parents.get('deck.edit.addSlide')).toEqual(expect.arrayContaining(['SL-01', 'ACTION-EDIT']))
+  const links = [...parents.values()].flatMap((ids) => ids.filter((id) => /^(SH|DO|SL)-/.test(id)))
+  expect(links.length).toBeGreaterThanOrEqual(191)
+  expect(new Set(links).size).toBeGreaterThanOrEqual(114)
+})
