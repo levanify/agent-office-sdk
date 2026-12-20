@@ -4,11 +4,10 @@ import { Colours } from '../colours.tsx'
 import { Amount, Chosen, Entry, Part, Tick, Written } from '../panel-fields.tsx'
 import { IconPress, Press } from '../press.tsx'
 import { addSeries, moveSeries, removeSeries, setChartStyle, setSeries } from './chart-edits.ts'
-import { chartInkFor, shownInk } from './chart-ink.ts'
+import { chartInkFor, dashes, shownInk } from './chart-ink.ts'
 import type { Charted } from './chart-panel.tsx'
 
 const kinds = [{ value: 'column', says: 'Columns' }, { value: 'line', says: 'Line' }, { value: 'area', says: 'Area' }] as const
-const dashes = [{ value: 'solid', says: 'Solid' }, { value: 'dashed', says: 'Dashes' }, { value: 'dotted', says: 'Dots' }, { value: 'dashDot', says: 'Dash and dot' }, { value: 'longDash', says: 'Long dashes' }] as const
 const markers = [{ value: 'none', says: 'None' }, { value: 'circle', says: 'Circles' }, { value: 'square', says: 'Squares' }, { value: 'diamond', says: 'Diamonds' }, { value: 'triangle', says: 'Triangles' }, { value: 'dash', says: 'Dashes' }, { value: 'x', says: 'Crosses' }, { value: 'plus', says: 'Plus signs' }, { value: 'star', says: 'Stars' }] as const
 const contents = [{ value: 'none', says: 'None' }, { value: 'value', says: 'Numbers' }, { value: 'percent', says: 'Percent' }, { value: 'category', says: 'Labels' }, { value: 'series', says: 'Names' }] as const
 const standing = [{ value: 'outside_end', says: 'Outside the end' }, { value: 'inside_end', says: 'Inside the end' }, { value: 'centre', says: 'In the middle' }, { value: 'inside_base', says: 'At the foot' }, { value: 'above', says: 'Above' }, { value: 'below', says: 'Below' }, { value: 'left', says: 'Left' }, { value: 'right', says: 'Right' }, { value: 'best', says: 'Where there is room' }] as const

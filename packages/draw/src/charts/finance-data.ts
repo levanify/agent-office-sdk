@@ -9,6 +9,7 @@ import { largest } from './largest.ts'
 const at = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
 const broken = (v: Value | undefined): boolean => typeof v === 'string' && v.startsWith('#')
 export type BridgePart = keyof Extract<Finance, { readonly kind: 'bridge' }>['parts']
+export const bridgeConnectors = ({ parts }: Extract<Finance, { readonly kind: 'bridge' }>): readonly number[] => [parts.joinA, parts.joinB, parts.joinC]
 type Opening = { readonly level: number; readonly anchor?: number } | 'missing' | 'blocked'
 export interface BridgeValues { readonly opening: Opening; readonly parts: Readonly<Record<BridgePart, readonly Value[]>>; readonly texts: readonly (string | null)[]; readonly misses: readonly { readonly row: number; readonly says: number; readonly adds: number }[] }
 

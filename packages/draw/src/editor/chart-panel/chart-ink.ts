@@ -1,5 +1,6 @@
 import type { SeriesInk } from './chart-facts.ts'
 
+export const dashes = [{ value: 'solid', says: 'Solid' }, { value: 'dashed', says: 'Dashes' }, { value: 'dotted', says: 'Dots' }, { value: 'dashDot', says: 'Dash and dot' }, { value: 'longDash', says: 'Long dashes' }] as const
 export interface ChartInk { readonly name: string; readonly colour: string }
 export function chartInkFor(theme: readonly ChartInk[], colour: string): SeriesInk {
   const found = theme.find((t) => t.colour.toUpperCase() === colour.toUpperCase())
