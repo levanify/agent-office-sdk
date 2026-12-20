@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "0e74f355e5b05439c6b8f27605028e2fd448433d5d0b50712e55ca1d2fdd6d78"
+      "digest": "9c1ae98f3e6557ef564e0b70d5645db1985db0a52451b12042104085199ed308"
     },
     {
       "path": "packages/table/src/edits/forms/create-form.ts",
@@ -164,6 +164,10 @@
       "digest": "3b9cfeec9d9bbdda1eddde67310e6635c36509159be391e2bd57bf13505dd971"
     },
     {
+      "path": "packages/table/src/file/recurrence.ts",
+      "digest": "6f398de630ad1e8c8b3e383b18f5bba4170bc6863f3e56b33542993bc92f2a62"
+    },
+    {
       "path": "packages/table/src/file/workflow.ts",
       "digest": "22e1181886c235b5649895e3ef6e2a5942563b52ce32c4b5d7f319eca8621be2"
     },
@@ -173,7 +177,7 @@
     },
     {
       "path": "packages/table/src/model/intervals.ts",
-      "digest": "0e7d4efc807a77a41383609d056af1d2691733bd03ea83d12c05e652f846aeb6"
+      "digest": "4c7e817fb80d60f40df96f73389d948590939c5d44ddaf92e404db2f6aa851c9"
     },
     {
       "path": "packages/table/src/model/reference.ts",
@@ -268,7 +272,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 1, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "63a9b3f1aadccf43b253407f72e1aac869be4060",
+    "build": "a1c4c265a1c55598f342df5d03a80cd7b822ab9b",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
