@@ -4,7 +4,7 @@ import { cellsIn } from '../server/changed-in-office.ts'
 import { Caller, idIn, numberIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-it('U05 distinguishes a worksheet named like a drawing from a bare chart ID [cap:CHAT-INSPECT] [cap:CHAT-EDIT]', async () => {
+it('U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]', async () => {
   const site = await Site.open()
   try {
     await site.found()
@@ -40,7 +40,9 @@ it('U05 distinguishes a worksheet named like a drawing from a bare chart ID [cap
     const chart = 'g_forecast!Chart 1'
     expect(await ask('edit', chart, revision + 1, 'Set the title to New title')).toEqual(['request', 'file', 'text'])
     const outline = await owner.do('fetch', { id: file, what: 'outline', place: chart })
-    expect(outline).toMatchObject({ revision: revision + 2, outline: [{ title: expect.stringContaining('New title') }] })
+    expect(numberIn(outline)).toBe(revision + 2)
+    const [item] = z.tuple([z.object({ title: z.string() })]).parse(outline['outline'])
+    expect(item.title).toContain('New title')
     expect(await cellsIn(owner, file, 'g_forecast!B2:C2')).toEqual([[12, 'Unrelated']])
     expect(inputs).toHaveLength(3)
   } finally { await site.close() }
