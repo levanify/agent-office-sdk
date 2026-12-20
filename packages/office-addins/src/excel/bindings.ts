@@ -76,13 +76,14 @@ export async function resolve(context: Request, binding: string): Promise<Slot |
   return { state: 'bound', saved, item, record }
 }
 
+async function confirmBound(context: Request, saved: Definition) {
+  const latest = await resolve(context, saved.binding)
+  if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== JSON.stringify(saved)) return changed()
+  return undefined
+}
+
 function readBound(context: Request, slot: Bound) {
-  const expected = JSON.stringify(slot.saved)
-  return readRange(slot.item.getRange(), async () => {
-    const latest = await resolve(context, slot.saved.binding)
-    if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== expected) return changed()
-    return undefined
-  })
+  return readRange(slot.item.getRange(), () => confirmBound(context, slot.saved))
 }
 
 export async function settled(context: Request, saved: Definition): Promise<Mapped | Refusal | 'stale'> {
@@ -97,11 +98,12 @@ export async function settled(context: Request, saved: Definition): Promise<Mapp
   const states: boolean[] = []
   const fresh = await readRange(slot.item.getRange(), async () => {
     application.load('calculationMode,calculationState')
-    await context.sync()
+    const failure = await confirmBound(context, saved)
     states.push(ready())
+    return failure
   })
-  if (states.includes(false)) return 'stale'
-  return isRefusal(fresh) ? fresh : mapSource(saved, fresh)
+  if (isRefusal(fresh)) return fresh
+  return states.includes(false) ? 'stale' : mapSource(saved, fresh)
 }
 
 export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
@@ -158,9 +160,9 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
       if (!approved(preview) || JSON.stringify(reserved) !== JSON.stringify(preview)) return changed()
       if (!writable()) return denied()
       slot.settings.add(slot.key, encoded)
-      const confirmed = await resolve(context, saved.binding)
+      const failure = await confirmBound(context, saved)
       if (!writable()) return denied()
-      if (!approved(preview) || isRefusal(confirmed) || confirmed.state !== 'bound' || JSON.stringify(confirmed.saved) !== encoded) return changed()
+      if (failure || !approved(preview)) return changed()
       return mapped
     })
   }
