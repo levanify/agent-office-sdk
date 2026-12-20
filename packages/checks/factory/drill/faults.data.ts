@@ -1,7 +1,7 @@
 import type { Serious } from '../reports/form.ts'
 
 export interface Fault { readonly name: string; readonly file: string; readonly serious: Serious | null; readonly from: string; readonly to: string; readonly did: string; readonly expected: string; readonly happened: string }
-export const plantedIn = '2c87b683827dc585cc7b80e7d575d6bdda6f7a1b'
+export const plantedIn = '6fef822e8feef8d82350f4cf1c4941e0f6473371'
 export const faults: readonly Fault[] = [
   {
     name: 'refused-in-silence', file: 'packages/core/src/changes/local-copy.ts', serious: 'lost work',
