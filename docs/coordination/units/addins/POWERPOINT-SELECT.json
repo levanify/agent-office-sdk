@@ -5,19 +5,19 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "1c45b4aba0b42859aae226ce63170f299b28388b7b32314f34238c82e8c87d96"
+      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+      "digest": "1fd1b716bc38435f6746a40063664f4f3a8e027e63a621d3cbb52868e97723b1"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "dfad21bea4d4f9dcb3dba0cab5dd04b7cdfda7afa8f6af45cdac9a24d78db074"
+      "digest": "400c30b9b82afd2e6022e701b6a2d323d5381a2972011e75bebc110feb0381ed"
     }
   ],
   "tests": [

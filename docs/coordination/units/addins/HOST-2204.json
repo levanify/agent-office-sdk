@@ -17,11 +17,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "99740c923ad8a15ec3b32ff48610902b9b9e39b27f89c5c3ec38c02ffa1f5816"
+      "digest": "3e1806ead04dfaf79d028a325cfdfab74a5a25c92cdd8c7e48846ba0fbd55bc8"
     },
     {
       "path": "packages/office-addins/src/model/preview-window.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     }
   ],
   "tests": [

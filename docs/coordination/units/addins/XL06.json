@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/model/publication.ts",
@@ -25,11 +25,11 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "dfad21bea4d4f9dcb3dba0cab5dd04b7cdfda7afa8f6af45cdac9a24d78db074"
+      "digest": "400c30b9b82afd2e6022e701b6a2d323d5381a2972011e75bebc110feb0381ed"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",
-      "digest": "e3f7579d1a71c23e81610c828c2e8aa6254da828e949a14d0b545a31e6d0a653"
+      "digest": "175525cecb5659ea4a9eac002c1abe49461385be27ecaab5c56b0192d4864d4e"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",
@@ -37,11 +37,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "99740c923ad8a15ec3b32ff48610902b9b9e39b27f89c5c3ec38c02ffa1f5816"
+      "digest": "3e1806ead04dfaf79d028a325cfdfab74a5a25c92cdd8c7e48846ba0fbd55bc8"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/powerpoint.xml",
@@ -54,6 +54,22 @@
     {
       "path": "packages/office-addins/pane.css",
       "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "1fd1b716bc38435f6746a40063664f4f3a8e027e63a621d3cbb52868e97723b1"
+    },
+    {
+      "path": "packages/office-addins/src/model/activity.ts",
+      "digest": "36b1bac5ed006031d9182bc2cc33842312efcc78d45b23d91df8409b797ff9b4"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/activity.ts",
+      "digest": "ddc2395b73dd46748e9d9ae702134a7a98e3f770e624f24e6672c0029af6e9c6"
     }
   ],
   "tests": [
@@ -65,6 +81,28 @@
         "behavior",
         "browser",
         "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P04 reports one PowerPoint edit per request and keeps the last hundred safe outcomes [cap:XL06]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "retry",
+        "permissions",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P03 shows a local agent activity panel in both built panes and clears it on page closure [cap:XL05] [cap:XL06]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "permissions"
       ]
     },
     {
@@ -114,12 +152,13 @@
     }
   ],
   "results": {
-    "passed": 5,
+    "passed": 7,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Verified a single PowerPoint edit outcome for concurrent callers and a bounded history of one hundred approved reads without private fields. Disconnected Vite-built Chromium activity panel cleared on pagehide.",
     "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill.",
     "Real standalone PPTX created, exported, imported, updated with setChartData, undone, redone and reimported via public Decks SDK. Monthly results contains May 125 and June 98. Independent note preserved. Hidden data excluded."
   ],
@@ -143,6 +182,10 @@
     "run": "companions-red"
   },
   "redHistory": [
+    {
+      "commit": "aa37dca4c48fb24e5deb00687c1ba907ae6d3c3a",
+      "assertion": "AssertionError: expected undefined to be defined for the pane agent control. No activity panel in Chromium."
+    },
     {
       "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
       "assertion": "Expected one PowerPoint inspection button, found none."

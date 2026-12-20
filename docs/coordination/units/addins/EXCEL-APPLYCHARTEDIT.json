@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -13,15 +13,15 @@
     },
     {
       "path": "packages/office-addins/src/excel/ownership.ts",
-      "digest": "e13f3dd64389e8e898ff437d5f7712719ff4eb012bed62bafd649ac080138d50"
+      "digest": "d5ecb92a7d260ba558c358c138347f09bfab71e751d1a58a67c752da5a775143"
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "1c45b4aba0b42859aae226ce63170f299b28388b7b32314f34238c82e8c87d96"
+      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+      "digest": "1fd1b716bc38435f6746a40063664f4f3a8e027e63a621d3cbb52868e97723b1"
     },
     {
       "path": "packages/office-addins/src/model/ownership.ts",
@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     }
   ],
   "tests": [
