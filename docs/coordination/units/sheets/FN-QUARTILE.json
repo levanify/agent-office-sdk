@@ -1,0 +1,87 @@
+{
+  "id": "FN-QUARTILE",
+  "specification": "docs/coordination/units/sheets/FN-QUARTILE.md",
+  "specificationDigest": "496e2820fc0fd4bc70d6ab4bc15304d1d656460d04f5dc6c6e50070b6a2baf6a",
+  "sources": [
+    {
+      "path": "packages/sheet/src/formulas/statistics/quartile.ts",
+      "digest": "6c5d3e8075632bcc8d0b8e1831bc9e065cd20ee6572f71349fd9952d6f4e22ac"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "376de92cd06892d4fe8bc2af5dc1bd1e93bb8b6548ee65cb0ac1f53d33e0f346"
+    },
+    {
+      "path": "packages/sheet/src/values/ranking.ts",
+      "digest": "ba97bdc24b416d92798ebde43347c59f4fba5234ae7c02d6b15db5d7c1434596"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "title": "N05 avoids overflow when QUARTILE interpolates between opposite extremes [cap:FN-QUARTILE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+    "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+    "title": "N05 avoids overflow when QUARTILE interpolates between opposite extremes [cap:FN-QUARTILE]",
+    "assertion": "AssertionError: QUARTILE: expected '#NUM!' to be +0 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+    "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+    "log": ".local/evidence/rank-red.log"
+  },
+  "build": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
+  "results": [
+    "15 failures at b10f7c40 and 15 passes with the same command after implementation.",
+    "866 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Between -1E308 and 1E308 the median must be zero and the rank of zero must be 0.5. For AGGREGATE check selectors 16 through 19 with a skipped error."
+  ],
+  "logs": [
+    ".local/evidence/rank-red.log",
+    ".local/evidence/rank-green.log",
+    ".local/evidence/rank-regression.log",
+    ".local/evidence/rank-lint.log",
+    ".local/evidence/rank-types.log"
+  ],
+  "limitations": [
+    "Additional overflow regression only. Native and additional per-function client checks pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "title": "N05 avoids overflow when QUARTILE interpolates between opposite extremes [cap:FN-QUARTILE]",
+      "assertion": "AssertionError: QUARTILE: expected '#NUM!' to be +0 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "log": ".local/evidence/rank-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 866,
+    "logs": [
+      ".local/evidence/rank-regression.log",
+      ".local/evidence/rank-lint.log",
+      ".local/evidence/rank-types.log"
+    ]
+  },
+  "implementationBuild": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
+  "requestedSharedEdit": "Retain all previous receipts. Append this targeted overflow regression to the existing evidence."
+}

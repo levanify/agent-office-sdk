@@ -1,0 +1,171 @@
+{
+  "id": "FN-QUARTILE_EXC",
+  "specification": "docs/coordination/units/sheets/FN-QUARTILE_EXC.md",
+  "specificationDigest": "46207d7dc6b13d09d6de546a2053b00a447fc598821233893c90e3b55e75731a",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "fe688384b52dfac5a2555ca3085e6fff00b83122f951f9e1d4b920b0627990a7"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rank-functions.ts",
+      "digest": "d50af52c9f8a198a4052dc415a3a320785122de5b2f1b32b0b812189dda3f021"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "16e6b45ab37f1cf9de389598d1a116278f4becf9347a7e7645cba12ca2b9c2b4"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/quartile-exc.ts",
+      "digest": "263a32eb78188f35d9785ed24dcba562fb433442d19fa547fe90d08ea6df2cf4"
+    },
+    {
+      "path": "packages/sheet/src/values/ranking.ts",
+      "digest": "ba97bdc24b416d92798ebde43347c59f4fba5234ae7c02d6b15db5d7c1434596"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "376de92cd06892d4fe8bc2af5dc1bd1e93bb8b6548ee65cb0ac1f53d33e0f346"
+    },
+    {
+      "path": "packages/sheet/src/values/summaries.ts",
+      "digest": "e9bce39d5e9db98a9f14d267b90539eb3a739e39972c767422580961da87d8b4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rank-examples.data.ts",
+      "digest": "cd8fc9467264946c2a87d36b74bdf9ac1dc7e27d226ca8cc7a4ec4b379503d95"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/rank-round-trip.test.ts",
+      "digest": "4792a17761df9ca41703c1bdd649a3f101be0ee77e1be15d16d51626c3f85935",
+      "title": "N05 preserves ranks and quartiles through XLSX reopen [cap:FN-PERCENTILE_EXC] [cap:FN-QUARTILE_EXC] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC] [cap:FN-RANK_AVG]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/rank-round-trip.test.ts",
+      "digest": "4792a17761df9ca41703c1bdd649a3f101be0ee77e1be15d16d51626c3f85935",
+      "title": "N05 T16 deduplicates concurrent rank edits in an independent copy [cap:FN-PERCENTILE_EXC] [cap:FN-QUARTILE_EXC] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC] [cap:FN-RANK_AVG]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "title": "N05 compares QUARTILE.EXC with independent ordered positions [cap:FN-QUARTILE_EXC]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "title": "N05 checks percentile boundaries, rank precision and missing scores [cap:FN-PERCENTILE_EXC] [cap:FN-QUARTILE_EXC] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC] [cap:FN-RANK_AVG]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "title": "N05 updates ranks across tied values and nonnumeric cells [cap:FN-PERCENTILE_EXC] [cap:FN-QUARTILE_EXC] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC] [cap:FN-RANK_AVG]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+    "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+    "title": "N05 compares QUARTILE.EXC with independent ordered positions [cap:FN-QUARTILE_EXC]",
+    "assertion": "AssertionError: QUARTILE.EXC({5,1,2,11,19,-4,9},1): expected null to be 1 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+    "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+    "log": ".local/evidence/rank-red.log"
+  },
+  "build": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
+  "results": [
+    "15 failures at b10f7c40 and 15 passes with the same command after implementation.",
+    "866 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Python statistics.quantiles, fractions on an arithmetic progression and the mean positions in tied groups supplied independent reference values. Check editing among logical, text, blank and error cells.",
+    "Check the five _xlfn spellings on XLSX export. SDK reopen, edit, undo and redo change a tie and the percentile positions. HTTP and MCP check limited discovery, retry the same change concurrently and undo it without changing the source."
+  ],
+  "logs": [
+    ".local/evidence/rank-red.log",
+    ".local/evidence/rank-green.log",
+    ".local/evidence/rank-regression.log",
+    ".local/evidence/rank-lint.log",
+    ".local/evidence/rank-types.log"
+  ],
+  "limitations": [
+    "Native verification of tied and singleton ranks, boundary interpolation and dedicated browser insertion is pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+      "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+      "title": "N05 compares QUARTILE.EXC with independent ordered positions [cap:FN-QUARTILE_EXC]",
+      "assertion": "AssertionError: QUARTILE.EXC({5,1,2,11,19,-4,9},1): expected null to be 1 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+      "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
+      "log": ".local/evidence/rank-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 866,
+    "logs": [
+      ".local/evidence/rank-regression.log",
+      ".local/evidence/rank-lint.log",
+      ".local/evidence/rank-types.log"
+    ]
+  },
+  "implementationBuild": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd"
+}

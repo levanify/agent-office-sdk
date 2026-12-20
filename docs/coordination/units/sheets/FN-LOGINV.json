@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "cf159c1ef265db85315faea26343af9b36860ef70d6f69f1b34a964b6cb3f1c7"
+      "digest": "16e6b45ab37f1cf9de389598d1a116278f4becf9347a7e7645cba12ca2b9c2b4"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/loginv.ts",
@@ -110,7 +110,7 @@
     "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
     "log": ".local/evidence/transforms-red.log"
   },
-  "build": "47aac562f9b85af7d1358a81615fa8e2b48fbb6f",
+  "build": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
   "results": [
     "12 failures at 12680ceb followed by 12 passes on the identical command. 842 focused tests passed in 12 files including the original hyperbolic and normal suites. Scoped lint and server types passed."
   ],
