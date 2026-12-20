@@ -10,6 +10,11 @@ export interface HostProvider {
   readonly current: () => unknown
   readonly expires: number
 }
+
+export function duringReview(provider: HostProvider, approved: () => boolean): HostProvider {
+  return { expires: provider.expires, current: () => approved() ? provider.current() : undefined }
+}
+
 interface Activity { readonly operation: string; readonly outcome: string }
 export interface ReadLease<T> {
   readonly discover: () => readonly string[]

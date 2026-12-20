@@ -1,5 +1,5 @@
 import { editLease, type EditLease } from '../model/edit-lease.ts'
-import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
+import { duringReview, readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { identity } from '../model/source.ts'
@@ -91,9 +91,6 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
     const operation = 'powerpoint.inspect'
     let reviewed: Selected | undefined
     let revision = 0
-    const scope = (snapshot: Selected, provider: HostProvider): HostProvider => ({
-      expires: provider.expires, current: () => reviewed === snapshot ? provider.current() : undefined,
-    })
     const inspect = () => run<Selected>(async (context) => {
       const current = await resolve(context)
       return isRefusal(current) ? current : current.snapshot
@@ -165,7 +162,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       },
       approveRead(snapshot, provider) {
         if (!reviewed || reviewed !== snapshot) return changed()
-        return readLease(scope(snapshot, provider), snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
+        return readLease(duringReview(provider, () => reviewed === snapshot), snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
       },
       ...actions(writable),
       get editChoices() { return writable() ? [...editChoices] : [] },
@@ -174,7 +171,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!parsed.success) return refuse('invalid', 'Check the PowerPoint operation and arguments.')
         const action = parsed.data
         if (!reviewed || reviewed !== snapshot || !writable() || !editChoices.includes(action.operation)) return denied()
-        return editLease<Selected | Bound>(scope(snapshot, provider), action, undefined, async (live) => {
+        return editLease<Selected | Bound>(duringReview(provider, () => reviewed === snapshot), action, undefined, async (live) => {
           const host = actions(() => writable() && live())
           if (action.operation === 'powerpoint.select') return host.select(snapshot)
           if (action.operation === 'powerpoint.repair') return host.bind(snapshot, action.binding)
