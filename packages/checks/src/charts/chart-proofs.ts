@@ -61,6 +61,10 @@ function partsOf(d: Drawing, bars: boolean): readonly Parts[] {
   const stacked = stackedKinds.has(d.kind), percent = d.kind.startsWith('percent'), out: (Part | 'gap' | 'passed')[][] = d.series.map(() => [])
   for (let row = 0; row < d.rows; row++) {
     const told = d.series.map((s) => said(s[row] ?? null, d, bars)), cells = told.map((v) => (v === 'silent zero' ? 0 : v)), big = Math.max(...cells.map((v) => (typeof v === 'number' ? Math.abs(v) : 0)), 5e-324), whole = percent ? cells.reduce<number>((sum, v) => sum + (typeof v === 'number' ? Math.abs(v) / big : 0), 0) : 1
+    if (percent && whole === 0 && d.series.some((s) => s[row] === 0)) {
+      for (const series of out) series.push('gap')
+      continue
+    }
     let up = 0, down = 0
     for (const [i, v] of cells.entries()) {
       if (typeof v === 'string') { out[i]?.push(v); continue }
