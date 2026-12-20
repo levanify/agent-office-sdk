@@ -29,3 +29,7 @@ Use bounded linear work on the compressed bytes. Do not decode the pixel stream 
 A presentation can contain shapes with the same numeric ID on different slides. Resolving a binding must establish both the intended shape and its parent slide. Check the binding's unique key, the current slide, the one selected geometric shape and the bound shape's parent before setting its fill. When the host returns a separate shape proxy, require parent-slide support. Never infer the parent from a shared name or shape ID. A reference to the selected shape itself identifies that same object within a request. A contradictory parent always blocks the change.
 
 Batch the parent ID with the bound shape properties and recheck the current selection at that synchronization. Refuse a changed slide, a changed shape, duplicate binding keys, or an unverified separate object. A missing binding still requires explicit repair. Do not disclose other slide content. Verify matching and colliding IDs, a slide change during lookup, unavailable parent access, ambiguous bindings, a valid independent proxy, and local grant execution. No mutation before all checks. This does not replace native Office verification or the platform's authority check.
+
+## Recheck the list during lookup
+
+Use the [PowerPoint repair identity checks](POWERPOINT-REPAIR.md) through the final shape lookup. Reject a duplicate or removed binding even if the previously loaded shape proxy and current selection still agree. Preserve existing fills on refusal. Only a verified binding can receive the reviewed PNG.
