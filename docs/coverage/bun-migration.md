@@ -96,3 +96,9 @@ A local verification build must select exactly the same image tag for the server
 ### M04 and M07 — workspace environment isolation
 
 A normal invocation of the workspace check and each subprocess it starts must ignore project environment files. Preserve explicit environment values supplied by the caller, including the isolated test database settings. Never print private variables. Exercise both the package command and the direct coordinator in a disposable copy using only synthetic markers. Confirm that a failed stage still fails the command and that the private report folder is removed. The chat application may still deliberately read its own key when requested.
+
+### V01 and WORK-H4 — deployment interpreter identity
+
+The server and maintenance images must resolve Bun 1.5.0 for a non-root user. Neither node nor pnpm may resolve on the default executable path, including a Bun executable under another name. Require explicit Bun invocation. Keep the tools image tied to the selected server image, including the default deployment version. Verify inside a read-only container with no network and no added capabilities. Require a valid PNG and a worker-created spreadsheet before qualifying the images.
+
+The first ARM64 trial built both images and passed the 7,430-file audit. The command check exited 1 because the upstream image provided `/usr/local/bun-node-fallback-bin/node`. In an independent disposable container the kernel reported a 134,217,728-byte memory limit and killed the over-budget process with exit 137. That probe covers only the container. Per-worker enforcement remains open.
