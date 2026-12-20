@@ -28,3 +28,14 @@ it('U05 excludes speaker notes and checks selection size before sharing', () => 
   expect(() => selectedItems({ type: 'deck', text: Array.from({ length: 201 }, () => part) })).toThrow()
   expect(() => selectedItems({ type: 'deck', text: [{ ...part, text: 'A'.repeat(24_001) }] })).toThrow()
 })
+
+it('U05 H14 shares only the selected chart and permits literal title replacements', () => {
+  const deck = selectedItems({ type: 'deck', text: [{ kind: 'chart', place: 'Slide 1/Chart 1', text: 'A column chart: Sales' }] })
+  const sheet = selectedItems({ type: 'spreadsheet', outline: [{ id: 'g_1', title: 'Chart Growth: bar' }] })
+  for (const [items, chart] of [[deck, 'Slide 1/Chart 1'], [sheet, 'g_1']] as const) {
+    expect(JSON.stringify(requestAbout('Title?', 'read', items))).not.toContain(chart)
+    expect(selectedEdits(items, [{ index: 0, value: 'Regional sales' }])).toEqual([{ edit: 'setChartText', chart, title: 'Regional sales' }])
+    for (const value of [' =Private!A1', 2, false, ' '.repeat(6), 'a'.repeat(2001)]) expect(() => selectedEdits(items, [{ index: 0, value }])).toThrow()
+  }
+  expect(() => selectedItems({ type: 'spreadsheet', outline: [{ id: 'g_1', title: 'Picture One' }] })).toThrow()
+})
