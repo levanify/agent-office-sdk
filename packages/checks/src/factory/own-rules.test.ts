@@ -65,6 +65,28 @@ describe('the rules of the codebase', () => {
     expect(out).not.toContain('try.ts:1 [import-map]')
     expect(out).toContain('try.ts:2 [import-map]')
   })
+  it('M06 keeps native effects out of engines and SQL connections inside the store', async () => {
+    const engine = 'packages/sheet/src/model/unsafe-runtime.ts'
+    const server = 'packages/server/src/deploy/unsafe-runtime.ts'
+    const database = 'packages/server/src/store/db/driver.ts'
+    const samples = {
+      [engine]: ['export const open = () => Bun.file("book")', 'export const runtime = Bun', 'export const time = () => Bun.nanoseconds()', 'export const indirect = () => globalThis["Bun"].file("book")'],
+      [server]: ['export const open = () => new Bun.SQL()', 'export const driver = Bun["SQL"]', 'export const { SQL } = Bun', 'export const create = () => Bun.file("book")'],
+      [database]: ['export const open = () => new Bun.SQL()', 'export const data = () => Bun.file("book")'],
+    }
+    try {
+      for (const [file, lines] of Object.entries(samples)) {
+        await mkdir(dirname(join(folder, file)), { recursive: true })
+        await writeFile(join(folder, file), lines.join('\n') + '\n')
+      }
+      const [code, out] = await node('packages/checks/run/lint.mjs', ...Object.keys(samples))
+      expect(code).toBe(1)
+      const stopped = out.split('\n').filter((line) => line.includes('[one-door]')).map((line) => line.split(' ')[0]).sort()
+      expect(stopped).toEqual([engine + ':1', engine + ':2', engine + ':3', engine + ':4', server + ':1', server + ':2', server + ':3', database + ':2'].sort())
+    } finally {
+      for (const file of Object.keys(samples)) await rm(join(folder, file), { force: true })
+    }
+  })
   it('M06 reports a function that looks copied, and does not refuse it', async () => {
     const [code, out] = await node('packages/checks/lint/twins.mjs', 'packages/sheet/src', '--list')
     expect(code).toBe(0)
