@@ -55,7 +55,7 @@ export async function damagesSince(repository: string, since: string, commit: st
 const fromRun = (day: string, did: string, expected: string, happened: string): Report => ({ id: idFrom(day, did), sender: 'nightly run', did, expected, happened, crashed: false, serious: null, file: null, fromOutside: false, lookedAt: true })
 export function reportsOf(day: string, done: readonly Done[], slower: readonly Worse[], unnoticed: readonly Tried[]): readonly Report[] {
   return [
-    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: node ${commandOn(day, step).join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
+    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: bun ${commandOn(day, step).join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
     ...(slower.length === 0 ? [] : [fromRun(day, 'Nightly measures compared with earlier nights', 'Nothing gets slower or larger', slower.slice(0, 20).map((w) => `${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`).join('\n').slice(0, 3_900))]),
     ...(unnoticed.length === 0 ? [] : [fromRun(day, 'Nightly damage done to the code on purpose', 'A case notices each damage', unnoticed.map(({ damage: d }) => `${d.file}:${d.line} with ${d.now} in place of ${d.was.slice(0, 80)}`).join('\n').slice(0, 3_900))]),
   ]
