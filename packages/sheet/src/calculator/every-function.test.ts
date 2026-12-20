@@ -60,27 +60,27 @@ it('N05 compares the leading code point with a Calc workbook [cap:FN-UNICODE]', 
 })
 
 it('N05 checks COMBIN against independent integer counts [cap:FN-COMBIN]', () => {
-  for (const [formula, answer] of selectionExamples.COMBIN) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of selectionExamples.COMBIN) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]', () => {
-  for (const [formula, answer] of selectionExamples.COMBINA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of selectionExamples.COMBINA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 checks FACT against independent integer products [cap:FN-FACT]', () => {
-  for (const [formula, answer] of productExamples.FACT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of productExamples.FACT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]', () => {
-  for (const [formula, answer] of productExamples.FACTDOUBLE) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of productExamples.FACTDOUBLE) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 checks PERMUT against independent integer products [cap:FN-PERMUT]', () => {
-  for (const [formula, answer] of productExamples.PERMUT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of productExamples.PERMUT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 checks PERMUTATIONA against independent integer products [cap:FN-PERMUTATIONA]', () => {
-  for (const [formula, answer] of productExamples.PERMUTATIONA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+  for (const [formula, integerCount, excel = integerCount] of productExamples.PERMUTATIONA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
 })
 
 it('N05 compares EVEN against independent numeric examples [cap:FN-EVEN]', () => {

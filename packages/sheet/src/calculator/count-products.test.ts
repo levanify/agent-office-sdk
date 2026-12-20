@@ -20,7 +20,8 @@ it('N05 tests order, replacement and permutation boundaries [cap:FN-PERMUT] [cap
     expect(result('"4",TRUE')).toBe(4)
     for (const args of ['4,FALSE', '4,A1']) expect(result(args)).toBe(1)
     for (const args of ['4', '4,2,1', '"x",2', '2,"z"']) expect(result(args)).toBe('#VALUE!')
-    for (const args of ['-2,0', '4,-1', '0,1', '1E100,1E99', '171,171']) expect(result(args)).toBe('#NUM!')
+    for (const args of ['-2,0', '4,-1', '1E100,1E99', '171,171']) expect(result(args)).toBe('#NUM!')
+    expect(result('0,1')).toBe(name === 'PERMUT' ? '#NUM!' : 0)
     expect(result('4,1/0')).toBe('#DIV/0!')
     expect(result('1E100,1')).toBe(1e100)
   }

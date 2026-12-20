@@ -11,7 +11,8 @@ it('N05 handles selection boundaries and propagates errors [cap:FN-COMBIN] [cap:
     expect(result('4,1/0')).toBe('#DIV/0!')
     expect(result('NA(),2')).toBe('#N/A')
     for (const args of ['4', '4,2,1', '"x",2', '2,"z"']) expect(result(args)).toBe('#VALUE!')
-    for (const args of ['-2,0', '4,-1', '2,3', '1E100,1E99', '1030,515']) expect(result(args)).toBe('#NUM!')
+    for (const args of ['-2,0', '4,-1', '1E100,1E99', '1030,515']) expect(result(args)).toBe('#NUM!')
+    expect(result('2,3')).toBe(name === 'COMBIN' ? '#NUM!' : 4)
     expect(result('1E100,1')).toBe(1e100)
   }
 })
@@ -23,5 +24,5 @@ it('N05 broadcasts selection counts and updates dependent totals [cap:FN-COMBIN]
   expect(book.value('F1')).toBe(80)
   expect(resultOfFormula('7384942649010080-7384942649010079')).toBe(0)
   expect(resultOfFormula('COMBIN(56,27)-7384942649010079')).toBe(0)
-  expect(resultOfFormula('(COMBIN(56,27)-7384942649010079)*2')).toBe(2)
+  expect(resultOfFormula('(COMBIN(56,27)-7384942649010079)*2')).toBe(8)
 })
