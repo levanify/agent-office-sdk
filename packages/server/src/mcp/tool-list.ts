@@ -1,6 +1,7 @@
 import { actions, type ActionName } from '@office/core'
 import type { Entered } from '../access/sign-in.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
+import { publishedAction } from '../contract/published.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView } from './file-view.ts'
 import { toolWords } from './tools.data.ts'
@@ -19,9 +20,10 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
   return toolNames(who, doors).flatMap((name) => {
     const words = toolWords[name], action = actions[name], isRead = action.kind === 'reads'
     if (words === undefined) return []
+    const { does, input } = publishedAction(name, doors.types)
     return [{
-      name, title: words.title, description: `${action.does}. ${words.says}${name === 'edit' ? editsInWords(doors) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
-      inputSchema: ActionSchema.parse(doors.contract.inputOf(name)),
+      name, title: words.title, description: `${does}. ${words.says}${name === 'edit' ? editsInWords(doors) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
+      inputSchema: ActionSchema.parse(input),
       annotations: { title: words.title, readOnlyHint: isRead, destructiveHint: words.destructive, idempotentHint: true, openWorldHint: false },
       ...(name === 'open' && view !== undefined ? { _meta: { ui: { resourceUri: view, visibility: ['model', 'app'] }, 'ui/resourceUri': view } } : {}),
     }]
