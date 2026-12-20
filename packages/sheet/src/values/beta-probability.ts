@@ -86,6 +86,11 @@ function onInterval(logOdds: number, start: number, end: number) {
 export function betaQuantile(desk: Desk, area: number, alpha: number, beta: number, start = 0, end = 1) {
   if (area <= 0 || area > 1 || alpha <= 0 || beta <= 0 || start >= end) return failures.number
   if (area === 1) return end
+  const odds = inverseBetaLogOdds(desk, area, alpha, beta)
+  return typeof odds === 'number' ? onInterval(odds, start, end) : odds
+}
+
+export function inverseBetaLogOdds(desk: Desk, area: number, alpha: number, beta: number) {
   const upper = area > 0.5, target = upper ? complement(area) : area
   const a = upper ? beta : alpha, b = upper ? alpha : beta
   const logOddsLimit = logarithm(Number.MAX_VALUE) - logarithm(Number.MIN_VALUE) + 1
@@ -97,10 +102,10 @@ export function betaQuantile(desk: Desk, area: number, alpha: number, beta: numb
     const { x, y, logX, logY } = betaCoordinates(middle)
     const found = betaArea(desk, a, b, x, y, logBetaKernel(a, b, x, y, logX, logY))
     if (typeof found !== 'number') return found
-    if (found === target) return onInterval(upper ? -middle : middle, start, end)
+    if (found === target) return upper ? -middle : middle
     if (found < target) low = middle
     else high = middle
   }
   const point = (low + high) / 2
-  return onInterval(upper ? -point : point, start, end)
+  return upper ? -point : point
 }

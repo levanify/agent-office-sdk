@@ -1,5 +1,5 @@
 import { exponent, logarithm } from '@office/core'
-import { betaArea, betaCoordinates, logBetaKernel } from './beta-probability.ts'
+import { betaArea, betaCoordinates, inverseBetaLogOdds, logBetaKernel } from './beta-probability.ts'
 import type { Desk } from './desk.ts'
 import { failures } from './value.ts'
 
@@ -21,4 +21,14 @@ export function fDistribution(desk: Desk, ratio: number, numerator: number, deno
   const base = logBetaKernel(a, b, x, y, logX, logY)
   if (cumulative === false) return exponent(base - logRatio)
   return cumulative === 'right' ? betaArea(desk, b, a, y, x, base) : betaArea(desk, a, b, x, y, base)
+}
+
+export function fQuantile(desk: Desk, area: number, numerator: number, denominator: number, upper = true) {
+  const first = degrees(numerator), second = degrees(denominator)
+  if (first === 0 || second === 0 || area < 0 || area > 1) return failures.number
+  if (upper && Math.max(first, second) >= 10_000_000_000) return failures.number
+  if (area === 0 || area === 1) return area === (upper ? 1 : 0) ? 0 : failures.number
+  const odds = upper ? inverseBetaLogOdds(desk, area, second / 2, first / 2) : inverseBetaLogOdds(desk, area, first / 2, second / 2)
+  if (typeof odds !== 'number') return odds
+  return exponent(logarithm(second / first) + (upper ? -odds : odds))
 }
