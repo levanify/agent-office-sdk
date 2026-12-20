@@ -1,7 +1,7 @@
 {
   "id": "EDITOR-FORMULA-CARET",
   "kind": "red",
-  "build": "a669055f717d65ce22485fbe2781543a5b819686",
+  "build": "6e18c32bde72259dedfa01b41deea1133c8cc97f",
   "run": "caret-red",
   "fixture": "Search for SUM by keyboard and type two numbers after returning to a populated cell",
   "expected": "expected '17,25=SUM()' to be '=SUM(17,25)'",

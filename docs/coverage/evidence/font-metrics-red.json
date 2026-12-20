@@ -1,7 +1,7 @@
 {
   "id": "DRAW-FONT-METRICS",
   "kind": "red",
-  "build": "737bb249f5e470d02856171fdc9a8b86b3c7585d",
+  "build": "31749738cef40fc18f7cc5f45544a2494fa0487c",
   "run": "font-growth-red",
   "fixture": "Grow WebAssembly memory between lookups of bundled OpenType tables",
   "expected": "Cannot perform DataView.prototype.getUint16 on a detached ArrayBuffer",

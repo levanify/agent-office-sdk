@@ -1,7 +1,7 @@
 {
   "id": "SDK-LOCAL-EVENTS",
   "kind": "red",
-  "build": "5d5672bf77a491124007eb3b404469ee5eb53827",
+  "build": "acdbdb81e15171627a9ad645ce57f922f053afd0",
   "run": "event-red",
   "fixture": "Workbook observer initiates undo and redo inside the callback",
   "expected": "expected [ 'redo 3', 'undo 2', 'edit 1' ]",

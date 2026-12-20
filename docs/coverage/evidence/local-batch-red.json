@@ -1,7 +1,7 @@
 {
   "id": "SDK-LOCAL-BATCH",
   "kind": "red",
-  "build": "01195b36f5400a9695d78ecaebab288955d5ab20",
+  "build": "c347996aacbda2bf7855f2deefa539a4aa8c87ff",
   "run": "batch-red",
   "fixture": "Local session with 1,001 valid setCells calls and one batch",
   "expected": "expected { kind: 'edit', revision: 1",

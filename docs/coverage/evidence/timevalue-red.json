@@ -1,7 +1,7 @@
 {
   "id": "FN-TIMEVALUE",
   "kind": "red",
-  "build": "9a907d21773213faad2743c15030687ba979b7e5",
+  "build": "ea2d47ef8269e878e9eae1dcc9214913ef609861",
   "run": "clock-red",
   "fixture": "TIMEVALUE with 2:24 AM and dated seconds",
   "expected": "expected null to be 0.1",

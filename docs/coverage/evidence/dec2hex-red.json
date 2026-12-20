@@ -1,7 +1,7 @@
 {
   "id": "FN-DEC2HEX",
   "kind": "red",
-  "build": "d23e2175932ebee0813786aeb9ddbc8b6a35dcb2",
+  "build": "2ae345a5929b8d9d4f30247b50cfbf4572124f04",
   "run": "radix-red-all",
   "fixture": "DEC2HEX on independent conversion values and bounds",
   "expected": "expected null to be ",

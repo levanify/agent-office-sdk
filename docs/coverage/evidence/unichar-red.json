@@ -1,7 +1,7 @@
 {
   "id": "FN-UNICHAR",
   "kind": "red",
-  "build": "2d1793faf5bfa4a1dd59df2061edeb19ccc14aae",
+  "build": "a26035b1646fecc7a0606659a3fa258c8363bd89",
   "run": "unicode-complete-red",
   "fixture": "Unicode scalar boundaries and invalid inputs",
   "expected": "expected [ null, null, null",

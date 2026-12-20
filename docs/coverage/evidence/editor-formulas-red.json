@@ -1,7 +1,7 @@
 {
   "id": "EDITOR-FORMULAS",
   "kind": "red",
-  "build": "e46c9585500c22bbce8431fe42a8d707bd09f972",
+  "build": "f4809b296934f7bd3e62f6a1f5cdd3a6a10f525f",
   "run": "editor-red",
   "fixture": "Compare every installed calculation with the spreadsheet editor function picker",
   "expected": "expected [ 'MAKEARRAY', 'SCAN', 'AREAS'",

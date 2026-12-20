@@ -1,7 +1,7 @@
 {
   "id": "SDK-FORMULAS",
   "kind": "red",
-  "build": "18b448a5527c5df0841102d2381ea8985cef928b",
+  "build": "12b6569a82909f7a43ea599e10df1c8c26f243de",
   "run": "catalog-red",
   "fixture": "Formula discovery before creation and on a file using an authorized agent",
   "expected": "to have property \"formulas\"",

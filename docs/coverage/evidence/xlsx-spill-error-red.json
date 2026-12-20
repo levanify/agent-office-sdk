@@ -1,7 +1,7 @@
 {
   "kind": "red",
   "id": "XLSX-SPILL-ERROR",
-  "build": "96296372a9d05b9eaa44d17d97624b7693a8fd22",
+  "build": "29cdd85266a053abd2c33f99bef847877d65e919",
   "run": "blocked-red",
   "fixture": "Export a vertical SEQUENCE and a two-row, three-column SEQUENCE with occupied cells. The native rich value part is absent.",
   "expected": "expected false to be true",

@@ -1,7 +1,7 @@
 {
   "id": "FN-ARRAY_CONSTRAIN",
   "kind": "red",
-  "build": "371f870e207e54fb151f6adc9a9defcd4a425220",
+  "build": "82fc753bdc4de0ac208b0b1e5529e42224246914",
   "run": "reshape-red",
   "fixture": "Dynamic spill of clipped and row-major ranges",
   "expected": "expected [ null, null, null",
