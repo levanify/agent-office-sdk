@@ -1,3 +1,4 @@
+import type { OfficeRuntime } from '../model/office.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { excelSources, type Storage, type Sources } from './bindings.ts'
 import type { Selection } from '../model/selection.ts'
@@ -8,13 +9,6 @@ export interface Request {
   readonly sync: () => Promise<unknown>
 }
 export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
-export interface OfficeRuntime {
-  readonly onReady: () => Promise<{ readonly host: string | null; readonly platform: string | null }>
-  readonly context: {
-    readonly requirements: { readonly isSetSupported: (name: string, version: string) => boolean }
-    readonly document: { readonly mode: string }
-  }
-}
 interface Chart { readonly name: string; readonly chartType: 'ColumnClustered' }
 export interface ExcelPane extends Sources {
   readonly platform: string

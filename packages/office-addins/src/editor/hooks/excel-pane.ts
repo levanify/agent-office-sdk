@@ -1,3 +1,4 @@
+import { showSlides } from './slides.ts'
 import { previews } from './plot.ts'
 import { isRefusal } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
@@ -26,6 +27,7 @@ async function start() {
   const read = document.getElementById('read'), insert = document.getElementById('insert')
   if (!support || !preview || !status || !(read instanceof HTMLButtonElement) || !(insert instanceof HTMLButtonElement)) return
   const office = await readyOffice()
+  if (office && (await office.onReady()).host === 'PowerPoint') return showSlides(office)
   const excel = z.custom<ExcelRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
   const runtime = excel.safeParse('Excel' in window ? window.Excel : undefined)
   const pane = await openExcel(office, runtime.success ? runtime.data : undefined)

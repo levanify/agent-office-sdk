@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { OfficeRuntime } from '../../excel/excel.ts'
+import type { OfficeRuntime } from '../../model/office.ts'
 
 export async function readyOffice(): Promise<OfficeRuntime | undefined> {
   if (!('Office' in window)) return undefined
