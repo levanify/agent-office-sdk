@@ -1,3 +1,4 @@
+import { reporting, type Reporting } from './group.ts'
 import { ownership, type Ownership } from './ownership.ts'
 import { reconciliation, type Reconciliation } from './reconcile.ts'
 import { z } from 'zod'
@@ -31,7 +32,7 @@ const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('excel.detach'), request: identity, definition }),
 ])
 type Result = Chart | Definition | Source
-export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation, Ownership {
+export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation, Ownership, Reporting {
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
@@ -94,6 +95,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       ...excelSources(excel, bindings, writable, approved),
       ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
       ...managed(excel, supports19, writable, approved),
+      ...reporting(excel, bindings && supports19, writable),
       ...reconciliation(excel, bindings && supports19),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
