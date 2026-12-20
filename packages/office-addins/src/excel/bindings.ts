@@ -56,7 +56,8 @@ function parseDefinition(value: unknown): Definition | Refusal {
   return refuse('unsupported', 'Leave this mapping intact and check the add-in version.')
 }
 
-type Slot = { readonly state: 'empty'; readonly key: string } & Required<Storage> | { readonly state: 'bound'; readonly saved: Definition; readonly item: Binding; readonly record: Item }
+interface Bound { readonly state: 'bound'; readonly saved: Definition; readonly item: Binding; readonly record: Item }
+type Slot = { readonly state: 'empty'; readonly key: string } & Required<Storage> | Bound
 
 export async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
   const { settings, bindings } = context.workbook
@@ -73,6 +74,15 @@ export async function resolve(context: Request, binding: string): Promise<Slot |
   if (isRefusal(saved)) return saved
   if (saved.binding !== binding || item.type !== 'Range') return changed()
   return { state: 'bound', saved, item, record }
+}
+
+function readBound(context: Request, slot: Bound) {
+  const expected = JSON.stringify(slot.saved)
+  return readRange(slot.item.getRange(), async () => {
+    const latest = await resolve(context, slot.saved.binding)
+    if (isRefusal(latest) || latest.state !== 'bound' || JSON.stringify(latest.saved) !== expected) return changed()
+    return undefined
+  })
 }
 
 export async function settled(context: Request, saved: Definition): Promise<Mapped | Refusal | 'stale'> {
@@ -121,11 +131,15 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
       const slot = await resolve(context, saved.binding)
       if (isRefusal(slot)) return slot
       if (slot.state === 'bound' && JSON.stringify(slot.saved) !== encoded) return changed()
-      const range = slot.state === 'bound' ? slot.item.getRange() : context.workbook.getSelectedRange()
+      if (slot.state === 'bound') {
+        const bound = await readBound(context, slot)
+        if (isRefusal(bound)) return bound
+        return approved(preview) && JSON.stringify(bound) === JSON.stringify(preview) ? mapped : changed()
+      }
+      const range = context.workbook.getSelectedRange()
       const fresh = await readRange(range, () => context.sync())
       if (isRefusal(fresh)) return fresh
       if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
-      if (slot.state === 'bound') return mapped
       if (!writable()) return denied()
       const reservation = async () => {
         const item = slot.bindings.getItemOrNullObject(slot.key), record = slot.settings.getItemOrNullObject(slot.key)
@@ -187,7 +201,7 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
         if (isRefusal(slot)) return slot
         if (slot.state === 'empty') return refuse('deleted', 'No saved source.')
         if (slot.saved.instance !== instance) return changed()
-        const fresh = await readRange(slot.item.getRange(), () => context.sync())
+        const fresh = await readBound(context, slot)
         return isRefusal(fresh) ? fresh : mapSource(slot.saved, fresh)
       })
     },
@@ -199,14 +213,15 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
         const slot = await resolve(context, parsed.data.binding)
         if (isRefusal(slot)) return slot
         if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.data)) return changed()
-        const snapshot = await readRange(slot.item.getRange(), () => context.sync())
+        const snapshot = await readBound(context, slot)
         if (isRefusal(snapshot)) return snapshot
         if (reviewed && (!approved(reviewed) || JSON.stringify(snapshot) !== JSON.stringify(reviewed))) return changed()
         if (snapshot.sheetId !== slot.saved.sheet) return changed()
         if (!writable()) return denied()
         slot.item.delete()
         slot.record.delete()
-        await context.sync()
+        const remaining = await resolve(context, slot.saved.binding)
+        if (isRefusal(remaining) || remaining.state !== 'empty') return changed()
         const { instance, chart, binding, key, values } = slot.saved
         return { instance, chart, binding, key, values, restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column } }
       })
