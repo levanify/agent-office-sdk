@@ -17,6 +17,7 @@ const guide = z.discriminatedUnion('kind', [
 ])
 export const Timeline = z.strictObject({
   start: date, end: date, scale: z.enum(['day', 'week', 'month', 'quarter', 'year']),
+  fiscalStartMonth: z.int().min(1).max(12).optional().describe('First month of the fiscal year, named by its ending year. Omit for calendar periods.'),
   locale: z.string().min(1).max(40).optional(), today: date.optional(),
   guides: z.array(guide).max(32).optional(),
   anchors: z.array(z.strictObject({ id, date })).max(128).optional(),
@@ -32,6 +33,7 @@ interface Line { readonly id: string; readonly at: number }
 interface Shade extends Span { readonly id: string }
 interface Bracket extends Shade { readonly label: string; readonly starts: boolean; readonly ends: boolean }
 interface CalendarPlan {
+  readonly source: Timeline
   readonly lines: readonly Line[]
   readonly shades: readonly Shade[]
   readonly brackets: readonly Bracket[]
@@ -44,7 +46,7 @@ interface CalendarPlan {
 
 const serial = (year: number, month: number, day: number): number => Date.UTC(year, month - 1, day) / 86_400_000 + 25_569
 const dayOf = (value: string): number => serial(Number(value.slice(0, 4)), Number(value.slice(5, 7)), Number(value.slice(8)))
-function period(day: number, { scale, locale }: Timeline) {
+function period(day: number, { scale, locale, fiscalStartMonth }: Timeline) {
   const { year, month, weekday } = calendarOf(day, false)
   const label = (code: string, at = day) => formatNumber(at, code, { locale }).text
   switch (scale) {
@@ -54,15 +56,23 @@ function period(day: number, { scale, locale }: Timeline) {
       return { label: label('d mmm', monday), next: monday + 7 }
     }
     case 'month': return { label: label('mmm yyyy'), next: serial(year, month + 1, 1) }
-    case 'quarter': {
-      const quarter = Math.ceil(month / 3)
-      return { label: 'Q' + quarter + ' ' + year, next: serial(year, quarter * 3 + 1, 1) }
+    case 'quarter': case 'year': {
+      const start = fiscalStartMonth ?? 1, base = month < start ? year - 1 : year
+      const name = fiscalStartMonth === undefined ? String(year) : 'FY ' + (start === 1 ? base : base + 1)
+      if (scale === 'year') return { label: name, next: serial(base + 1, start, 1) }
+      const quarter = 1 + Math.floor(((month - start + 12) % 12) / 3)
+      return { label: 'Q' + quarter + ' ' + name, next: serial(base, start + quarter * 3, 1) }
     }
-    case 'year': return { label: String(year), next: serial(year + 1, 1, 1) }
   }
 }
 
-export function timeline(source: Timeline): CalendarPlan | Refusal<'invalid'> {
+export function timeline(input: unknown): CalendarPlan | Refusal<'invalid'> {
+  const parsed = Timeline.safeParse(input)
+  if (!parsed.success) {
+    const path = ['calendar', ...parsed.error.issues[0]?.path ?? []].join('.')
+    return refuse('invalid', 'Check ' + path + '. Use YYYY-MM-DD dates, known shapes and simple IDs.')
+  }
+  const source = parsed.data
   const first = dayOf(source.start), after = dayOf(source.end) + 1
   if (first >= after) return refuse('invalid', 'The calendar must end on or after its first day')
   const x = (day: number) => (day - first) / (after - first)
@@ -121,5 +131,5 @@ export function timeline(source: Timeline): CalendarPlan | Refusal<'invalid'> {
     tracks += count
   }
   const now = source.today === undefined ? undefined : dayOf(source.today)
-  return { periods, rows, items, tracks, lines, shades, brackets, today: now !== undefined && now >= first && now < after ? x(now + 0.5) : undefined }
+  return { source, periods, rows, items, tracks, lines, shades, brackets, today: now !== undefined && now >= first && now < after ? x(now + 0.5) : undefined }
 }

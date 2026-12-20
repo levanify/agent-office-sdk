@@ -1,12 +1,13 @@
 import { useId, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
-import { Timeline, timeline } from '@office/draw'
+import { timeline, type Timeline } from '@office/draw'
 import { Chosen, Entry } from '@office/draw/editor'
 
 interface Draft {
   readonly start: string
   readonly end: string
   readonly scale: Timeline['scale']
+  readonly fiscal: string
   readonly locale: string
   readonly today: string
   readonly guides: string
@@ -14,7 +15,7 @@ interface Draft {
   readonly tasks: string
 }
 export const initialCalendar = (): Draft => ({
-  start: '2028-01-01', end: '2028-03-31', scale: 'month', locale: '', today: '', guides: '', anchors: 'launch,2028-02-29',
+  start: '2028-01-01', end: '2028-03-31', scale: 'month', fiscal: '', locale: '', today: '', guides: '', anchors: 'launch,2028-02-29',
   tasks: 'Row,ID,Label,Shape,Start,End\nDesign,a,Prototype,bar,2028-01-02,2028-02-02\nDelivery,b,Build,arrow,2028-01-22,@launch\nDelivery,c,Launch,milestone,@launch,',
 })
 const fields = (line: string) => line.split(line.includes('\t') ? '\t' : ',').map((field) => field.trim())
@@ -45,15 +46,12 @@ export function pastedTimeline(draft: Draft) {
     groups.set(row, group)
   }
   const rows = [...groups].map(([label, entries], i) => ({ label, id: 'row' + (i + 1), items: entries }))
-  const source = Timeline.safeParse({ start, end, scale, rows, anchors, ...guides.length === 0 ? {} : { guides }, ...locale === '' ? {} : { locale }, ...today === '' ? {} : { today } })
-  if (!source.success) {
-    const path = source.error.issues[0]?.path.join('.') ?? 'calendar'
-    return 'Check ' + path + '. Use YYYY-MM-DD dates, known shapes and simple IDs.'
-  }
-  const plan = timeline(source.data)
-  return isRefusal(plan) ? plan.message : { source: source.data, visible: plan.items.length, total: items.length, guides: plan.lines.length + plan.shades.length + plan.brackets.length }
+  const fiscal = (scale === 'quarter' || scale === 'year') && draft.fiscal !== '' ? { fiscalStartMonth: Number(draft.fiscal) } : {}
+  const plan = timeline({ start, end, scale, rows, anchors, ...fiscal, ...guides.length === 0 ? {} : { guides }, ...locale === '' ? {} : { locale }, ...today === '' ? {} : { today } })
+  return isRefusal(plan) ? plan.message : { source: plan.source, visible: plan.items.length, total: items.length, guides: plan.lines.length + plan.shades.length + plan.brackets.length }
 }
 
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const
 interface Fields {
   readonly draft: Draft
   readonly change: (value: Draft) => void
@@ -70,6 +68,10 @@ export function CalendarFields({ draft, change, preview }: Fields): ReactNode {
       <Chosen says="Calendar scale" value={draft.scale} options={[{ value: 'day', says: 'Days' }, { value: 'week', says: 'Weeks' }, { value: 'month', says: 'Months' }, { value: 'quarter', says: 'Quarters' }, { value: 'year', says: 'Years' }]} onChoose={(scale) => { change({ ...draft, scale }) }} />
       <Entry says="Locale" value={draft.locale} hint="en" onChange={(locale) => { change({ ...draft, locale }) }} />
     </div>
+    {draft.scale === 'quarter' || draft.scale === 'year' ? <div className="ao-pair">
+      <Chosen says="Fiscal year starts" value={draft.fiscal} options={[{ value: '', says: 'Use calendar year' }, ...months.map((says, i) => ({ says, value: String(i + 1) }))]} onChoose={(fiscal) => { change({ ...draft, fiscal }) }} />
+      <p className="ao-quiet">Fiscal years are named for the year they end.</p>
+    </div> : null}
     <div className="ao-pair">
       <Entry says="Today" value={draft.today} hint="Optional YYYY-MM-DD" onChange={(today) => { change({ ...draft, today }) }} />
       <div className="ao-stack"><label htmlFor={dates}>Named dates</label><textarea id={dates} rows={2} placeholder="launch,2028-02-29" spellCheck={false} value={draft.anchors} onChange={(event) => { change({ ...draft, anchors: event.currentTarget.value }) }} /></div>
