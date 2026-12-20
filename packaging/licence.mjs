@@ -8,9 +8,9 @@ import { parseArgs } from 'node:util'
 const { CompactSign } = await import(pathToFileURL(createRequire(new URL('../packages/server/package.json', import.meta.url)).resolve('jose')).href)
 const { positionals: [what, where], values } = parseArgs({ allowPositionals: true, options: { key: { type: 'string' }, customer: { type: 'string' }, 'last-day': { type: 'string' } } })
 const usage = `Makes the pair of keys for licences, once, in a folder outside every repository:
-  node packaging/licence.mjs pair ~/office-licence-keys
+  bun --no-env-file --no-install packaging/licence.mjs pair ~/office-licence-keys
 Signs a licence file for a customer:
-  node packaging/licence.mjs sign acme.licence --key ~/office-licence-keys/private.pem --customer "Acme Ltd" --last-day 2027-12-31
+  bun --no-env-file --no-install packaging/licence.mjs sign acme.licence --key ~/office-licence-keys/private.pem --customer "Acme Ltd" --last-day 2027-12-31
 `
 async function repositoryAround(folder) {
   const here = await realpath(folder)
@@ -26,7 +26,7 @@ async function pair(folder) {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
   await writeFile(join(folder, 'private.pem'), privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' })
   await writeFile(join(folder, 'public.pem'), publicKey.export({ type: 'spki', format: 'pem' }), { flag: 'wx' })
-  return `${join(folder, 'private.pem')} signs licences. Keep a copy in a safe place, and show it to nobody\n${join(folder, 'public.pem')} goes into the image with: node packaging/image.mjs --licence-key ${join(folder, 'public.pem')}\n`
+  return `${join(folder, 'private.pem')} signs licences. Keep a copy in a safe place, and show it to nobody\n${join(folder, 'public.pem')} goes into the image with: bun --no-env-file --no-install packaging/image.mjs --licence-key ${join(folder, 'public.pem')}\n`
 }
 async function sign(file, { key, customer, 'last-day': lastDay }) {
   if (key === undefined || customer === undefined || customer.trim() === '' || lastDay === undefined) throw new Error(usage)

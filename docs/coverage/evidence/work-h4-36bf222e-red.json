@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "36bf222ef720c734a55aae72269e2ef2d126089a",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-commands.test.ts",
+  "fixture": "packages/checks/src/server/bun-commands.test.ts",
+  "expected": "node packaging/try-restore.mjs",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"bun --no-env-file --no-install app/src/server/start-example-chat.ts\",\n-   \"bun --no-env-file --no-install packaging/licence.mjs pair\",\n-   \"bun --no-env-file --no-install packaging/licence.mjs sign\",\n-   \"bun --no-env-file --no-install packaging/try.mjs\",\n-   \"bun --no-env-file --no-install packaging/try-restore.mjs\",\n+   \"node app/src/server/start-example-chat.ts\",\n+   \"node packaging/licence.mjs pair\",\n+   \"node packaging/licence.mjs sign\",\n+   \"node packaging/try.mjs\",\n+   \"node packaging/try-restore.mjs\",\n  ]\n\n- Expected  - 5\n+ Received  + 5",
+  "file": "packages/checks/src/server/bun-commands.test.ts",
+  "title": "V01 gives runnable Bun examples before requiring any installation inputs [cap:WORK-H4]"
+}
