@@ -2,6 +2,7 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
+import { scriptOf, textBackground } from '../model/run-format.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
@@ -30,6 +31,9 @@ interface FontRange {
   readonly bold: boolean
   readonly italic: boolean
   readonly colour?: string
+  readonly strike?: boolean
+  readonly raised?: 'super' | 'sub'
+  readonly highlight?: string
 }
 interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[] }
 function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
@@ -40,8 +44,15 @@ function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
   if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []
-    const { font, size, bold, italic, colour } = doc.formatting.run(run, block.element)
-    return [{ from, to, font, size, bold, italic, ...(colour === undefined ? {} : { colour }) }]
+    const look = doc.formatting.run(run, block.element)
+    const { font, size, bold, italic, colour } = look, highlight = textBackground(look), raised = scriptOf(look)
+    return [{
+      from, to, font, size, bold, italic,
+      ...(colour === undefined ? {} : { colour }),
+      ...(look.strike || look.doubleStrike ? { strike: true } : {}),
+      ...(raised === undefined ? {} : { raised }),
+      ...(highlight === undefined ? {} : { highlight }),
+    }]
   })
   return { ...entry, runs }
 }

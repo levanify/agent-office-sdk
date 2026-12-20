@@ -3,7 +3,7 @@ import { covered, uncovered, type Stretch, type Words } from '@office/draw/edito
 import type { DocReader } from '../model/doc.ts'
 import { cellsOf, rowsOf } from '../model/flow.ts'
 import { readBlockId } from '../model/ids.ts'
-import type { RunFormat } from '../model/run-format.ts'
+import { scriptOf, textBackground, type RunFormat } from '../model/run-format.ts'
 import type { ParagraphStyleInput, TextStyleInput } from '../model/style-input.ts'
 import { allSeats } from '../model/table-grid.ts'
 import { idOf } from '../model/tree.ts'
@@ -14,10 +14,11 @@ import type { InTable } from './table-places.ts'
 const escaped = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const alignments = { left: 'left', center: 'centre', right: 'right', both: 'justified', distribute: 'distributed' } as const
 export function ownLook(look: RunFormat, usual: RunFormat): TextStyleInput {
+  const highlight = textBackground(look), raised = scriptOf(look)
   return {
     ...(look.font === usual.font ? {} : { font: look.font }), ...(look.size === usual.size ? {} : { size: look.size }), ...(look.bold === usual.bold ? {} : { bold: look.bold }), ...(look.italic === usual.italic ? {} : { italic: look.italic }),
     ...((look.underline === undefined) === (usual.underline === undefined) ? {} : { underline: look.underline !== undefined }), ...(look.strike === usual.strike ? {} : { strike: look.strike }), ...(look.colour === usual.colour ? {} : { colour: look.colour ?? null }),
-    ...(look.highlight === usual.highlight ? {} : { highlight: look.highlight ?? null }), ...(look.raised === usual.raised || look.raised === undefined ? {} : { raised: look.raised === 'superscript' ? 'super' : 'sub' }),
+    ...(highlight === textBackground(usual) ? {} : { highlight: highlight ?? null }), ...(raised === scriptOf(usual) || raised === undefined ? {} : { raised }),
   }
 }
 const cssOf = ({ bold, italic, underline, strike, colour, highlight, raised, size, font }: TextStyleInput): string => [
