@@ -1,0 +1,83 @@
+{
+  "id": "HOST-2242",
+  "specification": "docs/coordination/units/addins/HOST-2242.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "468f66710ce77f8b93d114183c74c1a013e7b10af04772853aca9c403950993d"
+    },
+    {
+      "path": "packages/office-addins/src/excel/shapes.ts",
+      "digest": "ca2c83530fe8b0bc5ac5a454cc1fc1dfccd54d7237205963c640174e8b7dac4f"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "cd182a5ff4f1709e4fb311c8145bd16cdab5e90e4710a1d9787224c1d0919344"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "bc3cda57da5073634b95725d9e89339f8219ad3ca40f716bb585205cdb79e2fc"
+    },
+    {
+      "path": "packages/office-addins/src/model/projection.ts",
+      "digest": "55d282fe71e5bcfa6507647bf521c27f718f7a14648703af7b4f98e29b1976e4"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "9d68c63e4f6bd0dda896668ac89f87aa0bb9674930d3c652c60cb723132d1313"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/managed.test.ts",
+      "title": "H03 retains a milestone and task when the selection later changes [cap:HOST-2242]",
+      "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
+      "covers": [
+        "behavior",
+        "persist"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Serial anchored milestone and activity"
+  ],
+  "limitations": [
+    "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
+    "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",
+  "redProof": {
+    "id": "HOST-2242",
+    "kind": "red",
+    "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H03 retains a milestone and task when the selection later changes [cap:HOST-2242]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "expected": "projections: [ 'image', 'group' ]",
+    "fixture": "Serial anchored milestone and activity",
+    "run": "managed-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+      "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    }
+  ],
+  "red": {
+    "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H03 retains a milestone and task when the selection later changes [cap:HOST-2242]"
+  }
+}

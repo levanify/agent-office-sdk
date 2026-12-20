@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "35633804a702167db8d15a7ea1bfb68786759f18e2d7e4c1263031725087aee0"
+      "digest": "9d68c63e4f6bd0dda896668ac89f87aa0bb9674930d3c652c60cb723132d1313"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
