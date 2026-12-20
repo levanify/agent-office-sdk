@@ -1,4 +1,7 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { setLayer } from '../edits/layers/set-layer.ts'
+import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
+import type { Groups } from './optional-content.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
 import { Retarget, SetLinkTarget, type LinkWriter, type PageLink } from '../model/links.ts'
 import { visibleLinks, type Annotation } from './page-links.ts'
@@ -10,8 +13,10 @@ import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
-type Writer = LinkWriter & OutlineWriter
+type Writer = LayerWriter & LinkWriter & OutlineWriter
 export interface PdfDraft {
+  readonly layers: () => readonly Layer[]
+  readonly setLayer: (request: SetLayer) => number | Refusal
   readonly setLinkTarget: (request: SetLinkTarget) => number | Refusal
   readonly links: () => readonly PageLink[]
   readonly setBookmarks: (request: SetBookmarks) => number | Refusal
@@ -21,7 +26,7 @@ export interface PdfDraft {
   readonly save: () => Uint8Array | Refusal
 }
 
-export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: readonly Annotation[], role: Role, context: Context): PdfDraft | Refusal {
+export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: readonly Annotation[], groups: Groups, role: Role, context: Context): PdfDraft | Refusal {
   if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   const data = readOutline(file, pages)
   if (isRefusal(data)) return data
@@ -32,7 +37,10 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   let outline = initial, revision = 0
   const numbers = new Map(targets.map((id, i) => [id, i + 1]))
   const links = new Map(annotations.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
+  let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
+    get layers() { return layers },
+    changeLayer: (update) => { layers = updated(layers, update) },
     targets, links,
     get outline() { return outline },
     replace: (value) => { outline = value },
@@ -56,7 +64,7 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   function travel(redo: boolean): number | Refusal {
     const from = redo ? future : past, to = redo ? past : future, step = from.at(-1)
     if (step === undefined) return refuse('invalid', 'There is no such change')
-    const prepared = step.edit === setLinkTarget.name ? setLinkTarget.confirm(state, step.recorded) : restoreBookmarks.confirm(state, step.recorded)
+    const prepared = step.edit === setLayer.name ? setLayer.confirm(state, step.recorded) : step.edit === setLinkTarget.name ? setLinkTarget.confirm(state, step.recorded) : restoreBookmarks.confirm(state, step.recorded)
     if (isRefusal(prepared)) return prepared
     const inverse = prepared.run(state)
     if (isRefusal(inverse)) return inverse
@@ -65,6 +73,16 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     return ++revision
   }
   return {
+    layers: () => layers.map((item) => ({ ...item })),
+    setLayer: (request) => {
+      const parsed = SetLayer.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a layer, visibility or position and a revision')
+      const { revision: base, ...change } = parsed.data
+      const ready = setLayer.prepare(state, change, context)
+      if (isRefusal(ready)) return ready
+      const { before, after } = LayerUpdate.parse(ready.recorded)
+      return apply(ready, base, before.next === after.next && before.view === after.view && before.print === after.print)
+    },
     bookmarks,
     setBookmarks: (request) => {
       const parsed = SetBookmarks.safeParse(request)
@@ -88,7 +106,11 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     redo: () => travel(true),
     save: () => {
       const changed = current().filter((item, index) => item !== annotations[index])
-      return same(initial, outline) && changed.length === 0 ? file.bytes.slice() : savePdf(file, pages, bodies, bookmarks(), changed)
+      const original = [...groups.values()].every((item, i) => {
+        const layer = layers[i]
+        return layer !== undefined && item.id === layer.id && matches(item, layer)
+      })
+      return original && same(initial, outline) && changed.length === 0 ? file.bytes.slice() : savePdf(file, pages, bodies, bookmarks(), changed, groups, layers)
     },
   }
 }

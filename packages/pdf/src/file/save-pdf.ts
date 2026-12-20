@@ -1,4 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
+import type { Layer } from '../model/layers.ts'
+import { layerObjects, type Groups } from './optional-content.ts'
 import type { Bookmark } from '../model/outline.ts'
 import { invalid, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
 import { outlineObjects } from './outlines.ts'
@@ -22,7 +24,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>): rea
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const limit = file.count - removed.size
-  if (file.trailer.size !== 2 || file.trailer.get('/Size') !== file.count + 1 || catalog.stream !== undefined || catalog.fields.size !== (removed.size === 0 ? 2 : 3)) return unsupported()
+  if (file.trailer.size !== 2 || file.trailer.get('/Size') !== file.count + 1 || catalog.stream !== undefined || [...catalog.fields.keys()].some((key) => !['/Type', '/Pages', '/Outlines', '/OCProperties'].includes(key))) return unsupported()
   for (let i = limit + 1; i <= file.count; i++) if (!removed.has(`${i} 0 R`)) return unsupported()
   const bodies: Uint8Array[] = []
   let remaining = file.bytes.length
@@ -41,7 +43,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>): rea
   return bodies
 }
 
-export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[], changed: readonly Annotation[]): Uint8Array | Refusal {
+export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[]): Uint8Array | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const pageTree = reference(catalog.fields.get('/Pages'))
@@ -57,15 +59,17 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
     length += bytes.length + 1
   }
   const link = entries.length === 0 ? '' : ` /Outlines ${root} 0 R`
+  const optional = layerObjects(groups, layers)
   const replacements = new Map(changed.map((item) => [item.ref, item]))
   for (const [i, body] of bodies.entries()) {
     const ref = `${i + 1} 0 R`
-    const item = replacements.get(ref)
-    if (item !== undefined) {
+    const item = replacements.get(ref), group = optional.objects.get(ref)
+    if (group !== undefined) add(ascii(`${i + 1} 0 obj\n${group}\nendobj`))
+    else if (item !== undefined) {
       const dest = pages[item.target - 1]
       if (dest === undefined) return invalid()
       add(ascii(`${i + 1} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${item.rect.join(' ')}] /Border [0 0 0] /Dest [${dest.id} /Fit] >>\nendobj`))
-    } else if (ref === file.root) add(ascii(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link} >>\nendobj`))
+    } else if (ref === file.root) add(ascii(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog} >>\nendobj`))
     else add(body)
   }
   for (const [i, body] of outlines.entries()) add(ascii(`${root + i} 0 obj\n${body}\nendobj`))

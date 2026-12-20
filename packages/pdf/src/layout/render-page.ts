@@ -8,6 +8,7 @@ import type { Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
 
 const Request = z.strictObject({
+  intent: z.enum(['view', 'print']).default('view'),
   page: z.int().positive(), scale: z.number().positive().max(16).default(1),
   region: z.strictObject({ x: z.number().nonnegative(), y: z.number().nonnegative(), width: z.number().positive(), height: z.number().positive() }).optional(),
 })
@@ -21,7 +22,7 @@ export function renderPage(pages: readonly Sheet[], resolve: Resolve, request: P
   const { width: w, height: h } = dimensions(sheet), area = region ?? { x: 0, y: 0, width: w, height: h }
   const width = area.width * scale, height = area.height * scale
   if (area.x + area.width > w || area.y + area.height > h || width < 1 || height < 1 || width > 16384 || height > 16384 || width * height > 16777216) return refuse('invalid', 'Choose a smaller region within the page or adjust the scale')
-  const { image, media } = pageImages(sheet.resources, resolve), inside = commands(sheet, resolve, image)
+  const { image, media } = pageImages(sheet.resources, resolve), inside = commands(sheet, resolve, image, parsed.data.intent)
   if (isRefusal(inside)) return inside
   const matrix = transform(sheet, scale, area.x, area.y)
   return { id: sheet.id, matrix, media, drawing: { title: `Page ${page}`, sourceNumber: page, width, height, notExact: [], instructions: [{ kind: 'clip', path: rectangle(0, 0, width, height), inside: [{ kind: 'group', matrix, inside }] }] } }
