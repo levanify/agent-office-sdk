@@ -77,6 +77,24 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S25 toggles a custom checkbox from the grid and exposes the recalculated result to an agent', async () => {
+    const id = await model('Checklist'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const range = 'Sheet1!D4:D6', place = 'Sheet1!D4:E4'
+    await mcp.edit(id, [
+      { edit: 'setCells', at: 'Sheet1!D4', values: [['Pending', '=COUNTIF(D4:D6,"Done")']] },
+      { edit: 'setInputRule', range, rule: { allow: 'checkbox', checked: 'Done', unchecked: 'Pending' } },
+    ])
+    const { page, context } = await opens(boss, id)
+    try {
+      await toCell(page, 'D4')
+      await page.getByRole('checkbox', { name: 'Pending', exact: true }).check({ timeout: 8000 })
+      await until(() => cellsOf(http, id, place), [['Done', 1]], 10)
+      expect(await mcp.do('fetch', { id, what: 'content', place: 'Sheet1!D4' })).toMatchObject({ cells: [[{ checkbox: { on: true, checked: 'Done', unchecked: 'Pending' } }]] })
+      await page.getByRole('checkbox', { name: 'Done', exact: true }).uncheck({ timeout: 8000 })
+      await until(() => cellsOf(http, id, place), [['Pending', 0]], 10)
+    } finally { await context.close() }
+  })
+
   it('S28 draws two shapes, labels one over HTTP and connects the pair over MCP', async () => {
     const id = await model('Process'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const { page, context } = await opens(boss, id)

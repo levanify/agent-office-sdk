@@ -167,3 +167,28 @@ it('S13 S11 filters by colour on a range or table and exports the matching diffe
     for (const b of [book, copy, reloaded]) b.dispose()
   }
 })
+
+it('S25 stores two custom checkbox values and recalculates totals after toggling and undo', () => {
+  const book = workbooks.create('Tasks', author()), range = 'Sheet1!A1:A3'
+  const rule = { allow: 'checkbox', checked: 'Done', unchecked: 'Waiting' } as const
+  done(book.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [['Done', '=COUNTIF(A1:A3,"Done")'], ['Waiting']] },
+    { edit: 'setInputRule', range, rule },
+  ]))
+  const check = (file: Book, n: number) => {
+    const cells = read(file, 'Sheet1!A1:B3')
+    expect(cells[0]?.[1]?.value).toBe(n)
+    expect(cells[1]?.[0]).toMatchObject({ checkbox: { checked: 'Done', unchecked: 'Waiting', on: n === 2 } })
+    expect(cells[2]?.[0]).toMatchObject({ state: 'empty', checkbox: { on: false } })
+  }
+  check(book, 1)
+  expect(part(book)).toContain('Done,Waiting')
+  const file = reopened(book)
+  check(file, 1)
+  done(done(file.range('Sheet1!A2')).set([['Done']]))
+  check(file, 2)
+  done(file.undo())
+  check(file, 1)
+  expect(file.edit([{ edit: 'setInputRule', range, rule: { ...rule, checked: 'waiting' } }])).toHaveProperty('refused', 'invalid')
+  for (const item of [book, file]) item.dispose()
+})
