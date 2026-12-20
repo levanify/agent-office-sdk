@@ -1,0 +1,11 @@
+{
+  "id": "FN-DECIMAL",
+  "kind": "red",
+  "build": "d23e2175932ebee0813786aeb9ddbc8b6a35dcb2",
+  "run": "radix-red-all",
+  "fixture": "DECIMAL on independent conversion values and bounds",
+  "expected": "expected null to be ",
+  "actual": "AssertionError: expected null to be 255 // Object.is equality",
+  "file": "packages/sheet/src/calculator/number-conversions.test.ts",
+  "title": "N05 verifies DECIMAL against independently recalculated values and domain errors [cap:FN-DECIMAL]"
+}
