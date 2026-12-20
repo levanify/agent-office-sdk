@@ -80,3 +80,7 @@ Compose must start its isolated secret initializer with Bun and disable automati
 ### M04 — deployment source evidence
 
 The expanded coverage check must fingerprint Dockerfiles, Compose files and shell entry points under packaging, including the startup, backup and restore commands. A file omitted from the immutable historical inventory is newly tracked work. Require its current digest and associated claim. Preserve the original baseline and continue excluding generated distribution folders.
+
+### V01 and WORK-H4 — local startup recovery
+
+When the app has no built entry page, the local command must exit with status 1 before starting Docker, reading a trial file or using a database. Tell the operator to run the Bun workspace build that produces the missing page. When a local database comes from an incompatible migration, retain its data, give the migration history command first, and use the Bun start command in the optional reset instructions. The diagnostic must never perform a reset. Exercise startup in a temporary checkout with only Bun available and no inherited credentials.
