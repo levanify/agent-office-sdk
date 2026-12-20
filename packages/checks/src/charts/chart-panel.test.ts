@@ -82,3 +82,24 @@ describe('the panel that changes a chart', () => {
     expect([shownInk(theme, { theme: 'dark1' }), shownInk(theme, '#ABCDEF'), shownInk(theme, undefined)]).toEqual(['#000000', '#abcdef', undefined])
   })
 })
+
+it('D12 H14 reports fitted series and error amounts in deck and workbook panels after editing and clearing', () => {
+  for (const { chart, run } of [onSlide('line', firstNumbers.table), onSheet('column', { range: 'Sheet1!A1:C4' })]) {
+    const result = run(setSeries(chart, 1, { fit: 'linear', errors: { percent: 5 } }))
+    expect(result.series[0]).toMatchObject({ analysis: { fit: 'linear', errors: { percent: 5 } } })
+    expect(result.notes.join(' ')).toContain('5%')
+    expect(run(setSeries(chart, 1, { errors: { fixed: 10 } })).series[0]).toMatchObject({ analysis: { fit: 'linear', errors: { fixed: 10 } } })
+    expect(run(setSeries(chart, 1, { fit: null, errors: null })).series[0]?.analysis).toEqual({})
+  }
+})
+
+it('D12 S03 keeps both error amounts with their point when a slide is reordered or a source row is removed', () => {
+  const slide = onSlide('line', { labels: ['May', 'June', 'July'], series: [{ name: 'Sales', values: [14, 12, 18] }] })
+  const sheet = onSheet('column', { range: 'Sheet1!A1:C4' })
+  const errors = { plus: [1, 2, 3], minus: [3, 5, 7] }
+  for (const { chart, run } of [slide, sheet]) expect(run(setSeries(chart, 1, { errors })).series[0]?.analysis.errors).toEqual(errors)
+  const changed = slide.run(setChartData(slide.chart, { labels: ['July', 'June', 'May'], series: [{ name: 'Sales', values: [18, 12, 14] }] }))
+  expect(changed.series[0]?.analysis.errors).toEqual({ plus: [3, 2, 1], minus: [7, 5, 3] })
+  const shorter = sheet.run({ edit: 'deleteRows', rows: 'Sheet1!3:3' })
+  expect(shorter.series[0]?.analysis.errors).toEqual({ plus: [1, 3], minus: [3, 7] })
+})

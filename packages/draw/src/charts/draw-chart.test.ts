@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ChartShelf, shelfContext } from '../changing/chart-shelf.ts'
 import { addChart } from '../edits/chart/add-chart.ts'
+import { setSeries } from '../edits/chart/set-series.ts'
 import { setAxis } from '../edits/chart/set-axis.ts'
 import { setChartStyle } from '../edits/chart/set-chart-style.ts'
 import { setChartText } from '../edits/chart/set-chart-text.ts'
@@ -125,7 +126,8 @@ describe('drawing charts', () => {
       expect(drawn.instructions.length, kind).toBeGreaterThan(3)
     }
   })
-  const one = (values: readonly (number | null)[]): object => ({ labels: values.map((_, i) => `L${i}`), series: [{ name: 'One', values }] }), numbers = (path: string): readonly number[] => [...path.matchAll(/-?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|NaN|Infinity)/g)].map(([n]) => Number(n))
+  const one = (values: readonly (number | null)[]): object => ({ labels: values.map((_, i) => `L${i}`), series: [{ name: 'One', values }] })
+  const numbers = (path: string): readonly number[] => [...path.matchAll(/-?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|NaN|Infinity)/g)].map(([n]) => Number(n))
   const ticksOf = (seen: Seen): readonly string[] => seen.texts.filter((t) => /^-?[\d.]+$/.test(t.text) && t.x < 60).map((t) => t.text)
   it('H14 writes the number of each line of the axis, also where they stand half a step apart', () => {
     expect(ticksOf(look('line', one([1, 2, 3])))).toEqual(['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5'])
@@ -195,5 +197,48 @@ describe('drawing charts', () => {
   it('H14 keeps the labels of a pie with many slices inside the chart, and beside the pie', () => {
     const { texts } = look('pie', one(Array.from({ length: 60 }, (_, i) => i + 1)), change(setChartText, { labels: { shows: ['value'], place: 'outside_end' } }))
     for (const t of texts) expect(t.y > 0 && t.y < 288, `${t.text} at ${t.y}`).toBe(true)
+  })
+
+  it('H14 draws an editable linear fit and paired errors skipping the missing point after Office exchange', () => {
+    const intervals = { minus: [2, 3, 4, 1], plus: [4, 3, 8, 6] }
+    const data = { labels: ['A', 'B', 'C', 'D'], series: [{ name: 'Volume', values: [10, null, 14, 16] }] }
+    const add = change(setSeries, { series: 'Volume', fit: 'linear', errors: intervals })
+    const { paths, chart } = look('line', data, add)
+    const plot = chart.spec.plot, saved = plot.kind === 'axes' ? plot.groups[0].series[0].kept.map((e) => e.name) : []
+    expect(saved).toEqual(expect.arrayContaining(['c:trendline', 'c:errBars']))
+    const bars = paths.filter((p) => p.clipped && p.path.split('M').length === 4 && p.wide === 1)
+    expect(bars).toHaveLength(3)
+    const heights = bars.map((bar) => { const [, a = 0, , b = 0] = numbers(bar.path); return Math.abs(a - b) })
+    expect((heights[1] ?? 0) / (heights[0] ?? 1)).toBeCloseTo(2)
+    const trend = paths.find((p) => p.clipped && p.wide === 1.5)
+    const [x = 0, y = 0, endX = 0, endY = 0] = numbers(trend?.path ?? '')
+    expect(endX).toBeGreaterThan(x)
+    expect(y - endY).toBeCloseTo(heights[0] ?? 0)
+    const cleared = look('line', data, (shelf) => { add(shelf); change(setSeries, { series: 'Volume', errors: null, fit: null })(shelf) })
+    expect(cleared.paths).toEqual(look('line', data).paths)
+    const invalid = (input: object) => (shelf: ChartShelf): void => {
+      expect(setSeries.prepare(shelf, { chart: shelf.names[0], series: 'Volume', ...input }, shelfContext())).toMatchObject({ refused: 'invalid' })
+    }
+    look('line', data, invalid({ errors: { ...intervals, plus: [1] } }))
+    look('pie', data, invalid({ fit: 'linear' }))
+  })
+
+  it('H14 preserves imported fits, captions and formatting when a linear fit is enabled twice or removed', () => {
+    const imported = element('c:trendline', {}, [element('c:name', {}, ['Forecast']), element('c:trendlineType', { val: 'exp' })])
+    const linear = element('c:trendline', {}, [element('c:name', {}, ['Base case']), element('c:trendlineType', { val: 'linear' }), element('c:dispEq', { val: '1' })])
+    for (const fit of ['linear', null]) {
+      const { chart } = look('line', one([1, 2, 3]), (shelf) => {
+        const name = shelf.names[0] ?? '', files = shelf.charts.files(name)
+        if (files === undefined) throw new Error('Missing chart')
+        const xml = within(files.xml, 'c:ser', (s) => {
+          const at = s.children.findIndex((part) => typeof part !== 'string' && part.name === 'c:cat')
+          return { ...s, children: [...s.children.slice(0, at), imported, linear, ...s.children.slice(at)] }
+        })
+        shelf.charts.put(name, { ...files, xml })
+        change(setSeries, { series: 1, fit, errors: { fixed: 1 } })(shelf)
+      })
+      const kept = chart.spec.plot.kind === 'axes' ? chart.spec.plot.groups[0].series[0].kept : []
+      expect(kept.filter((e) => e.name === 'c:trendline')).toEqual(fit === null ? [imported] : [imported, linear])
+    }
   })
 })
