@@ -73,9 +73,12 @@
   ],
   "red": {
     "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]",
-    "assertion": "DEGREES(0): expected null to be +0 // Object.is equality"
+    "file": "packages/sheet/src/calculator/number-steps.test.ts",
+    "title": "N05 preserves coercion and error boundaries in numeric transforms [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-RADIANS] [cap:FN-DEGREES] [cap:FN-SQRTPI]",
+    "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,number-steps}.test.ts packages/checks/src/server/rounding-round-trip.test.ts -t \"independent numeric examples|rounding boundaries|numeric transforms|array steps|mathematical spellings|sign change across\" --maxWorkers=1",
+    "log": ".local/evidence/steps-red.log",
+    "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -130,5 +133,25 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "title": "N05 preserves coercion and error boundaries in numeric transforms [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-RADIANS] [cap:FN-DEGREES] [cap:FN-SQRTPI]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,number-steps}.test.ts packages/checks/src/server/rounding-round-trip.test.ts -t \"independent numeric examples|rounding boundaries|numeric transforms|array steps|mathematical spellings|sign change across\" --maxWorkers=1",
+      "log": ".local/evidence/steps-red.log",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]",
+    "assertion": "DEGREES(0): expected null to be +0 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }

@@ -111,9 +111,12 @@
   ],
   "red": {
     "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares MUNIT with independent matrix results [cap:FN-MUNIT]",
-    "assertion": "SUM(MUNIT(1)): expected null to be 1 // Object.is equality"
+    "file": "packages/sheet/src/calculator/matrix-calculations.test.ts",
+    "title": "N12 recovers a blocked identity and clears the former matrix footprint [cap:FN-MUNIT] [cap:FN-MDETERM]",
+    "assertion": "AssertionError: expected [ null, 'busy' ] to deeply equal [ '#SPILL!', 'busy' ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+    "log": ".local/evidence/matrix-red.log",
+    "digest": "94af5129c8c9b62e67452c45cc0a29792b8e5d6681c9f37516f552629d34bed4"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -159,5 +162,61 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+      "file": "packages/sheet/src/calculator/matrix-calculations.test.ts",
+      "title": "N12 recovers a blocked identity and clears the former matrix footprint [cap:FN-MUNIT] [cap:FN-MDETERM]",
+      "assertion": "AssertionError: expected [ null, 'busy' ] to deeply equal [ '#SPILL!', 'busy' ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+      "log": ".local/evidence/matrix-red.log",
+      "digest": "94af5129c8c9b62e67452c45cc0a29792b8e5d6681c9f37516f552629d34bed4"
+    },
+    {
+      "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+      "file": "packages/sheet/src/calculator/matrix-calculations.test.ts",
+      "title": "N05 preserves an input through identity multiplication and tracks exchanged rows [cap:FN-MUNIT] [cap:FN-MDETERM]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 1, 2, 3, 4, -2 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+      "log": ".local/evidence/matrix-red.log",
+      "digest": "94af5129c8c9b62e67452c45cc0a29792b8e5d6681c9f37516f552629d34bed4"
+    },
+    {
+      "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+      "file": "packages/sheet/src/calculator/matrix-calculations.test.ts",
+      "title": "N05 checks matrix function boundaries [cap:FN-MUNIT] [cap:FN-MDETERM]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+      "log": ".local/evidence/matrix-red.log",
+      "digest": "94af5129c8c9b62e67452c45cc0a29792b8e5d6681c9f37516f552629d34bed4"
+    },
+    {
+      "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+      "file": "packages/checks/src/server/matrix-round-trip.test.ts",
+      "title": "N05 recalculates matrix results on XLSX reopen [cap:FN-MDETERM] [cap:FN-MUNIT]",
+      "assertion": "Error: We cannot calculate MDETERM yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+      "log": ".local/evidence/matrix-red.log",
+      "digest": "a374f5a465c625116a133a94842a44cf1ff7780ba9db37303344f8d315c9c2d1"
+    },
+    {
+      "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+      "file": "packages/checks/src/server/matrix-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent matrix edits in an independent copy [cap:FN-MDETERM] [cap:FN-MUNIT]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,matrix-calculations}.test.ts packages/checks/src/server/matrix-round-trip.test.ts -t 'FN-(MUNIT|MDETERM)\\]' --maxWorkers=1",
+      "log": ".local/evidence/matrix-red.log",
+      "digest": "a374f5a465c625116a133a94842a44cf1ff7780ba9db37303344f8d315c9c2d1"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "62c180c8cd3b3f5d32b3238b336c9c1e048a80d5",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares MUNIT with independent matrix results [cap:FN-MUNIT]",
+    "assertion": "SUM(MUNIT(1)): expected null to be 1 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }

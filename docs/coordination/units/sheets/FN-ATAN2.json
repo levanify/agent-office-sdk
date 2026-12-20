@@ -94,9 +94,12 @@
   ],
   "red": {
     "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]",
-    "assertion": "ATAN2(1,0): expected null to be +0 // Object.is equality"
+    "file": "packages/sheet/src/calculator/inverse-angles.test.ts",
+    "title": "N05 updates direction arrays and retains complex quadrants [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ATAN] [cap:FN-ACOT] [cap:FN-ATAN2]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 180, -90, -45, 135, 135 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,inverse-angles}.test.ts packages/checks/src/server/angle-round-trip.test.ts -t 'independent radian values|invalid directions|direction arrays|recalculates angles|concurrent angle edits' --maxWorkers=1",
+    "log": ".local/evidence/angles-red.log",
+    "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -148,5 +151,52 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+      "file": "packages/sheet/src/calculator/inverse-angles.test.ts",
+      "title": "N05 updates direction arrays and retains complex quadrants [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ATAN] [cap:FN-ACOT] [cap:FN-ATAN2]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 180, -90, -45, 135, 135 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,inverse-angles}.test.ts packages/checks/src/server/angle-round-trip.test.ts -t 'independent radian values|invalid directions|direction arrays|recalculates angles|concurrent angle edits' --maxWorkers=1",
+      "log": ".local/evidence/angles-red.log",
+      "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4"
+    },
+    {
+      "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+      "file": "packages/sheet/src/calculator/inverse-angles.test.ts",
+      "title": "N05 rejects invalid directions and preserves angle boundaries [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ATAN] [cap:FN-ACOT] [cap:FN-ATAN2]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,inverse-angles}.test.ts packages/checks/src/server/angle-round-trip.test.ts -t 'independent radian values|invalid directions|direction arrays|recalculates angles|concurrent angle edits' --maxWorkers=1",
+      "log": ".local/evidence/angles-red.log",
+      "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4"
+    },
+    {
+      "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+      "file": "packages/checks/src/server/angle-round-trip.test.ts",
+      "title": "N05 recalculates angles on XLSX reopen [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ACOT] [cap:FN-ATAN] [cap:FN-ATAN2]",
+      "assertion": "Error: We cannot calculate ACOS yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,inverse-angles}.test.ts packages/checks/src/server/angle-round-trip.test.ts -t 'independent radian values|invalid directions|direction arrays|recalculates angles|concurrent angle edits' --maxWorkers=1",
+      "log": ".local/evidence/angles-red.log",
+      "digest": "7193019a7beddee7c0b45ee993d45ee0e74f0ae601401b32402eec4b270167e8"
+    },
+    {
+      "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+      "file": "packages/checks/src/server/angle-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent angle edits in an independent copy [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ACOT] [cap:FN-ATAN] [cap:FN-ATAN2]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,inverse-angles}.test.ts packages/checks/src/server/angle-round-trip.test.ts -t 'independent radian values|invalid directions|direction arrays|recalculates angles|concurrent angle edits' --maxWorkers=1",
+      "log": ".local/evidence/angles-red.log",
+      "digest": "7193019a7beddee7c0b45ee993d45ee0e74f0ae601401b32402eec4b270167e8"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]",
+    "assertion": "ATAN2(1,0): expected null to be +0 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }

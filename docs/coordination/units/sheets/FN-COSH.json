@@ -106,9 +106,12 @@
   ],
   "red": {
     "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 checks COSH against independent hyperbolic values [cap:FN-COSH]",
-    "assertion": "COSH(-30): expected null to be 5343237290760 // Object.is equality"
+    "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+    "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null, …(5) ] to deeply equal [ +0, 1, +0, '#DIV/0!', …(6) ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+    "log": ".local/evidence/hyper-red.log",
+    "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -158,5 +161,34 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null, …(5) ] to deeply equal [ +0, 1, +0, '#DIV/0!', …(6) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+      "log": ".local/evidence/hyper-red.log",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
+    },
+    {
+      "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "title": "N05 handles hyperbolic input boundaries and errors [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+      "log": ".local/evidence/hyper-red.log",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks COSH against independent hyperbolic values [cap:FN-COSH]",
+    "assertion": "COSH(-30): expected null to be 5343237290760 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }

@@ -119,6 +119,12 @@
         "import",
         "export",
         "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/native-counts.data.ts",
+          "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
+        }
       ]
     }
   ],
@@ -126,7 +132,10 @@
     "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
     "file": "packages/checks/src/server/native-counts.test.ts",
     "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
-    "assertion": "AssertionError: calculated A82 =COMBIN(12,6): expected 924 to be 923.9999999999998 // Object.is equality"
+    "assertion": "AssertionError: calculated A82 =COMBIN(12,6): expected 924 to be 923.9999999999998 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+    "log": ".local/evidence/native-red.log",
+    "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -213,5 +222,19 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "assertion": "AssertionError: calculated A82 =COMBIN(12,6): expected 924 to be 923.9999999999998 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+      "log": ".local/evidence/native-red.log",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
+    }
+  ],
+  "preflightPending": [
+    "native-counts.data.ts requires factory support"
+  ]
 }

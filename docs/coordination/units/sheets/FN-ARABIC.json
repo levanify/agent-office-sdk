@@ -104,7 +104,10 @@
     "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
     "file": "packages/sheet/src/calculator/numerals.test.ts",
     "title": "N05 reads decimal values from Roman numerals [cap:FN-ARABIC]",
-    "assertion": "AssertionError: ARABIC(\"\"): expected null to be +0 // Object.is equality"
+    "assertion": "AssertionError: ARABIC(\"\"): expected null to be +0 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+    "log": ".local/evidence/roman-red.log",
+    "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -140,5 +143,52 @@
       ".local/evidence/roman-types.log"
     ]
   },
-  "implementationBuild": "76f31df2c26b068f5a95b353bba7c466379d9464"
+  "implementationBuild": "76f31df2c26b068f5a95b353bba7c466379d9464",
+  "redAlternatives": [
+    {
+      "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "title": "N05 reads decimal values from Roman numerals [cap:FN-ARABIC]",
+      "assertion": "AssertionError: ARABIC(\"\"): expected null to be +0 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/roman-red.log",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878"
+    },
+    {
+      "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "title": "N12 recalculates numeral arrays across all five forms [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 'CDXCIX', 'LDVLIV', 'XDIX', …(2) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/roman-red.log",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878"
+    },
+    {
+      "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "title": "N05 checks numeral argument boundaries [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "assertion": "AssertionError: ROMAN(): expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/roman-red.log",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878"
+    },
+    {
+      "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+      "file": "packages/checks/src/server/numeral-round-trip.test.ts",
+      "title": "N05 recalculates numerals on XLSX reopen [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "assertion": "Error: We cannot calculate ROMAN yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/roman-red.log",
+      "digest": "7c623a8335096aeab6bcaaf8f964429bc921fbff2c44dc5377e4bb1107813c62"
+    },
+    {
+      "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+      "file": "packages/checks/src/server/numeral-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent numeral edits in an independent copy [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/numerals.test.ts packages/checks/src/server/numeral-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/roman-red.log",
+      "digest": "7c623a8335096aeab6bcaaf8f964429bc921fbff2c44dc5377e4bb1107813c62"
+    }
+  ]
 }

@@ -110,9 +110,12 @@
   ],
   "red": {
     "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]",
-    "assertion": "MULTINOMIAL(0): expected null to be 1 // Object.is equality"
+    "file": "packages/checks/src/server/integer-round-trip.test.ts",
+    "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+    "assertion": "Error: We cannot calculate GCD yet, so a formula with it is not written. Use other functions, or type the number",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+    "log": ".local/evidence/integer-red.log",
+    "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -162,5 +165,35 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "assertion": "Error: We cannot calculate GCD yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+      "log": ".local/evidence/integer-red.log",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
+    },
+    {
+      "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent integer edits in an independent copy [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+      "log": ".local/evidence/integer-red.log",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]",
+    "assertion": "MULTINOMIAL(0): expected null to be 1 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit",
+    "workbook refusal requires assertion replay"
+  ]
 }

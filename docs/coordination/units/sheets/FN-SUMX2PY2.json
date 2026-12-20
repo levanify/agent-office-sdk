@@ -102,9 +102,12 @@
   ],
   "red": {
     "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]",
-    "assertion": "SUMX2PY2({0},{0}): expected null to be +0 // Object.is equality"
+    "file": "packages/sheet/src/calculator/paired-sums.test.ts",
+    "title": "N05 updates paired sums without shifting unmatched positions [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+    "assertion": "AssertionError: expected [ null, null, null ] to deeply equal [ -7, 25, 1 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,paired-sums}.test.ts packages/checks/src/server/paired-round-trip.test.ts -t 'FN-SUMX' --maxWorkers=1",
+    "log": ".local/evidence/paired-red.log",
+    "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -149,5 +152,52 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+      "file": "packages/sheet/src/calculator/paired-sums.test.ts",
+      "title": "N05 updates paired sums without shifting unmatched positions [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "assertion": "AssertionError: expected [ null, null, null ] to deeply equal [ -7, 25, 1 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,paired-sums}.test.ts packages/checks/src/server/paired-round-trip.test.ts -t 'FN-SUMX' --maxWorkers=1",
+      "log": ".local/evidence/paired-red.log",
+      "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1"
+    },
+    {
+      "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+      "file": "packages/sheet/src/calculator/paired-sums.test.ts",
+      "title": "N05 checks paired sum boundaries [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,paired-sums}.test.ts packages/checks/src/server/paired-round-trip.test.ts -t 'FN-SUMX' --maxWorkers=1",
+      "log": ".local/evidence/paired-red.log",
+      "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1"
+    },
+    {
+      "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+      "file": "packages/checks/src/server/paired-round-trip.test.ts",
+      "title": "N05 recalculates paired results on XLSX reopen [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "assertion": "Error: We cannot calculate SUMX2MY2 yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,paired-sums}.test.ts packages/checks/src/server/paired-round-trip.test.ts -t 'FN-SUMX' --maxWorkers=1",
+      "log": ".local/evidence/paired-red.log",
+      "digest": "0040bf6af0ed56fb52f412f68e5acdc8a8d9f16a96435c82b25ca1245685c62d"
+    },
+    {
+      "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+      "file": "packages/checks/src/server/paired-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent paired edits in an independent copy [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,paired-sums}.test.ts packages/checks/src/server/paired-round-trip.test.ts -t 'FN-SUMX' --maxWorkers=1",
+      "log": ".local/evidence/paired-red.log",
+      "digest": "0040bf6af0ed56fb52f412f68e5acdc8a8d9f16a96435c82b25ca1245685c62d"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]",
+    "assertion": "SUMX2PY2({0},{0}): expected null to be +0 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }

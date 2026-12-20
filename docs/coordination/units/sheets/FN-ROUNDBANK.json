@@ -104,7 +104,10 @@
     "commit": "2ee37222205266ef984e51125b41329027f88f57",
     "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
     "title": "N05 rounds exact decimal ties to an even result [cap:FN-ROUNDBANK]",
-    "assertion": "AssertionError: ROUNDBANK(0,0): expected null to be +0 // Object.is equality"
+    "assertion": "AssertionError: ROUNDBANK(0,0): expected null to be +0 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+    "log": ".local/evidence/bank-red.log",
+    "digest": "4cb972538da1a90dcd8f85d6dea3c10a273a46364e8fcd255a81631d0e8b6afa"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -140,5 +143,52 @@
       ".local/evidence/bank-types.log"
     ]
   },
-  "implementationBuild": "25a67b68545f6b789bbe837cac790c1cafad52f9"
+  "implementationBuild": "25a67b68545f6b789bbe837cac790c1cafad52f9",
+  "redAlternatives": [
+    {
+      "commit": "2ee37222205266ef984e51125b41329027f88f57",
+      "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
+      "title": "N05 rounds exact decimal ties to an even result [cap:FN-ROUNDBANK]",
+      "assertion": "AssertionError: ROUNDBANK(0,0): expected null to be +0 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/bank-red.log",
+      "digest": "4cb972538da1a90dcd8f85d6dea3c10a273a46364e8fcd255a81631d0e8b6afa"
+    },
+    {
+      "commit": "2ee37222205266ef984e51125b41329027f88f57",
+      "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
+      "title": "N12 rerounds spilled values when the selected digit changes [cap:FN-ROUNDBANK]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 2, 4, -4, 6, 8 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/bank-red.log",
+      "digest": "4cb972538da1a90dcd8f85d6dea3c10a273a46364e8fcd255a81631d0e8b6afa"
+    },
+    {
+      "commit": "2ee37222205266ef984e51125b41329027f88f57",
+      "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
+      "title": "N05 checks half-even boundaries [cap:FN-ROUNDBANK]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/bank-red.log",
+      "digest": "4cb972538da1a90dcd8f85d6dea3c10a273a46364e8fcd255a81631d0e8b6afa"
+    },
+    {
+      "commit": "2ee37222205266ef984e51125b41329027f88f57",
+      "file": "packages/checks/src/server/bank-round-trip.test.ts",
+      "title": "N05 recalculates half-even rounding on XLSX reopen [cap:FN-ROUNDBANK]",
+      "assertion": "Error: We cannot calculate ROUNDBANK yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/bank-red.log",
+      "digest": "a2f25b71bc05b4f075869ca9415c092107ea26d8fded4fba96204b4c77460e2c"
+    },
+    {
+      "commit": "2ee37222205266ef984e51125b41329027f88f57",
+      "file": "packages/checks/src/server/bank-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent rounding edits in an independent copy [cap:FN-ROUNDBANK]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+      "log": ".local/evidence/bank-red.log",
+      "digest": "a2f25b71bc05b4f075869ca9415c092107ea26d8fded4fba96204b4c77460e2c"
+    }
+  ]
 }

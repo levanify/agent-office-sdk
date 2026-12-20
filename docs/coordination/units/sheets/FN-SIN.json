@@ -106,9 +106,12 @@
   ],
   "red": {
     "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
-    "file": "packages/sheet/src/calculator/every-function.test.ts",
-    "title": "N05 compares SIN at axes and large radian arguments [cap:FN-SIN]",
-    "assertion": "SIN(-134217727): expected null to be 0.955993328773 // Object.is equality"
+    "file": "packages/sheet/src/calculator/circular.test.ts",
+    "title": "N05 recalculates circular arrays across a singularity [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ +0, 1, +0, '#DIV/0!', '#DIV/0!', 1 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+    "log": ".local/evidence/circle-red.log",
+    "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
   },
   "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
@@ -154,5 +157,34 @@
       ".local/evidence/sync-lint.log",
       ".local/evidence/sync-types.log"
     ]
-  }
+  },
+  "redAlternatives": [
+    {
+      "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "title": "N05 recalculates circular arrays across a singularity [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ +0, 1, +0, '#DIV/0!', '#DIV/0!', 1 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+      "log": ".local/evidence/circle-red.log",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
+    },
+    {
+      "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "title": "N05 checks circular function boundaries [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+      "log": ".local/evidence/circle-red.log",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares SIN at axes and large radian arguments [cap:FN-SIN]",
+    "assertion": "SIN(-134217727): expected null to be 0.955993328773 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
 }
