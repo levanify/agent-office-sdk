@@ -57,13 +57,14 @@ export class Calls {
     if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
     return this.read(await this.#fitting(action, input, connection), reply)
   }
+  #still(identity: number): void {
+    if (!this.#life.open) throw new Failure('closed', 'This client has closed')
+    if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile')
+  }
   async send(asked: Asked): Promise<Answered> {
-    const identity = this.#identity, still = (): void => {
-      if (!this.#life.open) throw new Failure('closed', 'This client has closed')
-      if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile')
-    }
+    const identity = this.#identity, still = () => { this.#still(identity) }
     const ask = async (): Promise<Answered> => { still(); const answer = await this.#door.ask(asked); still(); return answer }
-    const answer = await this.#checked(await this.#tried(ask))
+    const answer = await this.#checked(await this.#tried(ask), identity)
     return { ...answer, text: async () => { const text = await answer.text(); still(); return text }, bytes: async () => { const bytes = await answer.bytes(); still(); return bytes } }
   }
   async #tried(ask: () => Promise<Answered>): Promise<Answered> {
@@ -85,24 +86,29 @@ export class Calls {
   }
 
   async #fitting(action: string, input: object, connection: string | undefined): Promise<Answered> {
-    const asked: Readonly<Record<string, unknown>> = { ...input }, ask = (body: object): Promise<Answered> => this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body), connection })
+    const identity = this.#identity, asked: Readonly<Record<string, unknown>> = { ...input }, ask = (body: object): Promise<Answered> => this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body), connection })
     try { return await ask(asked) } catch (error) {
       if (!(error instanceof Failure) || !mayBeOlder.includes(error.reason)) throw error
-      const server = await (this.#server ??= this.#described()), fits = server === undefined ? undefined : fitted(server, action, asked)
+      this.#still(identity)
+      const server = await (this.#server ??= this.#described(identity))
+      this.#still(identity)
+      const fits = server === undefined ? undefined : fitted(server, action, asked)
       if (fits === undefined) throw error
       return ask(fits)
     }
   }
-  async #described(): Promise<Described | undefined> {
+  async #described(identity: number): Promise<Described | undefined> {
     try { return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described) } catch (error) {
       if (!(error instanceof Failure)) throw error
-      this.#server = undefined
+      if (identity === this.#identity) this.#server = undefined
       return undefined
     }
   }
-  async #checked(answer: Answered): Promise<Answered> {
+  async #checked(answer: Answered, identity: number): Promise<Answered> {
     if (answer.status >= 200 && answer.status < 300) return answer
-    const said = Wrong.safeParse(readJson(await answer.text()))
+    const text = await answer.text()
+    this.#still(identity)
+    const said = Wrong.safeParse(readJson(text))
     const reason = said.data?.reason ?? said.data?.refused ?? said.data?.code ?? reasonOf(answer.status)
     if (answer.status === 401) this.#signedOut(reason === 'closed' ? said.data?.message : undefined)
     throw new Failure(reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason, said.data?.message ?? messageOf(answer.status))
