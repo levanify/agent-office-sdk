@@ -52,3 +52,16 @@ export function editCase(spec: Pick<Command, 'operation' | 'id'>, file: string, 
   if (host === 'document') return title.replace(prefix + edit + ' ', prefix + '%s ')
   return title.replace(prefix + edit + ' ', '${proves} ${edit} ').replace(/\([1-9]\d*\)$/, '(${i + 1})')
 }
+
+export function formulaDrift(names: readonly string[], specs: readonly string[], claims: readonly string[]): readonly string[] {
+  const installed = new Set<string>(), registered = new Set(specs), mapped = new Set(claims), errors: string[] = []
+  for (const name of names) {
+    const id = 'FN-' + name.replaceAll('.', '_')
+    if (installed.has(id)) errors.push(id + ' ambiguous formula name')
+    if (!registered.has(id)) errors.push(id + ' missing specification')
+    if (!mapped.has(id)) errors.push(id + ' missing behavioral claim')
+    installed.add(id)
+  }
+  for (const id of mapped) if (!installed.has(id)) errors.push(id + ' claimed but not installed')
+  return errors
+}

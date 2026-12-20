@@ -2,12 +2,13 @@ import { globSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { z } from 'zod'
+import { workbooks } from '@office/sheet'
 import { titlesIn } from '../release/all-tests.ts'
 import { linesIn } from '../release/plan.ts'
 import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
-import { editCase } from './commands.ts'
+import { editCase, formulaDrift } from './commands.ts'
 import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
 
 const told = z.object({ success: z.literal(true), testResults: z.array(z.object({
@@ -56,6 +57,10 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
   const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
+  errors.push(...formulaDrift(
+    workbooks.formulas().map((f) => f.name), specs.filter((s) => s.family === 'Formula').map((s) => s.id),
+    claims.filter((c) => bySpec.get(c.id)?.family === 'Formula').map((c) => c.id),
+  ))
   for (const one of ran ?? []) if (!/^[A-Z]\d{2} /.test(one.title)) errors.push(one.file + ' missing capability on ' + one.title)
   for (const claim of claims) {
     errors.push(...bindingErrors(claim, changed, retained))

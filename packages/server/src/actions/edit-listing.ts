@@ -24,13 +24,24 @@ export const folderListing = (names: string | undefined): Answer['body'] | Refus
 
 export function operationsOf(type: Served, role: Role | undefined, onlyReads: boolean, draft: boolean, name: string | undefined, after: string | undefined, limit: number): Answer['body'] | Refusal {
   const registered = type.edits.map((e) => e.name === renaming.name ? { ...e, input: renaming.takes, example: renaming.example, says: renaming.does } : e)
-  const all = registered.filter((e) => e.isSaid && (name === undefined || name === e.name || name === type.name + '.' + e.name)).toSorted((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
-  if (name !== undefined && all.length !== 1) return refuse('invalid', 'Choose one operation ID from the list of capabilities for this file')
+  const prefix = type.name + '.formula.', byFormula = name === 'formulas' || name?.startsWith(prefix) === true
+  const visible = registered.filter((edit) => edit.isSaid)
+  const write = visible.find((edit) => edit.name === 'setCells'), formulas = type.formulas ?? []
+  const all = byFormula && write !== undefined
+    ? formulas.filter((item) => name === 'formulas' || name === prefix + item.name).map((item) => ({
+      ...write, id: prefix + item.name, says: 'Use ' + item.syntax + ' in a formula string beginning with = in setCells values.',
+    }))
+    : visible.filter((e) => name === undefined || name === e.name || name === type.name + '.' + e.name)
+      .toSorted((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).map((edit) => ({
+        ...edit, id: type.name + '.' + edit.name,
+        says: edit === write && formulas.length > 0 ? edit.says + '. Fetch capabilities with place "formulas" for installed functions.' : edit.says,
+      }))
+  if (name !== undefined && (all.length === 0 || name !== 'formulas' && all.length !== 1)) return refuse('invalid', 'Choose one operation ID from the list of capabilities for this file')
   const start = Number(after ?? 0), page = all.slice(start, start + limit)
   const operations = page.map((e) => ({
-    id: type.name + '.' + e.name, name: e.name, version: e.version, action: 'edit', does: e.says, role: e.role, refuses: e.refuses,
+    id: e.id, name: e.name, version: e.version, action: 'edit', does: e.says, role: e.role, refuses: e.refuses,
     permission: onlyReads || draft && e.name === renaming.name ? 'denied' : role === undefined ? 'requires_file' : needs(role, e.role) === undefined ? 'allowed' : 'denied',
-    ...(name === undefined ? {} : { schema: z.toJSONSchema(e.input, { io: 'input' }), example: e.example }),
+    ...(name === undefined || name === 'formulas' ? {} : { schema: z.toJSONSchema(e.input, { io: 'input' }), ...(byFormula ? {} : { example: e.example }) }),
   }))
   return { operations, capabilities: { ...type.capabilities, endings: type.endings }, ...(start + page.length < all.length ? { next: String(start + page.length) } : {}) }
 }

@@ -1,7 +1,7 @@
 import type { SlideOutput } from '@office/core'
 import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
-import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, TrailOf, Written, Copy } from './served-type.ts'
+import type { FormulaListing, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, TrailOf, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
   readonly type: FileKind
@@ -45,6 +45,7 @@ export interface OpenFile {
 }
 export interface EditListing { readonly version: number; readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
 export interface Served {
+  readonly formulas?: readonly FormulaListing[]
   readonly capabilities: Readonly<Record<'office' | 'pages' | 'view' | 'links' | 'citations' | 'values', boolean>>
   readonly name: FileKind
   readonly common: readonly string[]
@@ -117,6 +118,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
     }
   }
   return Object.freeze({
+    ...(type.formulas === undefined ? {} : { formulas: type.formulas }),
     name: type.name, common: type.common, capabilities, endings: type.endings ?? [], readOffice: type.readOffice ?? noOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })), open,
     edits: type.core.edits.map((e) => ({ name: e.name, version: e.version, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
     records: [...type.core.edits, ...type.core.inverses].flatMap((s) => [s, ...s.older].map((o) => `${s.name} ${o.version}`)),

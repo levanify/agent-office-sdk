@@ -1,3 +1,4 @@
+import { formulaCatalog } from '../read/formula-catalog.ts'
 import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
 import { isRefusal, LocalSession, refuse, type CellFind, type FilterView, type DuplicateKeys, type SplitFields, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
 import { linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
@@ -125,6 +126,7 @@ export class WorkbookSession<Edit extends RawEdit> {
 }
 
 export class WorkbookFactory<Edit extends RawEdit> {
+  readonly formulas = formulaCatalog
   readonly #engine: Engine
   constructor(engine: Engine) { this.#engine = engine }
   create(title: string, host: WorkbookHost): WorkbookSession<Edit> { return this.open(this.#engine.empty(title), host) }

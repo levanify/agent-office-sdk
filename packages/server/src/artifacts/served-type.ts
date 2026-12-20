@@ -35,7 +35,9 @@ export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 type OptionalProvider<T> = T | { readonly [Key in keyof T]?: never }
 export type ServedType<Reader, Writer extends Reader> = ArtifactProvider<Reader, Writer> & OptionalProvider<OfficeProvider<Reader>> & OptionalProvider<LinkProvider<Reader>>
 
+export interface FormulaListing { readonly name: string; readonly syntax: string }
 interface ArtifactProvider<Reader, Writer extends Reader> {
+  readonly formulas?: readonly FormulaListing[]
   readonly name: FileKind
   readonly core: ArtifactType<string, Reader, Writer>
   readonly common: readonly string[]
