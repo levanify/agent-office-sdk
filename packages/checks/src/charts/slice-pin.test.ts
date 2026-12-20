@@ -57,3 +57,36 @@ it('H07 refuses ambiguous, empty and contradictory pins and can release a pin ex
   expect(facts(work)).not.toHaveProperty('slicePin')
   expect(facts(work)?.turned).toBe(270)
 })
+
+it('H05 retains the hole and pin on reselection and applies a simultaneous point edit [cap:TC12]', () => {
+  const work = chartIn.deck({ kind: 'doughnut', data: data([1, 3]) })
+  work.run('setChartStyle', { ...pin, hole: 37 })
+  const edit = { series: 'all', kind: 'doughnut', points: [{ point: 'East', label: 'Tracked' }] }
+  work.run('setSeries', edit)
+  work.run('setSeries', edit)
+  expect(writeXml(work.again().files().xml, false)).toContain('Tracked')
+  expect(facts(work)).toMatchObject({ hole: 37, slicePin: { series: 1, point: 1, endAt: 90 } })
+})
+
+it('H16 follows the visible sector through pie and doughnut conversions and subsequent refresh [cap:TC12]', () => {
+  const work = chartIn.deck({ kind: 'pie', data: data([1, 3]) })
+  work.run('setChartStyle', pin)
+  for (const kind of ['pie', 'doughnut', 'pie']) {
+    work.run('setSeries', { series: 'all', kind })
+    expect.soft(facts(work)).toMatchObject({ slicePin: { series: 1, point: 1, endAt: 90 } })
+  }
+  const next = work.again()
+  next.run('setChartData', { data: data([3, 1]) })
+  expect(writeXml(next.files().xml, false)).toContain('<c:firstSliceAng val="180"')
+})
+
+it('H05 releases a hidden ring pin on pie conversion and restores the original ring on undo [cap:TC12]', () => {
+  const work = chartIn.deck({ kind: 'doughnut', data: { labels: ['A', 'B'], series: [{ name: 'One', values: [1, 3] }, { name: 'Two', values: [3, 1] }] } })
+  const slicePin = { series: 2, point: 1, endAt: 90 }
+  work.run('setChartStyle', { slicePin, hole: 27 })
+  const change = work.run('setSeries', { series: 'all', kind: 'pie' })
+  expect(facts(work)).not.toHaveProperty('slicePin')
+  expect(facts(work)?.turned).toBe(180)
+  expect(change.undo()).toBeUndefined()
+  expect(facts(work)).toMatchObject({ hole: 27, turned: 180, slicePin })
+})
