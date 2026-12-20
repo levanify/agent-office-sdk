@@ -51,10 +51,19 @@ export function numberIn(text: string, options: { readonly date1904?: boolean; r
   if (parts !== null) return below === 0 ? undefined : (parts[1] === '-' ? -1 : 1) * (Number(parts[2]) + Number(parts[3]) / below)
   return momentIn(trimmed, options)
 }
-export function momentIn(trimmed: string, options: { readonly date1904?: boolean; readonly year?: number | undefined } = {}): number | undefined {
+function partsOf(trimmed: string, year: number | undefined): { readonly date: number | undefined; readonly time: number } | undefined {
   if (trimmed.length > longestMoment) return undefined
   const time = timeIn(trimmed)
-  if (time !== undefined) return time
-  const parts = /^(.*\S)\s+(\d{1,2}:\d{2}.*)$/.exec(trimmed), date = dateIn(parts?.[1] ?? trimmed, options.year), clock = parts === null ? 0 : timeIn(parts[2] ?? '')
-  return date === undefined || clock === undefined ? undefined : date - firstSerial(options.date1904 ?? false) + clock
+  if (time !== undefined) return { date: undefined, time }
+  const parts = /^(.*\S)\s+(\d{1,2}:\d{2}.*)$/.exec(trimmed), date = dateIn(parts?.[1] ?? trimmed, year), clock = parts === null ? 0 : timeIn(parts[2] ?? '')
+  return date === undefined || clock === undefined ? undefined : { date, time: clock }
+}
+export function clockIn(trimmed: string, year: number | undefined): number | undefined {
+  const parsed = partsOf(trimmed, year)
+  return parsed === undefined ? undefined : parsed.time % 1
+}
+export function momentIn(trimmed: string, options: { readonly date1904?: boolean; readonly year?: number | undefined } = {}): number | undefined {
+  const parsed = partsOf(trimmed, options.year)
+  if (parsed === undefined) return undefined
+  return parsed.date === undefined ? parsed.time : parsed.date - firstSerial(options.date1904 ?? false) + parsed.time
 }

@@ -89,6 +89,7 @@ export const functionHelp = {
   CUMPRINC: ['rate, nper, pv, start_period, end_period, type', 'Loan repaid between two periods'],
   DATE: ['year, month, day', 'A date from year, month and day'],
   DATEDIF: ['start_date, end_date, unit', 'Days, months or years between two dates'],
+  TIMEVALUE: ['time_text', 'The time as a fraction of a day, for example TIMEVALUE("12:00 PM") gives 0.5'],
   DATEVALUE: ['date_text', 'Turns a text into a date'],
   DAY: ['serial_number', 'The day of the month'],
   DAYS: ['end_date, start_date', 'Days between two dates'],

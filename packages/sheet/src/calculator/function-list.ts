@@ -1,3 +1,4 @@
+import { timevalue } from '../formulas/dates/timevalue.ts'
 import { arrayConstrain } from '../formulas/extensions/array-constrain.ts'
 import { flatten } from '../formulas/extensions/flatten.ts'
 import { finance } from './finance.ts'
@@ -218,7 +219,7 @@ import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
   ...engineering,
-  month, today, year, date, datedif, datevalue, day, days, days360, edate, eomonth,
+  month, today, year, date, datedif, datevalue, timevalue, day, days, days360, edate, eomonth,
   hour, isoweeknum, minute, networkdaysIntl, networkdays, now, second, time,
   weekday,
   weeknum,
