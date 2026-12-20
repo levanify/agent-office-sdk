@@ -19,7 +19,18 @@ describe('everything that one request did, taken back as one', () => {
     return who.send('edit', { id, request: idIn(basis, 'request'), seen: [idIn(basis, 'seen')], baseRevision: numberIn(basis), edits: [{ edit: 'setLine', at: 'L1', to: { text } }], changeId: who.changeId() })
   }
   const undoes = (who: Caller, of: string, changeId = who.changeId()) => who.send('undo', { of: [of], changeId })
-  const nameOf = async (who: Caller, folder: string): Promise<string | undefined> => listIn(await who.do('fetch', { id: acme.shared, what: 'items' }), 'items', Item).find((i) => i.id === folder)?.title
+  const nameOf = async (who: Caller, folder: string): Promise<string | undefined> => {
+    const cursors = new Set<string>()
+    let after: string | undefined
+    for (;;) {
+      const page = await who.do('fetch', { id: acme.shared, what: 'items', ...(after === undefined ? {} : { after }) })
+      const item = listIn(page, 'items', Item).find((row) => row.id === folder)
+      if (item !== undefined || page['next'] === undefined) return item?.title
+      after = z.string().parse(page['next'])
+      if (cursors.has(after)) throw new Error('The folder list repeated a cursor')
+      cursors.add(after)
+    }
+  }
   const did = async (who: Caller, name: string): Promise<Work> => {
     const one = await who.note(`${name} one`, ['before'], acme.shared), two = await who.note(`${name} two`, ['before'], acme.shared), folder = idIn(await who.do('create', { type: 'folder', title: `${name} before`, in: acme.shared }))
     const request = idIn(good(await writes(who, one, 'after')), 'request')
