@@ -10,12 +10,13 @@ function logGammaNearTwo(offset: number): number {
   return offset * logGammaSeries.reduceRight<number>((sum, term) => term + offset * sum, 0)
 }
 
+export function stirlingCorrection(x: number): number {
+  const inverse = 1 / x, square = inverse * inverse
+  return inverse * (1 / 12 + square * (-1 / 360 + square * (1 / 1260 + square * (-1 / 1680 + square / 1188))))
+}
+
 export function logGammaPositive(x: number): number {
-  if (x >= 12) {
-    const inverse = 1 / x, square = inverse * inverse
-    const correction = inverse * (1 / 12 + square * (-1 / 360 + square * (1 / 1260 + square * (-1 / 1680 + square / 1188))))
-    return (x - 0.5) * (logarithm(x) - 1) + 0.4189385332046727 + correction
-  }
+  if (x >= 12) return (x - 0.5) * (logarithm(x) - 1) + 0.4189385332046727 + stirlingCorrection(x)
   if (x < 0.5) return logGammaNearTwo(x) - logOnePlus(x) - logarithm(x)
   if (x < 1.5) return logGammaNearTwo(x - 1) - logOnePlus(x - 1)
   let shift = 0, argument = x
