@@ -7,7 +7,7 @@ interface Shape extends Bounds {
   readonly type: string
   readonly name: string
   readonly load: (fields: string) => void
-  readonly set: (data: Bounds & { readonly name?: string }) => void
+  readonly set: (data: Bounds & { readonly name?: string } | { readonly visible: boolean }) => void
   readonly fill: { readonly setSolidColor: (color: string) => void }
   readonly delete: () => void
 }

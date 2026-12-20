@@ -111,6 +111,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
         await save(saved)
         return candidate
       }
+      candidate.set({ visible: false })
       candidate.load('id')
       await context.sync()
       if (!writable() || !candidate.id) return interrupted()
@@ -120,6 +121,9 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       if (!writable() || !approved(preview) || !matches(candidate, current)) return interrupted()
       const complete: Journal = { version: 1, current, pending: null }
       await save(complete)
+      if (!writable()) return interrupted()
+      candidate.set({ visible: true })
+      await context.sync()
       if (old && saved.current && writable()) {
         old.load(properties)
         await context.sync()
