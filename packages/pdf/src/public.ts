@@ -55,6 +55,6 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, text.stories, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, text.stories, face, bold),
-    search: (request) => search(pages, file.resolve, request),
+    search: (request) => search(pages, file.resolve, request, text.stories),
   }
 }
