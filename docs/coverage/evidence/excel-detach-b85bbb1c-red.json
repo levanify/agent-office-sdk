@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-DETACH",
+  "kind": "red",
+  "build": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+  "run": "commands-red",
+  "fixture": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
+  "expected": "expected { readChoices: [ …(2) ], …(14) } to match object { editChoices: ArrayContaining{…} }",
+  "actual": "AssertionError: expected { readChoices: [ …(2) ], …(14) } to match object { editChoices: ArrayContaining{…} }",
+  "file": "packages/office-addins/src/model/commands.test.ts",
+  "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]"
+}
