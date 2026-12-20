@@ -1,0 +1,11 @@
+{
+  "id": "FN-SUMX2PY2",
+  "kind": "red",
+  "build": "c9bea8662cf641b4ba8cae01abf58f8006d863da",
+  "run": "pnpm exec vitest run packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+  "fixture": "N22 distinguishes absent pairs from matched zeros without replacing the current calculation rule [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+  "expected": "expected [ +0, +0, +0 ] to deeply equal [ '#DIV/0!', '#DIV/0!', '#DIV/0!' ]",
+  "actual": "AssertionError: expected [ +0, +0, +0 ] to deeply equal [ '#DIV/0!', '#DIV/0!', '#DIV/0!' ]",
+  "file": "packages/sheet/src/file/calculation-generation.test.ts",
+  "title": "N22 distinguishes absent pairs from matched zeros without replacing the current calculation rule [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]"
+}

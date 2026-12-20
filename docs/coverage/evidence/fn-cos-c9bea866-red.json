@@ -1,0 +1,11 @@
+{
+  "id": "FN-COS",
+  "kind": "red",
+  "build": "c9bea8662cf641b4ba8cae01abf58f8006d863da",
+  "run": "pnpm exec vitest run packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+  "fixture": "N22 recalculates quarter turns with the imported precision across snapshot and XLSX saves [cap:FN-SIN] [cap:FN-COS]",
+  "expected": "expected [ 6.123233995736766e-17, …(2) ] to deeply equal [ 6.1257422745431e-17, …(2) ]",
+  "actual": "AssertionError: expected [ 6.123233995736766e-17, …(2) ] to deeply equal [ 6.1257422745431e-17, …(2) ]",
+  "file": "packages/sheet/src/file/calculation-generation.test.ts",
+  "title": "N22 recalculates quarter turns with the imported precision across snapshot and XLSX saves [cap:FN-SIN] [cap:FN-COS]"
+}

@@ -3,5 +3,5 @@ import { circular } from '../../values/unit-circle.ts'
 
 export const cos = defineFunction({
   name: 'COS', takes: ['number'], errors: 'passed',
-  calculate: (_, x) => circular(x, 'cos'),
+  calculate: (desk, x) => circular(x, 'cos', desk.calculationGeneration === 12),
 })

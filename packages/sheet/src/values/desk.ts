@@ -7,6 +7,7 @@ export interface Desk {
   readonly row: number
   readonly column: number
   readonly plainFormula: boolean
+  readonly calculationGeneration: 12 | 15 | undefined
   readonly legacyTextArguments: boolean
   readonly macRoman: boolean
   readonly date1904: boolean
