@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "e8fec0843968044ea7f92e04596799f2d51b8a7ee460126d70688bcec376319c"
+      "digest": "8f678d42438662eadfe736cc372e280c04f9606e9749ed940f40e33435f0f480"
     }
   ],
   "tests": [
@@ -96,10 +96,10 @@
   },
   "regression": "Original H01 sheet outline unchanged. Both compact cases failed before the correction and passed afterwards. See .local/evidence/compact-green.log and .local/evidence/rotation-green.log.",
   "regressionRun": {
-    "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
-    "passed": 153,
+    "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+    "passed": 156,
     "failed": 0,
-    "log": ".local/evidence/charts-regression.log"
+    "log": ".local/evidence/round-regression.log"
   }
 }

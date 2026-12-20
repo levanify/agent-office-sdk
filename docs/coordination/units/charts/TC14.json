@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/draw/src/charts/change-look.ts",
-      "digest": "90424b3b1de5f230350d3f3091b18bc37070f7d5b3896c8262be281d2fa85734"
+      "digest": "f925daa565839f571e6c40035d0beff5dc4460b80a65980be40172e3880915ed"
     },
     {
       "path": "packages/draw/src/charts/draw-lines.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "e8fec0843968044ea7f92e04596799f2d51b8a7ee460126d70688bcec376319c"
+      "digest": "8f678d42438662eadfe736cc372e280c04f9606e9749ed940f40e33435f0f480"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/edits/chart/set-chart-style.ts",
-      "digest": "24e9f06bf75826c26aed5e4893a29b74ad644d216eeac4bfbaa5e57392de0a92"
+      "digest": "b60b410ab8a57635cf4cc6477504fcaad1607297f3931e1677cd9fe42462fbb7"
     }
   ],
   "tests": [
@@ -77,10 +77,10 @@
   ],
   "nextAction": "Main to aggregate and run integrated, discovery, UI, Office and performance gates. Continue with size legend and weighted fit.",
   "regressionRun": {
-    "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
-    "passed": 153,
+    "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+    "passed": 156,
     "failed": 0,
-    "log": ".local/evidence/charts-regression.log"
+    "log": ".local/evidence/round-regression.log"
   }
 }

@@ -1,0 +1,104 @@
+{
+  "id": "TC12",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC12.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "f925daa565839f571e6c40035d0beff5dc4460b80a65980be40172e3880915ed"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-spec.ts",
+      "digest": "529330a9b34c982852baf7c3d550c354d48b2fb7f63b963de8760b00472a3b46"
+    },
+    {
+      "path": "packages/draw/src/charts/derived.ts",
+      "digest": "4d5727eeb7cb4be5aa294172a9128fe60a36535a351123026db3d35db528aef8"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-pies.ts",
+      "digest": "b7dea3a38a2b55df6d3bd8cef1c969835b37b327f5183a17785dae3cd7fbf282"
+    },
+    {
+      "path": "packages/draw/src/charts/memory.ts",
+      "digest": "8ff60045263e45902c93db7dab20ba438d4fb770d007e03a7b5ff4b7362909a3"
+    },
+    {
+      "path": "packages/draw/src/charts/read-chart.ts",
+      "digest": "5436d795c1d3b1f3e4ed1c30415428c252d4f617342b3fd67e3edb7ed33324d3"
+    },
+    {
+      "path": "packages/draw/src/charts/slice-pin.ts",
+      "digest": "e6dc26afc37e9ae7c82efa3316a558f730f90a8dbb09759fe15191325698f7c7"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "8f678d42438662eadfe736cc372e280c04f9606e9749ed940f40e33435f0f480"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
+      "digest": "8b5880eb5250385675b86e29986c656d8c05d4dbe1cabf30181a46301ee822c2"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-style.ts",
+      "digest": "b60b410ab8a57635cf4cc6477504fcaad1607297f3931e1677cd9fe42462fbb7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H16 keeps the selected pie edge pinned after value changes and reordering [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "undo",
+        "retry",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H14 aligns a second ring exactly and stores the nearest native whole degree [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "persist",
+        "boundary"
+      ],
+      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H07 refuses ambiguous, empty and contradictory pins and can release a pin explicitly [cap:TC12]",
+      "covers": [
+        "behavior",
+        "invalid"
+      ],
+      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+    }
+  ],
+  "redCommit": "8fc87fd7a9ae71f3a1ee1e6b4db2852b60bfd000",
+  "assertion": "setChartStyle rejected slicePin as unknown and could not distinguish an unsupported chart kind.",
+  "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+  "results": "3 failed before, 3 passed after. Logs in .local/evidence/TC12-{red,green,static}.log",
+  "artifactEvidence": "PPTX round trip. A 90 degree end on East survives 1:3 to 3:1 and reorder. Native firstSliceAng 180 after the value edit. A 1:6 second ring ends at 180 in the drawing with native start 129. Explicit release, deletion, empty and ambiguous cases verified.",
+  "limitations": [
+    "Native readers use a static rounded angle. Recalculation requires retained Agent Office metadata.",
+    "No independent Office, linked refresh, transport, browser interaction, concurrency or performance proof. Hole size through zero remains open."
+  ],
+  "dependencies": [
+    "Sheets and Documents share the chart edit and mark panel. Main owns integration checks and shared schema snapshots."
+  ],
+  "nextAction": "Main to register and verify the slicePin schema, test Office preservation of the extension and run the integrated gates.",
+  "regressionRun": {
+    "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+    "passed": 156,
+    "failed": 0,
+    "log": ".local/evidence/round-regression.log"
+  }
+}
