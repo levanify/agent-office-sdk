@@ -17,11 +17,35 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "ac8b20534f7659ca01ccdac66d3713d2e2fd8ab19cab850dc7968213daee376a"
+      "digest": "315055e952092fa3163cad8c0aedcb51105d10404e724539b868b774b6b59561"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e25fabc66ec223b19abe90e400280d483debe8d6b1672df4316bdb301f2aee3c"
+      "digest": "c60b6c3e5f7b47d717f34a362c599e6c2b2591ea9e9f85ef348f34433035f133"
+    },
+    {
+      "path": "packages/office-addins/src/model/preview-window.ts",
+      "digest": "3e4d880504a3c64e3cd0634996ecfb9eb7c6250d4ffc0757d02f34eafb65c6af"
+    },
+    {
+      "path": "packages/office-addins/src/model/pareto.ts",
+      "digest": "867ab483e095fa48d35991ce47f2d855df3e3fcb3fa216b1297904e118a1e884"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/preview-window.ts",
+      "digest": "5352ea264af8712ab8f46b147ac417eb9ccc7a9ba574fb2b9afccf4f83005537"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/pareto.ts",
+      "digest": "cf157c2dc58fe9f87858afc0c4f1d74678c9aeec51ef52c0116d360c451a4ac1"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "9fef4e7b7a8f48b52925e55c83f85e39dd437fc8c139e3aeec24e92c1146b49a"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
     }
   ],
   "tests": [
@@ -33,25 +57,48 @@
         "behavior",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/window.test.ts",
+      "title": "L01 crops and transposes the reviewed Excel cells without widening worksheet access [cap:HOST-2204]",
+      "digest": "ddb1fe55ba9dbe0190e955c65dee125543059b6119d3b4edef600bd31b4019bf",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/window.test.ts",
+      "title": "H14 changes local Pareto source orientation and clears a chart outside the approved region [cap:HOST-2204]",
+      "digest": "ddb1fe55ba9dbe0190e955c65dee125543059b6119d3b4edef600bd31b4019bf",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results."
+    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results.",
+    "Built pane in isolated Chromium and public adapter. Cropped the first column from a 4 by 6 read-only synthetic range, transposed it, preserved formula formatting, removed hidden roles from Pareto, changed the measure, cleared the invalid plot and reset the range."
   ],
   "limitations": [
-    "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
+    "Preview only. No native Office or installed transport evidence. Date epoch is explicitly unknown."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Integrate field assignment, resize and transpose with chart pickers and native named sources.",
+  "next": "Verify native named sources, independent assignments for further chart families and platform discovery.",
   "redProof": {
     "id": "HOST-2204",
     "kind": "red",
@@ -67,6 +114,10 @@
     {
       "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
       "assertion": "Missing immutable field interpretation on read-only Excel selection."
+    },
+    {
+      "commit": "6439ab82da96cf38fa24bf4c2fa96e394e9eaa3f",
+      "assertion": "AssertionError: expected 'undefined' to be 'function' for previewWindow and expected +0 to be 1 for the transpose control."
     }
   ],
   "red": {

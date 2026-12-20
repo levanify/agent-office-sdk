@@ -17,11 +17,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "ac8b20534f7659ca01ccdac66d3713d2e2fd8ab19cab850dc7968213daee376a"
+      "digest": "315055e952092fa3163cad8c0aedcb51105d10404e724539b868b774b6b59561"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e25fabc66ec223b19abe90e400280d483debe8d6b1672df4316bdb301f2aee3c"
+      "digest": "c60b6c3e5f7b47d717f34a362c599e6c2b2591ea9e9f85ef348f34433035f133"
     }
   ],
   "tests": [
@@ -45,7 +45,7 @@
     "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results."
   ],
   "limitations": [
-    "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
+    "Preview only. No native Office or installed transport evidence. Date epoch is explicitly unknown."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",

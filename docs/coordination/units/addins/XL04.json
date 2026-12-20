@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "4ba198780a2238e89d5b5d435955218355e025e6fd4e99b61bfe79f72b47cd3d"
+      "digest": "9fef4e7b7a8f48b52925e55c83f85e39dd437fc8c139e3aeec24e92c1146b49a"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
@@ -25,15 +25,15 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
-      "digest": "80101916f1bf55cb9700be1ea54ad6ed8a8b8c1a49210a5b8faf43432d74a0ad"
+      "digest": "cf157c2dc58fe9f87858afc0c4f1d74678c9aeec51ef52c0116d360c451a4ac1"
     },
     {
       "path": "packages/office-addins/src/model/pareto.ts",
-      "digest": "3c9ff089903045b2c5fec69c2893922819b41922e996ca49e50225f175099901"
+      "digest": "867ab483e095fa48d35991ce47f2d855df3e3fcb3fa216b1297904e118a1e884"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e25fabc66ec223b19abe90e400280d483debe8d6b1672df4316bdb301f2aee3c"
+      "digest": "c60b6c3e5f7b47d717f34a362c599e6c2b2591ea9e9f85ef348f34433035f133"
     }
   ],
   "tests": [
