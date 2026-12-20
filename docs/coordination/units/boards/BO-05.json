@@ -16,6 +16,10 @@
       "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
     },
     {
+      "path": "packages/board/src/edits/frames/hide-frame.ts",
+      "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
+    },
+    {
       "path": "packages/board/src/edits/frames/lock-frame.ts",
       "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
     },
@@ -56,6 +60,10 @@
       "digest": "2128952ff75979da09d230947615ba5600402f277614cc1840210307ba42d512"
     },
     {
+      "path": "packages/board/src/layout/presentation.ts",
+      "digest": "3eee468917709f17f3228452ea90896ecbc8ed7de34d8dc831893a7467ce6dda"
+    },
+    {
       "path": "packages/board/src/layout/routes.ts",
       "digest": "31e67f7175f85b4689cb78c42d544ac7740e0ab943c9a9dad9a73f6f57f7400b"
     },
@@ -64,12 +72,16 @@
       "digest": "b6fafe203481deeb63c723b52a3fb3d277060f6c7a83bad3504b64d683cc7724"
     },
     {
+      "path": "packages/board/src/model/facilitation.ts",
+      "digest": "5c400210c38dcd9c0a5b0127830f86bd538ae5d55cd6b08ae117561340ba6244"
+    },
+    {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "c2ed315e83b2b41b3051c552c1a6e114988174d67061a179e0411dd7aaedb2be"
+      "digest": "86fbb2d36900902dcc30e9d47ffc8a5b85f11b42b0a5e26bba722c1dd35347c0"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "f4ea9c9924a3108b6d163a0103c4fd191dd77dc5746aa21eb1e0b286665f648e"
+      "digest": "7157e0381b562ebe930c10a2a2a380dc17a79757c04f205be02e23fbc84284f0"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -81,7 +93,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "32ceb695d92967ad403e085778055008cde24bca7172c50fbfd9086d03cf5929"
+      "digest": "6764ee12063879c730e0f8881e2860a0a4b1285c5d7f98a7a52359d083e43e11"
     }
   ],
   "tests": [
@@ -99,7 +111,7 @@
   "redCommit": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "ee3b5b8d256f09d3666b72d2284fbe017efcadd3",
+    "build": "e6ca5bbb3117ed51c45725a0822e958f67ec3cb1",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

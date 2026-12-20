@@ -1,0 +1,141 @@
+{
+  "id": "BO-32",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/BO-32.md",
+  "sources": [
+    {
+      "path": "packages/board/src/edits/connectors/connect-frames.ts",
+      "digest": "9bb55876521aa9fdb5fd2094f5aa5495d24d0d2440d544f841265b0b3475472a"
+    },
+    {
+      "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
+      "digest": "a758d7f5a56fc8749f82f36ab0cbf73c9b4afd65544202a948c58172df24b382"
+    },
+    {
+      "path": "packages/board/src/edits/frames/add-frame.ts",
+      "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/hide-frame.ts",
+      "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
+    },
+    {
+      "path": "packages/board/src/edits/frames/lock-frame.ts",
+      "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/move-frame.ts",
+      "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
+    },
+    {
+      "path": "packages/board/src/edits/frames/rename-frame.ts",
+      "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
+    },
+    {
+      "path": "packages/board/src/edits/frames/reparent-frame.ts",
+      "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/frames/stack-frame.ts",
+      "digest": "1310c2c815ead8cac45e4f37287cd9b959ee3b6746d08390c11b659b7cb36750"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-connector.ts",
+      "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "3e76968682f24b81b3f155ce88c84d01d441d2e467e1a23ae7fc372196ff4333"
+    },
+    {
+      "path": "packages/board/src/file/templates.ts",
+      "digest": "c6e1eb1e0275ed8d096c23cd6b3619bb47054102965681bc439c7ae71fa18963"
+    },
+    {
+      "path": "packages/board/src/layout/interaction.ts",
+      "digest": "2128952ff75979da09d230947615ba5600402f277614cc1840210307ba42d512"
+    },
+    {
+      "path": "packages/board/src/layout/presentation.ts",
+      "digest": "3eee468917709f17f3228452ea90896ecbc8ed7de34d8dc831893a7467ce6dda"
+    },
+    {
+      "path": "packages/board/src/layout/routes.ts",
+      "digest": "31e67f7175f85b4689cb78c42d544ac7740e0ab943c9a9dad9a73f6f57f7400b"
+    },
+    {
+      "path": "packages/board/src/model/connector.ts",
+      "digest": "b6fafe203481deeb63c723b52a3fb3d277060f6c7a83bad3504b64d683cc7724"
+    },
+    {
+      "path": "packages/board/src/model/facilitation.ts",
+      "digest": "5c400210c38dcd9c0a5b0127830f86bd538ae5d55cd6b08ae117561340ba6244"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "86fbb2d36900902dcc30e9d47ffc8a5b85f11b42b0a5e26bba722c1dd35347c0"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "7157e0381b562ebe930c10a2a2a380dc17a79757c04f205be02e23fbc84284f0"
+    },
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "6764ee12063879c730e0f8881e2860a0a4b1285c5d7f98a7a52359d083e43e11"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/board/src/layout/presentation.test.ts",
+      "title": "R01 derives a late joiner countdown from the same deadline after resume [cap:BO-32]",
+      "digest": "67f1ffcd987ff76869b469c71890120faaa5ee865ea240685e07b831c6667203",
+      "covers": [
+        "behavior"
+      ]
+    }
+  ],
+  "redCommit": "241a957758a2528024d350495fb7073f0eac660a",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "e6ca5bbb3117ed51c45725a0822e958f67ec3cb1",
+    "passed": 1,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Synthetic board with staged descendants and presenter handoff. Closed poll duplicate replay and injected deadline with pause and resume.",
+  "limitations": "Host-controlled local lifecycle only. No meeting provider, live transport, browser, tenant access or native client verification.",
+  "dependencies": [
+    "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Connect trusted participant and presentation hosts to the live service.",
+  "red": [
+    {
+      "commit": "241a957758a2528024d350495fb7073f0eac660a",
+      "file": "packages/board/src/layout/presentation.test.ts",
+      "title": "R01 derives a late joiner countdown from the same deadline after resume [cap:BO-32]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "67f1ffcd987ff76869b469c71890120faaa5ee865ea240685e07b831c6667203"
+    }
+  ]
+}

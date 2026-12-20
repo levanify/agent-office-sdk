@@ -119,15 +119,14 @@
       "digest": "8eaff7d7e1a5f4b175cf226eef1f2208f7a5721c66bf8875b7a40b39f1b9c0a2",
       "covers": [
         "behavior",
-        "permissions",
-        "sdk"
+        "permissions"
       ]
     }
   ],
   "redCommit": "e992af8a4dcfa248fdd7e138ec5d7c612962e753",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "ee3b5b8d256f09d3666b72d2284fbe017efcadd3",
+    "build": "e6ca5bbb3117ed51c45725a0822e958f67ec3cb1",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
