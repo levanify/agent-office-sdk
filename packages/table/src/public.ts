@@ -1,3 +1,5 @@
+export type { AppLayout } from './file/app.ts'
+export type { AppReview } from './read/app.ts'
 import { auditFields, type AuditHistory, type Sequence } from './read/audit-fields.ts'
 import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import { addComment } from './edits/margin/add-comment.ts'

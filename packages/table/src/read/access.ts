@@ -1,3 +1,4 @@
+import { appViews } from './app.ts'
 import { Comment } from '@office/draw'
 import { calculatedId } from '../model/calculations.ts'
 import { calculated } from './calculations.ts'
@@ -106,6 +107,7 @@ export function authorize(session: Host, access: () => Access | undefined, provi
     },
     schedule: (table: string, start: string, end: string) => schedule(host, table, start, end),
     kanban: (table: string, group: string, order: string) => kanban(host, table, group, order),
+    ...appViews({ ...host, scope: current }),
     ...gridViews(host),
     ...resources(permittedTable, provider),
     dashboard: (id: string, input: DashboardRequest) => {
