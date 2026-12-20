@@ -396,3 +396,34 @@ Send this body to fetch through MCP or HTTP. For the local SDK use the same find
 Use value to match 0.25, shown to match 25%, or formula to match an expression. Matching ignores case unless matchCase is true. A page returns stable cell IDs, addresses and cell details. Send next as after with the same query. Restart if the service reports changed_since.
 
 To change text, pass the eligible addresses in the in array of replaceText and use the read revision as baseRevision. Set formulas to leave to preserve the expressions. Change the inputs of calculated values and fetch again to verify the result.
+
+## Draw on a worksheet
+
+Upload a PNG, JPEG, GIF or BMP through the same authorized file service. Pass the returned upload ID and a description. Leave the name out for automatic numbering. A width without a height preserves the aspect ratio. The picture floats over the cell.
+
+```json
+{ "edit": "addPicture", "at": "Revenue!F2", "upload": "u_logo", "width": 80, "description": "Company logo" }
+```
+
+To replace it, pass replace with the stable picture ID instead of at. The replacement keeps its position and dimensions. Check imported crops and effects after replacement.
+
+Create the following shapes, then use their returned IDs or qualified names to connect them.
+
+```json
+[
+  { "edit": "addShape", "kind": "rect", "name": "Start", "text": "Open", "at": "Revenue!B4" },
+  { "edit": "addShape", "kind": "diamond", "name": "Check", "text": "Ready?", "at": "Revenue!H9" }
+]
+```
+
+```json
+{ "edit": "addShape", "kind": "connector", "from": "Revenue!Start", "to": "Revenue!Check" }
+```
+
+Read the outline to confirm the labels. Use placeOnSheet to move a shape or replace its text. A straight connector follows the right edge of its first shape and the left edge of its second shape. Deleting either shape detaches that end.
+
+### Colour criteria and checkboxes
+
+For a range with headers, pass `by: [{column: 'Team', fill: '#ffc000'}, {column: 'Rank'}]` to sort. Matches come first unless descending is true. For setFilter use `columns: [{column: 'Item', font: '#137044'}]` to keep matching rows. Choose one saved fill or font colour per criterion. Conditional formatting can change the appearance.
+
+For setInputRule pass `rule: {allow: 'checkbox', checked: 'Done', unchecked: 'Pending'}`. Use two distinct short text labels without commas or line breaks. Read the checkbox field on the cell, then use setCells with the chosen literal label. An empty cell starts unchecked. Other spreadsheet apps can use the validation dropdown.

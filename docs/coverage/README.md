@@ -321,4 +321,30 @@ The former SDK ignored the filter and HTTP refused find. WorkbookSession.objects
 
 All 43 focused checks passed across workbook-session, inspect-objects, what-agents-read and what-viewers-reach. A sparse workbook search found a result at row 999999. Two replacements recalculated 25% to 50% and undo restored 25%. A viewer retrieved a calculated result. A changed filter or revision invalidated the prior service page. The local SDK caller must check the revision before reusing positions. Dense-sheet cost and full editor parity remain open.
 
-Next implement insertion and replacement of workbook pictures in SH-14 and drawing objects in SH-15. Recheck native Office output and the remaining release holds.
+### S1 · SH-14 · c8852e7 → 72b112b
+
+An SDK call initially failed because the sheet had no addPicture. Sheets and Decks now use draw/src/pictures/uploaded-picture.ts and picture-size.ts. The sheet drawing edit accepts an authorized upload, a cell or an existing picture, an accessible description and optionally size and name. The recording and undo modules retain the image bytes. One replacement keeps the other drawing intact. Snapshot restore, XLSX export and reimport, deleting the second image, undo and redo are covered by workbook-session.test.ts. The browser added a PNG at D4 and MCP moved it to D6. HTTP checked the address. Two writers choosing the same automatic name originally collided. Each insertion now assigns the next available name during application. The simultaneous editing test passed.
+
+Pictures float over cells. Native in-cell images and sorting them with a row are still open. Verify replacement of cropped or recoloured imported pictures separately. The current replacement retains the anchor and creates new picture markup.
+
+### S1 · SH-15 · 8ffc43f → 573c2ab
+
+Sheet addShape, placeOnSheet and deleteShapes use changing/sheet-shapes.ts, model/shape-text.ts and file/write-drawings.ts. The writer preserves shape IDs referenced by connector ends. The SDK, HTTP and MCP can inspect text through the outline. Files-in-our-app drew a rectangle and diamond in Chrome, changed the text over HTTP and connected both shapes over MCP. The SDK case exported, reopened, moved, relabelled, checked endpoint IDs and geometry, undid and redid the move, then removed one endpoint. The wider run passed 1,170 of 1,171. The simultaneous insertion case exposed a name collision and required allocating names and native IDs at application time. All 13 targeted checks passed on rerun.
+
+Only straight connections from right to left between supported shapes have this placement behavior. Rotation, extra ports, automatic routing, grid changes and desktop Excel remain open. Replacing text replaces its paragraph formatting.
+
+### Release checks · 80968ee → 779355c
+
+All static checks passed. The full run passed 6,571 of 6,574 in 516 files. The chart proof expected a continuous area even where all observed values were zero. The independent expected geometry now requires a gap there. Examples now use the sheet names in the test workbook. The new picture example leaves the name to the engine because an existing chart already owns Logo. The compact type printer keeps the complete fields and examples, while removing spaces in multi-edit syntax. For 73 spreadsheet edits the listing measured 45,706 characters against a limit of 46,000. All 15 tests in the three affected suites passed, including 250 generated charts. The 80968ee package build passed 70 smoke, 21 restore and five guide checks.
+
+The local packages at 779355c passed 70 smoke checks, 21 restore checks and 5 guide checks. The earlier three failing suites passed all 15 focused cases after repair. The full check on 779355c passed 6,603 of 6,604 tests. The R07 caret check failed. Lint also found a redundant conditional in takes-in-words.ts.
+
+### S2 · SH-21 and SH-23
+
+The SDK initially rejected a fill criterion. Sheet changing/sorting.ts and changing/filtering.ts now resolve saved colours using model/plain-colour.ts. The editor exposes both choices. File filters and table writers emit differential styles. In checks/src/engines/authoring.test.ts, sorting tied fills by rank retained the order after XLSX reimport. Font ordering in reverse and undo passed. Hidden rows 3 and 5 became 2, 4 and 5 after changing the range or table filter to a font colour. Reopen, clear and undo passed. The related run passed 784 tests in 13 files. Check the browser and service workflows, conditional colours and native Excel separately.
+
+### S2 · SH-25
+
+The SDK initially rejected the checkbox rule. Sheet input-rule-input.ts, file/input-rules.ts, read/cell-reply.ts and the editor now share custom text pairs. The XLSX includes a validation list and ignorable checkbox metadata. SDK authoring covered an empty cell, reimport, COUNTIF, undo and a rejected ambiguous pair. In beside-chat/files-in-our-app.test.ts, MCP configured Done and Pending, Chrome toggled twice and HTTP observed 0 → 1 → 0. MCP read the checked state. The focused run passed 65 tests in 5 files. Static checks passed after assigning the optional checkbox field to all cell states. The contract comparison reported zero breaks and 241 items for owner review. Native Office retention and numeric and Boolean pairs are open.
+
+Next complete SH-27 quoted splitting and SH-26 duplicate removal with previews and undo. Isolate SH-22 personal filters from shared visibility.
