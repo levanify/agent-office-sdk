@@ -4,7 +4,7 @@ import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
 import { after } from './lifetime.ts'
-import { workerEntry } from './worker-entry.ts'
+import { workerEntry, type WorkerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
 
 export interface PoolOptions {
@@ -95,7 +95,7 @@ export class WorkerPool implements Workshop {
   readonly #busy = new Set<Hand>()
   readonly #line: FairLine
   #isClosed = false
-  #entry: Promise<URL> | undefined
+  #entry: Promise<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
     this.#options = options
@@ -112,9 +112,9 @@ export class WorkerPool implements Workshop {
   }
   async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, secondsToStart, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
     this.#entry ??= workerEntry(this.#options.entry)
-    const entry = await this.#entry
+    const { file } = await this.#entry
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-    const hand = this.#pick(paper, entry)
+    const hand = this.#pick(paper, file)
     this.#busy.add(hand)
     let ended: Ended<Tasks[K]['gives']>
     try {
@@ -140,6 +140,7 @@ export class WorkerPool implements Workshop {
     this.#isClosed = true
     this.#line.letAllGo()
     await Promise.all([...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')))
+    await (await this.#entry)?.remove?.()
   }
   #pick(paper: string, entry: URL): Hand {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone), at = Math.max(0, ready.findIndex((h) => paper !== '' && h.lastPaper === paper)), [hand] = ready.splice(at, 1)

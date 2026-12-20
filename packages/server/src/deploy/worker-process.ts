@@ -2,7 +2,7 @@ import { Worker } from 'node:worker_threads'
 import { z } from 'zod'
 import { every } from './lifetime.ts'
 
-const setup = z.strictObject({ entry: z.url({ protocol: /^(file|data)$/ }), gives: z.unknown().optional(), megabytes: z.number().positive().finite() })
+const setup = z.strictObject({ entry: z.url({ protocol: /^file$/ }), gives: z.unknown().optional(), megabytes: z.number().positive().finite() })
 const task = z.strictObject({ name: z.string().min(1), takes: z.unknown() })
 
 function start(input: unknown): void {

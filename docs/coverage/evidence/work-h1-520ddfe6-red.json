@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "520ddfe6ce2b51500d31d27aed8ef0854aab3165",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/worker-reports.test.ts",
+  "fixture": "packages/checks/src/server/notes-worker.ts",
+  "expected": "Received: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/server/worker-reports.test.ts",
+  "title": "T14 keeps worker code out of a damaged file report and handles the next file [cap:WORK-H1]"
+}
