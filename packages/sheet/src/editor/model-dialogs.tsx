@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
 import { readSpot, writeBox } from '../model/address.ts'
+import { tabActions } from '../model/workbook.ts'
 import { protections } from '../model/sheet-parts.ts'
 import { dataBox, withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
-import { protectSheet, setArrayFormula, setCalculation, setSensitivityTable } from './raw-edits.ts'
+import { protectWorkbook, protectSheet, setArrayFormula, setCalculation, setSensitivityTable } from './raw-edits.ts'
 import { sensitivityAt } from './sensitivity-here.ts'
 import { isOneCell } from './states/choosing.ts'
 
@@ -57,6 +58,20 @@ export function CalculationDialog({ view }: Open): ReactNode {
   </Question>
 }
 const allowedNames: Readonly<Record<(typeof protections)[number], string>> = { selectLockedCells: 'Choose locked cells', selectUnlockedCells: 'Choose open cells', formatCells: 'Format cells', formatColumns: 'Change columns', formatRows: 'Change rows', insertColumns: 'Insert columns', insertRows: 'Insert rows', insertHyperlinks: 'Add links', deleteColumns: 'Delete columns', deleteRows: 'Delete rows', sort: 'Sort', autoFilter: 'Use filters', pivotTables: 'Use pivot tables', objects: 'Change drawings', scenarios: 'Change scenarios' }
+const tabs: Readonly<Record<(typeof tabActions)[number], string>> = { add: 'Add sheets', copy: 'Copy sheets', delete: 'Delete sheets', move: 'Reorder sheets', rename: 'Rename sheets', visibility: 'Hide or show sheets' }
+export function StructureDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view), policy = useRead(view.host, () => view.book.structure)
+  const [allowed, setAllowed] = useState<readonly (typeof tabActions)[number][]>(policy?.allowed ?? [])
+  const save = (on: boolean): void => { close(view); edit([protectWorkbook(on, on ? allowed : [])], on ? 'Protect workbook structure' : 'Unlock workbook structure') }
+  if (policy?.managed === true) return <Question title="Workbook structure" onLeave={() => { close(view) }} buttons={cancel(view)}>Ask the workbook owner to change the protection in Excel.</Question>
+  return <Question title="Workbook structure" onLeave={() => { close(view) }} buttons={<>{cancel(view)}{policy === undefined ? null : <Press says="Unlock" onPress={() => { save(false) }} />}<Press says={policy === undefined ? 'Lock structure' : 'Save rules'} look="main" onPress={() => { save(true) }} /></>}>
+    <div className="ao-stack"><p>Allow these tab actions while the workbook is locked</p>
+      <div className="ao-protect-list">{tabActions.map((action) => <Tick key={action} says={tabs[action]} on={allowed.includes(action)} onTurn={(yes) => { setAllowed(yes ? [...allowed, action] : allowed.filter((a) => a !== action)) }} />)}</div>
+      <p className="ao-quiet">Editors can change these rules. Excel export locks all tab actions and leaves cell protection unchanged.</p>
+    </div>
+  </Question>
+}
+
 export function ProtectDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const { sheet, sheetName: name } = usePart(view.followers, 'state', () => view.look), on = useRead(view.host, () => view.sheetOf(sheet).parts.protection !== null), [password, setPassword] = useState(''), [open, setOpen] = useState(() => (isOneCell(view.state.choice) ? '' : chosenCells(view))), [allowed, setAllowed] = useState<readonly (typeof protections)[number][]>(['selectLockedCells', 'selectUnlockedCells'])

@@ -14,7 +14,7 @@ export function sheetWith(sheet: SheetReader, { rows, columns }: Axes, name = sh
 export function bookWith(book: WorkbookReader, sheets: readonly SheetReader[], named: (name: string) => SheetReader | undefined = book.sheetNamed, sheetsBefore = book.sheetsBefore): WorkbookReader {
   const byId = new Map(sheets.map((s) => [s.id, s]))
   return {
-    kind: 'sheet', title: book.title, sheets, sheet: (id) => byId.get(id), sheetNamed: named, styles: book.styles, style: book.style, names: book.names, calculation: book.calculation, outside: book.outside, theme: book.theme,
+    kind: 'sheet', title: book.title, sheets, sheet: (id) => byId.get(id), sheetNamed: named, styles: book.styles, style: book.style, names: book.names, structure: book.structure, calculation: book.calculation, outside: book.outside, theme: book.theme,
     unknownParts: book.unknownParts, keptPart: book.keptPart, keptPaths: book.keptPaths, changedHere: book.changedHere, originalDoubt: book.originalDoubt, seen: book.seen, sheetsBefore, overlaps: book.overlaps,
     margin: book.margin, get calculator() { return book.calculator }, anchorFor: book.anchorFor, addressOf: book.addressOf,
   }

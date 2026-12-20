@@ -53,6 +53,7 @@ import { addSheet } from './edits/sheets/add-sheet.ts'
 import { copySheet } from './edits/sheets/copy-sheet.ts'
 import { deleteSheet } from './edits/sheets/delete-sheet.ts'
 import { moveSheet } from './edits/sheets/move-sheet.ts'
+import { protectWorkbook } from './edits/sheets/protect-workbook.ts'
 import { protectSheet } from './edits/sheets/protect-sheet.ts'
 import { renameSheet } from './edits/sheets/rename-sheet.ts'
 import { setPageSetup } from './edits/sheets/set-page-setup.ts'
@@ -72,7 +73,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 const registered = () => [
     confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSparkline, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, splitText, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
-    insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
+    insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectWorkbook, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet, addPicture, addShape,
   ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>

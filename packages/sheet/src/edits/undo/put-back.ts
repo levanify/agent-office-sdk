@@ -8,7 +8,7 @@ import { Steps } from '../../changing/step.ts'
 import { takeBack } from '../../changing/take-back.ts'
 
 export const putBack: Inverse<WorkbookReader, Workbook, 'putBack', Steps> = defineInverse<WorkbookReader, Workbook>()({
-  name: 'putBack', version: 1, stored: Steps, refuses: ['deleted', 'exists'],
+  name: 'putBack', version: 1, stored: Steps, refuses: ['deleted', 'exists', 'not_allowed'],
   check: (book, { steps }) => { const why = whyNotBack(book, steps); return why === undefined ? undefined : refuse(why.reason, why.message) },
   touches: (book, { steps }) => stepTouches(book, steps),
   apply: (book, { steps }) => undoable(book, (to) => { takeBack(to, steps) }, true),

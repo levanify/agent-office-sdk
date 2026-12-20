@@ -127,6 +127,7 @@ export const commands = {
   fixedArray: { says: 'Fixed array formula', needs: 'setArrayFormula', run: (v: SheetView) => { v.openDialog('fixedArray') } },
   sensitivity: { says: 'Sensitivity table', needs: 'setSensitivityTable', run: (v: SheetView) => { v.openDialog('sensitivity') } },
   calculation: { says: 'How this file calculates', needs: 'setCalculation', run: (v: SheetView) => { v.openDialog('calculation') } },
+  structure: { says: 'Workbook structure', needs: 'protectWorkbook', run: (v: SheetView) => { v.openDialog('structure') } },
   protect: { says: 'Protect this sheet', needs: 'protectSheet', run: (v: SheetView) => { v.openDialog('protect') } },
   trace: { says: 'Trace this cell', icon: 'source', looksOnly: true, run: (v: SheetView) => { v.openPanel('trace') } },
   checks: { says: 'Check the sheet', icon: 'check', looksOnly: true, run: (v: SheetView) => { v.openPanel('checks') } },

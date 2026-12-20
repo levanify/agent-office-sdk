@@ -1,3 +1,4 @@
+import { lockedCell } from '../model/inherited-style.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { CellReply } from '@office/core'
 import { formatNumber } from '@office/draw'
@@ -37,7 +38,12 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
 }
 
 export function inspectCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
-  const value = cellReply(book, spot, cell)
+  const { sheet } = spot, { protection } = sheet.parts, row = sheet.rows.keyAt(spot.row), column = sheet.columns.keyAt(spot.column)
+  const value: CellReply = {
+    ...cellReply(book, spot, cell),
+    ...(book.structure === undefined ? {} : { structure: { allowed: [...book.structure.allowed], managed: book.structure.managed === true } }),
+    ...(protection === null || row === undefined || column === undefined ? {} : { protection: { allowed: [...protection.allowed], locked: lockedCell(book, sheet, row, column) } }),
+  }
   const line = spot.sheet.parts.sparklines.find((s) => spot.sheet.rows.positionOf(s.at.fromRow) === spot.row && spot.sheet.columns.positionOf(s.at.fromColumn) === spot.column)
   return line === undefined ? value : { ...value, sparkline: { kind: line.kind === 'stacked' ? 'winLoss' : line.kind, shared: line.group !== undefined, empty: line.empty ?? 'gap', markers: line.markers, axis: line.axis, source: writeFormula(loadFormula(line.source), { book, ...spot }) } }
 }

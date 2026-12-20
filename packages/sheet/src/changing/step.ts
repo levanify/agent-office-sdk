@@ -7,7 +7,7 @@ import { ColumnKey, Index, RowKey, SheetId } from '../model/ids.ts'
 import { CellLink, Drawing, Filter, FormatRule, InputRule, Note, Scenario, Pivot, Page, Protection, SheetParts, Sparkline, Table, View } from '../model/sheet-parts.ts'
 import { CellStyle } from '../model/style.ts'
 import { wentFields } from './went.ts'
-import { Calculation, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'
+import { Calculation, Structure, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'
 
 export const Content = record({ typed: Scalar.optional(), rich: RichText.optional(), formula: StoredFormula.optional(), result: Result.optional(), spilledFrom: record({ row: RowKey, column: ColumnKey }).optional() })
 export type Content = z.infer<typeof Content>
@@ -43,6 +43,7 @@ export const Step = z.lazy(() => z.discriminatedUnion('do', [
   record({ do: z.literal('sheetOut'), sheet: SheetId }),
   record({ do: z.literal('sheetMoved'), sheet: SheetId, after: SheetId.nullable() }),
   record({ do: z.literal('names'), items: listOf(swapOf(DefinedName)) }),
+  record({ do: z.literal('structure'), from: Structure.nullable(), to: Structure.nullable() }),
   record({ do: z.literal('calculation'), from: Calculation, to: Calculation }),
   record({ do: z.literal('outside'), items: listOf(swapOf(OutsideBook)) }),
   record({ do: z.literal('title'), from: UserText, to: UserText }),

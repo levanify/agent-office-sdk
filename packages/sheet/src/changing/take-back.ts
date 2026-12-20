@@ -93,6 +93,7 @@ function back(to: Recording, step: Step): void {
     case 'sheetMoved': to.moveSheet(step.sheet, step.after); return
     case 'names': to.names(withSwaps(book.names, step.items, nameKind)); return
     case 'outside': to.outside(withSwaps(book.outside, step.items, outsideKind)); return
+    case 'structure': to.structure(step.to); return
     case 'calculation': to.calculation(backIn(book.calculation, step.from, step.to, readCalculation)); return
     case 'title': to.title(step.to); return
     case 'comments': to.comments(margin(book.margin.comments, step.items, (v) => Comment.parse(v))); return

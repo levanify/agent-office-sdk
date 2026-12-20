@@ -7,7 +7,7 @@ import { columnKey, ColumnKey, rowKey, RowKey, SheetId } from '../model/ids.ts'
 import { Workbook } from '../model/open-workbook.ts'
 import { LineSize, SheetParts } from '../model/sheet-parts.ts'
 import { CellStyle, StyleTable } from '../model/style.ts'
-import { Calculation, DefinedName, OutsideBook, Sheet, Theme, visibilities, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
+import { Calculation, Structure, DefinedName, OutsideBook, Sheet, Theme, visibilities, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { sameBytes } from './changed-package.ts'
 import { sameSize } from './column-sizes.ts'
 import { NumberReader, NumberWriter } from './packed-numbers.ts'
@@ -23,7 +23,7 @@ const StoredSheet = record({
   id: SheetId, name: UserText, visibility: z.enum(visibilities), part: UserText.optional(), rows: listOf(RowRun), columns: listOf(ColumnRun), rowSizes: listOf(SizeRun), columnSizes: listOf(SizeRun), parts: SheetParts,
 })
 const StoredBook = record({
-  format: z.literal('agent-office-sheet'), version: z.literal(1), title: UserText, sheets: listOf(StoredSheet), styles: listOf(CellStyle), names: listOf(DefinedName), calculation: Calculation, outside: listOf(OutsideBook), theme: Theme,
+  format: z.literal('agent-office-sheet'), version: z.literal(1), title: UserText, sheets: listOf(StoredSheet), styles: listOf(CellStyle), names: listOf(DefinedName), structure: Structure.optional(), calculation: Calculation, outside: listOf(OutsideBook), theme: Theme,
   unknownParts: listOf(UserText), changedHere: z.boolean(), originalDoubt: UserText.optional(), margin: StoredMargin, keptPaths: listOf(UserText),
 })
 type StoredBook = z.infer<typeof StoredBook>
@@ -46,7 +46,7 @@ export function saveSnapshot(book: WorkbookReader): Uint8Array {
   const out = new NumberWriter(), texts = new Texts(), original = book.keptPart(originalFile), known = keptIn(original)
   for (const sheet of book.sheets) packCells(sheet, out, texts)
   const about = {
-    format: 'agent-office-sheet', version: 1, title: book.title, sheets: book.sheets.map(stored), styles: book.styles, names: book.names, calculation: book.calculation, outside: book.outside, theme: book.theme, unknownParts: book.unknownParts, changedHere: book.changedHere, originalDoubt: book.originalDoubt,
+    format: 'agent-office-sheet', version: 1, title: book.title, sheets: book.sheets.map(stored), styles: book.styles, names: book.names, ...(book.structure === undefined ? {} : { structure: book.structure }), calculation: book.calculation, outside: book.outside, theme: book.theme, unknownParts: book.unknownParts, changedHere: book.changedHere, originalDoubt: book.originalDoubt,
     margin: { comments: book.margin.comments, links: book.margin.links, sources: book.margin.sources }, keptPaths: book.keptPaths.filter((p) => p !== originalFile),
   }
   const squeezed = (path: string, bytes: Uint8Array): PackedFile => ({ path, bytes, squeeze: true }), changed = book.keptPaths.flatMap((path) => { const bytes = book.keptPart(path); return path === originalFile || bytes === undefined || sameBytes(bytes, known.get(path)) ? [] : [squeezed(files.kept + path, bytes)] })
@@ -69,7 +69,7 @@ export function openSnapshot(snapshot: Uint8Array): Workbook {
     return sheet
   })
   return new Workbook({
-    title: about.title, sheets, styles: new StyleTable(about.styles), names: about.names, calculation: about.calculation, outside: about.outside, theme: about.theme, unknownParts: about.unknownParts, changedHere: about.changedHere, originalDoubt: about.originalDoubt, margin: new Margin(about.margin), kept: keptFrom(all, about.keptPaths),
+    title: about.title, sheets, styles: new StyleTable(about.styles), names: about.names, structure: about.structure, calculation: about.calculation, outside: about.outside, theme: about.theme, unknownParts: about.unknownParts, changedHere: about.changedHere, originalDoubt: about.originalDoubt, margin: new Margin(about.margin), kept: keptFrom(all, about.keptPaths),
   })
 }
 function keptFrom(all: ReadonlyMap<string, Uint8Array>, paths: readonly string[]): ReadonlyMap<string, Uint8Array> {

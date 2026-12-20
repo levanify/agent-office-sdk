@@ -15,7 +15,7 @@ import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { sourceWithout } from './source-pieces.ts'
 import type { CellStyle, StyleTable } from './style.ts'
-import { Sheet, type Calculation, type DefinedName, type Made, type OfferedResult, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
+import { Sheet, type Calculation, type Structure, type DefinedName, type Made, type OfferedResult, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
 
 export interface Found { readonly sheet: SheetReader; readonly box: Box; readonly area: Area; readonly whole: Spot['whole'] }
 
@@ -30,6 +30,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #title: string
   #sheets: readonly Sheet[]
   #names: readonly DefinedName[]
+  #structure: Structure | undefined
   #calculation: Calculation
   #outside: readonly OutsideBook[]
   #seen: SeenHere | undefined
@@ -49,6 +50,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     this.#sheets = start.sheets
     this.#styles = start.styles
     this.#names = start.names
+    this.#structure = start.structure
     this.#calculation = start.calculation
     this.#kept = new Map(start.kept)
     this.#unknown = start.unknownParts
@@ -62,6 +64,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get sheets(): readonly Sheet[] { return this.#sheets }
   get styles(): readonly CellStyle[] { return this.#styles.all }
   get names(): readonly DefinedName[] { return this.#names }
+  get structure(): Structure | undefined { return this.#structure }
   get calculation(): Calculation { return this.#calculation }
   get outside(): readonly OutsideBook[] { return this.#outside }
   get seen(): Seen | undefined { return this.#seen }
@@ -177,6 +180,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly name = (made: Made): void => { this.#seen?.name(made) }
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.renamed(); return before }
+  readonly putStructure = (next: Structure | null): Structure | null => { const before = this.#structure; this.#structure = next ?? undefined; this.moved(); return before ?? null }
   readonly putCalculation = (next: Calculation): Calculation => { const before = this.#calculation; this.#calculation = next; this.moved(); return before }
   readonly putMoment = (moment: UserText | undefined): void => { const { moment: _before, ...rest } = this.#calculation; this.#calculation = moment === undefined ? rest : { ...rest, moment } }
   readonly putKept = (path: string, next: Uint8Array | undefined): Uint8Array | undefined => {

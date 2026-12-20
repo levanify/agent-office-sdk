@@ -75,6 +75,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'sheetOut': touches.take(sheetGoes(book, step.sheet)); return
     case 'sheetMoved': touches.writes(placeFrom('sheets'), 'format'); if (step.after !== null) touches.uses(placeFrom(step.after), 'existence'); return
     case 'names': for (const { from, to } of step.items) { const name = from ?? to; if (name !== undefined) touches.writes(placeOfDefined(name.name), comesOrGoes({ from, to }) ? 'existence' : 'content') } return
+    case 'structure': touches.writes(placeFrom('structure'), 'content'); return
     case 'calculation': touches.writes(placeFrom('calculation'), 'content'); return
     case 'outside': touches.writes(placeFrom('outside'), 'content'); return
     case 'title': touches.writes(placeFrom('title'), 'content'); return

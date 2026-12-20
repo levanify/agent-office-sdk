@@ -1,3 +1,4 @@
+import { whyStructure } from '../../changing/sheet-names.ts'
 import { defineEdit, isRefusal, record } from '@office/core'
 import { z } from 'zod'
 import { SheetName } from '../../changing/inputs.ts'
@@ -14,9 +15,9 @@ export const moveSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'moveSheet', version: 1, role: 'editor', says: 'Put a sheet at another place among the sheets',
   input: z.strictObject({ sheet: SheetName, position: z.int().min(1).describe('From 1, as the tabs stand') }),
   stored: record({ sheet: SheetId, after: SheetId.nullable() }),
-  refuses: ['deleted', 'unsupported'],
+  refuses: ['deleted', 'unsupported', 'not_allowed'],
   resolve: (book, { sheet, position }) => { const id = sheetSaid(book, sheet), after = isRefusal(id) ? id : afterPosition(book, position, id); return isRefusal(id) ? id : isRefusal(after) ? after : { sheet: id, after } },
-  check: (book, { sheet }) => (book.sheet(sheet) === undefined ? missing('That sheet') : saysNo(whyNotShift(book))),
+  check: (book, { sheet }) => (book.sheet(sheet) === undefined ? missing('That sheet') : saysNo(whyStructure(book.structure, 'move') ?? whyNotShift(book))),
   touches: (book, { sheet, after }) => sheetMoves(book, sheet, after),
   apply: (book, { sheet, after }) => undoable(book, (to) => { to.moveSheet(sheet, after) }),
   example: { sheet: 'Revenue', position: 2 },

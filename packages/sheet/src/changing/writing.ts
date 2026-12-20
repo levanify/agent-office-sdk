@@ -1,3 +1,4 @@
+import { lockedCell } from '../model/inherited-style.ts'
 import type { OldNumber } from '@office/core'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
@@ -28,8 +29,7 @@ export function whyLocked(book: WorkbookReader, sheet: SheetReader, spots: Itera
   const { protection } = sheet.parts
   if (protection === null || allowed !== undefined && protection.allowed.includes(allowed)) return undefined
   for (const spot of spots) {
-    const style = sheet.cell(spot.row, spot.column)?.style ?? sheet.rowSizes.get(spot.row)?.style ?? sheet.columnSizes.get(spot.column)?.style ?? 0
-    if (book.style(style).locked) return { reason: 'not_allowed', message: `${spotName(sheet, spot)} is locked, because the sheet is protected. Somebody who knows the password can take the protection off with protectSheet` }
+    if (lockedCell(book, sheet, spot.row, spot.column)) return { reason: 'not_allowed', message: `${spotName(sheet, spot)} is locked, because the sheet is protected. Somebody who knows the password can take the protection off with protectSheet` }
   }
   return undefined
 }

@@ -5,7 +5,7 @@ import { amount, without, words } from '../../changing/lasting.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { whyNoCells } from '../../changing/writing.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
-import { lastSeen } from '../../changing/sheet-names.ts'
+import { lastSeen, whyStructure } from '../../changing/sheet-names.ts'
 import { ColourInput, colourOf } from '../../changing/style-input.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -32,7 +32,7 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
       ...(tabColour === undefined ? {} : tabColour === null ? { noTabColour: true as const } : { tabColour: colourOf(tabColour) }), ...(hidden === undefined ? {} : { hidden }),
     }
   },
-  check: (book, { sheet: id, hidden, ...view }) => { const sheet = book.sheet(id); return sheet === undefined ? missing('That sheet') : saysNo<'not_allowed' | 'last_sheet'>((Object.keys(view).length > 0 ? whyNoCells(book, sheet) : undefined) ?? (hidden === true && lastSeen(book, sheet) ? { reason: 'last_sheet', message: 'This is the last sheet that can be seen. Show another one first' } : undefined)) },
+  check: (book, { sheet: id, hidden, ...view }) => { const sheet = book.sheet(id); return sheet === undefined ? missing('That sheet') : saysNo<'not_allowed' | 'last_sheet'>((hidden === undefined ? undefined : whyStructure(book.structure, 'visibility')) ?? (Object.keys(view).length > 0 ? whyNoCells(book, sheet) : undefined) ?? (hidden === true && lastSeen(book, sheet) ? { reason: 'last_sheet', message: 'This is the last sheet that can be seen. Show another one first' } : undefined)) },
   touches: (_book, { sheet }) => [{ writes: placeFrom(`${sheet}/view`), what: 'format' }],
   apply: (book, { sheet: id, noTabColour, tabColour, hidden, ...view }) => undoable(book, (to) => {
     const sheet = to.sheet(id), { tabColour: old, ...now } = sheet.parts.view, colour = noTabColour === true ? undefined : tabColour ?? old

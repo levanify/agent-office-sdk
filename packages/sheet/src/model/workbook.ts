@@ -12,6 +12,9 @@ import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
 
+export const tabActions = ['add', 'copy', 'delete', 'move', 'rename', 'visibility'] as const
+export const Structure = record({ allowed: listOf(z.enum(tabActions)), managed: z.literal(true).optional() })
+export type Structure = z.infer<typeof Structure>
 export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
 export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, hidden: z.boolean(), note: UserText.optional() })
 export type DefinedName = z.infer<typeof DefinedName>
@@ -66,6 +69,7 @@ export interface WorkbookReader extends HasMargin {
   readonly styles: readonly CellStyle[]
   readonly style: (number: number) => CellStyle
   readonly names: readonly DefinedName[]
+  readonly structure?: Structure | undefined
   readonly calculation: Calculation
   readonly outside: readonly OutsideBook[]
   readonly theme: Theme
@@ -190,6 +194,7 @@ export interface WorkbookStart {
   readonly sheets: readonly Sheet[]
   readonly styles: StyleTable
   readonly names: readonly DefinedName[]
+  readonly structure?: Structure | undefined
   readonly calculation: Calculation
   readonly outside: readonly OutsideBook[]
   readonly theme: Theme

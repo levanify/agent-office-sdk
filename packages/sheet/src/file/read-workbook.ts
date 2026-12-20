@@ -61,6 +61,8 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   const stylesPath = file.one(file.workbook, 'styles'), ownStyles = stylesPath === undefined ? undefined : file.tree(stylesPath), anyStyle = childrenOf(child(ownStyles, 'cellXfs'), 'xf').length > 0
   const styleTree = withoutChoices(ownStyles !== undefined && anyStyle ? ownStyles : readXml(firstStyles(plainStyle()))), styles = { ...readStyles(styleTree, theme), empty: ownStyles !== undefined && !anyStyle }
   const textsPath = file.one(file.workbook, 'sharedStrings'), texts = readSharedTexts(textsPath === undefined ? undefined : file.text(textsPath), theme)
+  const protection = treesNamed(workbook, 'workbookProtection')[0]?.attributes
+  const structure = protection !== undefined && ['true', '1', 'on'].includes(protection['lockStructure'] ?? '') ? { allowed: [], ...(Object.keys(protection).some((name) => name.startsWith('workbook')) ? { managed: true as const } : {}) } : undefined
   const calcPr = treesNamed(workbook, 'calcPr')[0], calculation = readCalculation(calcPr, treesNamed(workbook, 'workbookPr')[0], options.zone)
   const places = file.parts.relations(file.workbook), entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'), used = new Set<string>()
   if (entries.length === 0) throw new NotAnOfficeFile('This workbook has no sheets that we can read')
@@ -72,7 +74,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     return sheet
   })
   const outside = childrenOf(treesNamed(workbook, 'externalReferences')[0], 'externalReference').map((e, i) => outsideBook(file, places.find((r) => r.id === attribute(e, 'r:id'))?.target, i + 1))
-  const about = { title: options.title, sheets, styles: new StyleTable(styles.styles), calculation, outside, theme, kept, changedHere: false, originalDoubt: doubtIn(calcPr) }
+  const about = { title: options.title, sheets, styles: new StyleTable(styles.styles), structure, calculation, outside, theme, kept, changedHere: false, originalDoubt: doubtIn(calcPr) }
   const draft = new Workbook({ ...about, names: [], unknownParts: [], margin: new Margin() }), formulas = new FormulaReader(draft)
   const defined = slicesNamed(workbook, 'definedNames')[0], names = readNames(defined === undefined ? [] : slicesOf(defined.text).children, sheets, sheets[0], formulas)
   const path = file.one(file.workbook, 'sheetMetadata'), metadata = path === undefined ? undefined : file.tree(path)

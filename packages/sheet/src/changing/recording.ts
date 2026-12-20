@@ -12,7 +12,7 @@ import { index, type ColumnKey, type RowKey, type SheetId } from '../model/ids.t
 import type { Workbook } from '../model/open-workbook.ts'
 import type { LineSize, SheetPartName, SheetParts } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
-import { Sheet, visibilities, type Calculation, type DefinedName, type OutsideBook } from '../model/workbook.ts'
+import { Sheet, visibilities, type Calculation, type Structure, type DefinedName, type OutsideBook } from '../model/workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { lastingResult, lastingScalar } from './lasting.ts'
@@ -146,6 +146,7 @@ export class Recording {
     const items = swapsBack(this.book.putOutside(next), next, outsideKind)
     if (items.length > 0) this.#back.push({ do: 'outside', items })
   }
+  readonly structure = (next: Structure | null): void => { this.#back.push({ do: 'structure', from: next, to: this.book.putStructure(next) }) }
   readonly calculation = (next: Calculation): void => { this.#back.push({ do: 'calculation', from: next, to: this.book.putCalculation(next) }) }
   readonly title = (next: UserText): void => { this.#back.push({ do: 'title', from: next, to: UserText.parse(this.book.rename(next)) }) }
   readonly rename = (id: SheetId, next: { readonly name: UserText; readonly visibility: (typeof visibilities)[number] }): void => {

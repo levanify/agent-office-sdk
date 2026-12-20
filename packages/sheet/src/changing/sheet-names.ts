@@ -1,7 +1,12 @@
-import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import type { Structure, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { whyNotShift } from './holds-positions.ts'
 import { pivotReads } from './pivots.ts'
 import type { WhyNot } from './writing.ts'
+
+export function whyStructure(policy: Structure | undefined, action: Structure['allowed'][number]): WhyNot<'not_allowed'> | undefined {
+  if (policy === undefined || policy.allowed.includes(action)) return undefined
+  return { reason: 'not_allowed', message: policy.managed === true ? 'The workbook structure is protected in Excel. Ask its owner to change the protection in Excel' : 'The workbook structure is protected. Change the allowed tab actions with protectWorkbook first' }
+}
 
 export type SheetReason = 'deleted' | 'name_taken' | 'bad_name' | 'last_sheet' | 'pivot' | 'unsupported'
 export const sheetReasons = ['deleted', 'not_allowed', 'name_taken', 'bad_name', 'last_sheet', 'pivot', 'unsupported'] as const

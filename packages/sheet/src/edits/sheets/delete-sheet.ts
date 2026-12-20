@@ -4,7 +4,7 @@ import { dropSheet } from '../../changing/drop-sheet.ts'
 import { SheetName } from '../../changing/inputs.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
-import { lastSeen, sheetReasons, whyPivot } from '../../changing/sheet-names.ts'
+import { lastSeen, sheetReasons, whyPivot, whyStructure } from '../../changing/sheet-names.ts'
 import { sheetGoes } from '../../changing/sheet-spans.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -20,7 +20,7 @@ export const deleteSheet = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheet: id }) => {
     const sheet = book.sheet(id)
     if (sheet === undefined) return missing('That sheet')
-    return lastSeen(book, sheet) ? refuse('last_sheet', 'This is the last sheet that can be seen. Add or show another one first') : saysNo(whyPivot(book, sheet))
+    return lastSeen(book, sheet) ? refuse('last_sheet', 'This is the last sheet that can be seen. Add or show another one first') : saysNo(whyStructure(book.structure, 'delete') ?? whyPivot(book, sheet))
   },
   touches: (book, { sheet }) => sheetGoes(book, sheet),
   apply: (book, { sheet }) => undoable(book, (to) => { dropSheet(to, sheet) }),

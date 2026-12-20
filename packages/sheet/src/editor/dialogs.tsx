@@ -12,7 +12,7 @@ import { pasteHere } from './copying.ts'
 import { functionHelp } from './function-help.data.ts'
 import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
-import { CalculationDialog, FixedArrayDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
+import { CalculationDialog, FixedArrayDialog, ProtectDialog, StructureDialog, SensitivityDialog } from './model-dialogs.tsx'
 import { useBegun, useEditAsOpened, type Open } from './panel-fields.tsx'
 import { removeDuplicates, setSize, sort, splitText, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
@@ -139,6 +139,7 @@ function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode
     case 'fixedArray': return <FixedArrayDialog view={view} />
     case 'sensitivity': return <SensitivityDialog view={view} />
     case 'calculation': return <CalculationDialog view={view} />
+    case 'structure': return <StructureDialog view={view} />
     case 'protect': return <ProtectDialog view={view} />
     case 'fileLink': return <FileLinkDialog view={view} />
     case 'outside': return <OutsideDialog view={view} />

@@ -1,10 +1,11 @@
+import { whyStructure } from './sheet-names.ts'
 import type { Area } from '../model/cell.ts'
 import type { Run } from '../model/axis.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import type { Step } from './step.ts'
 
-export interface Why { readonly reason: 'deleted' | 'exists'; readonly message: string }
+export interface Why { readonly reason: 'deleted' | 'exists' | 'not_allowed'; readonly message: string }
 const gone = (message: string): Why => ({ reason: 'deleted', message }), there = (message: string): Why => ({ reason: 'exists', message })
 
 function areasBack(step: Step): readonly Area[] {
@@ -14,7 +15,7 @@ function areasBack(step: Step): readonly Area[] {
     case 'inputRules': case 'formatRules': return step.items.flatMap(({ to }) => to?.areas ?? [])
     case 'sparklines': return step.items.flatMap(({ to }) => to?.at ?? [])
     case 'notes': return step.items.flatMap(({ to }) => (to === undefined ? [] : [{ fromRow: to.row, toRow: to.row, fromColumn: to.column, toColumn: to.column }]))
-    case 'scenarios': case 'calculation': case 'cells': case 'citedLinks': case 'columnSizes': case 'columnsIn': case 'columnsOut': case 'comments': case 'drawings': case 'filter': case 'picture': case 'kept': case 'names': case 'outside': case 'page': case 'protection': case 'results': case 'rowSizes': case 'rowsIn': case 'rowsOut': case 'self': case 'sheetIn': case 'sheetMoved': case 'sheetOut': case 'sources': case 'standard': case 'title': case 'view': case 'went':
+    case 'scenarios': case 'structure': case 'calculation': case 'cells': case 'citedLinks': case 'columnSizes': case 'columnsIn': case 'columnsOut': case 'comments': case 'drawings': case 'filter': case 'picture': case 'kept': case 'names': case 'outside': case 'page': case 'protection': case 'results': case 'rowSizes': case 'rowsIn': case 'rowsOut': case 'self': case 'sheetIn': case 'sheetMoved': case 'sheetOut': case 'sources': case 'standard': case 'title': case 'view': case 'went':
       return []
   }
 }
@@ -27,7 +28,14 @@ export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | 
     const on = book.sheet(sheet)
     return arriving.has(sheet) || on !== undefined && [fromRow, toRow].every((r) => on.rows.positionOf(r) !== undefined || arriving.has(`${sheet}/rows/${r}`)) && [fromColumn, toColumn].every((c) => on.columns.positionOf(c) !== undefined || arriving.has(`${sheet}/columns/${c}`))
   }
+  let policy = book.structure
   for (const step of steps) {
+    if (step.do === 'structure') {
+      if (policy?.managed === true) return { reason: 'not_allowed', message: 'The workbook structure is protected in Excel' }
+      policy = step.to ?? undefined
+    }
+    const denied = step.do === 'sheetIn' ? whyStructure(policy, 'add') : step.do === 'sheetOut' ? whyStructure(policy, 'delete') : step.do === 'sheetMoved' ? whyStructure(policy, 'move') : step.do === 'self' ? (step.from.name === step.to.name ? undefined : whyStructure(policy, 'rename')) ?? (step.from.visibility === step.to.visibility ? undefined : whyStructure(policy, 'visibility')) : undefined
+    if (denied !== undefined) return denied
     if (step.do === 'sheetIn') {
       if (sheets.has(step.sheet.id)) return there(`The sheet ${step.sheet.name} is there already`)
       if (book.sheets.some((s) => !leaving.has(s.id) && s.name.toLowerCase() === step.sheet.name.toLowerCase())) return there(`Another sheet is called ${step.sheet.name} now. Rename that one first`)
