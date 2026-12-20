@@ -1,0 +1,63 @@
+{
+  "id": "WORK-K1",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/WORK-K1.md",
+  "sources": [
+    {
+      "path": "packages/react/src/connection/calls.ts",
+      "digest": "3b99b278fbd2ebeda6bd5002d645dadbede566b6e5a37a8cfa83794cd1982dba"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/react/src/connection/call-lifetime.test.ts",
+      "title": "U08 settles the pending remote action when the client closes during backoff [cap:WORK-K1]",
+      "digest": "084789a99f4ed4f3bf304ab7b858592cefb1a8764503434132fdb77b5c89b2fd",
+      "covers": [
+        "behavior",
+        "retry",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/call-lifetime.test.ts",
+      "title": "U08 never sends another action through a disposed client [cap:WORK-K1]",
+      "digest": "084789a99f4ed4f3bf304ab7b858592cefb1a8764503434132fdb77b5c89b2fd",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/call-lifetime.test.ts",
+      "title": "T21 keeps one change ID across lost replies and stops retrying on sign-out [cap:WORK-K1]",
+      "digest": "084789a99f4ed4f3bf304ab7b858592cefb1a8764503434132fdb77b5c89b2fd",
+      "covers": [
+        "retry",
+        "isolation"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "0e71f86980a02c28ac305a0d21d9fc7eb1cfdf30",
+    "file": "packages/react/src/connection/call-lifetime.test.ts",
+    "title": "U08 settles the pending remote action when the client closes during backoff [cap:WORK-K1]",
+    "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
+    "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "4aed276016796c8d472081e808c121ad75388b5d",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection.",
+  "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write.",
+  "dependencies": [
+    "core action registry",
+    "draw Lifetime"
+  ],
+  "nextAction": "Verify the packaged workbook lifecycle with main and sheets across browser, React and Node.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ]
+}
