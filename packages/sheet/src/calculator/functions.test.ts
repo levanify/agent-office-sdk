@@ -1,3 +1,4 @@
+import { binomqExamples } from './binomq-examples.data.ts'
 import { binomialExamples } from './binomial-examples.data.ts'
 import { betaqExamples } from './betaq-examples.data.ts'
 import { betaExamples } from './beta-examples.data.ts'
@@ -187,7 +188,7 @@ it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
   for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
 })
 
-const proven = new Set([binomialExamples, betaqExamples, betaExamples, fitExamples, zscoreExamples, momentsExamples, quantileExamples, chiExamples, arrivalExamples, gammaExamples, modesExamples, bivariateExamples, rankExamples, lifetimeExamples, transformsExamples, spreadExamples, normalExamples, gaussianExamples, complexExamples, thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([binomqExamples, binomialExamples, betaqExamples, betaExamples, fitExamples, zscoreExamples, momentsExamples, quantileExamples, chiExamples, arrivalExamples, gammaExamples, modesExamples, bivariateExamples, rankExamples, lifetimeExamples, transformsExamples, spreadExamples, normalExamples, gaussianExamples, complexExamples, thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
