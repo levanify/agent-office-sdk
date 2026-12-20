@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "68b49d0b80a998b6c11ae4b7d9f4a6fcf2a0aa682446b1dd00e265a0a9e7f8bb"
+      "digest": "6e8c356ee64fb784a36acc4196625b371033488b24ef1ef5b0d6ccd1030cc8c6"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
@@ -259,5 +259,12 @@
     "passed": 171,
     "failed": 0,
     "log": ".local/evidence/scatter-regression.log"
+  },
+  "ringRegression": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/rings-regression.log"
   }
 }

@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/draw/src/charts/memory.ts",
-      "digest": "8ff60045263e45902c93db7dab20ba438d4fb770d007e03a7b5ff4b7362909a3"
+      "digest": "646d9af669dcad6b115fa5ec40fea2b9c58a3ec733a1d7218494edb83321b00b"
     },
     {
       "path": "packages/draw/src/charts/read-chart.ts",
-      "digest": "5436d795c1d3b1f3e4ed1c30415428c252d4f617342b3fd67e3edb7ed33324d3"
+      "digest": "51653a51075fcf943ff7457aa6d36243c1cce03ec0652d1bea3ec1d64a529f48"
     },
     {
       "path": "packages/draw/src/charts/slice-pin.ts",
@@ -41,11 +41,27 @@
     },
     {
       "path": "packages/draw/src/edits/chart/set-chart-style.ts",
-      "digest": "b60b410ab8a57635cf4cc6477504fcaad1607297f3931e1677cd9fe42462fbb7"
+      "digest": "32662213398af07dc4baf55227e1d46b3e49643b695f124ff762632b10a2cc89"
     },
     {
       "path": "packages/draw/src/charts/change-kind.ts",
       "digest": "889e582812c682141e56c0c7156b6cb569aa7ed8fd02b6e67766ad72c34c4d1b"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-says.ts",
+      "digest": "6e8c356ee64fb784a36acc4196625b371033488b24ef1ef5b0d6ccd1030cc8c6"
+    },
+    {
+      "path": "packages/draw/src/charts/chart.ts",
+      "digest": "2d78e49354f0186d26df21f970c043cd2a40f9fafe5312377a66b1f883fc301e"
+    },
+    {
+      "path": "packages/draw/src/charts/write-chart.ts",
+      "digest": "fe609270b33173813f36f0212c5951d99b3fa646678e579f33dff11ccf0b6e7b"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
+      "digest": "60775b92cca0c6cbc7534770cec395956a92d14a70b14de29c42910a55b58661"
     }
   ],
   "tests": [
@@ -114,6 +130,40 @@
         "regression"
       ],
       "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H14 draws and picks the closed inner ring without dropping the outer series or its pin [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "persist",
+        "retry"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H09 discloses the one percent native hole and respects changed or stripped Office metadata [cap:TC12]",
+      "covers": [
+        "behavior",
+        "import",
+        "export",
+        "persist",
+        "boundary"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H07 validates a zero hole separately from invalid native values and restores the radius on undo [cap:TC12]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "undo",
+        "boundary"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
     }
   ],
   "redCommit": "8fc87fd7a9ae71f3a1ee1e6b4db2852b60bfd000",
@@ -124,10 +174,11 @@
   "artifactEvidence": "PPTX round trip. A 90 degree end on East survives 1:3 to 3:1 and reorder. Native firstSliceAng 180 after the value edit. A 1:6 second ring ends at 180 in the drawing with native start 129. Explicit release, deletion, empty and ambiguous cases verified.",
   "limitations": [
     "Native readers use a static rounded angle. Recalculation requires retained Agent Office metadata.",
-    "No independent Office, linked refresh, transport, browser interaction, concurrency or performance proof. Hole size through zero remains open."
+    "No independent Office, linked refresh, transport, browser interaction, concurrency or performance proof. A closed centre is exact in Agent Office. Native Office has a disclosed 1% fallback. No native fidelity claim for zero."
   ],
   "dependencies": [
-    "Sheets and Documents share the chart edit and mark panel. Main owns integration checks and shared schema snapshots."
+    "Sheets and Documents share the chart edit and mark panel. Main owns integration checks and shared schema snapshots.",
+    "Main to include the zero-radius warning in cross-host export reporting and check retention of ao:closedCentre in Office."
   ],
   "nextAction": "Main to register and verify the slicePin schema, test Office preservation of the extension and run the integrated gates.",
   "regressionRun": {
@@ -162,5 +213,26 @@
     "passed": 168,
     "failed": 0,
     "log": ".local/evidence/mixed-regression.log"
+  },
+  "closedRing": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "redCommit": "189bb48decdd3d36156146606b889a0c247f1ec3",
+    "assertion": "Hole 0 was below the public minimum of 1. A column returned invalid before the kind-specific refusal.",
+    "results": "3 failed before, 3 passed after. Intermediate invalid XML case exposed normalization from 0 to 1 before parsing. Lint and server types passed.",
+    "artifact": "Two rings with a pinned outer edge. Inner sector starts at radius zero and the near-centre point selects it. At 1% that point hits nothing. Changed native 28% wins and removed memory restores 1%. Raw native 0 remains uneditable. Undo restores 60%.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/ring-red.log",
+      ".local/evidence/ring-green.log",
+      ".local/evidence/ring-corrected-green.log",
+      ".local/evidence/ring-static.log"
+    ]
+  },
+  "ringRegression": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/rings-regression.log"
   }
 }
