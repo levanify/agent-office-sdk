@@ -124,6 +124,10 @@ import { median } from '../formulas/statistics/median.ts'
 import { min } from '../formulas/statistics/min.ts'
 import { mina } from '../formulas/statistics/mina.ts'
 import { minifs } from '../formulas/statistics/minifs.ts'
+import { modeMult } from '../formulas/statistics/mode-mult.ts'
+import { modeSngl } from '../formulas/statistics/mode-sngl.ts'
+import { frequency } from '../formulas/statistics/frequency.ts'
+import { trimmean } from '../formulas/statistics/trimmean.ts'
 import { mode } from '../formulas/statistics/mode.ts'
 import { dispersionFunctions } from './dispersion.ts'
 import { lifetimeFunctions } from './lifetime-functions.ts'
@@ -357,6 +361,10 @@ const functions: readonly SheetFunction[] = [
   mina,
   minifs,
   mode,
+  modeMult,
+  modeSngl,
+  frequency,
+  trimmean,
   ...dispersionFunctions,
   ...lifetimeFunctions,
   ...normalFunctions,
