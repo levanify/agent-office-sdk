@@ -84,3 +84,7 @@ The expanded coverage check must fingerprint Dockerfiles, Compose files and shel
 ### V01 and WORK-H4 — local startup recovery
 
 When the app has no built entry page, the local command must exit with status 1 before starting Docker, reading a trial file or using a database. Tell the operator to run the Bun workspace build that produces the missing page. When a local database comes from an incompatible migration, retain its data, give the migration history command first, and use the Bun start command in the optional reset instructions. The diagnostic must never perform a reset. Exercise startup in a temporary checkout with only Bun available and no inherited credentials.
+
+### V01 and WORK-H4 — operator command examples
+
+Invoking the chat example, licence tool, installation trial or restore trial without arguments must show a usable Bun command on its usual stream and exit with its existing nonzero usage code. No keys, servers, customer data, model endpoint or archives are needed to ask for usage. Show both licence modes. Use the same interpreter and explicit environment and dependency controls for the image build recipe, bundled tools and operator instructions.
