@@ -27,7 +27,7 @@ const forget = (table: 'snapshot' | 'review_item' | 'draft_file' | 'change'): st
 
 export interface Again { readonly access: number; readonly files: number }
 export async function takeAwayAgain(client: Connected, entries: readonly Entry[]): Promise<Again> {
-  const values = [JSON.stringify(entries)]
+  const values = [entries]
   let access = 0
   await client.query('alter table member disable trigger keep_administrator')
   for (const text of again) access += (await client.query({ text, values })).rowCount ?? 0
