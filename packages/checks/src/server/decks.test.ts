@@ -87,6 +87,23 @@ describe('a deck on the real server', () => {
       expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
     }
   })
+  it('D04 exports a proportional Mekko as grouped, individually editable native shapes', async () => {
+    const id = await pitch(acme.boss, 'Sales mix'), auth = await agentOf(acme.boss)
+    const http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
+    const input = { edit: 'addMekko', slide: 'Slide 1', name: 'Regions', position: { x: 40, y: 110, width: 880, height: 350 }, mode: 'percent',
+      series: ['Base', 'New'], columns: [{ label: 'East', values: [30, 10] }, { label: 'West', values: [10, 50] }] }
+    const made = await mcp.edit(id, [input])
+    const text = await texts(http, id, { place: 'Slide 1' })
+    expect(text).toEqual(expect.arrayContaining(['East · 40%', 'West · 60%', '75%']))
+    const deck = readDeck(await bytesAt(await http.do('download', { id, format: 'office' })), 'sales').deck
+    const shapes = shapesOn(deck.tree(deck.slides[0]?.path ?? ''))
+    expect(shapes.find((s) => s.name === 'Regions')?.element.name).toBe('p:grpSp')
+    expect(shapes.filter((s) => s.name.startsWith('Regions / segment '))).toHaveLength(4)
+    await http.do('undo', { of: [idIn(made, 'change')] })
+    expect(await texts(mcp, id, { place: 'Slide 1' })).toEqual(['Revenue grew 12%'])
+    await http.edit(id, [{ ...input, mode: 'units', horizontal: true, series: ['Price'], columns: [{ label: 'A', width: 2, values: [5] }, { label: 'B', width: 3, values: [10] }] }])
+    expect(await texts(mcp, id, { place: 'Slide 1' })).toContain('Weighted mean · 8')
+  })
   it('R01 edits and reads independent print masters, saves them to PowerPoint and undoes one', async () => {
     const id = await pitch(acme.boss, 'Paper'), auth = await agentOf(acme.boss)
     const http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
