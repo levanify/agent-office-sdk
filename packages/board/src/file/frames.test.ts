@@ -111,3 +111,12 @@ test('E08 composes independent moves and label changes but detects competing mov
   expect(scene(base.reader)).toMatchObject([{ x: 100, label: 'Team' }, { x: -500 }])
   expect(base.save()).toEqual(two.save())
 })
+
+test('A02 refuses damaged frame file text and preserves a literal replacement character [cap:BO-02]', () => {
+  const bytes = board.empty('~')
+  bytes[bytes.indexOf(126)] = 255
+  expect(boards.open(bytes, host())).toMatchObject({ refused: 'invalid' })
+  const valid = board.empty('�🌊')
+  expect(value(boards.open(valid, host())).save()).toEqual(valid)
+  expect(boards.open(bytesOfText('{'), host())).toMatchObject({ refused: 'invalid' })
+})
