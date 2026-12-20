@@ -1,13 +1,12 @@
-import { lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
+import { referenceIds } from './reference.ts'
+import { isRefusal, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 
-export const fieldId = lastingId('Field', 'f_')
-const label = lastingText('FieldLabel', 256, /\S/).refine(text => text.isWellFormed())
-const kind = z.enum(['text', 'phone', 'email', 'url'])
-export const fieldInput = record({ id: z.string(), label: z.string(), kind, required: z.boolean() })
-export const field = record({ id: fieldId, label, kind, required: z.boolean() })
+import { barcode, decimal, duration, field, fieldId } from './scalar.ts'
+export { fieldId, fieldInput } from './scalar.ts'
 export const fields = z.array(field).min(1).refine(items => new Set(items.map(f => f.id)).size === items.length).readonly()
-export const displayText = lastingText('DisplayText', 32767).refine(text => text.isWellFormed()).nullable()
+export const displayValue = lastingText('DisplayText', 32767).refine(text => text.isWellFormed())
+export const displayText = displayValue.nullable()
 export const assignment = record({ field: fieldId, display: displayText })
 const assignments = listOf(assignment)
 type Field = z.output<typeof field>
@@ -15,17 +14,29 @@ export interface ContactValue {
   readonly field: Field['id']
   readonly kind: Field['kind']
   readonly display: string | null
-  readonly value: string | null
+  readonly optionIds?: readonly string[]
+  readonly value: string | number | boolean | null
 }
 export interface ContactSchema {
   readonly fields: readonly Field[]
+  readonly accepts: (field: string, display: string) => boolean
   readonly row: (values: readonly z.input<typeof assignment>[]) => readonly ContactValue[] | Refusal
 }
 
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
-function normalize(type: Field['kind'], display: string): string | undefined {
-  switch (type) {
+export const calendarDay = z.string().date()
+function normalize(spec: Exclude<Field, { readonly kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
+  switch (spec.kind) {
+    case 'file':
+    case 'person': return referenceIds(spec.kind, display)?.join(',')
+    case 'date': return calendarDay.safeParse(display).success ? display : undefined
+    case 'flag': return display === 'true' ? true : display === 'false' ? false : undefined
+    case 'rating': return /^[1-9]\d*$/.test(display) && Number(display) <= spec.maximum ? Number(display) : undefined
+    case 'barcode': return barcode(display)
+    case 'duration': return duration(display)
+    case 'decimal':
+    case 'currency': return decimal(display, spec.precision)
     case 'text': return display
     case 'phone': {
       if (!/^\+?(?:[0-9 -]|\(\d+\))+$/.test(display)) return undefined
@@ -45,9 +56,35 @@ function normalize(type: Field['kind'], display: string): string | undefined {
 export function contactSchema(input: readonly unknown[]): ContactSchema | Refusal {
   const parsed = fields.safeParse(input)
   if (!parsed.success) return refuse('invalid', 'Supply unique field IDs, nonblank labels, kinds and required flags')
-  const known = new Set(parsed.data.map(f => f.id))
+  const choices = new Map<string, ReadonlyMap<string, string>>()
+  for (const field of parsed.data) {
+    if (field.kind === 'choice') choices.set(field.id, new Map(field.options.map(option => [option.id, option.label])))
+  }
+  function parseCell(f: Field, display: string | null): ContactValue | Refusal {
+    if (f.required && (display === null || display === '')) return refuse('invalid', 'Supply a value for ' + f.id)
+    if (f.kind === 'choice') {
+      const optionIds = display === null ? [] : display.split(',')
+      const options = choices.get(f.id)
+      if ((!f.multiple && optionIds.length > 1) || new Set(optionIds).size !== optionIds.length) return refuse('invalid', 'Choose distinct options within the selection limit')
+      const labels: string[] = []
+      for (const id of optionIds) {
+        const label = options?.get(id)
+        if (label === undefined) return refuse('invalid', 'Choose existing option IDs')
+        labels.push(label)
+      }
+      return { field: f.id, kind: f.kind, optionIds, value: display, display: display === null ? null : labels.join(', ') }
+    }
+    const value = display === null ? null : normalize(f, display)
+    if (value === undefined) return refuse('invalid', 'Supply a valid ' + f.kind + ' for ' + f.id)
+    return { field: f.id, kind: f.kind, display, value }
+  }
+  const known = new Map<string, Field>(parsed.data.map(f => [f.id, f]))
   return {
     fields: parsed.data,
+    accepts: (field, display) => {
+      const f = known.get(field)
+      return f !== undefined && !isRefusal(parseCell(f, display))
+    },
     row: values => {
       const result = assignments.safeParse(values)
       if (!result.success) return refuse('invalid', 'Use field IDs and text or null')
@@ -56,12 +93,16 @@ export function contactSchema(input: readonly unknown[]): ContactSchema | Refusa
       const row: ContactValue[] = []
       for (const f of parsed.data) {
         const display = given.get(f.id) ?? null
-        if (f.required && (display === null || display === '')) return refuse('invalid', 'Supply a value for ' + f.id)
-        const value = display === null ? null : normalize(f.kind, display)
-        if (value === undefined) return refuse('invalid', 'Supply a valid ' + f.kind + ' for ' + f.id)
-        row.push({ field: f.id, kind: f.kind, display, value })
+        const cell = parseCell(f, display)
+        if (isRefusal(cell)) return cell
+        row.push(cell)
       }
       return row
     },
   }
+}
+
+export function storedAssignment(cell: ContactValue) {
+  const display = cell.optionIds === undefined ? cell.display : cell.optionIds.length === 0 ? null : cell.optionIds.join(',')
+  return { field: cell.field, display }
 }

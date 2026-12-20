@@ -1,8 +1,55 @@
+import { raster, pdf } from './layout/output.ts'
+export type { RasterSpec, RasterTile } from './layout/output.ts'
+import { arrangeFrames } from './edits/frames/arrange-frames.ts'
+import { sheet } from './read/sheet.ts'
+import { bindSheet } from './edits/frames/bind-sheet.ts'
+export type { SheetRange } from './read/sheet.ts'
+export type { SheetLink } from './model/binding.ts'
+import { schedule } from './read/calendar.ts'
+import { setCalendar } from './edits/frames/set-calendar.ts'
+export type { CalendarSource } from './read/calendar.ts'
+export type { CalendarInput } from './model/calendar.ts'
+import { mindMap } from './layout/mind-map.ts'
+import { addBranch } from './edits/frames/add-branch.ts'
+import { moveBranch } from './edits/frames/move-branch.ts'
+import { discussions } from './read/discussions.ts'
+import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import { addComment } from './edits/margin/add-comment.ts'
+import { history } from './file/history.ts'
+import { offline, resume, type BoardAccess } from './file/offline.ts'
+import { media } from './layout/media.ts'
+import { setInkPoint } from './edits/frames/set-ink-point.ts'
+import { drawStroke } from './edits/frames/draw-stroke.ts'
+import { resizePicture } from './edits/frames/resize-picture.ts'
+import { insertPicture } from './edits/frames/insert-picture.ts'
+import { chart, range } from './layout/matrix.ts'
+import { plotBoardTable } from './edits/frames/plot-board-table.ts'
+import { resizeBoardRow } from './edits/frames/resize-board-row.ts'
+import { setBoardCell } from './edits/frames/set-board-cell.ts'
+import { setBoardTable } from './edits/frames/set-board-table.ts'
+import { embedded } from './read/embedded.ts'
+export type { RecordSource } from './read/embedded.ts'
+import { bindRecords } from './edits/frames/bind-records.ts'
+import { insertDiagram } from './edits/frames/insert-diagram.ts'
+import { importDiagram } from './edits/frames/import-diagram.ts'
+import { importFlow } from './edits/frames/import-flow.ts'
+import { restoreFlow } from './edits/undo/restore-flow.ts'
+import { resizeLane } from './edits/frames/resize-lane.ts'
+import { styleFrame } from './edits/frames/style-frame.ts'
+export { vector } from './layout/vector.ts'
+import { hideFrame } from './edits/frames/hide-frame.ts'
+export { present } from './layout/presentation.ts'
+export { vote, timer } from './model/facilitation.ts'
+import { copyBoard, templateLibrary } from './file/templates.ts'
+import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
 import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
-import type { Board, BoardReader } from './model/frame.ts'
+import { Board, type BoardReader } from './model/frame.ts'
 import { readBoard, saveBoard } from './file/snapshot.ts'
+import { connectFrames } from './edits/connectors/connect-frames.ts'
+import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
+import { restoreConnector } from './edits/undo/restore-connector.ts'
 import { addFrame } from './edits/frames/add-frame.ts'
 import { lockFrame } from './edits/frames/lock-frame.ts'
 import { moveFrame } from './edits/frames/move-frame.ts'
@@ -11,11 +58,11 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([arrangeFrames, bindSheet, setCalendar, addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
-  name: 'board', edits, inverses: [restoreFrame],
-  empty: title => saveBoard({ title, frames: new Map() }),
+  name: 'board', edits, inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],
+  empty: title => saveBoard(new Board(title, [])),
   open: bytes => {
     const result = readBoard(bytes)
     if (isRefusal(result)) throw new Error(result.message)
@@ -26,10 +73,21 @@ export const board = defineType<BoardReader, Board>()({
   settle: () => undefined, putResults: () => undefined,
 })
 
+function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
+  const copy = copyBoard(bytes, title, host)
+  return isRefusal(copy) ? copy : new LocalSession<BoardReader, Board, BoardEdit>(board, copy, host)
+}
+
 export const boards = Object.freeze({
+  raster, pdf, history, discussions, mindMap, schedule, sheet,
+  offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
+  resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
+  media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),
   create: (title: string, host: SessionHost) => new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)
     return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
   },
 })
+export { interact } from './layout/interaction.ts'
+export { routes } from './layout/routes.ts'

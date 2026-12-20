@@ -1,6 +1,16 @@
-import { lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
+import { faceBounds } from './face.ts'
+import { calendar } from './calendar.ts'
+import { branches } from './branches.ts'
+import { Margin, type Comment, type HasMargin } from '@office/draw'
+import { artwork, fits } from './media.ts'
+import { matrix } from './matrix.ts'
+import { binding, sheetLink } from './binding.ts'
+import { compatible, entity } from './semantic.ts'
+import { style } from './style.ts'
+import { UserText, lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { objectId } from './spatial-index.ts'
+import type { Connector } from './connector.ts'
 import type { Region } from './viewport.ts'
 
 export const distance = lastingNumber('WorldDistance').refine(n => Math.abs(n) <= 17_592_186_044_416)
@@ -9,16 +19,37 @@ export const label = lastingText('FrameLabel', 32767)
 export const position = record({ parent: objectId.nullable(), x: distance, y: distance })
 export const frame = record({
   id: objectId, parent: objectId.nullable(), x: distance, y: distance,
-  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(),
-})
+  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(), style: style.optional(), entity: entity.optional(), binding: binding.optional(), matrix: matrix.optional(),
+  sheet: sheetLink.optional(), calendar: calendar.optional(), artwork: artwork.optional(), branches: branches.optional(),
+}).refine(f => fits(f.artwork, f.width, f.height))
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
-export interface BoardReader { readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
+export function commentPoint(at: string) {
+  const [key, x, y, rest] = at.split('/')
+  const id = objectId.safeParse(key)
+  if (!id.success || rest !== undefined) return undefined
+  if (x === undefined) return { id: id.data, x: 0.5, y: 0.5 }
+  const ratio = /^(?:0(?:\.[0-9]+)?|1(?:\.0+)?)$/
+  if (y === undefined || !ratio.test(x) || !ratio.test(y)) return undefined
+  return { id: id.data, x: Number(x), y: Number(y) }
+}
+export interface BoardReader extends HasMargin { readonly edges: ReadonlyMap<Connector['id'], Connector>; readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
 export class Board implements BoardReader {
+  readonly margin: Margin
+  readonly anchorFor = (at: string) => {
+    const point = commentPoint(at)
+    return point !== undefined && this.frames.has(point.id) ? UserText.safeParse(at).data : undefined
+  }
+  readonly addressOf = (at: UserText) => this.anchorFor(at)
   readonly title: string
+  readonly #edges = new Map<Connector['id'], Connector>()
+  get edges(): ReadonlyMap<Connector['id'], Connector> { return this.#edges }
+  connect(edge: Connector): void { this.#edges.set(edge.id, edge) }
+  disconnect(id: Connector['id']): void { this.#edges.delete(id) }
   readonly #frames = new Map<FrameId, Frame>()
   readonly #children = new Map<FrameId, Set<FrameId>>()
-  constructor(title: string, frames: readonly Frame[]) {
+  constructor(title: string, frames: readonly Frame[], comments: readonly Comment[] = []) {
+    this.margin = new Margin({ comments, links: [], sources: [] })
     this.title = title
     for (const item of frames) this.put(item)
   }
@@ -41,6 +72,19 @@ export class Board implements BoardReader {
     const siblings = this.#children.get(parent)
     siblings?.delete(id)
     if (siblings?.size === 0) this.#children.delete(parent)
+  }
+  restack(parent: FrameId | null, order: readonly FrameId[]): void {
+    const contents = Array.from(this.#frames.values())
+    let index = 0
+    for (const [slot, item] of contents.entries()) {
+      if (item.parent !== parent) continue
+      const id = order[index++]
+      const replacement = id === undefined ? undefined : this.#frames.get(id)
+      if (replacement === undefined) throw new Error('Missing checked sibling')
+      contents[slot] = replacement
+    }
+    this.#frames.clear()
+    for (const item of contents) this.#frames.set(item.id, item)
   }
   remove(id: FrameId): void {
     this.#unlink(id)
@@ -76,28 +120,39 @@ function intersect(a: Region, b: Region): Region {
   return { left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) }
 }
 
+export function siblings(state: BoardReader, parent: FrameId | null): readonly FrameId[] {
+  return Array.from(state.frames.values()).filter(item => item.parent === parent).map(item => item.id)
+}
+
+function paintOrder(state: BoardReader): readonly Frame[] {
+  const groups = new Map<FrameId | null, Frame[]>()
+  for (const item of state.frames.values()) {
+    const group = groups.get(item.parent) ?? []
+    group.push(item)
+    groups.set(item.parent, group)
+  }
+  const ordered: Frame[] = [], stack = (groups.get(null) ?? []).reverse()
+  while (stack.length > 0) {
+    const frame = stack.pop()
+    if (frame === undefined) break
+    ordered.push(frame)
+    for (const item of (groups.get(frame.id) ?? []).reverse()) stack.push(item)
+  }
+  return ordered
+}
+
 interface Placed { readonly x: number; readonly y: number; readonly clip?: Region | undefined }
 export function scene(state: BoardReader | undefined) {
   if (state === undefined) return []
   const placed = new Map<FrameId, Placed>()
-  return Array.from(state.frames.values(), item => {
-    const path: Frame[] = []
-    let next: Frame | undefined = item
-    while (next !== undefined && !placed.has(next.id)) {
-      path.push(next)
-      next = next.parent === null ? undefined : state.frames.get(next.parent)
-    }
-    let from: Placed = (next === undefined ? undefined : placed.get(next.id)) ?? { x: 0, y: 0 }
-    for (const node of path.reverse()) {
-      const x = from.x + node.x, y = from.y + node.y
-      const box = { left: x, top: y, right: x + node.width, bottom: y + node.height }
-      const paint = from.clip === undefined ? box : intersect(box, from.clip)
-      from = { x, y, clip: node.clip ? paint : from.clip }
-      placed.set(node.id, from)
-    }
-    const { x, y } = from
+  return paintOrder(state).map(item => {
+    const parent = item.parent === null ? undefined : placed.get(item.parent)
+    const x = item.x + (parent?.x ?? 0), y = item.y + (parent?.y ?? 0)
     const box = { left: x, top: y, right: x + item.width, bottom: y + item.height }
-    const paint = from.clip === undefined ? box : intersect(box, from.clip)
+    const face = faceBounds(item, x, y)
+    const paint = parent?.clip === undefined ? face : intersect(face, parent.clip)
+    const clip = parent?.clip === undefined ? box : intersect(box, parent.clip)
+    placed.set(item.id, { x, y, clip: item.clip ? clip : parent?.clip })
     return { ...item, x, y, paint: paint.left < paint.right && paint.top < paint.bottom ? paint : null }
   })
 }
@@ -118,6 +173,9 @@ export function subtreeSize(state: BoardReader, item: Frame, x: number, y: numbe
 }
 
 export function validTree(state: BoardReader): boolean {
+  for (const edge of state.edges.values()) {
+    if (!compatible(edge.semantic, state.frames.get(edge.from.id)?.entity, state.frames.get(edge.to.id)?.entity)) return false
+  }
   let reached = 0
   for (const root of state.frames.values()) {
     if (root.parent !== null) continue
