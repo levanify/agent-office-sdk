@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { loadFonts, pageAsSvg, type Matrix } from '@office/draw'
+import { loadFonts, pageAsSvg, shelfContext, type Matrix } from '@office/draw'
 import { isRefusal, type Refusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { openPdf } from '../public.ts'
@@ -147,4 +147,64 @@ it('L09 refuses malformed search ranges and unsupported font mapping without gue
   for (const request of [{ query: '' }, { query: 'A', first: 2, last: 1 }, { query: 'A', last: 3 }, { query: 'A', first: 0 }]) expect(pdf.search(request)).toHaveProperty('refused', 'invalid')
   expect(searchable(lettering, face.replace('/WinAnsiEncoding', '/Custom')).search({ query: 'AB' })).toHaveProperty('refused', 'unsupported')
   expect(searchable('BT /F1 10 Tf 40 40 Td (AZ) Tj ET').search({ query: 'A' })).toHaveProperty('refused', 'unsupported')
+})
+
+const hierarchy = [
+  { title: 'Part (I)', page: 1, depth: 0 },
+  { title: 'Résumé 👋', page: 2, depth: 1 },
+  { title: 'Notes', page: 1, depth: 1 },
+  { title: 'End', page: 2, depth: 0 },
+]
+it('L09 saves linked PDF outlines with stable Fit destinations and edits them after reopening [cap:PD-05]', () => {
+  const bytes = fixture(), pdf = done(openPdf(bytes)), draft = done(pdf.edit('editor', shelfContext()))
+  expect(done(draft.save())).toEqual(bytes)
+  expect(done(draft.setBookmarks({ revision: 0, entries: hierarchy }))).toBe(1)
+  const saved = done(draft.save()), content = new TextDecoder().decode(saved)
+  expect(content).toContain('/Outlines 8 0 R')
+  expect(content).toContain('/First 9 0 R /Last 12 0 R /Count 4')
+  expect(content).toContain('/First 10 0 R /Last 11 0 R /Count 2')
+  expect(content).toContain('/Dest [3 0 R /Fit]')
+  expect(content).toContain('/Dest [4 0 R /Fit]')
+  expect(content).toContain('/Title <FEFF005200E900730075006D00E90020D83DDC4B>')
+  const reopened = done(openPdf(saved)), next = done(reopened.edit('owner', shelfContext()))
+  expect(done(reopened.bookmarks())).toEqual(hierarchy)
+  expect(done(reopened.render({ page: 1 }))).toEqual(done(pdf.render({ page: 1 })))
+  expect(done(reopened.navigate({ page: done(reopened.bookmarks())[1]?.page ?? 0, zoom: 1 })).id).toBe('3 0 R')
+  const retargeted = hierarchy.map((item, index) => index === 1 ? { ...item, page: 1, title: 'New' } : item)
+  done(next.setBookmarks({ revision: 0, entries: retargeted }))
+  const updated = done(next.save())
+  expect(done(done(openPdf(updated)).bookmarks())).toEqual(retargeted)
+  expect(new TextDecoder().decode(updated)).not.toContain('D83DDC4B')
+  done(next.setBookmarks({ revision: 1, entries: [] }))
+  const cleared = done(next.save())
+  expect(done(done(openPdf(cleared)).bookmarks())).toEqual([])
+  expect(new TextDecoder().decode(cleared)).not.toContain('/Outlines')
+  expect(done(pdf.bookmarks())).toEqual([])
+  expect(done(reopened.bookmarks())).toEqual(hierarchy)
+})
+it('L09 isolates PDF outline edits, rejects stale changes and preserves undo on retry [cap:PD-05]', () => {
+  const bytes = fixture(), pdf = done(openPdf(bytes)), draft = done(pdf.edit('editor', shelfContext())), other = done(pdf.edit('editor', shelfContext()))
+  const change = { revision: 0, entries: hierarchy }
+  expect(done(draft.setBookmarks(change))).toBe(1)
+  const saved = done(draft.save())
+  expect(done(draft.setBookmarks(change))).toBe(1)
+  expect(draft.setBookmarks({ revision: 0, entries: [] })).toHaveProperty('refused', 'changed_since')
+  expect(done(draft.undo())).toBe(2)
+  expect(done(draft.save())).toEqual(bytes)
+  expect(done(draft.redo())).toBe(3)
+  expect(done(draft.save())).toEqual(saved)
+  expect(done(other.save())).toEqual(bytes)
+  const damaged = Uint8Array.from(new TextEncoder().encode(new TextDecoder().decode(saved).replace('/Next 11 0 R', '/Next 10 0 R')))
+  expect(done(openPdf(damaged)).bookmarks()).toHaveProperty('refused', 'invalid')
+})
+it('L09 refuses unauthorized PDF writes and invalid bookmark trees without changing bytes [cap:PD-05]', () => {
+  const bytes = fixture(), pdf = done(openPdf(bytes))
+  expect(pdf.edit('viewer', shelfContext())).toHaveProperty('refused', 'not_allowed')
+  expect(pdf.edit('commenter', shelfContext())).toHaveProperty('refused', 'not_allowed')
+  const draft = done(pdf.edit('editor', shelfContext()))
+  for (const change of [{ page: 0 }, { page: 3 }, { title: ' ' }, { title: '\u0000' }, { title: '\ud800' }, { depth: 1 }, { depth: -1 }]) {
+    expect(draft.setBookmarks({ revision: 0, entries: [{ page: 1, title: 'Page', depth: 0, ...change }] })).toHaveProperty('refused', 'invalid')
+  }
+  expect(done(draft.save())).toEqual(bytes)
+  expect(draft.undo()).toHaveProperty('refused', 'invalid')
 })
