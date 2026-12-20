@@ -21,7 +21,7 @@ describe('chat apps of an earlier day', () => {
   it.each(versions)('C05 speaks the MCP version %s from greeting to call', async (version) => {
     const greeted = z.object({ result: z.object({ protocolVersion: z.string() }) }).parse((await mcp('initialize', { protocolVersion: version, capabilities: {}, clientInfo: { name: 'old', version: '1' } })).json)
     expect(greeted.result.protocolVersion).toBe(version)
-    expect(Tools.parse((await mcp('tools/list', {}, version)).json).result.tools).toHaveLength(13)
+    expect(Tools.parse((await mcp('tools/list', {}, version)).json).result.tools.map((tool) => tool.name)).toEqual(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session'])
     expect(Called.parse((await mcp('tools/call', { name: 'search', arguments: {} }, version)).json).result.structuredContent).toHaveProperty('results')
   })
   it('C05 answers an app that names no version, an unknown one, or never greeted, in words it can act on', async () => {

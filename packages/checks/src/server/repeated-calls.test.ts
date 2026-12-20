@@ -1,13 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { actions, isRefusal, type ActionName } from '@office/core'
-import type { Office, Reply } from '@office/server'
+import { joinedTypes, type Office, type Reply } from '@office/server'
+import { fontFolder } from '../access/office-with-real-files.ts'
+import { notes } from './notes-served.ts'
 import { z } from 'zod'
 import { agentOf, comesBack, company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 type Input = Readonly<Record<string, unknown>>
 describe('a call that arrives again', () => {
   let place: Place, office: Office, acme: Company
-  beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme') }, 60_000)
+  beforeAll(async () => { place = await makePlace(); office = openOffice(place, { types: [notes, ...(await joinedTypes(fontFolder)).filter((type) => type.name === 'deck')] }); acme = await company(office, 'acme') }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const twice = async (who: Caller, name: ActionName, input: Input): Promise<{ readonly first: Reply; readonly second: Reply }> => {
     const whole = { changeId: who.changeId(), ...input }, first = await who.do(name, whole)
@@ -20,6 +22,9 @@ describe('a call that arrives again', () => {
   const without = (reply: Reply, ...fields: readonly string[]): Reply => Object.fromEntries(Object.entries(reply).filter(([name]) => !fields.includes(name)))
   type Writing = { [Name in ActionName]: (typeof actions)[Name]['kind'] extends 'reads' ? never : Name }[ActionName]
   const tries: Readonly<Record<Writing, Readonly<Record<string, () => Promise<Input>>>>> = {
+    session: {
+      'an authorized show': async () => ({ id: idIn(await acme.boss.do('create', { type: 'deck', title: 'Show' })), command: { action: 'start', allowControl: true, screen: { slide: 'one', black: false } } }),
+    },
     create: {
       'a file': () => Promise.resolve({ type: 'document', title: 'One', in: acme.shared }),
       'a folder': () => Promise.resolve({ type: 'folder', title: 'Models', in: acme.shared }),
@@ -52,7 +57,7 @@ describe('a call that arrives again', () => {
     upload: { 'a file': () => Promise.resolve({ name: 'a.notes', size: 1 }) },
   }
 
-  const Writes = z.enum(['create', 'edit', 'undo', 'restore', 'delete', 'share', 'decide', 'merge', 'upload']), all = Object.keys(tries).map((name) => Writes.parse(name)).flatMap((name) => Object.entries(tries[name]).map(([what, input]) => ({ name, what, input })))
+  const Writes = z.enum(['create', 'edit', 'undo', 'restore', 'delete', 'share', 'decide', 'merge', 'upload', 'session']), all = Object.keys(tries).map((name) => Writes.parse(name)).flatMap((name) => Object.entries(tries[name]).map(([what, input]) => ({ name, what, input })))
   it.each(all)('T21 gives the same answer when asked twice: $name $what', async ({ name, input }) => {
     const { first, second } = await twice(acme.boss, name, await input()), differs = name === 'upload' ? ['seen', 'url', 'expires'] : ['seen']
     expect(without(second, ...differs)).toEqual(without(first, ...differs))

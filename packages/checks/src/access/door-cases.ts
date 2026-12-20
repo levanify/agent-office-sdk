@@ -21,6 +21,7 @@ export const reading: Readonly<Record<keyof typeof readsByName, (ids: MarkedFile
 const based = ({ request, seen }: Own): Input => ({ request, seen: [seen], baseRevision: 0 })
 const rename = [{ edit: 'rename', title: 'x' }]
 export const writing: Readonly<Record<Exclude<ActionName, keyof typeof readsByName>, (ids: MarkedFiles, own: Own) => readonly Input[]>> = {
+  session: ({ all }) => all.flatMap((id) => [{ id, command: { action: 'inspect' } }, { id, command: { action: 'send', session: 'show', sequence: 1, control: { action: 'next' } } }]),
   upload: ({ folder, workspace }) => [folder, workspace, `${workspace}/x`].map((into) => ({ name: 'x.txt', size: 3, in: into })),
   create: ({ all, folder, workspace, upload, source, book }) => [
     ...[...all, upload, source].map((from) => ({ type: 'spreadsheet', title: 'x', from })), ...[folder, workspace, book, `${workspace}/nowhere`].flatMap((into) => ['spreadsheet', 'folder'].map((type) => ({ type, title: 'x', in: into }))),

@@ -31,6 +31,7 @@ describe('texts made to break something', () => {
     const look = await boss.do('fetch', { id: book, what: 'outline' }), based = { request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look) }
     const edits = [{ edit: 'setCells', at: 'Sheet1!A1', values: [['a', '=B1*2']] }, { edit: 'addComment', at: 'Sheet1!A1', text: 'x' }, { edit: 'renameSheet', sheet: 'Sheet1', name: 'Other' }]
     inputs = {
+      session: [{ id: deck, command: { action: 'send', session: 'show', sequence: 1, control: { action: 'jump', slide: 'one' } } }],
       fetch: [{ id: book, what: 'content', place: 'Sheet1!A1', after: 'x', limit: 10 }, { id: deck, what: 'comparison', since: 0, after: 'x' }, { id: report, what: 'trace', place: 'x' }, { id: book, what: 'history', after: 'x' }, { id: acme.shared, what: 'content', after: 'x' }],
       search: [{ query: 'x', where: acme.shared, type: 'deck', after: 'x', limit: 3 }], download: [{ id: book, format: 'csv', place: 'Sheet1' }], open: [{ id: book, place: 'Sheet1!A1' }], upload: [{ name: 'x.xlsx', size: 4, in: acme.shared }],
       create: [{ type: 'document', title: 'x', in: acme.shared }, { type: 'spreadsheet', title: 'x', from: book }], edit: [{ id: book, ...based, edits }, { id: deck, ...based, edits: [{ edit: 'setText', at: 'Slide 1', text: 'x' }] }, { id: acme.shared, ...based, edits: [{ edit: 'addFolder', name: 'x' }] }],

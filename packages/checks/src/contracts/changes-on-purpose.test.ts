@@ -12,7 +12,7 @@ describe('what a change to our contract does to those who use it', () => {
   let saved: SavedContract
   beforeAll(async () => { saved = await contractNow() }, 600_000)
   it('C09 covers every action, edit, live message, recorded step, address and component', () => {
-    expect(Object.keys(saved.actions)).toHaveLength(13)
+    expect(Object.keys(saved.actions).sort()).toEqual(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session'].sort())
     expect(Object.values(saved.edits).flat().length).toBeGreaterThanOrEqual(165)
     expect(Object.values(saved.recorded).flatMap(Object.keys).length).toBeGreaterThan(165)
     expect(saved.addresses.length).toBeGreaterThan(20)

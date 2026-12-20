@@ -10,7 +10,7 @@ import { realOffice, type RealOffice } from './office-with-real-files.ts'
 import { crowd, type Crowd } from './people-at-the-door.ts'
 import { wordsInBytes } from './words-in-bytes.ts'
 
-const ActionNames = z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide'])
+const ActionNames = z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session'])
 const lasting = /\b(w|f|a|d|p|i|m|h|q|up|e|ek|uk|k)_[0-9A-Za-z]{20,}(\.\d+)?/g
 describe('every byte that leaves the server', () => {
   let its: RealOffice, all: Crowd
