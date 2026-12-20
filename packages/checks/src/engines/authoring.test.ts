@@ -1,0 +1,112 @@
+import { isRefusal, type Refusal } from '@office/core'
+import { unpackFiles } from '@office/ooxml'
+import { workbooks } from '@office/sheet'
+import { expect, it } from 'vitest'
+
+function author() {
+  let next = 0
+  return { context: () => ({ now: '2026-12-20T09:00:00.000Z', author: 'local', ids: { next: () => 'local' + ++next }, linked: () => undefined, upload: () => undefined }) }
+}
+function done<T>(value: T | Refusal): T {
+  if (isRefusal(value)) throw new Error(value.message)
+  return value
+}
+type Book = ReturnType<typeof workbooks.create>
+const exported = (session: Book) => done(session.exportOffice()).bytes
+const read = (book: Book, at: string) => done(done(book.range(at)).read()).cells
+const part = (session: Book, path = 'xl/worksheets/sheet1.xml') => new TextDecoder().decode(unpackFiles(exported(session)).get(path))
+const reopened = (book: Book) => done(workbooks.importOffice(exported(book), 'Operations.xlsx', author()))
+
+it('S09 moves a copy ahead of the original and recalculates their formulas independently', () => {
+  const book = workbooks.create('Orders', author())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[11, '=A1*3']] }, { edit: 'copySheet', sheet: 'Sheet1', name: 'Trial' }]))
+  done(book.edit([{ edit: 'moveSheet', sheet: 'Trial', position: 1 }, { edit: 'setCells', at: 'Trial!A1', values: [[12]] }]))
+  const names = part(book, 'xl/workbook.xml')
+  expect(names.indexOf('name="Trial"')).toBeGreaterThan(0)
+  expect(names.indexOf('name="Trial"')).toBeLessThan(names.indexOf('name="Sheet1"'))
+  const copy = reopened(book)
+  for (const version of [book, copy]) {
+    expect(read(version, 'Trial!B1')).toMatchObject([[{ value: 36 }]])
+    expect(read(version, 'Sheet1!B1')).toMatchObject([[{ value: 33 }]])
+  }
+  copy.dispose()
+  book.dispose()
+})
+
+it('S29 merges four cells, splits them and restores the original span without losing its title', () => {
+  const book = workbooks.create('Title', author()), range = 'Sheet1!B2:C3'
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!B2', values: [['Summary']] }, { edit: 'mergeCells', range, how: 'merge' }]))
+  done(book.edit([{ edit: 'mergeCells', range, how: 'split' }]))
+  expect(part(book)).not.toContain('ref="B2:C3"')
+  expect(read(book, 'Sheet1!B2')).toMatchObject([[{ value: 'Summary' }]])
+  done(book.undo())
+  const copy = reopened(book)
+  expect(part(copy)).toContain('ref="B2:C3"')
+  expect(read(copy, 'Sheet1!B2')).toMatchObject([[{ value: 'Summary' }]])
+  copy.dispose()
+  book.dispose()
+})
+
+it('S08 freezes headers and retains hidden rows, nested outlines and manual sizes after fitting', () => {
+  const book = workbooks.create('Groups', author())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Long heading'], ['Detail']] },
+    { edit: 'setStyle', range: 'Sheet1!A1', font: { size: 23 } }, { edit: 'setSize', columns: 'Sheet1!A:A', size: 'fit' }]))
+  const fitted = part(book)
+  done(book.edit([{ edit: 'setSize', columns: 'Sheet1!A:A', size: 90 }, { edit: 'setSize', rows: 'Sheet1!1:1', size: 36 }]))
+  expect(part(book)).not.toEqual(fitted)
+  done(book.edit([{ edit: 'setSheetView', sheet: 'Sheet1', frozenRows: 1, frozenColumns: 1 },
+    { edit: 'setGroup', rows: 'Sheet1!2:8', level: 1, closed: false }, { edit: 'setGroup', rows: 'Sheet1!4:6', level: 2, closed: true },
+    { edit: 'setHidden', rows: 'Sheet1!9:9', hidden: true }]))
+  done(book.edit([{ edit: 'insertRows', before: 'Sheet1!5', count: 1 }]))
+  done(book.edit([{ edit: 'setGroup', rows: 'Sheet1!4:7', level: 2, closed: false }]))
+  const copy = reopened(book), xml = part(copy)
+  expect(xml).toContain('topLeftCell="B2"')
+  expect(xml).toContain('ht="36"')
+  expect(xml).toContain('outlineLevel="2"')
+  expect(xml).toMatch(/<row\b(?=[^>]*\br="10")(?=[^>]*hidden="1")/)
+  copy.dispose()
+  book.dispose()
+})
+
+it('S19 distinguishes value, formula and format pastes and fills relative references in both directions', () => {
+  const book = workbooks.create('Pastes', author())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[2], [4, '=A2*3'], [6], [8], [10]] },
+    { edit: 'setStyle', range: 'Sheet1!B2', numberFormat: '0.00' }]))
+  for (const what of ['values', 'formulas', 'formats'] as const) {
+    done(book.edit([{ edit: 'copyCells', from: 'Sheet1!B2', to: 'Sheet1!B4', what }]))
+    const result = read(book, 'Sheet1!B4')[0]?.[0]
+    if (what === 'formats') {
+      expect(result?.state).toBe('empty')
+      done(book.edit([{ edit: 'setCells', at: 'Sheet1!B4', values: [[7]] }]))
+      expect(read(book, 'Sheet1!B4')).toMatchObject([[{ shown: '7.00' }]])
+      done(book.undo())
+    } else {
+      expect(result?.value).toBe(what === 'formulas' ? 24 : 12)
+      expect(result?.formula !== undefined).toBe(what === 'formulas')
+    }
+    done(book.undo())
+    expect(read(book, 'Sheet1!B4')[0]?.[0]?.state).toBe('empty')
+  }
+  done(book.edit([{ edit: 'fillCells', range: 'Sheet1!B1:B2', direction: 'up' }, { edit: 'fillCells', range: 'Sheet1!B2:B5', direction: 'down' }]))
+  const copy = reopened(book)
+  expect(read(copy, 'Sheet1!B1:B5').map(([cell]) => cell?.value)).toEqual([6, 12, 18, 24, 30])
+  copy.dispose()
+  book.dispose()
+})
+
+it('S06 S07 S26 preserves angled and stacked text, borders, fills, wrapped text, codes and a plain note', () => {
+  const book = workbooks.create('Report', author())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Growth', 'Market', 0.123]] },
+    { edit: 'setStyle', range: 'Sheet1!A1', font: { bold: true }, borders: { bottom: 'thin' }, fill: '#DAEAF8', alignment: { wrap: true, across: 'centre', turn: 45 } },
+    { edit: 'setStyle', range: 'Sheet1!B1', alignment: { turn: 255 } }, { edit: 'setStyle', range: 'Sheet1!C1', numberFormat: '0.0%' },
+    { edit: 'setNote', cell: 'Sheet1!C1', text: 'Preliminary figure' }]))
+  const copy = reopened(book), styles = part(copy, 'xl/styles.xml'), files = unpackFiles(exported(copy))
+  for (const item of ['textRotation="45"', 'textRotation="255"', 'wrapText="1"', 'horizontal="center"', 'DAEAF8', 'style="thin"']) expect(styles).toContain(item)
+  expect(read(copy, 'Sheet1!C1')).toMatchObject([[{ value: 0.123, shown: '12.3%' }]])
+  const notes = [...files.entries()].filter(([path]) => /comments.*\.xml$/i.test(path))
+  expect(notes).toHaveLength(1)
+  expect(new TextDecoder().decode(notes[0]?.[1])).toContain('Preliminary figure')
+  expect([...files.keys()].some((p) => p.includes('threadedComments'))).toBe(false)
+  copy.dispose()
+  book.dispose()
+})
