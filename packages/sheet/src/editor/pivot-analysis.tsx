@@ -1,6 +1,6 @@
 import { readSpot } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
-import { lower } from '@office/draw'
+import { calendarOf, lower } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
 import { addressOfDrawing } from '../model/drawing-place.ts'
 import { shownValue } from '../model/cell.ts'
@@ -33,10 +33,26 @@ function optionsIn(book: WorkbookReader, table: Table, field: string, selected: 
   }
   return [...all.values()]
 }
+function dateOptions(book: WorkbookReader, table: Table, field: string): readonly string[] {
+  if (field === '') return []
+  const dates = new Set<string>()
+  for (const value of optionsIn(book, table, field, [])) {
+    if (value === null) continue
+    if (typeof value !== 'number' || value < 0 || value >= 2_958_466) return []
+    const { year, month, day } = calendarOf(value, book.calculation.date1904)
+    if (year > 9999 || day < 1 || year === 1900 && month === 2 && day === 29) return []
+    dates.add(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
+  }
+  return [...dates].sort()
+}
+
 export function PivotAnalysis({ view, table, initialPivot, related }: Open & { readonly table: Table; readonly initialPivot: PivotInfo; readonly related: readonly PivotInfo[] }): ReactNode {
   const edit = useEditAsOpened(view)
   const [field, setField] = useState(initialPivot.filter?.field ?? ''), [members, setMembers] = useState<readonly Member[]>(initialPivot.filter?.members ?? [])
-  const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''), [from, setFrom] = useState(initialPivot.dateWindow?.from ?? ''), [through, setThrough] = useState(initialPivot.dateWindow?.through ?? '')
+  const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''), [from, setFrom] = useState<string | undefined>(initialPivot.dateWindow?.from), [through, setThrough] = useState<string | undefined>(initialPivot.dateWindow?.through)
+  const days = useRead(view.host, ({ reader }) => dateOptions(reader, table, date))
+  const first = from ?? days[0] ?? '', last = through ?? days.at(-1) ?? ''
+  const startDay = days.findIndex((d) => d >= first)
   const [showAs, setDisplay] = useState(initialPivot.showAs ?? 'value'), [owner, setOwner] = useState(initialPivot.filtersFrom ?? ''), [start, setStart] = useState(0)
   const [chart, setChart] = useState(initialPivot.chart ?? '')
   const charts = useRead(view.host, ({ reader }) => reader.sheets.filter((sheet) => sheet.visibility === 'visible').flatMap((sheet) =>
@@ -49,9 +65,9 @@ export function PivotAnalysis({ view, table, initialPivot, related }: Open & { r
   const selected = new Set(members.map(key)), size = 10
   const controls = related.filter((p) => p.filtersFrom === initialPivot.at)
   const choices = related.filter((p) => p.at !== initialPivot.at && p.filtersFrom === undefined)
-  const off = calculate && (name.trim() === '' || formula.trim() === '') || owner === '' && (field !== '' && (members.length === 0 || members.length > 1000) || date !== '' && (from === '' || through === '' || from > through))
+  const off = calculate && (name.trim() === '' || formula.trim() === '') || owner === '' && (field !== '' && (members.length === 0 || members.length > 1000) || date !== '' && (first === '' || last === '' || first > last))
   const apply = (): void => {
-    const filter = field === '' ? null : { field, members }, dateWindow = date === '' ? null : { field: date, from, through }
+    const filter = field === '' ? null : { field, members }, dateWindow = date === '' ? null : { field: date, from: first, through: last }
     const settings = owner === '' ? { filter, dateWindow, filtersFrom: null } : { filtersFrom: owner }
     const expression = calculate ? { name, scope, formula } : null
     edit([setPivot({ at: initialPivot.at, showAs, expression, chart: chart === '' ? null : chart, ...settings })], 'Update pivot analysis')
@@ -80,10 +96,22 @@ export function PivotAnalysis({ view, table, initialPivot, related }: Open & { r
       {start === 0 ? null : <Press says="Previous members" onPress={() => { setStart(start - size) }} />}
       {start + size >= options.length ? null : <Press says="Next members" onPress={() => { setStart(start + size) }} />}
     </>}
-    <Chosen says="Date field" options={fields} value={date} onChoose={setDate} />
+    <Chosen says="Date field" options={fields} value={date} onChoose={(next) => { setDate(next); setFrom(undefined); setThrough(undefined) }} />
     {date === '' ? null : <>
-      <Entry says="From date" hint="YYYY-MM-DD" value={from} onChange={setFrom} />
-      <Entry says="Through date" hint="YYYY-MM-DD" value={through} onChange={setThrough} />
+      <Entry says="From date" hint="YYYY-MM-DD" value={first} onChange={setFrom} />
+      {days.length < 2 ? null : <input type="range" aria-label="First included date" aria-valuetext={first} min={0} max={days.length - 1} value={startDay < 0 ? days.length - 1 : startDay} onChange={(event) => {
+        const next = days[event.currentTarget.valueAsNumber]
+        if (next === undefined) return
+        setFrom(next)
+        if (last < next) setThrough(next)
+      }} />}
+      <Entry says="Through date" hint="YYYY-MM-DD" value={last} onChange={setThrough} />
+      {days.length < 2 ? null : <input type="range" aria-label="Last included date" aria-valuetext={last} min={0} max={days.length - 1} value={Math.max(0, days.findLastIndex((d) => d <= last))} onChange={(event) => {
+        const next = days[event.currentTarget.valueAsNumber]
+        if (next === undefined) return
+        setThrough(next)
+        if (first > next) setFrom(next)
+      }} />}
     </>}
     </> : <p>Change the member selection and date range at {owner}</p>}
     <Press says="Apply analysis" off={off} onPress={apply} />
