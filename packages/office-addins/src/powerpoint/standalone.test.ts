@@ -36,7 +36,7 @@ test('H09 updates a standalone PPTX native chart and keeps the approved rows thr
       accepted(original.edit([
         { edit: 'addSlide', layout: 'Blank', where: 'end' },
         { edit: 'addChart', on: 'Slide 1', name: 'Sales', title: 'Monthly results', kind: 'column', data: { labels: ['April'], series: [{ name: 'Revenue', values: [17] }] } },
-        { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 30, y: 20, width: 160, height: 30 }, text: 'Retain this note' },
+        { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 30, y: 20, width: 160, height: 30, rotation: 0, flipH: false, flipV: false }, text: 'Retain this note' },
       ]))
       return accepted(original.exportOffice()).bytes
     } finally {
