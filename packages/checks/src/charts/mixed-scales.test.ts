@@ -4,7 +4,7 @@ import { chartIn, type ChartAtWork } from './uploaded-chart.ts'
 
 const values = (margin = [0.1, 0.3]) => ({
   labels: ['East', 'West'],
-  series: [{ name: 'Revenue', values: [1000, 2000] }, { name: 'Margin', values: margin, format: '0%' }],
+  series: [{ name: 'Revenue', values: [1000, 2000], format: '#,##0' }, { name: 'Margin', values: margin, format: '0%' }],
 })
 const move = { series: 'Margin', kind: 'line', axis: 'second' }
 const average = { straight: { averageOf: 'Margin', name: 'Mean' } }
@@ -40,9 +40,9 @@ it('H09 saves the same secondary scale and fresh average when margin moves befor
     expect(xml).toMatch(/<c:barChart>.*?Revenue.*?<\/c:barChart>/s)
     expect(xml.match(/<c:lineChart>.*?<\/c:lineChart>/gs)).toHaveLength(1)
     expect(copy.says().notes).toContain('On the second axis: Margin, Mean')
-    expect(copy.says().rows[0]).toEqual(['East', '1000', '10%', '20%'])
+    expect(copy.says().rows[0]).toEqual(['East', '1,000', '10%', '20%'])
     copy.run('setChartData', { data: values([0.2, 0.4]) })
-    expect(copy.again().says().rows[1]).toEqual(['West', '2000', '40%', '30%'])
+    expect(copy.again().says().rows[1]).toEqual(['West', '2,000', '40%', '30%'])
     expect(onAxis(copy, 'second')).toEqual(['Margin', 'Mean'])
   }
 })
