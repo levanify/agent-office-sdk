@@ -97,7 +97,7 @@
     "PD-01.pdf": "a013845d588694e464e9144d926ce86d57fe48037d3c5028de2bee475ab83dca"
   },
   "regression": {
-    "build": "9c68918ada8f522cb154c180e7e0d466999a9679",
+    "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
     "updatedFiles": [
       {
         "file": "packages/pdf/src/file/content.ts",
@@ -109,7 +109,7 @@
       },
       {
         "file": "packages/pdf/src/file/objects.ts",
-        "digest": "755c6f63a20ebea28eef8e5d5da44cff1d71c879a433ec803f8aa648a85e4464"
+        "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
       },
       {
         "file": "packages/pdf/src/layout/render-page.ts",
@@ -117,19 +117,19 @@
       },
       {
         "file": "packages/pdf/src/public.ts",
-        "digest": "114643862fd712b74012d70238c05ed97f99257e82cc4b729bebf12802f5aab3"
+        "digest": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
       }
     ],
     "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."

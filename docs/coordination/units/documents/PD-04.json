@@ -71,5 +71,27 @@
   "dependencies": [
     "Main to register PDF package and aggregate evidence. Platform to register search and enforce authorization at host boundary."
   ],
-  "next": "Exercise actual host search and selection once registered. Extend text mapping and painting together."
+  "next": "Exercise actual host search and selection once registered. Extend text mapping and painting together.",
+  "regression": {
+    "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
+    "updatedFiles": [
+      {
+        "file": "packages/pdf/src/file/objects.ts",
+        "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
+      },
+      {
+        "file": "packages/pdf/src/public.ts",
+        "digest": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
+      }
+    ],
+    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
+  }
 }

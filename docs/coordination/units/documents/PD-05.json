@@ -1,0 +1,97 @@
+{
+  "id": "PD-05",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-05.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/outline/set-bookmarks.ts",
+      "digest": "1bea2736855cf50d739dccbd309d08e540614b5c6c13203d7b7b35db98cc41ef"
+    },
+    {
+      "path": "packages/pdf/src/edits/undo/restore-bookmarks.ts",
+      "digest": "120658f11588c076d5dd19f6d66ea5e78a933685c8bf82e2fcb4c08c79bd4b32"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "47e51c4db314858d8dd4d881da0b5516db871ab345d5bb6a583346ede8e88707"
+    },
+    {
+      "path": "packages/pdf/src/file/objects.ts",
+      "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
+    },
+    {
+      "path": "packages/pdf/src/file/outlines.ts",
+      "digest": "cf07ae35f02254cdebb6c6f8ff06c72ad377c7916872e71d5e60103331346176"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "957baf4eae0a69cb5b24117e9bb2e02e2f458813a3b399a81f6154c3d3b6f570"
+    },
+    {
+      "path": "packages/pdf/src/model/outline.ts",
+      "digest": "53ba4bfd678903c860f12e1116b497fe53ce21e4a450ea9e43a3ff19107869d1"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 saves linked PDF outlines with stable Fit destinations and edits them after reopening [cap:PD-05]",
+      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 isolates PDF outline edits, rejects stale changes and preserves undo on retry [cap:PD-05]",
+      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "undo",
+        "redo",
+        "isolation",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses unauthorized PDF writes and invalid bookmark trees without changing bytes [cap:PD-05]",
+      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "invalid",
+        "permissions"
+      ]
+    }
+  ],
+  "redCommit": "62abdc132f4612852ac29b028168fb936115b716",
+  "assertion": "3 failed with pdf.edit is not a function. Previous 10 cases passed.",
+  "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
+  "results": [
+    "13/13 focused PDF cases passed, scoped strict TypeScript passed. 23 import-map and 17 known-place lint findings pending package registration.",
+    "Poppler 25.07.0 read the saved 2537-byte PDF independently and produced identical PNG files before and after the edit at 72 dpi on both pages."
+  ],
+  "artifacts": [
+    "Poppler pdftohtml -xml extracted the two roots and two children with matching text and page targets 1, 2, 1, 2, including a supplementary Unicode character.",
+    "Inspected direct Fit references, UTF-16BE title, sibling links via reopen and counts in saved bytes. Replacing the second item removed the old title and clearing removed the outline. Undo restored original PDF bytes."
+  ],
+  "limitations": [
+    "Dense classic generation-zero object tables with simple catalog, trailer and suffix outline tree only. No named destinations, arbitrary prior outline encodings, actions or reorder UI.",
+    "Host supplied roles and local revision only. No server-side retention, collaborative rebase, authenticated transport, MCP or UI verification yet. Integrated and large checks pending."
+  ],
+  "dependencies": [
+    "Main to register layer, workspace dependencies, new edits and aggregate proof. Platform to bind role and revisions to authenticated sessions."
+  ],
+  "next": "Extend outline import and exercise host-level conflicting edits and named destinations."
+}
