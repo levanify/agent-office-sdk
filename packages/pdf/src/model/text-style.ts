@@ -1,5 +1,6 @@
 import { Amount, lastingText, record } from '@office/core'
 import { z } from 'zod'
+import { rows, type Flow } from './text-flow.ts'
 import { Target } from './outline.ts'
 
 const boundary = z.pipe(z.int().min(0).max(4096), Amount)
@@ -53,9 +54,10 @@ export function overwrite(current: readonly Style[], change: Style): readonly St
 }
 
 interface Piece { readonly column: number; readonly text: string; readonly bold: boolean; readonly color: string }
-export function pieces({ text, styles = [] }: StyledText): readonly (readonly Piece[])[] {
-  let start = 0, index = 0
-  return text.split('\n').map((line) => {
+export function pieces(story: StyledText & Flow): readonly (readonly Piece[])[] {
+  const { text, styles = [] } = story
+  let index = 0
+  return rows(story).map(({ start, end }) => {
     const runs: Piece[] = []
     let at = start
     const append = (end: number, style?: Style): void => {
@@ -63,13 +65,13 @@ export function pieces({ text, styles = [] }: StyledText): readonly (readonly Pi
       at = end
     }
     let item = styles[index]
-    while (item !== undefined && item.start < start + line.length) {
+    while (item !== undefined && item.start < end) {
       if (item.start > at) append(item.start)
-      append(item.end, item)
+      append(Math.min(item.end, end), item)
+      if (item.end > end) break
       item = styles[++index]
     }
-    if (runs.length === 0 || at < start + line.length) append(start + line.length)
-    start += line.length + 1
+    if (runs.length === 0 || at < end) append(end)
     return runs
   })
 }

@@ -16,8 +16,7 @@ export const setTextStyle: Edit<TextReader, TextWriter, 'setTextStyle', z.infer<
     if (start >= end || end > before.text.length || before.text.slice(start, end).includes('\n')) return refuse('invalid', 'Choose characters within one line')
     const styles = overwrite(before.styles ?? [], { start, end, font, weight, color })
     if (styles.length > 128) return refuse('unsupported', 'Use at most 128 styled ranges in a story')
-    const { text, box, size } = before
-    return { id, before, after: styles.length === 0 ? { text, box, size } : { text, box, size, styles } }
+    return { id, before, after: { ...before, styles: styles.length === 0 ? undefined : styles } }
   },
   check: (state, { id, before, after }) => {
     if (before === null || after === null || !sameStory({ ...before, styles: after.styles }, after)) return refuse('invalid', 'Style changes must preserve the original text and placement')

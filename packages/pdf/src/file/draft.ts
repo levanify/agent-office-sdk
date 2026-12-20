@@ -1,8 +1,9 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { setTextBounds } from '../edits/text/set-text-bounds.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
 import { SetTextStyle } from '../model/text-style.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
-import { BoxUpdate, sameStory, SetTextBox, textBoxes, type TextBox, type TextWriter } from '../model/text-box.ts'
+import { BoxUpdate, sameStory, SetTextBounds, SetTextBox, textBoxes, type TextBox, type TextWriter } from '../model/text-box.ts'
 import type { TextPages } from './text-boxes.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
@@ -22,6 +23,7 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 type Writer = TextWriter & LayerWriter & LinkWriter & OutlineWriter
 export interface PdfDraft {
   readonly textBoxes: () => readonly TextBox[]
+  readonly setTextBounds: (request: SetTextBounds) => number | Refusal
   readonly setTextStyle: (request: SetTextStyle) => number | Refusal
   readonly setTextBox: (request: SetTextBox) => number | Refusal
   readonly layers: () => readonly Layer[]
@@ -98,6 +100,12 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   }
   return {
     textBoxes: () => textBoxes(state),
+    setTextBounds: (request) => {
+      const parsed = SetTextBounds.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a box, fit rule, story ID and revision')
+      const { revision: base, ...change } = parsed.data
+      return applyText(setTextBounds.prepare(state, change, context), base)
+    },
     setTextStyle: (request) => {
       const parsed = SetTextStyle.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a text range, font, weight, RGB color and revision')

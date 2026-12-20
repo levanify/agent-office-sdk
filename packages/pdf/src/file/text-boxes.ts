@@ -1,5 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { pageId } from '../model/outline.ts'
+import { rows } from '../model/text-flow.ts'
 import { fits, Story, type Stories, type TextReader } from '../model/text-box.ts'
 import { invalid, latin, reference, unsupported, type ObjectFile, type PdfObject } from './objects.ts'
 import { operators, readStory } from './story-stream.ts'
@@ -27,7 +28,7 @@ function slot(page: Sheet, { fields, stream }: PdfObject): Slot | undefined {
   }
   let prefix = `<< /Type /Page /Parent ${parent}`
   for (const [key, value] of fields) {
-    if (['/Type', '/Parent', '/Contents', '/AOBox', '/Resources'].includes(key)) continue
+    if (['/Type', '/Parent', '/Contents', '/AOBox', '/AOWrap', '/Resources'].includes(key)) continue
     if ((key === '/Rotate' || key === '/UserUnit') && typeof value === 'number' && Number.isSafeInteger(value)) prefix += ` ${key} ${value}`
     else if (typeof value === 'object' && value.kind === 'array') {
       const items: (number | string)[] = []
@@ -48,9 +49,11 @@ function courierFont(bold = false): string {
   return '<< /Type /Font /Subtype /Type1 /BaseFont ' + name + ' /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths [' + Array.from({ length: 95 }, () => '600').join(' ') + '] /FontDescriptor << /Type /FontDescriptor /FontName ' + name + ' /Flags 33 /FontBBox [-23 -250 715 805] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 562 /StemV ' + (bold ? 106 : 51) + ' >> >>'
 }
 
-function pageBody(space: Slot, { box, size }: Story, stream: string, font: string, bold: string | undefined): string {
+function pageBody(space: Slot, story: Story, stream: string, font: string, bold: string | undefined): string {
+  const { box, size } = story
+  const wrap = story.fit === 'wrap' ? ' /AOWrap [' + rows(story).flatMap((row, i) => row.soft ? [i] : []).join(' ') + ']' : ''
   const extra = bold === undefined ? '' : ' /AOB ' + bold
-  return `${space.prefix} /AOBox [${box.x} ${box.y} ${box.width} ${box.height} ${size}] /Resources << /Font << /AO ${font}${extra} >> >> /Contents ${stream} >>`
+  return `${space.prefix} /AOBox [${box.x} ${box.y} ${box.width} ${box.height} ${size}]${wrap} /Resources << /Font << /AO ${font}${extra} >> >> /Contents ${stream} >>`
 }
 
 export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPages | Refusal {
@@ -70,6 +73,8 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
       if (managed.has(ref) || (marker !== undefined && used.has(ref))) return invalid()
       used.add(ref)
     }
+    const wrap = object.fields.get('/AOWrap')
+    if (wrap !== undefined && (marker === undefined || typeof wrap !== 'object' || wrap.kind !== 'array' || wrap.items.length >= 128)) return invalid()
     if (marker === undefined) continue
     if (space === undefined || typeof marker !== 'object' || marker.kind !== 'array' || marker.items.length !== 5) return unsupported()
     const ref = reference(contents), raw = file.raw(page.id)
@@ -79,7 +84,13 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
     if (isRefusal(content)) return content
     if (content.fields.size !== 1 || content.stream === undefined || content.stream.length > 32768) return unsupported()
     const body = latin(content.stream), [x, y, width, height, size] = marker.items
-    const story = Story.safeParse({ box: { x, y, width, height }, size, ...readStory(body) })
+    const soft = new Set<number>()
+    for (const line of wrap?.items ?? []) {
+      if (typeof line !== 'number' || !Number.isInteger(line) || line <= 0 || line >= 128) return invalid()
+      soft.add(line)
+    }
+    const flow = wrap === undefined ? {} : { fit: 'wrap' }
+    const story = Story.safeParse({ box: { x, y, width, height }, size, ...flow, ...readStory(body, soft) })
     if (!story.success || !fits(space, story.data) || operators(page, story.data) !== body) return invalid()
     const resources = page.resources
     if (typeof resources !== 'object' || resources.kind !== 'dictionary') return unsupported()
