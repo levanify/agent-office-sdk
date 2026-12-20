@@ -1,4 +1,4 @@
-import { ArtifactId, atLeast, frozen, isRefusal, LocalCopy, PersonId, refuse, RequestId, Revision, roles, StoredEdit, type ArtifactType, type RawEdit, type SessionHost, type Waiting } from '@office/core'
+import { ArtifactId, atLeast, clash, frozen, isRefusal, LocalCopy, PersonId, refuse, RequestId, Revision, roles, StoredEdit, type ArtifactType, type RawEdit, type SessionHost, type Waiting } from '@office/core'
 import { bytesOfText, strictUtf8, textOfBytes } from '@office/ooxml'
 import { z } from 'zod'
 import type { Board, BoardReader } from '../model/frame.ts'
@@ -97,10 +97,12 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
       if (requests.size >= limit) return refuse('too_large', 'Reconnect before queuing more board changes')
       const attempt = copy.edit(batch.data, context, changeId, '')
       if ('refusal' in attempt) return attempt.refusal
+      const overlap = type.overlapIn(copy.reader)
       let base = attempt.base
       for (const item of copy.waiting) {
         if (item === attempt) break
-        if (item.base !== details(item).base) base = Math.min(base, details(item).base)
+        const earlier = details(item).base
+        if (earlier < base && attempt.recorded.touched.some(a => item.recorded.touched.some(b => clash(a, b, overlap)))) base = earlier
       }
       requests.set(changeId, { base, commands: batch.data, signature: key })
       return receipt(attempt)
