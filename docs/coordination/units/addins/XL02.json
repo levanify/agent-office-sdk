@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/source.ts",
-      "digest": "1e875e86ec08915d2d0925d452f3dd1199fa0fb9b5a24d9c800176b708956495"
+      "digest": "c921867f0d5b3059643c62fe2406b4dfc0c8e339fcc997f04c53c275cdd393a8"
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "18d2bdd264a6e94c62445a93e5e7440a9a252d59850042afad1d9b39b974071e"
+      "digest": "0d9cb14baacc375d7e8e7323a769731be9a66a2e21ec54e69ba2a34047508b1c"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "f6cc303a880d23ebae6ccbac72310020f6b99b067bffd55bdf0133d59fa9f870"
+      "digest": "09b21267ee3a98c25b5459017d53cbee3ad767c300f8bd2b49bc0167af46d87c"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
