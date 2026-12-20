@@ -1,0 +1,71 @@
+{
+  "id": "PD-02",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-02.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/layout/thumbnails.ts",
+      "digest": "1cd30fdba821840fc6c36c298dd34c05a429d5385d1a6caf7e17444f26d56bc2"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "395ebeafb3ade9a887411c4e193bbdf6588606c8acd87f1b422e89858ef213b8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 reuses sized previews by revision and never requests the adjacent full page [cap:PD-02]",
+      "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses invalid thumbnail dimensions and keeps an unsupported page independent [cap:PD-02]",
+      "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 evicts old previews and keeps caller edits out of cached scan bytes [cap:PD-02]",
+      "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "b5734cbc392ba84d6f756eca2915068a125c91ec",
+  "assertion": "Three failures because the opened reader had no thumbnail method. Three existing cases passed.",
+  "build": "10f5c80a5d2f3d376d14e5298bf07389ca55d3e0",
+  "results": [
+    "6/6 PDF cases passed",
+    "Strict scoped TypeScript passed. Lint has 20 central registration failures only."
+  ],
+  "artifacts": [
+    "The 70 by 180 rotated crop produced a 35 by 90 preview and a 14 by 36 preview. Full size stayed unchanged.",
+    "Two revisions with identical IDs displayed different fills. Returned JPEG mutation left cached bytes intact. After 32 other sizes the evicted item rebuilt identically."
+  ],
+  "limitations": [
+    "32 entries and 4 MiB source data per reader. This is a vector preview with original compressed JPEG bytes. Actual heap cost and device image decode remain unmeasured.",
+    "Interactive page strip, HTTP, MCP, host isolation and integrated checks pending."
+  ],
+  "dependencies": [
+    "Main owns pdf registration, types and lockfile. Platform to verify preview navigation and revision checks."
+  ],
+  "next": "Measure memory and latency on the full corpus after integration."
+}

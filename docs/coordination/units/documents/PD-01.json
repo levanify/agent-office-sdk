@@ -95,5 +95,27 @@
     "PD-01-poppler-1.png": "ee329265590ac755c492d28fcf827a7e4dc27eb877387bc3f9793e6802e34b2c",
     "PD-01-poppler-2.png": "9b985c811b903f59ff8b36876401f371428e43bc588f3512a1a0c67b51e4979d",
     "PD-01.pdf": "a013845d588694e464e9144d926ce86d57fe48037d3c5028de2bee475ab83dca"
+  },
+  "regression": {
+    "build": "10f5c80a5d2f3d376d14e5298bf07389ca55d3e0",
+    "updatedFiles": [
+      {
+        "file": "packages/pdf/src/public.ts",
+        "digest": "395ebeafb3ade9a887411c4e193bbdf6588606c8acd87f1b422e89858ef213b8"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+      }
+    ],
+    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
   }
 }
