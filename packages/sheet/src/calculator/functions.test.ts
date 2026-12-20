@@ -1,3 +1,4 @@
+import { financeExamples } from './finance-examples.data.ts'
 import { queryCasesFromSqlite, queryCells } from './query-cases.data.ts'
 import { describe, expect, it } from 'vitest'
 import { datesCases } from './dates-cases.data.ts'
@@ -119,7 +120,7 @@ const queryCases: readonly Case[] = [
   ['QUERY(A1:B4,"select A where A = 1",2)', '#VALUE!'],
 ]
 
-const proven = new Set([{ QUERY: queryCasesFromSqlite }, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([{ QUERY: queryCasesFromSqlite }, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
