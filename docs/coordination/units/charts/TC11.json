@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/draw/src/charts/change-series.ts",
-      "digest": "5b532290507f51383438af5d216eea6143cb5d96ebf4eda0f1eecd1600a94b11"
+      "digest": "fd32a0e819914ecd8dda6af5f0ccb006e1cd9b75cfc2506e154dbabbe92595a3"
     },
     {
       "path": "packages/draw/src/edits/chart/add-series.ts",
@@ -136,5 +136,12 @@
     "passed": 219,
     "failed": 0,
     "log": ".local/evidence/base-regression.log"
+  },
+  "layersRegression": {
+    "build": "01550bad617ae27ba87e148a1dcc194cd469cc42",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts packages/checks/src/charts/area-order.test.ts packages/checks/src/beside-chat/area-order.test.ts packages/checks/src/server/linked-area-order.test.ts --maxWorkers=1",
+    "passed": 164,
+    "failed": 0,
+    "log": ".local/evidence/layers-regression.log"
   }
 }
