@@ -142,3 +142,7 @@ Keep the same authorized application extension points, cache lifetimes, content 
 ### M04 — removing vendor declarations
 
 A server runtime replacement may retire an ambient dependency declaration only when the exact `.d.ts` path and SHA-256 digest are in the protected original inventory, the file is really gone, and the same claim links a changed live implementation, a behavioral test and a verified red receipt. Record each retirement once under retiredDeclarations. Keep deleted paths in the change set and in the ledger. Reject a missing claim, mismatched hash, duplicate retirement, restored file, unchanged replacement or attempt to retire a test or implementation. Continue rejecting a missing original implementation, test, fixture or reference. Do not edit the protected source inventory.
+
+### M06 and M07 — native host boundaries
+
+Keep Bun runtime capabilities out of deterministic engines and browser components. Permit the SQL client in packages/server/src/store/db only. A deployment module may open listeners, read an asset and bundle a worker. It must go through the store for SQL. Reject a reference to the whole runtime, destructuring or a computed lookup that could conceal the selected capability. Retain the existing import map and apply the rule to product code, including new files. Exercise the actual lint command on temporary files and check permitted uses too. Do not introduce exceptions.
