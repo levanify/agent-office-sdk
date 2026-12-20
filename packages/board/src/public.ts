@@ -1,3 +1,4 @@
+import { history } from './file/history.ts'
 import { offline, resume, type BoardAccess } from './file/offline.ts'
 import { media } from './layout/media.ts'
 import { setInkPoint } from './edits/frames/set-ink-point.ts'
@@ -61,6 +62,7 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
+  history,
   offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
   resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
   media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),

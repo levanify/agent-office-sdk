@@ -1,3 +1,4 @@
+import { history } from './file/history.ts'
 import { calculated } from './read/calculations.ts'
 import { setCalculations } from './edits/relations/set-calculations.ts'
 import { restoreCalculations } from './edits/undo/restore-calculations.ts'
@@ -118,6 +119,7 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
+  history,
   authorize,
   publish: (session: TableSession, ...input: Parameters<TableSession['publish']>) => session.publish(...input),
   create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),
