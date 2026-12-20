@@ -7,9 +7,10 @@ import { Marks } from './marks.ts'
 import { objectsOf, type ObjectPage } from './objects.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { placeAt, spotAt, spotIn } from './places.ts'
+import { seenWith } from './seen-with.ts'
 import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly filterView?: FilterView | undefined; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly includeNotes?: boolean; readonly filterView?: FilterView | undefined; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface SheetPart {
   readonly objects?: ObjectPage['objects']
@@ -26,7 +27,10 @@ export interface SheetPart {
 export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refusal {
   const book = readerFor(whole, ask.role), marks = new Map<Place, string>()
   switch (ask.what) {
-    case 'object': return objectsOf(book, ask)
+    case 'object': {
+      if (ask.includeNotes === true || !book.sheets.some((sheet) => sheet.parts.notes.length > 0)) return objectsOf(book, ask)
+      return objectsOf(seenWith(book, { parts: ({ parts }) => ({ ...parts, notes: [] }) }), ask)
+    }
     case 'content': return contentOf(book, ask)
     case 'comments': return { comments: commentsOf(book, ask), marks }
     case 'outline': { const found = outlineOf(book, ask); return isRefusal(found) ? found : { ...found, marks } }

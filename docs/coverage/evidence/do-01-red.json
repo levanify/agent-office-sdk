@@ -1,0 +1,11 @@
+{
+  "id": "DO-01",
+  "kind": "red",
+  "build": "aff764050f00a497d0162e2592667a15a55f41b5",
+  "run": "DO-01-red.log",
+  "fixture": "Inspect effective font ranges on a paragraph after inserting beside a surrogate pair",
+  "expected": "to match object",
+  "actual": "AssertionError: expected { place: 'paragraph 1', …(3) } to match object { id: 'k_00000001', …(2) }",
+  "file": "packages/doc/src/read/font-ranges.test.ts",
+  "title": "W01 inspects both sides of a boundary after insertion, undo, redo and a style reset [cap:DO-01]"
+}

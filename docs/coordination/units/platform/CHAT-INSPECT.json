@@ -1,0 +1,93 @@
+{
+  "id": "CHAT-INSPECT",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/CHAT-INSPECT.md",
+  "sources": [
+    {
+      "path": "app/src/server/example-agent.ts",
+      "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
+    },
+    {
+      "path": "app/src/server/selection-chat.ts",
+      "digest": "d6d250df53a171a677120d80f5050e099f9f77ab4e7feaa2148f8d034f5cb5ac"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U05 keeps stale and foreign selections out of provider input [cap:CHAT-INSPECT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "permissions",
+        "invalid",
+        "isolation",
+        "http"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "digest": "0aff814c5c86f1bf7e63c0970b7432e3f8a2b43e59800af183c1cbcce2bfcd7f",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+      "title": "U05 edits only the slide title and preserves private speaker notes on PPTX reopen [cap:CHAT-EDIT] [cap:CHAT-INSPECT]",
+      "digest": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
+      "covers": [
+        "behavior",
+        "boundary",
+        "http",
+        "agent"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "2b10e86109ce29a430ae43d241ad51d7f98473ad",
+    "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+    "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+    "assertion": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "2700de32ff8139219a3b78897af6e0d196539ce9",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value. The selected PPTX title changed. Speaker notes, slide body and next slide were excluded from provider input and preserved after export and reopen.",
+  "limitations": "Synthetic Responses only. A newer revision is possible after the final read.",
+  "dependencies": [
+    "WORK-I1",
+    "GROUP-U12"
+  ],
+  "nextAction": "Check access revocation during a delayed provider response.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh app/src/server/selection-chat.ts in CHAT-INSPECT and CHAT-EDIT. Preserve earlier receipts."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "a07449a4db32b19199355cdc2b3af6b967e992ed",
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]",
+      "assertion": "AssertionError: expected [ 'request', 'text' ] to deeply equal [ 'request', 'error' ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+    }
+  ]
+}

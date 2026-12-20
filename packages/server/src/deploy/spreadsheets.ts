@@ -14,5 +14,5 @@ export const spreadsheets = (fonts: FontBook): Served => serve<WorkbookReader, W
     const on = sheetAt(book, place)
     return isRefusal(on) ? on : leaveAsCsv(book, on)
   },
-  read: readSheet, searchEntries, pages: (book, place, title) => pagesAt(book, place, fonts, title), seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)), placeOf: placeAt, shownAt, valueAt, contentIn, marks, links: linksIn, linksShown: linksIn, cites: citedFiles, withoutNumbers, changed: changedPlaces, differences: differencesOf, guarded: guardedParts, cameBack, cellsWritten, halvesOf, whatIsLeft, wentIn, trail: trailOf, copy: copyOf, snapshotFor, signedBy, changeFor,
+  read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }), searchEntries, pages: (book, place, title) => pagesAt(book, place, fonts, title), seen: (book, place) => seenSheet(book, place, fonts, whyNotTyped(book)), placeOf: placeAt, shownAt, valueAt, contentIn, marks, links: linksIn, linksShown: linksIn, cites: citedFiles, withoutNumbers, changed: changedPlaces, differences: differencesOf, guarded: guardedParts, cameBack, cellsWritten, halvesOf, whatIsLeft, wentIn, trail: trailOf, copy: copyOf, snapshotFor, signedBy, changeFor,
 })

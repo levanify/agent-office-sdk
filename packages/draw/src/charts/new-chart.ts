@@ -3,7 +3,7 @@ import { element, type Element } from '@office/ooxml'
 import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, ChartSpec, Dots, Finance, Group, GroupKind, Labels, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
-import { chartTitle, chartWords, dotAxes, innerLayout, legendAt, noMarker, plainLabels, secondAxes, seriesColour, seriesKept, seriesLook, usualAxes, withFormat, withNiceFormat, type House } from './defaults.ts'
+import { chartTitle, chartWords, clusterSpacing, dotAxes, innerLayout, legendAt, noMarker, plainLabels, secondAxes, seriesColour, seriesKept, seriesLook, usualAxes, withFormat, withNiceFormat, type House } from './defaults.ts'
 import { asColourElement, dotMarker } from './convert-series.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { newArrow } from './growth-arrow.ts'
@@ -25,7 +25,7 @@ export const plainKinds: Readonly<Partial<Record<ChartKind, readonly [GroupKind,
 }
 export const newGroup = (kind: GroupKind, stack: Stack, on: 'first' | 'second', series: NonEmpty<Line>): Group => ({
   kind, stack, on, varied: false, series, kept: kind === 'line' ? [element('c:marker', { val: 1 })] : [],
-  ...(kind === 'column' || kind === 'bar' ? { gap: stack === 'none' && series.length > 1 ? 80 : 50, overlap: stack === 'none' ? series.length > 1 ? -5 : 0 : 100 } : {}),
+  ...(kind === 'column' || kind === 'bar' ? stack === 'none' && series.length > 1 ? clusterSpacing : { gap: 50, overlap: stack === 'none' ? 0 : 100 } : {}),
 })
 export function newLine(s: NewSeries, number: number, drawn: Drawn, labels?: Labels): Line {
   return { number, name: s.name, values: withFormat(s.values), look: seriesLook(drawn, number), marker: drawn === 'line' ? noMarker() : undefined, smooth: false, points: [], labels, kept: seriesKept(drawn) }

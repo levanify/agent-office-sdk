@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-CHART",
+  "kind": "red",
+  "build": "fb75e588f7f8a04f110ddcb3385159fcd1305d57",
+  "run": "node .local/run.mjs exec vitest run app/src/server/openai-chat.test.ts --maxWorkers=1",
+  "fixture": "U01 rejects missing category text before creating a chart workbook [cap:CHAT-CHART]",
+  "expected": "promise resolved \"{ reply: 'Ready', files: [ { …(4) } ] }\" instead of rejecting",
+  "actual": "AssertionError: promise resolved \"{ reply: 'Ready', files: [ { …(4) } ] }\" instead of rejecting",
+  "file": "app/src/server/openai-chat.test.ts",
+  "title": "U01 rejects missing category text before creating a chart workbook [cap:CHAT-CHART]"
+}

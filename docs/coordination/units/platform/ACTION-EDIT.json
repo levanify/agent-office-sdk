@@ -1,0 +1,79 @@
+{
+  "id": "ACTION-EDIT",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/ACTION-EDIT.md",
+  "sources": [
+    {
+      "path": "packages/core/src/actions/edit.ts",
+      "digest": "c089f80d8109ce6263e492cb6e0053391251104e15efdbf345f2ebdbb75765b6"
+    },
+    {
+      "path": "packages/server/src/actions/edit.ts",
+      "digest": "99774d2cab8358326031a6bae261d4ac4137fed28ca5f3be73b329860cc0df57"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/exact-revision.test.ts",
+      "title": "T03 refuses unrelated intervening commits only for exact main revisions over HTTP and MCP [cap:ACTION-EDIT]",
+      "digest": "8643e2f55c4e139a9226a873d1f91ac6f984fdc48c61e0a6f92a0e293bad703d",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/exact-revision.test.ts",
+      "title": "T21 recovers an exact commit by change ID after later writes and undoes once [cap:ACTION-EDIT]",
+      "digest": "8643e2f55c4e139a9226a873d1f91ac6f984fdc48c61e0a6f92a0e293bad703d",
+      "covers": [
+        "behavior",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/exact-revision.test.ts",
+      "title": "T13 confines exact edits to main file contents and checks authority [cap:ACTION-EDIT]",
+      "digest": "8643e2f55c4e139a9226a873d1f91ac6f984fdc48c61e0a6f92a0e293bad703d",
+      "covers": [
+        "invalid",
+        "permissions",
+        "isolation",
+        "http",
+        "mcp",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "5028afbbc5257cd98fe3decfc9ba49f069be6d09",
+    "file": "packages/checks/src/server/exact-revision.test.ts",
+    "title": "T03 refuses unrelated intervening commits only for exact main revisions over HTTP and MCP [cap:ACTION-EDIT]",
+    "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { refused: 'changed_since' }",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/server/exact-revision.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Two editors changed adjacent cells in a saved workbook. Exact stale writes failed in each transport direction, default and false rebased. A matching edit replayed once after another write and undo preserved the other cell.",
+  "limitations": "Main file content edits only. Central action digest and release verification pending.",
+  "dependencies": [
+    "WORK-K1",
+    "core edit action registry",
+    "server file save transaction"
+  ],
+  "nextAction": "Main to aggregate the optional schema and rerun compatibility gates.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Main authorized the optional exactRevision boolean. Refresh ACTION-EDIT input digest, shared metadata and compatibility gates."
+  ]
+}

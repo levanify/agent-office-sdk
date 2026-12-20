@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const folder = await mkdtemp(join(tmpdir(), 'office-check-')), report = join(folder, 'tests.json')
-const steps = [['rules', 'packages/checks/run/rules.mjs'], ['types', 'packages/checks/run/types.mjs'], ['lint', 'packages/checks/run/lint.mjs'], ['known gaps', 'packages/checks/run/capabilities.mjs'], ['tests', 'node_modules/vitest/vitest.mjs', 'run', '--reporter=dot', '--reporter=json', '--outputFile.json=' + report]]
+const serial = process.env.OFFICE_CHECK_SERIAL === '1'
+const steps = [['rules', 'packages/checks/run/rules.mjs'], ['types', 'packages/checks/run/types.mjs'], ['lint', 'packages/checks/run/lint.mjs'], ['known gaps', 'packages/checks/run/capabilities.mjs'], ['tests', 'node_modules/vitest/vitest.mjs', 'run', '--reporter=dot', '--reporter=json', '--outputFile.json=' + report, ...(serial ? ['--maxWorkers=1'] : [])]]
 const started = performance.now()
 const run = ([name, ...args]) => new Promise((done) => {
   const child = spawn(process.execPath, args, { cwd: root })
@@ -15,7 +16,10 @@ const run = ([name, ...args]) => new Promise((done) => {
   child.stderr.on('data', (part) => { out += part })
   child.on('close', (code) => done({ name, code, out }))
 })
-const results = await Promise.all(steps.map(run))
+const results = []
+if (serial) {
+  for (const step of steps) results.push(await run(step))
+} else results.push(...await Promise.all(steps.map(run)))
 try {
   results.push(await run(['expanded', 'packages/checks/factory/expanded.ts', report]))
 } finally {

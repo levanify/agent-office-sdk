@@ -3,13 +3,14 @@ import type { DocReader } from './doc.ts'
 import { gridOf, type Section } from './flow.ts'
 import type { BlockId } from './ids.ts'
 import { columnCount, seatOfCell } from './table-grid.ts'
-import { isOn, lengthOf, points, wholeOf } from './tree.ts'
+import { isOn, lengthOf, points, switchOf, wholeOf } from './tree.ts'
 
 export interface Column { readonly width: number; readonly after: number }
 export interface PageShape {
   readonly width: number; readonly height: number; readonly top: number; readonly bottom: number; readonly left: number; readonly right: number
   readonly header: number; readonly footer: number; readonly columns: readonly Column[]; readonly line: boolean
 }
+export const mirroredMargins = (doc: DocReader): boolean => switchOf(doc.tree(doc.related('settings') ?? ''), 'w:mirrorMargins') === true
 export function pageShape(properties: Element): PageShape {
   const size = child(properties, 'w:pgSz'), margins = child(properties, 'w:pgMar'), gutter = points(margins, 'w:gutter') ?? 0, width = points(size, 'w:w') ?? 612, height = points(size, 'w:h') ?? 792
   const left = (points(margins, 'w:left') ?? 72) + gutter, right = points(margins, 'w:right') ?? 72, room = Math.max(12, width - left - right)

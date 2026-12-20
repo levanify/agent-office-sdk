@@ -1,0 +1,11 @@
+{
+  "id": "TC01",
+  "kind": "red",
+  "build": "a0ecc3cfb7db264df07ca3f0420ad068f373dee4",
+  "run": "TC01-red.log",
+  "fixture": "H05 keeps spacing and signed series when rotating or reselecting columns and bars [cap:TC01]",
+  "expected": "expected { kind: 'column', stack: 'none', …(6) } to match object { gap: 23, overlap: -40, …(1) }",
+  "actual": "AssertionError: expected { kind: 'column', stack: 'none', …(6) } to match object { gap: 23, overlap: -40, …(1) }",
+  "file": "packages/checks/src/charts/bar-orientation.test.ts",
+  "title": "H05 keeps spacing and signed series when rotating or reselecting columns and bars [cap:TC01]"
+}
