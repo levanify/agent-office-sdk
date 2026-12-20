@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/group.ts",
-      "digest": "6dd8007ff0f8e143dc215621cb999e216121a1792df161ea4833fad2dab7d49e"
+      "digest": "5378859a3421a3fd52bdb418392196f5627787ff828eb60dc6abe8e8d33a2caf"
     },
     {
       "path": "packages/office-addins/src/excel/group.ts",
-      "digest": "765c010a76286c5057d8432598401dd22c400f5554556fe5cc22932a29d9c53a"
+      "digest": "64657726dab74ca773cd0b92d932bc8b2ef2277b9e53b774d427e4fa454de312"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
@@ -52,16 +52,27 @@
         "invalid",
         "discover"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/revert.test.ts",
+      "title": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]",
+      "digest": "af58008670bbf7ea37a191a5c06aea4ec0fc4a25c2db74b79b796feb557eb148",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "boundary"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert."
+    "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval."
   ],
   "limitations": [
     "Local API with injected authority and transaction provider. No external writes, persistent destination history, live Decks targets, HTTP/MCP, native Excel, automatic mode or cloud reader. Durable idempotency and destination authorization depend on platform."
@@ -74,24 +85,28 @@
   "redProof": {
     "id": "EXCEL-REFRESH",
     "kind": "red",
-    "build": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
-    "file": "packages/office-addins/src/excel/group.test.ts",
-    "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]",
-    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
-    "expected": "groupChoices",
-    "fixture": "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert.",
-    "run": "group-red"
+    "build": "30f37ca3728138c215d507bf44ae50597673b938",
+    "file": "packages/office-addins/src/excel/revert.test.ts",
+    "title": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]",
+    "actual": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+    "expected": "not_allowed",
+    "fixture": "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval.",
+    "run": "revert-red"
   },
   "redHistory": [
     {
       "commit": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
       "assertion": "Expected a conditional reporting group review."
+    },
+    {
+      "commit": "30f37ca3728138c215d507bf44ae50597673b938",
+      "assertion": "Grant issued after losing destination authority."
     }
   ],
   "red": {
-    "commit": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
-    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
-    "file": "packages/office-addins/src/excel/group.test.ts",
-    "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]"
+    "commit": "30f37ca3728138c215d507bf44ae50597673b938",
+    "assertion": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+    "file": "packages/office-addins/src/excel/revert.test.ts",
+    "title": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]"
   }
 }

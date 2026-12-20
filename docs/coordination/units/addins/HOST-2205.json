@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/group.ts",
-      "digest": "6dd8007ff0f8e143dc215621cb999e216121a1792df161ea4833fad2dab7d49e"
+      "digest": "5378859a3421a3fd52bdb418392196f5627787ff828eb60dc6abe8e8d33a2caf"
     },
     {
       "path": "packages/office-addins/src/excel/group.ts",
-      "digest": "765c010a76286c5057d8432598401dd22c400f5554556fe5cc22932a29d9c53a"
+      "digest": "64657726dab74ca773cd0b92d932bc8b2ef2277b9e53b774d427e4fa454de312"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
