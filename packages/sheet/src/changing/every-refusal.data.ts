@@ -65,6 +65,10 @@ export const everyRefusal: readonly RefusalCases[] = [
     would_split: { input: { range: 'Revenue!8:8', before: 'Revenue!10:10' } },
     not_allowed: { input: { range: 'Input!1:1', before: 'Input!4:4' } },
   } },
+  { edit: 'addPicture', proves: 'S28', cases: {
+    invalid: { input: { at: 'Revenue!B8', upload: 'missing', description: 'Missing' } },
+    not_allowed: { input: { at: 'Input!B8', upload: 'u_logo', description: 'North' } },
+  } },
   { edit: 'setTextStyle', proves: 'S07', cases: { invalid: { input: { at: 'Revenue!A2', from: 0, to: 26, font: { bold: true } } } } },
   { edit: 'setStyle', proves: 'S07', cases: { invalid: { input: { ...locked.deleted, font: { bold: true } } }, not_allowed: { input: { range: 'Revenue!B3', font: { bold: true } }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
   { edit: 'setPivot', proves: 'S11', cases: {

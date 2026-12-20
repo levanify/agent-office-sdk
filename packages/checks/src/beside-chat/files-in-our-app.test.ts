@@ -77,6 +77,20 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S28 inserts a picture over the active cell and moves it from MCP', async () => {
+    const id = await model('Image placement'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const { page, context } = await opens(boss, id)
+    try {
+      await toCell(page, 'D4')
+      const buffer = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==', 'base64')
+      await page.getByLabel('Add picture', { exact: true }).setInputFiles({ name: 'Logo.png', mimeType: 'image/png', buffer }, { timeout: 10_000 })
+      const where = async () => listIn(await http.do('fetch', { id, what: 'outline' }), 'outline', z.object({ title: z.string(), place: z.string() })).filter((o) => o.title.includes('Picture')).map((o) => o.place)
+      await until(where, ['Sheet1!D4'], 15)
+      await mcp.edit(id, [{ edit: 'placeOnSheet', shape: 'Sheet1!Picture 1', at: 'Sheet1!D6', width: 80, height: 40 }])
+      expect(await where()).toEqual(['Sheet1!D6'])
+    } finally { await context.close() }
+  })
+
   it('S07 styles a selected phrase in the editor and clears only that phrase over MCP', async () => {
     const id = await model('Run styles'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const at = 'Sheet1!D1'

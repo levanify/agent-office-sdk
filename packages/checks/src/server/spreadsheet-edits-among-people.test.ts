@@ -3,8 +3,8 @@ import { everyEditOf, type EveryEdit } from './every-edit-among-people.ts'
 import { besideOthers, openPeople, sentTwice, withoutItsRole, withWrongInput, type Beside, type People } from './trying-among-people.ts'
 
 const beside: Beside = {
-  fitsBeside: new Set(['insertRows', 'insertColumns', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
-  fitsBesideTyping: new Set(['citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
+  fitsBeside: new Set(['addPicture', 'insertRows', 'insertColumns', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
+  fitsBesideTyping: new Set(['addPicture', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
   fitsWhereItsPlaceWas: new Set(['copyChart']),
   hasNothingToTypeIn: new Set(['rename', 'insertRows', 'insertColumns', 'setSize', 'setHidden', 'setGroup', 'setTextStyle', 'setStyle', 'setConditionalFormats', 'setInputRule', 'setPageSetup', 'setSheetView', 'resolveComment', 'setAxis', 'setChartStyle', 'placeOnSheet']),
   hasNoTarget: new Set(['rename', 'replaceText', 'setOutsideLinks', 'setCalculation', 'recalculate', 'addSheet', 'deleteName', 'updateLinks', 'confirmResults']),
