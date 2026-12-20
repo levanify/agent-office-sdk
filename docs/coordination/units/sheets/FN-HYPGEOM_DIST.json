@@ -1,0 +1,164 @@
+{
+  "id": "FN-HYPGEOM_DIST",
+  "specification": "docs/coordination/units/sheets/FN-HYPGEOM_DIST.md",
+  "specificationDigest": "05944dda7c4b9b16a00b4e80182e0a7dd48c5f7e3e80e5936a838eaed8539054",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/count-functions.ts",
+      "digest": "0270bc4b17b699bee1f0478fb560284ed4537feca65721e65ff72a444372065b"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/hypgeom-dist.ts",
+      "digest": "c2311341f3a6d409e3166dbf127952f0d0e3aca8e25449c9894d2180174d9fa3"
+    },
+    {
+      "path": "packages/sheet/src/values/binomial.ts",
+      "digest": "58e91bab52a45f9784d28624129165229b8b2b88d11cfb641f6f542bbe831be2"
+    },
+    {
+      "path": "packages/sheet/src/values/finite-population.ts",
+      "digest": "f54e6dd8dafbabc62f98a2e2161744e8c222e66694d8b927a9f61eba11b9d72a"
+    },
+    {
+      "path": "packages/sheet/src/calculator/hypergeo-examples.data.ts",
+      "digest": "9348ba11364388bfae2dc9f170b36417e90600fb274da6afecad153c9d0a3405"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/hypergeo-round-trip.test.ts",
+      "digest": "2cd091a9e5b858e6b0aacd14bf53ff094023ef8db1e3e6514a8660ac8d17636e",
+      "title": "N05 reopens finite population probabilities from a separate XLSX copy [cap:FN-HYPGEOM_DIST] [cap:FN-HYPGEOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/hypergeo-round-trip.test.ts",
+      "digest": "2cd091a9e5b858e6b0aacd14bf53ff094023ef8db1e3e6514a8660ac8d17636e",
+      "title": "N05 T16 deduplicates concurrent finite population edits across clients [cap:FN-HYPGEOM_DIST] [cap:FN-HYPGEOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+      "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
+      "title": "N05 compares HYPGEOM.DIST with exact samples without replacement [cap:FN-HYPGEOM_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+      "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
+      "title": "N05 checks finite population boundaries and forced outcomes [cap:FN-HYPGEOM_DIST] [cap:FN-HYPGEOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+      "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
+      "title": "N12 updates probability arrays when a success becomes unavoidable [cap:FN-HYPGEOM_DIST] [cap:FN-HYPGEOMDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "5ccce9fd61eb1f620b2998314695706ccc8ec0c8",
+    "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+    "title": "N05 compares HYPGEOM.DIST with exact samples without replacement [cap:FN-HYPGEOM_DIST]",
+    "assertion": "AssertionError: HYPGEOM.DIST(1,2,2,4,FALSE): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/finite-populations.test.ts packages/checks/src/server/hypergeo-round-trip.test.ts --maxWorkers=1",
+    "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
+    "log": ".local/evidence/hypergeo-red.log"
+  },
+  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
+  "results": [
+    "Six failures at 5ccce9fd and six passes on the same command after implementation.",
+    "862 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "24 mass values per spelling and 24 cumulative probabilities calculated using exact integer ratios of sample combinations through population sizes of one billion. Include impossible samples, whole-population samples, and exact symmetry at an odd sample size.",
+    "Independent XLSX export and reopen preserves the modern and legacy spellings. SDK edits, undo and redo stay isolated. HTTP and MCP retry the same change, preserve the source and check permissions."
+  ],
+  "logs": [
+    ".local/evidence/hypergeo-red.log",
+    ".local/evidence/hypergeo-green.log",
+    ".local/evidence/hypergeo-regression.log",
+    ".local/evidence/hypergeo-lint.log",
+    ".local/evidence/hypergeo-types.log",
+    ".local/evidence/hypergeo-data.py"
+  ],
+  "limitations": [
+    "Native comparison pending on fractional data, infeasible samples and extreme population sizes. A tail taking over 100000 steps returns #NUM!. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "5ccce9fd61eb1f620b2998314695706ccc8ec0c8",
+      "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+      "title": "N05 compares HYPGEOM.DIST with exact samples without replacement [cap:FN-HYPGEOM_DIST]",
+      "assertion": "AssertionError: HYPGEOM.DIST(1,2,2,4,FALSE): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/finite-populations.test.ts packages/checks/src/server/hypergeo-round-trip.test.ts --maxWorkers=1",
+      "digest": "17e63c4f42d9b95c886baf3d9d88bbcba24105e9bc5557bdae8c0dc71d2c4689",
+      "log": ".local/evidence/hypergeo-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 862,
+    "logs": [
+      ".local/evidence/hypergeo-regression.log",
+      ".local/evidence/hypergeo-lint.log",
+      ".local/evidence/hypergeo-types.log"
+    ]
+  },
+  "implementationBuild": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7"
+}

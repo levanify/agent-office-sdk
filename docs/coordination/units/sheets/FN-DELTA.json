@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "2fb308b693dd8562f995aa64852d3a0dfd542456b4160f7439a09980fbd6939a"
+      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
     },
     {
       "path": "packages/sheet/src/formulas/engineering/delta.ts",
@@ -105,7 +105,7 @@
     "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
     "log": ".local/evidence/threshold-red.log"
   },
-  "build": "971d3906d9bc3eabeea670df71e83442949108d1",
+  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
   "results": [
     "Six failures at the dedicated test commit. All six passed on the same command after implementation."
   ],

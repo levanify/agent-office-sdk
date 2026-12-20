@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "2fb308b693dd8562f995aa64852d3a0dfd542456b4160f7439a09980fbd6939a"
+      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/chidist.ts",
@@ -109,7 +109,7 @@
     "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
     "log": ".local/evidence/chi-red.log"
   },
-  "build": "971d3906d9bc3eabeea670df71e83442949108d1",
+  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
   "results": [
     "Seven failures at 8fd651a7 followed by seven passes using the same command.",
     "856 focused tests passed. Scoped lint and server types passed.",
