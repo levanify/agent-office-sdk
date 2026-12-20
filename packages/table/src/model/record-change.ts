@@ -1,7 +1,7 @@
 import { placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
 import { displayText, fieldId } from './contact.ts'
-import { definition, emptyTable, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
+import { definition, Table, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
 
 export const create = record({ kind: z.literal('create'), definition })
 export const add = record({ kind: z.literal('add'), table: tableId, row: rowData })
@@ -43,8 +43,8 @@ export function recordTouches(_state: BaseReader, edit: Change): NonEmpty<Touch>
 
 export function applyRecord(state: Base, edit: Change): Change {
   if ('definition' in edit) {
-    if (edit.kind === 'create') state.tables.set(edit.definition.id, emptyTable(edit.definition))
-    else state.tables.delete(edit.definition.id)
+    if (edit.kind === 'create') state.put(new Table(edit.definition))
+    else state.remove(edit.definition.id)
     return { kind: edit.kind === 'create' ? 'drop' : 'create', definition: edit.definition }
   }
   const table = state.tables.get(edit.table)
@@ -52,10 +52,10 @@ export function applyRecord(state: Base, edit: Change): Change {
   if (edit.kind === 'patch') {
     const row = table.rows.get(edit.id)
     if (row === undefined) throw new Error('Missing checked row')
-    table.rows.set(row.id, updated(row, edit))
+    table.put(updated(row, edit))
     return { ...edit, before: edit.after, after: edit.before }
   }
-  if (edit.kind === 'add') table.rows.set(edit.row.id, edit.row)
-  else table.rows.delete(edit.row.id)
+  if (edit.kind === 'add') table.put(edit.row)
+  else table.remove(edit.row.id)
   return { ...edit, kind: edit.kind === 'add' ? 'delete' : 'add' }
 }

@@ -28,7 +28,19 @@ export const records = defineType<BaseReader, Base>()({
 export interface RecordCursor { readonly offset: number; readonly revision: number; readonly table: string }
 export interface RecordView { readonly id: string; readonly cells: readonly ContactValue[] }
 export interface RecordPage { readonly rows: readonly RecordView[]; readonly next?: RecordCursor }
-class TableSession extends LocalSession<BaseReader, Base, TableEdit> {
+class TableSession {
+  readonly #session: LocalSession<BaseReader, Base, TableEdit>
+  constructor(bytes: Uint8Array, host: SessionHost) {
+    this.#session = new LocalSession(records, bytes, host)
+  }
+  get revision() { return this.#session.revision }
+  get reader() { return this.#session.reader }
+  get edit() { return this.#session.edit }
+  get editAt() { return this.#session.editAt }
+  undo() { return this.#session.undo() }
+  redo() { return this.#session.redo() }
+  save() { return this.#session.save() }
+  dispose() { this.#session.dispose() }
   readonly #cursors = new WeakSet<RecordCursor>()
   #table(id: string): TableReader | Refusal {
     const key = tableId.safeParse(id)
@@ -61,9 +73,9 @@ class TableSession extends LocalSession<BaseReader, Base, TableEdit> {
 }
 
 export const tables = Object.freeze({
-  create: (title: string, host: SessionHost) => new TableSession(records, records.empty(title), host),
+  create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBase(bytes)
-    return isRefusal(parsed) ? parsed : new TableSession(records, bytes, host)
+    return isRefusal(parsed) ? parsed : new TableSession(bytes, host)
   },
 })

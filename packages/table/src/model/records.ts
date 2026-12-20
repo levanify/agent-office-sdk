@@ -14,14 +14,28 @@ export interface TableReader {
   readonly schema: ContactSchema
   readonly rows: ReadonlyMap<Row['id'], Row>
 }
-export interface Table extends TableReader { readonly rows: Map<Row['id'], Row> }
+export class Table implements TableReader {
+  readonly definition: Definition
+  readonly schema: ContactSchema
+  readonly #rows = new Map<Row['id'], Row>()
+  constructor(spec: Definition) {
+    this.definition = spec
+    const schema = contactSchema(spec.fields)
+    if (isRefusal(schema)) throw new Error(schema.message)
+    this.schema = schema
+  }
+  get rows(): ReadonlyMap<Row['id'], Row> { return this.#rows }
+  put(row: Row): void { this.#rows.set(row.id, row) }
+  remove(id: Row['id']): void { this.#rows.delete(id) }
+}
 export interface BaseReader { readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
-export interface Base extends BaseReader { readonly tables: Map<Definition['id'], Table> }
-
-export function emptyTable(spec: Definition): Table {
-  const schema = contactSchema(spec.fields)
-  if (isRefusal(schema)) throw new Error(schema.message)
-  return { definition: spec, schema, rows: new Map() }
+export class Base implements BaseReader {
+  readonly title: string
+  readonly #tables = new Map<Definition['id'], Table>()
+  constructor(title: string) { this.title = title }
+  get tables(): ReadonlyMap<Definition['id'], Table> { return this.#tables }
+  put(table: Table): void { this.#tables.set(table.definition.id, table) }
+  remove(id: Definition['id']): void { this.#tables.delete(id) }
 }
 
 export function validateRow(schema: ContactSchema, row: Row): Refusal<'invalid'> | undefined {
