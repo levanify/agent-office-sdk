@@ -65,16 +65,17 @@ function probability(desk: Desk, shape: number, x: number, logX: number, lower: 
   return failures.number
 }
 
-export function gammaDistribution(desk: Desk, observation: number, shape: number, scale: number, cumulative: boolean) {
+export function gammaDistribution(desk: Desk, observation: number, shape: number, scale: number, cumulative: boolean | 'right') {
   if (observation < 0 || shape <= 0 || scale <= 0) return failures.number
   if (observation === 0) {
+    if (cumulative === 'right') return 1
     if (cumulative || shape > 1) return 0
     return shape === 1 ? 1 / scale : failures.number
   }
   const x = observation / scale
-  if (!Number.isFinite(x)) return cumulative ? 1 : 0
+  if (!Number.isFinite(x)) return cumulative === true ? 1 : 0
   const logX = x < leastNormal ? logarithm(observation) - logarithm(scale) : logarithm(x)
-  return cumulative ? probability(desk, shape, x, logX, true) : exponent(logKernel(shape, x, logX) - logarithm(observation))
+  return cumulative ? probability(desk, shape, x, logX, cumulative === true) : exponent(logKernel(shape, x, logX) - logarithm(observation))
 }
 
 export function poissonAt(desk: Desk, x: number, mean: number, cumulative: boolean) {
@@ -84,4 +85,10 @@ export function poissonAt(desk: Desk, x: number, mean: number, cumulative: boole
   if (mean === 0) return cumulative ? 1 : 0
   const logMean = logarithm(mean)
   return cumulative ? probability(desk, count + 1, mean, logMean, false) : exponent(logKernel(count, mean, logMean) - logarithm(count))
+}
+
+export function chiSquareAt(desk: Desk, observation: number, degrees: number, cumulative: boolean | 'right') {
+  const whole = Math.trunc(degrees)
+  if (whole < 1 || whole > 10_000_000_000) return failures.number
+  return gammaDistribution(desk, observation, whole / 2, 2, cumulative)
 }
