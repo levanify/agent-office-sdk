@@ -84,7 +84,8 @@ export class FontFace {
   }
 }
 
-function readMetrics(face: Face): FontMetrics {
+type Tables = Pick<Face, 'upem' | 'referenceTable'>
+export function readMetrics(face: Tables): FontMetrics {
   const unit = face.upem, os2 = view(face, 'OS/2'), hhea = view(face, 'hhea'), post = view(face, 'post')
   const typo = (os2.getUint16(62) & 0x80) !== 0
   const ascent = typo ? os2.getInt16(68) : os2.getUint16(74), descent = typo ? -os2.getInt16(70) : os2.getUint16(76)
@@ -95,7 +96,7 @@ function readMetrics(face: Face): FontMetrics {
     capital: (os2.byteLength >= 90 ? os2.getInt16(88) : ascent * 0.75) / unit,
   }
 }
-function view(face: Face, table: string): DataView {
+function view(face: Tables, table: string): DataView {
   const bytes = face.referenceTable(table)
   if (bytes === undefined) throw new Error(`The font has no ${table} table`)
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
