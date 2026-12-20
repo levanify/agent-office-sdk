@@ -2,6 +2,7 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
+import { taskOf, type Task } from '../model/list-task.ts'
 import { scriptOf, textBackground } from '../model/run-format.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
@@ -39,7 +40,7 @@ interface FontRange {
   readonly raised?: 'super' | 'sub'
   readonly highlight?: string
 }
-interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[] }
+interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[]; readonly task?: Task }
 function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
   const id = readBlockId(entry.id), index = id === undefined ? undefined : doc.blockAt(id)
   const block = index === undefined ? undefined : doc.blocks[index]
@@ -58,7 +59,8 @@ function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
       ...(highlight === undefined ? {} : { highlight }),
     }]
   })
-  return { ...entry, runs }
+  const task = taskOf(block.element, entry.text)
+  return { ...entry, runs, ...(task === undefined ? {} : { task }) }
 }
 interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
 function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {

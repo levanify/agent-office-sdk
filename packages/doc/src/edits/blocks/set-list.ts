@@ -3,6 +3,7 @@ import { child, element, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { listed, paragraphSettings } from '../../model/content-blocks.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
+import { withTask } from '../../model/list-task.ts'
 import { Making } from '../../model/making.ts'
 import { BulletInput } from '../../model/style-input.ts'
 import { At, insteadOf, paragraphAt } from '../../model/targets.ts'
@@ -12,14 +13,25 @@ import { asSteps } from '../undo/put-back.ts'
 const inList = (p: Element, list: string, level: number): Element => withProperties(p, 'w:pPr', (s) => put(s, element('w:numPr', {}, [setting('w:ilvl', level), setting('w:numId', list)])))
 export const setList = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setList',
-  says: 'Makes a list of paragraphs, changes their level, joins them to another list, or starts a list again at a number. "none" takes them out of a list',
+  says: 'Makes a list of paragraphs, changes their level, joins them to another list, or starts a list again at a number. Set checked alone to mark one task complete or incomplete. "none" takes them out of a list',
   input: z.strictObject({
     paragraphs: z.array(At).min(1).max(5_000), list: BulletInput.optional(), level: z.int().min(1).max(9).optional(),
+    checked: z.boolean().optional().describe('Set the completion state of one list paragraph'),
     continues: At.optional().describe('A paragraph of the list that these should go on with'), restartAt: z.int().min(0).max(32_767).optional().describe('The first of these gets this number, and the rest of its list follows'),
   }),
   resolve: (doc, input, context) => {
     if (input.list !== undefined && input.continues !== undefined) return refuse('invalid', 'Choose an existing list to continue or a new list, not both')
     const making = new Making(doc, context), found: Element[] = [], { formatting } = doc
+    if (input.checked !== undefined) {
+      const [address] = input.paragraphs
+      if (address === undefined || input.paragraphs.length !== 1 || input.list !== undefined || input.continues !== undefined || input.level !== undefined || input.restartAt !== undefined) return refuse('invalid', 'Set checked on one existing item at a time without changing its list')
+      const item = paragraphAt(doc, address)
+      if (isRefusal(item)) return item
+      const { element, spot, id } = item
+      if (spot.words !== undefined || spot.inside !== undefined || spot.drawing !== undefined || doc.blockAt(id) === undefined || doc.storyOf(id)?.pathTo(id).length !== 1 || formatting.paragraph(element).list === undefined) return refuse('invalid', 'Choose a whole list paragraph in the document body')
+      const changed = withTask(element, id, input.checked)
+      return isRefusal(changed) ? changed : making.steps(changed === element ? [] : insteadOf(doc, [changed]))
+    }
     for (const address of input.paragraphs) { const p = paragraphAt(doc, address); if (isRefusal(p)) return p; found.push(p.element) }
     const other = input.continues === undefined ? undefined : paragraphAt(doc, input.continues)
     if (isRefusal(other)) return other
