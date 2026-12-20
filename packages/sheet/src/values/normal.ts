@@ -6,6 +6,25 @@ const sum = (parts: readonly number[], x: number): number => parts.reduceRight((
 const ratio = ({ top, bottom }: Fraction, x: number): number => sum(top, x) / sum(bottom, x)
 const rootOfTwo = 1.4142135623730951, rootOfTwoPi = 2.5066282746310007
 
+export function errorThrough(x: number): number {
+  const size = Math.abs(x)
+  if (size < 0.84375) return x + x * ratio(errorFunction.small, x * x)
+  return Math.sign(x) * (1 - errorBeyond(size))
+}
+const gaussian = (x: number): number => exponent(-x * x)
+function threePointIntegral(start: number, width: number): number {
+  const middle = start + width / 2, offset = width * Math.sqrt(3 / 5) / 2
+  const weighted = 5 * (gaussian(middle - offset) + gaussian(middle + offset)) + 8 * gaussian(middle)
+  return width * (weighted / (9 * Math.sqrt(Math.PI)))
+}
+export function errorBetween(start: number, end: number): number {
+  if (start === end) return 0
+  const width = end - start
+  if (Math.abs(width) * Math.max(1, Math.abs(start), Math.abs(end)) < 0.005) return threePointIntegral(start, width)
+  if (start >= 0.5 && end >= 0.5) return errorBeyond(start) - errorBeyond(end)
+  if (start <= -0.5 && end <= -0.5) return errorBeyond(-end) - errorBeyond(-start)
+  return errorThrough(end) - errorThrough(start)
+}
 export function errorBeyond(x: number): number {
   const size = Math.abs(x)
   if (size < 0.84375) { const part = x * ratio(errorFunction.small, x * x); return x < 0.25 ? 1 - (x + part) : 0.5 - (x - 0.5 + part) }

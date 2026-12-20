@@ -43,28 +43,33 @@ export function deviation(numbers: Numbers | ErrorValue, of: 'sample' | 'populat
   return typeof found === 'number' ? Math.sqrt(found) : found
 }
 export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const { values, rest } = block.filled, found = values.find(isFailure) ?? rest; if (isFailure(found)) return found } return undefined }
-export interface Pairs { readonly xs: Numbers; readonly ys: Numbers }
-export function pairsIn(desk: Desk, givenXs: Block, givenYs: Block): Pairs | ErrorValue {
-  const problem = firstFailure(givenXs, givenYs), repeated = givenXs.filled.rest !== null && givenYs.filled.rest !== null, xs = repeated ? spelledOut(desk, givenXs) : givenXs, ys = repeated ? spelledOut(desk, givenYs) : givenYs
+function eachPair(desk: Desk, xs: Block, ys: Block, take: (x: number, y: number) => void): ErrorValue | undefined {
+  const problem = firstFailure(xs, ys)
   if (problem !== undefined) return problem
   if (xs.rows * xs.columns !== ys.rows * ys.columns) return failures.missing
-  const left: number[] = [], right: number[] = [], alike = xs.columns === ys.columns
-  const rows = alike ? Math.max(xs.filled.rows, ys.filled.rows) : xs.rows, columns = alike ? Math.max(xs.filled.columns, ys.filled.columns) : xs.columns
-  for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
-    const x = xs.at(r, c), at = r * xs.columns + c, y = ys.at(Math.floor(at / ys.columns), at % ys.columns)
-    if (typeof x === 'number' && typeof y === 'number') { left.push(x); right.push(y) }
+  const scan = xs.filled.rest === null ? xs : spelledOut(desk, ys)
+  for (let r = 0; r < scan.filled.rows; r++) for (let c = 0; c < scan.filled.columns; c++) {
+    const at = r * scan.columns + c
+    const x = scan === xs ? scan.at(r, c) : xs.at(Math.floor(at / xs.columns), at % xs.columns)
+    const y = scan === xs ? ys.at(Math.floor(at / ys.columns), at % ys.columns) : scan.at(r, c)
+    if (typeof x === 'number' && typeof y === 'number') take(x, y)
   }
-  return { xs: left, ys: right }
+  return undefined
+}
+export function pairedSum(desk: Desk, xs: Block, ys: Block, term: (x: number, y: number) => number): number | ErrorValue {
+  let total = 0
+  return eachPair(desk, xs, ys, (x, y) => { total += term(x, y) }) ?? total
 }
 export interface Spread { readonly count: number; readonly meanX: number; readonly meanY: number; readonly xx: number; readonly yy: number; readonly xy: number }
 export function spreadOf(desk: Desk, xs: Block, ys: Block): Spread | ErrorValue {
-  const pairs = pairsIn(desk, xs, ys)
-  if ('error' in pairs) return pairs
-  const count = pairs.xs.length, meanX = mean(pairs.xs), meanY = mean(pairs.ys)
+  const left: number[] = [], right: number[] = []
+  const problem = eachPair(desk, xs, ys, (x, y) => { left.push(x); right.push(y) })
+  if (problem !== undefined) return problem
+  const count = left.length, meanX = mean(left), meanY = mean(right)
   if (count === 0) return failures.zero
   let xy = 0
-  for (const [i, x] of pairs.xs.entries()) xy += (x - meanX) * ((pairs.ys[i] ?? 0) - meanY)
-  return { count, meanX, meanY, xx: squaresAround(pairs.xs), yy: squaresAround(pairs.ys), xy }
+  for (const [i, x] of left.entries()) xy += (x - meanX) * ((right[i] ?? 0) - meanY)
+  return { count, meanX, meanY, xx: squaresAround(left), yy: squaresAround(right), xy }
 }
 export function percentile(sorted: Numbers, part: number): number | ErrorValue {
   if (sorted.length === 0 || !(part >= 0 && part <= 1)) return failures.number

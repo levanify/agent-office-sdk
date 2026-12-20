@@ -1,0 +1,155 @@
+{
+  "id": "FN-GESTEP",
+  "specification": "docs/coordination/units/sheets/FN-GESTEP.md",
+  "specificationDigest": "2a160b20f72c274ea6fcccc7a9ac3be9872ddab7e2850f9e0907540d49c00b3e",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/engineering.ts",
+      "digest": "2453da26ade098e90a413b67668cd60a739a8aeca0b7681b599da8d0fc7852f0"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
+    },
+    {
+      "path": "packages/sheet/src/formulas/engineering/gestep.ts",
+      "digest": "3d0b8dcba6499af64434f6fd26b9a319caf506aa5a481a4836a7b6e152eacba5"
+    },
+    {
+      "path": "packages/sheet/src/calculator/threshold-examples.data.ts",
+      "digest": "856f47c4bd93e68a535a8c413a3a1b7c69df8f5003c7f871021e1d32b3ff78fa"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/threshold-round-trip.test.ts",
+      "digest": "5869e8f009220017662624293a9db093500800c4bf04c063da3823a688ac96d9",
+      "title": "N05 recalculates numeric indicators on XLSX reopen [cap:FN-DELTA] [cap:FN-GESTEP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/threshold-round-trip.test.ts",
+      "digest": "5869e8f009220017662624293a9db093500800c4bf04c063da3823a688ac96d9",
+      "title": "N05 T16 deduplicates concurrent indicator edits in an independent copy [cap:FN-DELTA] [cap:FN-GESTEP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/thresholds.test.ts",
+      "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
+      "title": "N05 includes equality at the threshold [cap:FN-GESTEP]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/thresholds.test.ts",
+      "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
+      "title": "N05 checks comparison argument boundaries [cap:FN-DELTA] [cap:FN-GESTEP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/thresholds.test.ts",
+      "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
+      "title": "N12 recalculates numeric indicators and totals after threshold edits [cap:FN-DELTA] [cap:FN-GESTEP]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "ef8429f06d7328ca03686a5430a9ef73c6db5245",
+    "file": "packages/sheet/src/calculator/thresholds.test.ts",
+    "title": "N05 includes equality at the threshold [cap:FN-GESTEP]",
+    "assertion": "AssertionError: GESTEP(0): expected null to be 1 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/thresholds.test.ts packages/checks/src/server/threshold-round-trip.test.ts --maxWorkers=1",
+    "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
+    "log": ".local/evidence/threshold-red.log"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "Six failures at the dedicated test commit. All six passed on the same command after implementation."
+  ],
+  "artifacts": [
+    "Python Decimal comparisons supply 21 independent numeric pairs per function, including negative, very small and large inputs. The array test verifies both numeric indicators and downstream totals.",
+    "The SDK reopens [1,1] and changes to [0,0] after a precedent update. HTTP and MCP check access discovery, retry one concurrent change and reverse it in an independent import."
+  ],
+  "logs": [
+    ".local/evidence/threshold-red.log",
+    ".local/evidence/threshold-green.log",
+    ".local/evidence/threshold-regression.log",
+    ".local/evidence/threshold-lint.log",
+    ".local/evidence/threshold-types.log"
+  ],
+  "limitations": [
+    "Native logical argument handling and dedicated browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "SH-43",
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "ef8429f06d7328ca03686a5430a9ef73c6db5245",
+      "file": "packages/sheet/src/calculator/thresholds.test.ts",
+      "title": "N05 includes equality at the threshold [cap:FN-GESTEP]",
+      "assertion": "AssertionError: GESTEP(0): expected null to be 1 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/thresholds.test.ts packages/checks/src/server/threshold-round-trip.test.ts --maxWorkers=1",
+      "digest": "42ef425f50405cb3e8306d1c445d872af34970d4353c88aeaa7182f8ddbb7487",
+      "log": ".local/evidence/threshold-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 820,
+    "logs": [
+      ".local/evidence/threshold-regression.log",
+      ".local/evidence/threshold-lint.log",
+      ".local/evidence/threshold-types.log"
+    ]
+  },
+  "implementationBuild": "9925cea05c19f36bdd74251fbe904e29f9fed910"
+}

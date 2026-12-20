@@ -1,0 +1,199 @@
+{
+  "id": "FN-MULTINOMIAL",
+  "specification": "docs/coordination/units/sheets/FN-MULTINOMIAL.md",
+  "specificationDigest": "fcf990d74d59e48b843f11d5939ea601f35403f6b370a4574e8db46657225e93",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "d7e41748f8e670c575ae9a47c1931781e5daf835548fa60ce23183c4b6d8bea4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/math-aggregates.ts",
+      "digest": "f8cd1bcdad5bada7b6c23efa2f9ac29793b96d9d9f659b4ebf4aa005eeda6385"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/multinomial.ts",
+      "digest": "51d74deda3ca94451caa5216411c0e451da3dc0aa61b256156fe99ba984265ad"
+    },
+    {
+      "path": "packages/sheet/src/values/integer-inputs.ts",
+      "digest": "e74c537db5594ab772421b0837f9ec89979798f38f70976ad78e40b98fcd8dd7"
+    },
+    {
+      "path": "packages/sheet/src/values/selections.ts",
+      "digest": "ce4d7b95f49cb2526c26d37135df0eeca3d398af0a6e5162ef8c4f8c36d39025"
+    },
+    {
+      "path": "packages/sheet/src/calculator/integer-examples.data.ts",
+      "digest": "130b0149873656789dc9713ac5c06ca8c07ca3bb89bfac85fae1a42258b38a52"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd",
+      "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd",
+      "title": "N05 T16 deduplicates concurrent integer edits in an independent copy [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/integer-aggregates.test.ts",
+      "digest": "b4c18ba2045fd9dc0dc38c95ddfcfc6b7078a751b9cfa9e41357e89688a3490a",
+      "title": "N05 checks integer aggregate boundaries [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/integer-aggregates.test.ts",
+      "digest": "b4c18ba2045fd9dc0dc38c95ddfcfc6b7078a751b9cfa9e41357e89688a3490a",
+      "title": "N05 updates an integer aggregate when a range changes type [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+    "file": "packages/checks/src/server/integer-round-trip.test.ts",
+    "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+    "assertion": "Error: We cannot calculate GCD yet, so a formula with it is not written. Use other functions, or type the number",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+    "log": ".local/evidence/integer-red.log",
+    "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
+  ],
+  "artifacts": [
+    "Python math.gcd, math.lcm and factorial quotients supply independent integer results checked at twelve significant digits. Changed a mixed range from text to number, introduced an error and cleared it, checking all dependents.",
+    "The SDK exports the three expressions and reopens [2,30,28]. Changing the input yields [1,15,10]. Undo and redo restore each state. HTTP and MCP discovery check permissions, a concurrent retry applies once and the original workbook stays independent."
+  ],
+  "logs": [
+    ".local/evidence/integer-red.log",
+    ".local/evidence/integer-arity.log",
+    ".local/evidence/integer-green.log",
+    ".local/evidence/integer-regression-before.log",
+    ".local/evidence/integer-lint-before.log"
+  ],
+  "limitations": [
+    "Confirm native handling of direct text, logical cells, fractional negatives, zero and precision limits. Dedicated browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "vectorTable": "packages/sheet/src/calculator/integer-examples.data.ts",
+  "parserAssertionCommit": "97efb619845e6d8df1c73a382a519c703ed1a24c",
+  "parserCodeCommit": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "implementationBuild": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "latestRegression": {
+    "tests": 811,
+    "logs": [
+      ".local/evidence/integer-regression.log",
+      ".local/evidence/integer-lint.log",
+      ".local/evidence/integer-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "assertion": "Error: We cannot calculate GCD yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+      "log": ".local/evidence/integer-red.log",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
+    },
+    {
+      "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent integer edits in an independent copy [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,integer-aggregates}.test.ts packages/checks/src/server/integer-round-trip.test.ts -t 'FN-(GCD|LCM|MULTINOMIAL)\\]' --maxWorkers=1",
+      "log": ".local/evidence/integer-red.log",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]",
+    "assertion": "MULTINOMIAL(0): expected null to be 1 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit",
+    "workbook refusal requires assertion replay"
+  ]
+}

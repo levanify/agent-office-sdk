@@ -1,3 +1,18 @@
+import { gaussianExamples } from './gaussian-examples.data.ts'
+import { complexExamples } from './complex-examples.data.ts'
+import { thresholdExamples } from './threshold-examples.data.ts'
+import { bankExamples } from './bank-examples.data.ts'
+import { numeralExamples } from './numeral-examples.data.ts'
+import { matrixExamples } from './matrix-examples.data.ts'
+import { seriesExamples } from './series-examples.data.ts'
+import { pairedExamples } from './paired-examples.data.ts'
+import { integerExamples } from './integer-examples.data.ts'
+import { circularExamples } from './circular-examples.data.ts'
+import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
+import { angleExamples } from './angle-examples.data.ts'
+import { roundingExamples } from './rounding-examples.data.ts'
+import { productExamples } from './product-examples.data.ts'
+import { selectionExamples } from './selection-examples.data.ts'
 import { unicodeExamples } from './unicode-examples.data.ts'
 import { financeExamples } from './finance-examples.data.ts'
 import { queryCasesFromSqlite, queryCells } from './query-cases.data.ts'
@@ -155,7 +170,7 @@ it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
   for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
 })
 
-const proven = new Set([arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([gaussianExamples, complexExamples, thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
