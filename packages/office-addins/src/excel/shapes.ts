@@ -33,7 +33,7 @@ export function matches(shape: Shape, saved: Owned) {
 export function stage(shapes: Shapes, model: Model, plot: Plot, png: string) {
   if (model.strategy === 'image') return shapes.addImage(png)
   const { left, top, width, height } = model.bounds
-  const marks = plot.marks.filter((mark) => mark.milestone || mark.height > 0 && mark.width > 0)
+  const marks = plot.marks.filter((mark) => mark.milestone === true || mark.height > 0 && mark.width > 0)
   if (marks.length < 2) return refuse('unsupported', 'Choose an image for a plot with fewer than two visible marks.')
   const members = marks.map((mark) => {
     const shape = shapes.addGeometricShape(mark.milestone ? 'Diamond' : 'Rectangle')
@@ -43,7 +43,7 @@ export function stage(shapes: Shapes, model: Model, plot: Plot, png: string) {
       top: top + height * mark.top + (mark.milestone ? (height * mark.height - size) / 2 : 0),
       width: mark.milestone ? size : width * mark.width, height: mark.milestone ? size : height * mark.height,
     })
-    shape.fill.setSolidColor(mark.value < 0 ? '#B24A39' : mark.series % 2 ? '#547AC4' : '#116347')
+    shape.fill.setSolidColor(mark.value < 0 ? '#B24A39' : mark.series % 2 !== 0 ? '#547AC4' : '#116347')
     return shape
   })
   return shapes.addGroup(members)

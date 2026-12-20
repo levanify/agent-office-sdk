@@ -1,3 +1,6 @@
+import { pareto } from '../model/pareto.ts'
+import { reporting, type Reporting } from './group.ts'
+import { ownership, type Ownership } from './ownership.ts'
 import { reconciliation, type Reconciliation } from './reconcile.ts'
 import { z } from 'zod'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
@@ -30,7 +33,9 @@ const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('excel.detach'), request: identity, definition }),
 ])
 type Result = Chart | Definition | Source
-export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation {
+export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation, Ownership, Reporting {
+  readonly recipes: readonly string[]
+  readonly compose: typeof pareto
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
@@ -59,7 +64,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     }
     const insert = (allowed: () => boolean): ExcelPane['insert'] => async (preview, type = 'ColumnClustered') => {
       const requested = nativeType(type)
-      if (!requested) return refuse('unsupported', 'Choose an available native Excel chart.')
+      if (requested === undefined) return refuse('unsupported', 'Choose an available native Excel chart.')
       const request = revision
       const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
       if (!current || preview !== current) return stale
@@ -78,20 +83,24 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
           chart.load('name,chartType')
           await context.sync()
-          if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== requested) return uncertain
+          if (typeof chart.name !== 'string' || chart.name.trim() === '' || chart.chartType !== requested) return uncertain
           return { name: chart.name, chartType: requested }
         })
       } catch {
-        return uncertain
+        return refuse('locked', 'Check the worksheet for a new chart before trying again.')
       }
     }
     const bindings = office.context.requirements.isSetSupported('ExcelApi', '1.4')
     const supports19 = office.context.requirements.isSetSupported('ExcelApi', '1.9')
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => bindings || name === 'excel.insertChart')
     return {
+      recipes: ['CP04'],
+      compose: (snapshot, input) => approved(snapshot) ? pareto(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, bindings, writable, approved),
+      ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
       ...managed(excel, supports19, writable, approved),
+      ...reporting(excel, bindings && supports19, writable),
       ...reconciliation(excel, bindings && supports19),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
@@ -127,6 +136,6 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       },
     }
   } catch {
-    return unavailable
+    return refuse('unsupported', 'Excel could not initialize this pane.')
   }
 }

@@ -26,14 +26,19 @@ export async function showSlides(office: OfficeRuntime) {
   main.append(inspect, result)
   const life = new Lifetime()
   life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
+  life.until(() => main.replaceChildren('Reopen the add-in to inspect a slide.'))
+  const report = (error: unknown) => {
+    if (life.open) result.textContent = error instanceof TypeError ? 'Check Office support for this presentation.' : 'Check the selected shape and file.'
+  }
   let last: Awaited<ReturnType<typeof pane.inspect>> | undefined
-  life.listen<HTMLElementEventMap, 'click'>(inspect, 'click', async () => {
+  const review = async () => {
     inspect.disabled = true
     last = await pane.inspect()
     if (!life.open) return
     inspect.disabled = false
     result.textContent = isRefusal(last) ? last.message : 'Slide ' + last.slide + ' · ' + last.shapes.map((item) => item.name + ' (' + item.id + ', ' + item.type + ')').join(', ')
-  })
+  }
+  life.listen<HTMLElementEventMap, 'click'>(inspect, 'click', () => { void review().catch(report) })
   if (!pane.supportsBindings) return
   const name = document.createElement('input'), file = document.createElement('input'), bind = document.createElement('button'), refresh = document.createElement('button')
   const description = document.createElement('p')
@@ -61,12 +66,15 @@ export async function showSlides(office: OfficeRuntime) {
     return isRefusal(link) ? link.message : 'Updated ' + shape.name
   }
   for (const button of [bind, refresh]) {
-    life.listen<HTMLElementEventMap, 'click'>(button, 'click', async () => {
+    const update = async () => {
       bind.disabled = refresh.disabled = inspect.disabled = true
-      const message = await change(button === bind).catch(() => 'Check the selected shape and file.')
-      if (!life.open) return
-      result.textContent = message
-      bind.disabled = refresh.disabled = inspect.disabled = false
-    })
+      try {
+        const message = await change(button === bind)
+        if (life.open) result.textContent = message
+      } finally {
+        if (life.open) bind.disabled = refresh.disabled = inspect.disabled = false
+      }
+    }
+    life.listen<HTMLElementEventMap, 'click'>(button, 'click', () => { void update().catch(report) })
   }
 }

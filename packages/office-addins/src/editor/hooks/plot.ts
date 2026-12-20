@@ -1,3 +1,5 @@
+import { addCurve, columns, controls } from './pareto.ts'
+import type { ExcelPane } from '../../excel/excel.ts'
 import { markPanel } from './mark-panel.ts'
 import type { MarkStyles } from '../../model/mark-style.ts'
 import { isRefusal } from '@office/core'
@@ -36,27 +38,37 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
   return figure
 }
 
-export function previews(life: Lifetime) {
+export function previews(life: Lifetime, compose: ExcelPane['compose']) {
   const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
   if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
+  let source: Selection | undefined
   let data: readonly (readonly unknown[])[] = []
   const draw = () => {
+    const ranked = kind.value === 'CP04'
+    options.show(ranked)
     const bridge = kind.value === 'bridge' || kind.value === 'reverse'
     if (anchor.parentElement) anchor.parentElement.hidden = !bridge
-    if (!kind.value || !data.length) {
+    if (kind.value === '' || data.length === 0) {
       panel.show(undefined)
       output.replaceChildren()
       return
     }
-    const plan = advanced(kind.value, data, anchor.valueAsNumber)
+    const result = ranked && source ? compose(source, options.read()) : undefined
+    const plan = result === undefined ? advanced(kind.value, data, anchor.valueAsNumber) : isRefusal(result) ? result : columns(result)
     const styles = panel.show(isRefusal(plan) ? undefined : plan)
-    output.replaceChildren(isRefusal(plan) ? plan.message : picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles))
+    if (isRefusal(plan)) return output.replaceChildren(plan.message)
+    const figure = picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles)
+    if (result && !isRefusal(result)) addCurve(figure, result)
+    output.replaceChildren(figure)
   }
+  const options = controls(life, anchor, draw)
   const panel = markPanel(life, output, draw)
   life.listen<HTMLElementEventMap, 'change'>(kind, 'change', () => { panel.reset(); draw() })
   life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', draw)
   return (snapshot?: Selection) => {
     panel.reset()
+    source = snapshot
+    options.fields(snapshot)
     data = snapshot?.rows.map((row) => row.map((cell) => cell.kind === 'error' ? null : cell.value)) ?? []
     kind.disabled = !snapshot
     draw()

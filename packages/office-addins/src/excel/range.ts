@@ -1,3 +1,4 @@
+import type { NativeObject } from './ownership.ts'
 import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
@@ -11,7 +12,11 @@ export interface SelectedRange extends Loadable {
     readonly id: unknown
     readonly name: unknown
     readonly shapes?: Shapes
-    readonly charts?: { readonly add: (type: NativeType, source: SelectedRange, by: 'Auto' | 'Columns') => Loadable & { readonly name: unknown; readonly chartType: unknown } }
+    readonly charts?: {
+      readonly load?: (properties: string) => void
+      readonly items?: readonly NativeObject[]
+      readonly add: (type: NativeType, source: SelectedRange, by: 'Auto' | 'Columns') => Loadable & { readonly name: unknown; readonly chartType: unknown }
+    }
   }
   readonly address: unknown
   readonly rowCount: unknown
@@ -29,6 +34,7 @@ export interface SelectedRange extends Loadable {
 
 function valueOf(type: string | undefined, raw: unknown): Value | undefined {
   switch (type) {
+    case undefined: return undefined
     case 'Double': case 'Integer': return typeof raw === 'number' && Number.isFinite(raw) ? { kind: 'number', value: raw } : undefined
     case 'String': case 'Error': return typeof raw === 'string' ? { kind: type === 'Error' ? 'error' : 'text', value: raw } : undefined
     case 'Boolean': return typeof raw === 'boolean' ? { kind: 'boolean', value: raw } : undefined
@@ -47,7 +53,7 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
     address: z.string().min(1),
   }).safeParse(range)
   const invalid = refuse('invalid', 'Select one complete rectangle in a worksheet.')
-  if (!dimensions.success || typeof sheet.id !== 'string' || !sheet.id || typeof sheet.name !== 'string' || !sheet.name) return invalid
+  if (!dimensions.success || typeof sheet.id !== 'string' || sheet.id === '' || typeof sheet.name !== 'string' || sheet.name === '') return invalid
   const { rowCount, columnCount, rowIndex, columnIndex, address } = dimensions.data
   if (rowIndex + rowCount > 1048576 || columnIndex + columnCount > 16384) return invalid
   if (rowCount * columnCount > 10000) return refuse('unsupported', 'Select at most 10,000 cells.')

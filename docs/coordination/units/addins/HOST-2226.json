@@ -5,23 +5,23 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/source.ts",
-      "digest": "c921867f0d5b3059643c62fe2406b4dfc0c8e339fcc997f04c53c275cdd393a8"
+      "digest": "8721b3116cb65c4c57a7190b0cc6680ee5b3fcd87c6cdc16f258e2c44790419f"
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "383db8dd827506c2c98b52752cf5728506bbdeeb46f8852b7a5c86837e40b250"
+      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "b9488a1b16324756c9aec391f571a49f661651602601b46597c8823d78980e1c"
+      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
     }
   ],
   "tests": [
@@ -52,7 +52,7 @@
     "Simulated host and local command approvals. No external link propagation, native retention, platform transport or durable multi-client conflict control verified."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify the duplicate and Save As flow in Excel with a trusted workbook identity provider and destination policy.",

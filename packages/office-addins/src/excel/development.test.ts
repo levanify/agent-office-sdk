@@ -35,7 +35,7 @@ beforeAll(async () => {
   await bundle()
 })
 afterAll(async () => {
-  if (outDir) await rm(outDir, { recursive: true, force: true })
+  if (outDir !== '') await rm(outDir, { recursive: true, force: true })
 })
 
 async function review(check: (page: Page) => Promise<void>) {
@@ -109,11 +109,24 @@ test('V01 builds both isolated development manifests without stale assets [cap:X
     expect(xml).toContain('<Permissions>ReadWriteDocument</Permissions>')
     expect(xml).toContain('https://localhost:4630/index.html')
     const id = /<Id>([^<]+)<\/Id>/.exec(xml)?.[1]
-    if (!id) throw new Error('Missing add-in ID')
+    if (id === undefined || id === '') throw new Error('Missing add-in ID')
     ids.add(id)
   }
   expect(ids.size).toBe(2)
   await writeFile(join(outDir, 'old.html'), 'old pane')
   await bundle()
   expect(await readdir(outDir)).not.toContain('old.html')
+})
+
+test('V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]', async () => {
+  await review(async (page) => {
+    await page.getByLabel('Chart preview').selectOption('bridge')
+    await page.getByRole('button', { name: 'East · Total' }).press('Enter')
+    await page.getByRole('checkbox', { name: 'Region' }).check()
+    await page.getByRole('button', { name: 'Preview publication' }).click()
+    expect(await page.getByRole('region', { name: 'Publication data' }).innerText()).toContain('East')
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+    expect(await page.locator('main').innerHTML()).not.toContain('East')
+    expect(await page.getByRole('button').count()).toBe(0)
+  })
 })

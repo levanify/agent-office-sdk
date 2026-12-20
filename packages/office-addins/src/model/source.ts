@@ -38,10 +38,10 @@ export function mapSource(saved: Definition, snapshot: Selection): Mapped | Refu
   const changed = refuse('changed_since', 'Remap the worksheet and columns before refreshing.')
   if (saved.sheet !== snapshot.sheetId) return changed
   const [headers, ...data] = snapshot.rows
-  if (!headers || !data.length) return refuse('invalid', 'Select a header and at least one data row.')
+  if (!headers || data.length === 0) return refuse('invalid', 'Select a header and at least one data row.')
   const indices = new Map<string, number>()
   for (const [index, cell] of headers.entries()) {
-    if (cell.kind !== 'text' || !cell.value.trim() || indices.has(cell.value)) return changed
+    if (cell.kind !== 'text' || cell.value.trim() === '' || indices.has(cell.value)) return changed
     indices.set(cell.value, index)
   }
   const keyColumn = indices.get(saved.key)
@@ -51,7 +51,7 @@ export function mapSource(saved: Definition, snapshot: Selection): Mapped | Refu
   const keys = new Set<string | number>()
   for (const row of data) {
     const cell = row[keyColumn]
-    if (!cell || !(cell.kind === 'number' || cell.kind === 'text' && cell.value.trim()) || keys.has(cell.value)) return refuse('invalid', 'Choose a unique nonempty row key.')
+    if (!cell || !(cell.kind === 'number' || cell.kind === 'text' && cell.value.trim() !== '') || keys.has(cell.value)) return refuse('invalid', 'Choose a unique nonempty row key.')
     keys.add(cell.value)
   }
   return frozen({ definition: saved, snapshot, keys: [...keys], keyColumn, valueColumns })

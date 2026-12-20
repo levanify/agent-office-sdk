@@ -5,19 +5,19 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/publication.ts",
-      "digest": "bacdcc699b0eedccd56533914841d8ddf2fe04a62b786d2ca1b630f643fd0d3e"
+      "digest": "6bf641a9617ee69ff4e18ca5058d3f2a9d3ec988cbb4b460f7fc2f0c4ebc8a3a"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/publication.ts",
-      "digest": "a5231a48edef879951c4471f9b9c41266c89044412398439abecafb3fa3e75e1"
+      "digest": "46942f0eec8328851e9da502144b1e32002d23d5228cfb8807a679d0575907ac"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "0a4855b1d7c0c79500f11c638795b5d35fa466511952dd2984766d6c6ab85a93"
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     },
     {
       "path": "packages/office-addins/pane.css",
@@ -28,53 +28,69 @@
     {
       "file": "packages/office-addins/src/excel/development.test.ts",
       "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
-      "digest": "543614eb64a445743957361368b0f171719d6f4bfb354e421f9f77fd97e31e79",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
       "covers": [
         "behavior",
         "browser",
         "editor",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "isolation",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Local Chrome preview includes East and 30 with General format. Excludes West, private field and source formula. No publish request."
+    "Local Chrome preview includes East and 30 with General format. Excludes West, private field and source formula. No publish request.",
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
   ],
   "limitations": [
     "Disconnected local preview only. No authority, verified calculation freshness, remote publish, refresh, revert or installed transport."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Coordinate the live destination lease and conditional group commit with Platform and Charts.",
   "redProof": {
     "id": "XL05",
     "kind": "red",
-    "build": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
     "file": "packages/office-addins/src/excel/development.test.ts",
-    "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
-    "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
-    "expected": "expected +0 to be 1",
-    "fixture": "Local Excel Report!A1:C3, disconnected Decks",
-    "run": "development-red"
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+    "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "expected": "not to contain",
+    "fixture": "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "run": "strict-red"
   },
   "redHistory": [
     {
       "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
       "assertion": "Expected a publication preview action. Found none."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'"
     }
   ],
   "red": {
-    "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
-    "assertion": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
     "file": "packages/office-addins/src/excel/development.test.ts",
-    "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]"
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
   }
 }

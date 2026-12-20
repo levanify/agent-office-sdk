@@ -26,7 +26,7 @@ export function fieldsOf(rows: readonly (readonly Cell[])[]): readonly Field[] {
     seen.add(cell.value)
   }
   return header.map((head, index) => {
-    const heading = head.kind === 'text' && head.value.trim() && !repeated.has(head.value) ? head.value : undefined
+    const heading = head.kind === 'text' && head.value.trim() !== '' && !repeated.has(head.value) ? head.value : undefined
     const keys = new Set<string | number>(), units = new Set<Unit>()
     let formulas = 0
     for (const row of data) {
@@ -34,7 +34,7 @@ export function fieldsOf(rows: readonly (readonly Cell[])[]): readonly Field[] {
       if (!cell) continue
       if (cell.formula !== undefined) formulas++
       if (cell.kind !== 'empty') units.add(unitOf(cell, formats))
-      if (cell.kind === 'number' || cell.kind === 'text' && cell.value.trim()) keys.add(cell.value)
+      if (cell.kind === 'number' || cell.kind === 'text' && cell.value.trim() !== '') keys.add(cell.value)
     }
     const unit = units.size > 1 ? 'mixed' : units.values().next().value ?? 'empty'
     return { heading, possibleKey: heading !== undefined && data.length > 0 && keys.size === data.length, unit, formulas }

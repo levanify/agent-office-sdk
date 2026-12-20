@@ -7,12 +7,13 @@ export interface EditLease<T> {
   readonly revoke: () => void
   readonly status: () => 'approved' | 'running' | 'finished' | 'closed'
 }
-interface Action { readonly operation: string; readonly request: string }
+interface Action { readonly operation: string; readonly request: string; readonly selection?: string }
 
 export function editLease<T>(provider: HostProvider, action: Action, instance: string | undefined, run: (live: () => boolean) => Promise<T | Refusal>): EditLease<T> | Refusal {
   const permit = access(provider, true)
   if (isRefusal(permit)) return permit
   if (instance !== undefined && instance !== permit.instance) return refuse('not_allowed', 'This approval belongs to another document.')
+  if (action.selection !== undefined && action.selection !== permit.selection) return refuse('not_allowed', 'Select the approved object in the host.')
   const { live, revoke } = permit
   let pending: Promise<T | Refusal> | undefined
   let finished = false

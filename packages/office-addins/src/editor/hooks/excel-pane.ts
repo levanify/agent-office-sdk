@@ -18,7 +18,7 @@ function tableOf(snapshot: Selection) {
       const target = line.insertCell()
       target.textContent = cell.text
       target.title = [cell.kind, cell.value, cell.formula, cell.format].join(' · ')
-      target.dataset['hidden'] = String(snapshot.hiddenRows[r] || snapshot.hiddenColumns[c])
+      target.dataset['hidden'] = String(snapshot.hiddenRows[r] === true || snapshot.hiddenColumns[c] === true)
     }
   }
   return table
@@ -41,8 +41,9 @@ async function start() {
   read.disabled = false
   const lifetime = new Lifetime()
   lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
-  const plot = previews(lifetime), parent = document.querySelector('main')
+  const plot = previews(lifetime, pane.compose), parent = document.querySelector('main')
   if (!parent) return
+  lifetime.until(() => parent.replaceChildren('Reopen the add-in to review a new selection.'))
   const publish = publication(lifetime, parent)
   const native = document.createElement('select')
   native.setAttribute('aria-label', 'Worksheet chart type')
@@ -50,10 +51,10 @@ async function start() {
   insert.before(native)
   lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', () => {
     const type = nativeType(native.value)
-    if (type) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
+    if (type !== undefined) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
   })
   let reviewed: Selection | undefined
-  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
+  const review = async () => {
     reviewed = undefined
     read.disabled = true
     insert.disabled = true
@@ -76,7 +77,7 @@ async function start() {
     for (const [index, field] of result.fields.slice(0, 50).entries()) {
       const line = document.createElement('p')
       const label = field.heading ?? 'Column ' + String(index + 1) + ' needs a unique header'
-      line.textContent = [label, field.unit, field.possibleKey ? 'possible key' : '', field.formulas ? String(field.formulas) + ' formulas' : '', result.hiddenColumns[index] ? 'hidden' : ''].filter(Boolean).join(' · ')
+      line.textContent = [label, field.unit, field.possibleKey ? 'possible key' : '', field.formulas > 0 ? String(field.formulas) + ' formulas' : '', result.hiddenColumns[index] ? 'hidden' : ''].filter(Boolean).join(' · ')
       summary.append(line)
     }
     if (result.fields.length > 50) summary.append('Showing the first 50 fields.')
@@ -84,8 +85,8 @@ async function start() {
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
     insert.disabled = !pane.writable
     reviewed = result
-  })
-  lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', async () => {
+  }
+  const create = async () => {
     if (!reviewed) return
     const result = reviewed
     reviewed = undefined
@@ -96,10 +97,14 @@ async function start() {
     if (!lifetime.open) return
     status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
     read.disabled = false
-  })
+  }
+  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', () => { void review().catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', () => { void create().catch(report) })
 }
 
-void start().catch(() => {
+function report(error: unknown) {
   const support = document.getElementById('support')
-  if (support) support.textContent = 'Excel is unavailable. Reopen this pane in Excel.'
-})
+  if (support) support.textContent = error instanceof TypeError ? 'The Office API is unavailable. Reopen the pane.' : 'Check the worksheet and reopen the pane.'
+}
+
+void start().catch(report)

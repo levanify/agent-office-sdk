@@ -64,7 +64,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       if (write && !writable()) return denied()
       return await runtime.run(action)
     } catch {
-      return interrupted()
+      return refuse('locked', 'Inspect the last saved chart and staged shapes after an interrupted host request.')
     } finally {
       if (write) writing = false
     }
@@ -94,7 +94,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       const slot = await resolve(context, definition.chart)
       if (isRefusal(slot)) return slot
       const { shapes, saved, old, save, range } = slot
-      if (saved.pending) return interrupted()
+      if (saved.pending !== null) return interrupted()
       const previous = saved.current?.model
       if (previous?.request === definition.request) return JSON.stringify(previous) === JSON.stringify(definition) ? recovered(saved) : conflict()
       if (definition.expected !== (previous ? previous.expected + 1 : 0)) return conflict()
@@ -114,7 +114,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       candidate.set({ visible: false })
       candidate.load('id')
       await context.sync()
-      if (!writable() || !candidate.id) return interrupted()
+      if (!writable() || candidate.id === '') return interrupted()
       place(candidate, definition)
       await context.sync()
       const current = { object: candidate.id, model: definition }

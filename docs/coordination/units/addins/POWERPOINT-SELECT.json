@@ -5,72 +5,88 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "383db8dd827506c2c98b52752cf5728506bbdeeb46f8852b7a5c86837e40b250"
+      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "b7a8c7546605e1bb5f1bdce18885e086c227c6f65d9da6810e46eec41102256d"
+      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
     }
   ],
   "tests": [
     {
       "file": "packages/office-addins/src/model/commands.test.ts",
       "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
-      "digest": "08d9438aa0a24a2b8a91e2dd07ead908255b4679398e78e99ce89db061401ec9",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
       "covers": [
         "behavior",
         "discover",
         "permissions",
         "retry"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "permissions",
+        "discover",
+        "isolation"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Slide 256 shape 42 with synthetic PowerPoint image and bindings"
+    "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
+    "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
     "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",
   "redProof": {
     "id": "POWERPOINT-SELECT",
     "kind": "red",
-    "build": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
     "file": "packages/office-addins/src/model/commands.test.ts",
-    "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
-    "actual": "AssertionError: expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
-    "expected": "Promise{",
-    "fixture": "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
-    "run": "commands-red"
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+    "actual": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+    "expected": "powerpoint.inspect",
+    "fixture": "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback",
+    "run": "strict-red"
   },
   "redHistory": [
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []"
     }
   ],
   "red": {
-    "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
-    "assertion": "AssertionError: expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
     "file": "packages/office-addins/src/model/commands.test.ts",
-    "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
   }
 }

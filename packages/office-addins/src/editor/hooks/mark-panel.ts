@@ -15,7 +15,7 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   const activate = (node: EventTarget | null) => {
     if (!(node instanceof SVGElement)) return
     const target = node.closest('rect'), id = target?.dataset['id']
-    if (!target || !id) return
+    if (!target || id === undefined || id === '') return
     selected = id
     label.value = target.getAttribute('aria-label') ?? ''
     color.value = target.getAttribute('fill') ?? ''
@@ -38,7 +38,7 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
     return element
   }
   const save = (reset: boolean) => {
-    if (!plan || !selected) return
+    if (!plan || selected === undefined || selected === '') return
     const failure = styles.edit(plan, selected, reset ? undefined : { label: label.value, color: color.value })
     warning.textContent = failure?.message ?? ''
     if (!failure) redraw()
