@@ -14,6 +14,10 @@
     {
       "path": "packages/sheet/src/formulas/maths/degrees.ts",
       "digest": "2e38655acbe2395ffe0504a4d85701399bd0f032f76286a9e81eb72f2e63e034"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rounding-examples.data.ts",
+      "digest": "a236d02fd78c8bde7c9f5eb16214cb2399add5b2253ff30dccd3d41fb7e1b430"
     }
   ],
   "tests": [
@@ -115,6 +119,16 @@
       ".local/evidence/circle-replay.log",
       ".local/evidence/circle-lint.log",
       ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
     ]
   }
 }

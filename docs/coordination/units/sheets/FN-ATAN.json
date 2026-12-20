@@ -22,6 +22,10 @@
     {
       "path": "packages/sheet/src/values/complex-number.ts",
       "digest": "e4f07a4ed5264473218fe557cb045deb52f7d705c67c4c4620299b85b516daf3"
+    },
+    {
+      "path": "packages/sheet/src/calculator/angle-examples.data.ts",
+      "digest": "495113a353a5c32c5dbdff1383688eb666d927027103082fd0f00c14dedddef1"
     }
   ],
   "tests": [
@@ -133,6 +137,16 @@
       ".local/evidence/circle-replay.log",
       ".local/evidence/circle-lint.log",
       ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
     ]
   }
 }

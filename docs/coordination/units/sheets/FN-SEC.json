@@ -22,6 +22,10 @@
     {
       "path": "packages/sheet/src/values/unit-circle.ts",
       "digest": "f239670387d3356960da0b3d62ac2b8a1373d8f28a2940cd21a3195833c39408"
+    },
+    {
+      "path": "packages/sheet/src/calculator/circular-examples.data.ts",
+      "digest": "04330d0dc59edee475f99e5b9b404bbe3319c2251ed77a219f954612f4eb50c5"
     }
   ],
   "tests": [
@@ -47,6 +51,12 @@
         "import",
         "export",
         "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -65,6 +75,12 @@
         "isolation",
         "discover",
         "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -127,6 +143,16 @@
       ".local/evidence/circle-replay.log",
       ".local/evidence/circle-lint.log",
       ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
     ]
   }
 }

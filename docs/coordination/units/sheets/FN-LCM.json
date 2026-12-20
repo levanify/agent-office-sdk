@@ -22,6 +22,10 @@
     {
       "path": "packages/sheet/src/values/integer-inputs.ts",
       "digest": "e74c537db5594ab772421b0837f9ec89979798f38f70976ad78e40b98fcd8dd7"
+    },
+    {
+      "path": "packages/sheet/src/calculator/integer-examples.data.ts",
+      "digest": "130b0149873656789dc9713ac5c06ca8c07ca3bb89bfac85fae1a42258b38a52"
     }
   ],
   "tests": [
@@ -47,6 +51,12 @@
         "import",
         "export",
         "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -65,6 +75,12 @@
         "isolation",
         "discover",
         "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -131,6 +147,16 @@
       ".local/evidence/integer-regression.log",
       ".local/evidence/integer-lint.log",
       ".local/evidence/integer-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
     ]
   }
 }

@@ -22,6 +22,10 @@
     {
       "path": "packages/sheet/src/values/hyperbolic.ts",
       "digest": "ba69161ed4a71b2883c90318a034563ca52c36384b06e00e7c03aa4ced9c6b69"
+    },
+    {
+      "path": "packages/sheet/src/calculator/hyperbolic-examples.data.ts",
+      "digest": "f0e02c38bd5c28cbf56ce7f65254e4aa4a25da7bce5c7f5f7374757dccbad0f3"
     }
   ],
   "tests": [
@@ -47,6 +51,12 @@
         "import",
         "export",
         "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -65,6 +75,12 @@
         "isolation",
         "discover",
         "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
       ]
     },
     {
@@ -131,6 +147,16 @@
       ".local/evidence/circle-replay.log",
       ".local/evidence/circle-lint.log",
       ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
     ]
   }
 }
