@@ -13,7 +13,7 @@ function worksheet() {
   const drawings = new Map<string, ReturnType<typeof shape>>()
   let sequence = 0
   const fault = { reveal: false, swap: false, expose: true }
-  const groups = new Map<string, { id: string; type: string }[]>()
+  const groups = new Map<string, { readonly id: string; readonly type: string }[]>()
   let loads = 0
   function shape(type: string) {
     const id = 'shape' + String(++sequence)
