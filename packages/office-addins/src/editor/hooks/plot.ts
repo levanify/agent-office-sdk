@@ -1,3 +1,4 @@
+import { chartZoom } from './chart-zoom.ts'
 import { previewControls } from './preview-window.ts'
 import { addCurve, columns, controls } from './pareto.ts'
 import type { ExcelPane } from '../../excel/excel.ts'
@@ -34,7 +35,13 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
     if (mark.milestone) rect.setAttribute('transform', 'rotate(45 ' + String(x) + ' ' + String(center) + ')')
     graph.append(rect)
   }
-  figure.append(graph, caption)
+  const canvas = document.createElement('div')
+  canvas.className = 'chart-canvas'
+  canvas.setAttribute('role', 'region')
+  canvas.setAttribute('aria-label', 'Chart canvas')
+  canvas.tabIndex = 0
+  canvas.append(graph)
+  figure.append(canvas, caption)
   return figure
 }
 
@@ -47,6 +54,7 @@ function sourceKey(source: Selection, kind: string) {
 export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'previewWindow'>) {
   const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
   if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
+  const zoom = chartZoom(life, output)
   let source: Selection | undefined
   let address: string | undefined
   let warning: string | undefined
@@ -58,23 +66,24 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
     if (anchor.parentElement) anchor.parentElement.hidden = !bridge
     if (kind.value === '' || data.length === 0) {
       panel.show(undefined)
-      output.replaceChildren(warning ?? '')
+      zoom.show(warning ?? '')
       return
     }
     const result = ranked && source ? pane.compose(source, options.read(), region.read()) : undefined
     const plan = result === undefined ? advanced(kind.value, data, anchor.valueAsNumber) : isRefusal(result) ? result : columns(result)
     const styles = panel.show(isRefusal(plan) ? undefined : plan, refreshed)
-    if (isRefusal(plan)) return output.replaceChildren(plan.message)
+    if (isRefusal(plan)) return zoom.show(plan.message)
     const figure = picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles)
     if (result && !isRefusal(result)) addCurve(figure, result)
-    output.replaceChildren(figure)
+    zoom.show(figure)
   }
   const options = controls(life, anchor, () => draw())
   const panel = markPanel(life, output, draw)
-  life.listen<HTMLElementEventMap, 'change'>(kind, 'change', () => { panel.reset(); draw() })
+  life.listen<HTMLElementEventMap, 'change'>(kind, 'change', () => { panel.reset(); zoom.fit(); draw() })
   life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', () => draw())
   const region = previewControls(life, kind, () => update(false))
   const update = (keep: boolean) => {
+    if (!keep) zoom.fit()
     panel.reset(keep)
     const area = region.read()
     const view = source && area ? pane.previewWindow(source, area) : source
