@@ -39,6 +39,27 @@ try {
   const words = async () => JSON.stringify(await good('fetch', { id: deck, what: 'content' }))
   await one.goto(url); await two.goto(url); await ready(one); await ready(two); await picture(one, 'opened')
   const same = async (what) => { await ready(one); await ready(two); await still(one); await still(two); const a = await drawn(one), b = await drawn(two); if (pictures !== undefined && !a.equals(b)) { await writeFile(`${pictures}/differs-${shots}-0.png`, a); await writeFile(`${pictures}/differs-${shots}-1.png`, b) } test(a.equals(b), `${what}: both windows draw the same slide`); await one.reload(); await ready(one); const n = await two.locator('.ao-slide-count').textContent(); while (await one.locator('.ao-slide-count').textContent() !== n) { await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('PageDown'); await one.waitForTimeout(60) } await still(one); const anew = await drawn(one); if (pictures !== undefined && !anew.equals(a)) { await writeFile(`${pictures}/anew-${shots}-0.png`, a); await writeFile(`${pictures}/anew-${shots}-1.png`, anew) } test(anew.equals(a), 'and so does the file opened again from the server') }
+  await scenario('R01 slide image exports', async () => {
+    await one.locator('.ao-slide-keys').focus()
+    await one.keyboard.press('Home')
+    for (const [format, width] of [['JPEG', 960], ['PNG', 1920]]) {
+      await one.getByRole('button', { name: 'Download', exact: true }).click()
+      const choice = one.getByRole('menuitem', { name: 'This slide as ' + format + ' · ' + width + ' px', exact: true })
+      await choice.waitFor({ timeout: 5000 })
+      const exported = one.waitForEvent('download', { timeout: 18000 })
+      const warning = one.getByRole('button', { name: 'Download it anyway' })
+      await choice.click()
+      if (await Promise.race([exported.then(() => false), warning.waitFor({ timeout: 20000 }).then(() => true)])) await warning.click()
+      const saved = await exported
+      const source = await saved.createReadStream(), bytes = []
+      for await (const chunk of source) bytes.push(chunk)
+      const size = await one.evaluate(async (text) => {
+        const raw = Uint8Array.from(atob(text), (v) => v.charCodeAt(0)), image = await createImageBitmap(new Blob([raw]))
+        return [image.width, image.height]
+      }, Buffer.concat(bytes).toString('base64'))
+      test(saved.suggestedFilename().endsWith('.' + format.toLowerCase()) && size[0] === width && size[1] > 0, format + ' actual pixels ' + size.join(' by '))
+    }
+  })
   await scenario('D12 consented remote show', async () => {
     const current = () => act(two, 'fetch', { id: deck, what: 'presentation' })
     const button = (name) => one.getByRole('button', { name, exact: true }).click()

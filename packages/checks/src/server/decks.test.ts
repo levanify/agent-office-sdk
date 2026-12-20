@@ -1,3 +1,5 @@
+import { overHttp } from './over-http.ts'
+import { overMcp } from './over-mcp.ts'
 import { readFile } from 'node:fs/promises'
 import type { Refusal } from '@office/core'
 import { readDeck, shapesOn, writeDeck, emptyDeck, notesOf } from '@office/deck'
@@ -9,13 +11,14 @@ import { agentOf, company, emailOf, good, holding, idIn, joins, listIn, makePlac
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ place: z.string(), text: z.string(), kind: z.string() })
 describe('a deck on the real server', () => {
-  let place: Place, office: Office, acme: Company
+  let place: Place, office: Office, acme: Company, origin: string
   beforeAll(async () => {
     place = await makePlace()
     const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), first = openOffice(place), { port } = await first.listen({ port: 0 })
     await first.close()
     office = openOffice(place, { types: [decks(fonts), spreadsheets(fonts)], painter: await picturePainter(fontFolder), origin: `http://127.0.0.1:${port}` })
     await office.listen({ port })
+    origin = 'http://127.0.0.1:' + port
     acme = await company(office, 'acme')
   }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
@@ -68,6 +71,20 @@ describe('a deck on the real server', () => {
   })
   it('F04 refuses a damaged PowerPoint file with words that a person understands', async () => {
     expect(await acme.boss.send('create', { type: 'deck', title: 'Broken', from: await arrive('Broken.pptx', new TextEncoder().encode('not a deck')), in: acme.shared, changeId: acme.boss.changeId() })).toMatchObject({ refused: 'invalid' })
+  })
+  it('R01 exports slide images of a chosen width through HTTP and MCP', async () => {
+    const id = await pitch(acme.boss, 'Still'), auth = await agentOf(acme.boss)
+    const mcp = overMcp(auth, origin), http = overHttp(auth, origin).caller
+    const request = { id, place: 'Slide 2', format: 'jpeg', width: 960 }
+    const reply = await http.do('download', request)
+    const response = await fetch(idIn(reply, 'url'))
+    expect(response.headers.get('content-type')).toContain('image/jpeg')
+    expect([...new Uint8Array(await response.arrayBuffer()).slice(0, 3)]).toEqual([255, 216, 255])
+    const png = await bytesAt(await mcp.do('download', { ...request, format: 'png', width: 1920 }))
+    expect(new DataView(png.buffer, png.byteOffset).getUint32(16)).toBe(1920)
+    for (const change of [{ width: -1 }, { width: 20000 }, { format: 'pdf' }]) {
+      expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
+    }
   })
   it('R01 gives a picture of a slide and the whole deck as a pdf', async () => {
     const id = await pitch(acme.boss, 'Seen')
