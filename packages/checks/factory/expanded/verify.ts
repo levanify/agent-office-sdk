@@ -27,7 +27,10 @@ const hashes = z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/))
 const exclude = (name: string): boolean => /(^|\/)(node_modules|dist|dist-chat|\.vite)(\/|$)/.test(name)
 export async function snapshot(repository: string) {
   const before = new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
-  const paths = globSync('{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json,xml}', { cwd: repository, exclude })
+  const paths = globSync([
+    '{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json,xml}',
+    'packaging/**/{Dockerfile,Dockerfile.*,*.yaml,*.yml,*.sh}',
+  ], { cwd: repository, exclude })
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !path.startsWith('packages/checks/src/')) continue
