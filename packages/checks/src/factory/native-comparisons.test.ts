@@ -24,6 +24,8 @@ it('M04 inspects every native result even when both receipt summaries agree', as
     await expect(compare([observation, observation])).rejects.toMatchObject({ reason: 'duplicate' })
     await expect(compare([observation], 'FN-DECIMAL')).rejects.toMatchObject({ reason: 'set' })
     await expect(compare([observation], id, [fingerprint('previous reference')])).rejects.toMatchObject({ reason: 'lost' })
+    await expect(compare([{ ...observation, expected: '110', actual: '110' }])).rejects.toMatchObject({ reason: 'replay' })
+    await expect(compare([{ ...observation, operation: 'BIN2OCT(1)', expected: '1', actual: '1' }])).rejects.toMatchObject({ reason: 'operation' })
     await expect(compare([])).rejects.toThrow()
   } finally {
     await repo.remove()
