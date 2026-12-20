@@ -9,7 +9,7 @@ import type { PlacedStrip, Strip } from './strips.ts'
 import { frameOfFloat } from './things-on-page.ts'
 import type { DocReader } from '../model/doc.ts'
 
-const samePlaced = (a: readonly PlacedStrip[], b: readonly PlacedStrip[]): boolean => a.length === b.length && a.every((p, i) => { const q = b[i]; return q !== undefined && p.x === q.x && p.y === q.y && sameStrip(p.strip, q.strip) })
+const samePlaced = (a: readonly PlacedStrip[], b: readonly PlacedStrip[]): boolean => a.length === b.length && a.every((p, i) => { const q = b[i]; return q !== undefined && p.x === q.x && p.y === q.y && p.brokeKeep === q.brokeKeep && sameStrip(p.strip, q.strip) })
 function sameStrip(a: Strip, b: Strip): boolean {
   if (a === b) return true
   if (a.kind === 'text') return b.kind === 'text' && a.text === b.text && a.laid === b.laid && a.line === b.line && a.left === b.left && a.lead === b.lead && a.height === b.height && a.opens === b.opens && a.closes === b.closes && a.dress?.to === b.dress?.to
@@ -32,7 +32,8 @@ export function drawParts(doc: DocReader, page: LaidPage, { body, notes, header,
   return [...floatsOn(page, all, true), ...drawStrips(edges, 0, 0), ...drawStrips(body, 0, 0), ...between, ...rules.map(({ x, y, width }): Instruction => ({ kind: 'path', path: rectangle(x, y, width, 0.5), fill: { kind: 'solid', colour: '#000000' } })), ...drawStrips(notes, 0, 0), ...frameAround(doc, page), ...floatsOn(page, all, false)]
 }
 function addNotes(placed: readonly PlacedStrip[], add: (why: string) => void): void {
-  for (const { strip } of placed) {
+  for (const { strip, brokeKeep } of placed) {
+    if (brokeKeep === true) add('A group of lines or rows was too tall to keep together in one column')
     if (strip.kind === 'text') { strip.text.notExact.forEach(add); strip.laid.shaped.notExact.forEach(add); continue }
     strip.table.notExact.forEach(add)
     for (const c of strip.cells) addNotes(c.inside, add)

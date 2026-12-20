@@ -76,6 +76,7 @@ export const ParagraphStyleInput = z.strictObject({
   lineSpacing: z.union([z.number().min(0.1).max(10), z.strictObject({ points: z.number().min(1).max(1584) })]).nullable().optional().describe('1.5 for one and a half lines, or a fixed height in points'),
   bullet: BulletInput.nullable().optional(), indent: points.nullable().optional().describe('Where the text begins, in points'), hanging: points.nullable().optional().describe('How far the first line stands before that'),
   firstLine: points.nullable().optional().describe('How far the first line stands after that'), rightToLeft: z.boolean().nullable().optional(),
+  widowControl: z.boolean().nullable().optional().describe('Keep the first two and last two lines together across a page or column break'),
   keepWithNext: z.boolean().nullable().optional(), keepLinesTogether: z.boolean().nullable().optional(), startOnNewPage: z.boolean().nullable().optional(),
   fill: ColourInput.nullable().optional(), lineBelow: LineInput.nullable().optional(), lineAbove: LineInput.nullable().optional(),
 })
@@ -93,6 +94,7 @@ export const lineElement = (name: string, line: LineInput, theme: Theme, space?:
 export function withParagraphStyle(settings: Element, style: ParagraphStyleInput, theme: Theme): Element {
   let next = setOrDrop(settings, 'w:jc', typeof style.align === 'string' ? alignments[style.align] : style.align)
   next = setOrDrop(setOrDrop(setOrDrop(setOrDrop(next, 'w:bidi', style.rightToLeft), 'w:keepNext', style.keepWithNext), 'w:keepLines', style.keepLinesTogether), 'w:pageBreakBefore', style.startOnNewPage)
+  next = setOrDrop(next, 'w:widowControl', style.widowControl)
   if (style.spaceBefore !== undefined) next = merged(next, 'w:spacing', { 'w:before': wide(style.spaceBefore), 'w:beforeLines': undefined, 'w:beforeAutospacing': undefined })
   if (style.spaceAfter !== undefined) next = merged(next, 'w:spacing', { 'w:after': wide(style.spaceAfter), 'w:afterLines': undefined, 'w:afterAutospacing': undefined })
   if (style.lineSpacing !== undefined) {
