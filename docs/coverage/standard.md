@@ -1,0 +1,29 @@
+# Expanded capability verification
+
+M04 extends the factory to the expanded release. Keep the original 241 checks and all human decisions. The scope register combines the unchanged audit, the delivery plan and the formula registry at the audit revision. An audit rating describes code observed at that revision. The working CSV is an implementation diary. Neither qualifies a release.
+
+## Contract
+
+A protected specification identifies the purpose, parents, operation, input, observable output, invariants, acceptance case and applicable policy. Policy supplies the user and agent workflows, permission and tenant boundaries, refusal cases, persistence, native compatibility and performance expectations. Each variant has its own identity even when a renderer or implementation is shared. A new behavior requires a registered specification before its test and implementation. Unqualified reference names require independent semantic fixtures.
+
+## Acceptance
+
+A development check allows documented backlog. It rejects missing specifications, unknown test references, unlinked product changes, missing tests for claimed implementation, stale evidence, omitted applicable surfaces and disappearing children. It distinguishes a missing run from a failed or skipped case. A changed test or shipped file invalidates its previous evidence. Record an expected behavioral failure before the implementation and show that the same test passes. Historical backfill cannot invent a first failure.
+
+Release requires an unchanged committed tree, successful full execution of the named cases, independent native results where required, every child ready and all prior Office and owner decisions. Missing, ambiguous, stale or interrupted results keep the release closed. No network or model calls are needed to evaluate the register. Do not store private workbooks, tokens, tenant identifiers or prompts in evidence.
+
+## Registry and checks
+
+The frozen [plan](expanded-plan.md) retains the audit line numbers. The [specifications](specifications.json) reference those lines and inherit a route policy, user and agent obligations, failure semantics, compatibility and performance requirements from the catalog. Baseline application code and earlier test files are fingerprinted at a80a2ab. The initial formula list comes from functionNames at e70b653. Compare dots with underscores only for catalog IDs. Never infer that a parser accepts an alias from the comparison.
+
+Run `node packages/checks/factory/expanded.ts` for a structural audit. The full check uses the actual Vitest JSON report and refuses absent or ambiguous cases. Its local report is `.local/factory/expanded.json`. Consult the missing requirements per ID, including any child rows. The [claims](claims.json) hold partial mappings and the [previous cases](case-history.json) prevent a disappearing mapping from becoming backlog again. The older CSV files remain historical records. Confirmed status comes from the gate on the current build.
+
+1. Register the precise behavior and parent IDs in a separate specification change. Keep a protected input digest for review. Do not change the original CSV or prior expected answers.
+2. Write an observable failing test with the existing prefix and a bracketed marker such as `N05 converts a scalar [cap:FN-UNICHAR]`. Commit the red test alone. Save the assertion, expected reason, test title, file and commit. A new product change needs a linked case and evidence of a pre-implementation failure.
+3. Implement through public boundaries. Record source and test SHA-256 digests and only the surfaces exercised. Use a separate SDK case from transport tests. Keep native proof distinct from an internal round trip. A partial claim with missing coverage remains open. Before upgrading to implemented, supply all required cases.
+4. Place comparison records and outputs under `docs/coverage/evidence/`. Use synthetic fixtures. The proof schema requires a build, run, fixture, expected and actual result. Integration, performance and native comparisons also identify the client, scope, provider and content-addressed result. Historical coverage cannot stand in for first-failure receipts.
+5. Run `pnpm check` and the appropriate `pnpm ready` command with `--run` on the committed tree. Only the release command can combine current runs with the preexisting Office and owner gates. A structural pass cannot clear a release hold.
+
+## Unicode reference
+
+The contracts for FN-UNICHAR and FN-UNICODE use the [Excel UNICHAR rules](https://support.microsoft.com/en-us/excel/functions/unichar-function) and [Excel UNICODE rules](https://support.microsoft.com/en-us/excel/functions/unicode-function). LibreOffice Calc serves as an independent check on valid inputs. In the synthetic workbook it handled zero and isolated surrogate numbers differently. Keep these cases separate and require native Excel evidence before qualification.

@@ -248,3 +248,7 @@ The score tells three things apart: what was repaired without you, what waits fo
 Five trial files with imports by absolute path were committed on 19 December 2026. The rule against them existed and would have refused them, but nobody had run lint on them. The rule now also covers the scripts that the other rules leave out.
 
 Git can run lint and the types before each commit: a small script in a folder of the repository, and `git config core.hooksPath` pointing at it. This changes the settings of your repository and makes every commit slower, so it has not been switched on. It is your decision. An agent can still go around it with `--no-verify`, so it catches mistakes and not bad intentions.
+
+## Expanded release scope
+
+The [expanded standard](coverage/standard.md) applies alongside the original plan. The change gate checks new capability references against the base revision. The full check compares source fingerprints, command contracts and case history, then reads actual results. The release gate requires the entire dependency graph and all applicable evidence to qualify. The original Office and owner decisions remain independent requirements.

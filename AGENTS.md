@@ -55,3 +55,7 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 ## More
 
 [docs/README.md](docs/README.md) is the map of the plan. [docs/status.md](docs/status.md) says what exists and what does not work yet. [docs/known-gaps.md](docs/known-gaps.md) lists ways past the checks.
+
+## Expanded capabilities
+
+Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `pnpm check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.
