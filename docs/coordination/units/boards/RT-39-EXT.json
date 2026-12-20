@@ -48,12 +48,20 @@
       "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
     },
     {
+      "path": "packages/table/src/edits/relations/set-calculations.ts",
+      "digest": "1f5e6f6eb6bb90ebda33bd9275fb6a6e14f6d0b80389ef28327c8cec92caded2"
+    },
+    {
       "path": "packages/table/src/edits/relations/set-links.ts",
       "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
     },
     {
       "path": "packages/table/src/edits/sync/sync-record.ts",
       "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-calculations.ts",
+      "digest": "8af2da424912ed9c57538e50b9f7aa62a132b56bca27a2628ba92aa38fa9ed35"
     },
     {
       "path": "packages/table/src/edits/undo/restore-links.ts",
@@ -81,7 +89,11 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "8155e2ce523b8f74fbf29d8466d820f7277be1b7626d1280e44f7fbd5870c5e1"
+      "digest": "f0a7ad364b8f4fc041190d5a1fb58eb1c238454b826be2cb51046e367f7bb613"
+    },
+    {
+      "path": "packages/table/src/model/calculations.ts",
+      "digest": "a9534d65f0454754b0ec5b47a1f7abc36742e542cd50e6b61d1de262df3d4338"
     },
     {
       "path": "packages/table/src/model/contact.ts",
@@ -97,7 +109,7 @@
     },
     {
       "path": "packages/table/src/model/link-change.ts",
-      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+      "digest": "b9255f2ba6a51bf36d288d2863d24e396c49e24c99acc7bb2fd7d60fb1a24af8"
     },
     {
       "path": "packages/table/src/model/outline.ts",
@@ -105,11 +117,11 @@
     },
     {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "8b2e6246c4fb4ea7c5ed47a62048b9a2e8ecfb704f7a74f1118c88e2dfd27fe7"
+      "digest": "e1ec47850499d0897ae0c505a9625def20839193920f4ca3e905cfffaf3357f2"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
+      "digest": "94688853a853550e6ba50dfaef756058393d826ea7b7dc3cf7a039b84b7d5936"
     },
     {
       "path": "packages/table/src/model/reference.ts",
@@ -129,11 +141,15 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "8dd73777b460529588cb05cdd41b3ac00dd083246a726ace9c22183c07255392"
+      "digest": "d4d3d482e1b83bc37da171a3783f2f2d981f0cb1a6b800cfd4bc2fc997f5f62f"
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "7b8a4c20cc22f82067d06fbb79bb5d28cdfea23ccdd7913ea2d59a1701f94b02"
+      "digest": "2b8e9594678f500e5abc92917409fee76c7195dc2f79d0e74774ea7ccdf395b7"
+    },
+    {
+      "path": "packages/table/src/read/calculations.ts",
+      "digest": "80a61a0e4ba42158daee40bca2f163198b3a210a27d872ddb3bab34f71bae9ed"
     },
     {
       "path": "packages/table/src/read/cards.ts",
@@ -210,7 +226,7 @@
   "redCommit": "4cd5663410feebdf74c0473952ee5037229e9c75",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "dbf01799e15110e08d28ec5168b99c53d98d339c",
+    "build": "bb0ebda92d98f3b9b172e0d9aa91412491e275e4",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
