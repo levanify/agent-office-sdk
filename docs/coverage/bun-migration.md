@@ -58,3 +58,7 @@ Each package is private, declares its exact Bun requirement, exports JavaScript 
 ### WORK-H4 — public declaration emission
 
 The real workspace must emit declarations for all public modules under the existing strict settings. This includes board chart drawings and arrangements, PDF text, relational form, authorization, schedule, audit, card, attachment and lane results. Expose stable, nameable types through the existing public functions. Do not expose new entry points to private modules. Require compiler success and a declaration per entry. Write only to a private temporary output directory and remove it after success or failure. Exercise the built package from a clean consumer separately.
+
+### C09 and WORK-H4 — installed consumer
+
+A developer who follows the integration guide in an empty folder must be able to install the SDK with Bun 1.5.0 and local archives. Bun must read each indirect Office dependency from the same archive set as the direct React and server dependencies. A changed archive path or unresolved internal package must fail verification. The guide and consumer use Bun to check TypeScript, execute the workbook example and run the browser build. Keep the existing invalid edit diagnostics, SVG path comparisons, Office import, review, save, undo and redo checks. The closed build may use only its pinned runtime. Keep database and browser checks local.
