@@ -24,7 +24,7 @@ const request = record({ where: z.unknown().optional(), order: listOf(record({ f
 const invalid = () => refuse('invalid', 'Use known fields, distinct sort keys and comparisons matching each field kind')
 
 type Matches = (row: RecordView) => boolean
-function compile(table: TableReader, input: unknown, depth: number): Matches | Refusal {
+export function compile(table: TableReader, input: unknown, depth: number): Matches | Refusal {
   if (depth > 32) return invalid()
   const parsed = rule.safeParse(input)
   if (!parsed.success) return invalid()
@@ -56,7 +56,7 @@ function compare(a: ContactValue, b: ContactValue, direction: number) {
   return direction * (a.value < b.value ? -1 : 1)
 }
 
-export function query(table: TableReader, input: Query): readonly RecordView[] | Refusal {
+export function query(table: TableReader, input: unknown): readonly RecordView[] | Refusal {
   const parsed = request.safeParse(input)
   if (!parsed.success) return invalid()
   const { where, order = [] } = parsed.data
@@ -109,11 +109,15 @@ function buckets(rows: readonly RecordView[], dimensions: readonly number[], mea
 }
 
 export function group(table: TableReader, input: Query, dimensions: readonly string[], measure?: string): readonly Group[] | Refusal {
+  const rows = query(table, input)
+  return isRefusal(rows) ? rows : groupRows(table, rows, dimensions, measure)
+}
+
+export function groupRows(table: TableReader, rows: readonly RecordView[], dimensions: readonly string[], measure?: string) {
   const fields = table.definition.fields
   if (!Array.isArray(dimensions) || dimensions.length === 0 || dimensions.length > 32 || new Set(dimensions).size !== dimensions.length) return invalid()
   const indexes = dimensions.map(id => fields.findIndex(field => field.id === id))
   const time = fields.findIndex(field => field.id === measure && field.kind === 'duration')
   if (indexes.includes(-1) || (measure !== undefined && time === -1)) return invalid()
-  const rows = query(table, input)
-  return isRefusal(rows) ? rows : buckets(rows, indexes, time)
+  return buckets(rows, indexes, time)
 }

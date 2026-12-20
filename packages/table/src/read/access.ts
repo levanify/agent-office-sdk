@@ -1,3 +1,4 @@
+import { dashboard, type DashboardRequest } from './dashboard.ts'
 import { atLeast, isRefusal, listOf, record, refuse, roles, type Refusal, type SessionEvent } from '@office/core'
 import { z } from 'zod'
 import { csv } from '../file/csv.ts'
@@ -12,6 +13,7 @@ const permission = record({ role: z.enum(roles), tables: listOf(scope) })
 const patch = record({ table: tableId, record: recordId, field: fieldId, display: z.string().nullable() })
 export type Access = z.input<typeof permission>
 interface Host {
+  readonly revision: number
   readonly reader: BaseReader | undefined
   readonly editAt: (revision: number, changes: readonly (z.output<typeof patch> & { readonly edit: 'setField' })[]) => SessionEvent | Refusal
 }
@@ -61,6 +63,10 @@ export function authorize(session: Host, access: () => Access | undefined) {
     return key.success ? result.base.tables.get(key.data) ?? denied() : denied()
   }
   return Object.freeze({
+    dashboard: (id: string, input: DashboardRequest) => {
+      const table = permittedTable(id)
+      return isRefusal(table) ? table : dashboard(table, session.revision, input)
+    },
     query: (id: string, input: Query) => {
       const table = permittedTable(id)
       return isRefusal(table) ? table : query(table, input)

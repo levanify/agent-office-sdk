@@ -1,3 +1,4 @@
+export type { DashboardRequest } from './read/dashboard.ts'
 import { authorize } from './read/access.ts'
 export type { Access } from './read/access.ts'
 import { syncRecord } from './edits/sync/sync-record.ts'
