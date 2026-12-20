@@ -63,5 +63,15 @@
   "dependencies": [
     "Main to aggregate, review nullable input correction and run native checks. Platform to verify transport and discovery."
   ],
-  "next": "Verify RTL and numbered-list geometry and compare Word reopen."
+  "next": "Verify RTL and numbered-list geometry and compare Word reopen.",
+  "regression": {
+    "build": "748242df1d5153338a2521717a36644703ec5cff",
+    "updatedFiles": [
+      {
+        "file": "packages/doc/src/model/style-input.ts",
+        "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
+      }
+    ],
+    "result": "Paragraph keeps and indent cases passed on the paragraph border revision."
+  }
 }

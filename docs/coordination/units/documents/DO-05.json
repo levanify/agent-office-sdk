@@ -1,0 +1,83 @@
+{
+  "id": "DO-05",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-05.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/paragraph-panel.tsx",
+      "digest": "4f1855cc236f0c49c833c1239494a2d06d190cedef54c9115c32038ea6879770"
+    },
+    {
+      "path": "packages/doc/src/layout/draw-strips.ts",
+      "digest": "4b3f243d6cc7bd11e978be6e813d1c58d67cef45b74bcb080991af0804dc18e3"
+    },
+    {
+      "path": "packages/doc/src/layout/ink.ts",
+      "digest": "5b4da4e3e2cc71cc61b155e5d5d5b8295aaffcb15446b6c82a604db8799ab6ad"
+    },
+    {
+      "path": "packages/doc/src/model/lines.ts",
+      "digest": "441e4c87d6c5a4902b52b13327a9fcdab75dba0ecaeabad7315b80311137d1fc"
+    },
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W04 draws side strokes and one divider between adjoining shaded paragraphs without spacing [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W01 changes one paragraph edge without disturbing its fill or opposite edge through undo and redo [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "sdk",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W04 continues the shaded edges across pages and rejects an invalid edge atomically [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "5b42f91c46e54b3cad7ea5e34cbc68ff0ac0be6b",
+  "assertion": "3 failed because lineLeft, lineRight and lineBetween were unknown style fields. With inputs accepted, two cases still lacked zero-gap dividers. Disabling the right edge initially reduced divider width by 4pt.",
+  "build": "748242df1d5153338a2521717a36644703ec5cff",
+  "results": [
+    "3/3 focused, 65/65 across indentation, spacing, keeps, document controls, pages and changing text. Focused lint, browser and server types passed.",
+    "Local DOCX to SVG round trips through the public drawing API were identical before and after reimport for both visible and hidden sides."
+  ],
+  "artifacts": [
+    "Word XML in order top, left, bottom, right, between held widths 8,8,8,16,12 in eighth-points. Four lines retained side strokes and shading and a single 1.5pt divider at y=65.",
+    "A separate pair of 5023 and 5019 byte DOCX fixtures produced SVG divider M16 38.8H224. Right stroke count changed from 2 to 0. Two-page sample kept edges on both pages with exactly one separator."
+  ],
+  "limitations": [
+    "Left-to-right plain paragraphs. Native Word spacing for suppressed borders, bidi and art borders, custom style UI, live browser controls, transport, performance and full suite pending."
+  ],
+  "dependencies": [
+    "Main to aggregate optional paragraph style fields and check native appearance. Platform to exercise live controls and agent discovery."
+  ],
+  "next": "Verify the new controls in the integrated app and compare Word borders on continuation pages."
+}
