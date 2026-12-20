@@ -1,8 +1,7 @@
 import { defineFunction } from '../../values/define-function.ts'
-import { normalPoint } from '../../values/normal.ts'
-import { failures } from '../../values/value.ts'
+import { normalQuantile } from '../../values/normal.ts'
 
 export const normInv = defineFunction({
   name: 'NORM.INV', takes: ['number', 'number', 'number'], errors: 'passed',
-  calculate: (_, below, mean, deviation) => (below > 0 && below < 1 && deviation > 0 ? mean + deviation * normalPoint(below) : failures.number),
+  calculate: (_, below, mean, deviation) => normalQuantile(below, mean, deviation),
 })

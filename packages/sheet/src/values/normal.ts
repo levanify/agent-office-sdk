@@ -1,3 +1,4 @@
+import { failures } from './value.ts'
 import { exponent, logarithm } from '@office/core'
 import { errorFunction, nearOne, percentagePoints } from './normal.data.ts'
 
@@ -42,3 +43,20 @@ export function normalPoint(below: number): number {
   const r = Math.sqrt(-logarithm(q < 0 ? below : 1 - below)), size = r <= 5 ? ratio(percentagePoints.outer, r - 1.6) : ratio(percentagePoints.far, r - 5)
   return q < 0 ? -size : size
 }
+
+export function standardized(x: number, mean: number, deviation: number) {
+  if (deviation <= 0) return failures.number
+  const difference = x - mean
+  return Number.isFinite(difference) ? difference / deviation : x / deviation - mean / deviation
+}
+export function normalAt(x: number, mean: number, deviation: number, cumulative: boolean) {
+  const z = standardized(x, mean, deviation)
+  if (typeof z !== 'number') return z
+  return cumulative ? normalBelow(z) : normalDensity(z) / deviation
+}
+export function normalQuantile(below: number, mean: number, deviation: number) {
+  if (below <= 0 || below >= 1 || deviation <= 0) return failures.number
+  const z = normalPoint(below), distance = deviation * z
+  return Number.isFinite(distance) ? mean + distance : deviation * (z + mean / deviation)
+}
+export const normalArea = (z: number): number => errorThrough(z / rootOfTwo) / 2

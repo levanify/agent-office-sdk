@@ -122,11 +122,7 @@ import { min } from '../formulas/statistics/min.ts'
 import { mina } from '../formulas/statistics/mina.ts'
 import { minifs } from '../formulas/statistics/minifs.ts'
 import { mode } from '../formulas/statistics/mode.ts'
-import { normDist } from '../formulas/statistics/norm-dist.ts'
-import { normInv } from '../formulas/statistics/norm-inv.ts'
-import { normSDist } from '../formulas/statistics/norm-s-dist.ts'
-import { normSInv } from '../formulas/statistics/norm-s-inv.ts'
-import { normsdist } from '../formulas/statistics/normsdist.ts'
+import { normalFunctions } from './normal-functions.ts'
 import { percentileInc } from '../formulas/statistics/percentile-inc.ts'
 import { percentile } from '../formulas/statistics/percentile.ts'
 import { percentrank } from '../formulas/statistics/percentrank.ts'
@@ -359,11 +355,7 @@ const functions: readonly SheetFunction[] = [
   mina,
   minifs,
   mode,
-  normDist,
-  normInv,
-  normSDist,
-  normSInv,
-  normsdist,
+  ...normalFunctions,
   percentileInc,
   percentile,
   percentrank,
