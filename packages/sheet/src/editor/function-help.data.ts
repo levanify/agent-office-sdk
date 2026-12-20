@@ -81,8 +81,6 @@ export const functionHelp = {
   DECIMAL: ['text, radix', 'Read digits in base 2 through 36 as a decimal number'],
   ROUNDBANK: ['number, num_digits', 'Rounds ties to the nearest even digit. Requires a compatible engine on export.'],
   'AVERAGE.WEIGHTED': ['values, weights, [additional_values, additional_weights], …', 'Average values with nonnegative weights. Requires a compatible engine on export.'],
-  MARGINOFERROR: ['range, confidence', 'Half the width of a two-sided t confidence interval. Requires a compatible engine on export.'],
-  ISBETWEEN: ['value_to_compare, lower_value, upper_value, [lower_value_is_inclusive], [upper_value_is_inclusive]', 'Test interval membership, including both ends by default. Requires a compatible engine on export.'],
   ARRAY_CONSTRAIN: ['array, rows, columns', 'Keep the top left of an array, for example ARRAY_CONSTRAIN(A1:C5,2,2). Requires a compatible engine on export.'],
   FLATTEN: ['range1, [range2], ...', 'List every value by row in one column, for example FLATTEN(A1:B2). Requires a compatible engine on export.'],
   ODDFPRICE: ['settlement, maturity, issue, first, rate, yieldRate, redemption, frequency, [basis]', 'Price of a bond with an irregular first coupon'],
