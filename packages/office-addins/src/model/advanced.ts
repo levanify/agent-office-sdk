@@ -19,7 +19,7 @@ const modes = z.enum(['bridge', 'reverse', 'units', 'percent', 'gantt'])
 const invalid = () => refuse('invalid', 'Use unique text headers, unique row labels and finite numeric values in every data column.')
 const idOf = (row: string, field: string) => JSON.stringify([row, field])
 
-export function advanced(kind: string, cells: unknown, anchor: number, window?: readonly [number, number]): Plot | Refusal {
+export function advanced(kind: string, cells: unknown, anchor: number, interval?: readonly [number, number]): Plot | Refusal {
   const mode = modes.safeParse(kind)
   if (!mode.success) return refuse('unsupported', 'Choose a supported preview.')
   if (!Array.isArray(cells) || cells.length < 2 || !Array.isArray(cells[0]) || cells[0].length < 2 || cells.length * cells[0].length > 10000) return invalid()
@@ -36,7 +36,7 @@ export function advanced(kind: string, cells: unknown, anchor: number, window?: 
     rows.push({ label, values })
   }
   const modeName = mode.data
-  const plan = modeName === 'gantt' ? timeline(rows, titles, window)
+  const plan = modeName === 'gantt' ? timeline(rows, titles, interval)
     : modeName === 'units' || modeName === 'percent' ? market(rows, titles, modeName)
     : bridge(rows, titles, anchor, modeName === 'reverse')
   if (isRefusal(plan)) return plan
@@ -72,12 +72,12 @@ function market(rows: readonly Row[], titles: readonly string[], mode: 'units' |
   return { summary: mode === 'units' ? 'Weighted mean ' + String(plan.mean) : 'Share of total area', marks }
 }
 
-function timeline(rows: readonly Row[], titles: readonly string[], window?: readonly [number, number]): Plot | Refusal {
+function timeline(rows: readonly Row[], titles: readonly string[], interval?: readonly [number, number]): Plot | Refusal {
   if (titles.length !== 2) return refuse('invalid', 'Select task, start and finish columns.')
   const tasks = rows.map(({ label, values }) => ({ label, start: values[0] ?? NaN, end: values[1] ?? NaN }))
   if (tasks.some(({ start, end }) => !(start >= 0 && start <= end && end < 2958466))) return refuse('invalid', 'Check the start and finish dates.')
   const first = Math.min(...tasks.map((task) => task.start)), last = Math.max(...tasks.map((task) => task.end))
-  const [from, to] = window ?? [first, Math.max(first + 1, last)]
+  const [from, to] = interval ?? [first, Math.max(first + 1, last)]
   if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) return refuse('invalid', 'Choose an increasing calendar interval.')
   const marks = tasks.flatMap(({ label, start, end }, i) => end < from || start > to ? [] : [{
     label, id: label, milestone: start === end, value: end - start, series: 0, left: (Math.max(from, start) - from) / (to - from),
