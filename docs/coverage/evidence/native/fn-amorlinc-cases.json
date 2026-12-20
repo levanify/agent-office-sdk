@@ -1,4 +1,4 @@
-{"id":"FN-AMORLINC","build":"1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+{"id":"FN-AMORLINC","build":"a188fe4b1550988e521817975f088de3b1d83129",
 "rows":[
 {"fixture":"finance","input":"b81bbaeed6efbec604c05bec77b032895b84a0596d3a531a2158e1d957da4900","saved":"6ad199d4d786fa4bd01eb11c50b542975bcfd6c72ab53de2a65ca83b3caa20d1","at":"C20","operation":"AMORLINC(2200,DATE(2015,1,1),DATE(2015,9,15),200,0,0.1,0)","expected":155.22222222222226,"actual":155.22222222222223},
 {"fixture":"finance","input":"b81bbaeed6efbec604c05bec77b032895b84a0596d3a531a2158e1d957da4900","saved":"6ad199d4d786fa4bd01eb11c50b542975bcfd6c72ab53de2a65ca83b3caa20d1","at":"C40","operation":"AMORLINC(2212,DATE(2015,1,1),DATE(2015,9,15),200,1,0.1,1)","expected":221.20000000000002,"actual":221.20000000000002},

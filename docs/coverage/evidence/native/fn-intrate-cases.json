@@ -1,4 +1,4 @@
-{"id":"FN-INTRATE","build":"1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+{"id":"FN-INTRATE","build":"a188fe4b1550988e521817975f088de3b1d83129",
 "rows":[
 {"fixture":"finance","input":"b81bbaeed6efbec604c05bec77b032895b84a0596d3a531a2158e1d957da4900","saved":"6ad199d4d786fa4bd01eb11c50b542975bcfd6c72ab53de2a65ca83b3caa20d1","at":"C9","operation":"INTRATE(DATE(2015,3,1),DATE(2016,9,1),1000,1100,0)","expected":0.06666666666666667,"actual":0.06666666666666667},
 {"fixture":"finance","input":"b81bbaeed6efbec604c05bec77b032895b84a0596d3a531a2158e1d957da4900","saved":"6ad199d4d786fa4bd01eb11c50b542975bcfd6c72ab53de2a65ca83b3caa20d1","at":"C29","operation":"INTRATE(DATE(2015,3,1),DATE(2016,9,1),1100,1200,1)","expected":0.06041322314049587,"actual":0.06041322314049587},

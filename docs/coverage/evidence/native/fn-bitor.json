@@ -1,0 +1,14 @@
+{
+  "id": "FN-BITOR",
+  "kind": "native",
+  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "run": "excel-local-synthetic",
+  "fixture": "bits",
+  "expected": "19 matched",
+  "actual": "19 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bitor-cases.json",
+  "digest": "509c1801542c9730b2bd14ebde5bb05ac0cd6209debca9e4e8e1f88fa062d692"
+}

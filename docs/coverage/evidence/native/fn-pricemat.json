@@ -1,7 +1,7 @@
 {
   "id": "FN-PRICEMAT",
   "kind": "native",
-  "build": "1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+  "build": "a188fe4b1550988e521817975f088de3b1d83129",
   "run": "excel-local-synthetic",
   "fixture": "dates, finance, protected",
   "expected": "140 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-pricemat-cases.json",
-  "digest": "0372646f85fed5d9df6a84a32acc53751bd0686bc2a32010e1c37ebe62e55e42"
+  "digest": "e6a439be6ce6c8827cf2daccdce7bcdb064c5c836b94934b121cac5e57f15a9f"
 }

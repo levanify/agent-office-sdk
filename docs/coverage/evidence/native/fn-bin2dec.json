@@ -1,7 +1,7 @@
 {
   "id": "FN-BIN2DEC",
   "kind": "native",
-  "build": "1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+  "build": "a188fe4b1550988e521817975f088de3b1d83129",
   "run": "excel-local-synthetic",
   "fixture": "radix",
   "expected": "15 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-bin2dec-cases.json",
-  "digest": "6dcd4eee2d7ca1a840be253e0e4a7cefba6df52ec701bdc572f9ea47090dc87c"
+  "digest": "e9465b2a3b3feafb24da7160199c6171321910130529e46e24264f1536db8867"
 }
