@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "ff664b58b0be313d27866110a4d3c598d049da0c55c279770f3c37a4beac2308"
+      "digest": "ce03b3b65998a6f826e9188d294d6b64268e5f513f6073bfe29e66e398ffb20a"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "40f773c386cb8fe2f074c696f988ba56f97dad8c1ef6232454ab6e3f0b5742e3"
+      "digest": "c477dc79a6cf25d04db77423435eab423bf87f47d8e69453dbd768a5d54e35d9"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/fdist.ts",
@@ -17,11 +17,11 @@
     },
     {
       "path": "packages/sheet/src/values/beta-probability.ts",
-      "digest": "716fd8a3f6d9d094c466f5af285ea127e7da0f2d8afe74128b3608d5a6724a15"
+      "digest": "fc7938e159431785cd277e70c7fbbdfc1cf923269ebc793929f176132bb06280"
     },
     {
       "path": "packages/sheet/src/values/variance-ratio.ts",
-      "digest": "65d30f244222244a90c2e5548e8e3661c6ea755b038cb02d77cef4bec7996994"
+      "digest": "5f4ae4af9e1c5451d60042e3c651b491072d817d6d1eb9f5c310704f6b2c66aa"
     },
     {
       "path": "packages/sheet/src/calculator/fcurve-examples.data.ts",
@@ -113,7 +113,7 @@
     "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
     "log": ".local/evidence/fcurve-red.log"
   },
-  "build": "e4eb6048fcb82d06a9f538b5d4489e67cc72fee0",
+  "build": "a5bfc9481b43a08f8645d925535eefa6938d91c0",
   "results": [
     "Seven failures at e5f58253 and seven passes on the same command after implementation.",
     "862 focused tests passed. Scoped lint and server types passed."
