@@ -1,0 +1,72 @@
+import { isRefusal, type Refusal } from '@office/core'
+import type { Bookmark } from '../model/outline.ts'
+import { invalid, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
+import { outlineObjects } from './outlines.ts'
+import type { Sheet } from './page-tree.ts'
+
+function retained(value: Value, limit: number): boolean {
+  if (typeof value === 'object') {
+    const items = value.kind === 'array' ? value.items : [...value.fields.values()]
+    return items.every((item) => retained(item, limit))
+  }
+  const id = reference(value)
+  if (id === undefined) return true
+  const n = Number.parseInt(id, 10)
+  return n > 0 && n <= limit && id === `${n} 0 R`
+}
+
+export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>): readonly Uint8Array[] | Refusal {
+  const catalog = file.resolve(file.root)
+  if (isRefusal(catalog)) return catalog
+  const limit = file.count - removed.size
+  if (file.trailer.size !== 2 || file.trailer.get('/Size') !== file.count + 1 || catalog.stream !== undefined || catalog.fields.size !== (removed.size === 0 ? 2 : 3)) return unsupported()
+  for (let i = limit + 1; i <= file.count; i++) if (!removed.has(`${i} 0 R`)) return unsupported()
+  const bodies: Uint8Array[] = []
+  let remaining = file.bytes.length
+  for (let i = 1; i <= limit; i++) {
+    const ref = `${i} 0 R`, object = file.resolve(ref)
+    if (isRefusal(object)) return object
+    const raw = file.raw(ref)
+    if (raw === undefined || raw.length > remaining) return invalid()
+    remaining -= raw.length
+    for (const [key, value] of object.fields) {
+      if (ref === file.root && key === '/Outlines') continue
+      if (!retained(value, limit)) return unsupported()
+    }
+    bodies.push(raw)
+  }
+  return bodies
+}
+
+export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[]): Uint8Array | Refusal {
+  const catalog = file.resolve(file.root)
+  if (isRefusal(catalog)) return catalog
+  const pageTree = reference(catalog.fields.get('/Pages'))
+  if (pageTree === undefined || !/^%PDF-[12]\.\d[\r\n]/.test(String.fromCharCode(...file.bytes.subarray(0, 9)))) return unsupported()
+  const root = bodies.length + 1, outlines = outlineObjects(entries, pages, root)
+  const size = root + outlines.length
+  if (size > 50000) return unsupported()
+  const ascii = new TextEncoder(), chunks: Uint8Array[] = [file.bytes.subarray(0, 8), ascii.encode('\n')]
+  let length = 9, offsets = '0000000000 65535 f \n'
+  const add = (bytes: Uint8Array): void => {
+    offsets += String(length).padStart(10, '0') + ' 00000 n \n'
+    chunks.push(bytes, ascii.encode('\n'))
+    length += bytes.length + 1
+  }
+  const link = entries.length === 0 ? '' : ` /Outlines ${root} 0 R`
+  for (const [i, body] of bodies.entries()) {
+    const ref = `${i + 1} 0 R`
+    add(ref === file.root ? ascii.encode(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link} >>\nendobj`) : body)
+  }
+  for (const [i, body] of outlines.entries()) add(ascii.encode(`${root + i} 0 obj\n${body}\nendobj`))
+  const end = ascii.encode(`xref\n0 ${size}\n${offsets}trailer\n<< /Size ${size} /Root ${file.root} >>\nstartxref\n${length}\n%%EOF\n`)
+  if (length + end.length > 16 * 1024 * 1024) return unsupported()
+  const result = new Uint8Array(length + end.length)
+  let at = 0
+  for (const chunk of chunks) {
+    result.set(chunk, at)
+    at += chunk.length
+  }
+  result.set(end, at)
+  return result
+}

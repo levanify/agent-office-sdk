@@ -54,6 +54,8 @@ class Reader {
         list.push(value)
       }
     }
+    const hex = this.take(/<[a-fA-F0-9]{0,804}>/y)
+    if (hex !== undefined) return hex
     const name = this.take(/\/[\w.-]+/y)
     if (name !== undefined) return name
     const ref = this.take(/\d{1,10}\s+\d{1,5}\s+R\b/y)
@@ -63,7 +65,16 @@ class Reader {
   }
 }
 
-export function openObjects(input: Uint8Array): { readonly root: string; readonly resolve: Resolve } | Refusal {
+export interface ObjectFile {
+  readonly root: string
+  readonly resolve: Resolve
+  readonly bytes: Uint8Array
+  readonly trailer: Dictionary
+  readonly count: number
+  readonly raw: (ref: string) => Uint8Array | undefined
+}
+
+export function openObjects(input: Uint8Array): ObjectFile | Refusal {
   if (!(input instanceof Uint8Array) || input.length < 20) return invalid()
   if (input.length > 16 * 1024 * 1024) return unsupported()
   const bytes = new Uint8Array(input), source = latin(bytes)
@@ -92,7 +103,7 @@ export function openObjects(input: Uint8Array): { readonly root: string; readonl
   if (trailer.fields.has('/Encrypt') || trailer.fields.has('/Prev') || trailer.fields.has('/XRefStm')) return unsupported()
   const root = reference(trailer.fields.get('/Root'))
   if (root === undefined) return invalid()
-  const objects = new Map<string, PdfObject>()
+  const objects = new Map<string, PdfObject>(), raw = new Map<string, Uint8Array>()
   const resolve: Resolve = (value) => {
     const ref = reference(value)
     if (ref === undefined) return unsupported()
@@ -117,10 +128,11 @@ export function openObjects(input: Uint8Array): { readonly root: string; readonl
       object.space()
     }
     if (object.take(/endobj\b/y) === undefined || object.at > start) return invalid()
+    raw.set(ref, bytes.subarray(offset, object.at))
     objects.set(ref, result)
     return result
   }
-  return { root, resolve }
+  return { root, resolve, trailer: trailer.fields, count: offsets.size, raw: (ref) => raw.get(ref), bytes }
 }
 
 export function dictionary(value: Value | undefined, resolve: Resolve): Dictionary | Refusal {
