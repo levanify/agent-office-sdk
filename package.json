@@ -28,7 +28,7 @@
     "customer": "bun --no-env-file --no-install packages/checks/factory/customer.ts",
     "ready": "bun --no-env-file --no-install packages/checks/factory/release.ts",
     "database": "docker compose up -d --wait",
-    "chat": "OFFICE_PAGE=chat bun --filter @office/app run build && bun app/src/server/local-chat.ts",
+    "chat": "OFFICE_PAGE=chat bun --bun run --filter @office/app build && bun app/src/server/local-chat.ts",
     "start": "bun app/src/server/start.ts"
   },
   "devDependencies": {
