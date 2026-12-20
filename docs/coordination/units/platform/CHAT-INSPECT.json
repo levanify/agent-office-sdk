@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "app/src/server/example-agent.ts",
-      "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
+      "digest": "b12e1321c146d40c02cae212811b3d4265071b5194c352509978e2cf585d07c7"
     },
     {
       "path": "app/src/server/selection-chat.ts",
@@ -56,6 +56,30 @@
         "http",
         "agent"
       ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+      "title": "U05 reads just the fixed and mixed endpoints on a quoted sheet [cap:CHAT-INSPECT]",
+      "digest": "50110b4e09280620b72676bc5f713b8c87ad919c1ba3216a165221a259b670bc",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+      "title": "U05 U03 withholds a reply and edit when sharing ends during inference [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "digest": "50110b4e09280620b72676bc5f713b8c87ad919c1ba3216a165221a259b670bc",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "concurrency",
+        "agent",
+        "http"
+      ]
     }
   ],
   "red": {
@@ -66,20 +90,21 @@
     "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "2700de32ff8139219a3b78897af6e0d196539ce9",
-    "focused": "passed",
+    "build": "498cb749fe468bc99be712a905e689e0def9be1a",
+    "focused": "All three fixed selection and access cases passed. The related run passed 59 of 59 cases in 16 files. Server and browser types and changed-file lint passed.",
     "integrated": "pending via main"
   },
-  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value. The selected PPTX title changed. Speaker notes, slide body and next slide were excluded from provider input and preserved after export and reopen.",
+  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value. The selected PPTX title changed. Speaker notes, slide body and next slide were excluded from provider input and preserved after export and reopen. Only the two selected values from a quoted sheet and mixed fixed endpoints were sent for inspection. The explicit read left its revision unchanged. Access removal during the provider call already suppressed the reply and prevented both the edit and a second provider call. The mixed-reference cases supplied the red assertions.",
   "limitations": "Synthetic Responses only. A newer revision is possible after the final read.",
   "dependencies": [
     "WORK-I1",
     "GROUP-U12"
   ],
-  "nextAction": "Check access revocation during a delayed provider response.",
+  "nextAction": "Verify richer document selections with the document owner and retain independent native checks.",
   "requestedSharedEdits": [
     "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
-    "Refresh app/src/server/selection-chat.ts in CHAT-INSPECT and CHAT-EDIT. Preserve earlier receipts."
+    "Refresh app/src/server/selection-chat.ts in CHAT-INSPECT and CHAT-EDIT. Preserve earlier receipts.",
+    "Refresh central links and digests for app/src/server/example-agent.ts. Keep earlier red receipts and partial stage."
   ],
   "additionalFailures": [
     {
@@ -88,6 +113,13 @@
       "title": "U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]",
       "assertion": "AssertionError: expected [ 'request', 'text' ] to deeply equal [ 'request', 'error' ]",
       "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d726cc42e37721f09f5d90070ae16c3683daaee7",
+      "file": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+      "title": "U05 reads just the fixed and mixed endpoints on a quoted sheet [cap:CHAT-INSPECT]",
+      "assertion": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/fixed-selection.test.ts --maxWorkers=1"
     }
   ]
 }

@@ -5,7 +5,23 @@
   "sources": [
     {
       "path": "packages/react/src/connection/calls.ts",
-      "digest": "f25726fffedea2617928cf82e37351182c87d4c905a4dc89e6df704d96fc7f3e"
+      "digest": "98b462e44d430b06fe2c769b40631d6a9137ff476567be279f5399e3d9e854ca"
+    },
+    {
+      "path": "packages/react/src/connection/wire.ts",
+      "digest": "f213fce6be9413e9e3d85d6c821eec169368cf7e85c83cc74d356ebb4ebffda5"
+    },
+    {
+      "path": "packages/react/src/connection/library.ts",
+      "digest": "3c825026de57b97cd1c62c285ad3c76a3113ea52c5ecfec9b47b35c7a9188023"
+    },
+    {
+      "path": "packages/react/src/in-chat/session/chat-session.ts",
+      "digest": "959c6f2e4a04cdee1f4993d793a9d102f14c33503af86c39e4fc45517be2d67a"
+    },
+    {
+      "path": "packages/react/src/connection/connection.ts",
+      "digest": "cd9c81e0ae7979300f98f2897898ecf8f297d3c410e34735909f1dc1577d85af"
     }
   ],
   "tests": [
@@ -67,6 +83,85 @@
         "concurrency",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 P04 abandons the previous file while bytes are pending and imports for the new caller [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "isolation",
+        "concurrency",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 releases stalled action headers and text and binary bodies when disposed [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "boundary",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 closes a pending host import before the byte reader returns [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "import",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 never starts the missing-result fallback after cancellation or refusal [cap:WORK-K1]",
+      "digest": "72047b9beabbcf236730ca686aaca87ae7e1024b6a801da8ce83aaaca51c7371",
+      "covers": [
+        "behavior",
+        "browser",
+        "mcp",
+        "boundary",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+      "digest": "72047b9beabbcf236730ca686aaca87ae7e1024b6a801da8ce83aaaca51c7371",
+      "covers": [
+        "behavior",
+        "browser",
+        "mcp",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "digest": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
+      "covers": [
+        "behavior",
+        "sdk",
+        "isolation",
+        "undo",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "P04 isolates a late approval callback from the next caller and keeps active undo outcomes [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "digest": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
+      "covers": [
+        "behavior",
+        "sdk",
+        "isolation",
+        "undo",
+        "concurrency"
+      ]
     }
   ],
   "red": {
@@ -77,19 +172,28 @@
     "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "e7377dcbca644916560b7cc2edd4d0e115f8befd",
-    "focused": "3/3 late response cases. Tests  62 passed (62). Browser types and changed file lint passed.",
-    "integrated": "pending via main"
+    "build": "6c9638f6595bb64d615e50e8d4dd3e5f19afd2b3",
+    "focused": "Both pending approval tests passed unchanged. All 33 related browser and SDK cases passed. Strict browser and server types and changed-file lint passed.",
+    "integrated": "pending via main",
+    "previousBuild": "498cb749fe468bc99be712a905e689e0def9be1a",
+    "previousFocused": "All five interruption cases passed after reproducing the failures on b1c494a9. The related run passed 59 of 59 cases in 16 files. Server and browser types and changed-file lint passed.",
+    "priorBuild": "c464edc201e7257bbbce3d597ce1ced929ccabbd",
+    "priorFocused": "Both browser cases passed. The related run passed all eight cases including those two. Strict browser and server types and changed-file lint passed."
   },
-  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description.",
-  "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write.",
+  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description. A deterministic host returned CSV bytes after the caller changed. The old transfer and create no longer run, the current import completes once, and the library records only the current title. Held headers, 401 text, binary data and local reads settle on close before host completion. Late errors do not sign out the new user. The MCP bridge observed no delayed fetch from the canceled or refused frames after nine seconds. Delivering a real success after cancellation triggered no request. A fresh frame fetched the authorized workbook and displayed the original formatted value at F6. Teardown was acknowledged and the owner saw the original revision. Office.takeBack settled an outstanding question as left on explicit sign-out and person replacement. A late dialog callback did not post a success or remove the new question. Active approval, leave and review retained their outcomes. Browser regressions exercised approval for several files, partial creation recovery and review after a concurrent change.",
+  "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write. MCP cancellation covers pending opens before the first view. It does not withdraw a running edit. Caller replacement was deterministic with an injected transport. Dismissing the local wait cannot retract any submitted server decision.",
   "dependencies": [
     "core action registry",
-    "draw Lifetime"
+    "draw Lifetime",
+    "T22",
+    "MCP Apps bridge"
   ],
-  "nextAction": "Verify the packaged workbook lifecycle with main and sheets across browser, React and Node.",
+  "nextAction": "Review the internal caller lifetime with main. Verify the packaged workbook lifecycle across browser, React and Node separately.",
   "requestedSharedEdits": [
-    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh central links and digests for packages/react/src/connection/calls.ts, packages/react/src/connection/wire.ts, packages/react/src/connection/library.ts. Keep earlier red receipts and partial stage.",
+    "Link packages/react/src/in-chat/session/chat-session.ts and its T22 cases in WORK-K1. Run the packaged MCP resource and size checks in the integrated gate.",
+    "Refresh packages/react/src/connection/connection.ts for WORK-K1 and ACTION-UNDO. No public or server approval-policy changes."
   ],
   "additionalFailures": [
     {
@@ -98,6 +202,55 @@
       "title": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]",
       "assertion": "AssertionError: expected [ { status: 'fulfilled', …(1) } ] to match object [ { status: 'rejected', …(1) } ]",
       "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/delayed-failure.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 P04 abandons the previous file while bytes are pending and imports for the new caller [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ '/v1/upload', '/v1/upload', …(4) ] to deeply equal [ '/v1/upload', '/v1/upload', …(2) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 releases stalled action headers and text and binary bodies when disposed [cap:WORK-K1]",
+      "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) }, …(2) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 closes a pending host import before the byte reader returns [cap:WORK-K1]",
+      "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "f00d6c805224c87573c0202d0692ab77515bba18",
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 never starts the missing-result fallback after cancellation or refusal [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ [ 'fetch' ], [ 'fetch' ] ] to deeply equal [ [], [] ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/stopped-open.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "f00d6c805224c87573c0202d0692ab77515bba18",
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ 'fetch' ] to deeply equal []",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/stopped-open.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "ce8fabc7553f0e1d83aef355a74e03603c56a0eb",
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "assertion": "AssertionError: expected 'pending' to be 'left' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/undo-lifetime.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "ce8fabc7553f0e1d83aef355a74e03603c56a0eb",
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "P04 isolates a late approval callback from the next caller and keeps active undo outcomes [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "assertion": "AssertionError: expected [ { id: 1, …(1) } ] to deeply equal []",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/undo-lifetime.test.ts --maxWorkers=1"
     }
   ]
 }

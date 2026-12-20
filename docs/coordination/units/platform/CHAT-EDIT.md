@@ -31,3 +31,7 @@ Use [ACTION-EDIT](ACTION-EDIT.md) with exactRevision true for selection replacem
 ## Existing numbered text
 
 A selected numbered paragraph or numbered heading in a document has editable text and a generated label. The provider may replace the text only. Keep the label, paragraph style, sequence and adjacent blocks. Use the authorized document content reply, an indexed string replacement and the normal setText batch at the original main revision. Continue to reject numeric replacements, unrelated object kinds and unsupported containers. Do not treat a rendered list label as part of replacement text. Verify the result after DOCX export and import, and verify that request undo restores the text. A separate slide case must preserve the body, other slides and speaker notes on PPTX reopen. Keep the same limits, approval checks and refusal paths.
+
+## Mixed references and revoked access
+
+Apply [CHAT-INSPECT](CHAT-INSPECT.md) fixed-reference selection to the existing indexed replacements. Resolve an index from the canonical returned range on the same sheet, keep the selection in the card and use the original revision for the single authorized batch. Validate the persisted values via HTTP and MCP, ensure neighboring cells survive and undo by request. A sharing removal during inference must keep the original file untouched and the proposal out of the chat stream. Preserve the user approval boundary, no retry on lost access and no extra round trip. Chart titles still resolve by chart and cells by A1.
