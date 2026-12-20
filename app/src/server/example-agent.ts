@@ -4,7 +4,7 @@ import { answerAbout, selectedItems } from './selection-chat.ts'
 import { ChatFailure, editsFor, type Plan, type Responses } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
-const Reply = z.looseObject({ status: z.string().optional(), text: z.array(z.object({ place: z.string(), text: z.string(), kind: z.string().optional() })).optional(), id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
+const Reply = z.looseObject({ outline: z.array(z.object({ id: z.string().optional(), title: z.string() })).optional(), status: z.string().optional(), text: z.array(z.object({ place: z.string(), text: z.string(), kind: z.string().optional() })).optional(), id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
 type Reply = z.infer<typeof Reply>
 type Input = Readonly<Record<string, unknown>>
 export const Asked = z.object({ text: z.string().max(10_000), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) })).max(12).optional(), mode: z.enum(['read', 'edit']).optional(), selection: z.object({ file: z.string().min(1).max(200), place: z.string().min(1).max(2000), revision: z.int().nonnegative() }).optional() })
@@ -30,7 +30,9 @@ export class ExampleAgent {
   async selected(respond: Responses, { selection, mode, text }: Asked, signal: AbortSignal): Promise<void> {
     if (selection === undefined || mode === undefined) throw new ChatFailure('Choose a selection first')
     const { file, place, revision } = selection
-    const look = await this.#do('fetch', { id: file, what: 'content', place, limit: 200 })
+    const drawing = place.startsWith('g_') || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/![A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/i.test(place))
+    const look = await this.#do('fetch', { id: file, what: drawing ? 'outline' : 'content', place, limit: 200 })
+    if (drawing && (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (place.startsWith('g_') && look.outline[0]?.id !== place))) throw new ChatFailure('Select one spreadsheet chart.')
     if (look.revision !== revision || look.seen === undefined) throw new ChatFailure('The file changed. Select the current version and try again.')
     const items = selectedItems(look)
     signal.throwIfAborted()
