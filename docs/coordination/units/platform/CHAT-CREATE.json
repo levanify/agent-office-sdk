@@ -9,7 +9,7 @@
     },
     {
       "path": "app/src/server/example-agent.ts",
-      "digest": "bdf8f1bf36281f8d68eb8a79849771f3fb30a56f194ff01b23e176182bb6b6ce"
+      "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
     }
   ],
   "tests": [
@@ -45,7 +45,7 @@
     "run": "node .local/run.mjs exec vitest run app/src/server/openai-chat.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "4aed276016796c8d472081e808c121ad75388b5d",
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
     "focused": "passed",
     "integrated": "pending via main"
   },

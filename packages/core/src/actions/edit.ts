@@ -7,6 +7,7 @@ export const edit = writes({
   does: 'Apply edits together, or none of them',
   input: taking({
     id, draft: z.string().max(200).optional().describe('"new" starts a private copy, and its ID goes on with it'), baseRevision: version,
+    exactRevision: z.boolean().optional().describe('Require baseRevision to match the current main file at save, even for unrelated changes. Not available for folders, file renames or drafts.'),
     reliedOn: z.array(z.string().max(500)).min(1).max(1_000).optional().describe('Leave it out, and the edit relies on everything you were shown. Or name the "seen" of single replies, if it depends only on what those showed'),
     edits: editBatch, changeId: callId, ...based,
   }),
