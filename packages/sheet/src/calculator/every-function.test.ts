@@ -1,3 +1,4 @@
+import { angleExamples } from './angle-examples.data.ts'
 import { roundingExamples } from './rounding-examples.data.ts'
 import { productExamples } from './product-examples.data.ts'
 import { selectionExamples } from './selection-examples.data.ts'
@@ -112,4 +113,24 @@ it('N05 compares RADIANS against independent numeric examples [cap:FN-RADIANS]',
 
 it('N05 compares SQRTPI against independent numeric examples [cap:FN-SQRTPI]', () => {
   for (const [formula, answer] of roundingExamples['SQRTPI']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ACOS with independent radian values [cap:FN-ACOS]', () => {
+  for (const [formula, answer] of angleExamples.ACOS) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ASIN with independent radian values [cap:FN-ASIN]', () => {
+  for (const [formula, answer] of angleExamples.ASIN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ACOT with independent radian values [cap:FN-ACOT]', () => {
+  for (const [formula, answer] of angleExamples.ACOT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ATAN with independent radian values [cap:FN-ATAN]', () => {
+  for (const [formula, answer] of angleExamples.ATAN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]', () => {
+  for (const [formula, answer] of angleExamples.ATAN2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
