@@ -1,6 +1,7 @@
+import { quadrants } from './slice-pin.ts'
 import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
 import { uris } from './chart-rules.data.ts'
-import { groupKinds, type ChartSpec, type Data, type Finance, type LookBefore, type Straight } from './chart-spec.ts'
+import { groupKinds, type ChartSpec, type Data, type Finance, type LookBefore, type SlicePin, type Straight } from './chart-spec.ts'
 import { largest } from './largest.ts'
 import { numberData } from './write-data.ts'
 
@@ -45,7 +46,8 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
   const { plot } = spec, looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(({ number, before }) => (before === undefined ? [] : [element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [before.look, before.marker])]))
   const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
-  const all = [...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
+  const all = [...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]), ...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
   return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
 }
 export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
@@ -56,6 +58,7 @@ export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: num
 }
 
 export interface Memory {
+  readonly pin: SlicePin | undefined
   readonly pareto: ChartSpec['pareto']
   readonly next: { readonly series: number; readonly row: number } | undefined
   readonly rows: (count: number) => readonly number[]
@@ -66,9 +69,11 @@ export interface Memory {
 }
 export function readMemory(ext: Element | undefined): Memory {
   const held = child(ext, 'ao:memory'), all = held === undefined ? [] : elementsOf(held), next = child(held, 'ao:next'), series = Number(attribute(next, 'series')), row = Number(attribute(next, 'row'))
+  const pin = child(held, 'ao:slicePin'), ring = Number(attribute(pin, 'series')), key = Number(attribute(pin, 'key')), endAt = quadrants.find((q) => String(q) === attribute(pin, 'endAt'))
   const ranked = child(held, 'ao:pareto'), threshold = Number(ranked?.attributes['threshold'])
   const pointed = all.filter((e) => e.name === 'ao:points'), kept = child(held, 'ao:finance')
   return {
+    pin: endAt !== undefined && Number.isSafeInteger(ring) && ring >= 0 && Number.isSafeInteger(key) && key >= 0 ? { series: ring, key, endAt } : undefined,
     pareto: ranked === undefined ? undefined : threshold > 0 && threshold <= 1 ? { threshold } : {},
     next: next !== undefined && Number.isInteger(series) && Number.isInteger(row) ? { series, row } : undefined,
     rows: (count) => keysFor(pointed.find((e) => e.attributes['series'] === undefined)?.attributes['keys'], count),

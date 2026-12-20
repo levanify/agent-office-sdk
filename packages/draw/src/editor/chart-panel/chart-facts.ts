@@ -31,6 +31,7 @@ export interface ChartFacts {
   readonly table: boolean
   readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks: 'gap' | 'zero' | 'joined'
+  readonly slicePin?: { readonly series: number; readonly point: number; readonly endAt: number }
   readonly bubbleSize?: BubbleSizing['bubbleSize']
   readonly bubbleScale?: number
   readonly gap: number | undefined
@@ -105,9 +106,11 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   if (opened === undefined) return undefined
   if (opened.kind === 'kept') return { ...nothing, why: opened.why }
   const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), names = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => plot.rows.labels.kind === 'none' ? String(i + 1) : labelTextsOf(plot.rows.labels, i, spec.from1904)), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
+  const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }
   return {
+    ...(pin === undefined ? {} : { slicePin: { series: shownSeries(spec).findIndex((s) => s.number === pin.series) + 1, point: row(pin.key), endAt: pin.endAt } }),
     ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),
     editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: spacing?.gap,
     series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number), count = 'keys' in s ? s.keys.length : plot.kind === 'dots' ? 0 : plot.rows.keys.length

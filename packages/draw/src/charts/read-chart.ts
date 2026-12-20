@@ -1,3 +1,4 @@
+import { aligned } from './slice-pin.ts'
 import { isRefusal, some, type NonEmpty } from '@office/core'
 import { attribute, child, childrenOf, elementsOf, withWholeNumbers, type Element } from '@office/ooxml'
 import { isOn, numberIn, others, ranked, valueOf } from './assembled.ts'
@@ -76,7 +77,7 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
   const rows = rowsFrom([group], memory, doubts), series: NonEmpty<Line> | undefined = some(rawSeries(group, doubts).map((s) => ({ ...readLine(s, rows.keys, rows.labels, shared, doubts), before: memory.looks.get(s.number) }))), turned = numberIn(group, 'c:firstSliceAng') ?? 0
   if (series === undefined) return doubts.add('It has no series')
   const [shown, ...notShown] = series
-  return group.name === kindRules.pie.element ? { kind: 'pie', rows, shown, notShown, turned, varied, kept } : { kind: 'rings', rows, series, hole: numberIn(group, 'c:holeSize') ?? 10, turned, varied, kept }
+  return aligned(group.name === kindRules.pie.element ? { kind: 'pie', rows, shown, notShown, turned, pin: memory.pin, varied, kept } : { kind: 'rings', rows, series, hole: numberIn(group, 'c:holeSize') ?? 10, turned, pin: memory.pin, varied, kept })
 }
 function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
   if (e === undefined) return undefined

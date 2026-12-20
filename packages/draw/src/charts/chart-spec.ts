@@ -103,11 +103,12 @@ export interface Axis {
 }
 export interface Axes { readonly x: Axis; readonly y: Axis }
 
+export interface SlicePin { readonly series: number; readonly key: number; readonly endAt: 0 | 90 | 180 | 270 }
 export type Plot =
   | { readonly kind: 'axes'; readonly rows: Rows; readonly groups: NonEmpty<Group>; readonly first: Axes; readonly second?: Axes | undefined }
   | { readonly kind: 'dots'; readonly sized: boolean; readonly style: string; readonly series: NonEmpty<Dots>; readonly first: Axes; readonly scale?: number | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
-  | { readonly kind: 'pie'; readonly rows: Rows; readonly shown: Line; readonly notShown: readonly Line[]; readonly turned: number; readonly varied: boolean; readonly kept: readonly Element[] }
-  | { readonly kind: 'rings'; readonly rows: Rows; readonly series: NonEmpty<Line>; readonly hole: number; readonly turned: number; readonly varied: boolean; readonly kept: readonly Element[] }
+  | { readonly kind: 'pie'; readonly rows: Rows; readonly shown: Line; readonly notShown: readonly Line[]; readonly turned: number; readonly pin?: SlicePin | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
+  | { readonly kind: 'rings'; readonly rows: Rows; readonly series: NonEmpty<Line>; readonly hole: number; readonly turned: number; readonly pin?: SlicePin | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
 
 export interface Legend {
   readonly side: 'right' | 'left' | 'top' | 'bottom' | 'corner'

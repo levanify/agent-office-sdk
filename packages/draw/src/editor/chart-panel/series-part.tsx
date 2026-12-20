@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Colours } from '../colours.tsx'
 import { Amount, Chosen, Entry, Part, Tick, Written } from '../panel-fields.tsx'
 import { IconPress, Press } from '../press.tsx'
-import { addSeries, moveSeries, removeSeries, setSeries } from './chart-edits.ts'
+import { addSeries, moveSeries, removeSeries, setChartStyle, setSeries } from './chart-edits.ts'
 import { chartInkFor, shownInk } from './chart-ink.ts'
 import type { Charted } from './chart-panel.tsx'
 
@@ -46,6 +46,7 @@ export function MarkPart({ picked: initialMark, facts, chart, off, theme, send }
     <div className="ao-pair">{facts.series.length < 2 ? null : <Chosen says="In" value={String(n)} options={facts.series.map((s, i) => ({ value: String(i + 1), says: s.name }))} onChoose={(value) => { setSeriesShown(Number(value) - 1) }} />}{points.length > mostMarks ? <Amount key={`${n} point`} says={round ? 'Slice' : 'Mark'} value={at} least={1} most={points.length} off={false} onDone={(value) => { if (Number.isInteger(value)) setPoint(value - 1) }} /> : <Chosen says={round ? 'Slice' : 'Mark'} value={String(at)} options={points.map((p, i) => ({ value: String(i + 1), says: p === '' ? `Number ${i + 1}` : p }))} onChoose={(value) => { setPoint(Number(value) - 1) }} />}</div>
     <div className="ao-row"><span>Colour</span><Colours says={round ? 'Colour of the slice' : 'Colour of the mark'} icon="fill" value={undefined} none="As the series" off={off} theme={theme.map((t) => t.colour)} onChoose={(colour) => { set({ colour: colour === null ? null : chartInkFor(theme, colour) }, 'Colour of one mark') }} /></div>
     <Written key={`${n} ${at}`} says="Its own label" value="" hint="As the series" off={off} onDone={(label) => { if (label.trim() !== '') set({ label }, 'Label of one mark') }} />
+    {round && (facts.kind !== 'pie' || n === 1) ? <Chosen says="Pin slice end" off={off} value={facts.slicePin?.series === n && facts.slicePin.point === at ? String(facts.slicePin.endAt) : 'none'} options={[{ value: 'none', says: 'Free' }, { value: '0', says: 'Top' }, { value: '90', says: 'Right' }, { value: '180', says: 'Bottom' }, { value: '270', says: 'Left' }]} onChoose={(end) => { send([setChartStyle(chart, { slicePin: end === 'none' ? null : { series: n, point: at, endAt: Number(end) } })], 'Align slice end') }} /> : null}
     {round ? <Amount key={`${n} ${at} apart`} says="Apart from the rest" unit="%" value={undefined} least={0} most={400} off={off} onDone={(apart) => { set({ apart }, 'Move a slice out') }} /> : null}
   </Part>
 }

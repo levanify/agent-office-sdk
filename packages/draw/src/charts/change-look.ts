@@ -6,7 +6,7 @@ import { child, element, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
 import { drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
-import type { CellTexts, ChartSpec, Dots, LabelContent, LabelPlace, Labels, Legend, Line, Name, Plot, PointLabel, PointStyle } from './chart-spec.ts'
+import type { CellTexts, ChartSpec, Dots, LabelContent, LabelPlace, Labels, Legend, Line, Name, Plot, PointLabel, PointStyle, SlicePin } from './chart-spec.ts'
 import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
 import { chartTitle, faint, legendAt, markerOf, noMarker, plainLabels, seriesColour, type House } from './defaults.ts'
 import { settled } from './derived.ts'
@@ -141,6 +141,7 @@ export interface StyleChange {
   readonly size?: number | undefined
   readonly font?: string | undefined
   readonly hole?: number | undefined
+  readonly slicePin?: SlicePin | null | undefined
   readonly turned?: number | undefined
   readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks?: ChartSpec['blanks'] | undefined
@@ -159,8 +160,11 @@ export function withStyle(chart: Chart, change: StyleChange, house: House, shown
   }
   const bars = (kind: string): boolean => kind === 'column' || kind === 'bar'
   if (plot.kind === 'axes') plot = { ...plot, groups: each(plot.groups, (g) => (bars(g.kind) ? { ...g, gap: change.gap ?? g.gap, overlap: change.overlap ?? g.overlap } : g)) }
-  if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole, turned: change.turned ?? plot.turned }
-  if (plot.kind === 'pie') plot = { ...plot, turned: change.turned ?? plot.turned }
+  if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole }
+  if (plot.kind === 'pie' || plot.kind === 'rings') {
+    const pin = change.slicePin === undefined && change.turned === undefined ? plot.pin : change.slicePin ?? undefined
+    plot = { ...plot, pin, turned: change.turned ?? plot.turned }
+  }
   if (change.gridlines !== undefined && (plot.kind === 'axes' || plot.kind === 'dots')) { const grid = change.gridlines === 'none' ? undefined : { look: withLine(undefined, { colour: change.gridlines === 'quiet' ? faint : change.gridlines, width: 0.5 }) }; plot = { ...plot, first: { ...plot.first, y: { ...plot.first.y, grid } } } }
   const look = change.background === undefined ? spec.look : withFill(spec.look, change.background), text = change.size === undefined && change.font === undefined ? spec.words : withWords(spec.words, { size: change.size, font: change.font }), { colours = [] } = change
   const keptInside = change.areaBlanks === undefined ? spec.keptInside : withAreaBlanks(spec.keptInside, change.areaBlanks)
