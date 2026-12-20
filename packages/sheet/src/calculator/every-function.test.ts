@@ -1,3 +1,4 @@
+import { roundingExamples } from './rounding-examples.data.ts'
 import { productExamples } from './product-examples.data.ts'
 import { selectionExamples } from './selection-examples.data.ts'
 import { unicodeExamples } from './unicode-examples.data.ts'
@@ -79,4 +80,36 @@ it('N05 checks PERMUT against independent integer products [cap:FN-PERMUT]', () 
 
 it('N05 checks PERMUTATIONA against independent integer products [cap:FN-PERMUTATIONA]', () => {
   for (const [formula, answer] of productExamples.PERMUTATIONA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares EVEN against independent numeric examples [cap:FN-EVEN]', () => {
+  for (const [formula, answer] of roundingExamples['EVEN']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares ODD against independent numeric examples [cap:FN-ODD]', () => {
+  for (const [formula, answer] of roundingExamples['ODD']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares CEILING.PRECISE against independent numeric examples [cap:FN-CEILING_PRECISE]', () => {
+  for (const [formula, answer] of roundingExamples['CEILING.PRECISE']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]', () => {
+  for (const [formula, answer] of roundingExamples['ISO.CEILING']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares FLOOR.PRECISE against independent numeric examples [cap:FN-FLOOR_PRECISE]', () => {
+  for (const [formula, answer] of roundingExamples['FLOOR.PRECISE']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]', () => {
+  for (const [formula, answer] of roundingExamples['DEGREES']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares RADIANS against independent numeric examples [cap:FN-RADIANS]', () => {
+  for (const [formula, answer] of roundingExamples['RADIANS']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SQRTPI against independent numeric examples [cap:FN-SQRTPI]', () => {
+  for (const [formula, answer] of roundingExamples['SQRTPI']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
