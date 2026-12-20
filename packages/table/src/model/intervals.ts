@@ -12,12 +12,12 @@ export interface Interval { readonly id: string; readonly start: number; readonl
 export interface Span { readonly id: string; readonly start: string; readonly end: string }
 export const invalidDates = () => refuse('invalid', 'Choose two distinct date fields and a valid inclusive date range')
 
-function day(input: string) {
+export function day(input: string) {
   if (!calendarDay.safeParse(input).success) return undefined
   const year = Number(input.slice(0, 4)), month = Number(input.slice(5, 7)), day = Number(input.slice(8, 10))
   return new Date(0).setUTCFullYear(year, month - 1, day) / dayLength
 }
-function format(value: number) {
+export function format(value: number) {
   if (!Number.isSafeInteger(value) || Math.abs(value) > 100_000_000) return undefined
   const text = new Date(value * dayLength).toISOString().slice(0, 10)
   return calendarDay.safeParse(text).success ? text : undefined

@@ -1,3 +1,5 @@
+import { recurrence, openRecurrence } from './file/recurrence.ts'
+export type { Recurrence } from './file/recurrence.ts'
 import { workflow, openWorkflow } from './read/workflow.ts'
 export type { WorkflowAccess } from './read/workflow.ts'
 export type { Workflow } from './model/workflow.ts'
@@ -127,7 +129,7 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
-  workflow, openWorkflow,
+  workflow, openWorkflow, recurrence, openRecurrence,
   auditFields: (input: Sequence, source: () => AuditHistory | undefined) => auditFields(records, input, source),
   history,
   authorize,
