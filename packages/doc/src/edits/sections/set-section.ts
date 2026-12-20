@@ -44,6 +44,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
     const all = one === undefined ? doc.sections : [one]
     for (const s of all) {
       const shape = pageShape(change(s.properties)), wide = shape.width - shape.left - shape.right, tall = shape.height - Math.abs(shape.top) - Math.abs(shape.bottom)
+      const required = shape.columns.reduce((sum, c, i) => sum + c.width + (i + 1 === shape.columns.length ? 0 : c.after), 0)
+      if (twips(required) > twips(wide)) return refuse('invalid', `The columns in section ${s.number} do not fit between the margins`)
       if (wide < 36 || tall < 36 || shape.columns.some((c) => c.width < 24)) return refuse('invalid', `The margins and columns leave no room for text in section ${s.number}: ${Math.round(wide)} by ${Math.round(tall)} points`)
     }
     if (input.mirror !== undefined) {
