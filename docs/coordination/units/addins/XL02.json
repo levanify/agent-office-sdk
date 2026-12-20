@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "817a5754d1a78502df6cde840a35e764db6e9386964288823712d03a48695c3a"
+      "digest": "e1c3d3c7b64bdaa2d78b7df4f90b89fc8fd3a6b19f93e9889e4ea09952e73a82"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "31f525decc4fa64c1809d2e8bb1d82b06682d291c6abb638951370b900b43425"
+      "digest": "417f7653588a4b5654c73f1baf00467a84f33806f996589fbd1d9203cf8582c6"
     }
   ],
   "tests": [

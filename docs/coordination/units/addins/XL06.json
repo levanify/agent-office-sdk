@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "093f96384ee379a3173158ef38a1397878475a1f6f36f5464189f31a7b6177ac"
+      "digest": "c026d5d2c1d49eac2ec49bc8e2293bd4a46f691863b12312adb8bc3b85fbab28"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "31f525decc4fa64c1809d2e8bb1d82b06682d291c6abb638951370b900b43425"
+      "digest": "417f7653588a4b5654c73f1baf00467a84f33806f996589fbd1d9203cf8582c6"
     },
     {
       "path": "packages/office-addins/powerpoint.xml",
