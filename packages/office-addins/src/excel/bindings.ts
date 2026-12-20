@@ -127,11 +127,26 @@ export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported:
       if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
       if (slot.state === 'bound') return mapped
       if (!writable()) return denied()
+      const reservation = async () => {
+        const item = slot.bindings.getItemOrNullObject(slot.key), record = slot.settings.getItemOrNullObject(slot.key)
+        item.load('type')
+        record.load('value')
+        await context.sync()
+        if (!writable()) return denied()
+        if (!approved(preview) || item.isNullObject || item.type !== 'Range' || !record.isNullObject) return changed()
+        return item
+      }
       slot.bindings.add(range, 'Range', slot.key)
-      await context.sync()
+      const item = await reservation()
+      if (isRefusal(item)) return item
+      const reserved = await readRange(item.getRange(), reservation)
+      if (isRefusal(reserved)) return reserved
+      if (!approved(preview) || JSON.stringify(reserved) !== JSON.stringify(preview)) return changed()
       if (!writable()) return denied()
       slot.settings.add(slot.key, encoded)
-      await context.sync()
+      const confirmed = await resolve(context, saved.binding)
+      if (!writable()) return denied()
+      if (!approved(preview) || isRefusal(confirmed) || confirmed.state !== 'bound' || JSON.stringify(confirmed.saved) !== encoded) return changed()
       return mapped
     })
   }
