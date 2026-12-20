@@ -7,7 +7,7 @@ import { openChart } from '../../charts/chart-files.ts'
 import { barSpacing } from '../../charts/chart-scales.ts'
 import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, LineBlanks, Rows } from '../../charts/chart-spec.ts'
-import type { Chart } from '../../charts/chart.ts'
+import { clustered, type Chart } from '../../charts/chart.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
@@ -34,6 +34,7 @@ export interface ChartFacts {
   readonly slicePin?: { readonly series: number; readonly point: number; readonly endAt: number }
   readonly bubbleSize?: BubbleSizing['bubbleSize']
   readonly bubbleScale?: number
+  readonly alignClusterLabels?: boolean
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
   readonly axes: Readonly<Partial<Record<AxisName, AxisFacts>>>
@@ -111,6 +112,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   return {
+    ...(plot.kind === 'axes' && plot.groups.some(clustered) ? { alignClusterLabels: spec.alignClusterLabels ?? false } : {}),
     ...(pin === undefined ? {} : { slicePin: { series: shownSeries(spec).findIndex((s) => s.number === pin.series) + 1, point: row(pin.key), endAt: pin.endAt } }),
     ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),
     editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: spacing?.gap,

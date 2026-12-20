@@ -137,6 +137,7 @@ export interface Straight { readonly series: number; readonly averageOf?: number
 export interface Pareto { readonly threshold?: number | undefined }
 
 export interface ChartSpec {
+  readonly alignClusterLabels?: boolean | undefined
   readonly pareto?: Pareto | undefined
   readonly plot: Plot
   readonly title?: Title | undefined

@@ -40,6 +40,7 @@ function Look({ facts, chart, off, theme, send }: Charted): ReactNode {
       <Chosen says="Size represents" value={facts.bubbleSize} options={[{ value: 'area', says: 'Area' }, { value: 'diameter', says: 'Diameter' }]} off={off} onChoose={(bubbleSize) => { set({ bubbleSize }, 'Bubble sizing') }} />
       <Amount says="Bubble scale" unit="%" value={facts.bubbleScale} off={off} least={0} most={300} onDone={(bubbleScale) => { set({ bubbleScale }, 'Scale bubbles') }} />
     </div>}
+    {facts.alignClusterLabels === undefined ? null : <Tick says="Align outside labels" on={facts.alignClusterLabels} off={off} onTurn={(alignClusterLabels) => { set({ alignClusterLabels }, 'Align outside labels') }} />}
     {facts.gap === undefined ? null : <div className="ao-pair"><Amount says="Between the bars" unit="%" value={facts.gap} off={off} least={0} most={500} onDone={(gap) => { set({ gap }, 'Room between the bars') }} /><Amount says="Overlap" unit="%" value={facts.overlap ?? 0} off={off} least={-100} most={100} onDone={(overlap) => { set({ overlap }, 'Overlap of the bars') }} /></div>}
     {facts.turned === undefined ? null : <div className="ao-pair"><Amount says="First slice starts at" unit="°" value={facts.turned} off={off} least={0} most={360} onDone={(turned) => { set({ turned }, 'Turn the chart') }} />{facts.hole === undefined ? null : <Amount says="Hole" unit="%" value={facts.hole} off={off} least={0} most={90} onDone={(hole) => { set({ hole }, 'Hole of the ring') }} />}</div>}
   </Part>

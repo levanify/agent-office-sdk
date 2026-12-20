@@ -4,12 +4,12 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
-import { seriesOf } from './chart.ts'
+import { clustered, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { chartTargets, type ChartTarget } from './chart-targets.ts'
 import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
-import { drawBars, type Drawn } from './draw-bars.ts'
-import { LabelPainter } from './draw-data-labels.ts'
+import { drawBars, type Drawn, type Mark } from './draw-bars.ts'
+import { alignedLabels, LabelPainter, type ReadyLabel } from './draw-data-labels.ts'
 import { legendFor } from './draw-legend.ts'
 import { drawAreas, drawDots, drawLines } from './draw-lines.ts'
 import { drawRound } from './draw-pies.ts'
@@ -47,14 +47,21 @@ function drawGroups(plot: Extract<Plot, { readonly kind: 'axes' }>, space: PlotS
   })
 }
 function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): readonly Instruction[] {
-  const { plot } = spec, list = shownSeries(spec), all = seriesOf(spec), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i, spec.from1904))
-  return drawn.flatMap((d) => d.marks).flatMap((m) => {
-    const series = all.find((s) => s.number === m.series)
-    if (series?.labels === undefined) return []
+  const { plot } = spec, list = shownSeries(spec), all = new Map(seriesOf(spec).map((s) => [s.number, { series: s, name: nameOf(s, list.indexOf(s)) }])), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i, spec.from1904))
+  const ready = (m: Mark): ReadyLabel | undefined => {
+    const item = all.get(m.series)
+    if (item === undefined) return undefined
+    const { series, name } = item
+    if (series.labels === undefined) return undefined
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
     const category = dots !== undefined ? shownAt(dots.x, m.row, spec.from1904) : texts[m.row] ?? ''
-    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: 0, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
-    return ready === undefined ? [] : labels.draw(ready)
+    return key === undefined ? undefined : labels.ready({ series, name, key, row: m.row, category, value: values, blank: 0, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
+  }
+  const align = spec.alignClusterLabels === true && plot.kind === 'axes' ? new Set(plot.groups.filter(clustered).flatMap((g) => g.series.map((s) => s.number))) : undefined
+  return drawn.flatMap(({ marks }) => {
+    if (align === undefined || marks[0] === undefined || !align.has(marks[0].series)) return marks.flatMap((m) => { const label = ready(m); return label === undefined ? [] : labels.draw(label) })
+    const items = marks.flatMap((m) => { const label = ready(m); return label === undefined ? [] : [{ row: m.row, label }] })
+    return alignedLabels(items).flatMap((label) => labels.draw(label))
   })
 }
 function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<DrawnChart, 'instructions' | 'targets'> {

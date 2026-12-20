@@ -25,6 +25,7 @@ export const linesOf = (spec: HasPlot): readonly Line[] => {
 export const dotsOf = (spec: HasPlot): readonly Dots[] => (spec.plot.kind === 'dots' ? spec.plot.series : [])
 export const seriesOf = (spec: HasPlot): readonly (Line | Dots)[] => [...linesOf(spec), ...dotsOf(spec)]
 export const rowsOf = (spec: HasPlot): Rows | undefined => (spec.plot.kind === 'dots' ? undefined : spec.plot.rows)
+export const clustered = (g: Group): boolean => (g.kind === 'column' || g.kind === 'bar') && g.stack === 'none' && g.series.length > 1
 export const drawnAs = (group: Pick<Group, 'kind' | 'stack'>): Drawn => (group.stack !== 'none' && (group.kind === 'column' || group.kind === 'bar') ? `stacked ${group.kind}` : group.kind)
 export const ruleOf = (group: Pick<Group, 'kind' | 'stack'>): KindRule => kindRules[drawnAs(group)]
 

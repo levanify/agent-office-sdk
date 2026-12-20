@@ -3,7 +3,7 @@ import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import type { Chart } from './chart.ts'
 import { barSpacing } from './chart-scales.ts'
-import { drawnAs } from './chart.ts'
+import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
 import { derivedNumbers } from './derived.ts'
@@ -27,8 +27,9 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
     if (fit === 'linear' || errors) notes.push([nameOf(series, index), ...(fit === 'linear' ? ['linear fit'] : []), ...(errors ? ['error bars ' + amounts] : [])].join(' · '))
   }
   if (plot.kind === 'axes') {
+    if (spec.alignClusterLabels === true && plot.groups.some(clustered)) notes.push('Outside labels align by cluster · Office positions them individually')
     for (const group of plot.groups) {
-      if (group.stack !== 'none' || (group.kind !== 'column' && group.kind !== 'bar') || group.series.length < 2) continue
+      if (!clustered(group)) continue
       const { gap, overlap } = barSpacing(group)
       if (gap === clusterSpacing.gap && overlap === clusterSpacing.overlap) continue
       notes.push(`Clustered ${group.kind}s on the ${group.on} axis · gap ${gap}% · overlap ${overlap}%`)
