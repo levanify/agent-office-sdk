@@ -41,6 +41,11 @@ export function sampleCenter(numbers: Numbers) {
   return { origin, scale, middle: sum / numbers.length }
 }
 type Population = 'sample' | 'population'
+export function deviationOfRange(desk: Desk, inputs: readonly Value[], measure: 'absolute' | 'squares'): number | ErrorValue {
+  const numbers = numbersIn(desk, inputs)
+  if (desk.calculationGeneration === 15 && !('error' in numbers) && numbers.length === 0) return failures.number
+  return dispersion(numbers, measure)
+}
 export function dispersion(numbers: Numbers | ErrorValue, measure: 'absolute' | 'squares' | 'variance' | 'deviation', of: Population = 'population'): number | ErrorValue {
   if ('error' in numbers) return numbers
   const count = of === 'sample' ? numbers.length - 1 : numbers.length
