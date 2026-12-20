@@ -102,8 +102,14 @@ export function withParagraphStyle(settings: Element, style: ParagraphStyleInput
     next = merged(next, 'w:spacing', lineSpacing === null ? { 'w:line': undefined, 'w:lineRule': undefined } : typeof lineSpacing === 'number' ? { 'w:line': Math.round(lineSpacing * 240), 'w:lineRule': 'auto' } : { 'w:line': twips(lineSpacing.points), 'w:lineRule': 'exact' })
   }
   if (style.indent !== undefined) next = merged(next, 'w:ind', { 'w:left': wide(style.indent), 'w:leftChars': undefined, 'w:start': undefined, 'w:startChars': undefined })
-  if (style.hanging !== undefined) next = merged(next, 'w:ind', { 'w:hanging': wide(style.hanging), 'w:hangingChars': undefined, 'w:firstLine': undefined, 'w:firstLineChars': undefined })
-  if (style.firstLine !== undefined) next = merged(next, 'w:ind', { 'w:firstLine': wide(style.firstLine), 'w:firstLineChars': undefined, 'w:hanging': undefined, 'w:hangingChars': undefined })
+  if (style.hanging !== undefined || style.firstLine !== undefined) {
+    const hanging = typeof style.firstLine === 'number' ? null : style.hanging
+    const first = typeof hanging === 'number' ? null : style.firstLine
+    next = merged(next, 'w:ind', {
+      ...(hanging === undefined ? {} : { 'w:hanging': wide(hanging), 'w:hangingChars': undefined }),
+      ...(first === undefined ? {} : { 'w:firstLine': wide(first), 'w:firstLineChars': undefined }),
+    })
+  }
   if (style.fill !== undefined) next = style.fill === null ? drop(next, 'w:shd') : put(next, shading(theme, style.fill))
   for (const [name, line] of [['w:top', style.lineAbove], ['w:bottom', style.lineBelow]] as const) {
     if (line === undefined) continue
