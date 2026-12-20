@@ -69,14 +69,14 @@ export function betaArea(desk: Desk, a: number, b: number, x: number, y: number,
   return upper ? 1 - tail : tail
 }
 
-function coordinates(logOdds: number) {
+export function betaCoordinates(logOdds: number) {
   const common = -logOnePlus(exponent(-Math.abs(logOdds)))
   const logX = common + Math.min(0, logOdds), logY = common - Math.max(0, logOdds)
   return { x: exponent(logX), y: exponent(logY), logX, logY }
 }
 
 function onInterval(logOdds: number, start: number, end: number) {
-  const { x, y, logX, logY } = coordinates(logOdds)
+  const { x, y, logX, logY } = betaCoordinates(logOdds)
   const width = end - start
   if (!Number.isFinite(width)) return start * y + end * x
   if (x <= y) return start + (x < 2.2250738585072014e-308 ? exponent(logX + logarithm(width)) : x * width)
@@ -94,7 +94,7 @@ export function betaQuantile(desk: Desk, area: number, alpha: number, beta: numb
     desk.spend(1)
     const middle = (low + high) / 2
     if (middle === low || middle === high) break
-    const { x, y, logX, logY } = coordinates(middle)
+    const { x, y, logX, logY } = betaCoordinates(middle)
     const found = betaArea(desk, a, b, x, y, logBetaKernel(a, b, x, y, logX, logY))
     if (typeof found !== 'number') return found
     if (found === target) return onInterval(upper ? -middle : middle, start, end)
