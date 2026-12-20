@@ -45,9 +45,20 @@ if (existsSync(office)) await oldOnes()
 else console.log('LibreOffice is not here, so the old workbooks were not read')
 console.table(Object.fromEntries([...count].sort(([a], [b]) => a < b ? -1 : 1)))
 for (const line of shown.slice(0, Number(process.env.SHOWN ?? 60))) console.log(line)
-for (const line of wrong.slice(0, 60)) console.log(`PROBLEM  ${line}`)
-const names = functionNames(), few = wanted.length > 0 || process.env.FOLDER !== undefined ? [] : tooFew(names, (f) => answers.count(f))
+const names = functionNames().filter((name) => name !== 'QUERY'), few = wanted.length > 0 || process.env.FOLDER !== undefined ? [] : tooFew(names, (f) => answers.count(f))
+if (wanted.length === 0 || wanted.includes('QUERY')) {
+  const { queryCasesFromSqlite, queryCells } = await import('../../sheet/src/calculator/query-cases.data.ts')
+  const { resultOfFormula } = await import('../../sheet/src/calculator/worked-workbook.ts')
+  const verified = new Set()
+  for (const [formula, expected] of queryCasesFromSqlite) {
+    if (resultOfFormula(formula, queryCells) === expected) verified.add(formula)
+    else wrong.push('QUERY disagreed with SQLite for ' + formula)
+  }
+  console.log('QUERY extension, ' + verified.size + ' distinct answers verified against SQLite')
+  if (verified.size < least('QUERY')) few.push('QUERY needs at least ' + least('QUERY') + ' distinct SQLite answers')
+}
 if (process.env.COUNTS === 'yes') console.log(names.map((f) => `${f} ${answers.count(f)}/${least(f)}`).join('  '))
+for (const line of wrong.slice(0, 60)) console.log(`PROBLEM  ${line}`)
 for (const line of few) console.log(`TOO FEW  ${line}`)
 console.log(`${opened} workbooks that Excel saved, ${wrong.length} differences without an explanation`)
 process.exitCode = wrong.length === 0 && few.length === 0 && opened > 0 ? 0 : 1

@@ -1,0 +1,23 @@
+export const queryCells = {'A1': 'W', 'B1': 18, 'C1': 1, 'A2': 'E', 'B2': 2, 'C2': 1, 'A3': 'E', 'B3': 10, 'C3': 0, 'A4': 'N', 'B4': 4, 'C4': 1, 'A5': 'W', 'B5': 9, 'C5': 0, 'A6': 'E', 'B6': 3, 'C6': 1} as const
+export const queryCasesFromSqlite: readonly (readonly [string, number])[] = [
+  [`QUERY(A1:C6,"select sum(B)")`, 46],
+  [`QUERY(A1:C6,"select sum(B) where C = 1")`, 27],
+  [`QUERY(A1:C6,"select sum(B) where A <> 'W'")`, 19],
+  [`QUERY(A1:C6,"select sum(B) where A = 'E' and C = 1")`, 5],
+  [`QUERY(A1:C6,"select count(A)")`, 6],
+  [`QUERY(A1:C6,"select count(A) where C = 1")`, 4],
+  [`QUERY(A1:C6,"select count(A) where A <> 'W'")`, 4],
+  [`QUERY(A1:C6,"select count(A) where A = 'E' and C = 1")`, 2],
+  [`QUERY(A1:C6,"select max(B)")`, 18],
+  [`QUERY(A1:C6,"select max(B) where C = 1")`, 18],
+  [`QUERY(A1:C6,"select max(B) where A <> 'W'")`, 10],
+  [`QUERY(A1:C6,"select max(B) where A = 'E' and C = 1")`, 3],
+  [`QUERY(A1:C6,"select min(B)")`, 2],
+  [`QUERY(A1:C6,"select min(B) where C = 1")`, 2],
+  [`QUERY(A1:C6,"select min(B) where A <> 'W'")`, 2],
+  [`QUERY(A1:C6,"select min(B) where A = 'E' and C = 1")`, 2],
+  [`QUERY(A1:C6,"select avg(B)")`, 7.666666666666667],
+  [`QUERY(A1:C6,"select avg(B) where C = 1")`, 6.75],
+  [`QUERY(A1:C6,"select avg(B) where A <> 'W'")`, 4.75],
+  [`QUERY(A1:C6,"select avg(B) where A = 'E' and C = 1")`, 2.5],
+]

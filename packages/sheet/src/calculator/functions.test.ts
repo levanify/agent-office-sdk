@@ -1,3 +1,4 @@
+import { queryCasesFromSqlite, queryCells } from './query-cases.data.ts'
 import { describe, expect, it } from 'vitest'
 import { datesCases } from './dates-cases.data.ts'
 import { datesPublishedCases } from './dates-published-cases.data.ts'
@@ -98,7 +99,26 @@ const cases: { readonly [name: string]: readonly Case[] } = {
 }
 const inputs = { number: '1', strict: '1', text: '"a"', truth: 'TRUE', value: '1', values: 'A1:A3', array: '{1,2}', arrays: '{1,2}', range: 'A1:A3', lambda: 'LAMBDA(x,x)', later: '1' } as const
 
-const proven = new Set([cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeCases].flatMap((table) => Object.keys(table)))
+const queryCases: readonly Case[] = [
+  [`QUERY(A1:C3,"select B where C = 'Bob'")`, 20],
+  ['QUERY(A1:C3,"select Col2 where A > 1 order by B desc limit 1")', 30],
+  ['QUERY(A1:C3,"select A where B > 40")', '#N/A'],
+  ['QUERY(A1:C3,"select avg(B) where A > 1")', 25],
+  ['QUERY(A1:C3,"select sum(B) where A >= 1 and B < 30")', 30],
+  ['QUERY(A1:C3,"select B, sum(A)")', '#VALUE!'],
+  ['QUERY(A1:C3,"select D")', '#REF!'],
+  ['QUERY(A1:C3,"select A order by A limit -1")', '#VALUE!'],
+  ['QUERY(A1:C3,"select sum(A) from Sheet2")', '#VALUE!'],
+  ['QUERY(A1:C3,"select sum(A); select B")', '#VALUE!'],
+  [`QUERY(A1:C3,"select A where C = 'Bob")`, '#VALUE!'],
+  ['INDEX(QUERY(A1:B4,"select count(A),sum(B)"),1,2)', 60],
+  ['INDEX(QUERY(A1:B4,"select min(B),max(B) where A is not null"),1,2)', 30],
+  ['INDEX(QUERY(A1:C3,"select * order by B desc"),1,3)', 'Cy'],
+  ['QUERY(A1:B4,"select A where A = TRUE")', '#N/A'],
+  ['QUERY(A1:B4,"select A where A = 1",2)', '#VALUE!'],
+]
+
+const proven = new Set([{ QUERY: queryCasesFromSqlite }, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
@@ -125,4 +145,13 @@ describe('functions', () => {
   it('N05 gives no number when there are too few or too many inputs', () => {
     expect(['ABS()', 'ABS(1,2)', 'SUMIFS(A1:A3,A1:A3)', 'TODAY(1)'].map((f) => resultOfFormula(f, cells))).toEqual(['#VALUE!', '#VALUE!', '#VALUE!', '#VALUE!'])
   })
+})
+
+it('N05 S02 queries only the supplied array with typed comparisons and explicit group keys', () => {
+  expect(queryCases.map(([formula]) => [formula, resultOfFormula(formula, cells)])).toEqual(queryCases)
+})
+
+it('N22 N05 matches SQLite on filtered totals for the QUERY extension', () => {
+  expect(new Set(queryCasesFromSqlite.map(([formula]) => formula)).size).toBeGreaterThanOrEqual(12)
+  expect(queryCasesFromSqlite.map(([formula]) => [formula, resultOfFormula(formula, queryCells)])).toEqual(queryCasesFromSqlite)
 })

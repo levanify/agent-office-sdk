@@ -286,6 +286,26 @@ async function plantedMistakes() {
 }
 const { rules, typingRules, charts, model, living, percentages, keysBack, reach, stillTabs, chartPlace } = panelChecks({ test, quiet, goTo, keys, received, keptCells, seenCells })
 const groups = {
+  query: async () => {
+    await open('empty', async (page) => {
+      const put = async (address, value) => { await goTo(page, address); await page.keyboard.type(value); await page.keyboard.press('Enter'); await quiet(page) }
+      await put('A1', 'West')
+      await put('A2', 'East')
+      await put('A3', 'West')
+      await put('B1', '10')
+      await put('B2', '12')
+      await put('B3', '5')
+      await put('D1', '=QUERY(A1:B3,"select A,sum(B) group by A order by sum(B) desc")')
+      const initial = await seenCells(page)
+      test(initial.D1 === 'West' && initial.E1 === '15' && initial.D2 === 'East' && initial.E2 === '12', 'N05 the editor spills two grouped totals')
+      await put('B2', '20')
+      const after = await seenCells(page)
+      test(after.D1 === 'East' && after.E1 === '20' && after.D2 === 'West' && after.E2 === '15', 'N05 editing a source changes both ranks')
+      await keys(page, 'Mod+z')
+      await quiet(page)
+      test(same(await seenCells(page), initial), 'N05 undo restores the original spill')
+    })
+  },
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
     for (const seed of process.argv[3]?.split(',').map(Number) ?? [11, 12, 13]) { const r = await walk(served, Number(process.argv[4] ?? 150), seed); test(r.what === undefined, r.what === undefined ? `${r.steps} steps from ${seed}: chosen cell, texts, formula bar and server agree, ${r.texts} texts read out of ${r.pictures} pictures are those of the ledger, and each picture equals the file opened anew` : `${r.what}, after ${r.did}`) }
