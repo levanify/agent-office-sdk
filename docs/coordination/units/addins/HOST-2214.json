@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "315055e952092fa3163cad8c0aedcb51105d10404e724539b868b774b6b59561"
+      "digest": "62db2a1581dbfe20713f07cb68598b9680af14f61c650b827213939ce10428aa"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "c60b6c3e5f7b47d717f34a362c599e6c2b2591ea9e9f85ef348f34433035f133"
+      "digest": "767551e78f0617adbc801eea8e2078c3d734f830e71fb5d80351f943dbfe6842"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -29,6 +29,29 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/eligibility.test.ts",
+      "title": "H01 checks every registered Excel chart before granting insertion without consuming the source [cap:HOST-2214]",
+      "digest": "7c9ed7286eb7750ef6ccd09ccdc77743bcb09c4112fb4c8d212581906530afb4",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "permissions",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/eligibility.test.ts",
+      "title": "H01 shows why a native Excel choice is disabled in the built pane [cap:HOST-2214]",
+      "digest": "7c9ed7286eb7750ef6ccd09ccdc77743bcb09c4112fb4c8d212581906530afb4",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "regression"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/native.test.ts",
       "title": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]",
@@ -60,13 +83,14 @@
     }
   ],
   "results": {
-    "passed": 3,
+    "passed": 5,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Requested Line from a signed host range and actual XLSX signed data",
+    "Local worksheet eligibility for all 14 chart types against numeric and text-only input. A Vite-built Chromium pane retained the chosen bubble chart after the source added sizes, then disabled another insertion until a fresh review.",
     "A separate public WorkbookSession authored a synthetic signed line chart, exported XLSX bytes and reimported them. Trend chart description and both source values matched.",
     "Simulated host regression. H01 reports uncertain native creation for blank chart names without retry"
   ],
@@ -93,6 +117,10 @@
     {
       "commit": "8075362292f242fbfac01134a66e44be484f97d1",
       "assertion": "Excel returned ColumnClustered for the requested chart type."
+    },
+    {
+      "commit": "03a7f560ca2a79b04776ceb7c3c481694ee2937c",
+      "assertion": "AssertionError: expected false to be true for disabled bubble insertion without a size column. Missing checkInsert method."
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

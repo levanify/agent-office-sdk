@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "315055e952092fa3163cad8c0aedcb51105d10404e724539b868b774b6b59561"
+      "digest": "62db2a1581dbfe20713f07cb68598b9680af14f61c650b827213939ce10428aa"
     },
     {
       "path": "packages/office-addins/src/model/pareto.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "c60b6c3e5f7b47d717f34a362c599e6c2b2591ea9e9f85ef348f34433035f133"
+      "digest": "767551e78f0617adbc801eea8e2078c3d734f830e71fb5d80351f943dbfe6842"
     },
     {
       "path": "packages/office-addins/src/public.ts",

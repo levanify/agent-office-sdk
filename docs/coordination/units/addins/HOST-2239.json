@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "315055e952092fa3163cad8c0aedcb51105d10404e724539b868b774b6b59561"
+      "digest": "62db2a1581dbfe20713f07cb68598b9680af14f61c650b827213939ce10428aa"
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
