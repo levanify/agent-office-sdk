@@ -96,12 +96,16 @@
       "digest": "24c728898bb8030be4c073e11388bf51b11970d1f42052905f5647e20709a4ae"
     },
     {
+      "path": "packages/board/src/edits/margin/add-comment.ts",
+      "digest": "37e2d9bf270de026985a4e2cac56e92d27b6900bae2ff08f5e24fd1997a3cb0a"
+    },
+    {
       "path": "packages/board/src/edits/undo/restore-connector.ts",
       "digest": "b402d27616b187b46f77910a4495459d5e84feb7dd4d436c807ea979182c461c"
     },
     {
       "path": "packages/board/src/edits/undo/restore-flow.ts",
-      "digest": "8a2dcc3bb1fdf9890a1ac1c78035299b13238ec914bf9b8fb6ea26ee89e3c0e7"
+      "digest": "47ad0b727428402fd902c8c4c8b254717c517ba4dafa7f99b243f52a02ed6ba3"
     },
     {
       "path": "packages/board/src/edits/undo/restore-frame.ts",
@@ -117,7 +121,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "9bb98f9be4fdd695bc9e667a3d4769d637dbd0da46b2dc9a05b82e4f1d29d042"
+      "digest": "93eb03d7c09ab57e7c5deb1ab11d84b3a28f5417edc417837c88140fbaa18488"
     },
     {
       "path": "packages/board/src/file/templates.ts",
@@ -169,11 +173,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "f465077c58e7bbaf15d219f73a3a6419a006924834f085304ac6d4f863d09e1b"
+      "digest": "b2c10d5db838c6264cab1b1243fd908193cb8218f2e4746d890e27f38b365090"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "431ba7ecce416b786578028846595c69821230c50fb66aab1ea7b4a79eb83246"
+      "digest": "d195f034202d03d53e7ea6a551ba5ffd11398d135e3e0bde828328e9f81d3e7d"
     },
     {
       "path": "packages/board/src/model/lane.ts",
@@ -205,7 +209,11 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "283c6942eabb6ad570ac3afa570fcabb1c806b3342a59c840814ffe4bff8eb11"
+      "digest": "cd024807a95abc28f0ae80c4061c084b3de401e718d6084ca8e57b1dc8cc44f5"
+    },
+    {
+      "path": "packages/board/src/read/discussions.ts",
+      "digest": "7d0354cc240ede6bfa4427ab551d8e7006a1f991f359aa8389ec0bc2810e388d"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -213,7 +221,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "2b8e9594678f500e5abc92917409fee76c7195dc2f79d0e74774ea7ccdf395b7"
+      "digest": "a3dc9267a1f11add62a571d3034791be0d41d726c14c9278e29b2e0b7fbdf516"
     },
     {
       "path": "packages/table/src/read/cards.ts",
@@ -261,7 +269,7 @@
   "redCommit": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "8e2dae73482b057e8fce1c08c48df2a0b05b5c8c",
+    "build": "ddad9d9f0e0f440307031e81556bb320a561405c",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

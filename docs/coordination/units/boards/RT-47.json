@@ -16,6 +16,10 @@
       "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
     },
     {
+      "path": "packages/table/src/edits/margin/add-comment.ts",
+      "digest": "fccf80261aba704a51712c06f24da1d78865e29da2ab8840e8a66ee4db13760f"
+    },
+    {
       "path": "packages/table/src/edits/records/add-record.ts",
       "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
     },
@@ -93,7 +97,7 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "f0a7ad364b8f4fc041190d5a1fb58eb1c238454b826be2cb51046e367f7bb613"
+      "digest": "798ee3d9d46d406c497f5fc33532e536f992170195bed62a6449cb1f4de38cab"
     },
     {
       "path": "packages/table/src/model/calculations.ts",
@@ -121,11 +125,11 @@
     },
     {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "e1ec47850499d0897ae0c505a9625def20839193920f4ca3e905cfffaf3357f2"
+      "digest": "f2b10983c7a27a637dfc18997f2321bd8e02debbb4a6b942c23b89f7a93f6dfc"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "94688853a853550e6ba50dfaef756058393d826ea7b7dc3cf7a039b84b7d5936"
+      "digest": "243ebc6e1dd0c092372eb149448c55b56e7d250a273f7e57b9cefb75859f30e8"
     },
     {
       "path": "packages/table/src/model/reference.ts",
@@ -141,15 +145,15 @@
     },
     {
       "path": "packages/table/src/model/sync.ts",
-      "digest": "d530701f7fd8a07b2a41ea8ede2654eb9fcb007b96c966af3c4a0d5633545436"
+      "digest": "92709f7ea3ac0d6dc9e9da1072cb7dac902aef3d2860a9c01ca08cc02ea18ab6"
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "0a934f649c4c51297af30155a6a122cf2e01f7432945ef93c115990af7532b62"
+      "digest": "c16eb26d54410d100735c3107adb81a11c479c84939cf2d0470d752b3523a84b"
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "2b8e9594678f500e5abc92917409fee76c7195dc2f79d0e74774ea7ccdf395b7"
+      "digest": "a3dc9267a1f11add62a571d3034791be0d41d726c14c9278e29b2e0b7fbdf516"
     },
     {
       "path": "packages/table/src/read/calculations.ts",
@@ -227,7 +231,7 @@
   "redCommit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "8e2dae73482b057e8fce1c08c48df2a0b05b5c8c",
+    "build": "ddad9d9f0e0f440307031e81556bb320a561405c",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
@@ -244,7 +248,8 @@
   "dependencies": [
     "Main to verify table lockfile and aggregate partial evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
-    "Neutral sheet and chart projections for interop"
+    "Neutral sheet and chart projections for interop",
+    "Main to register @office/draw workspace:* in table lockfile importer"
   ],
   "next": "Bind current recipients and credential verification to the platform share service.",
   "red": [

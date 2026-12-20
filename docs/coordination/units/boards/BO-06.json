@@ -29,15 +29,15 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "9bb98f9be4fdd695bc9e667a3d4769d637dbd0da46b2dc9a05b82e4f1d29d042"
+      "digest": "93eb03d7c09ab57e7c5deb1ab11d84b3a28f5417edc417837c88140fbaa18488"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "f465077c58e7bbaf15d219f73a3a6419a006924834f085304ac6d4f863d09e1b"
+      "digest": "b2c10d5db838c6264cab1b1243fd908193cb8218f2e4746d890e27f38b365090"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "431ba7ecce416b786578028846595c69821230c50fb66aab1ea7b4a79eb83246"
+      "digest": "d195f034202d03d53e7ea6a551ba5ffd11398d135e3e0bde828328e9f81d3e7d"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "283c6942eabb6ad570ac3afa570fcabb1c806b3342a59c840814ffe4bff8eb11"
+      "digest": "cd024807a95abc28f0ae80c4061c084b3de401e718d6084ca8e57b1dc8cc44f5"
     },
     {
       "path": "packages/board/src/edits/connectors/connect-frames.ts",
@@ -93,7 +93,7 @@
     },
     {
       "path": "packages/board/src/edits/undo/restore-flow.ts",
-      "digest": "8a2dcc3bb1fdf9890a1ac1c78035299b13238ec914bf9b8fb6ea26ee89e3c0e7"
+      "digest": "47ad0b727428402fd902c8c4c8b254717c517ba4dafa7f99b243f52a02ed6ba3"
     },
     {
       "path": "packages/board/src/file/templates.ts",
@@ -180,6 +180,10 @@
       "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
     },
     {
+      "path": "packages/board/src/edits/margin/add-comment.ts",
+      "digest": "37e2d9bf270de026985a4e2cac56e92d27b6900bae2ff08f5e24fd1997a3cb0a"
+    },
+    {
       "path": "packages/board/src/file/history.ts",
       "digest": "ed3089fa96bf09e9e32625694ca6d8d8ba46b56715d036310c301d4b8b13daa9"
     },
@@ -206,6 +210,10 @@
     {
       "path": "packages/board/src/model/media.ts",
       "digest": "34c7e261c7a6633139932445801dbe064b2fb9abb216a7c6ce8eebf0c350020e"
+    },
+    {
+      "path": "packages/board/src/read/discussions.ts",
+      "digest": "7d0354cc240ede6bfa4427ab551d8e7006a1f991f359aa8389ec0bc2810e388d"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -244,7 +252,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "8e2dae73482b057e8fce1c08c48df2a0b05b5c8c",
+    "build": "ddad9d9f0e0f440307031e81556bb320a561405c",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
