@@ -427,3 +427,9 @@ Read the outline to confirm the labels. Use placeOnSheet to move a shape or repl
 For a range with headers, pass `by: [{column: 'Team', fill: '#ffc000'}, {column: 'Rank'}]` to sort. Matches come first unless descending is true. For setFilter use `columns: [{column: 'Item', font: '#137044'}]` to keep matching rows. Choose one saved fill or font colour per criterion. Conditional formatting can change the appearance.
 
 For setInputRule pass `rule: {allow: 'checkbox', checked: 'Done', unchecked: 'Pending'}`. Use two distinct short text labels without commas or line breaks. Read the checkbox field on the cell, then use setCells with the chosen literal label. An empty cell starts unchecked. Other spreadsheet apps can use the validation dropdown.
+
+### Preview a text split
+
+On builds that advertise splitText, fetch an object with a one-column place and `split: {delimiter: ',', destination: 'Revenue!J2'}`. Each object carries the destination, the original cell and the proposed text. Check every page for collision entries. Leaving out destination starts at the original column. The first destination row must match the selection.
+
+Send splitText with range and the same delimiter, quote and destination at the previewed revision. The default quote is a double quote. Repeat it inside a quoted field to include a literal quote. An empty quote disables quoting. Fields are text even if they begin with an equals sign. Empty fields clear their cells. Only pass overwrite when replacing all reported collisions is intended.

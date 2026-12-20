@@ -19,13 +19,13 @@ SH-17,Visual indicators,S2,Implemented,unassessed,unassessed,unassessed,unassess
 SH-18,Priority and early exit,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-19,Multi-key ordering,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-20,Condition filters,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-21,Color masks,S2,Missing,partial,unassessed,partial,partial,partial,unassessed,unassessed,S2 SH-21,"Check rendered conditional colours, table banding, row identity, native Excel, editor and service."
+SH-21,Color masks,S2,Missing,partial,unassessed,partial,partial,partial,unassessed,unassessed,S2 4b65d59,"Check rendered conditional colours, table banding, row identity, native Excel, editor and service."
 SH-22,Personal filters,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-23,Color ordering,S2,Missing,partial,unassessed,partial,partial,partial,unassessed,unassessed,S2 SH-23,"Verify rendered conditional colours, linked row identity, native Excel, editor and service."
+SH-23,Color ordering,S2,Missing,partial,unassessed,partial,partial,partial,unassessed,unassessed,S2 275f24f,"Verify rendered conditional colours, linked row identity, native Excel, editor and service."
 SH-24,Validation and dropdowns,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-25,Custom checkbox values,S2,Missing,partial,partial,partial,partial,partial,partial,partial,S2 SH-25,Extend checkbox values to non-text scalars and test Excel save and reopen with extension metadata.
+SH-25,Custom checkbox values,S2,Missing,partial,partial,partial,partial,partial,partial,partial,S2 ff7cfcc,Extend checkbox values to non-text scalars and test Excel save and reopen with extension metadata.
 SH-26,Duplicate removal,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-27,Delimited splitting,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-27,Delimited splitting,S2,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S2 cc95331,"Confirm rollout after contract approval. Check native Excel and additional delimiters, links and validation failures."
 SH-28,Whitespace cleanup,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-29,Table design,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-30,Table formulas,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
