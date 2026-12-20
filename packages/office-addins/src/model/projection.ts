@@ -15,10 +15,11 @@ const request = location.extend({
 const model = request.extend({
   sheet: z.string().min(1), cells: z.array(z.array(z.union([z.number(), z.string()])).readonly()).readonly(),
 }).readonly()
-const members = z.array(z.string().min(1)).min(2).max(10000).refine((ids) => new Set(ids).size === ids.length).readonly().optional()
-const owned = z.strictObject({ object: z.string().min(1), model, members }).readonly()
+export const projectionId = z.string().min(1)
+export const memberIds = z.array(projectionId).min(2).max(10000).refine((ids) => new Set(ids).size === ids.length).readonly().optional()
+const owned = z.strictObject({ object: projectionId, model, members: memberIds }).readonly()
 const placement = location.extend({ sheet: z.string().min(1) }).readonly()
-const candidate = z.strictObject({ object: z.string().min(1), model: placement, members }).readonly()
+const candidate = z.strictObject({ object: projectionId, model: placement, members: memberIds }).readonly()
 export type Placement = z.infer<typeof candidate>
 export const journal = z.strictObject({
   version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(), retiring: candidate.optional(),

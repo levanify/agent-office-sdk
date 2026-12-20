@@ -1,7 +1,7 @@
 import { intactPng } from '../model/png.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Plot } from '../model/advanced.ts'
-import { journal, placementOf, projectModel, recovered, type Placement, type Journal, type Projection } from '../model/projection.ts'
+import { journal, memberIds, placementOf, projectionId, projectModel, recovered, type Placement, type Journal, type Projection } from '../model/projection.ts'
 import type { Selection } from '../model/selection.ts'
 import { identity } from '../model/source.ts'
 import type { ExcelRuntime, Request } from './excel.ts'
@@ -152,11 +152,12 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       candidate.set({ visible: false })
       candidate.load('id')
       await context.sync()
-      if (!writable() || candidate.id === '') return interrupted()
+      if (!writable() || !projectionId.safeParse(candidate.id).success) return interrupted()
       place(candidate, definition)
       await context.sync()
-      const members = candidate.type === 'Group' && candidate.group ? created.members?.map((mark) => mark.id) : undefined
-      const current = { object: candidate.id, model: definition, members }
+      const members = memberIds.safeParse(candidate.type === 'Group' && candidate.group ? created.members?.map((mark) => mark.id) : undefined)
+      if (!members.success) return interrupted()
+      const current = { object: candidate.id, model: definition, members: members.data }
       if (!writable() || !approved(preview) || !await matches(candidate, current, () => context.sync())) return interrupted()
       const staged = placementOf(current)
       const staging = await save({ ...saved, pending: definition.request, staged })

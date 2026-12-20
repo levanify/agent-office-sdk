@@ -39,11 +39,11 @@ export async function matches(shape: Shape, saved: Placement, sync: () => Promis
   if (model.strategy === 'image') return saved.members === undefined
   const children = shape.group?.shapes
   if (!children) return !saved.members
-  if (!saved.members || saved.members.length < 2) return false
+  if (!saved.members) return false
   children.load('id,type')
   await sync()
   const remaining = new Set(saved.members)
-  if (remaining.size !== saved.members.length || remaining.has(object) || remaining.has('')) return false
+  if (remaining.has(object)) return false
   for (const child of children.items) {
     if (child.type !== 'GeometricShape' || !remaining.delete(child.id)) return false
   }
