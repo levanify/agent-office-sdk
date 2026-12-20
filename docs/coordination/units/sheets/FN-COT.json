@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
     },
     {
       "path": "packages/sheet/src/formulas/maths/cot.ts",
@@ -113,7 +113,7 @@
     "log": ".local/evidence/circle-red.log",
     "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
   },
-  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
   "results": [
     "10 new cases failed before registration while both existing client harness checks passed. All 12 passed after implementation."
   ],

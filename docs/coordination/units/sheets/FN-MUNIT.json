@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
     },
     {
       "path": "packages/sheet/src/formulas/lookup/munit.ts",
@@ -118,7 +118,7 @@
     "log": ".local/evidence/matrix-red.log",
     "digest": "94af5129c8c9b62e67452c45cc0a29792b8e5d6681c9f37516f552629d34bed4"
   },
-  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
   "results": [
     "Seven expected failures before registration. Seven passed on the same focused command."
   ],

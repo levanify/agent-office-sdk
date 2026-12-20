@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/database-functions.ts",
-      "digest": "7217530a6db30b57960bf4b4a1801d3aa736519ba5c03a49680cd9fa2a62452f"
+      "digest": "9166b3780d377e214b1b6b8f08d6127587cf9a0aa811c4963a64f414aaa4f6bc"
     },
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
     },
     {
       "path": "packages/sheet/src/formulas/database/dcounta.ts",
@@ -122,7 +122,7 @@
     "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
     "log": ".local/evidence/records-red.log"
   },
-  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
   "results": [
     "Nine failures at fb9404ec and nine passes on the same command after implementation.",
     "876 focused tests passed. Scoped lint and server types passed."

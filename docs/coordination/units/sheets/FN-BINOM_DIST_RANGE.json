@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/binom-dist-range.ts",
@@ -117,7 +117,7 @@
     "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
     "log": ".local/evidence/binomial-red.log"
   },
-  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
   "results": [
     "Seven initial failures at f87811f9 and seven passes on the same command after implementation.",
     "855 focused tests passed. Scoped lint and server types passed."

@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/prob.ts",
@@ -105,7 +105,7 @@
     "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
     "log": ".local/evidence/prob-red.log"
   },
-  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
   "results": [
     "Five failures at 03d07ada and five passes on the same command after implementation.",
     "844 focused tests passed. Scoped lint and server types passed."
