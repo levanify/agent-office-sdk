@@ -70,7 +70,7 @@
     "title": "N09 keeps a recoverable numerical error across XLSX edits [cap:WORK-F1]",
     "assertion": "expected [ +0, +0 ] to deeply equal [ 5, '#NUM!' ]"
   },
-  "build": "f2a79087c2122b1fa39d37562771c7ecdd3824a8",
+  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
   "results": [
     "3 failing engine cases and 1 failing SDK case, then all 4 passed unchanged."
   ],

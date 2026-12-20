@@ -1,0 +1,136 @@
+{
+  "id": "FN-LCM",
+  "specification": "docs/coordination/units/sheets/FN-LCM.md",
+  "specificationDigest": "5dec4a2af54abcd776adb1695023951f8039a85a6abc2602a103f994f3b4ef73",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "44cb103b77ef2db9c5fdfd955841121d891ba69f16cdf90f3139d63131245d02"
+    },
+    {
+      "path": "packages/sheet/src/calculator/math-aggregates.ts",
+      "digest": "bf10d42f61e8dd685394f41ce4ab31af1c6b03cbf6a1d20efa4120df5ecec71e"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "085fe75da0ec9f074453f322a0d0452c3436bd1bc1ce08793e64e6cfbe323ca5"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/lcm.ts",
+      "digest": "a7276e410d16cc2bdd5a015cc23b3d6cd5a40bbb57d85cdc33c095731407f20e"
+    },
+    {
+      "path": "packages/sheet/src/values/integer-inputs.ts",
+      "digest": "e74c537db5594ab772421b0837f9ec89979798f38f70976ad78e40b98fcd8dd7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "7d2ef5686f98fb48c202206e4ccfef521513fd58fa419d71b81c31f1a0d6b7ac",
+      "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd",
+      "title": "N05 recalculates integer results on XLSX reopen [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/integer-round-trip.test.ts",
+      "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd",
+      "title": "N05 T16 deduplicates concurrent integer edits in an independent copy [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/integer-aggregates.test.ts",
+      "digest": "b4c18ba2045fd9dc0dc38c95ddfcfc6b7078a751b9cfa9e41357e89688a3490a",
+      "title": "N05 checks integer aggregate boundaries [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/integer-aggregates.test.ts",
+      "digest": "b4c18ba2045fd9dc0dc38c95ddfcfc6b7078a751b9cfa9e41357e89688a3490a",
+      "title": "N05 updates an integer aggregate when a range changes type [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "7d92ab97a09c5cbb701d87ae472a9220891e5d46",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
+    "assertion": "LCM(0): expected null to be +0 // Object.is equality"
+  },
+  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "results": [
+    "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
+  ],
+  "artifacts": [
+    "Python math.gcd, math.lcm and factorial quotients supply independent integer results checked at twelve significant digits. Changed a mixed range from text to number, introduced an error and cleared it, checking all dependents.",
+    "The SDK exports the three expressions and reopens [2,30,28]. Changing the input yields [1,15,10]. Undo and redo restore each state. HTTP and MCP discovery check permissions, a concurrent retry applies once and the original workbook stays independent."
+  ],
+  "logs": [
+    ".local/evidence/integer-red.log",
+    ".local/evidence/integer-arity.log",
+    ".local/evidence/integer-green.log",
+    ".local/evidence/integer-regression-before.log",
+    ".local/evidence/integer-lint-before.log"
+  ],
+  "limitations": [
+    "Confirm native handling of direct text, logical cells, fractional negatives, zero and precision limits. Dedicated browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "vectorTable": "packages/sheet/src/calculator/integer-examples.data.ts",
+  "parserAssertionCommit": "97efb619845e6d8df1c73a382a519c703ed1a24c",
+  "parserCodeCommit": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "implementationBuild": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "latestRegression": {
+    "tests": 811,
+    "logs": [
+      ".local/evidence/integer-regression.log",
+      ".local/evidence/integer-lint.log",
+      ".local/evidence/integer-types.log"
+    ]
+  }
+}

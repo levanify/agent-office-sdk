@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "e0c6a9886fe75df672489e2b7803d7afaba0eeacb57531976421b848260a23d4"
+      "digest": "44cb103b77ef2db9c5fdfd955841121d891ba69f16cdf90f3139d63131245d02"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "ba9d9e142d2290be89c018dfc21831a50ed70306fbbccd04c06826e23599e80d"
+      "digest": "085fe75da0ec9f074453f322a0d0452c3436bd1bc1ce08793e64e6cfbe323ca5"
     },
     {
       "path": "packages/sheet/src/formulas/maths/factdouble.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "2240aae668d6260094d9933be0883eb67541fdf81511f2cc374aacc21fa0218b",
+      "digest": "7d2ef5686f98fb48c202206e4ccfef521513fd58fa419d71b81c31f1a0d6b7ac",
       "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
       "covers": [
         "behavior",
@@ -104,7 +104,7 @@
     "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
     "assertion": "FACTDOUBLE(0): expected null to be 1 // Object.is equality"
   },
-  "build": "f2a79087c2122b1fa39d37562771c7ecdd3824a8",
+  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
   "results": [
     "All 9 selected tests failed before and passed after. Full focused rerun passed all 762 tests in 9 files.",
     "Server types including tests and focused lint passed.",
