@@ -72,3 +72,10 @@ describe('the rules of the codebase', () => {
     expect((await node('packages/checks/run/lint.mjs', 'packages/sheet/src/model/most.ts'))[1]).not.toContain('largest')
   })
 })
+
+it('M06 picks real rule examples in a reproducible order independent of directory enumeration', async () => {
+  const script = "import { sourceFiles } from './packages/checks/lint/source.mjs'; const paths = sourceFiles(); console.log(paths.length > 0 && paths.every((path, i) => !i || path > paths[i - 1]))"
+  const result = await run(process.execPath, ['--input-type=module', '-e', script], { in: ourRepository })
+  expect(result.code).toBe(0)
+  expect(result.out.trim()).toBe('true')
+})
