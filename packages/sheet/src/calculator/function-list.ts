@@ -101,6 +101,9 @@ import { count } from '../formulas/statistics/count.ts'
 import { counta } from '../formulas/statistics/counta.ts'
 import { max } from '../formulas/statistics/max.ts'
 import { averagea } from '../formulas/statistics/averagea.ts'
+import { covar } from '../formulas/statistics/covar.ts'
+import { pearson } from '../formulas/statistics/pearson.ts'
+import { steyx } from '../formulas/statistics/steyx.ts'
 import { correl } from '../formulas/statistics/correl.ts'
 import { countblank } from '../formulas/statistics/countblank.ts'
 import { countif } from '../formulas/statistics/countif.ts'
@@ -331,6 +334,9 @@ const functions: readonly SheetFunction[] = [
   max,
   averagea,
   correl,
+  covar,
+  pearson,
+  steyx,
   countblank,
   countif,
   countifs,
