@@ -11,7 +11,8 @@ import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, number
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ place: z.string(), text: z.string(), kind: z.string() })
 const run = (text: string, look = ''): string => `<w:r>${look}<w:t xml:space="preserve">${text}</w:t></w:r>`
 function tracePayload(reply: Readonly<Record<string, unknown>>) {
-  return JSON.stringify(reply)
+  const envelope = new Set(['request', 'seen', 'generation'])
+  return JSON.stringify(Object.fromEntries(Object.entries(reply).filter(([key, value]) => !envelope.has(key) || typeof value !== 'string')))
 }
 it('P05 detects hidden trace values in payload fields even with matching transport identifiers [cap:ACTION-FETCH]', () => {
   const envelope = { request: 'work88', seen: 'token88', generation: 'g88' }
