@@ -29,6 +29,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     if (host !== 'Excel' || !office.context.requirements.isSetSupported('ExcelApi', '1.2')) return unavailable
     const writable = () => office.context.document.mode === 'readWrite'
     let current: Selection | undefined
+    let revision = 0
     const visit = async <T>(perform: (selection: Selection, range: SelectedRange, context: Request) => Promise<T | Refusal>): Promise<T | Refusal> => {
       return excel.run(async (context) => {
         if (typeof context.workbook.getSelectedRange !== 'function') return unavailable
@@ -40,17 +41,19 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     return {
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
+        const request = ++revision
         current = undefined
         try {
-          return await visit(async (selection) => {
-            current = selection
-            return selection
-          })
+          const result = await visit<Selection>(async (selection) => selection)
+          if (revision !== request) return refuse('changed_since', 'A newer selection was requested.')
+          if (!isRefusal(result)) current = result
+          return result
         } catch {
           return refuse('invalid', 'Excel could not read the selection. Select one rectangle and try again.')
         }
       },
       async insert(preview) {
+        const request = revision
         const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
         if (!current || preview !== current) return stale
         current = undefined
@@ -59,7 +62,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         try {
           if (!writable()) return denied
           return await visit<Chart>(async (selection, range, context) => {
-            if (JSON.stringify(selection) !== JSON.stringify(preview)) return stale
+            if (request !== revision || JSON.stringify(selection) !== JSON.stringify(preview)) return stale
             if (!selection.rows.some((row) => row.some((cell) => cell.kind === 'number'))) return refuse('invalid', 'Include a number to chart.')
             const charts = range.worksheet.charts
             if (typeof charts?.add !== 'function') return refuse('unsupported', 'This Excel build cannot create a chart.')
