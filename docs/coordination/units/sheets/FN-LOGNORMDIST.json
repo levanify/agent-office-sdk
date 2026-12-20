@@ -1,0 +1,159 @@
+{
+  "id": "FN-LOGNORMDIST",
+  "specification": "docs/coordination/units/sheets/FN-LOGNORMDIST.md",
+  "specificationDigest": "6f1fec528215965bd464f527588efee69efefbb64c4372f251f9d467ee942274",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/normal-functions.ts",
+      "digest": "8720eae707e555f874460a79bdbdb242addad47ab36749d990148c42064aeab7"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/lognormdist.ts",
+      "digest": "7a07633d05918e9991ab4c4cf8aaf921feaefd9cdf2e1d9c3efac44a9ae29618"
+    },
+    {
+      "path": "packages/sheet/src/values/normal.ts",
+      "digest": "6f6b90d43895b71ec192b9da36b71337f63dc1cef0b55e8662842034d2fb09ac"
+    },
+    {
+      "path": "packages/sheet/src/calculator/transforms-examples.data.ts",
+      "digest": "751c55cec2b5d708e9bf2c8b0b595958d62b6ff0599a5011c0b99d49254bd5cd"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/transforms-round-trip.test.ts",
+      "digest": "cc73c49e423f5d200bf6747cb8f29fe47e88897d856a7002ee1511dd50895954",
+      "title": "N05 preserves statistical transforms through XLSX reopen [cap:FN-FISHER] [cap:FN-FISHERINV] [cap:FN-LOGNORM_DIST] [cap:FN-LOGNORMDIST] [cap:FN-LOGNORM_INV] [cap:FN-LOGINV] [cap:FN-CONFIDENCE_NORM] [cap:FN-CONFIDENCE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/transforms-round-trip.test.ts",
+      "digest": "cc73c49e423f5d200bf6747cb8f29fe47e88897d856a7002ee1511dd50895954",
+      "title": "N05 T16 deduplicates concurrent statistical edits in an independent copy [cap:FN-FISHER] [cap:FN-FISHERINV] [cap:FN-LOGNORM_DIST] [cap:FN-LOGNORMDIST] [cap:FN-LOGNORM_INV] [cap:FN-LOGINV] [cap:FN-CONFIDENCE_NORM] [cap:FN-CONFIDENCE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+      "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
+      "title": "N05 compares LOGNORMDIST with independent statistical values [cap:FN-LOGNORMDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+      "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
+      "title": "N05 distinguishes invalid domains from coercion at statistical boundaries [cap:FN-FISHER] [cap:FN-FISHERINV] [cap:FN-LOGNORM_DIST] [cap:FN-LOGNORMDIST] [cap:FN-LOGNORM_INV] [cap:FN-LOGINV] [cap:FN-CONFIDENCE_NORM] [cap:FN-CONFIDENCE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+      "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
+      "title": "N12 recalculates transformed arrays when one input becomes invalid [cap:FN-FISHER] [cap:FN-FISHERINV] [cap:FN-LOGNORM_DIST] [cap:FN-LOGNORMDIST] [cap:FN-LOGNORM_INV] [cap:FN-LOGINV] [cap:FN-CONFIDENCE_NORM] [cap:FN-CONFIDENCE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "invalid"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "12680ceb3cec1a4f191d5a1ee83b6effd123b3f1",
+    "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+    "title": "N05 compares LOGNORMDIST with independent statistical values [cap:FN-LOGNORMDIST]",
+    "assertion": "AssertionError: LOGNORMDIST(1e-08,1,2): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/statistical-transforms.test.ts packages/checks/src/server/transforms-round-trip.test.ts --maxWorkers=1",
+    "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
+    "log": ".local/evidence/transforms-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "12 failures at 12680ceb followed by 12 passes on the identical command. 842 focused tests passed in 12 files including the original hyperbolic and normal suites. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Independent Python math and NormalDist references cover signed correlations, extreme observations, lognormal probabilities, densities and quantiles, fractional sample sizes and alpha down to 1E-100. Edit a spilled range and check per-element errors.",
+    "Eight calculated cells survive SDK export and reopen. Check _xlfn for the three modern spellings. Change a precedent, undo and redo in an independent workbook. HTTP and MCP check limited discovery, race one change ID across both clients, undo once and verify isolation."
+  ],
+  "logs": [
+    ".local/evidence/transforms-red.log",
+    ".local/evidence/transforms-green.log",
+    ".local/evidence/transforms-regression.log",
+    ".local/evidence/transforms-lint.log",
+    ".local/evidence/transforms-types.log"
+  ],
+  "limitations": [
+    "Native Excel comparison and dedicated browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "12680ceb3cec1a4f191d5a1ee83b6effd123b3f1",
+      "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+      "title": "N05 compares LOGNORMDIST with independent statistical values [cap:FN-LOGNORMDIST]",
+      "assertion": "AssertionError: LOGNORMDIST(1e-08,1,2): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/statistical-transforms.test.ts packages/checks/src/server/transforms-round-trip.test.ts --maxWorkers=1",
+      "digest": "71c390b61f7782167545aeb2d211f4bf59d9f19ae33ac5f932bb84f75d16ef9f",
+      "log": ".local/evidence/transforms-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 842,
+    "logs": [
+      ".local/evidence/transforms-regression.log",
+      ".local/evidence/transforms-lint.log",
+      ".local/evidence/transforms-types.log"
+    ]
+  },
+  "implementationBuild": "bfa73b7a62f77809c8851eba7d41e56cf0b8c89d"
+}

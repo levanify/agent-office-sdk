@@ -1,0 +1,199 @@
+{
+  "id": "FN-GAMMA_DIST",
+  "specification": "docs/coordination/units/sheets/FN-GAMMA_DIST.md",
+  "specificationDigest": "e51dff385bd7b0ae671ca882260efee0479c4a0791074dc4026bbcdf4adfde12",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/gamma-dist.ts",
+      "digest": "d6a9a372bdc628d9e9bebbaa6659ded0bbdf3200585957aca0e6cf4a931373a4"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma-probability.ts",
+      "digest": "8c682c2d6be90bfee4f3a58000192eac1f42487c2c1bf71380bcea127b3967f8"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma.ts",
+      "digest": "ef73620d79d1f6156d993bd322c38ff451a35271bf1b267509af5df8a3b89b9e"
+    },
+    {
+      "path": "packages/sheet/src/calculator/arrival-examples.data.ts",
+      "digest": "06f6ca4037c851e2c74cd3b0e5f1614da4c16832b358e1c29fc39169ccfa1628"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/arrival-round-trip.test.ts",
+      "digest": "657ec140d438797b83533af5cb5614403b7afdec4d0acc93fa6eeebeda3a23f7",
+      "title": "N05 reopens gamma and Poisson distributions in a separate workbook [cap:FN-POISSON] [cap:FN-POISSON_DIST] [cap:FN-GAMMADIST] [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/arrival-round-trip.test.ts",
+      "digest": "657ec140d438797b83533af5cb5614403b7afdec4d0acc93fa6eeebeda3a23f7",
+      "title": "N05 T16 deduplicates concurrent probability edits in an independent copy [cap:FN-POISSON] [cap:FN-POISSON_DIST] [cap:FN-GAMMADIST] [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/arrival-distributions.test.ts",
+      "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
+      "title": "N05 compares GAMMA.DIST with direct Poisson sums and half-shape identities [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/arrival-distributions.test.ts",
+      "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
+      "title": "N05 checks event count and distribution boundaries [cap:FN-POISSON] [cap:FN-POISSON_DIST] [cap:FN-GAMMADIST] [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/arrival-distributions.test.ts",
+      "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
+      "title": "N12 updates complementary gamma and event probabilities on a spilled range [cap:FN-POISSON] [cap:FN-POISSON_DIST] [cap:FN-GAMMADIST] [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-scales.test.ts",
+      "digest": "d14a648aec07e3954460cc2636bb9b84112a2a99aa30b5858a112084ead99502",
+      "title": "N05 retains a small gamma probability when observation over scale is subnormal [cap:FN-GAMMA_DIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-scales.test.ts",
+      "digest": "d14a648aec07e3954460cc2636bb9b84112a2a99aa30b5858a112084ead99502",
+      "title": "N05 compares both tails at a hundred million events with normalized mass sums [cap:FN-GAMMA_DIST] [cap:FN-GAMMADIST] [cap:FN-POISSON_DIST] [cap:FN-POISSON]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "e1f6206402905e5612184c7087af20dc034d481e",
+    "file": "packages/sheet/src/calculator/arrival-distributions.test.ts",
+    "title": "N05 compares GAMMA.DIST with direct Poisson sums and half-shape identities [cap:FN-GAMMA_DIST]",
+    "assertion": "AssertionError: GAMMA.DIST(0,1,2,FALSE): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/arrival-distributions.test.ts packages/checks/src/server/arrival-round-trip.test.ts --maxWorkers=1",
+    "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
+    "log": ".local/evidence/arrival-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Eight initial failures at e1f62064 and eight passes on the same command after implementation.",
+    "857 focused tests passed. Scoped lint and server types passed.",
+    "At 264cc7e5 one large-event test passed and two subnormal ratio tests failed. Three passed on correction and all eight original tests passed again."
+  ],
+  "artifacts": [
+    "Independent 110-digit Decimal sums of Poisson event probabilities up to 10000, integer gamma complements and half-shape identities via erf. Counts of 100 million use mass ratios around the mode, summed to 15 standard deviations in both directions and normalized at 50-digit precision.",
+    "Separate XLSX copies preserve the legacy and modern names, recalculate after an edit and undo and redo independently. HTTP and MCP clients check access control, retry and source isolation.",
+    "For details of the series, continued fraction and large-shape approximation see https://dlmf.nist.gov/8.7#E1 https://dlmf.nist.gov/8.9#E2 and https://dlmf.nist.gov/8.12#E3. The large-shape approximation uses its leading correction for shapes of 100 million and higher."
+  ],
+  "logs": [
+    ".local/evidence/arrival-red.log",
+    ".local/evidence/arrival-green.log",
+    ".local/evidence/arrival-regression.log",
+    ".local/evidence/arrival-lint.log",
+    ".local/evidence/arrival-types.log",
+    ".local/evidence/arrival-data.py",
+    ".local/evidence/large-poisson.py",
+    ".local/evidence/subnormal-red.log",
+    ".local/evidence/subnormal-green.log",
+    ".local/evidence/arrival-green-final.log"
+  ],
+  "limitations": [
+    "Native Excel comparison is pending for singular gamma density at zero, fractional counts and large shape parameters. Browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "e1f6206402905e5612184c7087af20dc034d481e",
+      "file": "packages/sheet/src/calculator/arrival-distributions.test.ts",
+      "title": "N05 compares GAMMA.DIST with direct Poisson sums and half-shape identities [cap:FN-GAMMA_DIST]",
+      "assertion": "AssertionError: GAMMA.DIST(0,1,2,FALSE): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/arrival-distributions.test.ts packages/checks/src/server/arrival-round-trip.test.ts --maxWorkers=1",
+      "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
+      "log": ".local/evidence/arrival-red.log"
+    },
+    {
+      "commit": "264cc7e555eef983c2911b415248131060f31328",
+      "file": "packages/sheet/src/calculator/gamma-scales.test.ts",
+      "title": "N05 retains a small gamma probability when observation over scale is subnormal [cap:FN-GAMMA_DIST]",
+      "digest": "d14a648aec07e3954460cc2636bb9b84112a2a99aa30b5858a112084ead99502",
+      "assertion": "AssertionError: GAMMA.DIST: expected 2.508114666398276 to be close to 1.9544100476116797, received difference is 0.5537046187865964, but expected 5e-12",
+      "log": ".local/evidence/subnormal-red.log",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-scales.test.ts --maxWorkers=1"
+    }
+  ],
+  "latestRegression": {
+    "tests": 857,
+    "logs": [
+      ".local/evidence/arrival-regression.log",
+      ".local/evidence/arrival-lint.log",
+      ".local/evidence/arrival-types.log"
+    ]
+  },
+  "implementationBuild": "cc2386e091c7dc2854fd4bf6a842b9575e4b760d"
+}

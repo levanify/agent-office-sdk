@@ -1,0 +1,87 @@
+{
+  "id": "FN-COVARIANCE_S",
+  "specification": "docs/coordination/units/sheets/FN-COVARIANCE_S.md",
+  "specificationDigest": "ed0d12934dbe317f15fa3fe868f4b05b9a38507474c593e439b1b106b71f2c32",
+  "sources": [
+    {
+      "path": "packages/sheet/src/formulas/statistics/covariance-s.ts",
+      "digest": "1e3b380d6602b6ce4a8d1b47a7348fdc546de1158fba67fc33db8db5ea85cc3f"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
+    },
+    {
+      "path": "packages/sheet/src/values/paired-statistics.ts",
+      "digest": "2abffcdb763b414addf9609da013a2885a498daa243fdf52aff8ab305c215ae1"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "title": "N05 retains COVARIANCE.S for observations with extreme scales or offsets [cap:FN-COVARIANCE_S]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+    "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+    "title": "N05 retains COVARIANCE.S for observations with extreme scales or offsets [cap:FN-COVARIANCE_S]",
+    "assertion": "AssertionError: COVARIANCE.S: expected 2.3333740234375 to be close to 2.3333333333333335, received difference is 0.00004069010416651864, but expected 5e-13",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+    "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+    "log": ".local/evidence/bivariate-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "15 failures at ce6d42ae and 15 passes with the same command after implementation.",
+    "884 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Check 1E14 plus offsets for covariance, and observations of order 1E200 for correlation and linear fit. Original red assertions identify each numerical difference."
+  ],
+  "logs": [
+    ".local/evidence/bivariate-red.log",
+    ".local/evidence/bivariate-green.log",
+    ".local/evidence/bivariate-regression.log",
+    ".local/evidence/bivariate-lint.log",
+    ".local/evidence/bivariate-types.log"
+  ],
+  "limitations": [
+    "Focused precision correction only. Native and dedicated per-function client tests pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "title": "N05 retains COVARIANCE.S for observations with extreme scales or offsets [cap:FN-COVARIANCE_S]",
+      "assertion": "AssertionError: COVARIANCE.S: expected 2.3333740234375 to be close to 2.3333333333333335, received difference is 0.00004069010416651864, but expected 5e-13",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "log": ".local/evidence/bivariate-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 884,
+    "logs": [
+      ".local/evidence/bivariate-regression.log",
+      ".local/evidence/bivariate-lint.log",
+      ".local/evidence/bivariate-types.log"
+    ]
+  },
+  "implementationBuild": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "requestedSharedEdit": "Keep prior coverage and receipts and append this targeted precision regression."
+}

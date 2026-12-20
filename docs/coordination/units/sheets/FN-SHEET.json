@@ -1,0 +1,195 @@
+{
+  "id": "FN-SHEET",
+  "specification": "docs/coordination/units/sheets/FN-SHEET.md",
+  "specificationDigest": "7eadcfabd8b5e53c620c14f72ca30a4593a5d472ada114d91253251c6aa38aa9",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/calculator/information-functions.ts",
+      "digest": "4c19e9f94bda76f65e1ecf3cd942eb49af495094967e55a806932628934c0b5b"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/information/sheet.ts",
+      "digest": "a35ee342d2116c1b3457cd8eed04fb1f816bff6ab22a382387d94a205e22cda4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/tabs-examples.data.ts",
+      "digest": "9b2dbc7b3fb3d3dfbd8c78c93288c39b04ac76781a2e1d4f1e1c266d0f72b780"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/tabs-round-trip.test.ts",
+      "digest": "0c5bffef6033f6e2d11290511e4f0a7a1163713cbce34e663642e1c0c0c375b6",
+      "title": "N05 reopens worksheet references with Excel prefixes in XLSX [cap:FN-SHEET] [cap:FN-SHEETS]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ],
+      "redCommit": "424569525e00179fa3e5f0a7e07b189f4c7cb439"
+    },
+    {
+      "file": "packages/checks/src/server/tabs-round-trip.test.ts",
+      "digest": "0c5bffef6033f6e2d11290511e4f0a7a1163713cbce34e663642e1c0c0c375b6",
+      "title": "N05 T16 retries concurrent edits dependent on sheet positions across clients [cap:FN-SHEET] [cap:FN-SHEETS]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ],
+      "redCommit": "424569525e00179fa3e5f0a7e07b189f4c7cb439"
+    },
+    {
+      "file": "packages/checks/src/server/tabs-round-trip.test.ts",
+      "digest": "0c5bffef6033f6e2d11290511e4f0a7a1163713cbce34e663642e1c0c0c375b6",
+      "title": "N02 tracks inserted, moved, renamed and deleted tabs through XLSX and undo [cap:FN-SHEET] [cap:FN-SHEETS]",
+      "covers": [
+        "behavior",
+        "regression",
+        "undo",
+        "persist",
+        "isolation",
+        "import",
+        "export"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ],
+      "redCommit": "424569525e00179fa3e5f0a7e07b189f4c7cb439"
+    },
+    {
+      "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+      "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+      "title": "N05 finds SHEET positions from names and references including error cells [cap:FN-SHEET]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+      "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+      "title": "N05 checks tab reference boundaries for bad names, nonreferences and arity [cap:FN-SHEET] [cap:FN-SHEETS]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+      "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+      "title": "N02 keeps the caller, a defined reference and the whole book distinct [cap:FN-SHEET] [cap:FN-SHEETS]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "b13a3031f704bdae90b399362b8953c1d2b23a95",
+    "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+    "title": "N05 finds SHEET positions from names and references including error cells [cap:FN-SHEET]",
+    "assertion": "AssertionError: SHEET(): expected null to be 1 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/worksheet-positions.test.ts packages/checks/src/server/tabs-round-trip.test.ts --maxWorkers=1",
+    "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+    "log": ".local/evidence/tabs-initial-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Seven failures at b13a3031. Six passes and one client assertion reading value instead of error. Corrected the assertion to inspect the raw #N/A reply. Seven failures at 42456952 and seven passes on identical product code.",
+    "890 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "32 enumerated positions, text names, error targets and spans over five worksheets. Additional checks include distinct references, defined names, bad inputs and the current sheet.",
+    "XLSX preserves _xlfn.SHEET and _xlfn.SHEETS. A tab inserted ahead of the formula changes [1,1] to [2,2]. Imported copy follows moves, renaming, deletion and undo. Source isolation, SDK undo and redo, concurrent HTTP and MCP retries and discovery verified."
+  ],
+  "logs": [
+    ".local/evidence/tabs-red.log",
+    ".local/evidence/tabs-green.log",
+    ".local/evidence/tabs-regression.log",
+    ".local/evidence/tabs-lint.log",
+    ".local/evidence/tabs-types.log",
+    ".local/evidence/tabs-data.py",
+    ".local/evidence/tabs-initial-red.log",
+    ".local/evidence/tabs-first-pass.log"
+  ],
+  "limitations": [
+    "Native Excel comparison pending for nonreference scalars, same-sheet unions and multi-sheet spans. External and nonworksheet tabs remain subject to workbook import limitations. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F1",
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "b13a3031f704bdae90b399362b8953c1d2b23a95",
+      "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+      "title": "N05 finds SHEET positions from names and references including error cells [cap:FN-SHEET]",
+      "assertion": "AssertionError: SHEET(): expected null to be 1 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/worksheet-positions.test.ts packages/checks/src/server/tabs-round-trip.test.ts --maxWorkers=1",
+      "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+      "log": ".local/evidence/tabs-initial-red.log"
+    },
+    {
+      "commit": "424569525e00179fa3e5f0a7e07b189f4c7cb439",
+      "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+      "title": "N05 finds SHEET positions from names and references including error cells [cap:FN-SHEET]",
+      "assertion": "AssertionError: SHEET(): expected null to be 1 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/worksheet-positions.test.ts packages/checks/src/server/tabs-round-trip.test.ts --maxWorkers=1",
+      "digest": "8e4598841af83478f1045c9f3632e8ffe8d3604de95f643ca68c454c2f157011",
+      "log": ".local/evidence/tabs-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 890,
+    "logs": [
+      ".local/evidence/tabs-regression.log",
+      ".local/evidence/tabs-lint.log",
+      ".local/evidence/tabs-types.log"
+    ]
+  },
+  "implementationBuild": "ac90229daf1a0cdce0d41ca820cda44034d6871a"
+}

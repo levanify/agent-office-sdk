@@ -1,3 +1,4 @@
+import { failures } from './value.ts'
 import { exponent, logarithm } from '@office/core'
 import { errorFunction, nearOne, percentagePoints } from './normal.data.ts'
 
@@ -41,4 +42,38 @@ export function normalPoint(below: number): number {
   if (Math.abs(q) <= 0.425) return q * ratio(percentagePoints.middle, 0.180625 - q * q)
   const r = Math.sqrt(-logarithm(q < 0 ? below : 1 - below)), size = r <= 5 ? ratio(percentagePoints.outer, r - 1.6) : ratio(percentagePoints.far, r - 5)
   return q < 0 ? -size : size
+}
+
+export function standardized(x: number, mean: number, deviation: number) {
+  if (deviation <= 0) return failures.number
+  const difference = x - mean
+  return Number.isFinite(difference) ? difference / deviation : x / deviation - mean / deviation
+}
+export function normalAt(x: number, mean: number, deviation: number, cumulative: boolean) {
+  const z = standardized(x, mean, deviation)
+  if (typeof z !== 'number') return z
+  return cumulative ? normalBelow(z) : normalDensity(z) / deviation
+}
+export function normalQuantile(below: number, mean: number, deviation: number) {
+  if (below <= 0 || below >= 1 || deviation <= 0) return failures.number
+  const z = normalPoint(below), distance = deviation * z
+  return Number.isFinite(distance) ? mean + distance : deviation * (z + mean / deviation)
+}
+export const normalArea = (z: number): number => errorThrough(z / rootOfTwo) / 2
+
+export function lognormalAt(x: number, mean: number, deviation: number, cumulative: boolean) {
+  if (x <= 0 || deviation <= 0) return failures.number
+  const logX = logarithm(x), z = (logX - mean) / deviation
+  return cumulative ? normalBelow(z) : exponent(-z * z / 2 - logX - logarithm(deviation) - logarithm(rootOfTwoPi))
+}
+
+export function lognormalQuantile(below: number, mean: number, deviation: number) {
+  const quantile = normalQuantile(below, mean, deviation)
+  return typeof quantile === 'number' ? exponent(quantile) : quantile
+}
+
+export function normalConfidence(alpha: number, deviation: number, size: number) {
+  const count = Math.trunc(size)
+  if (alpha <= 0 || alpha >= 1 || deviation <= 0 || count < 1) return failures.number
+  return -normalPoint(alpha / 2) * (deviation / Math.sqrt(count))
 }

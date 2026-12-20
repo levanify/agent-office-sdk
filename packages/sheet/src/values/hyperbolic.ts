@@ -33,3 +33,13 @@ export function inverseHyperbolic(x: number, operation: 'asinh' | 'acosh') {
   const square = x * x
   return Math.sign(x) * logOnePlus(size + square / (1 + Math.sqrt(1 + square)))
 }
+
+export function hyperbolicTangent(x: number): number {
+  const { sh, ch } = scaledHyperbolic(x)
+  return sh / ch
+}
+
+export function inverseHyperbolicTangent(x: number) {
+  const size = Math.abs(x)
+  return size >= 1 ? failures.number : Math.sign(x) * logOnePlus(2 * size / (1 - size)) / 2
+}

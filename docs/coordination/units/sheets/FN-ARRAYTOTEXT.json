@@ -1,0 +1,164 @@
+{
+  "id": "FN-ARRAYTOTEXT",
+  "specification": "docs/coordination/units/sheets/FN-ARRAYTOTEXT.md",
+  "specificationDigest": "cc5a466fca6f2a12a1c8d607481896f674df79158af37ed64d3a6b7610ca44ae",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/text/arraytotext.ts",
+      "digest": "0db13d03ee6a18f5a8c5179948bdfc9b00b580f0593365c3d725500c2cd6e526"
+    },
+    {
+      "path": "packages/sheet/src/values/rendered-value.ts",
+      "digest": "4ed8c01e0e72044d48e86caae974be7f73b147c8efc2dc654ce120f1b898a74f"
+    },
+    {
+      "path": "packages/sheet/src/calculator/render-examples.data.ts",
+      "digest": "bed166bfd29e529f1ea75f1d1a796f1a4e0218e576a996382fcc82863810b339"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/render-round-trip.test.ts",
+      "digest": "50996c11bb597bfb1d0ee26945bbd7580a3ce0c68daa5edba4b857f3d3d73ca0",
+      "title": "N05 reopens strict text formulas with Excel prefixes in XLSX [cap:FN-ARRAYTOTEXT] [cap:FN-VALUETOTEXT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/render-round-trip.test.ts",
+      "digest": "50996c11bb597bfb1d0ee26945bbd7580a3ce0c68daa5edba4b857f3d3d73ca0",
+      "title": "N05 T16 retries concurrent typed text edits across clients [cap:FN-ARRAYTOTEXT] [cap:FN-VALUETOTEXT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/typed-text.test.ts",
+      "digest": "3c622edfde1248173ff3ab6f0ab0e9fde7b789d85f1145cf5a16b560330e12ed",
+      "title": "N05 renders ARRAYTOTEXT preserving shape and strict formula syntax [cap:FN-ARRAYTOTEXT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/typed-text.test.ts",
+      "digest": "3c622edfde1248173ff3ab6f0ab0e9fde7b789d85f1145cf5a16b560330e12ed",
+      "title": "N05 rejects invalid text conversion boundaries and oversized escaped strings [cap:FN-ARRAYTOTEXT] [cap:FN-VALUETOTEXT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/typed-text.test.ts",
+      "digest": "3c622edfde1248173ff3ab6f0ab0e9fde7b789d85f1145cf5a16b560330e12ed",
+      "title": "N12 recalculates row delimiters and spilled typed values after edits [cap:FN-ARRAYTOTEXT] [cap:FN-VALUETOTEXT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "14fac85a9bb25f6e53154e688a8f55e57fceded4",
+    "file": "packages/sheet/src/calculator/typed-text.test.ts",
+    "title": "N05 renders ARRAYTOTEXT preserving shape and strict formula syntax [cap:FN-ARRAYTOTEXT]",
+    "assertion": "AssertionError: ARRAYTOTEXT({TRUE,FALSE}): expected null to be 'TRUE, FALSE' // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/typed-text.test.ts packages/checks/src/server/render-round-trip.test.ts --maxWorkers=1",
+    "digest": "3c622edfde1248173ff3ab6f0ab0e9fde7b789d85f1145cf5a16b560330e12ed",
+    "log": ".local/evidence/render-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six failures at 14fac85a and six passes on the same command after implementation.",
+    "887 focused tests passed. Scoped lint and server types passed.",
+    "PostgreSQL reported an administrator disconnect during focused regression. The separate verbose replay of all four client files passed 8/8 without disconnects."
+  ],
+  "artifacts": [
+    "46 independent typed text and array cases including CSV quote escaping. Extra comparisons cover error tokens as text, strict reparse, empty positions, invalid formats, UTF-16 length boundaries and dynamic recalculation.",
+    "XLSX preserves _xlfn.ARRAYTOTEXT and _xlfn.VALUETOTEXT. Calculated lengths change from [5, 3] to [6, 4] on imported copy. Source isolation, SDK undo and redo, concurrent HTTP and MCP retries and discovery verified."
+  ],
+  "logs": [
+    ".local/evidence/render-red.log",
+    ".local/evidence/render-green.log",
+    ".local/evidence/render-regression.log",
+    ".local/evidence/render-lint.log",
+    ".local/evidence/render-types.log",
+    ".local/evidence/render-client-replay.log",
+    ".local/evidence/render-data.py"
+  ],
+  "limitations": [
+    "Native Excel comparison pending for blank positions, number precision and locale delimiters. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F1",
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "14fac85a9bb25f6e53154e688a8f55e57fceded4",
+      "file": "packages/sheet/src/calculator/typed-text.test.ts",
+      "title": "N05 renders ARRAYTOTEXT preserving shape and strict formula syntax [cap:FN-ARRAYTOTEXT]",
+      "assertion": "AssertionError: ARRAYTOTEXT({TRUE,FALSE}): expected null to be 'TRUE, FALSE' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/typed-text.test.ts packages/checks/src/server/render-round-trip.test.ts --maxWorkers=1",
+      "digest": "3c622edfde1248173ff3ab6f0ab0e9fde7b789d85f1145cf5a16b560330e12ed",
+      "log": ".local/evidence/render-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 887,
+    "logs": [
+      ".local/evidence/render-regression.log",
+      ".local/evidence/render-lint.log",
+      ".local/evidence/render-types.log"
+    ],
+    "notes": "PostgreSQL administrator disconnect logged during regression."
+  },
+  "implementationBuild": "1d76a59374fd50de35d090d5f444d1537c34a04c"
+}

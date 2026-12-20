@@ -1,0 +1,164 @@
+{
+  "id": "FN-TTEST",
+  "specification": "docs/coordination/units/sheets/FN-TTEST.md",
+  "specificationDigest": "d1a232166c3e21ce6e28502adb9589bfae0619b28f882395ce51be8b3e9bb581",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/ttest.ts",
+      "digest": "5858d66400be7a9b72c3dc8ecd38e6f7232a51e17574f6685c82d7b2ac3882cf"
+    },
+    {
+      "path": "packages/sheet/src/values/compare-means.ts",
+      "digest": "0400b6a6d4a0b8ad203523ca46af429e36f28d214024830dba48c5197e618bb2"
+    },
+    {
+      "path": "packages/sheet/src/values/student.ts",
+      "digest": "49657622024b0a03da94b332628b37cc59ead486c3760c759af2612dcad5754a"
+    },
+    {
+      "path": "packages/sheet/src/calculator/ttest-examples.data.ts",
+      "digest": "3b49e5373a8f51be61f21da98238b4150273a6f2faf486cbf72de2bc921b3e5d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/ttest-round-trip.test.ts",
+      "digest": "5e6dcf213eeb66eab399f464b1823235b27ac2f5073580dd804a77b4a04bb9b8",
+      "title": "N05 reopens paired and unequal variance t tests from a separate XLSX copy [cap:FN-T_TEST] [cap:FN-TTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/ttest-round-trip.test.ts",
+      "digest": "5e6dcf213eeb66eab399f464b1823235b27ac2f5073580dd804a77b4a04bb9b8",
+      "title": "N05 T16 deduplicates concurrent two-sample t edits across clients [cap:FN-T_TEST] [cap:FN-TTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/student-tests.test.ts",
+      "digest": "1280dd1a00c47e49ec82ba1ac721c1d30743aabd60cb21e9c54c86eb546fe013",
+      "title": "N05 compares TTEST with independent integrals for paired, pooled and Welch samples [cap:FN-TTEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/student-tests.test.ts",
+      "digest": "1280dd1a00c47e49ec82ba1ac721c1d30743aabd60cb21e9c54c86eb546fe013",
+      "title": "N05 checks t-test boundaries, pairing and fractional selectors [cap:FN-T_TEST] [cap:FN-TTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/student-tests.test.ts",
+      "digest": "1280dd1a00c47e49ec82ba1ac721c1d30743aabd60cb21e9c54c86eb546fe013",
+      "title": "N12 updates one and two tails when paired errors appear and clear [cap:FN-T_TEST] [cap:FN-TTEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4808f122a8f4a9dfda84a8e5b19878de30c63e83",
+    "file": "packages/sheet/src/calculator/student-tests.test.ts",
+    "title": "N05 compares TTEST with independent integrals for paired, pooled and Welch samples [cap:FN-TTEST]",
+    "assertion": "AssertionError: TTEST({1,2},{2,4},1,1): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/student-tests.test.ts packages/checks/src/server/ttest-round-trip.test.ts --maxWorkers=1",
+    "digest": "1280dd1a00c47e49ec82ba1ac721c1d30743aabd60cb21e9c54c86eb546fe013",
+    "log": ".local/evidence/ttest-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six failures at 4808f122 and six passes on the same command after implementation.",
+    "872 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "90 probabilities per spelling across paired, pooled and Welch samples, including extreme magnitudes. Exact rational moments and independent 48 and 96 node numerical integration provide references.",
+    "Modern and legacy formulas exercise XLSX reopening, undo, redo, concurrent HTTP and MCP retries, discovery and source isolation in synthetic workbooks."
+  ],
+  "logs": [
+    ".local/evidence/ttest-red.log",
+    ".local/evidence/ttest-green.log",
+    ".local/evidence/ttest-regression.log",
+    ".local/evidence/ttest-lint.log",
+    ".local/evidence/ttest-types.log",
+    ".local/evidence/ttest-data.py"
+  ],
+  "limitations": [
+    "Native Excel pending for blank pairs, constant samples and fractional Welch degrees. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "4808f122a8f4a9dfda84a8e5b19878de30c63e83",
+      "file": "packages/sheet/src/calculator/student-tests.test.ts",
+      "title": "N05 compares TTEST with independent integrals for paired, pooled and Welch samples [cap:FN-TTEST]",
+      "assertion": "AssertionError: TTEST({1,2},{2,4},1,1): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/student-tests.test.ts packages/checks/src/server/ttest-round-trip.test.ts --maxWorkers=1",
+      "digest": "1280dd1a00c47e49ec82ba1ac721c1d30743aabd60cb21e9c54c86eb546fe013",
+      "log": ".local/evidence/ttest-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 872,
+    "logs": [
+      ".local/evidence/ttest-regression.log",
+      ".local/evidence/ttest-lint.log",
+      ".local/evidence/ttest-types.log"
+    ]
+  },
+  "implementationBuild": "16b77596c531e698b748b0327b0dd6af8ebfefa9"
+}

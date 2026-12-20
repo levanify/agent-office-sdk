@@ -1,0 +1,165 @@
+{
+  "id": "FN-DVARP",
+  "specification": "docs/coordination/units/sheets/FN-DVARP.md",
+  "specificationDigest": "ebcfc3bc3b8bc4b84ac68b828480637cb296137e8b07104b61c40f1275dda02e",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/database-functions.ts",
+      "digest": "9166b3780d377e214b1b6b8f08d6127587cf9a0aa811c4963a64f414aaa4f6bc"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/database/dvarp.ts",
+      "digest": "5bb8e107e9144f644955cd4c0bcaf1af4c8e74e27110c49bf305c6626dcc96fe"
+    },
+    {
+      "path": "packages/sheet/src/calculator/summaries-examples.data.ts",
+      "digest": "d7876706f9be6f58d57433dfe9c5dd0fb0b2a82a5a3be4078cc89989622b60c6"
+    },
+    {
+      "path": "packages/sheet/src/values/database.ts",
+      "digest": "27b71332e5f2134431bc482b41496e8f3d19f5279b3458b89cb3c6b521cb0465"
+    },
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/summaries-round-trip.test.ts",
+      "digest": "00d5a7d989e93fc8bc69fc572269102090b4686f4bba68fa3340e33a9d914632",
+      "title": "N05 reopens database statistics and dynamic field selectors in XLSX [cap:FN-DAVERAGE] [cap:FN-DMAX] [cap:FN-DMIN] [cap:FN-DPRODUCT] [cap:FN-DSTDEV] [cap:FN-DSTDEVP] [cap:FN-DVAR] [cap:FN-DVARP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/summaries-round-trip.test.ts",
+      "digest": "00d5a7d989e93fc8bc69fc572269102090b4686f4bba68fa3340e33a9d914632",
+      "title": "N05 T16 retries database statistic field edits across clients [cap:FN-DAVERAGE] [cap:FN-DMAX] [cap:FN-DMIN] [cap:FN-DPRODUCT] [cap:FN-DSTDEV] [cap:FN-DSTDEVP] [cap:FN-DVAR] [cap:FN-DVARP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-summaries.test.ts",
+      "digest": "6a25fa45d14ee9d44398d5af3ec108d0f231b763a1c9a460c61a37c444e2378e",
+      "title": "N05 compares DVARP with independently selected records [cap:FN-DVARP]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-summaries.test.ts",
+      "digest": "6a25fa45d14ee9d44398d5af3ec108d0f231b763a1c9a460c61a37c444e2378e",
+      "title": "N05 checks database summaries boundaries for invalid fields, incomplete criteria and arity [cap:FN-DAVERAGE] [cap:FN-DMAX] [cap:FN-DMIN] [cap:FN-DPRODUCT] [cap:FN-DSTDEV] [cap:FN-DSTDEVP] [cap:FN-DVAR] [cap:FN-DVARP]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-summaries.test.ts",
+      "digest": "6a25fa45d14ee9d44398d5af3ec108d0f231b763a1c9a460c61a37c444e2378e",
+      "title": "N02 recalculates all database statistics through blanks, a single match and errors [cap:FN-DAVERAGE] [cap:FN-DMAX] [cap:FN-DMIN] [cap:FN-DPRODUCT] [cap:FN-DSTDEV] [cap:FN-DSTDEVP] [cap:FN-DVAR] [cap:FN-DVARP]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f419a3da191d3660ae8a952eaf340046829ac2ed",
+    "file": "packages/sheet/src/calculator/database-summaries.test.ts",
+    "title": "N05 compares DVARP with independently selected records [cap:FN-DVARP]",
+    "assertion": "AssertionError: DVARP({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Group\";\"Ea\"}): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/database-summaries.test.ts packages/checks/src/server/summaries-round-trip.test.ts --maxWorkers=1",
+    "digest": "6a25fa45d14ee9d44398d5af3ec108d0f231b763a1c9a460c61a37c444e2378e",
+    "log": ".local/evidence/summaries-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Thirteen failures at f419a3da. Initial registry omitted seven functions, leaving twelve failures. After registration all thirteen passed on the same command.",
+    "887 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "16 independent record selections per function, with exact integer and rational moment calculations. Range edits check empty results, single matches, text, blank entries, errors and extreme scales.",
+    "XLSX preserves eight formulas with computed field numbers. SDK reopening changes mean 6 to 3, product 120 to 15 and sample variance 16 to 4. Undo, redo, concurrent HTTP and MCP retries, discovery and source isolation verified."
+  ],
+  "logs": [
+    ".local/evidence/summaries-red.log",
+    ".local/evidence/summaries-green.log",
+    ".local/evidence/summaries-regression.log",
+    ".local/evidence/summaries-lint.log",
+    ".local/evidence/summaries-types.log",
+    ".local/evidence/database-data.py",
+    ".local/evidence/summaries-first-pass.log"
+  ],
+  "limitations": [
+    "Relative formula criteria under unrelated headings return #VALUE!. Native checks pending for blank records, mixed inputs, empty selections and extreme values. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "f419a3da191d3660ae8a952eaf340046829ac2ed",
+      "file": "packages/sheet/src/calculator/database-summaries.test.ts",
+      "title": "N05 compares DVARP with independently selected records [cap:FN-DVARP]",
+      "assertion": "AssertionError: DVARP({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Group\";\"Ea\"}): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/database-summaries.test.ts packages/checks/src/server/summaries-round-trip.test.ts --maxWorkers=1",
+      "digest": "6a25fa45d14ee9d44398d5af3ec108d0f231b763a1c9a460c61a37c444e2378e",
+      "log": ".local/evidence/summaries-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 887,
+    "logs": [
+      ".local/evidence/summaries-regression.log",
+      ".local/evidence/summaries-lint.log",
+      ".local/evidence/summaries-types.log"
+    ]
+  },
+  "implementationBuild": "f732bdb73edf8a850467630d2353eab83fff736b"
+}

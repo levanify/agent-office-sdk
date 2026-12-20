@@ -1,0 +1,173 @@
+{
+  "id": "FN-GAMMA",
+  "specification": "docs/coordination/units/sheets/FN-GAMMA.md",
+  "specificationDigest": "992c4a345200aa427f1b582ac2e6196b79f1e06c5ef37c9af6d793bc2e858339",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/gamma.ts",
+      "digest": "6b26d2f4995fb2063cc0af2aa2dfb3ea64268b395e606140fd0b901edf5ae2d3"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma.ts",
+      "digest": "ef73620d79d1f6156d993bd322c38ff451a35271bf1b267509af5df8a3b89b9e"
+    },
+    {
+      "path": "packages/sheet/src/values/log-gamma.data.ts",
+      "digest": "0af76f9eca748d6abef970f8d123b1913e78e8a74c8e902a62b81468e60a4c4f"
+    },
+    {
+      "path": "packages/sheet/src/calculator/gamma-examples.data.ts",
+      "digest": "5c67445cc31fdd12a4ce4d7e0a1c46960109f0e0d14585a8aa87fc76b7e2b7de"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/gamma-round-trip.test.ts",
+      "digest": "7ea0380569c7f27dea29c5c95643fb74563a12c0d70cbf35ad99fa0e48f1efba",
+      "title": "N05 preserves gamma names and values through XLSX reopen [cap:FN-GAMMA] [cap:FN-GAMMALN] [cap:FN-GAMMALN_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/gamma-round-trip.test.ts",
+      "digest": "7ea0380569c7f27dea29c5c95643fb74563a12c0d70cbf35ad99fa0e48f1efba",
+      "title": "N05 T16 deduplicates concurrent gamma edits in an independent copy [cap:FN-GAMMA] [cap:FN-GAMMALN] [cap:FN-GAMMALN_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+      "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
+      "title": "N05 compares GAMMA with independent real gamma references [cap:FN-GAMMA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+      "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
+      "title": "N05 checks gamma boundaries, poles and factorials [cap:FN-GAMMA] [cap:FN-GAMMALN] [cap:FN-GAMMALN_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+      "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
+      "title": "N12 recalculates gamma arrays through a pole [cap:FN-GAMMA] [cap:FN-GAMMALN] [cap:FN-GAMMALN_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f482bf1bd4b4bdf83d02d4e9644b47b5a1708552",
+    "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+    "title": "N05 compares GAMMA with independent real gamma references [cap:FN-GAMMA]",
+    "assertion": "AssertionError: GAMMA(1e-300): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-values.test.ts packages/checks/src/server/gamma-round-trip.test.ts --maxWorkers=1",
+    "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
+    "log": ".local/evidence/gamma-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Seven failures at f482bf1b and seven passes on the same command after implementation.",
+    "858 focused tests passed. Scoped lint and server types passed.",
+    "Lint initially flagged the extra decimal digit in the Stirling constant. After spelling the same value with its shortest round-trip decimal, 858 tests passed again with clean lint and server types."
+  ],
+  "artifacts": [
+    "Independent Python math.gamma and math.lgamma supplied ordinary references. A 65-digit Decimal evaluation of the Euler product with 3000 factors and a quadratic tail correction supplied log gamma near 1 and 2 at distance 2^-30. Cases include negative poles, recurrence, large logarithms and integer factorial equality.",
+    "SDK export keeps GAMMALN unprefixed and prefixes GAMMA and GAMMALN.PRECISE. Reopen in a separate workbook, change the observation from 0.5 to 0.25, undo and redo, verify permissions, concurrent retries across HTTP and MCP and isolation.",
+    "Series coefficients use 1 minus Euler constant and (-1)^k times (zeta(k)-1)/k for k=2 to 26. Compute each zeta tail starting at 128 with five Euler-Maclaurin corrections. https://dlmf.nist.gov/5.7#E3 https://dlmf.nist.gov/5.11#E1 https://dlmf.nist.gov/5.5#E3"
+  ],
+  "logs": [
+    ".local/evidence/gamma-red.log",
+    ".local/evidence/gamma-green.log",
+    ".local/evidence/gamma-regression.log",
+    ".local/evidence/gamma-lint.log",
+    ".local/evidence/gamma-types.log",
+    ".local/evidence/gamma-lint-initial.log",
+    ".local/evidence/gamma-regression-initial.log",
+    ".local/evidence/gamma-coefficients.py",
+    ".local/evidence/gamma-data.py"
+  ],
+  "limitations": [
+    "Native Excel near poles, underflow behavior, precision of the legacy logarithm and browser insertion remain pending. GAMMA uses unitCircle for the reduced reflection angle. Main owns that dependency and should replay after changing it.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "f482bf1bd4b4bdf83d02d4e9644b47b5a1708552",
+      "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+      "title": "N05 compares GAMMA with independent real gamma references [cap:FN-GAMMA]",
+      "assertion": "AssertionError: GAMMA(1e-300): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-values.test.ts packages/checks/src/server/gamma-round-trip.test.ts --maxWorkers=1",
+      "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
+      "log": ".local/evidence/gamma-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 858,
+    "logs": [
+      ".local/evidence/gamma-regression.log",
+      ".local/evidence/gamma-lint.log",
+      ".local/evidence/gamma-types.log"
+    ]
+  },
+  "implementationBuild": "60e35c1814cdc9cf2eb650cded6e0e844be2e435"
+}

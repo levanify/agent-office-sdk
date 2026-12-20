@@ -1,0 +1,182 @@
+{
+  "id": "FN-T_INV",
+  "specification": "docs/coordination/units/sheets/FN-T_INV.md",
+  "specificationDigest": "83c2c7de8080854e709997a5cb1ea196fff32425e03678e12a0be290c508c887",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/t-inv.ts",
+      "digest": "a567fa631b112d7fab9babed1c0941ec2e6148016edb3a0bbb6b5c74a468225c"
+    },
+    {
+      "path": "packages/sheet/src/values/student.ts",
+      "digest": "49657622024b0a03da94b332628b37cc59ead486c3760c759af2612dcad5754a"
+    },
+    {
+      "path": "packages/sheet/src/calculator/tquantile-examples.data.ts",
+      "digest": "1d976f310f75306cc628b93f39e14a727958479b32294a311f8b48f0410ad869"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+      "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
+      "title": "N05 compares T.INV with independent Student t quantile references [cap:FN-T_INV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+      "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
+      "title": "N05 checks Student t quantile boundaries, sample sizes and opposing scales [cap:FN-T_INV] [cap:FN-T_INV_2T] [cap:FN-TINV] [cap:FN-CONFIDENCE_T]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+      "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
+      "title": "N12 recalculates critical values and confidence widths at rank endpoints [cap:FN-T_INV] [cap:FN-T_INV_2T] [cap:FN-TINV] [cap:FN-CONFIDENCE_T]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/tquantile-round-trip.test.ts",
+      "digest": "1dafebe3720216f94f9bf52d2db423dcf5011394a0a0ac3489b0cabb44bf88e0",
+      "title": "N05 reopens Student t quantiles and confidence widths from a separate XLSX copy [cap:FN-T_INV] [cap:FN-T_INV_2T] [cap:FN-TINV] [cap:FN-CONFIDENCE_T]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/tquantile-round-trip.test.ts",
+      "digest": "1dafebe3720216f94f9bf52d2db423dcf5011394a0a0ac3489b0cabb44bf88e0",
+      "title": "N05 T16 deduplicates concurrent Student rank edits across clients [cap:FN-T_INV] [cap:FN-T_INV_2T] [cap:FN-TINV] [cap:FN-CONFIDENCE_T]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    }
+  ],
+  "red": {
+    "commit": "bf2a1681045d568210248fe2a096419e37f1a30a",
+    "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+    "title": "N05 compares T.INV with independent Student t quantile references [cap:FN-T_INV]",
+    "assertion": "AssertionError: T.INV(0.25,1): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-quantiles.test.ts packages/checks/src/server/tquantile-round-trip.test.ts --maxWorkers=1",
+    "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
+    "log": ".local/evidence/tquantile-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Eight failures at 34eeaf6e. The first implementation passed seven. A new signed test mistakenly applied a negative relative error limit to an exact negative result. Applied the existing magnitude-based 1E−12 relative criterion without changing any references. Ran all eight again without the product patch at bf2a1681 and all eight failed. Reapplied the identical patch and all eight passed.",
+    "863 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "20 reference values per spelling from explicit polynomial integrals inverted using 100-digit Decimal arithmetic, exact two-degree formulas and tangent identities. The extreme confidence width with tiny alpha and standard deviation is compared to √2/π.",
+    "The independent XLSX copy retains the original TINV spelling and the three modern prefixes. SDK undo and redo and concurrent HTTP and MCP changes check permissions, isolation, discovery and retries."
+  ],
+  "logs": [
+    ".local/evidence/tquantile-red.log",
+    ".local/evidence/tquantile-green.log",
+    ".local/evidence/tquantile-regression.log",
+    ".local/evidence/tquantile-lint.log",
+    ".local/evidence/tquantile-types.log",
+    ".local/evidence/tquantile-data.py",
+    ".local/evidence/tcurve-data.py",
+    ".local/evidence/tquantile-original-red.log",
+    ".local/evidence/tquantile-first.log",
+    ".local/evidence/t-quantiles.test.ts.red"
+  ],
+  "limitations": [
+    "Native comparison pending for endpoint errors, fractional degrees, extreme tails and decimal ranks. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "bf2a1681045d568210248fe2a096419e37f1a30a",
+      "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+      "title": "N05 compares T.INV with independent Student t quantile references [cap:FN-T_INV]",
+      "assertion": "AssertionError: T.INV(0.25,1): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-quantiles.test.ts packages/checks/src/server/tquantile-round-trip.test.ts --maxWorkers=1",
+      "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
+      "log": ".local/evidence/tquantile-red.log"
+    },
+    {
+      "commit": "34eeaf6ec3e0da33420db843e7df7941903647b4",
+      "file": "packages/checks/src/server/tquantile-round-trip.test.ts",
+      "title": "N05 reopens Student t quantiles and confidence widths from a separate XLSX copy [cap:FN-T_INV] [cap:FN-T_INV_2T] [cap:FN-TINV] [cap:FN-CONFIDENCE_T]",
+      "digest": "1dafebe3720216f94f9bf52d2db423dcf5011394a0a0ac3489b0cabb44bf88e0",
+      "assertion": "Error: We cannot calculate T.INV yet, so a formula with it is not written. Use other functions, or type the number",
+      "log": ".local/evidence/tquantile-original-red.log",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-quantiles.test.ts packages/checks/src/server/tquantile-round-trip.test.ts --maxWorkers=1"
+    }
+  ],
+  "latestRegression": {
+    "tests": 863,
+    "logs": [
+      ".local/evidence/tquantile-regression.log",
+      ".local/evidence/tquantile-lint.log",
+      ".local/evidence/tquantile-types.log"
+    ]
+  },
+  "implementationBuild": "5061ced9df3fb24aff529ef4775c9328674005c4",
+  "initialRed": {
+    "commit": "34eeaf6ec3e0da33420db843e7df7941903647b4",
+    "file": "packages/sheet/src/calculator/t-quantiles.test.ts",
+    "title": "N05 compares T.INV with independent Student t quantile references [cap:FN-T_INV]",
+    "assertion": "AssertionError: T.INV(0.25,1): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-quantiles.test.ts packages/checks/src/server/tquantile-round-trip.test.ts --maxWorkers=1",
+    "digest": "b7c0e36c166314d8e1110528c0a8d6ba13292c142cfaef8337ff05e688b63790",
+    "log": ".local/evidence/tquantile-original-red.log"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "id": "FN-T_DIST_RT",
+  "specification": "docs/coordination/units/sheets/FN-T_DIST_RT.md",
+  "specificationDigest": "b9a366aa93072760f145db7eb2262872da490f1354586b5a6719c7d4822ed595",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/t-dist-rt.ts",
+      "digest": "5ab8d66384c8a576c57bfcf8f22c344351e15b9fc21d190ed6f2914345298591"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "d60ef10b7ba1e3766e4d11c2711b4750e994fe6a907d30cd6ed29f04dffc23d2"
+    },
+    {
+      "path": "packages/sheet/src/values/student.ts",
+      "digest": "49657622024b0a03da94b332628b37cc59ead486c3760c759af2612dcad5754a"
+    },
+    {
+      "path": "packages/sheet/src/calculator/tcurve-examples.data.ts",
+      "digest": "8cf573a6c27d48be6ed44dad1dd371d68dbeb5f468cffde7561480e789277c40"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/tcurve-round-trip.test.ts",
+      "digest": "3dd0d9a0d7181d5f4d5478d833ce2d28de6004d37fe94c7d6e14c7f99e612465",
+      "title": "N05 reopens Student t tails from a separate XLSX copy [cap:FN-T_DIST] [cap:FN-T_DIST_RT] [cap:FN-T_DIST_2T] [cap:FN-TDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/tcurve-round-trip.test.ts",
+      "digest": "3dd0d9a0d7181d5f4d5478d833ce2d28de6004d37fe94c7d6e14c7f99e612465",
+      "title": "N05 T16 deduplicates concurrent Student t edits across clients [cap:FN-T_DIST] [cap:FN-T_DIST_RT] [cap:FN-T_DIST_2T] [cap:FN-TDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+      "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
+      "title": "N05 compares T.DIST.RT with finite integral and trigonometric references [cap:FN-T_DIST_RT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+      "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
+      "title": "N05 checks signed Student boundaries, tail selection and truncation [cap:FN-T_DIST] [cap:FN-T_DIST_RT] [cap:FN-T_DIST_2T] [cap:FN-TDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+      "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
+      "title": "N12 updates Student t tails as signed inputs cross zero [cap:FN-T_DIST] [cap:FN-T_DIST_RT] [cap:FN-T_DIST_2T] [cap:FN-TDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4cf65bb07bd49454fc62e7f39ef16eff5560bdf0",
+    "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+    "title": "N05 compares T.DIST.RT with finite integral and trigonometric references [cap:FN-T_DIST_RT]",
+    "assertion": "AssertionError: T.DIST.RT(0,1): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-distributions.test.ts packages/checks/src/server/tcurve-round-trip.test.ts --maxWorkers=1",
+    "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
+    "log": ".local/evidence/tcurve-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Eight failures at 4cf65bb0 and eight passes on the same command after implementation.",
+    "867 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "171 numeric comparisons across four functions. Even degrees use finite polynomial integrals in 100-digit Decimal arithmetic. Odd degrees use arctangents and cosine power integrals. Density references use the Python gamma function. Additional checks include a 1E300 variate and the central density at ten billion degrees.",
+    "Separate XLSX workbooks retain modern and legacy spellings. SDK operations, undo, redo, concurrent HTTP and MCP retries, discovery and source isolation run against synthetic workbooks."
+  ],
+  "logs": [
+    ".local/evidence/tcurve-red.log",
+    ".local/evidence/tcurve-green.log",
+    ".local/evidence/tcurve-regression.log",
+    ".local/evidence/tcurve-lint.log",
+    ".local/evidence/tcurve-types.log",
+    ".local/evidence/tcurve-data.py"
+  ],
+  "limitations": [
+    "Native comparisons pending for fractional degrees, endpoint errors, very large degrees and negative variates in the modern right tail. Browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "4cf65bb07bd49454fc62e7f39ef16eff5560bdf0",
+      "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+      "title": "N05 compares T.DIST.RT with finite integral and trigonometric references [cap:FN-T_DIST_RT]",
+      "assertion": "AssertionError: T.DIST.RT(0,1): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-distributions.test.ts packages/checks/src/server/tcurve-round-trip.test.ts --maxWorkers=1",
+      "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
+      "log": ".local/evidence/tcurve-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 867,
+    "logs": [
+      ".local/evidence/tcurve-regression.log",
+      ".local/evidence/tcurve-lint.log",
+      ".local/evidence/tcurve-types.log"
+    ]
+  },
+  "implementationBuild": "49b126a014e523c91bc46478e4d27982ba133fa2"
+}

@@ -1,0 +1,160 @@
+{
+  "id": "FN-NEGBINOM_DIST",
+  "specification": "docs/coordination/units/sheets/FN-NEGBINOM_DIST.md",
+  "specificationDigest": "88591e731ff137d2d486e4d7ea53ba65c163f7b3679f14fbe0188060a4a094ea",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/count-functions.ts",
+      "digest": "0bb0540443d4ba002f761dba110b931986e90342db50d4059118e7d79d753255"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/negbinom-dist.ts",
+      "digest": "2c3f1426209c6e89c1bda73f82764a5c3384c17e55c6d997aa9a1eb07b3f21a5"
+    },
+    {
+      "path": "packages/sheet/src/values/binomial.ts",
+      "digest": "58e91bab52a45f9784d28624129165229b8b2b88d11cfb641f6f542bbe831be2"
+    },
+    {
+      "path": "packages/sheet/src/calculator/failures-examples.data.ts",
+      "digest": "57026a0ef91357a30ed4f2d85729b2452e0a47136827150c44cf7d05cbe0f49e"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/failures-round-trip.test.ts",
+      "digest": "e433bbf5d1738ea36065625c4a669a61be9ce885277d4c61ce74f008c9e09c46",
+      "title": "N05 reopens failure count distributions from a separate XLSX copy [cap:FN-NEGBINOM_DIST] [cap:FN-NEGBINOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/failures-round-trip.test.ts",
+      "digest": "e433bbf5d1738ea36065625c4a669a61be9ce885277d4c61ce74f008c9e09c46",
+      "title": "N05 T16 deduplicates concurrent failure probability edits across clients [cap:FN-NEGBINOM_DIST] [cap:FN-NEGBINOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/failure-counts.test.ts",
+      "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
+      "title": "N05 compares NEGBINOM.DIST with exact negative binomial probabilities [cap:FN-NEGBINOM_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/failure-counts.test.ts",
+      "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
+      "title": "N05 checks negative binomial boundaries, truncation and error propagation [cap:FN-NEGBINOM_DIST] [cap:FN-NEGBINOMDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/failure-counts.test.ts",
+      "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
+      "title": "N12 recalculates failure counts at both endpoints [cap:FN-NEGBINOM_DIST] [cap:FN-NEGBINOMDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "b2747fbb2f21fdd9bcff2768f1bd64152706284c",
+    "file": "packages/sheet/src/calculator/failure-counts.test.ts",
+    "title": "N05 compares NEGBINOM.DIST with exact negative binomial probabilities [cap:FN-NEGBINOM_DIST]",
+    "assertion": "AssertionError: NEGBINOM.DIST(0,1,0.125,FALSE): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/failure-counts.test.ts packages/checks/src/server/failures-round-trip.test.ts --maxWorkers=1",
+    "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
+    "log": ".local/evidence/failures-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six failures at b2747fbb and six passes on the same command after implementation.",
+    "858 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "20 independent integer frequency comparisons per spelling, plus 20 independent cumulative probabilities for the modern spelling. Sum integer outcomes over the common denominator before rounding. An additional endpoint at ten billion required successes uses a 60-digit Decimal power.",
+    "XLSX reopen checks the modern prefix and original spelling. SDK undo and redo edit a copy. Concurrent client retry, discovery and access checks preserve the original."
+  ],
+  "logs": [
+    ".local/evidence/failures-red.log",
+    ".local/evidence/failures-green.log",
+    ".local/evidence/failures-regression.log",
+    ".local/evidence/failures-lint.log",
+    ".local/evidence/failures-types.log",
+    ".local/evidence/failures-data.py"
+  ],
+  "limitations": [
+    "Native comparisons are pending for zero success probability, truncation, extreme counts and the decimal complement. Browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "b2747fbb2f21fdd9bcff2768f1bd64152706284c",
+      "file": "packages/sheet/src/calculator/failure-counts.test.ts",
+      "title": "N05 compares NEGBINOM.DIST with exact negative binomial probabilities [cap:FN-NEGBINOM_DIST]",
+      "assertion": "AssertionError: NEGBINOM.DIST(0,1,0.125,FALSE): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/failure-counts.test.ts packages/checks/src/server/failures-round-trip.test.ts --maxWorkers=1",
+      "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
+      "log": ".local/evidence/failures-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 858,
+    "logs": [
+      ".local/evidence/failures-regression.log",
+      ".local/evidence/failures-lint.log",
+      ".local/evidence/failures-types.log"
+    ]
+  },
+  "implementationBuild": "971d3906d9bc3eabeea670df71e83442949108d1"
+}

@@ -1,0 +1,191 @@
+{
+  "id": "FN-CRITBINOM",
+  "specification": "docs/coordination/units/sheets/FN-CRITBINOM.md",
+  "specificationDigest": "c82e8e5537eb4a2e01bd48e4127eec4bf4a6c5af7aeed59ccdfd5e697d753baa",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/count-functions.ts",
+      "digest": "0bb0540443d4ba002f761dba110b931986e90342db50d4059118e7d79d753255"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/critbinom.ts",
+      "digest": "7eee96487f77e334c7b8a16b7651fb64de869da1aa5999ee2507c25d1cac9c80"
+    },
+    {
+      "path": "packages/sheet/src/values/binomial.ts",
+      "digest": "58e91bab52a45f9784d28624129165229b8b2b88d11cfb641f6f542bbe831be2"
+    },
+    {
+      "path": "packages/sheet/src/calculator/binomq-examples.data.ts",
+      "digest": "31fd39b78ef01b6641b3eeec3b716cd43fe566f6b67f9430bd0172431f0a26bb"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/binomq-round-trip.test.ts",
+      "digest": "85ac031de42cf39be15a8263081fd5c202247f5a99f6247af53ea4ef0e753daa",
+      "title": "N05 reopens binomial threshold counts from a separate XLSX copy [cap:FN-BINOM_INV] [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/binomq-round-trip.test.ts",
+      "digest": "85ac031de42cf39be15a8263081fd5c202247f5a99f6247af53ea4ef0e753daa",
+      "title": "N05 T16 deduplicates concurrent binomial threshold edits across clients [cap:FN-BINOM_INV] [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+      "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
+      "title": "N05 compares CRITBINOM with the first count reaching an exact rational threshold [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+      "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
+      "title": "N05 checks inverse binomial boundaries and exact comparisons [cap:FN-BINOM_INV] [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+      "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
+      "title": "N12 recalculates binomial thresholds at adjacent ranks [cap:FN-BINOM_INV] [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/fair-trials.test.ts",
+      "digest": "ce6b97e14c6d68acf14633fdf1a34022723e7b197ff0a15a3776c2635ef7a991",
+      "title": "N05 keeps compatibility thresholds exact at adjacent binary ranks [cap:FN-CRITBINOM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "c23e4f93b8a8272c8b74a09712871c1b3ac3b3d9",
+    "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+    "title": "N05 compares CRITBINOM with the first count reaching an exact rational threshold [cap:FN-CRITBINOM]",
+    "assertion": "AssertionError: CRITBINOM(4,0.5,0.3125): expected null to be 1 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-thresholds.test.ts packages/checks/src/server/binomq-round-trip.test.ts --maxWorkers=1",
+    "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
+    "log": ".local/evidence/binomq-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six initial failures at c23e4f93 and six passes on the same command after implementation.",
+    "861 focused tests passed. Scoped lint and server types passed.",
+    "At ff6dc44d two additional tests failed on 49 fair trials. Converting the binary rank to decimal shifted it above 2^−49. Both passed with direct binary outcome counts and the original six passed again.",
+    "Honest-tests lint required visible assertions in each fair-trial test. Kept all 120 input and output comparisons, moved assertions out of the helper and reran the two additional and six initial tests plus all 861 focused tests. The original two test files at c23e4f93 are unchanged."
+  ],
+  "artifacts": [
+    "24 independent rational threshold vectors per spelling. Compare integer cumulative outcome counts against the exact product of the rank and denominator, including thresholds adjacent to an exact tie. Additional checks cover one million fair trials and ten billion rare events.",
+    "XLSX reopen retains distinct spellings and both probabilities change on a precedent edit. Independent imports exercise history, concurrent HTTP and MCP retries, discovery, isolation and permissions."
+  ],
+  "logs": [
+    ".local/evidence/binomq-red.log",
+    ".local/evidence/binomq-green.log",
+    ".local/evidence/binomq-regression.log",
+    ".local/evidence/binomq-lint.log",
+    ".local/evidence/binomq-types.log",
+    ".local/evidence/binomq-data.py",
+    ".local/evidence/coin-red.log",
+    ".local/evidence/coin-green.log",
+    ".local/evidence/binomq-final.log",
+    ".local/evidence/fair-trials.test.ts.red",
+    ".local/evidence/coin-final.log",
+    ".local/evidence/binomq-final-second.log",
+    ".local/evidence/binomq-regression-initial.log",
+    ".local/evidence/binomq-lint-initial.log"
+  ],
+  "limitations": [
+    "Native comparisons pending for excluded endpoint arguments, decimal ranks and large counts. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending.",
+    "Exact integer comparisons cover the first 64 trials with arbitrary p and through 1023 trials at p = 0.5. Larger counts use floating point beta tails and may differ at thresholds close to machine precision."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "c23e4f93b8a8272c8b74a09712871c1b3ac3b3d9",
+      "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+      "title": "N05 compares CRITBINOM with the first count reaching an exact rational threshold [cap:FN-CRITBINOM]",
+      "assertion": "AssertionError: CRITBINOM(4,0.5,0.3125): expected null to be 1 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-thresholds.test.ts packages/checks/src/server/binomq-round-trip.test.ts --maxWorkers=1",
+      "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
+      "log": ".local/evidence/binomq-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 861,
+    "logs": [
+      ".local/evidence/binomq-regression.log",
+      ".local/evidence/binomq-lint.log",
+      ".local/evidence/binomq-types.log"
+    ]
+  },
+  "implementationBuild": "d4d0b10563b7d243d2c777e16f2b8707351a02d1",
+  "originalFairTrialRed": {
+    "commit": "ff6dc44d7482dac0fb78a3989ec6f4ca6199f25c",
+    "file": "packages/sheet/src/calculator/fair-trials.test.ts",
+    "title": "N05 keeps compatibility thresholds exact at adjacent binary ranks [cap:FN-CRITBINOM]",
+    "digest": "fbd1fbff80edd7ee56a46610614c1c53809c272e8c74c62f49f585cda45c0727",
+    "assertion": "AssertionError: CRITBINOM(49,0.5,A1): expected 1 to be +0 // Object.is equality",
+    "log": ".local/evidence/coin-red.log",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/fair-trials.test.ts --maxWorkers=1",
+    "greenBuild": "67c7f666732badae8987704e38e6180afb89a25d"
+  }
+}
