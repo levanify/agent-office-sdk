@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-SERIES",
+  "kind": "red",
+  "build": "b2b1c65166e99cbe00dff1922bcb6af6901ef56d",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+  "fixture": "H04 H16 deck reopens comparison on second axis [cap:CMD-DECK-ADD-SERIES]",
+  "expected": "expected [] to deeply equal [ 'Budget' ]",
+  "actual": "AssertionError: expected [] to deeply equal [ 'Budget' ]",
+  "file": "packages/checks/src/charts/host-commands.test.ts",
+  "title": "H04 H16 deck reopens comparison on second axis [cap:CMD-DECK-ADD-SERIES]"
+}
