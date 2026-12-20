@@ -1,3 +1,6 @@
+import { OpenArtifact } from '@office/core'
+import { shelfContext } from '@office/draw'
+import { readWorkbook, sheet, valueAt } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { chartIn } from './uploaded-chart.ts'
 
@@ -65,4 +68,22 @@ it('H09 exports a reverse formula path before a numeric opening is cleared in Ex
   expect(recalculated.says().rows[0]).toEqual(['a', '100', 'yes'])
   const { finance } = recalculated.chart().spec
   expect(finance?.kind === 'bridge' && finance.steps.values[0]).toBeNull()
+})
+
+it('H09 recalculates an exported opening without regenerating the bridge [cap:TC05]', () => {
+  const work = chartIn.sheet({ kind: 'bridge', data: { labels: 'Sheet1!A2:A4', series: [{ name: 'Steps', values: 'Sheet1!B2:B4' }] } })
+  const pack = work.pack()
+  for (const path of ['xl/sharedStrings.xml', 'xl/worksheets/sheet2.xml']) {
+    const text = pack.text(path)
+    if (text?.includes('>Chart data<') === true) pack.setBytes(path, new TextEncoder().encode(text.replace('>Chart data<', '>Calculations<')))
+  }
+  const { book } = readWorkbook(pack.save(), { title: 'Steps', zone: 'UTC' })
+  expect(book.sheets.map((s) => s.name)).toEqual(['Sheet1', 'Chart data'])
+  const open = new OpenArtifact(sheet, sheet.save(book)), opening = () => valueAt(open.reader, "'Chart data'!F7")?.rows[0]?.[0]
+  const change = (values: readonly (readonly (number | null)[])[]) => open.request([{ edit: 'setCells', at: 'Sheet1!B2', values }], shelfContext(), { now: '2026-12-19T00:00:00Z', fresh: 'no' })
+  expect(opening()).toEqual({ kind: 'number', number: 10 })
+  expect(change([[null], [-130], [-30]])).toHaveProperty('edits')
+  expect(opening()).toEqual({ kind: 'number', number: 100 })
+  expect(change([[0]])).toHaveProperty('edits')
+  expect(opening()).toEqual({ kind: 'number', number: 0 })
 })
