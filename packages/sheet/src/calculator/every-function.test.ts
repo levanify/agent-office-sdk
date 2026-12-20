@@ -1,3 +1,4 @@
+import { circularExamples } from './circular-examples.data.ts'
 import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
 import { angleExamples } from './angle-examples.data.ts'
 import { roundingExamples } from './rounding-examples.data.ts'
@@ -174,4 +175,28 @@ it('N05 checks ATANH against independent hyperbolic values [cap:FN-ATANH]', () =
 
 it('N05 checks ACOTH against independent hyperbolic values [cap:FN-ACOTH]', () => {
   for (const [formula, answer] of hyperbolicExamples.ACOTH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SIN at axes and large radian arguments [cap:FN-SIN]', () => {
+  for (const [formula, answer] of circularExamples.SIN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares COS at axes and large radian arguments [cap:FN-COS]', () => {
+  for (const [formula, answer] of circularExamples.COS) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares TAN at axes and large radian arguments [cap:FN-TAN]', () => {
+  for (const [formula, answer] of circularExamples.TAN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares COT at axes and large radian arguments [cap:FN-COT]', () => {
+  for (const [formula, answer] of circularExamples.COT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares CSC at axes and large radian arguments [cap:FN-CSC]', () => {
+  for (const [formula, answer] of circularExamples.CSC) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SEC at axes and large radian arguments [cap:FN-SEC]', () => {
+  for (const [formula, answer] of circularExamples.SEC) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
