@@ -1,3 +1,7 @@
+import { moveRecord } from './edits/records/move-record.ts'
+import { collapseRecord } from './edits/records/collapse-record.ts'
+import { restoreOutline } from './edits/undo/restore-outline.ts'
+import { outline } from './model/outline.ts'
 export type { DashboardRequest } from './read/dashboard.ts'
 import { authorize } from './read/access.ts'
 export type { Access } from './read/access.ts'
@@ -26,10 +30,10 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, renameOption, syncRecord, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
-  name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreSync],
+  name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreSync, restoreOutline],
   empty: title => saveBase(new Base(title)),
   open: bytes => {
     const parsed = readBase(bytes)
@@ -80,6 +84,10 @@ class TableSession {
     const next = Object.freeze({ table: id, revision: this.revision, offset: offset + limit })
     this.#cursors.add(next)
     return { rows, next }
+  }
+  outline(id: string) {
+    const table = this.#table(id)
+    return isRefusal(table) ? table : outline(table)
   }
   outgoing(table: string, source: string, key: string) { return outgoing(this.reader, table, source, key) }
   preview(id: string, answers: Parameters<typeof preview>[2]) { return preview(this.reader, id, answers) }

@@ -1,3 +1,4 @@
+import { validOutline } from '../model/outline.ts'
 import { mapping, sourceKey, validMapping } from '../model/sync.ts'
 import { form, validForm } from '../model/form.ts'
 import { Relation, relationSpec, targets } from '../model/relation.ts'
@@ -34,6 +35,7 @@ export function readBase(bytes: Uint8Array): Base | Refusal {
       if (table.rows.has(row.id) || validateRow(table.schema, row) !== undefined) return invalid()
       table.put(row)
     }
+    if (!validOutline(table)) return invalid()
     base.put(table)
   }
   for (const item of parsed.data.relations ?? []) {

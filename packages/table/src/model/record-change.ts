@@ -18,7 +18,7 @@ export type Change = z.output<typeof change>
 type Patch = z.output<typeof patch>
 
 function updated(row: Row, edit: Patch): Row {
-  return rowData.parse({ id: row.id, values: row.values.map(v => v.field === edit.field ? { field: edit.field, display: edit.after } : v) })
+  return rowData.parse({ ...row, values: row.values.map(v => v.field === edit.field ? { field: edit.field, display: edit.after } : v) })
 }
 
 const stale = () => refuse('changed_since', 'Read the current record before editing')
@@ -73,6 +73,9 @@ export function checkRecord(state: BaseReader, edit: Change) {
   if (edit.kind === 'add' || edit.kind === 'submission') return !state.bound(edit.table, edit.row.id) && row === undefined ? validateRow(table.schema, edit.row) : stale()
   if (row === undefined) return missing()
   if (edit.kind === 'delete') {
+    for (const child of table.rows.values()) {
+      if (child.placement?.parent === row.id) return refuse('invalid', 'Move the children out of this branch before deleting the parent')
+    }
     if (state.bound(edit.table, row.id)) return refuse('invalid', 'Remove a synchronized record through its source key')
     for (const { spec, forward, reverse } of state.relations.values()) {
       if ((spec.sourceTable === edit.table && forward.has(row.id)) || (spec.targetTable === edit.table && reverse.has(row.id))) {

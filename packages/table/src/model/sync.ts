@@ -42,7 +42,7 @@ export function incoming(state: BaseReader, next: Mapping) {
         if (ours.display !== previous.display && remote.display !== previous.display && remote.display !== ours.display) return conflict()
         values.push(remote.display === previous.display ? ours : remote)
       }
-      row = rowData.parse({ id: next.id, values })
+      row = rowData.parse({ ...local, values })
     }
   }
   return { before, after: { mapping: next, row } }
@@ -70,6 +70,9 @@ export function checkRestore(state: BaseReader, step: Transition) {
   if (table === undefined) return refuse('deleted', 'Choose an existing table')
   if (!equal(state.mappings.get(indexKey(item)) ?? null, step.before.mapping) || !equal(table.rows.get(item.id) ?? null, step.before.row)) return conflict()
   if (step.after.row === null && step.before.row !== null) {
+    for (const child of table.rows.values()) {
+      if (child.placement?.parent === item.id) return refuse('invalid', 'Move the children before deleting a synchronized parent')
+    }
     for (const { spec, forward, reverse } of state.relations.values()) {
       if ((spec.sourceTable === item.table && forward.has(item.id)) || (spec.targetTable === item.table && reverse.has(item.id))) {
         return refuse('invalid', 'Unlink the row before removing it')

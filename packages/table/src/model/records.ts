@@ -1,7 +1,7 @@
 import type { Mapping } from './sync.ts'
 import type { Form } from './form.ts'
 import type { Relation, RelationReader, RelationSpec } from './relation.ts'
-import { isRefusal, lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
+import { isRefusal, lastingId, lastingNumber, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { assignment, contactSchema, fields, type ContactSchema } from './contact.ts'
 
@@ -9,7 +9,10 @@ export const tableId = lastingId('Table', 't_')
 export const recordId = lastingId('Record', 'r_')
 export const tableLabel = lastingText('TableLabel', 256, /\S/)
 export const definition = record({ id: tableId, label: tableLabel, fields })
-export const rowData = record({ id: recordId, values: listOf(assignment) })
+export const placement = record({
+  parent: recordId.nullable(), position: lastingNumber('SiblingPosition').refine(n => Number.isSafeInteger(n) && n >= 0), collapsed: z.boolean(),
+})
+export const rowData = record({ id: recordId, values: listOf(assignment), placement: placement.optional() })
 export type Definition = z.output<typeof definition>
 export type Row = z.output<typeof rowData>
 export interface TableReader {
