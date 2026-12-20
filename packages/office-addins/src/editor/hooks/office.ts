@@ -1,7 +1,8 @@
+import type { Lifetime } from '@office/draw/editor'
 import { z } from 'zod'
 import type { OfficeRuntime } from '../../model/office.ts'
 
-export async function readyOffice(): Promise<OfficeRuntime | undefined> {
+export async function readyOffice(lifetime: Lifetime): Promise<OfficeRuntime | undefined> {
   if (!('Office' in window)) return undefined
   const office = window.Office
   if (typeof office !== 'object' || !office || !('onReady' in office) || typeof office.onReady !== 'function') return undefined
@@ -19,7 +20,7 @@ export async function readyOffice(): Promise<OfficeRuntime | undefined> {
   return {
     onReady: async () => ready.data,
     context: {
-      document: { get mode() { return typeof document.mode === 'string' ? document.mode : 'readOnly' } },
+      document: { get mode() { return lifetime.open && typeof document.mode === 'string' ? document.mode : 'readOnly' } },
       requirements: { isSetSupported: (name, version) => supports.data.call(requirements, name, version) === true },
     },
   }
