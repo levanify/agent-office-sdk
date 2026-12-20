@@ -56,3 +56,24 @@ describe('a new case and a changed case', () => {
     ['something that runs before every case', inGroup('beforeEach(() => { go() })')], ['a new name in front of an old one', inGroup('const a = () => 1')], ['the same name from another file', before.replace("'./a.ts'", "'./b.ts'")], ['a variable that can change', `${before}let count = 0\n`],
   ])('M04 tells a person about %s', async (_, after) => { expect(await told(after)).not.toEqual([]) })
 })
+
+it('M09 selects direct and transitive consumers of an unchanged source without running an unrelated failing case', async () => {
+  const small = await SmallRepository.make()
+  try {
+    await small.commit({
+      'packages/sheet/src/model/reexport.ts': "export { filled } from './cells.ts'",
+      'packages/sheet/src/model/consumer.test.ts': "import { it, expect } from 'vitest'\nimport { filled } from './reexport.ts'\nit('N05 indirect', () => { expect(filled([null, 5])).toEqual([5]) })",
+      'packages/sheet/src/model/other.test.ts': "import { it, expect } from 'vitest'\nit('N05 unrelated', () => { expect(1).toBe(2) })",
+    }, 'exercise dependency selection')
+    const place = await freshCopy({ repository: small.folder, commit: 'HEAD' })
+    try {
+      const ran = await runTests(place, { files: ['packages/sheet/src/model/cells.ts'], related: true, workers: 1, allowed: {} })
+      expect([...ran.keys()].sort()).toEqual(['packages/sheet/src/model/consumer.test.ts > N05 indirect', 'packages/sheet/src/model/largest.test.ts > N05 finds the largest, also beside empty cells'])
+      expect([...ran.values()].map((one) => one.state)).toEqual(['passed', 'passed'])
+    } finally {
+      await removeCopy(place)
+    }
+  } finally {
+    await small.remove()
+  }
+})
