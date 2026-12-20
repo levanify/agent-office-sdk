@@ -34,7 +34,10 @@ export function pairedStatistic(desk: Desk, xs: Block, ys: Block, measure: Stati
     return measure === 'determination' ? correlation * correlation : correlation
   }
   const slope = xy / xx
-  if (measure === 'slope') return slope * y.scale / x.scale
+  if (measure === 'slope') {
+    const change = slope * y.scale
+    return Number.isFinite(change) ? change / x.scale : slope * (y.scale / x.scale)
+  }
   if (measure === 'standard error') {
     if (count < 3) return failures.zero
     let squared = 0
@@ -46,5 +49,7 @@ export function pairedStatistic(desk: Desk, xs: Block, ys: Block, measure: Stati
   }
   const difference = measure.at - x.origin
   const position = Number.isFinite(difference) ? difference / x.scale : measure.at / x.scale - x.origin / x.scale
-  return y.origin + y.scale * (y.middle + slope * (position - x.middle))
+  const prediction = y.middle + slope * (position - x.middle)
+  const change = y.scale * prediction
+  return Number.isFinite(change) ? y.origin + change : y.scale * (y.origin / y.scale + prediction)
 }
