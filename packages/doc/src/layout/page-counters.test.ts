@@ -70,7 +70,7 @@ it('W05 restarts Roman page numbers in the annex while counting the whole report
     { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Cover' }, { paragraph: 'Annex' }] },
     { edit: 'insertBreak', where: { before: 'paragraph 2' }, kind: 'section' },
     restart,
-    { edit: 'setHeaderFooter', kind: 'footer', section: 'all', content: [{ paragraph: [...counters] }] },
+    { edit: 'setHeaderFooter', kind: 'footer', section: 'all', pages: 'all', content: [{ paragraph: [...counters] }] },
   ]))
   const labels = (f: typeof file) => drawn(f).map((line) => line.match(/[IVX0-9]+\/\d+\/\d+/)?.[0])
   const before = ['1/1/2', 'IV/1/2'], after = ['1/1/3', 'IV/2/3', 'V/2/3']
