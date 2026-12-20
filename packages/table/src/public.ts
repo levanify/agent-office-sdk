@@ -1,3 +1,4 @@
+export type { ResourceProvider } from './read/resources.ts'
 import { moveRecord } from './edits/records/move-record.ts'
 import { collapseRecord } from './edits/records/collapse-record.ts'
 import { restoreOutline } from './edits/undo/restore-outline.ts'

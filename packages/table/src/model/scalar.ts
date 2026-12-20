@@ -12,7 +12,7 @@ export const optionLabel = lastingText('OptionLabel', 256, /\S/).refine(text => 
 const options = z.array(record({ id: optionId, label: optionLabel })).min(1)
   .refine(items => new Set(items.map(o => o.id)).size === items.length).readonly()
 const label = lastingText('FieldLabel', 256, /\S/).refine(text => text.isWellFormed())
-const kind = z.enum(['text', 'phone', 'email', 'url', 'date', 'duration', 'flag'])
+const kind = z.enum(['text', 'phone', 'email', 'url', 'date', 'duration', 'flag', 'person', 'file'])
 const input = Object.freeze({ id: z.string(), label: z.string(), required: z.boolean() })
 const stored = Object.freeze({ id: fieldId, label, required: z.boolean() })
 export const fieldInput = z.union([

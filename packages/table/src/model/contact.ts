@@ -1,3 +1,4 @@
+import { referenceIds } from './reference.ts'
 import { lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 
@@ -26,6 +27,8 @@ const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
 const calendarDay = z.string().date()
 function normalize(spec: Exclude<Field, { readonly kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
   switch (spec.kind) {
+    case 'file':
+    case 'person': return referenceIds(spec.kind, display)?.join(',')
     case 'date': return calendarDay.safeParse(display).success ? display : undefined
     case 'flag': return display === 'true' ? true : display === 'false' ? false : undefined
     case 'rating': return /^[1-9]\d*$/.test(display) && Number(display) <= spec.maximum ? Number(display) : undefined

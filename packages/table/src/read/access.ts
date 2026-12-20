@@ -1,3 +1,4 @@
+import { resources, checkReferences, type ResourceProvider } from './resources.ts'
 import { dashboard, type DashboardRequest } from './dashboard.ts'
 import { atLeast, isRefusal, listOf, record, refuse, roles, type Refusal, type SessionEvent } from '@office/core'
 import { z } from 'zod'
@@ -48,7 +49,7 @@ function project(source: BaseReader, grants: z.output<typeof permission>) {
   return base
 }
 
-export function authorize(session: Host, access: () => Access | undefined) {
+export function authorize(session: Host, access: () => Access | undefined, provider?: ResourceProvider) {
   function current() {
     const grants = permission.safeParse(access())
     if (!grants.success || session.reader === undefined) return denied()
@@ -63,6 +64,7 @@ export function authorize(session: Host, access: () => Access | undefined) {
     return key.success ? result.base.tables.get(key.data) ?? denied() : denied()
   }
   return Object.freeze({
+    ...resources(permittedTable, provider),
     dashboard: (id: string, input: DashboardRequest) => {
       const table = permittedTable(id)
       return isRefusal(table) ? table : dashboard(table, session.revision, input)
@@ -91,6 +93,8 @@ export function authorize(session: Host, access: () => Access | undefined) {
         const grant = result.grants.tables.find(g => g.table === change.table)
         if (!grant?.write.includes(change.field) || !result.base.tables.get(change.table)?.rows.has(change.record)) return denied()
       }
+      const refused = checkReferences(result.base, provider, parsed.data)
+      if (refused !== undefined) return refused
       return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
     },
   })
