@@ -2,8 +2,7 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { pictureSize, type Instruction, type Media } from '@office/draw'
 import { dictionary, invalid, reference, type Resolve, type Value } from './objects.ts'
 
-export function pageImages(resources: Value | undefined, resolve: Resolve) {
-  const media = new Map<string, Media>()
+export function pageImages(resources: Value | undefined, resolve: Resolve, media = new Map<string, Media>()) {
   const image = (name: string): Instruction | Refusal => {
     const entries = dictionary(resources, resolve)
     if (isRefusal(entries)) return entries
@@ -15,6 +14,7 @@ export function pageImages(resources: Value | undefined, resolve: Resolve) {
       const object = resolve(id)
       if (isRefusal(object)) return object
       const { stream, fields } = object
+      if (fields.has('/OC')) return refuse('unsupported', 'Optional image membership requires a marked content group')
       if (fields.get('/Subtype') !== '/Image' || fields.get('/Filter') !== '/DCTDecode' || fields.get('/BitsPerComponent') !== 8 || fields.get('/ColorSpace') !== '/DeviceRGB' || ['/Mask', '/SMask', '/Decode', '/DecodeParms', '/F'].some((key) => fields.has(key))) return refuse('unsupported', 'This reader supports unmasked RGB JPEG images')
       if (stream === undefined || stream.at(-2) !== 255 || stream.at(-1) !== 217) return invalid()
       const size = pictureSize(stream)

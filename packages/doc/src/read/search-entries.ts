@@ -1,6 +1,6 @@
 import { partsOf } from '@office/core'
 import type { DocReader } from '../model/doc.ts'
-import { headingPath, headingsOf } from '../model/headings.ts'
+import { headingPlaces, headingsOf } from '../model/headings.ts'
 import { wordsIn } from './block-words.ts'
 import { everyEntry, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
@@ -9,7 +9,7 @@ import type { PageNumbers } from './outline.ts'
 export interface Entry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: 'viewer' | 'commenter' | 'editor' }
 const inParts = (e: Entry): readonly Entry[] => partsOf(e.text, e.place).map((part) => ({ ...e, ...part }))
 function titled(doc: DocReader): (e: TextEntry) => string {
-  const all = headingsOf(doc), starts = new Map(all.map((h) => [String(h.block), headingPath(all, h)])), under = new Map<string, string>()
+  const starts = headingPlaces(headingsOf(doc)), under = new Map<string, string>()
   let now = ''
   for (const b of doc.blocks) { now = starts.get(b.id) ?? now; under.set(b.id, now) }
   return (e) => { const own = under.get(e.id.split('/')[0] ?? ''); return own === undefined || own === '' || own.startsWith('k_') ? e.place : own }

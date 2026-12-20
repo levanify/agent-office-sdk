@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+      "digest": "e01de15a232a9bbc580535829a5b199d5ec418de171a5f4785eeed0db169bb01"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
   ],
   "redCommit": "aff764050f00a497d0162e2592667a15a55f41b5",
   "assertion": "2 failed and 1 passed. Both targeted object reads lacked runs for A😀+BC. Exported XML had already matched.",
-  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
   "results": [
     "3/3 focused after implementation",
     "129/129 across changing-text, readings, what-viewers-get, two-people, files and document-deck-session",
@@ -68,8 +68,8 @@
   ],
   "next": "Compare native Word reopen and run integrated gates.",
   "regression": {
-    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
-    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+    "result": "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "firstBuild": {
     "build": "443127cc47a236cdd5f42aa68109722011f18322",

@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/doc/src/layout/draw-strips.ts",
-      "digest": "4b3f243d6cc7bd11e978be6e813d1c58d67cef45b74bcb080991af0804dc18e3"
+      "digest": "043f23a5257f7b73d16143b841b41c1de855d451fc2b46181efe3bfd777fab14"
     },
     {
       "path": "packages/doc/src/layout/ink.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/doc/src/model/style-input.ts",
-      "digest": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f"
+      "digest": "4c197ec55f4d86e0495f82adcb5c3590aba734c462c9bd8c31e4899bba2e0a7f"
     },
     {
       "path": "packages/doc/src/layout/stack.ts",
@@ -79,7 +79,7 @@
   ],
   "redCommit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
   "assertion": "AssertionError: expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
-  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
   "results": [
     "3/3 focused, 65/65 across indentation, spacing, keeps, document controls, pages and changing text. Focused lint, browser and server types passed.",
     "Local DOCX to SVG round trips through the public drawing API were identical before and after reimport for both visible and hidden sides.",
@@ -111,8 +111,8 @@
     }
   },
   "regression": {
-    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
-    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+    "result": "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "originalRed": {
     "redCommit": "5b42f91c46e54b3cad7ea5e34cbc68ff0ac0be6b",

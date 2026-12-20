@@ -1,8 +1,10 @@
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import type { FontFace } from '@office/draw'
+import type { Stories } from '../model/text-box.ts'
 import { z } from 'zod'
 import type { Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
-import { dimensions } from './navigation.ts'
+import { dimensions } from '../model/page-space.ts'
 import { renderPage, type Rendition } from './render-page.ts'
 
 const Thumbnail = z.strictObject({ page: z.int().positive(), size: z.int().min(1).max(512) })
@@ -10,7 +12,7 @@ export type Thumbnail = z.infer<typeof Thumbnail>
 interface Cached { readonly preview: Rendition; readonly bytes: number }
 const maxEntries = 32, maxSourceBytes = 4 * 1024 * 1024
 
-export function previews(pages: readonly Sheet[], resolve: Resolve) {
+export function previews(pages: readonly Sheet[], resolve: Resolve, stories: Stories, face?: FontFace, bold?: FontFace) {
   const cache = new Map<string, Cached>()
   let retained = 0
   return (request: Thumbnail): Rendition | Refusal => {
@@ -22,7 +24,7 @@ export function previews(pages: readonly Sheet[], resolve: Resolve) {
     let entry = cache.get(key)
     if (entry === undefined) {
       const { width, height } = dimensions(sheet), scale = Math.min(16, size / Math.max(width, height))
-      const preview = renderPage(pages, resolve, { page, scale })
+      const preview = renderPage(pages, resolve, { page, scale }, stories, face, bold)
       if (isRefusal(preview)) return preview
       const content = sheet.contents === undefined ? undefined : resolve(sheet.contents)
       if (isRefusal(content)) return content

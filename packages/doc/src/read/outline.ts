@@ -3,7 +3,8 @@ import { describe, picturesOf } from '../model/address.ts'
 import { trackedChanges, type ChangeThere } from '../model/change-list.ts'
 import type { DocReader } from '../model/doc.ts'
 import { rowsOf, type Block } from '../model/flow.ts'
-import { headingPath, headingsOf } from '../model/headings.ts'
+import { headingPlaces, headingsOf } from '../model/headings.ts'
+import type { CountersAt } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import { pageShape } from '../model/measures.ts'
 import { columnCount } from '../model/table-grid.ts'
@@ -11,8 +12,8 @@ import { idOf } from '../model/tree.ts'
 import { pictureWords, shorter, styleSaid, tableRows } from './block-words.ts'
 import { reachOf } from './reach.ts'
 
-export interface OutlineEntry { readonly place: string; readonly title: string; readonly id?: string }
-export interface PageNumbers { readonly count: number; readonly numberOf: (block: BlockId) => string | undefined }
+export interface OutlineEntry { readonly place: string; readonly title: string; readonly id?: string; readonly depth?: number; readonly parent?: string }
+export interface PageNumbers { readonly countersAt?: CountersAt; readonly count: number; readonly numberOf: (block: BlockId) => string | undefined }
 const change: Readonly<Record<ChangeThere['kind'], string>> = { insert: 'added', delete: 'deleted', 'move-from': 'moved away', 'move-to': 'moved here', format: 'formatted' }
 
 export function outlineOf(doc: DocReader, place: string | undefined, pages: PageNumbers | undefined): readonly OutlineEntry[] | Refusal<'invalid'> {
@@ -22,7 +23,7 @@ export function outlineOf(doc: DocReader, place: string | undefined, pages: Page
   return [...entriesIn(doc, blocks, pages), ...(place === undefined ? [...sections(doc), ...changes(doc), about(doc, pages)] : [])]
 }
 function entriesIn(doc: DocReader, blocks: readonly Block[], pages: PageNumbers | undefined): readonly OutlineEntry[] {
-  const all = headingsOf(doc), headings = new Map(all.map((h) => [h.block, h])), pictures = new Map<BlockId, OutlineEntry[]>(), seen = { picture: 0, chart: 0 }
+  const all = headingsOf(doc), places = headingPlaces(all), headings = new Map(all.map((h) => [h.block, h])), pictures = new Map<BlockId, OutlineEntry[]>(), seen = { picture: 0, chart: 0 }
   const on = (id: BlockId): string => { const page = pages?.numberOf(id); return page === undefined ? '' : `, page ${page}` }
   for (const p of picturesOf(doc)) {
     const kind = p.chart ? 'chart' : 'picture', own = { place: `${kind} ${++seen[kind]}`, id: `${p.block}/d${p.number}`, title: `${shorter(pictureWords(doc, p))}${on(p.block)}` }
@@ -32,7 +33,7 @@ function entriesIn(doc: DocReader, blocks: readonly Block[], pages: PageNumbers 
   return blocks.flatMap((b): readonly OutlineEntry[] => {
     if (b.kind === 'table') { const first = tableRows(doc, b.element)[0] ?? []; return [{ place: `table ${b.number}`, id: b.id, title: `Table with ${rowsOf(b.element).length} rows and ${columnCount(b.element)} columns${on(b.id)}: ${shorter(first.join(' | '))}` }, ...inTable(b)] }
     const h = headings.get(b.id)
-    return [...(h === undefined ? [] : [{ place: headingPath(all, h), id: b.id, title: `${h.label === '' ? '' : `${h.label} `}${shorter(h.text, 200)} (heading ${h.level + 1}${on(b.id)})` }]), ...inTable(b)]
+    return [...(h === undefined ? [] : [{ place: places.get(b.id) ?? b.id, id: b.id, depth: h.level + 1, ...(h.parent === undefined ? {} : { parent: h.parent }), title: `${h.label === '' ? '' : `${h.label} `}${shorter(h.text, 200)} (heading ${h.level + 1}${on(b.id)})` }]), ...inTable(b)]
   })
 }
 const sections = (doc: DocReader): readonly OutlineEntry[] => doc.sections.map((s) => {

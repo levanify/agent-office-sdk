@@ -1,0 +1,120 @@
+{
+  "id": "DO-15",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-15.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/fields/update-contents.ts",
+      "digest": "88c28001047ec008d5b2a01ded5cc5615193385c3fc4ca03889c208b5e5a0e45"
+    },
+    {
+      "path": "packages/doc/src/model/charts.ts",
+      "digest": "49e2c37f671e29ab7287f133d1f87dce322982c794089e8ae5243bac6a81836a"
+    },
+    {
+      "path": "packages/doc/src/model/making.ts",
+      "digest": "65a92c2efd2d0696545ce7bbd8c9f1a63e09e876737ee0346d46937b7d1725c9"
+    },
+    {
+      "path": "packages/doc/src/model/targets.ts",
+      "digest": "c1da824f4a5fed267c943655113a7f56a2427a477794fd625be954b50a2f349c"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/contents-destinations.test.ts",
+      "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]",
+      "digest": "559b6fadda7256a2e34f9e7009e1384357be4d3ccd40b35d5fe1ebb3fe6307af",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk",
+        "import",
+        "export"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/contents-destinations.test.ts",
+      "title": "W06 follows separate bookmarks after swapping duplicate headings on pages both numbered one [cap:DO-15]",
+      "digest": "559b6fadda7256a2e34f9e7009e1384357be4d3ccd40b35d5fe1ebb3fe6307af",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "retry",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "Both failed in the original focused run. Both passed in the ten-case rerun.",
+    "123/123 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "64/64 passed with contents-line and automatic update regression tests."
+  ],
+  "artifacts": [
+    "With a restarting SDK ID stream the contents entry previously reused the first heading ID. Compared batched and separate moves on two sections both printed as page 1. Both links and nested PAGEREF fields now follow their own bookmarks after reorder, refresh, undo, redo and DOCX reimport. A final paragraph containing unrelated words after the field end refused refresh without losing them.",
+    "After the fix the grouped DOCX was byte-identical to the separately edited DOCX."
+  ],
+  "limitations": [
+    "Refresh requires structurally separate contents paragraphs. Block allocation avoids current and pending IDs. This does not replace host responsibility for persistent unique IDs including other resource types.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Exercise integrated navigation, custom imported fields and native field refresh.",
+  "originalFailures": [
+    {
+      "id": "DO-15",
+      "commit": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+      "file": "packages/doc/src/read/contents-destinations.test.ts",
+      "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'"
+    },
+    {
+      "id": "DO-15",
+      "commit": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+      "file": "packages/doc/src/read/contents-destinations.test.ts",
+      "title": "W06 follows separate bookmarks after swapping duplicate headings on pages both numbered one [cap:DO-15]",
+      "assertion": "AssertionError: expected [ '_Toc00000009', …(1) ] to deeply equal [ '_Toc00000009', '_Toc00000007' ]"
+    }
+  ],
+  "artifactDigests": {
+    "toc-after-false.docx": "a9323c42e8d727f4c6ddb11d0f8b4844907ea6bc3ffb7955416e53bbc4b2e5b7",
+    "toc-after-true.docx": "a9323c42e8d727f4c6ddb11d0f8b4844907ea6bc3ffb7955416e53bbc4b2e5b7",
+    "toc-before-false.docx": "a9323c42e8d727f4c6ddb11d0f8b4844907ea6bc3ffb7955416e53bbc4b2e5b7",
+    "toc-before-true.docx": "09c1774b2225d44b1e950cd25c0ced0ed71f228933674e95dc6b4de8e40c2b9b"
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/contents-destinations.test.ts",
+    "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]"
+  },
+  "redProof": {
+    "id": "DO-15",
+    "commit": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+    "file": "packages/doc/src/read/contents-destinations.test.ts",
+    "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D1-edits-red.log",
+      "digest": "07462c47cd17af61f82c58d355e758f417642cd2fb4068ec48778a45d4c1d5a4",
+      "started": "20:43:03",
+      "result": "8 failed | 2 passed (10)",
+      "files": [
+        "packages/doc/src/editor/task-state.test.ts",
+        "packages/doc/src/read/contents-destinations.test.ts",
+        "packages/doc/src/read/heading-inheritance.test.ts",
+        "packages/doc/src/layout/list-continuation.test.ts",
+        "packages/doc/src/read/outline-identity.test.ts"
+      ]
+    }
+  }
+}

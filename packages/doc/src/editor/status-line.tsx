@@ -41,11 +41,17 @@ function WordCount({ view }: Open): ReactNode {
 }
 const steps = [0.5, 0.75, 1, 1.25, 1.5, 2, 3] as const
 export function StatusLine({ view }: Open): ReactNode {
+  const continuous = usePart(view.followers, 'state', () => view.continuous)
+  const toggle = (): void => {
+    const failure = view.setFlowMode(continuous ? 'print' : 'continuous')
+    if (failure !== undefined) view.say(failure.message)
+  }
   const zoom = usePart(view.followers, 'frame', () => Math.round(view.zoom * 100)), old = usePart(view.followers, 'state', () => view.links.all.filter((l) => l.state === 'changed').length)
   return <div data-round="bar" className="ao-status"><Mode view={view} />
     {old > 0 ? <button type="button" className="ao-status-word" data-kind="warn" onClick={() => { if (view.panel !== 'links') view.openPanel('links') }}><Icon name="warning" />{many(old, 'linked number has', 'linked numbers have')} changed</button> : null}
     <WordCount view={view} />
-    <PageNumber view={view} />
+    <button type="button" className="ao-status-word" aria-label="Continuous layout" aria-pressed={continuous} onClick={toggle}>Continuous layout{continuous ? ' ✓' : ''}</button>
+    {continuous ? null : <PageNumber view={view} />}
     <div className="ao-zoom"><IconPress says="Zoom out" icon="minus" onPress={() => { run(view, 'zoomOut') }} /><Menu says="Zoom" shown={`${zoom}%`} items={[{ says: 'Fit the width', onPress: () => { view.setZoom('width') } }, { says: 'Fit the page', onPress: () => { view.setZoom('page') } }, ...steps.map((step, i) => ({ says: `${Math.round(step * 100)}%`, on: Math.abs(step * 100 - zoom) < 0.5, lineAbove: i === 0, onPress: () => { view.setZoom(step) } }))]} /><IconPress says="Zoom in" icon="plus" onPress={() => { run(view, 'zoomIn') }} /></div>
   </div>
 }

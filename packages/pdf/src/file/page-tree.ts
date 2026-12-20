@@ -1,8 +1,9 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import type { Box, PageSpace } from '../model/page-space.ts'
+import type { Groups } from './optional-content.ts'
 import { invalid, reference, unsupported, type Resolve, type Value } from './objects.ts'
 
-interface Box { readonly left: number; readonly bottom: number; readonly right: number; readonly top: number }
-export interface Sheet extends Box { readonly unit: number; readonly annotations: Value | undefined; readonly id: string; readonly angle: number; readonly contents: Value | undefined; readonly resources: Value | undefined }
+export interface Sheet extends PageSpace { readonly groups: Groups; readonly annotations: Value | undefined; readonly id: string; readonly contents: Value | undefined; readonly resources: Value | undefined }
 interface Defaults { readonly media?: Box; readonly crop?: Box; readonly rotation: number; readonly resources: Value | undefined }
 function box(value: Value): Box | Refusal {
   if (typeof value !== 'object' || value.kind !== 'array' || value.items.length !== 4) return invalid()
@@ -10,7 +11,7 @@ function box(value: Value): Box | Refusal {
   if (typeof left !== 'number' || typeof right !== 'number' || typeof top !== 'number' || typeof bottom !== 'number' || right <= left || top <= bottom || Math.max(Math.abs(left), Math.abs(right), Math.abs(top), Math.abs(bottom)) > 1000000) return invalid()
   return { left, bottom, right, top }
 }
-export function pageTree(root: string, resolve: Resolve): readonly Sheet[] | Refusal {
+export function pageTree(root: string, resolve: Resolve, groups: Groups): readonly Sheet[] | Refusal {
   const catalog = resolve(root)
   if (isRefusal(catalog)) return catalog
   if (catalog.fields.get('/Type') !== '/Catalog') return invalid()
@@ -44,7 +45,7 @@ export function pageTree(root: string, resolve: Resolve): readonly Sheet[] | Ref
     const clip = crop ?? media
     const left = Math.max(media.left, clip.left), bottom = Math.max(media.bottom, clip.bottom), right = Math.min(media.right, clip.right), top = Math.min(media.top, clip.top)
     if (right <= left || top <= bottom) return invalid()
-    pages.push({ unit, annotations: fields.get('/Annots'), id, left, bottom, right, top, angle: (rotation % 360 + 360) % 360, contents: fields.get('/Contents'), resources })
+    pages.push({ groups, unit, annotations: fields.get('/Annots'), id, left, bottom, right, top, angle: (rotation % 360 + 360) % 360, contents: fields.get('/Contents'), resources })
     return undefined
   }
   return visit(catalog.fields.get('/Pages'), { rotation: 0, resources: undefined }, 0) ?? (pages.length === 0 ? invalid() : pages)

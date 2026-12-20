@@ -90,10 +90,10 @@ export function layeredParagraph(under: PartialParagraph, over: PartialParagraph
   const tabChanges = under.tabChanges === undefined ? over.tabChanges : over.tabChanges === undefined ? under.tabChanges : [...under.tabChanges, ...over.tabChanges]
   return { ...under, ...over, ...(over.borders === undefined || under.borders === undefined ? {} : { borders: { ...under.borders, ...over.borders } }), ...(tabChanges === undefined ? {} : { tabChanges }) }
 }
-const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.6
+export const sameTabPosition = (a: number, b: number): boolean => Math.abs(a - b) < 0.6
 export function finishedParagraph(format: PartialParagraph): ParagraphFormat {
   const { tabChanges = [], ...rest } = format
   let tabs: readonly TabStop[] = []
-  for (const change of tabChanges) tabs = 'clear' in change ? tabs.filter((t) => !near(t.at, change.clear)) : [...tabs.filter((t) => !near(t.at, change.at)), change]
+  for (const change of tabChanges) tabs = 'clear' in change ? tabs.filter((t) => !sameTabPosition(t.at, change.clear)) : [...tabs.filter((t) => !sameTabPosition(t.at, change.at)), change]
   return { ...plainParagraph, ...rest, tabs: [...tabs].sort((a, b) => a.at - b.at) }
 }

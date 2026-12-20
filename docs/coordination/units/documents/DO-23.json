@@ -1,0 +1,176 @@
+{
+  "id": "DO-23",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-23.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/desk-paint.ts",
+      "digest": "0cdebd11352f78f760f6b4c94465654ed3810b52b7df4acb4a7be23db954e646"
+    },
+    {
+      "path": "packages/doc/src/editor/desk.ts",
+      "digest": "c0a466781ac7186aec72dc3acb06cfc8550bb52b8921ffb8fa0097a33d420f74"
+    },
+    {
+      "path": "packages/doc/src/editor/doc-view.ts",
+      "digest": "24b71b5d8299fc19c25036c0c21fa2c86d1316fa1d35e48482d302f3bbcff192"
+    },
+    {
+      "path": "packages/doc/src/editor/page-source.ts",
+      "digest": "e075490de1fb113bdd717df6efcaab7c3614705cfaeeca7395994d30a8288002"
+    },
+    {
+      "path": "packages/doc/src/editor/status-line.tsx",
+      "digest": "0336afa87b7ed4e5d3bfa34e9c3763ee68aa37962729c20fd3ca423dae3b173d"
+    },
+    {
+      "path": "packages/doc/src/layout/continuous.ts",
+      "digest": "81738d2b09f68763ac5958d5ac5ed161a86907aa75a6cf8e5ce078bd4e61bae7"
+    },
+    {
+      "path": "packages/doc/src/layout/document-pages.ts",
+      "digest": "c948da2d779df3a2ec86217e7fb5177269878d3a996c0d26a99ef9b5c4820679"
+    },
+    {
+      "path": "packages/doc/src/layout/layout-run.ts",
+      "digest": "76a1c361492426d9972505dc34e24aaea1bcdfeb024d47ddaa8ab45557ca2c45"
+    },
+    {
+      "path": "packages/doc/src/layout/layout-work.ts",
+      "digest": "08a50d6783433889b6675dd331c22fbaa8cc9a75dc6d2d6cfa457f40c6227180"
+    },
+    {
+      "path": "packages/doc/src/layout/page-parts.ts",
+      "digest": "cd1a832edabe5dd0da6a765d58b46cf641691f0fb40cdc49f1ac907cd12be933"
+    },
+    {
+      "path": "packages/doc/src/layout/paginate.ts",
+      "digest": "21fc138317fdf740a931d2d188c5e1f611a6a00cada747848638f155425b839e"
+    },
+    {
+      "path": "packages/doc/src/layout/shown-paragraph.ts",
+      "digest": "eb08e0806cd5bf53a8358d515221dd869577ca4697ac81fb09b8a8f074c9cac6"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/editor/continuous-view.test.ts",
+      "title": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]",
+      "digest": "1c339c611f321712c13d6b47572509c78aa19be2f0c1d3482e5701d342ae3acf",
+      "covers": [
+        "behavior",
+        "editor",
+        "isolation",
+        "export"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/continuous-view.test.ts",
+      "title": "W08 removes the paper gap between continuous drawing slices and targets the first row below the join [cap:DO-23]",
+      "digest": "1c339c611f321712c13d6b47572509c78aa19be2f0c1d3482e5701d342ae3acf",
+      "covers": [
+        "behavior",
+        "editor",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/view-reopen.test.ts",
+      "title": "W08 never displays the previous file in an unfinished continuous region when the editor reopens [cap:DO-23]",
+      "digest": "4824f74be02f71e1bae0f99601ce063364ef47da0d100d2d9dc62c906ea7cdc5",
+      "covers": [
+        "editor",
+        "behavior",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+  "assertion": "AssertionError: expected 2 to be 1 // Object.is equality",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+  "results": [
+    "Two cases failed before and passed after. Initial Chrome probe found no toggle. Immediate measurement initially used the prior print zoom. Verified the fix both immediately and after two animation frames.",
+    "175/175 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "A separate same-version switch reproduced text from the first file in an unbuilt region of the second. The identical case passed after restricting prior seats and memory to the same reader and font book, in both continuous and print modes."
+  ],
+  "artifacts": [
+    "Keyboard Space toggled the real React status control in local Chrome with a synthetic file host. A 219 point viewport produced two lines and a 669 point viewport produced one. The selected block stayed fixed. An independent viewer retained two printed pages. Invalid mode, NaN and zero requests preserved the last working layout.",
+    "An editor changed the second paragraph across its former page start. Undo and redo and DOCX reopen reproduced the body and retained the original running header in print layout. At 940 pixels the restored print desk fit the window.",
+    "A 150 paragraph DOCX produced incremental contiguous slices. Verified all block IDs in order before and after reimport. Hit tests at the first and last line of every slice returned the original block and offset. Both runs started with one region, finished with three, and produced six printed pages."
+  ],
+  "limitations": [
+    "Continuous mode is a local body projection. Use print layout for page fields, running stories, page borders, notes and anchored content. Tables and objects wider than the viewport may still require print layout.",
+    "Chrome exercised the status control, resize observer, real document view and file edits on a synthetic host. No shared service or native UI was used. Full application input and pixel comparison, installed SDK, discovery, HTTP, MCP, native Word and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Public drawing and font APIs, core and OOXML. No added rendering dependency. Platform owns external session routing. Main owns shared integration and native checks."
+  ],
+  "next": "Exercise composition and continued selection across tables, page-relative drawings, long scrolls and app integration.",
+  "originalFailures": [
+    {
+      "id": "DO-23",
+      "commit": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+      "file": "packages/doc/src/editor/continuous-view.test.ts",
+      "title": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]",
+      "assertion": "AssertionError: expected 2 to be 1 // Object.is equality"
+    },
+    {
+      "id": "DO-23",
+      "commit": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+      "file": "packages/doc/src/editor/continuous-view.test.ts",
+      "title": "W08 removes the paper gap between continuous drawing slices and targets the first row below the join [cap:DO-23]",
+      "assertion": "AssertionError: expected 1240 to be 1224 // Object.is equality"
+    },
+    {
+      "id": "DO-23",
+      "commit": "6e0471d2e94a53f11477657d60b1cf8d5777a586",
+      "file": "packages/doc/src/editor/view-reopen.test.ts",
+      "title": "W08 never displays the previous file in an unfinished continuous region when the editor reopens [cap:DO-23]",
+      "assertion": "AssertionError: expected 'Earlier56Earlier57Earlier58Earlier59E…' not to contain 'Earlier'"
+    }
+  ],
+  "reopenRed": {
+    "id": "DO-23",
+    "commit": "6e0471d2e94a53f11477657d60b1cf8d5777a586",
+    "file": "packages/doc/src/editor/view-reopen.test.ts",
+    "title": "W08 never displays the previous file in an unfinished continuous region when the editor reopens [cap:DO-23]",
+    "assertion": "AssertionError: expected 'Earlier56Earlier57Earlier58Earlier59E…' not to contain 'Earlier'",
+    "run": {
+      "log": ".local/evidence/DO-23-reopen-red.log",
+      "digest": "91f9f88286f97025ad6b772ffccf15d6aa8ca9b73b4b02fc3d75127dc8b6de68",
+      "started": "22:34:43",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/doc/src/editor/view-reopen.test.ts"
+      ]
+    }
+  },
+  "artifactDigests": {
+    "DO-23-joins.docx": "2102195410c53281cceee89f6a91944f6d838f947d70340cdde576c089565d6b",
+    "DO-23-joins.log": "1007c69710c722db8aaef6a5e79c1c846470b2eeb0f180a6b64768081cd79457",
+    "DO-23-chrome.log": "fcff929cab09283d9d7498778b23416ec51761a0565b8ec3d88437946b1e4038",
+    "DO-23-chrome-edit.log": "d6d0f5130ad811a0eb6f2b6a7516b23fae98a198697fa78c916d4ff9bb8dd4bf",
+    "DO-23-chrome-frame.log": "d6d0f5130ad811a0eb6f2b6a7516b23fae98a198697fa78c916d4ff9bb8dd4bf"
+  },
+  "redTest": {
+    "file": "packages/doc/src/editor/continuous-view.test.ts",
+    "title": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]"
+  },
+  "redProof": {
+    "id": "DO-23",
+    "commit": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+    "file": "packages/doc/src/editor/continuous-view.test.ts",
+    "title": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]",
+    "assertion": "AssertionError: expected 2 to be 1 // Object.is equality",
+    "run": {
+      "log": ".local/evidence/DO-23-red.log",
+      "digest": "a4e1514fde3e214469f774a2cc075cd484445fcc506625f18fca88a55652196b",
+      "started": "22:25:35",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/editor/continuous-view.test.ts"
+      ]
+    }
+  }
+}

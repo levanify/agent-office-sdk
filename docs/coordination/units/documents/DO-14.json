@@ -1,0 +1,120 @@
+{
+  "id": "DO-14",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-14.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/doc-view.ts",
+      "digest": "24b71b5d8299fc19c25036c0c21fa2c86d1316fa1d35e48482d302f3bbcff192"
+    },
+    {
+      "path": "packages/doc/src/editor/editor.css",
+      "digest": "4b50c905b1e4798d5b4bfb1dac9bc00b6bc50edb7bf8829c01310272a84bfb13"
+    },
+    {
+      "path": "packages/doc/src/editor/outline-facts.ts",
+      "digest": "9fecb8198d0bba1b1bfcc4172edc92a9e3ba409e5481cce5ee979f91356f7e0f"
+    },
+    {
+      "path": "packages/doc/src/editor/outline-panel.tsx",
+      "digest": "a3c0799839d378081633c6391ae371b6fe150c887c8395ea8a4d309cea3cfe34"
+    },
+    {
+      "path": "packages/doc/src/editor/page-source.ts",
+      "digest": "e075490de1fb113bdd717df6efcaab7c3614705cfaeeca7395994d30a8288002"
+    },
+    {
+      "path": "packages/doc/src/editor/paragraph-order.ts",
+      "digest": "23f7b6043fac1069b35388d466d06edf173e5dde6d4e368917dccf2dbc63d85f"
+    },
+    {
+      "path": "packages/doc/src/layout/document-pages.ts",
+      "digest": "c948da2d779df3a2ec86217e7fb5177269878d3a996c0d26a99ef9b5c4820679"
+    },
+    {
+      "path": "packages/doc/src/layout/layout-run.ts",
+      "digest": "76a1c361492426d9972505dc34e24aaea1bcdfeb024d47ddaa8ab45557ca2c45"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/editor/folded-headings.test.ts",
+      "title": "W08 folds a subtree by identity, moves it past its namesake and restores its nested fold [cap:DO-14]",
+      "digest": "73fb5ae2a871463913caa4e905a1fa1022bc0c05fb6fef6c3cfd56890af5471e",
+      "covers": [
+        "behavior",
+        "editor",
+        "isolation",
+        "undo",
+        "persist",
+        "import",
+        "export",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
+  "assertion": "The collapsed page still drew SalesWestBudgetAmountsTotalSalesEast instead of SalesSalesEast.",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+  "results": [
+    "One failed before and one passed after on the same file.",
+    "142/142 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "A local Chrome probe initially could not find the collapse button. Space activated four outline actions and a direct jump opened both folded ancestors."
+  ],
+  "artifacts": [
+    "Inspected page glyphs after a parent and nested heading were folded, moved and restored. The table and hidden paragraphs reappeared in the original order after expansion and after DOCX reimport. The saved snapshot did not change on collapse. Two local views of a reimported DOCX in Chrome kept separate layout and keyboard order, active heading and revision zero throughout the probe."
+  ],
+  "limitations": [
+    "Local editor view only. The browser probe used the React outline panel and two DocView instances with a local viewer host. Remote agent targeting, full app interaction, native printing, assistive technology and large-document measurements remain pending."
+  ],
+  "dependencies": [
+    "Existing public drawing and font APIs. Main coordinates integrated gates and native comparisons. Platform owns remote session routing and role authorization."
+  ],
+  "next": "Check the full editor with live section moves, remote deletion, long reports and native printing.",
+  "chrome": {
+    "digest": "b728f4ca658d4e14ad47b1562a55adb5a67cd839279b1ccbad96764a83d46a6d",
+    "states": 4,
+    "otherViewUnchanged": true,
+    "revision": 0
+  },
+  "redTest": {
+    "file": "packages/doc/src/editor/folded-headings.test.ts",
+    "title": "W08 folds a subtree by identity, moves it past its namesake and restores its nested fold [cap:DO-14]"
+  },
+  "redProof": {
+    "id": "DO-14",
+    "commit": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
+    "file": "packages/doc/src/editor/folded-headings.test.ts",
+    "title": "W08 folds a subtree by identity, moves it past its namesake and restores its nested fold [cap:DO-14]",
+    "assertion": "AssertionError: expected 'SalesWestBudgetAmountsTotalSalesEast' to be 'SalesSalesEast' // Object.is equality",
+    "run": {
+      "log": ".local/evidence/DO-14-red.log",
+      "digest": "40ad1a7bb80e84cb5e2a32b5e89aea813395f5bcde2d94a5c1280e591a555953",
+      "started": "21:44:01",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/doc/src/editor/folded-headings.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "b5ced7c49b5d78166da469935248a6d6d9d5192f",
+    "sourceDigests": {
+      "packages/doc/src/editor/doc-view.ts": "f420bba02615869bb5929a48d344f3e57a2110fd736298985e24a1a06b4fe6a2",
+      "packages/doc/src/editor/editor.css": "4b50c905b1e4798d5b4bfb1dac9bc00b6bc50edb7bf8829c01310272a84bfb13",
+      "packages/doc/src/editor/outline-facts.ts": "9fecb8198d0bba1b1bfcc4172edc92a9e3ba409e5481cce5ee979f91356f7e0f",
+      "packages/doc/src/editor/outline-panel.tsx": "a3c0799839d378081633c6391ae371b6fe150c887c8395ea8a4d309cea3cfe34",
+      "packages/doc/src/editor/page-source.ts": "2be198f569c82b6fbac7fa25e28951e6fcd452154b3b0d8d55a7d0b337d954e9",
+      "packages/doc/src/editor/paragraph-order.ts": "23f7b6043fac1069b35388d466d06edf173e5dde6d4e368917dccf2dbc63d85f",
+      "packages/doc/src/layout/document-pages.ts": "93db43adc75f4210bba4c666aedcf1d4e0bf042bf273c8a9dc1f1e2dc2aab3ea",
+      "packages/doc/src/layout/layout-run.ts": "46ccb20fb7ab4a3f72a4f6ed07b9c59ceeb77960e0cb7cced4f8fe2f07a05501"
+    },
+    "testDigests": {
+      "packages/doc/src/editor/folded-headings.test.ts": "73fb5ae2a871463913caa4e905a1fa1022bc0c05fb6fef6c3cfd56890af5471e"
+    }
+  },
+  "regression": {
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
+  }
+}

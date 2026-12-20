@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/model/page-fields.ts",
-      "digest": "6457b84a98554a0468c7dfcfb81e499bf851b719c3efb00a3f36bf968feb61b2"
+      "digest": "7536fa7faf6d85eaeb5fd4e5c5e955302acbbb501fa195bc402f4f5d18a809a9"
     }
   ],
   "tests": [
@@ -38,7 +38,7 @@
   ],
   "redCommit": "fc1e1df300db83ef882d14edc7a19825d0987e90",
   "assertion": "Both failed. Locked question mark replaced with 1 in paginated read and 2 after moving and reopening.",
-  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
   "results": [
     "2/2 focused",
     "50/50 with fields-and-lists, references-and-ranges and contents-follow",
@@ -64,8 +64,8 @@
     }
   },
   "regression": {
-    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+    "result": "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "redProof": {
     "id": "DO-48",

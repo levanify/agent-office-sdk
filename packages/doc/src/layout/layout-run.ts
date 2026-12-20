@@ -8,6 +8,7 @@ import type { PageShape } from '../model/measures.ts'
 import { bookmarkHomes, countsByChapter } from '../model/page-fields.ts'
 import { edgePath, type EdgeKind } from '../model/section-changes.ts'
 import { switchOf } from '../model/tree.ts'
+import { continuous } from './continuous.ts'
 import { BlocksOnPages } from './blocks-on-pages.ts'
 import { textsIn } from './draw-strips.ts'
 import { bottomOnPage } from './float-place.ts'
@@ -37,6 +38,8 @@ export class LayoutRun {
   readonly #stories: ReadonlyMap<string, readonly Node[]>
   readonly #sections: readonly Section[]
   readonly #blocks: readonly Element[]
+  readonly #flowWidth: number | undefined
+  readonly #hidden: ReadonlySet<Element> | undefined
   readonly #feet = new Map<string, readonly Foot[]>()
   readonly #separators = new Map<boolean, number>()
   readonly #asked = new Map<string, Asked>()
@@ -44,10 +47,12 @@ export class LayoutRun {
   #seen: BlocksOnPages
   #count = '1'
   #bookmarks: ReadonlyMap<string, BlockId> | undefined
-  constructor(doc: DocReader, memory: LayoutMemory, typed: Typed | undefined) {
+  constructor(doc: DocReader, memory: LayoutMemory, typed: Typed | undefined, hidden?: ReadonlySet<Element>, flowWidth?: number) {
+    this.#flowWidth = flowWidth
     this.doc = doc
     this.#memory = memory
     this.#typed = typed
+    this.#hidden = hidden
     this.#rules = rulesOf(doc, memory.rules)
     this.#notes = notesOf(doc)
     this.#stories = new Map(doc.stories.map((s) => [s.path, s.nodes]))
@@ -127,12 +132,18 @@ export class LayoutRun {
     return stack
   }
   pages(): Generator<LaidPage, undefined> {
-    const sections = this.#sections
+    const sections = this.#sections, firstSection = sections[0]
+    if (this.#flowWidth !== undefined && firstSection !== undefined) {
+      const hidden = this.#hidden, body = hidden === undefined ? this.#blocks : this.#blocks.filter((block) => !hidden.has(block))
+      const strips = new StripSource(body, this.#flowWidth, { ...this.#work(this.doc.main), continuous: true }, () => [])
+      return continuous(firstSection, strips, this.#flowWidth)
+    }
     return paginate({
       doc: this.doc, memory: this.#memory,
-      stripsFor: (section, width) => {
+      stripsFor: (section, width, varying) => {
         const { ends } = this.#notes, work = this.#work(this.doc.main, gridOf(section.properties))
-        return new StripSource(this.#blocks.slice(section.from, section.to), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))))
+        const blocks = this.#blocks.slice(section.from, section.to), hidden = this.#hidden
+        return new StripSource(hidden === undefined ? blocks : blocks.filter((b) => !hidden.has(b)), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))), varying)
       },
       edges: (section, shape, first, number) => {
         const page = { first, number, label: { page: String(number), section: String(section.number), sectionPages: this.#count, pages: this.#count } }, head = this.#edge(section, 'header', shape, page), foot = this.#edge(section, 'footer', shape, page)?.height ?? 0
@@ -142,7 +153,7 @@ export class LayoutRun {
     })
   }
   showsTotals({ section, first, number }: LaidPage): boolean {
-    return (['header', 'footer'] as const).some((kind) => this.#edgeAt(section, kind, { first, number })?.blocks.some((b) => this.doc.holds(b).fields && this.doc.paragraphsOf(b).some((p) => this.doc.inline(p).pieces.some((x) => x.field !== undefined && totals.has(fieldName(x.field.code))))) === true)
+    return this.#flowWidth === undefined && (['header', 'footer'] as const).some((kind) => this.#edgeAt(section, kind, { first, number })?.blocks.some((b) => this.doc.holds(b).fields && this.doc.paragraphsOf(b).some((p) => this.doc.inline(p).pieces.some((x) => x.field !== undefined && totals.has(fieldName(x.field.code))))) === true)
   }
   parts(page: LaidPage, guessed?: string): PageParts {
     const { section, shape, regions, number, label, first, empty } = page, body: PagePlaced[] = [], notes: PagePlaced[] = [], rules: NoteRule[] = []
@@ -160,7 +171,7 @@ export class LayoutRun {
       }
       notes.unshift(...here)
     }
-    if (empty && regions.length === 0) return { body, notes, header: [], footer: [], rules }
+    if (page.continuous === true || (empty && regions.length === 0)) return { body, notes, header: [], footer: [], rules }
     const at = { first, number, label: { page: label, section: String(section.number), sectionPages: guessed === undefined ? String(this.#seen.pagesIn(section.number)) : unknownYet, pages: guessed ?? this.#count } }, head = this.#edge(section, 'header', shape, at), foot = this.#edge(section, 'footer', shape, at)
     return { body, notes, rules, header: head === undefined ? [] : moved(placedDown(head.strips).placed, shape.left, shape.header), footer: foot === undefined ? [] : moved(placedDown(foot.strips).placed, shape.left, shape.height - shape.footer - foot.height) }
   }

@@ -1,18 +1,11 @@
+import { decode, encode } from './pdf-string.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { Bookmarks, type Bookmark } from '../model/outline.ts'
-import { invalid, reference, unsupported, type Dictionary, type ObjectFile, type Value } from './objects.ts'
+import { invalid, reference, unsupported, type Dictionary, type ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 
 export interface OutlineData { readonly entries: readonly Bookmark[]; readonly objects: ReadonlySet<string> }
 
-function decode(value: Value | undefined): string | undefined {
-  if (typeof value !== 'string') return undefined
-  if (value.startsWith('(')) return value.slice(1, -1).replaceAll(/\\([()\\])/g, '$1')
-  if (!/^<FEFF(?:[A-F0-9]{4})+>$/i.test(value)) return undefined
-  let title = ''
-  for (let i = 5; i < value.length - 1; i += 4) title += String.fromCharCode(Number.parseInt(value.slice(i, i + 4), 16))
-  return title
-}
 export function readOutline(file: ObjectFile, pages: readonly Sheet[]): OutlineData | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
@@ -59,11 +52,6 @@ export function readOutline(file: ObjectFile, pages: readonly Sheet[]): OutlineD
   return parsed.success ? { entries: parsed.data, objects } : invalid()
 }
 
-function encode(title: string): string {
-  let hex = 'FEFF'
-  for (let i = 0; i < title.length; i++) hex += title.charCodeAt(i).toString(16).padStart(4, '0')
-  return '<' + hex.toUpperCase() + '>'
-}
 export function outlineObjects(entries: readonly Bookmark[], pages: readonly Sheet[], root: number): readonly string[] {
   if (entries.length === 0) return []
   const children = new Map<number, number[]>(), parents: number[] = [], ancestors = [root], counts = new Map<number, number>()

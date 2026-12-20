@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/doc/src/edits/sections/set-section.ts",
-      "digest": "49eb56975080da6798ec57603cee8adad47df6b286d6b5583c87f22602fc79e6"
+      "digest": "77400504a775b71610d651e05cda419dbd33844408ad9c48702c8cc30ce40b4a"
     },
     {
       "path": "packages/doc/src/layout/paginate.ts",
-      "digest": "c0f5c8c648a9b9f1e3223a4bd781014603b960f1575ffd765bfaa821b3f14a98"
+      "digest": "21fc138317fdf740a931d2d188c5e1f611a6a00cada747848638f155425b839e"
     },
     {
       "path": "packages/doc/src/model/measures.ts",
@@ -60,7 +60,7 @@
   ],
   "redCommit": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
   "assertion": "2 failed, 1 passed. Imported second page body and header x=90 instead of 30. The SDK refused unknown mirror.",
-  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
   "results": [
     "3/3 focused",
     "32/32 with pages and editing",
@@ -90,8 +90,8 @@
     }
   },
   "regression": {
-    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "redProof": {
     "id": "DO-18",

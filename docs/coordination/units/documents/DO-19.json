@@ -1,0 +1,89 @@
+{
+  "id": "DO-19",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-19.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/sections/insert-break.ts",
+      "digest": "91635f3682be9145c17480f0d975c6ce5acddf2323cc52edced4623307b513f7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/break-kinds.test.ts",
+      "title": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]",
+      "digest": "6e4e3dce742eb9ddc3c171ed2d01977ea1af1c115a23010c296cddd339a6dbad",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/break-kinds.test.ts",
+      "title": "W05 keeps a plain page break inside the first section and landscape geometry only in the annex [cap:DO-19]",
+      "digest": "6e4e3dce742eb9ddc3c171ed2d01977ea1af1c115a23010c296cddd339a6dbad",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "30ff7b03da9a54845c8e2ecc3464910aeb2e56d9",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "results": [
+    "1 of 2 failed before implementation. All passed in the seven-case rerun.",
+    "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "A section start mode now refuses a page or column break atomically. A separate existing positive case kept one page break and two section definitions. Reopening yielded widths of 612, 612 and 792 points."
+  ],
+  "limitations": [
+    "Covers a next-page change of paper orientation and plain breaks. Continuous and mixed parity layouts need broader comparison.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Compare continuous and alternating section starts in native Word.",
+  "originalFailures": [
+    {
+      "id": "DO-19",
+      "commit": "30ff7b03da9a54845c8e2ecc3464910aeb2e56d9",
+      "file": "packages/doc/src/layout/break-kinds.test.ts",
+      "title": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/layout/break-kinds.test.ts",
+    "title": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]"
+  },
+  "redProof": {
+    "id": "DO-19",
+    "commit": "30ff7b03da9a54845c8e2ecc3464910aeb2e56d9",
+    "file": "packages/doc/src/layout/break-kinds.test.ts",
+    "title": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D2-sections-red.log",
+      "digest": "55cda969af17224a52c81f7bff3e605be659b619e67b87b4bbb2f309439e27b4",
+      "started": "21:56:24",
+      "result": "6 failed | 1 passed (7)",
+      "files": [
+        "packages/doc/src/layout/first-running-head.test.ts",
+        "packages/doc/src/layout/break-kinds.test.ts",
+        "packages/doc/src/layout/unequal-columns.test.ts",
+        "packages/doc/src/layout/print-area.test.ts"
+      ]
+    }
+  }
+}

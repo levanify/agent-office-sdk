@@ -1,0 +1,316 @@
+{
+  "id": "PD-07",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-07.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/layers/set-layer.ts",
+      "digest": "b4a14c9f0149bd1d98d70dba76b471b0d59c3b0a486126971f53a65bd19585f5"
+    },
+    {
+      "path": "packages/pdf/src/file/content.ts",
+      "digest": "e99182574df3d1cd55c991d297897bad9643580626d57fb722091bbada999649"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/images.ts",
+      "digest": "b4aaedc70c8f3c47123c154be30f29ff0477e720f9b2b21d7e7ad94c350ab592"
+    },
+    {
+      "path": "packages/pdf/src/file/optional-content.ts",
+      "digest": "497ef0ef72b1870f649e4e582410873fcac39cac95989d1709f97cc3540e31a8"
+    },
+    {
+      "path": "packages/pdf/src/file/outlines.ts",
+      "digest": "166e2b028b91aab91e3992805d5baa2470e0d7ec107de817d6a4896947f40966"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2"
+    },
+    {
+      "path": "packages/pdf/src/file/pdf-string.ts",
+      "digest": "a62bf9c71904be549dc8eb60daa86864c9f862c81fc4897daf167d14cc0d6043"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
+    },
+    {
+      "path": "packages/pdf/src/model/layers.ts",
+      "digest": "888d93a5e74a5a10048e0be516860a5d6b29a4fa88c63277c4dbdb687293c2a4"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]",
+      "digest": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "import"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 edits hidden groups and saves their order and print choice across bookmark history [cap:PD-07]",
+      "digest": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "redo",
+        "isolation",
+        "retry",
+        "export",
+        "import",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 rejects inconsistent optional content and refuses changes to locked groups without rewriting bytes [cap:PD-07]",
+      "digest": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "covers": [
+        "boundary",
+        "sdk",
+        "invalid",
+        "permissions"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 keeps nested groups hidden while applying graphics state and rejects unbalanced layer marks [cap:PD-07]",
+      "digest": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "covers": [
+        "boundary",
+        "invalid",
+        "behavior",
+        "sdk"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/layer-draft.test.ts",
+      "title": "L09 refuses a layer draft with missing or unbalanced marks even when hidden on screen [cap:PD-07]",
+      "digest": "e4efd78462f211318f39056e0016a2d97d9b3ce19d15ec0a19a9f227ed2a782c",
+      "covers": [
+        "invalid",
+        "sdk",
+        "boundary"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/layer-draft.test.ts",
+      "title": "L09 never includes a hidden image in media and refuses to reveal a missing resource [cap:PD-07]",
+      "digest": "e4efd78462f211318f39056e0016a2d97d9b3ce19d15ec0a19a9f227ed2a782c",
+      "covers": [
+        "invalid",
+        "sdk",
+        "boundary"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/layer-visibility.cases.ts",
+          "digest": "8d646e7c277028ab1cd7b430dcf4b501bf0243549794bbd962da8521f71e6b14"
+        }
+      ]
+    }
+  ],
+  "redCommit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+  "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Four cases failed before and passed after. Two separate malformed draft cases failed before draft validation and passed after.",
+    "27/27 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Changed two group settings, moved one, added a bookmark, reopened, confirmed order, unchanged marked content, crop and rotated geometry. Undo recovered the original bytes. Redo recovered identical edited bytes. The original reader and an independent draft retained their initial state.",
+    "Poppler pdftoppm read the 70 by 110 crop with 400 blue and 400 red pixels before, 400 blue and 400 green after. The independent Poppler API read group order and both PrintState values. Explicitly applying those values and rendering in printing mode swapped red and green in each file."
+  ],
+  "limitations": [
+    "The pdftops converter used screen visibility on both files. Independent automatic print event selection is unconfirmed. Explicit print selection and raster comparison were checked separately.",
+    "One direct flat default configuration, up to 512 groups, nested marked content with up to 64 levels and supported uncompressed drawing streams. Draft validation scans at most 4 MiB. Membership expressions, nested orders, alternate configurations, optional image dictionaries and text drawing are unsupported. Visibility is reversible and does not redact.",
+    "Integrated editor, installed SDK, discovery, HTTP, MCP, native print workflows and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "No added production dependency. Uses public core and draw APIs. Local Poppler only for comparison. Main owns the shared descriptor catalog and lockfile. Register setLayer from packages/pdf/src/edits/layers/set-layer.ts alongside existing PDF edits. Platform owns authorized transport and editor controls."
+  ],
+  "next": "Check automatic print-event behavior in another client and integrate the descriptor and interactive controls.",
+  "originalFailures": [
+    {
+      "id": "PD-07",
+      "commit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]",
+      "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]"
+    },
+    {
+      "id": "PD-07",
+      "commit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 edits hidden groups and saves their order and print choice across bookmark history [cap:PD-07]",
+      "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to not have property \"refused\""
+    },
+    {
+      "id": "PD-07",
+      "commit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 rejects inconsistent optional content and refuses changes to locked groups without rewriting bytes [cap:PD-07]",
+      "assertion": "AssertionError: expected { links: [Function links], …(7) } to have property \"refused\" with value 'invalid'"
+    },
+    {
+      "id": "PD-07",
+      "commit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+      "file": "packages/pdf/src/file/layer-visibility.test.ts",
+      "title": "L09 keeps nested groups hidden while applying graphics state and rejects unbalanced layer marks [cap:PD-07]",
+      "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#FF0000' ]"
+    },
+    {
+      "id": "PD-07",
+      "commit": "6af266b90edc9d5ad757088d8e8cd43282f05757",
+      "file": "packages/pdf/src/file/layer-draft.test.ts",
+      "title": "L09 refuses a layer draft with missing or unbalanced marks even when hidden on screen [cap:PD-07]",
+      "assertion": "AssertionError: expected { layers: [Function layers], …(8) } to have property \"refused\" with value 'invalid'"
+    },
+    {
+      "id": "PD-07",
+      "commit": "6af266b90edc9d5ad757088d8e8cd43282f05757",
+      "file": "packages/pdf/src/file/layer-draft.test.ts",
+      "title": "L09 never includes a hidden image in media and refuses to reveal a missing resource [cap:PD-07]",
+      "assertion": "AssertionError: expected { layers: [Function layers], …(8) } to have property \"refused\""
+    }
+  ],
+  "draftRed": {
+    "id": "PD-07",
+    "commit": "6af266b90edc9d5ad757088d8e8cd43282f05757",
+    "file": "packages/pdf/src/file/layer-draft.test.ts",
+    "title": "L09 refuses a layer draft with missing or unbalanced marks even when hidden on screen [cap:PD-07]",
+    "assertion": "AssertionError: expected { layers: [Function layers], …(8) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/PD-07-draft-red.log",
+      "digest": "9ff94a5934f29d22752fab3fb6e93f57797b4af0d6c60395804ff09f418065ea",
+      "started": "22:09:52",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/pdf/src/file/layer-draft.test.ts"
+      ]
+    }
+  },
+  "artifactDigests": {
+    "PD-07-after.pdf": "8daf0a4ab5a8c3efa56f84f222d4f6d0d20669585af9e311f626c2c4c7ef032c",
+    "PD-07-before.pdf": "96fb02354d23b14161f0c7ea833d25d146b6ff54c6ac62ec958af70194b96334"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/layer-visibility.test.ts",
+    "title": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]"
+  },
+  "redProof": {
+    "id": "PD-07",
+    "commit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+    "file": "packages/pdf/src/file/layer-visibility.test.ts",
+    "title": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
+    "run": {
+      "log": ".local/evidence/PD-07-red.log",
+      "digest": "92a070c64942c7ed1cdd850e8a3a510785c59e40ed01996e0f53d9311390a720",
+      "started": "22:04:41",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/layer-visibility.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+    "sourceDigests": {
+      "packages/pdf/src/edits/layers/set-layer.ts": "b4a14c9f0149bd1d98d70dba76b471b0d59c3b0a486126971f53a65bd19585f5",
+      "packages/pdf/src/file/content.ts": "e99182574df3d1cd55c991d297897bad9643580626d57fb722091bbada999649",
+      "packages/pdf/src/file/draft.ts": "71b345322effcda3ef388d332fb571b10da647d767cf7673ee8806ae678c5cbf",
+      "packages/pdf/src/file/images.ts": "b4aaedc70c8f3c47123c154be30f29ff0477e720f9b2b21d7e7ad94c350ab592",
+      "packages/pdf/src/file/optional-content.ts": "497ef0ef72b1870f649e4e582410873fcac39cac95989d1709f97cc3540e31a8",
+      "packages/pdf/src/file/outlines.ts": "166e2b028b91aab91e3992805d5baa2470e0d7ec107de817d6a4896947f40966",
+      "packages/pdf/src/file/page-tree.ts": "41c7e468d16655079883dacff83a2f07063ee2978e6c9534255ff26351ce4a70",
+      "packages/pdf/src/file/pdf-string.ts": "a62bf9c71904be549dc8eb60daa86864c9f862c81fc4897daf167d14cc0d6043",
+      "packages/pdf/src/file/save-pdf.ts": "3460ad6608e463d070c2d0be5338126f730d3d7e548c9873061dbce285abbba5",
+      "packages/pdf/src/layout/render-page.ts": "c7d99d1151af70967c33947a8c4c62f98a542e7bc005ebd3c9a7ce9d588beaec",
+      "packages/pdf/src/model/layers.ts": "888d93a5e74a5a10048e0be516860a5d6b29a4fa88c63277c4dbdb687293c2a4",
+      "packages/pdf/src/public.ts": "2c9b9dba29b981bf2f3a7d71211339fee4f9856550c511ecbe6f9ba94722f039"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/layer-visibility.test.ts": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "packages/pdf/src/file/layer-draft.test.ts": "e4efd78462f211318f39056e0016a2d97d9b3ce19d15ec0a19a9f227ed2a782c"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+              "previous": {
+                "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+                "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

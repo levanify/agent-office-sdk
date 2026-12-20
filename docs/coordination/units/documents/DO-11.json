@@ -1,0 +1,92 @@
+{
+  "id": "DO-11",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-11.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/styles/set-named-style.ts",
+      "digest": "ea033421e4903afd4a5a8321681093ddeffd070d51afb8b068dac2383a5c9ba5"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/heading-inheritance.test.ts",
+      "title": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]",
+      "digest": "634d9f277d3b2d8b40f232f7995bb925312a7e073c6dd58e33b0b160999a2f96",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/heading-inheritance.test.ts",
+      "title": "W02 propagates a base heading style through descendants without replacing direct sizes or filling the body [cap:DO-11]",
+      "digest": "634d9f277d3b2d8b40f232f7995bb925312a7e073c6dd58e33b0b160999a2f96",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "retry",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "a4cec3a924349807ec98eacf9d2cc6b2b1eafcf3",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "One of two failed in the original focused run. Both passed in the ten-case rerun.",
+    "123/123 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "64/64 passed with contents-line and automatic update regression tests."
+  ],
+  "artifacts": [
+    "Duplicate child headings inherited the changed level, color and size. The explicit 19 point size remained 38 half points. Reimport regenerated two independent contents destinations. Blank creation, blank rename and a cycle failed atomically."
+  ],
+  "limitations": [
+    "Existing named styles and paragraph overrides only. The case uses a custom base with duplicate child titles.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Check native Word rendering of inherited levels and editor style controls.",
+  "originalFailures": [
+    {
+      "id": "DO-11",
+      "commit": "a4cec3a924349807ec98eacf9d2cc6b2b1eafcf3",
+      "file": "packages/doc/src/read/heading-inheritance.test.ts",
+      "title": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/read/heading-inheritance.test.ts",
+    "title": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]"
+  },
+  "redProof": {
+    "id": "DO-11",
+    "commit": "a4cec3a924349807ec98eacf9d2cc6b2b1eafcf3",
+    "file": "packages/doc/src/read/heading-inheritance.test.ts",
+    "title": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D1-edits-red.log",
+      "digest": "07462c47cd17af61f82c58d355e758f417642cd2fb4068ec48778a45d4c1d5a4",
+      "started": "20:43:03",
+      "result": "8 failed | 2 passed (10)",
+      "files": [
+        "packages/doc/src/editor/task-state.test.ts",
+        "packages/doc/src/read/contents-destinations.test.ts",
+        "packages/doc/src/read/heading-inheritance.test.ts",
+        "packages/doc/src/layout/list-continuation.test.ts",
+        "packages/doc/src/read/outline-identity.test.ts"
+      ]
+    }
+  }
+}

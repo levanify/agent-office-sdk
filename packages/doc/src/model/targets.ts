@@ -107,7 +107,12 @@ function stretchSaid(text: string, part: TextPart | undefined): Stretch | Invali
 
 const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const fresh = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
-export const newBlockId = (context: Pick<Context, 'ids'>): BlockId => BlockId.parse(`k_${fresh(context)}`)
+export function newBlockId(doc: DocReader, context: Pick<Context, 'ids'>, pending?: ReadonlySet<BlockId>): BlockId {
+  const base = `k_${fresh(context)}`
+  let id = BlockId.parse(base)
+  for (let i = 1; pending?.has(id) === true || doc.find(id) !== undefined; i++) id = BlockId.parse(`${base}x${i.toString(36)}`)
+  return id
+}
 export const instead = (doc: DocReader, next: Element): Step | undefined => {
   const id = idOf(next), before = id === undefined ? undefined : doc.find(id)
   return id === undefined || before === undefined ? undefined : { kind: 'instead', of: id, was: markOfTree(before), xml: keptXml(next) }

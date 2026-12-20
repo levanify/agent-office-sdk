@@ -18,7 +18,10 @@ function drawTextStrip(strip: TextStrip, x: number, y: number): readonly Instruc
   const { laid, text } = strip, line = laid.lines[strip.line]
   if (line === undefined) return []
   const objects = text.objects.filter((o) => o.at >= line.from && o.at < line.to), layout = objects.length === 0 ? undefined : textLayout(strip, x, y), baseline = y + strip.lead + line.baseline
-  return [...drawDress(strip, x, y), ...drawLine(laid, line, x + strip.left, y + strip.lead), ...objects.flatMap(({ at, object }) => { const seat = layout === undefined ? undefined : caretAt(layout, { paragraph: 0, at }); return seat === undefined ? [] : object.draw(seat.x, baseline - object.height) })]
+  const bars = text.format.tabs.flatMap((stop): readonly Instruction[] => stop.kind === 'bar' && strip.height > strip.room
+    ? [{ kind: 'path', path: `M${x + stop.at} ${y + strip.room}V${y + strip.height}`, stroke: { colour: '#000000', width: 0.5 } }]
+    : [])
+  return [...drawDress(strip, x, y), ...bars, ...drawLine(laid, line, x + strip.left, y + strip.lead), ...objects.flatMap(({ at, object }) => { const seat = layout === undefined ? undefined : caretAt(layout, { paragraph: 0, at }); return seat === undefined ? [] : object.draw(seat.x, baseline - object.height) })]
 }
 function cellLines({ lines, width }: CellPart, x: number, y: number, height: number, ends: { readonly below: boolean; readonly right: boolean }): readonly Instruction[] {
   return [

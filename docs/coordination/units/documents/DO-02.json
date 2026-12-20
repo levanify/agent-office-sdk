@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/editor/copy-html.ts",
-      "digest": "b0c4d4ed2ee130140ec47955fd0d463dea6342dde4e5ca92c8c344c0d29b72dc"
+      "digest": "040382e17c0d73afa98e787c59f9a5d5fdff1857da4b7d6cb9bf13d37c7a6870"
     },
     {
       "path": "packages/doc/src/layout/text-runs.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+      "digest": "e01de15a232a9bbc580535829a5b199d5ec418de171a5f4785eeed0db169bb01"
     }
   ],
   "tests": [
@@ -59,7 +59,7 @@
   ],
   "redCommit": "ec7b4dc0115657752d8672a72935c2c2303a99da",
   "assertion": "2 failed before. HTML lacked background-color:#ABCDEF and DOCX reimport object reads omitted highlight, raised and strike. Malformed colour refusal passed.",
-  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
   "results": [
     "3/3 focused, 97/97 regression across font ranges, stretch edits, changing text, readings, viewer masking and SDK sessions. Focused lint and browser/server types passed.",
     "Local Chrome using the editor clipboard encoder, DOM parser and paste handler reproduced an empty custom background before and rgb(171, 205, 239) after."
@@ -88,8 +88,8 @@
     }
   },
   "regression": {
-    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
-    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+    "result": "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "redProof": {
     "id": "DO-02",

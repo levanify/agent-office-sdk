@@ -1,0 +1,306 @@
+{
+  "id": "PD-10",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-10.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/text/set-text-bounds.ts",
+      "digest": "e0eed924d4f3c1b4ec34f36c4c149c6be83681839885451a7e761d6bda132b5f"
+    },
+    {
+      "path": "packages/pdf/src/edits/text/set-text-style.ts",
+      "digest": "dedf7acdcd1f60f04f2f9dd382cd2edc1af381de9d5be6d5622be139546ae8b1"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/story-stream.ts",
+      "digest": "8f757388c795200689226d1522a85cf2d84fdc1be8fc31c5f76b713fe50036df"
+    },
+    {
+      "path": "packages/pdf/src/file/text-boxes.ts",
+      "digest": "4b324618d06f0675b61df20c0f61ee4f888b0716b2e22457d45d95028032d45d"
+    },
+    {
+      "path": "packages/pdf/src/model/text-box.ts",
+      "digest": "c3b8043351939dc7aa075ef1a6aee3daa6d14c4af04b588d8ae6212e54af2e18"
+    },
+    {
+      "path": "packages/pdf/src/model/text-flow.ts",
+      "digest": "f7783bac90f4ff066a226bd0a773adee69107b9d484f8b618d61f1c414ab8f17"
+    },
+    {
+      "path": "packages/pdf/src/model/text-style.ts",
+      "digest": "b9345ddbbce0a714fdb37014849667e39c774ab63f17d6362e5f847e4286908a"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    },
+    {
+      "path": "packages/pdf/src/read/search.ts",
+      "digest": "2e083dbb03975c18285f2bbfef1f3ba2bff0a826b0419f868bee0e3090a1337e"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/wrapped-rows.test.ts",
+      "title": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]",
+      "digest": "510d7f2dbf0789017f6b6acd8be04ebf5ac65fab18b7fbe4216fa0eefbe83a43",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/wrapped-search.test.ts",
+      "title": "L09 finds a PDF word across a soft break with a separate physical rectangle for each glyph [cap:PD-10]",
+      "digest": "9089393518e42ce2062e1bc2a48c186ec16a58557756f78a640b9c6a18578eae",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 restores soft line starts and baseline positions relative to an offset PDF crop [cap:PD-10]",
+      "digest": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 moves and wraps a styled PDF word then widens it after reopening without removing a hard break [cap:PD-10]",
+      "digest": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "concurrency",
+        "retry",
+        "undo",
+        "redo",
+        "isolation"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 reports clipping and preserves redo for an invalid resize or a one-point crop overrun [cap:PD-10]",
+      "digest": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da",
+      "covers": [
+        "boundary",
+        "invalid",
+        "sdk",
+        "undo",
+        "redo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 keeps spaces and empty lines intact when a PDF style is applied after wrapping [cap:PD-10]",
+      "digest": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/text-bounds.cases.ts",
+          "digest": "bdb43920bdd9d51d1d445903bb75a3d7e4c9a5440126c0389bcb23e7459b3f97"
+        }
+      ]
+    }
+  ],
+  "redCommit": "247906f46021b8f65f86135f28d90f8392b8fad0",
+  "assertion": "AssertionError: expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Four original cases failed before and passed after. Two independent search cases failed before logical line matching and passed after.",
+    "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Moved a bold selection to a narrower box on a 135 by 85 point visible crop with a 10 point left and 5 point bottom inset. Checked undo and redo bytes, editing after reimport, clipping refusals and the original draft in isolation.",
+    "Poppler extracted Alp, ha, Bet and a in four rows at x=12 and Alpha and Beta at x=105 after widening. The 288 dpi crop showed colour on only the first two of four rows and then only the first of two. All nine SDK glyph positions matched expected advances. Restoring the wide box after reopening recovered exactly the initial wide PDF bytes.",
+    "Search now follows a wrapped word across physical rows with selection rectangles on each line. Explicit line breaks and empty lines remain separate."
+  ],
+  "limitations": [
+    "Only managed Courier stories on supported unrotated pages. Wrap is by character and bounded to 128 visible lines. Oversized content is refused without clipping or reducing the font size.",
+    "Independent extractors can expose physical rows separately. Logical wrap metadata and combined search are preserved in this reader.",
+    "Editor controls, installed SDK, discovery, HTTP, MCP, native print comparisons, full checks and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "Public core and drawing APIs. Local Poppler only for comparison. Main to register setTextBounds from packages/pdf/src/edits/text/set-text-bounds.ts. Platform owns transport and editor controls."
+  ],
+  "next": "Integrate controls and verify editing imported text in an existing content stream.",
+  "originalFailures": [
+    {
+      "id": "PD-10",
+      "commit": "8c59f8be00de4e22a24cf1fd53d414e71345cb4e",
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 restores soft line starts and baseline positions relative to an offset PDF crop [cap:PD-10]",
+      "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { count: 1 }"
+    },
+    {
+      "id": "PD-10",
+      "commit": "8c59f8be00de4e22a24cf1fd53d414e71345cb4e",
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 moves and wraps a styled PDF word then widens it after reopening without removing a hard break [cap:PD-10]",
+      "assertion": "TypeError: first.setTextBounds is not a function"
+    },
+    {
+      "id": "PD-10",
+      "commit": "8c59f8be00de4e22a24cf1fd53d414e71345cb4e",
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 reports clipping and preserves redo for an invalid resize or a one-point crop overrun [cap:PD-10]",
+      "assertion": "TypeError: editor.setTextBounds is not a function"
+    },
+    {
+      "id": "PD-10",
+      "commit": "8c59f8be00de4e22a24cf1fd53d414e71345cb4e",
+      "file": "packages/pdf/src/file/text-bounds.test.ts",
+      "title": "L09 keeps spaces and empty lines intact when a PDF style is applied after wrapping [cap:PD-10]",
+      "assertion": "TypeError: editor.setTextBounds is not a function"
+    },
+    {
+      "id": "PD-10",
+      "commit": "247906f46021b8f65f86135f28d90f8392b8fad0",
+      "file": "packages/pdf/src/file/wrapped-rows.test.ts",
+      "title": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]",
+      "assertion": "AssertionError: expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]"
+    },
+    {
+      "id": "PD-10",
+      "commit": "247906f46021b8f65f86135f28d90f8392b8fad0",
+      "file": "packages/pdf/src/file/wrapped-search.test.ts",
+      "title": "L09 finds a PDF word across a soft break with a separate physical rectangle for each glyph [cap:PD-10]",
+      "assertion": "AssertionError: expected [] to have a length of 1 but got +0"
+    }
+  ],
+  "boundsRed": {
+    "id": "PD-10",
+    "commit": "8c59f8be00de4e22a24cf1fd53d414e71345cb4e",
+    "file": "packages/pdf/src/file/text-bounds.test.ts",
+    "title": "L09 restores soft line starts and baseline positions relative to an offset PDF crop [cap:PD-10]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { count: 1 }",
+    "run": {
+      "log": ".local/evidence/PD-10-red.log",
+      "digest": "a9ca0aab1019e378d42a32679d3d8382f1a89f211e7ad803f65dc3c606c469ac",
+      "started": "22:57:15",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/text-bounds.test.ts"
+      ]
+    },
+    "digest": "795fbe3fdd9f32be59214bc389c2c99e9e9c4bc517a5bef73e52824ab3577a98"
+  },
+  "proofHistory": [
+    "The original clipping matcher changed to typed code and message assertions with the same expected values after the exact initial rerun.",
+    "The first search case reproduced an empty result at b3c6272db510fe63cb62438f920c16105a82e016. The four-line fixture there used 45 points, so it stopped at insertion. Its separate immutable case at the recorded red revision uses the 46-point minimum and reached the intended search assertion."
+  ],
+  "artifactDigests": {
+    "PD-10-wide.pdf": "581eac0c68efe8dbcb60ce7d8de2e23c5317b1de201b7d916091955b76c30f56",
+    "PD-10-wrap.pdf": "bd6ad6a3c07c661bf274b6fa6b5ed1774b6f2e7ca0c6e43c1e0b9dcc0c4839ab"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/wrapped-rows.test.ts",
+    "title": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]"
+  },
+  "redProof": {
+    "id": "PD-10",
+    "commit": "247906f46021b8f65f86135f28d90f8392b8fad0",
+    "file": "packages/pdf/src/file/wrapped-rows.test.ts",
+    "title": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]",
+    "assertion": "AssertionError: expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]",
+    "run": {
+      "log": ".local/evidence/PD-10-search-red.log",
+      "digest": "67113a21b30f2b056ed735267e2e93a4da803ad76ec11f9095596a5961af6463",
+      "started": "23:00:17",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/pdf/src/file/wrapped-rows.test.ts",
+        "packages/pdf/src/file/wrapped-search.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-bounds.ts": "e0eed924d4f3c1b4ec34f36c4c149c6be83681839885451a7e761d6bda132b5f",
+      "packages/pdf/src/edits/text/set-text-style.ts": "dedf7acdcd1f60f04f2f9dd382cd2edc1af381de9d5be6d5622be139546ae8b1",
+      "packages/pdf/src/file/draft.ts": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be",
+      "packages/pdf/src/file/story-stream.ts": "8f757388c795200689226d1522a85cf2d84fdc1be8fc31c5f76b713fe50036df",
+      "packages/pdf/src/file/text-boxes.ts": "85563c98af80fff8c5eab1e01e07278ec93c5ff3fe12ada3409cd29f16ec22c4",
+      "packages/pdf/src/model/text-box.ts": "74a4f0523746e49ba0974e03c0ec80b67b399d7853e06cf2bb075266968e093d",
+      "packages/pdf/src/model/text-flow.ts": "f7783bac90f4ff066a226bd0a773adee69107b9d484f8b618d61f1c414ab8f17",
+      "packages/pdf/src/model/text-style.ts": "b9345ddbbce0a714fdb37014849667e39c774ab63f17d6362e5f847e4286908a",
+      "packages/pdf/src/public.ts": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1",
+      "packages/pdf/src/read/search.ts": "642c3fc27046ee0e90f79bb575a1a71b1d6c38acf73f28cd5e6609489c13fc9c"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/wrapped-rows.test.ts": "510d7f2dbf0789017f6b6acd8be04ebf5ac65fab18b7fbe4216fa0eefbe83a43",
+      "packages/pdf/src/file/wrapped-search.test.ts": "9089393518e42ce2062e1bc2a48c186ec16a58557756f78a640b9c6a18578eae",
+      "packages/pdf/src/file/text-bounds.test.ts": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "id": "PD-08",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-08.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/text/set-text-box.ts",
+      "digest": "e76ac9e1f2cbf6b7a79798730eeeabd18f573bc4488845135f9124781362782b"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
+    },
+    {
+      "path": "packages/pdf/src/file/text-boxes.ts",
+      "digest": "4b324618d06f0675b61df20c0f61ee4f888b0716b2e22457d45d95028032d45d"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
+    },
+    {
+      "path": "packages/pdf/src/layout/thumbnails.ts",
+      "digest": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba"
+    },
+    {
+      "path": "packages/pdf/src/model/text-box.ts",
+      "digest": "c3b8043351939dc7aa075ef1a6aee3daa6d14c4af04b588d8ae6212e54af2e18"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 renders a positioned Courier story on the same baselines and advances used for selection [cap:PD-08]",
+      "digest": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 inserts escaped text on a blank page and replaces it by durable ID after reopening with a bookmark [cap:PD-08]",
+      "digest": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "redo",
+        "isolation",
+        "retry",
+        "export",
+        "import",
+        "persist",
+        "permissions"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 refuses malformed story placement, shared streams and writing over existing PDF content [cap:PD-08]",
+      "digest": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "covers": [
+        "boundary",
+        "sdk",
+        "invalid",
+        "import",
+        "export"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 rejects overflows by a single glyph or point and preserves history on a refused insertion [cap:PD-08]",
+      "digest": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "covers": [
+        "boundary",
+        "invalid",
+        "behavior",
+        "sdk",
+        "undo",
+        "redo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-font.test.ts",
+      "title": "L09 enumerates a shared Courier font by cross-reference after editing independent page stories twice [cap:PD-08]",
+      "digest": "f057d3c1056ae9624a534f39f95f98855210923d4708fd60f82c6821f7639713",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "undo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    }
+  ],
+  "redCommit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+  "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { id: '4 0 R', …(1) }",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Four cases failed before and passed after.",
+    "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "A separate inventory case failed on the direct font and passed on the indirect definition. Poppler reported a missing xref only for direct font enumeration, including with bookmarks removed. Equivalent indirect control and both final exports produced a clean font inventory with an object number."
+  ],
+  "artifacts": [
+    "Inserted escaped punctuation and a second line, saved with a bookmark, reopened, replaced by page identity and checked selection. Undo recovered original bytes. Redo recovered identical edited bytes. Independent drafts remained unchanged. Refused shared streams and mismatched baselines.",
+    "Poppler pdftotext read the five and three characters at x=12 to 42 and 12 to 30 with a 12 point line step. After replacement it read only Proof at x=12 to 42. pdffonts reported Courier Type 1 WinAnsi. At 72 dpi pdftoppm placed the ink in the expected rectangles. The SDK also drew glyph outlines with the supplied Liberation Mono face."
+  ],
+  "limitations": [
+    "One box per eligible empty, unrotated, unit-scale page with integral coordinates and no other resources. Only the canonical managed page and plain stream encoding can be edited. No general imported text editing.",
+    "Printable ASCII with explicit newlines, up to 4096 characters and 128 lines. Standard Courier is not embedded. Preview needs a caller-supplied face and reports its substitution. Actual font outlines can differ from the declared metrics.",
+    "Integrated editor, installed SDK, discovery, HTTP, MCP, native print workflows, full checks and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "No added production dependency. Uses public core and draw APIs. Local Poppler only for comparison. Main owns shared descriptor catalog and lockfile. Register setTextBox from packages/pdf/src/edits/text/set-text-box.ts alongside existing PDF edits. Platform owns authorized transport and editor controls."
+  ],
+  "next": "Verify scoped character styling and controlled movement of owned boxes and integrate descriptors and controls.",
+  "originalFailures": [
+    {
+      "id": "PD-08",
+      "commit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 renders a positioned Courier story on the same baselines and advances used for selection [cap:PD-08]",
+      "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { id: '4 0 R', …(1) }"
+    },
+    {
+      "id": "PD-08",
+      "commit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 inserts escaped text on a blank page and replaces it by durable ID after reopening with a bookmark [cap:PD-08]",
+      "assertion": "TypeError: draft.setTextBox is not a function"
+    },
+    {
+      "id": "PD-08",
+      "commit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 refuses malformed story placement, shared streams and writing over existing PDF content [cap:PD-08]",
+      "assertion": "AssertionError: expected { layers: [Function layers], …(8) } to have property \"refused\""
+    },
+    {
+      "id": "PD-08",
+      "commit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+      "file": "packages/pdf/src/file/positioned-text.test.ts",
+      "title": "L09 rejects overflows by a single glyph or point and preserves history on a refused insertion [cap:PD-08]",
+      "assertion": "TypeError: draft.setTextBox is not a function"
+    },
+    {
+      "id": "PD-08",
+      "commit": "543036ead7d518bd244451e33941f2b33c3ecf57",
+      "file": "packages/pdf/src/file/text-font.test.ts",
+      "title": "L09 enumerates a shared Courier font by cross-reference after editing independent page stories twice [cap:PD-08]",
+      "assertion": "AssertionError: expected [] to have a length of 2 but got +0"
+    }
+  ],
+  "fontRed": {
+    "id": "PD-08",
+    "commit": "543036ead7d518bd244451e33941f2b33c3ecf57",
+    "file": "packages/pdf/src/file/text-font.test.ts",
+    "title": "L09 enumerates a shared Courier font by cross-reference after editing independent page stories twice [cap:PD-08]",
+    "assertion": "AssertionError: expected [] to have a length of 2 but got +0",
+    "run": {
+      "log": ".local/evidence/PD-08-font-red.log",
+      "digest": "a9fa9054a7f3555f246f7156f7c78eb031fa44ac4c3bf0980d3ff851f88bf3b2",
+      "started": "22:48:30",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/pdf/src/file/text-font.test.ts"
+      ]
+    }
+  },
+  "artifactDigests": {
+    "PD-08-before.pdf": "0fb4491e60a4fc477768cb212e5f797c76bc9bd9ba4ca2e9574e6fa5bc500382",
+    "PD-08-after.pdf": "13f5d81d3116a7f1034827449ee200e4e12e3e2d973e5e4dd7825c92196ce441"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/positioned-text.test.ts",
+    "title": "L09 renders a positioned Courier story on the same baselines and advances used for selection [cap:PD-08]"
+  },
+  "redProof": {
+    "id": "PD-08",
+    "commit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+    "file": "packages/pdf/src/file/positioned-text.test.ts",
+    "title": "L09 renders a positioned Courier story on the same baselines and advances used for selection [cap:PD-08]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { id: '4 0 R', …(1) }",
+    "run": {
+      "log": ".local/evidence/PD-08-red.log",
+      "digest": "0a977a72b909e511795babec102e6d87f35f19f7bc11886307ddc5868e9ddeb8",
+      "started": "22:41:04",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/positioned-text.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-box.ts": "f8e9892fd3a6073d59993e17d93fd2fd711356aedcc6986b2a0b6089c5d084c0",
+      "packages/pdf/src/file/draft.ts": "96dce4a49c4ad1d3ea1e0488a7815fb721b9aab84785320003e617fb9174473a",
+      "packages/pdf/src/file/save-pdf.ts": "302605037bd79721427d7386181c0a4c95a3d57c3db5a717d7435f6b881ac5c5",
+      "packages/pdf/src/file/text-boxes.ts": "c19d11fa971b9e0e791e9db554accb200e2340c8ffae4b4b6a44d2c10819a49b",
+      "packages/pdf/src/layout/render-page.ts": "13d2b02bba93d7cf0ec632fab0e21440620915b23f09daf896ace86f18a03330",
+      "packages/pdf/src/layout/thumbnails.ts": "58eb7ef1e32eb874a4638c846ed790bf3a6ce43873b2004faf32f4a8a26d6e87",
+      "packages/pdf/src/model/text-box.ts": "b94c4d7f6fb4f9366483f0a99b2eb0b29fdc96708a545433e0bdc9dadef716bd",
+      "packages/pdf/src/public.ts": "cf71f8eb3b9ec407e798f778c849b6c311353c22a6abc0dad85331e87c30caa0"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/positioned-text.test.ts": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "packages/pdf/src/file/text-font.test.ts": "f057d3c1056ae9624a534f39f95f98855210923d4708fd60f82c6821f7639713"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
+            }
+          }
+        }
+      }
+    }
+  }
+}

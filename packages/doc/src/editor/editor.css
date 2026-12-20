@@ -21,6 +21,8 @@
 .ao-doc .ao-jump mark { background: #ffe9a8; color: inherit; border-radius: 2px; }
 .ao-doc .ao-outline { gap: 0; padding: 8px 6px; }
 .ao-outline-line { position: relative; display: flex; align-items: center; }
+.ao-outline-fold { flex: none; width: 24px; height: 24px; border: 0; padding: 0; border-radius: var(--radius-s); color: inherit; background: transparent; cursor: pointer; }
+.ao-outline-fold:is(:hover, :focus-visible) { color: var(--accent); background: var(--accent-soft); }
 .ao-outline-line[data-level="1"] { padding-inline-start: 14px; }
 .ao-outline-line[data-level="2"] { padding-inline-start: 28px; }
 .ao-outline-line[data-level="3"] { padding-inline-start: 42px; }

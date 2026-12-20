@@ -1,0 +1,291 @@
+{
+  "id": "PD-11",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-11.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/text/edit-text.ts",
+      "digest": "a762bfcdc22c2385246cb85beeeb605c57588ffca49a2075090b80e61e3f7ffa"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/imported-runs.ts",
+      "digest": "7009ea969398325631fbb8df073576b715386b6c96700c0dfc82d8db9d163283"
+    },
+    {
+      "path": "packages/pdf/src/file/letters.ts",
+      "digest": "1970a1c9345980036bc257662cbb7ad93efe3341bb15a4974ba08d4f1b8e4174"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
+    },
+    {
+      "path": "packages/pdf/src/model/imported-run.ts",
+      "digest": "c3be2b89af075e34875baf59457309bf9d8221ae63b2d5bb1605316742112044"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/font-mapping.test.ts",
+      "title": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]",
+      "digest": "54b749b333df451bb938d4888e8d07dd5dd234a4a52ea785a69a8a5f2613b92c",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "invalid",
+        "boundary",
+        "export"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 identifies imported adjacent PDF strings by stream identity and rewrites their original bytes [cap:PD-11]",
+      "digest": "d10b0757eb9e07c3b4882d1b1ca68d197844e45fdb261bfafb2ac279a99abcfc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "concurrency",
+        "retry",
+        "undo",
+        "redo",
+        "isolation",
+        "permissions"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/imported-text.cases.ts",
+          "digest": "ed6bce35628c38496d7536bf1d47eeb1dddc0023344aa59832dabce4ea328920"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 checks mapped widths before editing a rotated imported page and keeps its bookmark [cap:PD-11]",
+      "digest": "d10b0757eb9e07c3b4882d1b1ca68d197844e45fdb261bfafb2ac279a99abcfc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/imported-text.cases.ts",
+          "digest": "ed6bce35628c38496d7536bf1d47eeb1dddc0023344aa59832dabce4ea328920"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 excludes shared PDF streams, alternate mappings, managed stories and compound content from imported edits [cap:PD-11]",
+      "digest": "d10b0757eb9e07c3b4882d1b1ca68d197844e45fdb261bfafb2ac279a99abcfc",
+      "covers": [
+        "boundary",
+        "invalid",
+        "sdk",
+        "import",
+        "permissions"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/imported-text.cases.ts",
+          "digest": "ed6bce35628c38496d7536bf1d47eeb1dddc0023344aa59832dabce4ea328920"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 keeps a pending imported text redo across bad offsets, invalid characters and missing run identities [cap:PD-11]",
+      "digest": "d10b0757eb9e07c3b4882d1b1ca68d197844e45fdb261bfafb2ac279a99abcfc",
+      "covers": [
+        "boundary",
+        "invalid",
+        "sdk",
+        "undo",
+        "redo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/imported-text.cases.ts",
+          "digest": "ed6bce35628c38496d7536bf1d47eeb1dddc0023344aa59832dabce4ea328920"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    }
+  ],
+  "redCommit": "7472308770c9921377b8b003843051d04917e1d0",
+  "assertion": "AssertionError: expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Four original cases failed before and passed after. An independent symbolic font case failed before and passed after rejecting incompatible flags.",
+    "47/47 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Saved an imported private content stream across two literals and reopened it for a second change with parentheses and a backslash. Checked removal of the old strings, same object identity, exact undo and redo bytes and isolation with an independent draft. Refused shared streams, ambiguous references and incompatible advances.",
+    "Poppler extracted BEFORE, AFTER! and the escaped replacement at identical bounds of 20 to 56 points horizontally and 53.71 to 61.57 vertically. On a rotated crop it extracted AB and BA at identical bounds of 17.93 to 27.18 and 20 to 31. Each saved copy contained one stream and the original operators were absent after replacement."
+  ],
+  "limitations": [
+    "Discovery is on editor drafts. Only single simple horizontal WinAnsi Courier or Helvetica runs using uncompressed private streams, positive mapped integer advances, integral placement, 4096 printable ASCII characters and at most 256 adjacent literal strings. No embedded fonts, other mappings, compound streams or changes in length or total advance. This is a text edit and cannot certify redaction.",
+    "The draft exposes editableTextLimited if scanning eligible streams exceeds 4 MiB or 100000 glyphs. General imported text rendering remains unsupported. Native client comparisons, installed SDK, UI, HTTP, MCP, discovery, full checks and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "Public core and drawing APIs. Local Poppler only for comparison. Main to register editText from packages/pdf/src/edits/text/edit-text.ts. Platform owns authorized client transport and editor controls."
+  ],
+  "next": "Preview scoped replacement and apply unambiguous changes atomically. Integrate discovery and controls.",
+  "originalFailures": [
+    {
+      "id": "PD-11",
+      "commit": "dc91f46fdce7856602714641977a574690efc4da",
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 identifies imported adjacent PDF strings by stream identity and rewrites their original bytes [cap:PD-11]",
+      "assertion": "AssertionError: expected undefined to deeply equal [ { runId: 'r_5g0R', page: 1, …(3) } ]"
+    },
+    {
+      "id": "PD-11",
+      "commit": "dc91f46fdce7856602714641977a574690efc4da",
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 checks mapped widths before editing a rotated imported page and keeps its bookmark [cap:PD-11]",
+      "assertion": "TypeError: draft.editableText is not a function"
+    },
+    {
+      "id": "PD-11",
+      "commit": "dc91f46fdce7856602714641977a574690efc4da",
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 excludes shared PDF streams, alternate mappings, managed stories and compound content from imported edits [cap:PD-11]",
+      "assertion": "TypeError: draft.editableText is not a function"
+    },
+    {
+      "id": "PD-11",
+      "commit": "dc91f46fdce7856602714641977a574690efc4da",
+      "file": "packages/pdf/src/file/imported-text.test.ts",
+      "title": "L09 keeps a pending imported text redo across bad offsets, invalid characters and missing run identities [cap:PD-11]",
+      "assertion": "TypeError: draft.editText is not a function"
+    },
+    {
+      "id": "PD-11",
+      "commit": "7472308770c9921377b8b003843051d04917e1d0",
+      "file": "packages/pdf/src/file/font-mapping.test.ts",
+      "title": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]",
+      "assertion": "AssertionError: expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []"
+    }
+  ],
+  "importedRed": {
+    "id": "PD-11",
+    "commit": "dc91f46fdce7856602714641977a574690efc4da",
+    "file": "packages/pdf/src/file/imported-text.test.ts",
+    "title": "L09 identifies imported adjacent PDF strings by stream identity and rewrites their original bytes [cap:PD-11]",
+    "assertion": "AssertionError: expected undefined to deeply equal [ { runId: 'r_5g0R', page: 1, …(3) } ]",
+    "run": {
+      "log": ".local/evidence/PD-11-red.log",
+      "digest": "1ba0cdce2a75327e5489b0493546e59465c7b5420c8119f31bf4d90e25ceee0d",
+      "started": "23:03:29",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/imported-text.test.ts"
+      ]
+    },
+    "digest": "025273add5c7fbbe8aaec56bc7eb7d8b14b17f7c79ccc0668a149c17b38d2860"
+  },
+  "proofHistory": [
+    "After the original red and green run, removed optional chaining from the now required draft method. The expected run and all byte assertions remain identical. The independent mapping test is immutable."
+  ],
+  "artifactDigests": {
+    "PD-11-changed.pdf": "16c85144a2861c097042ee53adf794c8ec96b47982f272023d0325cf65b82c47",
+    "PD-11-escape.pdf": "33f1166f996ad857cfb711f34fae17768fdc59b2263836f0008a0efe31225a7a",
+    "PD-11-rotated.pdf": "d74ebb02da9bfacf0e62e58fe167af6dd1ff46c361d677dab4b5a3eac6d0afbf",
+    "PD-11-source.pdf": "36a8190cedfc315c684c03653013704c27028a8ff5f45f20439024ae3dfb8043",
+    "PD-11-swapped.pdf": "a4e11c851b52b063ed1302714586f17a4db135a77d1c01eeb075c3968adb0d28"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/font-mapping.test.ts",
+    "title": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]"
+  },
+  "redProof": {
+    "id": "PD-11",
+    "commit": "7472308770c9921377b8b003843051d04917e1d0",
+    "file": "packages/pdf/src/file/font-mapping.test.ts",
+    "title": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]",
+    "assertion": "AssertionError: expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []",
+    "run": {
+      "log": ".local/evidence/PD-11-font-red.log",
+      "digest": "bf8c25e223b5561295809097c56c2f5e44240ec92308dcf744b64f54dec57729",
+      "started": "23:06:57",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/pdf/src/file/font-mapping.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/edit-text.ts": "b6bc1f269bbf7a453b211306d04325972f140c38c4ab15c13a80069b1886af66",
+      "packages/pdf/src/file/draft.ts": "4f4f29d96d26423d641c3f2a219d91d4adc8265dabfb14f59e9c69f7d8f9b570",
+      "packages/pdf/src/file/imported-runs.ts": "ae2863818d0e0589cf5f4d63b850b00ae9b73605aa0bf735ee741f2391c45ef8",
+      "packages/pdf/src/file/letters.ts": "520686dc7225522a049c4de75af39129379ea4270007b25b33014344fae8f159",
+      "packages/pdf/src/file/save-pdf.ts": "2b1ae5dfa849790c4612118fa34f5bd492917ac5f06a198f9c4de1f259bdb632",
+      "packages/pdf/src/model/imported-run.ts": "2d371d39f009f19709188779096e727c913945870acf7b00599b83eff3316dc5",
+      "packages/pdf/src/public.ts": "946357c62189d8451c2ad4ebc9e5b7c1c25269365d83b727a140266f6af3d74a"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/font-mapping.test.ts": "54b749b333df451bb938d4888e8d07dd5dd234a4a52ea785a69a8a5f2613b92c",
+      "packages/pdf/src/file/imported-text.test.ts": "d10b0757eb9e07c3b4882d1b1ca68d197844e45fdb261bfafb2ac279a99abcfc"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
+      }
+    }
+  }
+}
