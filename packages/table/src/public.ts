@@ -1,3 +1,4 @@
+export type { GridSpec } from './file/grid.ts'
 export type { ResourceProvider } from './read/resources.ts'
 import { moveRecord } from './edits/records/move-record.ts'
 import { collapseRecord } from './edits/records/collapse-record.ts'

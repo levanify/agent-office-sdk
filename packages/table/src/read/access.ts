@@ -1,3 +1,4 @@
+import { gridViews } from './grid.ts'
 import { resources, checkReferences, type ResourceProvider } from './resources.ts'
 import { dashboard, type DashboardRequest } from './dashboard.ts'
 import { atLeast, isRefusal, listOf, record, refuse, roles, type Refusal, type SessionEvent } from '@office/core'
@@ -63,7 +64,21 @@ export function authorize(session: Host, access: () => Access | undefined, provi
     const key = tableId.safeParse(id)
     return key.success ? result.base.tables.get(key.data) ?? denied() : denied()
   }
+  const applyPatch = (revision: number, changes: readonly z.input<typeof patch>[]) => {
+    const result = current()
+    if (isRefusal(result) || !atLeast(result.grants.role, 'editor')) return denied()
+    const parsed = z.array(patch).min(1).max(1000).safeParse(changes)
+    if (!parsed.success) return refuse('invalid', 'Supply up to 1,000 field assignments')
+    for (const change of parsed.data) {
+      const grant = result.grants.tables.find(g => g.table === change.table)
+      if (!grant?.write.includes(change.field) || !result.base.tables.get(change.table)?.rows.has(change.record)) return denied()
+    }
+    const refused = checkReferences(result.base, provider, parsed.data)
+    if (refused !== undefined) return refused
+    return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
+  }
   return Object.freeze({
+    ...gridViews({ current: permittedTable, revision: () => session.revision, patch: applyPatch }),
     ...resources(permittedTable, provider),
     dashboard: (id: string, input: DashboardRequest) => {
       const table = permittedTable(id)
@@ -84,18 +99,6 @@ export function authorize(session: Host, access: () => Access | undefined, provi
       if (!selected.success || selected.data.some(key => !table.definition.fields.some(f => f.id === key))) return denied()
       return csv(table, Array.from(table.rows.keys()), selected.data)
     },
-    patch: (revision: number, changes: readonly z.input<typeof patch>[]) => {
-      const result = current()
-      if (isRefusal(result) || !atLeast(result.grants.role, 'editor')) return denied()
-      const parsed = z.array(patch).min(1).max(1000).safeParse(changes)
-      if (!parsed.success) return refuse('invalid', 'Supply up to 1,000 field assignments')
-      for (const change of parsed.data) {
-        const grant = result.grants.tables.find(g => g.table === change.table)
-        if (!grant?.write.includes(change.field) || !result.base.tables.get(change.table)?.rows.has(change.record)) return denied()
-      }
-      const refused = checkReferences(result.base, provider, parsed.data)
-      if (refused !== undefined) return refused
-      return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
-    },
+    patch: applyPatch,
   })
 }
