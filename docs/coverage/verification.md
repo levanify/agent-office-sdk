@@ -129,3 +129,16 @@ The structural check found zero errors across 1,447 entries. The registry holds 
 | Platform and Office | All 71 tests in 18 files passed after integrating provider validation, client identity checks during delayed responses and source-specific Pareto selection. These tests use synthetic data and simulated Office interactions. |
 
 Next verify the committed checkout with the complete suite. Review the pending document, board, record, chart, formula and companion submissions independently and preserve pending Office, performance and owner decisions.
+
+## 20 December · b824843a
+
+Since `68a0dd29` the number of roadmap IDs with partial evidence rose from 62 to 73. The broader registry moved from 589 to 727 partial claims and from 1,219 to 1,765 case links. The new claims cover 56 formulas, 49 Office host units, 11 product rows, nine commands, eight chart units, three lifecycle units, one work item and one route. Host tests use simulated environments. The 44 limited native receipts cover 2,089 comparisons. All 1,447 entries passed structural validation and remain on release hold.
+
+| Scope | Result and remaining work |
+| --- | --- |
+| Full run at `894beca7` | 673 of 675 files and 7,209 of 7,211 tests passed. N22 and H11 failed. The build configuration also failed lint. |
+| N22 and SH-39 | Two cases failed at `c9bea866` on uncached formulas. The corrected generation-specific calculation passed 718 focused cases in ten files including both public workbook sets. Retrospective replay at `0af2053b` failed on the quarter-turn residual of a dynamic spill. The identical test and ten other spill tests passed on the corrected calculator. |
+| K21 and XL07 | Restored typed Vite configuration while limiting the import to the build configuration. All 471 rule examples and four Office checks passed. Changed-file lint and the engine, browser and server type checks passed. |
+| H11 and OFFICE-1 | Undo changed the native chart cache in 47813.xlsx. Four focused chart cases passed on the separate chart branch. The 80-chain replay still reported a difference in the worksheet, so verification remains open. |
+
+Next reproduce H11 with both fixes, verify all 80 chains, and rerun the full suite after integration. Keep the Office, performance, and owner holds in place.
