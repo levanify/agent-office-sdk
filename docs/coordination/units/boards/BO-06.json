@@ -32,6 +32,10 @@
       "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
     },
     {
+      "path": "packages/board/src/edits/frames/stack-frame.ts",
+      "digest": "1310c2c815ead8cac45e4f37287cd9b959ee3b6746d08390c11b659b7cb36750"
+    },
+    {
       "path": "packages/board/src/edits/undo/restore-connector.ts",
       "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
     },
@@ -44,8 +48,12 @@
       "digest": "3e76968682f24b81b3f155ce88c84d01d441d2e467e1a23ae7fc372196ff4333"
     },
     {
+      "path": "packages/board/src/file/templates.ts",
+      "digest": "c6e1eb1e0275ed8d096c23cd6b3619bb47054102965681bc439c7ae71fa18963"
+    },
+    {
       "path": "packages/board/src/layout/interaction.ts",
-      "digest": "e84d21976057b3a57e60acacdd9d6e83d84728f45ab931e373d8ab91123653b6"
+      "digest": "2128952ff75979da09d230947615ba5600402f277614cc1840210307ba42d512"
     },
     {
       "path": "packages/board/src/layout/routes.ts",
@@ -57,11 +65,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "5d84ef2bbf023469cc7c45625be824801c0866dd80c9c572f30a057da9ee1f17"
+      "digest": "c2ed315e83b2b41b3051c552c1a6e114988174d67061a179e0411dd7aaedb2be"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "5dd0fa50b1293c4545f7d40834a1e534a8f0532c1956cd003b240f3e48489760"
+      "digest": "f4ea9c9924a3108b6d163a0103c4fd191dd77dc5746aa21eb1e0b286665f648e"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -73,7 +81,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "b3151db6bd713ad832e92ef7707c784d71bef09b5ea836d3e05e402e3517ef02"
+      "digest": "32ceb695d92967ad403e085778055008cde24bca7172c50fbfd9086d03cf5929"
     }
   ],
   "tests": [
@@ -108,7 +116,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "df6af0e71fa56613d9e67fac4c741625cebb3876",
+    "build": "ee3b5b8d256f09d3666b72d2284fbe017efcadd3",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
