@@ -1,18 +1,15 @@
-import { execFile } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
 
-it('V01 gives runnable Bun examples before requiring any installation inputs [cap:WORK-H4]', async () => {
+it('V01 gives runnable Bun examples before requiring any installation inputs [cap:WORK-H4]', () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url))
   const commands: string[] = []
   for (const path of ['app/src/server/start-example-chat.ts', 'packaging/licence.mjs', 'packaging/try.mjs', 'packaging/try-restore.mjs']) {
-    const result = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', path], {
-      cwd: root, env: { PATH: dirname(process.execPath) }, timeout: 10_000,
-    }).catch((error: unknown) => error)
-    const { code, stdout, stderr } = z.object({ code: z.number(), stdout: z.string(), stderr: z.string() }).parse(result)
+    const { status: code, stdout, stderr } = spawnSync(process.execPath, ['--no-env-file', '--no-install', path], {
+      cwd: root, env: { PATH: dirname(process.execPath) }, encoding: 'utf8', timeout: 10_000,
+    })
     const chat = path.startsWith('app/')
     expect(code).toBe(chat || path.endsWith('licence.mjs') ? 1 : 2)
     expect(chat ? stderr : stdout).toBe('')

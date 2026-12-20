@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,7 +36,11 @@ it('V01 exports and restores only the selected local server and tool images [cap
     const compose = await readFile(join(cwd, name, 'compose.yaml'), 'utf8')
     expect(compose.match(/image: [^\n]+/g)).toEqual(['image: office-server:trial-01', 'image: postgres:16', 'image: office-server:trial-01', 'image: office-tools:trial-01'])
     expect(await readFile(join(cwd, name, 'images.tar'), 'utf8')).toBe('office-server:trial-01 office-tools:trial-01 postgres:16\n')
-    await expect(bundle('../elsewhere')).rejects.toThrow('Choose a valid local image tag')
+    const invalid = spawnSync(process.execPath, ['--no-env-file', '--no-install', 'packaging/bundle.mjs', '--tag', '../elsewhere'], {
+      cwd, encoding: 'utf8', env: { PATH: cwd + ':/usr/bin:/bin', HOME: cwd }, timeout: 10_000,
+    })
+    expect(invalid.status).toBe(1)
+    expect(invalid.stderr).toContain('Choose a valid local image tag')
     expect(await readFile(join(cwd, 'calls'), 'utf8')).toBe(calls)
   } finally {
     await rm(cwd, { recursive: true, force: true })
