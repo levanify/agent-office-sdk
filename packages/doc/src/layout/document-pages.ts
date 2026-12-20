@@ -52,10 +52,11 @@ class Steps implements PagesInSteps {
   #passes = 1
   #places: TextPlaces | undefined
   constructor(doc: DocReader, fonts: FontBook, before: DocumentPages | undefined, typing: Typing | undefined, hidden?: ReadonlySet<Element>, flowWidth?: number) {
-    this.memory = before?.memory.cache.fonts === fonts ? before.memory : newMemory(fonts)
+    const previous = before?.seats[0]?.run.doc === doc && before.memory.cache.fonts === fonts ? before : undefined
+    this.memory = previous?.memory ?? newMemory(fonts)
     this.media = doc.media
     this.#version = doc.version
-    this.#earlier = before?.seats ?? []
+    this.#earlier = previous?.seats ?? []
     this.#run = new LayoutRun(doc, this.memory, typing === undefined ? undefined : typedIn(doc, typing), hidden, flowWidth)
     this.#work = this.#run.pages()
   }
