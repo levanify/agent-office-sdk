@@ -11,6 +11,7 @@ Match inputs by position in row order. Different lengths give #N/A. Include nume
 ## Acceptance and boundaries
 
 - For x = (−1E200,0,1E200) and y = (−1,1,3), predict 2 at 5E199. Preserve the existing native examples and add a focused regression for precision at large offsets or extreme scales. Native comparisons stay separate.
+- The line through (0,−1E308) and (5E307,0) gives 1E308 at 1E308. At 1.5E308 its prediction overflows. Preserve representable results even if an unscaled intermediate product overflows.
 - Preserve existing registrations. Show argument hints, track referenced cells, recalculate downstream values on edit and replay the original results on undo and redo.
 - Export the expression using the existing Excel name mapping and store its calculated value. Reopen the XLSX in a fresh session and edit a precedent there without changing the source.
 - Keep discovery read-only. Use the existing workbook permission, organization, revision, conflict and retry checks. Reject unauthorized edits and keep concurrent workbooks independent. A repeated change ID cannot apply twice.

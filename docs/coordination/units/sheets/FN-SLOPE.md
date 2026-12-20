@@ -11,6 +11,7 @@ Match inputs by position in row order. Different lengths give #N/A. Include nume
 ## Acceptance and boundaries
 
 - For x = (−1E200,0,1E200) and y = (−1,1,3), expect slope 2E−200. Preserve the existing native examples and add a focused regression for precision at large offsets or extreme scales. Native comparisons stay separate.
+- Both axes scaled by 1.5E308 retain the slope 135/91 for x = (0,1,0.1) and y = (0,1,−1). Preserve representable results even if an unscaled intermediate product overflows.
 - Preserve existing registrations. Show argument hints, track referenced cells, recalculate downstream values on edit and replay the original results on undo and redo.
 - Export the expression using the existing Excel name mapping and store its calculated value. Reopen the XLSX in a fresh session and edit a precedent there without changing the source.
 - Keep discovery read-only. Use the existing workbook permission, organization, revision, conflict and retry checks. Reject unauthorized edits and keep concurrent workbooks independent. A repeated change ID cannot apply twice.
