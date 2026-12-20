@@ -1,0 +1,182 @@
+{
+  "id": "FN-SKEW_P",
+  "specification": "docs/coordination/units/sheets/FN-SKEW_P.md",
+  "specificationDigest": "c91bbb4bee8997f805dd0fcdc10899c1d666ef437134ac0015718629fdfc74c0",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/dispersion.ts",
+      "digest": "1a84d32ccb60e5975c5f58f872cbda1bd23b5a5d1c804c62c1cc7f42a60d6123"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "0697d3b2019cb826bc8c280b4bc5c2ebf6c3825ddbb7728278a220fbbfb208c5"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/skew-p.ts",
+      "digest": "a0d7a5b06823c48cd8c9ff146df43defd6af844fa2f211c870abd49e2c1b4b77"
+    },
+    {
+      "path": "packages/sheet/src/values/moments.ts",
+      "digest": "c6a3ccd77de638e282d3e4c32d1b7243eb4f043796af6ca6b3a7b65aba4d06e8"
+    },
+    {
+      "path": "packages/sheet/src/calculator/moments-examples.data.ts",
+      "digest": "11c9523235c796230e6b6cd3d60b4063a4a20fce6aec48243fa1ba1777832454"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/moments-round-trip.test.ts",
+      "digest": "6d044994246781b4aeb734d0fbe369c25a7184b06aa6fd7ac52215f9dadab81b",
+      "title": "N05 reopens editable moments from an independent XLSX copy [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/moments-round-trip.test.ts",
+      "digest": "6d044994246781b4aeb734d0fbe369c25a7184b06aa6fd7ac52215f9dadab81b",
+      "title": "N05 T16 deduplicates concurrent sample changes from both clients [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-moments.test.ts",
+      "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
+      "title": "N05 compares SKEW.P with rational centered samples [cap:FN-SKEW_P]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-moments.test.ts",
+      "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
+      "title": "N05 checks moment boundaries and direct coercion [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-moments.test.ts",
+      "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
+      "title": "N12 updates sample shapes across a sparse column and downstream arithmetic [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/spilled-moments.test.ts",
+      "digest": "e72dbd21b4fc3c9fbe5b124bcbd176ebd7cc396f1a47624d1bda8a2920c26330",
+      "title": "N12 follows growing and shrinking spills without rounding a symmetric sample away from zero [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "66b3f3810b0205eceda725af6e01d64f67d23249",
+    "file": "packages/sheet/src/calculator/sample-moments.test.ts",
+    "title": "N05 compares SKEW.P with rational centered samples [cap:FN-SKEW_P]",
+    "assertion": "AssertionError: SKEW.P(0,0,0,1): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-moments.test.ts packages/checks/src/server/moments-round-trip.test.ts --maxWorkers=1",
+    "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
+    "log": ".local/evidence/moments-red.log"
+  },
+  "build": "60e354d735f46be98aff70b0185d93adda6582a9",
+  "results": [
+    "Seven failures at 66b3f381 and one additional failure at d239eccf. The same commands passed all seven and one respectively.",
+    "859 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "19 independent reference values per function from exact rational residuals and a 90-digit sample or population standard deviation. High offset, opposite extremes, subnormal squares, coercion and error propagation use distinct cases.",
+    "A dynamic array grows from ten values to 10000 and shrinks to three and two. Symmetric input gives exact zero skewness. Sparse columns recalculate downstream results and propagate errors.",
+    "XLSX reopen checks the _xlfn.SKEW.P prefix, undo and redo on a new copy. Concurrent HTTP and MCP changes share a revision, preserve the original workbook and undo together."
+  ],
+  "logs": [
+    ".local/evidence/moments-red.log",
+    ".local/evidence/moments-green.log",
+    ".local/evidence/moments-regression.log",
+    ".local/evidence/moments-lint.log",
+    ".local/evidence/moments-types.log",
+    ".local/evidence/moments-data.py",
+    ".local/evidence/momentSpill-red.log",
+    ".local/evidence/momentSpill-green.log"
+  ],
+  "limitations": [
+    "Browser entry and native Excel comparisons pending, especially for the two-observation population skew boundary and extreme offsets.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "66b3f3810b0205eceda725af6e01d64f67d23249",
+      "file": "packages/sheet/src/calculator/sample-moments.test.ts",
+      "title": "N05 compares SKEW.P with rational centered samples [cap:FN-SKEW_P]",
+      "assertion": "AssertionError: SKEW.P(0,0,0,1): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-moments.test.ts packages/checks/src/server/moments-round-trip.test.ts --maxWorkers=1",
+      "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
+      "log": ".local/evidence/moments-red.log"
+    },
+    {
+      "commit": "d239eccf97839a62f05ea5b3b46d86999aceb8aa",
+      "file": "packages/sheet/src/calculator/spilled-moments.test.ts",
+      "title": "N12 follows growing and shrinking spills without rounding a symmetric sample away from zero [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+      "digest": "e72dbd21b4fc3c9fbe5b124bcbd176ebd7cc396f1a47624d1bda8a2920c26330",
+      "assertion": "AssertionError: expected [ null, null, null ] to deeply equal [ +0, +0, …(1) ]",
+      "log": ".local/evidence/momentSpill-red.log",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/spilled-moments.test.ts --maxWorkers=1"
+    }
+  ],
+  "latestRegression": {
+    "tests": 859,
+    "logs": [
+      ".local/evidence/moments-regression.log",
+      ".local/evidence/moments-lint.log",
+      ".local/evidence/moments-types.log"
+    ]
+  },
+  "implementationBuild": "60e354d735f46be98aff70b0185d93adda6582a9"
+}

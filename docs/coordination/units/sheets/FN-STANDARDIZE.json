@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e9fbce2bbfd2134d13e1cb5a637cfb9807875ba0ac3f21548719bc944bb0749f"
+      "digest": "0697d3b2019cb826bc8c280b4bc5c2ebf6c3825ddbb7728278a220fbbfb208c5"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/standardize.ts",
@@ -122,7 +122,7 @@
     "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
     "log": ".local/evidence/normal-red.log"
   },
-  "build": "98e16b28c32f0fcd0ffceb2013fa3bd22e8873bc",
+  "build": "60e354d735f46be98aff70b0185d93adda6582a9",
   "results": [
     "Twelve failures at the dedicated test commit. All twelve passed on the same command after implementation."
   ],
