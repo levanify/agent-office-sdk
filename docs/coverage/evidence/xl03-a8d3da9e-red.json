@@ -1,0 +1,11 @@
+{
+  "id": "XL03",
+  "kind": "red",
+  "build": "a8d3da9e9565998af13f1415a1bc730221f31370",
+  "run": "companions-red",
+  "fixture": "H02 previews the signed bridge from the active worksheet [cap:XL03]",
+  "expected": "expected +0 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+  "file": "packages/office-addins/src/excel/companions.test.ts",
+  "title": "H02 previews the signed bridge from the active worksheet [cap:XL03]"
+}

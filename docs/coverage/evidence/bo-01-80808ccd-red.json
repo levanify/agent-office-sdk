@@ -1,0 +1,11 @@
+{
+  "id": "BO-01",
+  "kind": "red",
+  "build": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "run": "vitest run packages/board/src/model/opposite.test.ts at 80808ccd",
+  "fixture": "R01 preserves finite pixel and world results across opposite extreme origins [cap:BO-01]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to deeply equal { space: 'pixel', x: -15, y: 25 }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to deeply equal { space: 'pixel', x: -15, y: 25 }",
+  "file": "packages/board/src/model/opposite.test.ts",
+  "title": "R01 preserves finite pixel and world results across opposite extreme origins [cap:BO-01]"
+}

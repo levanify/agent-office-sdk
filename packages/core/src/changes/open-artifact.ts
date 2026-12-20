@@ -76,7 +76,11 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     replay(step, this.#state, newest.recorded)
   }
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T, index: number, settled: Reader | undefined) => Prepared<Writer> | Refusal, { startsFrom = [], first, always = false }: { readonly startsFrom?: readonly unknown[]; readonly first?: (() => void) | undefined; readonly always?: boolean }): Recorded | Attempt {
-    const takenBack = (results: unknown): void => { this.takeBack({ undo, resultsBefore: results }) }
+    const restore = this.#type.checkpoint?.(this.#state)
+    const takenBack = (results: unknown): void => {
+      this.takeBack({ undo, resultsBefore: results })
+      restore?.()
+    }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: SettledMidway[] = [], joined = (last?: Settled): Settled | undefined => this.#type.midway?.joined(this.#state, early, last)
     const settleNow = first ?? (settle === undefined || startsFrom.length > 0 ? undefined : (): void => { if (this.behind) early.push({ ...this.settle({ ...settle, fresh: 'no' }), editsBefore: done.length }) })
     try {

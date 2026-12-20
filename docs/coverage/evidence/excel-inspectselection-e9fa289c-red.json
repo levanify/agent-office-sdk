@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-INSPECTSELECTION",
+  "kind": "red",
+  "build": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+  "run": "lease-red",
+  "fixture": "U05 scopes Excel discovery and inspection to the approved revision [cap:EXCEL-INSPECTSELECTION]",
+  "expected": "expected { canBind: true, …(8) } to match object { readChoices: [ …(2) ] }",
+  "actual": "AssertionError: expected { canBind: true, …(8) } to match object { readChoices: [ …(2) ] }",
+  "file": "packages/office-addins/src/model/lease.test.ts",
+  "title": "U05 scopes Excel discovery and inspection to the approved revision [cap:EXCEL-INSPECTSELECTION]"
+}

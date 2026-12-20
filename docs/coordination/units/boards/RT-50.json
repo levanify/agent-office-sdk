@@ -1,0 +1,122 @@
+{
+  "id": "RT-50",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-50.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "5135138c1db43be806ae848d7e887435c55bf48ceea25aec436581125fa9a93c"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "ccc1319f48badf9dd3a156aa428ea5a1baeb56a9d08469bc772bf0173d92cec3"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "1abe55cfdf3601e821550c5eaf9363e772d31430e76d266792c331076d25100d"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "f30485ddcf94ec499152a051160c4074939cdd47966dbcd36f6266d59ff26e92"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "0abab865dd593bb318fc176f8bac430d0829a839c37a58a31961a5d7d0c1514f"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "959d8efae18bb665f7ecc2102a624354d69a0d8b44e925946fe04819add4b637"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "3efbc9a4659fb12c945e06c08dde83d10c7910f187f526b28707c3564343a3ed"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "d6434dd9b756b086614ffb4613aa96e3fd83536837013845c042446b4dba7d59"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "F09 exports the selected record and column order with literal CSV escaping [cap:RT-50]",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
+      "covers": [
+        "behavior",
+        "export"
+      ]
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "E08 rejects a broken field without consuming the other writer revision [cap:RT-41] [cap:RT-50] [cap:RT-51]",
+      "covers": [
+        "invalid",
+        "concurrency",
+        "undo",
+        "export"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "F09 refuses a lossy CSV header and a malformed record before export [cap:RT-50]",
+      "covers": [
+        "invalid",
+        "export",
+        "boundary"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    }
+  ],
+  "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+  "assertion": "AssertionError: expected undefined to be 'records' // Object.is equality",
+  "results": {
+    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "passed": 1,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Synthetic version 1 contact base, two independent core sessions, exact UTF-8 CSV with multiline quoted text.",
+  "limitations": "Contact records only. Authorized projection supplied by host. Local cursors are not wire tokens. CSV is literal text, with no spreadsheet-specific formula handling. Transport and native spreadsheet checks pending.",
+  "dependencies": [
+    "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Integrate with platform and expand field types and views",
+  "red": [
+    {
+      "commit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "F09 refuses a lossy CSV header and a malformed record before export [cap:RT-50]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 1, \u2026(1) } to match object { refused: 'invalid' }",
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
+    {
+      "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "F09 exports the selected record and column order with literal CSV escaping [cap:RT-50]",
+      "assertion": "AssertionError: expected undefined to be 'records' // Object.is equality",
+      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2216",
+  "kind": "red",
+  "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+  "run": "managed-red",
+  "fixture": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
+  "expected": "expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+  "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+  "file": "packages/office-addins/src/excel/managed.test.ts",
+  "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]"
+}

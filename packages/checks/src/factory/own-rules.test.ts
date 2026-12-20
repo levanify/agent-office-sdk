@@ -30,6 +30,19 @@ describe('the rules of the codebase', () => {
     expect(code).toBe(1)
     expect([...out.matchAll(/^(\S+trial\.\w+:\d+) \[import-map\]/gm)].map((found) => found[1])).toEqual(['packages/sheet/src/changing/trial.ts:1', 'packages/checks/run/trial.mjs:1', 'packaging/trial.mjs:2', 'packaging/trial.mjs:3'])
   })
+  it('M06 accepts only the add-in root Vite configuration', async () => {
+    const dir = 'packages/office-addins'
+    await mkdir(join(folder, dir, 'src'), { recursive: true })
+    for (const name of ['vite.config.mjs', 'src/vite.config.mjs']) await writeFile(join(folder, dir, name), 'export default {}\n')
+    try {
+      const [code, out] = await node('packages/checks/run/lint.mjs', dir)
+      expect(code).toBe(1)
+      expect(out).toContain(dir + '/src/vite.config.mjs:1 [known-place]')
+      expect(out).not.toContain(dir + '/vite.config.mjs:1 [known-place]')
+    } finally {
+      await rm(join(folder, dir), { recursive: true, force: true })
+    }
+  })
   it('M06 refuses a stray note and a file with no place', async () => {
     const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src')
     expect(code).toBe(1)

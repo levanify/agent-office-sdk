@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2214",
+  "kind": "red",
+  "build": "8075362292f242fbfac01134a66e44be484f97d1",
+  "run": "native-red",
+  "fixture": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]",
+  "expected": "expected { name: 'Object 1', …(1) } to match object { name: 'Object 1', chartType: 'Line' }",
+  "actual": "AssertionError: expected { name: 'Object 1', …(1) } to match object { name: 'Object 1', chartType: 'Line' }",
+  "file": "packages/office-addins/src/excel/native.test.ts",
+  "title": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]"
+}

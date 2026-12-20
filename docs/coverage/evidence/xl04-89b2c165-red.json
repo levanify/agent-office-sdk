@@ -1,0 +1,11 @@
+{
+  "id": "XL04",
+  "kind": "red",
+  "build": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+  "run": "development-red",
+  "fixture": "H07 edits and restores a selected mark without changing the worksheet [cap:XL04]",
+  "expected": "expected +0 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+  "file": "packages/office-addins/src/excel/development.test.ts",
+  "title": "H07 edits and restores a selected mark without changing the worksheet [cap:XL04]"
+}

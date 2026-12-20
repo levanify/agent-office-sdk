@@ -42,6 +42,12 @@ export class StyleTable {
     if (style === undefined) throw new Error('A workbook has at least one style')
     return style
   }
+  checkpoint(): () => void {
+    const length = this.#styles.length
+    return () => {
+      while (this.#styles.length > length) this.#known.delete(JSON.stringify(this.#styles.pop()))
+    }
+  }
   numberFor(style: CellStyle): number {
     const key = JSON.stringify(style), known = this.#known.get(key)
     if (known !== undefined) return known

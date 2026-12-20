@@ -1,0 +1,78 @@
+{
+  "id": "HOST-2204",
+  "specification": "docs/coordination/units/addins/HOST-2204.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/fields.ts",
+      "digest": "10289ed74b9cf7d3216afc15efc45e9500595e460c119955cf9b803c535c3a74"
+    },
+    {
+      "path": "packages/office-addins/src/model/selection.ts",
+      "digest": "362195c3d69d103468c207cef9358b99999d3f589b5de6077239e78f15ec716f"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/fields.test.ts",
+      "title": "L01 explains source fields, dates and hidden formulas without retaining host state [cap:HOST-2204] [cap:HOST-2217] [cap:HOST-2225]",
+      "digest": "83e06f28479c2e80b08ca5f8e931c5f77570bb31b41db9e9b30b45d42c219aee",
+      "covers": [
+        "behavior",
+        "boundary"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results."
+  ],
+  "limitations": [
+    "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Integrate field assignment, resize and transpose with chart pickers and native named sources.",
+  "redProof": {
+    "id": "HOST-2204",
+    "kind": "red",
+    "build": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
+    "file": "packages/office-addins/src/excel/fields.test.ts",
+    "title": "L01 explains source fields, dates and hidden formulas without retaining host state [cap:HOST-2204] [cap:HOST-2217] [cap:HOST-2225]",
+    "actual": "AssertionError: expected { sheetId: 'source', …(9) } to match object { dateSystem: 'unknown', …(2) }",
+    "expected": "dateSystem: 'unknown'",
+    "fixture": "Sales!A1:D3 with a private detached snapshot",
+    "run": "fields-red"
+  },
+  "redHistory": [
+    {
+      "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
+      "assertion": "Missing immutable field interpretation on read-only Excel selection."
+    }
+  ],
+  "red": {
+    "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
+    "assertion": "AssertionError: expected { sheetId: 'source', …(9) } to match object { dateSystem: 'unknown', …(2) }",
+    "file": "packages/office-addins/src/excel/fields.test.ts",
+    "title": "L01 explains source fields, dates and hidden formulas without retaining host state [cap:HOST-2204] [cap:HOST-2217] [cap:HOST-2225]"
+  }
+}

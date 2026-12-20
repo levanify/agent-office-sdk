@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-CHART-DATA",
+  "kind": "red",
+  "build": "b2b1c65166e99cbe00dff1922bcb6af6901ef56d",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+  "fixture": "H04 H16 deck refuses truncated IDs before updating linked data [cap:CMD-DECK-SET-CHART-DATA]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { refused: 'different_lengths' }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { refused: 'different_lengths' }",
+  "file": "packages/checks/src/charts/host-commands.test.ts",
+  "title": "H04 H16 deck refuses truncated IDs before updating linked data [cap:CMD-DECK-SET-CHART-DATA]"
+}

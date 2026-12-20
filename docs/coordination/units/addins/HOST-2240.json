@@ -1,0 +1,83 @@
+{
+  "id": "HOST-2240",
+  "specification": "docs/coordination/units/addins/HOST-2240.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "8e9821186960b05ce86945d064a21302f3a147e4b4c1d09e0e8fbced2532e18b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/shapes.ts",
+      "digest": "6143a590fa71f8386daef2ffa163905bcaa5694cf8ab8ea5d5fe8de5dd2b5251"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+    },
+    {
+      "path": "packages/office-addins/src/model/projection.ts",
+      "digest": "55d282fe71e5bcfa6507647bf521c27f718f7a14648703af7b4f98e29b1976e4"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/managed.test.ts",
+      "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]",
+      "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
+      "covers": [
+        "behavior",
+        "persist"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Two stored Mekko models, unit mean and percent areas"
+  ],
+  "limitations": [
+    "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
+    "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",
+  "redProof": {
+    "id": "HOST-2240",
+    "kind": "red",
+    "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "expected": "projections: [ 'image', 'group' ]",
+    "fixture": "Two stored Mekko models, unit mean and percent areas",
+    "run": "managed-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+      "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    }
+  ],
+  "red": {
+    "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]"
+  }
+}
