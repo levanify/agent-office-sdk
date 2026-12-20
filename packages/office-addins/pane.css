@@ -12,3 +12,10 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; }
 caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 td { border: 1px solid #cedad4; padding: 5px; max-width: 140px; overflow-wrap: anywhere; }
 td[data-hidden="true"] { background: #f8eac7; }
+details { margin-top: 20px; border-top: 1px solid #cedad4; padding-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+label:not([hidden]) { display: grid; gap: 4px; margin: 12px 0; }
+select, input { padding: 7px; border: 1px solid #829990; border-radius: 4px; font: inherit; min-width: 0; }
+details p { font-size: 12px; color: #52635e; }
+figure { margin: 12px 0; }
+figcaption { font-size: 16px; font-weight: 600; text-align: center; }

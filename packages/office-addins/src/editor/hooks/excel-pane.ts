@@ -1,3 +1,4 @@
+import { previews } from './plot.ts'
 import { isRefusal } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import { z } from 'zod'
@@ -36,11 +37,13 @@ async function start() {
   read.disabled = false
   const lifetime = new Lifetime()
   lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
+  const plot = previews(lifetime)
   let reviewed: Selection | undefined
   lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
     reviewed = undefined
     read.disabled = true
     insert.disabled = true
+    plot()
     preview.replaceChildren()
     status.textContent = 'Reading selection…'
     const result = await pane.read()
@@ -50,6 +53,7 @@ async function start() {
       status.textContent = result.message
       return
     }
+    plot(result)
     preview.replaceChildren(tableOf(result))
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
     insert.disabled = !pane.writable

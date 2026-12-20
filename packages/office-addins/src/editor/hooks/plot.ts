@@ -1,0 +1,52 @@
+import { isRefusal } from '@office/core'
+import type { Lifetime } from '@office/draw/editor'
+import { advanced, type Plot } from '../../model/advanced.ts'
+import type { Selection } from '../../model/selection.ts'
+
+function picture(plan: Plot, kind: string) {
+  const figure = document.createElement('figure'), caption = document.createElement('figcaption')
+  caption.textContent = plan.summary
+  const ns = 'http://www.w3.org/2000/svg', graph = document.createElementNS(ns, 'svg')
+  graph.setAttribute('role', 'img')
+  graph.setAttribute('aria-label', kind + ' preview')
+  graph.setAttribute('viewBox', '-6 -6 312 192')
+  const palette = ['#116347', '#547ac4', '#ba641a', '#76508f']
+  for (const mark of plan.marks) {
+    const rect = document.createElementNS(ns, 'rect'), title = document.createElementNS(ns, 'title')
+    title.textContent = mark.label + ' · ' + String(mark.value)
+    rect.append(title)
+    const x = mark.left * 300, y = mark.top * 180, center = y + mark.height * 90
+    rect.setAttribute('x', String(mark.milestone ? x - 4 : x))
+    rect.setAttribute('y', String(mark.milestone ? center - 4 : y))
+    rect.setAttribute('width', String(mark.milestone ? 8 : mark.width * 300))
+    rect.setAttribute('height', String(mark.milestone ? 8 : mark.height * 180))
+    rect.setAttribute('fill', mark.value < 0 ? '#b24a39' : palette[mark.series % palette.length] ?? '#116347')
+    if (mark.milestone) rect.setAttribute('transform', 'rotate(45 ' + String(x) + ' ' + String(center) + ')')
+    graph.append(rect)
+  }
+  figure.append(graph, caption)
+  return figure
+}
+
+export function previews(life: Lifetime) {
+  const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
+  if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
+  let data: readonly (readonly unknown[])[] = []
+  function draw() {
+    const bridge = kind.value === 'bridge' || kind.value === 'reverse'
+    if (anchor.parentElement) anchor.parentElement.hidden = !bridge
+    if (!kind.value || !data.length) {
+      output.replaceChildren()
+      return
+    }
+    const plan = advanced(kind.value, data, anchor.valueAsNumber)
+    output.replaceChildren(isRefusal(plan) ? plan.message : picture(plan, kind.selectedOptions[0]?.text ?? 'Chart'))
+  }
+  life.listen<HTMLElementEventMap, 'change'>(kind, 'change', draw)
+  life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', draw)
+  return (snapshot?: Selection) => {
+    data = snapshot?.rows.map((row) => row.map((cell) => cell.kind === 'error' ? null : cell.value)) ?? []
+    kind.disabled = !snapshot
+    draw()
+  }
+}
