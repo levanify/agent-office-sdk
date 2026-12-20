@@ -1,3 +1,5 @@
+import { slideImages } from './slide-images.ts'
+import type { SlideOutput } from '@office/core'
 import { isRefusal, placeFrom, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type StoredEdit, type Unsettled } from '@office/core'
 import type { Cut, GridCell, Pages, PictureCutter, SeenPart } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature, type Fault } from '@office/ooxml'
@@ -34,8 +36,8 @@ export interface Tasks {
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks & { readonly faults: readonly Fault[] }>
-  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
-  readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role; readonly image?: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined } | undefined }, Picture>
+  readonly pdf: Task<{ readonly slides?: SlideOutput | undefined; readonly of: Paper; readonly place: string | undefined; readonly role: Role }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
+  readonly picture: Task<{ readonly slides?: SlideOutput | undefined; readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role; readonly image?: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined } | undefined }, Picture>
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
   readonly goBack: Task<{ readonly of: Paper; readonly edits: readonly StoredEdit[]; readonly startsFrom: readonly unknown[]; readonly settle: SettleContext }, Recorded>
@@ -101,15 +103,21 @@ export class Workbench {
       const bytes = withoutSignature(made.bytes)
       return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
-    pdf: async ({ of, place, role }) => {
-      const pages = (await this.#asSeenBy(of, role)).pages(place, of.title)
+    pdf: async ({ of, place, role, slides }) => {
+      const pages = (await this.#asSeenBy(of, role)).pages(place, of.title, slides)
       if (isRefusal(pages)) return pages
       const made = await this.#painter?.pdf(pages, of.title) ?? noPictures()
       return isRefusal(made) ? made : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
     },
-    picture: async ({ of, place, index, role, image }) => {
-      const file = this.#opened(of), shown = await this.#asSeenBy(of, role), pages = shown.pages(place, of.title)
+    picture: async ({ of, place, index, role, image, slides }) => {
+      const file = this.#opened(of), shown = await this.#asSeenBy(of, role), pages = shown.pages(place, of.title, slides)
       if (isRefusal(pages)) return pages
+      if (slides !== undefined && image !== undefined) {
+        const render = this.#painter?.still
+        if (render === undefined) return noPictures()
+        const packed = await slideImages(pages, image.format, (i) => render(pages, i, image))
+        return isRefusal(packed) ? packed : { ...packed, pages: pages.count, marks: {}, links: file.linksShown(role, place) }
+      }
       const made = image === undefined ? await this.#painter?.picture(pages, index) ?? noPictures() : await this.#painter?.still?.(pages, index, image) ?? refuse('unsupported', 'This renderer does not offer custom image exports')
       if (isRefusal(made)) return made
       const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })

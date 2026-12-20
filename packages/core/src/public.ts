@@ -1,3 +1,4 @@
+export type { SlideOutput } from './actions/download.ts'
 import { create } from './actions/create.ts'
 import { decide } from './actions/decide.ts'
 import { delete_ } from './actions/delete.ts'

@@ -1,3 +1,4 @@
+import type { SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
@@ -53,9 +54,9 @@ export class Papers {
     const reply = await this.#wire.calls.act('undo', { of: [...of] })
     return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
   }
-  readonly download = async (id: string, format: DownloadFormat, more: { readonly encoding?: 'jpeg' | 'png'; readonly width?: number; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly after?: string; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
+  readonly download = async (id: string, format: DownloadFormat, more: { readonly slides?: SlideOutput; readonly encoding?: 'jpeg' | 'png'; readonly width?: number; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly after?: string; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
     const { encoding, ...options } = more
-    const reply = await this.#wire.calls.act('download', { id, format: encoding ?? format, limit: oldNumbersAtOnce, ...options })
+    const reply = await this.#wire.calls.act('download', { id, limit: oldNumbersAtOnce, ...options, format: encoding ?? format })
     return { url: reply.url, list: reply.listUrl, ...outcomeOf(reply.approvalUrl), copy: reply.copy, revision: reply.revision ?? 0, notCurrent: reply.notCurrent ?? [], next: reply.next, warningCount: reply.warningCount ?? reply.notCurrent?.length ?? 0, confirmableCount: reply.confirmableCount ?? 0, notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined, notExact: reply.notExact ?? [], notes: reply.notes ?? [] }
   }
   readonly stillHold = async (id: string, baseRevision: number, inputs: readonly Outdated[] = []): Promise<Outcome> => {

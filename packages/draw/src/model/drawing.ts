@@ -28,6 +28,7 @@ export type Instruction =
   | { readonly kind: 'link'; readonly frame: Frame; readonly to: string }
 
 export interface PageDrawing {
+  readonly sourceNumber?: number
   readonly title: string
   readonly width: number
   readonly height: number

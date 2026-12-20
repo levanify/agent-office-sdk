@@ -1,3 +1,4 @@
+import type { SlideOutput } from '@office/core'
 import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, RawEdit, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
@@ -40,7 +41,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly common: readonly string[]
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
-  readonly pages?: (reader: Reader, place: string | undefined, title: string) => Pages | Refusal
+  readonly pages?: (reader: Reader, place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
   readonly seen?: (reader: Reader, place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined

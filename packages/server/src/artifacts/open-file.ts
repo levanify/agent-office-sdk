@@ -1,3 +1,4 @@
+import type { SlideOutput } from '@office/core'
 import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, TrailOf, Written, Copy } from './served-type.ts'
@@ -15,7 +16,7 @@ export interface OpenFile {
   readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
-  readonly pages: (place: string | undefined, title: string) => Pages | Refusal
+  readonly pages: (place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
   readonly seen: (place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (address: string) => Place | undefined
   readonly shownAt: (place: Place) => string | undefined
@@ -81,7 +82,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       writeOffice: (how) => type.writeOffice?.(file.reader, how) ?? noOffice(),
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
-      pages: (place, title) => type.pages?.(file.reader, place, title) ?? refuse('unsupported', `A ${type.name} has no page provider`),
+      pages: (place, title, slides) => type.pages?.(file.reader, place, title, slides) ?? refuse('unsupported', `A ${type.name} has no page provider`),
       seen: (place) => type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),

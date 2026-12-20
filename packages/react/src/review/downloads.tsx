@@ -1,3 +1,4 @@
+import type { SlideOutput } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { fileFormats, stateWords, type FileKind } from '@office/core'
 import { Menu, Press, Question, type MenuItem } from '@office/draw/editor'
@@ -7,7 +8,7 @@ import { startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
-interface Wanted { readonly encoding?: 'jpeg' | 'png'; readonly width?: number; readonly format: DownloadFormat; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly place?: string }
+interface Wanted { readonly slides?: SlideOutput; readonly encoding?: 'jpeg' | 'png'; readonly width?: number; readonly format: DownloadFormat; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly place?: string }
 interface Asked { readonly wanted: Wanted; readonly ready: DownloadReady; readonly skipped: readonly string[]; readonly start: number }
 const titleOf = ({ notCurrent, notCheckable, notExact }: DownloadReady): string => notCurrent.length > 0 ? 'Some numbers in it are not current' : notCheckable > 0 ? 'Some numbers in it could not be checked' : notExact.length > 0 ? 'Some of it looks different in this file' : 'Before you download'
 const inWords = ({ state, lastKnown, now, formulaRemoved }: DownloadReady['notCurrent'][number]): string =>
@@ -42,7 +43,13 @@ export function Downloads({ id, kind, full, uploaded, place }: { readonly id: st
   const items: readonly MenuItem[] = [
     { says: fileFormats[kind].office, icon: fileFormats[kind].icon, onPress: () => { get({ format: 'office' }) } },
     ...kind === 'spreadsheet' ? [{ says: 'Excel file with numbers instead of formulas', onPress: () => { get({ format: 'office', numbersOnly: true }) } }] : [],
-    { says: 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
+    { says: kind === 'deck' ? 'PDF including hidden slides' : 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
+    ...kind === 'deck' ? [
+      { says: 'Visible slides as PDF', onPress: () => { get({ format: 'pdf', slides: {} }) } },
+      ...(['handouts2', 'handouts4', 'handouts6'] as const).map((layout) => ({ says: 'Handouts · ' + layout.slice(-1) + ' per page', onPress: () => { get({ format: 'pdf', slides: { layout } }) } })),
+      ...full ? [{ says: 'Speaker notes as PDF', onPress: () => { get({ format: 'pdf', slides: { layout: 'notes' } }) } }] : [],
+      ...(['png', 'jpeg'] as const).map((encoding) => ({ says: 'Visible slides as ' + encoding.toUpperCase() + ' · ZIP', onPress: () => { get({ format: 'png', slides: {}, encoding, width: 1920 }) } })),
+    ] : [],
     ...kind === 'deck' && place !== undefined ? (['png', 'jpeg'] as const).flatMap((format) => [960, 1920].map((width) => ({
       says: 'This slide as ' + format.toUpperCase() + ' · ' + width + ' px', onPress: () => { get({ format: 'png', encoding: format, width, place }) },
     }))) : [],
