@@ -95,7 +95,7 @@
   ],
   "next": "Extend outline import and exercise host-level conflicting edits and named destinations.",
   "regression": {
-    "build": "4e3971c734639e5a95b35d50aa391f79337ff70a",
+    "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
     "updatedFiles": [
       {
         "file": "packages/pdf/src/file/draft.ts",
@@ -103,11 +103,11 @@
       },
       {
         "file": "packages/pdf/src/file/save-pdf.ts",
-        "digest": "95a654ac59c42b7c1921ba179d885fbd635d6379b17762545d898674185a87a1"
+        "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
       },
       {
         "file": "packages/pdf/src/model/outline.ts",
-        "digest": "9128395a87dd43e49b6fb05b27ffe1273e1bba09ae60807ccb6367849e1a9d03"
+        "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
       },
       {
         "file": "packages/pdf/src/public.ts",
@@ -126,6 +126,11 @@
         "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
       }
     ],
-    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
+    "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+    "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
+    "artifacts": {
+      "PD-05.pdf": "6ef119122c74ae4e41fa50845d351896f6621ec49512f7cb02800098d4aabaf1"
+    },
+    "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
   }
 }

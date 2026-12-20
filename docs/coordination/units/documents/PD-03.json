@@ -59,7 +59,7 @@
   ],
   "next": "Verify selected-point navigation through the integrated reader.",
   "regression": {
-    "build": "4e3971c734639e5a95b35d50aa391f79337ff70a",
+    "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
     "updatedFiles": [
       {
         "file": "packages/pdf/src/public.ts",
@@ -74,6 +74,7 @@
         "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
       }
     ],
-    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
+    "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+    "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7"
   }
 }
