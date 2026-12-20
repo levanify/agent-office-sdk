@@ -286,7 +286,9 @@ it('H03 refuses ambiguous or incomplete category IDs before changing the saved c
     expect(marks(work)).toEqual(['0 colour label'])
   }
   source.set([['west', 'Same', 70], ['east', 'Same', null]])
-  expect(work.ask('updateLinks', { links: 'all' })).toMatchObject({ refused: 'invalid', message: expect.stringContaining('now empty or holds an error') })
+  const lost = work.ask('updateLinks', { links: 'all' })
+  expect(lost).toMatchObject({ refused: 'invalid' })
+  expect(lost).toHaveProperty('message', expect.stringContaining('now empty or holds an error'))
   expect(work.says()).toEqual(before)
   source.set([['west', 'Same', 70], ['east', 'Same', 100]])
   update(work)
