@@ -79,3 +79,10 @@ it('M06 picks real rule examples in a reproducible order independent of director
   expect(result.code).toBe(0)
   expect(result.out.trim()).toBe('true')
 })
+
+it('M06 runs type-aware lint without requiring another JavaScript runtime on PATH', async () => {
+  const env = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: process.env['TMPDIR'], GOMAXPROCS: '2', RAYON_NUM_THREADS: '2' }
+  const result = await run(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/run/lint.mjs', 'packages/checks/factory/runtime'], { in: ourRepository, env })
+  expect(result.out).toContain('lint: no problems')
+  expect(result.code).toBe(0)
+}, 120_000)
