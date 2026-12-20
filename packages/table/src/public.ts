@@ -1,1 +1,69 @@
 export { contactSchema, type ContactSchema, type ContactValue } from './model/contact.ts'
+import { defineType, isRefusal, LocalSession, refuse, type EditCommand, type Refusal, type SessionHost } from '@office/core'
+import { createTable } from './edits/records/create-table.ts'
+import { addRecord } from './edits/records/add-record.ts'
+import { deleteRecord } from './edits/records/delete-record.ts'
+import { setField } from './edits/records/set-field.ts'
+import { restoreRecord } from './edits/undo/restore-record.ts'
+import { readBase, saveBase } from './file/snapshot.ts'
+import { csv } from './file/csv.ts'
+import type { ContactValue } from './model/contact.ts'
+import { ordered, tableId, type Base, type BaseReader, type TableReader } from './model/records.ts'
+
+const edits = Object.freeze([createTable, addRecord, deleteRecord, setField])
+export type TableEdit = EditCommand<typeof edits[number]>
+export const records = defineType<BaseReader, Base>()({
+  name: 'records', edits, inverses: [restoreRecord],
+  empty: title => saveBase({ title, tables: new Map() }),
+  open: bytes => {
+    const parsed = readBase(bytes)
+    if (isRefusal(parsed)) throw new Error(parsed.message)
+    return parsed
+  },
+  save: saveBase,
+  overlaps: (_state, a, b) => typeof a === 'string' && (a === b || a.startsWith(b + '/') || b.startsWith(a + '/')),
+  settle: () => undefined, putResults: () => undefined,
+})
+
+export interface RecordCursor { readonly offset: number; readonly revision: number; readonly table: string }
+export interface RecordView { readonly id: string; readonly cells: readonly ContactValue[] }
+export interface RecordPage { readonly rows: readonly RecordView[]; readonly next?: RecordCursor }
+class TableSession extends LocalSession<BaseReader, Base, TableEdit> {
+  readonly #cursors = new WeakSet<RecordCursor>()
+  #table(id: string): TableReader | Refusal {
+    const key = tableId.safeParse(id)
+    if (!key.success) return refuse('invalid', 'Supply a table ID')
+    return this.reader?.tables.get(key.data) ?? refuse('deleted', 'Open a session and choose an existing table')
+  }
+  page(id: string, limit = 500, cursor?: RecordCursor): RecordPage | Refusal {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Choose between 1 and 500 rows')
+    if (cursor !== undefined && (!this.#cursors.has(cursor) || cursor.revision !== this.revision || cursor.table !== id)) {
+      return refuse('changed_since', 'Start this query at the current revision')
+    }
+    const table = this.#table(id)
+    if (isRefusal(table)) return table
+    const offset = cursor?.offset ?? 0
+    const rows: RecordView[] = []
+    for (const row of ordered(table.rows).slice(offset, offset + limit)) {
+      const cells = table.schema.row(row.values)
+      if (isRefusal(cells)) return cells
+      rows.push({ id: row.id, cells })
+    }
+    if (offset + limit >= table.rows.size) return { rows }
+    const next = Object.freeze({ table: id, revision: this.revision, offset: offset + limit })
+    this.#cursors.add(next)
+    return { rows, next }
+  }
+  csv(id: string, rows: readonly string[], fields: readonly string[]) {
+    const table = this.#table(id)
+    return isRefusal(table) ? table : csv(table, rows, fields)
+  }
+}
+
+export const tables = Object.freeze({
+  create: (title: string, host: SessionHost) => new TableSession(records, records.empty(title), host),
+  open: (bytes: Uint8Array, host: SessionHost) => {
+    const parsed = readBase(bytes)
+    return isRefusal(parsed) ? parsed : new TableSession(records, bytes, host)
+  },
+})

@@ -5,5 +5,5 @@
   "type": "module",
   "sideEffects": false,
   "exports": { ".": "./src/public.ts" },
-  "dependencies": { "@office/core": "workspace:*", "zod": "4.6.7" }
+  "dependencies": { "@office/core": "workspace:*", "@office/ooxml": "workspace:*", "zod": "4.6.7" }
 }

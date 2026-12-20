@@ -4,9 +4,11 @@ import { z } from 'zod'
 export const fieldId = lastingId('Field', 'f_')
 const label = lastingText('FieldLabel', 256, /\S/)
 const kind = z.enum(['text', 'phone', 'email', 'url'])
+export const fieldInput = record({ id: z.string(), label: z.string(), kind, required: z.boolean() })
 export const field = record({ id: fieldId, label, kind, required: z.boolean() })
 export const fields = z.array(field).min(1).refine(items => new Set(items.map(f => f.id)).size === items.length).readonly()
-export const assignment = record({ field: fieldId, display: z.string().max(32767).nullable() })
+export const displayText = lastingText('DisplayText', 32767).nullable()
+export const assignment = record({ field: fieldId, display: displayText })
 const assignments = listOf(assignment)
 type Field = z.output<typeof field>
 export interface ContactValue {
