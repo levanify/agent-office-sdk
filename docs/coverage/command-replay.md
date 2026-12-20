@@ -1,0 +1,5 @@
+# Board and record command acceptance
+
+The 43 commands introduced in round 16 have individual contracts in specifications.json. Each ID inherits the security, failure, performance and compatibility requirements of the edit route and the product scenarios in command-parents.json. These are retrospective cases for the integration of previously separate implementations. The test baseline is the common main before integration.
+
+For each command, discover its role and validate the published example. Use the indicated frame, row, form, thread or relation in an isolated native artifact. Substitute fixture IDs and coordinates where required. Reject missing arguments, stale revisions and a denied write without changing revision or saved bytes. On acceptance expect exactly one new revision and a changed artifact. Reopen the saved bytes, undo to the original and redo to the accepted state. Verify command-specific semantics separately through the linked product scenarios. An engine test alone gives no credit for remote transport, tenant isolation or Office interoperability.
