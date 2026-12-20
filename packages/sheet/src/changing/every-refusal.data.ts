@@ -65,6 +65,10 @@ export const everyRefusal: readonly RefusalCases[] = [
     would_split: { input: { range: 'Revenue!8:8', before: 'Revenue!10:10' } },
     not_allowed: { input: { range: 'Input!1:1', before: 'Input!4:4' } },
   } },
+  { edit: 'addShape', proves: 'S28', cases: {
+    invalid: { input: { from: 'Revenue!Absent', to: 'Revenue!Unknown', kind: 'connector' } },
+    not_allowed: { input: { at: 'Input!B8', kind: 'diamond' } },
+  } },
   { edit: 'addPicture', proves: 'S28', cases: {
     invalid: { input: { at: 'Revenue!B8', upload: 'missing', description: 'Missing' } },
     not_allowed: { input: { at: 'Input!B8', upload: 'u_logo', description: 'North' } },

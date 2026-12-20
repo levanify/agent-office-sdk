@@ -322,3 +322,42 @@ it('S28 inserts uploaded pictures, replaces one and keeps the other after undo a
   expect(media(success(session.exportOffice()).bytes)).toEqual([])
   for (const item of [session, snapshot, reopened, again]) item.dispose()
 })
+
+it('S28 keeps text and attached connector ends on moved shapes after reopening in Office format', () => {
+  const session = workbooks.create('Flow', host())
+  success(session.edit([
+    { edit: 'addShape', at: 'Sheet1!B2', name: 'Start', kind: 'rect', text: 'Open', width: 80, height: 36 },
+    { edit: 'addShape', at: 'Sheet1!H7', name: 'Finish', kind: 'ellipse', text: 'Shipped', width: 100, height: 60 },
+  ]))
+  success(session.edit([{ edit: 'addShape', kind: 'connector', name: 'Next', from: 'Sheet1!Start', to: 'Sheet1!Finish' }]))
+  const file = success(session.exportOffice()).bytes
+  const drawing = (bytes: Uint8Array) => new TextDecoder().decode(unpackFiles(bytes).get('xl/drawings/drawing1.xml'))
+  const xml = drawing(file)
+  expect(xml).toContain('Shipped')
+  expect(xml).toContain('xdr:cxnSp')
+  const again = success(workbooks.importOffice(file, 'Flow.xlsx', host()))
+  success(again.edit([{ edit: 'placeOnSheet', shape: 'Sheet1!Finish', at: 'Sheet1!K10', text: 'Delivered' }]))
+  const updated = drawing(success(again.exportOffice()).bytes)
+  expect(success(again.outline('Sheet1!Finish')).outline[0]?.title).toContain('Delivered')
+  expect(updated).toContain('Delivered')
+  expect(updated).not.toContain('Shipped')
+  const connector = (text: string) => text.split('<xdr:oneCellAnchor').find((s) => s.includes('<xdr:cxnSp>'))
+  expect(connector(updated)).not.toEqual(connector(xml))
+  for (const text of [xml, updated]) {
+    for (const [part, name] of [['stCxn', 'Start'], ['endCxn', 'Finish']]) {
+      const id = text.match(new RegExp('id="([0-9]+)" name="' + name + '"'))?.[1]
+      expect(id).toBeTruthy()
+      expect(connector(text)).toContain('<a:' + part + ' id="' + id + '"')
+    }
+  }
+  success(again.undo())
+  expect(drawing(success(again.exportOffice()).bytes)).toContain('Shipped')
+  success(again.redo())
+  expect(drawing(success(again.exportOffice()).bytes)).toContain('Delivered')
+  success(again.edit([{ edit: 'deleteShapes', shapes: ['Sheet1!Finish'] }]))
+  const detached = connector(drawing(success(again.exportOffice()).bytes))
+  expect(detached).toContain('a:stCxn')
+  expect(detached).not.toContain('a:endCxn')
+  session.dispose()
+  again.dispose()
+})

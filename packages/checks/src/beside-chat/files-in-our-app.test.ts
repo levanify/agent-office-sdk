@@ -77,6 +77,25 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S28 draws two shapes, labels one over HTTP and connects the pair over MCP', async () => {
+    const id = await model('Process'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const { page, context } = await opens(boss, id)
+    try {
+      const where = async () => listIn(await http.do('fetch', { id, what: 'outline' }), 'outline', z.object({ title: z.string(), place: z.string() })).filter((o) => o.title.startsWith('Drawing')).map((o) => o.title)
+      const names: string[] = []
+      for (const { cell, kind } of [{ cell: 'D4', kind: 'Rectangle' }, { cell: 'J9', kind: 'Diamond' }]) {
+        await toCell(page, cell)
+        await page.getByRole('button', { name: 'Shapes', exact: true }).click({ timeout: 5000 })
+        await page.getByRole('menuitem', { name: kind, exact: true }).click({ timeout: 5000 })
+        names.push('Drawing Shape ' + (names.length + 1))
+        await until(where, names, 10)
+      }
+      await http.edit(id, [{ edit: 'placeOnSheet', shape: 'Sheet1!Shape 1', text: 'Ready' }])
+      await mcp.edit(id, [{ edit: 'addShape', kind: 'connector', from: 'Sheet1!Shape 1', to: 'Sheet1!Shape 2' }])
+      expect(await where()).toEqual(['Drawing Shape 1 · Ready', 'Drawing Shape 2', 'Drawing Connector 1'])
+    } finally { await context.close() }
+  })
+
   it('S28 inserts a picture over the active cell and moves it from MCP', async () => {
     const id = await model('Image placement'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const { page, context } = await opens(boss, id)

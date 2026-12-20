@@ -21,6 +21,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'setHidden', proves: 'S08', inputs: [{ rows: 'Revenue!3:4', hidden: true }, { columns: 'Revenue!B:B', hidden: true }] },
   { edit: 'setGroup', proves: 'S08', inputs: [{ rows: 'Revenue!8:9', level: 1, closed: true }, { columns: 'Revenue!B:C', level: 2 }] },
   { edit: 'moveAxes', proves: 'S04', inputs: [{ range: 'Revenue!14:14', before: 'Revenue!16:16' }] },
+  { edit: 'addShape', proves: 'S28', inputs: [{ at: 'Revenue!B8', kind: 'roundRect', text: 'Margin', width: 90, height: 40 }] },
   { edit: 'addPicture', proves: 'S28', inputs: [{ at: 'Revenue!B8', upload: 'u_logo', description: 'North', width: 72 }] },
   { edit: 'setTextStyle', proves: 'S07', inputs: [{ at: 'Revenue!A2', from: 0, to: 1, font: { italic: true } }] },
   { edit: 'setStyle', proves: 'S07', inputs: [{ range: 'Revenue!A2:D4', font: { italic: true, colour: { theme: 'accent2', lighter: 0.4 } }, fill: '#FFF2CC', numberFormat: '0.00' }, { range: 'Revenue!B:B', font: { bold: true } }] },
