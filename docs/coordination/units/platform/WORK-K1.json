@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/react/src/connection/calls.ts",
-      "digest": "3b99b278fbd2ebeda6bd5002d645dadbede566b6e5a37a8cfa83794cd1982dba"
+      "digest": "f25726fffedea2617928cf82e37351182c87d4c905a4dc89e6df704d96fc7f3e"
     }
   ],
   "tests": [
@@ -36,6 +36,37 @@
         "retry",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/react/src/connection/delayed-failure.test.ts",
+      "title": "U08 keeps a late sign-out response from ending the replacement session or a closed client [cap:WORK-K1]",
+      "digest": "489c4b173689e47cc64350e1278b44d34f846d43e7f719123592e907a784ddb7",
+      "covers": [
+        "behavior",
+        "isolation",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/delayed-failure.test.ts",
+      "title": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]",
+      "digest": "489c4b173689e47cc64350e1278b44d34f846d43e7f719123592e907a784ddb7",
+      "covers": [
+        "behavior",
+        "retry",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/delayed-failure.test.ts",
+      "title": "C08 U08 leaves current discovery cached when a previous caller finishes later [cap:WORK-K1]",
+      "digest": "489c4b173689e47cc64350e1278b44d34f846d43e7f719123592e907a784ddb7",
+      "covers": [
+        "behavior",
+        "retry",
+        "concurrency",
+        "isolation"
+      ]
     }
   ],
   "red": {
@@ -46,11 +77,11 @@
     "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "9d845272b44515501e512a81e926fc86bd833206",
-    "focused": "passed",
+    "build": "e7377dcbca644916560b7cc2edd4d0e115f8befd",
+    "focused": "3/3 late response cases. Tests  62 passed (62). Browser types and changed file lint passed.",
     "integrated": "pending via main"
   },
-  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection.",
+  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description.",
   "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write.",
   "dependencies": [
     "core action registry",
@@ -59,5 +90,14 @@
   "nextAction": "Verify the packaged workbook lifecycle with main and sheets across browser, React and Node.",
   "requestedSharedEdits": [
     "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "9e05f53350b0167842f986ecaed1a195bc5d8a38",
+      "file": "packages/react/src/connection/delayed-failure.test.ts",
+      "title": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ { status: 'fulfilled', …(1) } ] to match object [ { status: 'rejected', …(1) } ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/delayed-failure.test.ts --maxWorkers=1"
+    }
   ]
 }

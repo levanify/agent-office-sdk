@@ -65,6 +65,7 @@ function picturesSaid(all: readonly (Apart<'picture'> & { readonly place: string
 async function view(work: Work, call: Call, about: About, role: Role, { place, since, revision }: Input): Promise<Found | Refusal> {
   const wanted = now(about), mayEdit = !call.who.only_reads && needs(role, 'editor') === undefined
   if (revision !== undefined && revision !== wanted) return refuse('unsupported', 'A view always shows the latest version. Ask for a picture of an older one')
+  if (!about.type.capabilities.view) return refuse('unsupported', 'This server cannot show this file in a chat. Read its content instead')
   if (since === wanted) {
     const links = await work.apart('links', JSON.stringify([role, place ?? null]), async () => ({ takes: { of: await paperOf(work, about), shown: { role, place } }, revision: wanted }))
     if (isRefusal(links)) return links
