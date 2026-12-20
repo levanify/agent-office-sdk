@@ -1,3 +1,4 @@
+import { analysisOf, type Analysis } from '../../charts/series-analysis.ts'
 import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { plainChartKinds } from '../../charts/change-kind.ts'
@@ -14,7 +15,7 @@ type Cell = string | number | null
 export interface GridOfChart { readonly kind: 'table' | 'dots'; readonly heads: readonly string[]; readonly rows: readonly (readonly string[])[]; readonly fixedHeads: boolean }
 export type SeriesInk = string | { readonly theme: string }
 export interface SeriesCells { readonly name: string; readonly values: string; readonly x?: string | undefined; readonly size?: string | undefined }
-export interface SeriesFacts { readonly name: string; readonly kind: string; readonly axis: 'first' | 'second'; readonly smooth: boolean; readonly labels: readonly string[]; readonly labelPlace: LabelPlace | undefined; readonly labelFormat: string; readonly ink: SeriesInk | undefined; readonly width: number | undefined; readonly dash: string; readonly marker: string; readonly derived: boolean; readonly cells: SeriesCells | undefined }
+export interface SeriesFacts { readonly analysis: Analysis; readonly count: number; readonly canFit: boolean; readonly name: string; readonly kind: string; readonly axis: 'first' | 'second'; readonly smooth: boolean; readonly labels: readonly string[]; readonly labelPlace: LabelPlace | undefined; readonly labelFormat: string; readonly ink: SeriesInk | undefined; readonly width: number | undefined; readonly dash: string; readonly marker: string; readonly derived: boolean; readonly cells: SeriesCells | undefined }
 export interface AxisFacts { readonly numbers: boolean; readonly least: number | undefined; readonly most: number | undefined; readonly every: number | undefined; readonly log: boolean; readonly title: string; readonly format: string; readonly shown: boolean; readonly grid: boolean; readonly backwards: boolean; readonly unit: number | undefined; readonly labels: 'next' | 'low' | 'high' | 'none' }
 export interface ChartFacts {
   readonly editable: boolean
@@ -98,7 +99,9 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }
   return {
     editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.gap : undefined,
-    series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number); return { name: nameOf(s, i), kind, axis: on, smooth: s.smooth, ...labelLook(s.labels), ...lineLook(s, kind === 'line' || plot.kind === 'dots'), derived: derived.has(s.number), cells: cellsOf(s, cellsSaid) } }),
+    series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number), count = 'keys' in s ? s.keys.length : plot.kind === 'dots' ? 0 : plot.rows.keys.length
+      const canFit = finance === undefined && (plot.kind === 'dots' ? !plot.sized : plot.kind === 'axes' && plot.groups.some((g) => g.stack === 'none' && g.series.some((line) => line.number === s.number)))
+      return { analysis: analysisOf(s.kept, count), canFit, count, name: nameOf(s, i), kind, axis: on, smooth: s.smooth, ...labelLook(s.labels), ...lineLook(s, kind === 'line' || plot.kind === 'dots'), derived: derived.has(s.number), cells: cellsOf(s, cellsSaid) } }),
     axes: plot.kind === 'axes' || plot.kind === 'dots' ? { labels: axisFacts(plot.first.x), values: axisFacts(plot.first.y), ...(plot.kind === 'axes' && plot.second !== undefined ? { second_values: axisFacts(plot.second.y) } : {}) } : {},
     grid: gridOfChart(chart), totals: finance?.kind === 'bridge' ? finance.totals.map(row) : [], growth: finance?.kind === 'growth' ? { series: shownSeries(spec).findIndex((s) => s.number === finance.series) + 1, from: row(finance.fromRow), to: row(finance.toRow), periods: finance.periods } : undefined,
     labelCells: rows?.labels.from === undefined ? undefined : cellsSaid(rows.labels.from), hole: plot.kind === 'rings' ? plot.hole : undefined, turned: plot.kind === 'rings' || plot.kind === 'pie' ? plot.turned : undefined, overlap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.overlap : undefined, points: names, linked: file.margin.links.some((l) => l.at === at || l.at.startsWith(`${at}/`)),

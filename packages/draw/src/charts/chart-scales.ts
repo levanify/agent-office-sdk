@@ -1,3 +1,4 @@
+import { errorExtent } from './series-analysis.ts'
 import { areaBlanks, areaStack, incomplete, type AreaBlanks } from './area-blanks.ts'
 import { calendarOf } from '../locale/number-format.ts'
 import { child } from '@office/ooxml'
@@ -62,6 +63,7 @@ export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 
   const count = plot.rows.keys.length, seen: number[] = []
   for (const g of plot.groups) {
     if (g.on !== on) continue
+    for (const series of g.series) for (const end of errorExtent(series.kept, series.values.values)) seen.push(end)
     for (const list of stackOf(g, count, blanks).values()) for (const s of list) if (typeof s !== 'string') seen.push(s.to)
   }
   return extentOf(log ? seen.filter((v) => v > 0) : seen)

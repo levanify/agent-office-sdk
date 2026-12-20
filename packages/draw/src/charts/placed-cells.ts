@@ -1,3 +1,4 @@
+import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal } from '@office/core'
 import { ends } from './change-data.ts'
 import { financeAgain } from './change-finance.ts'
@@ -46,6 +47,10 @@ class Moved {
     this.keys = now
     this.#before = before
     this.#next = new Map(before.flatMap((key, i): readonly (readonly [number, number])[] => { const next = byPlace ? now[i] : key; return next === undefined || !there.has(next) ? [] : [[key, next]] }))
+  }
+  errors(series: Line | Dots): Line['kept'] {
+    if (!series.kept.some((e) => e.name === 'c:errBars')) return series.kept
+    return movedErrors(series.kept, this.spread(this.#before.map((_, i) => i)))
   }
   key(key: number): number | undefined { return this.#next.get(key) }
   held<T extends { readonly key: number }>(points: readonly T[], count = this.keys.length): readonly T[] {
@@ -112,7 +117,7 @@ function dotsWith(s: Dots, placed: Placed, opening: boolean): Dots {
   const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), texts = placed.run(s.labels?.cells?.from, s.keys), moved = new Moved(s.keys, rowKeys(sameRows([y, x], s.keys, opening), longest([size, texts])) ?? s.keys, opening)
   const count = y?.values.length ?? moved.keys.length
   return {
-    ...s, keys: moved.keys, name: placed.name(s.name), x: moved.data(s.x, x), y: moved.data(s.y, y), size: s.size === undefined ? undefined : moved.data(s.size, size), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count),
+    ...s, keys: moved.keys, name: placed.name(s.name), x: moved.data(s.x, x), y: moved.data(s.y, y), size: s.size === undefined ? undefined : moved.data(s.size, size), kept: moved.errors(s), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count),
   }
 }
 function titled(spec: ChartSpec, placed: Placed): ChartSpec {
@@ -143,7 +148,7 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
   const sources = own ?? linesOf(spec).map((l) => l.values), runs = sources.map((d) => placed.run(d.from, rows.keys)), placing = runs.find((r) => r !== undefined), long = sameRows(runs, rows.keys, opening), found = own !== undefined && long !== undefined ? long : rowKeys(long, labelKeys(rows.labels, placed, rows.keys, placing)), moved = new Moved(rows.keys, found ?? rows.keys, opening), labels = rowLabels(rows.labels, placed, placing, moved)
   const line = (s: Line): Line => {
     const run = own === undefined ? placed.run(s.values.from, rows.keys) : undefined, count = run?.values.length ?? moved.keys.length
-    return { ...s, name: placed.name(s.name), values: own === undefined ? moved.data(s.values, run) : s.values, points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count) }
+    return { ...s, name: placed.name(s.name), values: own === undefined ? moved.data(s.values, run) : s.values, kept: moved.errors(s), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count) }
   }
   const now = { keys: moved.keys, labels }, { plot } = spec, next: ChartSpec = { ...spec, nextRow: found === undefined ? spec.nextRow : 0 }
   switch (plot.kind) {

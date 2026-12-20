@@ -5,6 +5,7 @@ import type { Dot } from './chart-scales.ts'
 import { reach, type ChartWords } from './chart-words.ts'
 import { strokeOf, type LookPainter } from './paint-looks.ts'
 import { at, manual, tickLength, type DrawnAxis, type PlotSpace } from './plot-space.ts'
+import { errorsOf } from './series-analysis.ts'
 import { extentOf } from './scale.ts'
 import { themeShade } from './theme-colours.ts'
 
@@ -66,10 +67,24 @@ function drawTitle(axis: DrawnAxis, frame: Frame, whole: Frame, words: ChartWord
   return [...out, ...(horizontal ? words.put(title.written, frame.x + frame.width / 2, edge + away * (far + 4 + size.height / 2), 'middle', 'middle', title.turn) : words.put(title.written, edge - away * (far + 4 + size.width / 2), frame.y + frame.height / 2, 'middle', 'middle', title.turn))]
 }
 const bends = 48
-export interface Trended { readonly kept: readonly Element[]; readonly spots: readonly Dot[]; readonly curved: boolean; readonly placed: (dot: Dot) => Dot | undefined }
+export interface Trended { readonly kept: readonly Element[]; readonly spots: readonly (Dot & { readonly row: number })[]; readonly curved: boolean; readonly placed: (dot: Dot) => Dot | undefined }
 export function drawTrends({ kept, spots, curved, placed }: Trended, looks: LookPainter, plot: PlotSpace): readonly Instruction[] {
-  if (kept.some((e) => e.name === 'c:errBars')) looks.note('Error bars are left out')
-  return kept.filter((e) => e.name === 'c:trendline').flatMap((e): readonly Instruction[] => {
+  return kept.flatMap((e): readonly Instruction[] => {
+    if (e.name === 'c:errBars') {
+      const errors = errorsOf(e)
+      if (errors === undefined) { looks.note('This type of error bar is left out'); return [] }
+      const stroke = strokeOf(errors.look, looks.theme, { line: themeShade('tx1', looks.theme), width: 1 })
+      return spots.flatMap(({ row, x, y }) => {
+        const ends = errors.interval(row, y)
+        if (ends === undefined) return []
+        const low = placed({ x, y: ends.low }), high = placed({ x, y: ends.high })
+        if (low === undefined || high === undefined) return []
+        const a = at(plot, low.x, low.y), b = at(plot, high.x, high.y)
+        const cap = (p: Dot): string => !errors.caps ? '' : plot.flat ? 'M' + p.x + ' ' + (p.y - 3) + 'v6' : 'M' + (p.x - 3) + ' ' + p.y + 'h6'
+        return paths('M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y + cap(a) + cap(b), stroke)
+      })
+    }
+    if (e.name !== 'c:trendline') return []
     if (child(e, 'c:trendlineType')?.attributes['val'] !== 'linear') { looks.note('A trend line that is not straight is left out'); return [] }
     const ends = extentOf(spots.map((p) => p.x)), n = spots.length, wide = spots.reduce((m, p) => Math.max(m, Math.abs(p.x)), 0), tallest = spots.reduce((m, p) => Math.max(m, Math.abs(p.y)), 0), high = tallest === 0 ? 1 : tallest
     if (ends === undefined || ends.least === ends.most) return []

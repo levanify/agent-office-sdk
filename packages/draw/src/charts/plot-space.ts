@@ -6,6 +6,7 @@ import { valueOf } from './assembled.ts'
 import { builtInUnits } from './chart-rules.data.ts'
 import { linesOf } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Title } from './chart-spec.ts'
+import { errorExtent } from './series-analysis.ts'
 import { blanksOf, categoriesOf, dotAt, isPercent, unitNames, valueExtent, type Categories, type Dot } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, WordStyle, Written } from './chart-words.ts'
@@ -58,7 +59,8 @@ export class SpacePlanner {
     const blanks = blanksOf(this.#spec)
     if (plot.kind === 'dots') {
       const dots = plot.series.flatMap((s) => s.keys.flatMap((_, i) => { const dot = dotAt(s, i, blanks); return typeof dot === 'string' ? [] : [dot] })), [one] = plot.series, xFormat = formatOf(axes.x.format, one.x.format), yFormat = formatOf(axes.y.format, one.y.format)
-      const scaled = (axis: Axis, pick: (d: Dot) => number, room: Room): Scale => numberScale(axis, { extent: extentOf(dots.map(pick).filter((v) => axis.log === undefined || v > 0)), percent: false, apart: true }, room)
+      const extra = plot.series.flatMap((s) => errorExtent(s.kept, s.y.values))
+      const scaled = (axis: Axis, pick: (d: Dot) => number, room: Room): Scale => numberScale(axis, { extent: extentOf(dots.map(pick).concat(axis === axes.y ? extra : []).filter((v) => axis.log === undefined || v > 0)), percent: false, apart: true }, room)
       const across = scaled(axes.x, (d) => d.x, this.#room(axes.x, true, along, xStyle, xFormat)), scale = scaled(axes.y, (d) => d.y, this.#room(axes.y, false, up, yStyle, yFormat))
       const x = this.#number(axes.x, across, true, along, xStyle, xFormat, this.#stands(axes.x, scale), axes.y), y = this.#number(axes.y, scale, false, up, yStyle, yFormat, this.#stands(axes.y, across), axes.x)
       return { categories: undefined, across, scale, x, y }

@@ -1,3 +1,4 @@
+import { withAnalysis, type Analysis } from './series-analysis.ts'
 import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
@@ -60,7 +61,7 @@ function pointStyle(points: readonly PointStyle[], s: Line | Dots, change: Point
   return [...rest, { key: change.key, parts: [...bars, ...others, ...apart, paintedWith(old.find((e) => e.name === 'c:spPr') ?? s.look, colour, drawn)] }]
 }
 
-export interface SeriesLook {
+export interface SeriesLook extends Analysis {
   readonly name?: Name | null | undefined
   readonly colour?: Colour | undefined
   readonly width?: number | undefined
@@ -92,7 +93,10 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
     const lined = change.width === undefined && change.dash === undefined ? coloured : withLine(coloured, { width: change.width, dash: change.dash }), shown = colour === undefined ? s.marker : markerPainted(s.marker, colour), old = child(shown, 'c:symbol')?.attributes['val']
     const marker = !symbols ? shown : change.markers === 'none' ? noMarker() : shown === undefined || old === 'none' ? markerOf(change.markers ?? 'circle', change.markerSize ?? 7, change.colour ?? seriesColour(s.number)) : sizedMarker(shown, change)
     const labels = change.labels === undefined ? s.labels : labelsWith(s.labels, change.labels, drawn, size)
-    const marked = { ...s, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
+    const allowed = spec.finance === undefined && (spec.plot.kind === 'dots' ? !spec.plot.sized : spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.stack === 'none' && g.series.some((item) => item.number === number)))
+    const kept = withAnalysis(s.kept, change, 'keys' in s ? s.keys.length : spec.plot.kind === 'axes' ? spec.plot.rows.keys.length : s.values.values.length, allowed)
+    if (isRefusal(kept)) { wrong = kept; return s }
+    const marked = { ...s, kept, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
     return (change.points ?? []).reduce((x, p) => ({ ...x, points: pointStyle(x.points, x, p, drawn), labels: p.label === undefined ? x.labels : pointLabel(x.labels, p.key, p.label, drawn, size) }), marked)
   })
   return isRefusal(wrong) ? wrong : settled({ ...spec, plot })

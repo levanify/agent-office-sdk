@@ -1,6 +1,7 @@
+import type { SeriesFacts } from './chart-facts.ts'
 import { useState, type ReactNode } from 'react'
 import { Colours } from '../colours.tsx'
-import { Amount, Chosen, Part, Tick, Written } from '../panel-fields.tsx'
+import { Amount, Chosen, Entry, Part, Tick, Written } from '../panel-fields.tsx'
 import { IconPress, Press } from '../press.tsx'
 import { addSeries, moveSeries, removeSeries, setSeries } from './chart-edits.ts'
 import { chartInkFor, shownInk } from './chart-ink.ts'
@@ -28,6 +29,7 @@ export function SeriesPart({ facts, chart, off, theme, send }: Charted): ReactNo
       <div className="ao-pair"><Amount key={`${n} width`} says="Line width" unit="pt" value={one.width} least={0} most={50} off={off} onDone={(width) => { set({ width }, 'Line width') }} /><Chosen says="Line" value={dashes.find((d) => d.value === one.dash)?.value ?? 'solid'} options={dashes} off={off} onChoose={(dash) => { set({ dash }, 'Dashes of a line') }} /></div>
       <div className="ao-pair"><Chosen says="Markers" value={markers.find((m) => m.value === one.marker)?.value ?? 'auto'} options={one.marker === 'auto' ? [automatic, ...markers] : markers} off={off} onChoose={(marker) => { if (marker !== 'auto') set({ markers: marker }, 'Markers of a line') }} /><Tick says="Smooth" on={one.smooth} off={off} onTurn={(smooth) => { set({ smooth }, 'Smooth line') }} /></div>
     </> : null}
+    {one.canFit ? <SeriesAnalysis key={JSON.stringify([n, one.analysis])} one={one} off={off} set={set} /> : null}
     <div className="ao-pair"><Chosen says="Labels" value={shows} options={contents} off={off} onChoose={(value) => { set({ labels: value === 'none' ? null : { shows: [value] } }, 'Labels of a series') }} />{shows === 'none' || stands.length === 0 ? null : <Chosen says="Labels stand" value={stands.find((s) => s.value === one.labelPlace)?.value ?? 'auto'} options={one.labelPlace === undefined ? [automatic, ...stands] : stands} off={off} onChoose={(place) => { if (place !== 'auto') set({ labels: { place } }, 'Place of the labels') }} />}</div>
     {shows === 'none' ? null : <Written key={`${n} format`} says="Number format of the labels" value={one.labelFormat} hint="As the numbers" off={off} onDone={(format) => { set({ labels: { format: format.trim() === '' ? null : format } }, 'Number format of the labels') }} />}
     <div className="ao-sides"><IconPress says="Move before" icon="left" off={off || fixed || at === 0} onPress={() => { if (send([moveSeries(chart, n, n - 1)], 'Move a series')) setOpen(at - 1) }} /><IconPress says="Move after" icon="right" off={off || fixed || at >= facts.series.length - 1} onPress={() => { if (send([moveSeries(chart, n, n + 1)], 'Move a series')) setOpen(at + 1) }} /><IconPress says="Delete the series" icon="bin" off={off || fixed || facts.series.length < 2} onPress={() => { if (send([removeSeries(chart, n)], 'Delete a series')) setOpen(Math.max(0, at - 1)) }} />
@@ -45,4 +47,27 @@ export function MarkPart({ facts, chart, off, theme, send }: Charted): ReactNode
     <Written key={`${n} ${at}`} says="Its own label" value="" hint="As the series" off={off} onDone={(label) => { if (label.trim() !== '') set({ label }, 'Label of one mark') }} />
     {round ? <Amount key={`${n} ${at} apart`} says="Apart from the rest" unit="%" value={undefined} least={0} most={400} off={off} onDone={(apart) => { set({ apart }, 'Move a slice out') }} /> : null}
   </Part>
+}
+
+const modes = [{ value: 'none', says: 'None' }, { value: 'fixed', says: 'Fixed amount' }, { value: 'percent', says: 'Percentage' }, { value: 'paired', says: 'Individual amounts' }] as const
+type Mode = (typeof modes)[number]['value']
+function SeriesAnalysis({ one, off, set }: { readonly one: SeriesFacts; readonly off: boolean; readonly set: (to: Readonly<Record<string, unknown>>, says: string) => void }): ReactNode {
+  const { fit, errors } = one.analysis, paired = errors && 'plus' in errors ? errors : undefined
+  const initial = !errors ? 'none' : 'fixed' in errors ? 'fixed' : 'percent' in errors ? 'percent' : 'paired'
+  const [mode, choose] = useState<Mode>(initial), [size, change] = useState(!errors || 'plus' in errors ? '' : String('fixed' in errors ? errors.fixed : errors.percent))
+  const [up, setUp] = useState(paired?.plus.join(', ') ?? ''), [down, setDown] = useState(paired?.minus.join(', ') ?? '')
+  const amounts = (text: string): readonly number[] => text.split(',').map((v) => v.trim() === '' ? Number.NaN : Number(v))
+  const plus = amounts(up), minus = amounts(down), valid = (amount: number): boolean => Number.isFinite(amount) && amount >= 0
+  const ready = mode === 'none' || (mode === 'paired' ? plus.length === one.count && minus.length === one.count && plus.every(valid) && minus.every(valid) : size.trim() !== '' && valid(Number(size)))
+  const save = (): void => { set({ errors: mode === 'none' ? null : mode === 'paired' ? { plus, minus } : { [mode]: Number(size) } }, 'Change error bars') }
+  return <>
+    <Tick says="Linear trendline" on={fit === 'linear'} off={off} onTurn={(on) => { set({ fit: on ? 'linear' : null }, 'Linear trendline') }} />
+    <Chosen says="Error bars" value={mode} options={modes} off={off} onChoose={choose} />
+    {mode === 'paired' ? <>
+      <p className="ao-quiet">Enter {one.count} nonnegative amounts per list, separated by commas. Include blank points.</p>
+      <Entry says="Plus" value={up} onChange={setUp} />
+      <Entry says="Minus" value={down} onChange={setDown} />
+    </> : mode === 'none' ? null : <Entry says={mode === 'percent' ? 'Percent' : 'Error amount'} value={size} onChange={change} kind="number" />}
+    {mode !== 'none' || errors ? <Press says="Apply error bars" look="plain" off={off || !ready} onPress={save} /> : null}
+  </>
 }

@@ -1,3 +1,4 @@
+import { movedErrors } from './series-analysis.ts'
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
 import { drawnAs, linesOf, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Data, Dots, Finance, Group, Line, Plot, RowLabels, Rows, Source, Value } from './chart-spec.ts'
@@ -58,7 +59,7 @@ function merged(spec: ChartSpec, rows: Rows, lines: readonly Line[], data: NewTa
     if (old === undefined) { const line = newLine(s, counter.take(), 'column'); added.add(line.number); out.push(line); continue }
     const labels = labelsAfter(old, rows, after)
     if (labels === 'moves') return refuse('unknown_content', `The labels of ${old.name?.text ?? 'a series'} come from cells beside the old data. Give the new labels with "labelTexts", or remove them first`)
-    out.push({ ...old, name: s.name ?? old.name, values: keptFormat(s.values, old.values, from), labels, ownLabels: undefined })
+    out.push({ ...old, kept: movedErrors(old.kept, from), name: s.name ?? old.name, values: keptFormat(s.values, old.values, from), labels, ownLabels: undefined })
   }
   return { lines: out, rows: after, nextRow: next, added, nextSeries: counter.next() }
 }
@@ -123,7 +124,7 @@ function dotsWithData(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dot
     if (cells?.from !== undefined && texts === undefined && count !== old.keys.length) return refuse('unknown_content', `The labels of ${old.name?.text ?? 'a series'} come from cells beside the old data. Give the new ones as "texts"`)
     nextRow = Math.max(nextRow, next)
     const labels = old.labels === undefined ? (texts === undefined ? undefined : newDots(s, old.number, plot.sized, house.size - 1).labels) : texts !== undefined ? { ...old.labels, cells: texts } : cells === undefined ? old.labels : { ...old.labels, cells: { from: cells.from, texts: keys.map((key) => cells.texts[at.get(key) ?? -1] ?? null) } }
-    out.push({ ...old, name: s.name ?? old.name, keys, x: keptFormat(s.x, old.x, from), y: keptFormat(s.y, old.y, from), size: s.size === undefined ? undefined : keptFormat(s.size, old.size, from), labels })
+    out.push({ ...old, kept: movedErrors(old.kept, from), name: s.name ?? old.name, keys, x: keptFormat(s.x, old.x, from), y: keptFormat(s.y, old.y, from), size: s.size === undefined ? undefined : keptFormat(s.size, old.size, from), labels })
   }
   const all = some(out)
   return all === undefined ? refuse('no_numbers', 'A chart needs at least one series') : settled({ ...spec, source, nextSeries: counter.next(), nextRow: largest(all.flatMap((s) => s.keys.map((k) => k + 1)), nextRow), plot: { ...plot, series: all } })

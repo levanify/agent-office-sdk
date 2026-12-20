@@ -73,9 +73,9 @@ function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trende
   if (plot.kind === 'pie' || plot.kind === 'rings') return []
   if (plot.kind === 'dots') {
     const { across, scale } = space.first
-    return plot.series.map((s) => ({ kept: s.kept, curved: scale.log || across?.log === true, spots: s.keys.flatMap((_, i) => { const dot = dotAt(s, i, blanks); return typeof dot === 'string' ? [] : [dot] }), placed: (p) => (across === undefined || (across.log && p.x <= 0) || (scale.log && p.y <= 0) ? undefined : { x: across.place(p.x), y: scale.place(p.y) }) }))
+    return plot.series.map((s) => ({ kept: s.kept, curved: scale.log || across?.log === true, spots: s.keys.flatMap((_, i) => { const dot = dotAt(s, i, blanks); return typeof dot === 'string' ? [] : [{ ...dot, row: i }] }), placed: (p) => (across === undefined || (across.log && p.x <= 0) || (scale.log && p.y <= 0) ? undefined : { x: across.place(p.x), y: scale.place(p.y) }) }))
   }
-  return plot.groups.flatMap((g) => g.series.map((s): Trended => { const { categories, scale } = sideOf(g, space); return { kept: s.kept, curved: scale.log, spots: (categories?.order ?? []).flatMap((row) => { const y = numberAt(s.values, row); return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y }] }), placed: (p) => (scale.log && p.y <= 0 ? undefined : { x: p.x, y: scale.place(p.y) }) } }))
+  return plot.groups.flatMap((g) => g.series.map((s): Trended => { const { categories, scale } = sideOf(g, space); return { kept: s.kept, curved: scale.log, spots: (categories?.order ?? []).flatMap((row) => { const y = numberAt(s.values, row); return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y, row }] }), placed: (p) => (scale.log && p.y <= 0 ? undefined : { x: p.x, y: scale.place(p.y) }) } }))
 }
 const inked = (name: string, shade: readonly Element[] = []): Element => element('a:solidFill', {}, [element('a:schemeClr', { val: name }, [...shade])])
 const unsaidOnSheets = (): Element => element('c:spPr', {}, [inked('bg1'), element('a:ln', { w: 9_525 }, [inked('tx1', [element('a:tint', { val: 75_000 })])])])
