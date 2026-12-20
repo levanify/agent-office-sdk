@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "c79544ef02d53fba5b50bd610be41c2a8dbb113a5f454aa51dd3509bee1abcb1"
+      "digest": "fc08d7cf34eed9cb6bbe0f50c644caab833e74c68ad3b992cd6753173794c934"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",

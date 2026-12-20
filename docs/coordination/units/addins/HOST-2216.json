@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "a5a0159258fd3f0b618ad30a284edb8cadf50db35204e79a677bbc8b42871acc"
+      "digest": "7a455367f5c117334a1c60f7fdd67928167995f38157927eae4148d45b553b46"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -26,6 +26,10 @@
     {
       "path": "packages/office-addins/src/public.ts",
       "digest": "4912ca10470be286b992ddf58f83b299bf6b0d2cd58dcb61d00861bdaf540621"
+    },
+    {
+      "path": "packages/office-addins/src/model/png.ts",
+      "digest": "90d5ba553138991e20ed6000996d9ee002663dad9fe51564bf5a3b6c76c9a6cf"
     }
   ],
   "tests": [
@@ -38,16 +42,40 @@
         "persist",
         "retry"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/model/image.test.ts",
+      "title": "H09 refuses incomplete or corrupt images before Excel settings or staging [cap:HOST-2216]",
+      "digest": "58ea8169b3ea028f3e91ce49f92f6237e6488817a0b7ef82cc911bf50f2d9bf3",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/png.test.ts",
+      "title": "H09 keeps empty PNG data chunks contiguous with the rest of the image [cap:HOST-2216] [cap:POWERPOINT-REFRESH]",
+      "digest": "4e0fe98154680d3beb06c462834188927d2d33f320527d853fcd71e90603105b",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Image fill and signed source model"
+    "Image fill and signed source model",
+    "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
+    "Excel refused damaged images before journal and shape creation. A two-chunk one-pixel PNG reached the image adapter unchanged. No pixel-stream decoding claim."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
@@ -73,6 +101,14 @@
     {
       "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
       "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "cfbd7b83b1642d848c0d6ee71327dbe5130bb884",
+      "assertion": "AssertionError: expected true to be false for a note inside IDAT after a leading empty chunk."
+    },
+    {
+      "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
+      "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'invalid' }"
     }
   ],
   "red": {

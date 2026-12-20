@@ -17,7 +17,11 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "c79544ef02d53fba5b50bd610be41c2a8dbb113a5f454aa51dd3509bee1abcb1"
+      "digest": "fc08d7cf34eed9cb6bbe0f50c644caab833e74c68ad3b992cd6753173794c934"
+    },
+    {
+      "path": "packages/office-addins/src/model/png.ts",
+      "digest": "90d5ba553138991e20ed6000996d9ee002663dad9fe51564bf5a3b6c76c9a6cf"
     }
   ],
   "tests": [
@@ -42,16 +46,40 @@
         "discover",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/model/image.test.ts",
+      "title": "L07 refuses incomplete or corrupt PNG fills before PowerPoint approval or mutation [cap:POWERPOINT-REFRESH]",
+      "digest": "58ea8169b3ea028f3e91ce49f92f6237e6488817a0b7ef82cc911bf50f2d9bf3",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/png.test.ts",
+      "title": "H09 keeps empty PNG data chunks contiguous with the rest of the image [cap:HOST-2216] [cap:POWERPOINT-REFRESH]",
+      "digest": "4e0fe98154680d3beb06c462834188927d2d33f320527d853fcd71e90603105b",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
+    "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
+    "PowerPoint approval and direct refresh refuse damaged local images. A checksummed one-pixel PNG with two IDAT chunks was delivered unchanged. Compressed stream framing only, no native rendering claim.",
     "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
@@ -77,6 +105,14 @@
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "cfbd7b83b1642d848c0d6ee71327dbe5130bb884",
+      "assertion": "AssertionError: expected true to be false for a note inside IDAT after a leading empty chunk."
+    },
+    {
+      "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
+      "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'invalid' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
