@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "2985e5e0e232ec23f2c864496a0f2f7047dcc265",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/beside-chat/chat-build.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-build.test.ts",
+  "expected": "Received: \"rejected\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"fulfilled\"\nReceived: \"rejected\"",
+  "file": "packages/checks/src/beside-chat/chat-build.test.ts",
+  "title": "C09 builds the chat page in a Bun-only workspace and reuses the complete asset set [cap:WORK-H4]"
+}
