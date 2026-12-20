@@ -11,7 +11,7 @@ const average = { straight: { averageOf: 'Margin', name: 'Mean' } }
 function onAxis(work: ChartAtWork, axis: 'first' | 'second') {
   const { plot } = work.again().chart().spec
   if (plot.kind !== 'axes') throw new Error('Expected a mixed chart')
-  return plot.groups.filter((g) => g.on === axis).flatMap((g) => g.series.map((s) => s.name?.text)).sort()
+  return plot.groups.filter((g) => g.on === axis).flatMap((g) => g.series.map((s) => s.name?.text ?? '')).sort((a, b) => a.localeCompare(b))
 }
 
 it('H06 moves margin and its dependent comparisons together without moving revenue targets [cap:TC11]', () => {
