@@ -1,6 +1,6 @@
 import { lastingId, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
-import { assignment, displayText, fieldId } from './contact.ts'
+import { assignment, displayValue, fieldId } from './contact.ts'
 import { tableId, tableLabel, type BaseReader, type TableReader } from './records.ts'
 
 export const formId = lastingId('Form', 'm_')
@@ -8,7 +8,7 @@ export const questionInput = record({
   field: z.string(), required: z.boolean(), when: record({ field: z.string(), equals: z.string() }).optional(),
 })
 const question = record({
-  field: fieldId, required: z.boolean(), when: record({ field: fieldId, equals: displayText.unwrap() }).optional(),
+  field: fieldId, required: z.boolean(), when: record({ field: fieldId, equals: displayValue }).optional(),
 })
 export const form = record({ id: formId, version: z.literal(1), table: tableId, label: tableLabel, questions: listOf(question) })
 export type Form = z.output<typeof form>
