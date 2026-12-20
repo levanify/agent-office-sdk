@@ -1,19 +1,14 @@
-import { isRefusal, refuse, type Refusal, type SessionEvent } from '@office/core'
+import type { ViewHost } from './view-host.ts'
+import { isRefusal, refuse } from '@office/core'
 import { gridSpec, readGrid, saveGrid, type GridSpec } from '../file/grid.ts'
-import { recordId, type TableReader } from '../model/records.ts'
+import { recordId } from '../model/records.ts'
 import type { RecordView } from './query.ts'
 
-interface Change { readonly table: string; readonly record: string; readonly field: string; readonly display: string | null }
-interface Host {
-  readonly current: (id: string) => TableReader | Refusal
-  readonly revision: () => number
-  readonly patch: (revision: number, changes: readonly Change[]) => SessionEvent | Refusal
-}
 interface Anchor { readonly id: string | undefined; readonly offset: number; readonly limit: number }
 const denied = () => refuse('not_allowed', 'Choose an accessible table, record and visible fields')
 const invalid = () => refuse('invalid', 'Choose distinct columns and sections with a valid frozen column count')
 
-function grid(host: Host, input: GridSpec) {
+function grid(host: ViewHost, input: GridSpec) {
   const result = gridSpec.safeParse(input)
   if (!result.success) return invalid()
   const spec = result.data
@@ -76,7 +71,7 @@ function grid(host: Host, input: GridSpec) {
   })
 }
 
-export function gridViews(host: Host) {
+export function gridViews(host: ViewHost) {
   return {
     grid: (input: GridSpec) => grid(host, input),
     openGrid: (bytes: Uint8Array) => {

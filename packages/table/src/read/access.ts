@@ -1,3 +1,4 @@
+import { kanban } from './kanban.ts'
 import { gridViews } from './grid.ts'
 import { resources, checkReferences, type ResourceProvider } from './resources.ts'
 import { dashboard, type DashboardRequest } from './dashboard.ts'
@@ -77,8 +78,10 @@ export function authorize(session: Host, access: () => Access | undefined, provi
     if (refused !== undefined) return refused
     return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
   }
+  const host = { current: permittedTable, revision: () => session.revision, patch: applyPatch }
   return Object.freeze({
-    ...gridViews({ current: permittedTable, revision: () => session.revision, patch: applyPatch }),
+    kanban: (table: string, group: string, order: string) => kanban(host, table, group, order),
+    ...gridViews(host),
     ...resources(permittedTable, provider),
     dashboard: (id: string, input: DashboardRequest) => {
       const table = permittedTable(id)
