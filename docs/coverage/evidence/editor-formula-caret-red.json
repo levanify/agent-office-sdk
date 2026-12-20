@@ -1,0 +1,11 @@
+{
+  "id": "EDITOR-FORMULA-CARET",
+  "kind": "red",
+  "build": "a669055f717d65ce22485fbe2781543a5b819686",
+  "run": "caret-red",
+  "fixture": "Search for SUM by keyboard and type two numbers after returning to a populated cell",
+  "expected": "expected '17,25=SUM()' to be '=SUM(17,25)'",
+  "actual": "AssertionError: expected '17,25=SUM()' to be '=SUM(17,25)' // Object.is equality",
+  "file": "packages/checks/src/beside-chat/formula-caret.test.ts",
+  "title": "N05 keeps the caret inside a formula when keyboard search closes [cap:EDITOR-FORMULA-CARET]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "EDITOR-FORMULAS",
+  "kind": "red",
+  "build": "e46c9585500c22bbce8431fe42a8d707bd09f972",
+  "run": "editor-red",
+  "fixture": "Compare every installed calculation with the spreadsheet editor function picker",
+  "expected": "expected [ 'MAKEARRAY', 'SCAN', 'AREAS'",
+  "actual": "AssertionError: expected [ 'MAKEARRAY', 'SCAN', 'AREAS', …(8) ] to deeply equal []",
+  "file": "packages/sheet/src/editor/installed-formulas.test.ts",
+  "title": "N05 keeps the picker in sync with installed calculations [cap:EDITOR-FORMULAS]"
+}
