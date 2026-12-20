@@ -123,7 +123,7 @@ export function createServer(options: ServerOptions): Office {
   let closing: Promise<void> | undefined
   return {
     signIn, settings, keeper, rooms, care, plans: { look: async (organisation) => { await looking.ask(organisation); wakeLane() }, run: () => lane.run() }, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
+    listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
     stillInUse: () => database.whoUses(daysThatCount),
     able: () => namesIn(describeAll(contract, '', types, versions.all, () => true), { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) }),
     close: () => (closing ??= close()),
