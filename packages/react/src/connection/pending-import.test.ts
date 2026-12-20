@@ -1,5 +1,5 @@
 import { Lifetime } from '@office/draw/editor'
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Calls } from './calls.ts'
 import type { Answered, Asked, Door } from './door.ts'
 import { Library } from './library.ts'
@@ -21,7 +21,8 @@ function client(ask: Door['ask']) {
   const wire = new Wire(door, calls, () => Promise.resolve('ticket'))
   return { life, sent, ended, calls, wire, library: new Library(wire, new Scope()) }
 }
-const turn = () => new Promise<void>((go) => { setTimeout(go, 0) })
+beforeEach(() => { vi.useFakeTimers() })
+afterEach(() => { vi.useRealTimers() })
 const state = (pending: Promise<unknown>) => Promise.race([pending, Promise.resolve('pending')])
 
 it('U08 P04 abandons the previous file while bytes are pending and imports for the new caller [cap:WORK-K1]', async () => {
@@ -35,7 +36,7 @@ it('U08 P04 abandons the previous file while bytes are pending and imports for t
   const old = Promise.allSettled([library.upload({ name: 'Before.csv', size: 3, bytes: () => { reading.resolve(); return bytes.promise } }, undefined)])
   await reading.promise
   calls.forgetPerson()
-  await turn()
+  await vi.advanceTimersByTimeAsync(0)
   const before = await state(old)
   const data = new TextEncoder().encode('4,5')
   expect(await library.upload({ name: 'Now.csv', size: data.length, bytes: () => Promise.resolve(data) }, undefined)).toMatchObject({ id: 'a_1' })
@@ -59,7 +60,7 @@ it('U08 releases stalled action headers and text and binary bodies when disposed
   const outcomes = Promise.allSettled([calls.act('create', { type: 'document', title: 'Pending' }), calls.act('search', {}), wire.font('regular')])
   await Promise.all([decoding.promise, downloading.promise])
   life.close()
-  await turn()
+  await vi.advanceTimersByTimeAsync(0)
   const closed = await state(outcomes)
   headers.reject(new Error('Late failure'))
   text.resolve('{}')
@@ -77,7 +78,7 @@ it('U08 closes a pending host import before the byte reader returns [cap:WORK-K1
   const pending = Promise.allSettled([library.upload({ name: 'Pending.csv', size: 3, bytes: () => { reading.resolve(); return bytes.promise } }, undefined)])
   await reading.promise
   life.close()
-  await turn()
+  await vi.advanceTimersByTimeAsync(0)
   const before = await state(pending)
   bytes.reject(new Error('The host stopped'))
   await pending

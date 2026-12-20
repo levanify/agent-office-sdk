@@ -31,7 +31,8 @@ async function interrupted(after: string, cell: string) {
     response.writeHead(answer.status, { 'content-type': 'application/json' }).end(reply)
   }
   const gateway = createServer((request, response) => {
-    forward(request, response).catch((error: unknown) => { response.destroy(error instanceof Error ? error : new Error(String(error))) })
+    const report = (error: unknown): void => { response.destroy(error instanceof Error ? error : new Error(String(error))) }
+    forward(request, response).catch(report)
   })
   try {
     await site.found()
@@ -53,8 +54,8 @@ async function interrupted(after: string, cell: string) {
     expect(made).toEqual([file])
     expect(lines.map((entry) => entry.kind)).toEqual(['request', 'error'])
     expect(lines[0]?.request).toBeTruthy()
-    expect(lines[1]?.text).toMatch(/new file changed/i)
     expect(OfficePackage.open(await given(owner, file)).paths.filter((path) => path.startsWith('xl/charts/'))).toEqual([])
+    return lines[1]?.text
   } finally {
     gateway.closeAllConnections()
     await new Promise<void>((done) => { gateway.close(() => { done() }) })
@@ -62,5 +63,9 @@ async function interrupted(after: string, cell: string) {
   }
 }
 
-it('U01 preserves a value entered before chat reads its new chart workbook [cap:CHAT-CREATE] [cap:CHAT-CHART]', () => interrupted('/v1/create', 'Sheet1!B2'), 90_000)
-it('U01 stops a new chart batch after an unrelated write between read and save [cap:CHAT-CREATE] [cap:CHAT-CHART]', () => interrupted('/v1/fetch', 'Sheet1!Z99'), 90_000)
+it('U01 preserves a value entered before chat reads its new chart workbook [cap:CHAT-CREATE] [cap:CHAT-CHART]', async () => {
+  expect(await interrupted('/v1/create', 'Sheet1!B2')).toMatch(/new file changed/i)
+}, 90_000)
+it('U01 stops a new chart batch after an unrelated write between read and save [cap:CHAT-CREATE] [cap:CHAT-CHART]', async () => {
+  expect(await interrupted('/v1/fetch', 'Sheet1!Z99')).toMatch(/new file changed/i)
+}, 90_000)
