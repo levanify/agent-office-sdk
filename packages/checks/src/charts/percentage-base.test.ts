@@ -6,7 +6,7 @@ import { seenIn } from './drawn-marks.ts'
 import { chartIn } from './uploaded-chart.ts'
 
 const data = { labels: ['Below', 'Above', 'Credit'], series: [{ name: 'A', values: [30, 60, -20] }, { name: 'B', values: [50, 70, -10] }] }
-const base = { axis: 'values', unit: 100, unitShown: false, format: '0%' }
+const base = { axis: 'values', unit: 100, unitShown: false, shown: true, format: '0%' }
 const frame = { x: 0, y: 0, width: 740, height: 440 }
 const note = '100% on the value axis represents 100'
 

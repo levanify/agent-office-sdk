@@ -28,6 +28,7 @@ it('H06 sets and clears a fixed target from the number axis in Sheets [cap:TC02]
     await base.fill('125')
     await base.press('Enter')
     await until(xml, expect.stringContaining('<c:custUnit val="125"'), 10)
+    expect(await panel.getByLabel('Show this axis').isChecked()).toBe(true)
     expect(await panel.getByLabel('Number format').inputValue()).toBe('0%')
     expect(await panel.getByLabel('Show numbers in').inputValue()).toBe('125')
     await base.fill('0')
