@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { chromium, type Page } from 'playwright-core'
 import { build } from 'vite'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import type { PowerPointRuntime } from '../public.ts'
+import type { ExcelRuntime, PowerPointRuntime } from '../public.ts'
 
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
 let outDir = ''
@@ -36,10 +36,21 @@ function fixture() {
       delete document.body.dataset['waiting']
     }
   } }
+  const values = [['Role', 'Sales'], ['East', 42]]
+  const range = {
+    address: 'Results!A1:B2', rowCount: 2, columnCount: 2, rowIndex: 0, columnIndex: 0, load() {},
+    worksheet: { id: 'tab', name: 'Results', load() {}, charts: { add(chartType: string) {
+      writes.push(chartType)
+      return { chartType, name: 'Chart', load() {} }
+    } } },
+    values, formulas: values, text: values.map((row) => row.map(String)), valueTypes: [['String', 'String'], ['String', 'Double']],
+    numberFormat: values.map(() => ['General', 'General']), getRow: () => ({ rowHidden: false, load() {} }), getColumn: () => ({ columnHidden: false, load() {} }),
+  }
+  const excel: ExcelRuntime = { run: (perform) => runtime.run(async () => perform({ workbook: { getSelectedRange: () => range }, sync })) }
   const office = { onReady: async () => ({ host: 'PowerPoint', platform: 'PC' }), context: {
     document: { mode: 'readWrite' }, requirements: { isSetSupported: () => true },
   } }
-  return { office, runtime, pause() { pause = true }, resume() { pause = false; gate.resolve() } }
+  return { office, runtime, excel, pause() { pause = true }, resume() { pause = false; gate.resolve() } }
 }
 
 beforeAll(async () => {
@@ -50,7 +61,7 @@ afterAll(async () => {
   if (outDir !== '') await rm(outDir, { recursive: true, force: true })
 })
 
-async function review(check: (page: Page) => Promise<void>) {
+async function review(check: (page: Page) => Promise<void>, excel = false) {
   const browser = await chromium.launch({ channel: 'chrome' })
   const outside: string[] = []
   try {
@@ -59,15 +70,21 @@ async function review(check: (page: Page) => Promise<void>) {
       const url = route.request().url()
       if (url === 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js') return route.fulfill({ contentType: 'application/javascript',
         body: 'const f = (' + fixture.toString() + ')();window.Office=f.office;window.PowerPoint=f.runtime;' +
+          (excel ? 'window.Excel=f.excel;window.Office.onReady=async()=>({host:"Excel",platform:"PC"});' : '') +
           'window.addEventListener("pause",f.pause);window.addEventListener("resume",f.resume);' })
       if (url.startsWith('https://localhost:4630/')) return route.fulfill({ path: join(outDir, new URL(url).pathname) })
       outside.push(url)
       return route.abort()
     })
     await page.goto('https://localhost:4630/index.html')
-    await page.getByRole('button', { name: 'Inspect selection' }).click()
-    await page.getByText(/Slide 256.*Plot/).waitFor()
-    await page.getByLabel('Binding name').fill('sales')
+    if (excel) {
+      await page.getByRole('button', { name: 'Read selection' }).click()
+      await page.getByText('Results!A1:B2').waitFor()
+    } else {
+      await page.getByRole('button', { name: 'Inspect selection' }).click()
+      await page.getByText(/Slide 256.*Plot/).waitFor()
+      await page.getByLabel('Binding name').fill('sales')
+    }
     await check(page)
     expect(outside).toEqual([])
   } finally {
@@ -122,4 +139,14 @@ test('L07 stops a pending PowerPoint binding or image replacement on pane closur
       expect(await page.locator('main').innerHTML()).not.toContain('Plot')
     })
   }
+})
+
+test('H01 leaves Excel unchanged when the pane closes while validating a chart insertion [cap:XL01]', async () => {
+  await review(async (page) => {
+    await delay(page, 'Insert column chart')
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+    await resume(page)
+    expect(await page.locator('body').getAttribute('data-writes')).toEqual('[]')
+    expect(await page.locator('main').innerHTML()).not.toContain('East')
+  }, true)
 })
