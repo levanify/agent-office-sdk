@@ -8,7 +8,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(Object.entries({
   'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
-  'case-history.json': '76aabe398c85c4756479019f899afdb6447aaf2d4f3032b659d861e9a92b36f7',
+  'case-history.json': 'a3a0ba61fe080699c945a98220e4961b43efcae8298fc0ad4d197bd6bd902998',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
   'specifications.json': '415cddd3a4333b0644d690ef9a87c2dd8144c74883dbfd4e7a77fe41136511e0',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
