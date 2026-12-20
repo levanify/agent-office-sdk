@@ -49,7 +49,7 @@ async function resolve(context: Request, chart: string, writable: () => boolean,
     old.load(properties)
     await context.sync()
     if (old.isNullObject) return refuse('deleted', 'The saved chart object is missing.')
-    if (!matches(old, previous) || old.visible !== true) return conflict()
+    if (old.visible !== true || !await matches(old, previous, () => context.sync())) return conflict()
   }
   const check = async () => {
     const latest = settings.getItemOrNullObject(key)
@@ -76,7 +76,11 @@ async function resolve(context: Request, chart: string, writable: () => boolean,
     const failure = await check()
     if (failure) return failure
     if (candidate.isNullObject) return undefined
-    if (!matches(candidate, expected)) return conflict()
+    if (!await matches(candidate, expected, () => context.sync())) return conflict()
+    if (expected.members) {
+      const changed = await check()
+      if (changed) return changed
+    }
     candidate.delete()
     await context.sync()
     return undefined
@@ -142,27 +146,29 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       const reservation = await save({ ...saved, pending: definition.request })
       if (reservation) return reservation
       if (!writable() || !approved(preview)) return interrupted()
-      const candidate = stage(shapes, definition, plot, png)
-      if (isRefusal(candidate)) return (await save(saved)) ?? candidate
+      const created = stage(shapes, definition, plot, png)
+      if (isRefusal(created)) return (await save(saved)) ?? created
+      const candidate = created.shape
       candidate.set({ visible: false })
       candidate.load('id')
       await context.sync()
       if (!writable() || candidate.id === '') return interrupted()
       place(candidate, definition)
       await context.sync()
-      const current = { object: candidate.id, model: definition }
-      if (!writable() || !approved(preview) || !matches(candidate, current)) return interrupted()
-      const staged = placementOf(candidate.id, definition)
+      const members = candidate.type === 'Group' && candidate.group ? created.members?.map((mark) => mark.id) : undefined
+      const current = { object: candidate.id, model: definition, members }
+      if (!writable() || !approved(preview) || !await matches(candidate, current, () => context.sync())) return interrupted()
+      const staged = placementOf(current)
       const staging = await save({ ...saved, pending: definition.request, staged })
       if (staging) return staging
       if (!writable() || !approved(preview)) return interrupted()
       candidate.set({ visible: true })
       candidate.load(properties)
       await context.sync()
-      if (!writable() || !approved(preview) || candidate.visible !== true || !matches(candidate, current)) return interrupted()
+      if (!writable() || !approved(preview) || candidate.visible !== true || !await matches(candidate, current, () => context.sync())) return interrupted()
       const complete: Journal = { version: 1, current, pending: null }
       if (saved.current) {
-        const retiring = placementOf(saved.current.object, saved.current.model)
+        const retiring = placementOf(saved.current)
         const retirement = await save({ ...complete, pending: definition.request, retiring })
         if (retirement) return retirement
         const failure = await slot.remove(retiring)

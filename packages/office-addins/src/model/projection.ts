@@ -15,9 +15,10 @@ const request = location.extend({
 const model = request.extend({
   sheet: z.string().min(1), cells: z.array(z.array(z.union([z.number(), z.string()])).readonly()).readonly(),
 }).readonly()
-const owned = z.strictObject({ object: z.string().min(1), model }).readonly()
+const members = z.array(z.string().min(1)).min(2).max(10000).refine((ids) => new Set(ids).size === ids.length).readonly().optional()
+const owned = z.strictObject({ object: z.string().min(1), model, members }).readonly()
 const placement = location.extend({ sheet: z.string().min(1) }).readonly()
-const candidate = z.strictObject({ object: z.string().min(1), model: placement }).readonly()
+const candidate = z.strictObject({ object: z.string().min(1), model: placement, members }).readonly()
 export type Placement = z.infer<typeof candidate>
 export const journal = z.strictObject({
   version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(), retiring: candidate.optional(),
@@ -27,9 +28,9 @@ export const journal = z.strictObject({
 }).readonly()
 export type Journal = z.infer<typeof journal>
 export type Model = z.infer<typeof model>
-export function placementOf(object: string, model: Model): Placement {
+export function placementOf({ object, model, members }: z.infer<typeof owned>): Placement {
   const { chart, sheet, strategy, bounds, request } = model
-  return { object, model: { chart, sheet, strategy, bounds, request } }
+  return { object, members, model: { chart, sheet, strategy, bounds, request } }
 }
 
 export interface Projection {
@@ -38,6 +39,7 @@ export interface Projection {
   readonly plot: Plot
   readonly model: Model
   readonly interrupted: boolean
+  readonly membership?: 'verified' | 'unverified'
 }
 
 export function projectModel(input: unknown, preview: Selection) {
@@ -56,5 +58,8 @@ export function recovered(record: Journal): Projection | Refusal {
   if (!record.current) return refuse('deleted', 'There is no complete chart to reopen.')
   const { object, model } = record.current
   const plot = advanced(model.kind, model.cells, model.anchor)
-  return isRefusal(plot) ? plot : frozen({ object, model, revision: model.expected + 1, interrupted: record.pending !== null, plot })
+  if (isRefusal(plot)) return plot
+  const result = { object, model, revision: model.expected + 1, interrupted: record.pending !== null, plot }
+  if (model.strategy === 'image') return frozen(result)
+  return frozen({ ...result, membership: record.current.members ? 'verified' : 'unverified' })
 }

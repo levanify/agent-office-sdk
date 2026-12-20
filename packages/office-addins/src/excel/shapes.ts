@@ -2,7 +2,13 @@ import { refuse } from '@office/core'
 import type { Plot } from '../model/advanced.ts'
 import type { Bounds, Model, Placement } from '../model/projection.ts'
 
+interface GroupCollection {
+  readonly load: (fields: string) => void
+  readonly items: readonly { readonly id: string; readonly type: string }[]
+}
+
 interface Shape extends Bounds {
+  readonly group?: { readonly shapes: GroupCollection } | undefined
   readonly id: string
   readonly visible?: boolean
   readonly type: string
@@ -22,17 +28,30 @@ export interface Shapes {
 const nameOf = (model: Placement['model'], id: string) => 'AgentOffice.' + model.chart + '.' + model.request + '.' + id
 export const properties = 'id,name,type,left,top,width,height,visible'
 
-export function matches(shape: Shape, saved: Placement) {
+export async function matches(shape: Shape, saved: Placement, sync: () => Promise<unknown>) {
   const { object, model } = saved
   const equal = (a: number, b: number) => Math.abs(a - b) < 0.01
-  return shape.id === object && shape.name === nameOf(model, object)
+  const same = shape.id === object && shape.name === nameOf(model, object)
     && shape.type === (model.strategy === 'group' ? 'Group' : 'Image')
     && equal(shape.left, model.bounds.left) && equal(shape.top, model.bounds.top)
     && equal(shape.width, model.bounds.width) && equal(shape.height, model.bounds.height)
+  if (!same) return false
+  if (model.strategy === 'image') return saved.members === undefined
+  const children = shape.group?.shapes
+  if (!children) return !saved.members
+  if (!saved.members || saved.members.length < 2) return false
+  children.load('id,type')
+  await sync()
+  const remaining = new Set(saved.members)
+  if (remaining.size !== saved.members.length || remaining.has(object) || remaining.has('')) return false
+  for (const child of children.items) {
+    if (child.type !== 'GeometricShape' || !remaining.delete(child.id)) return false
+  }
+  return remaining.size === 0
 }
 
 export function stage(shapes: Shapes, model: Model, plot: Plot, png: string) {
-  if (model.strategy === 'image') return shapes.addImage(png)
+  if (model.strategy === 'image') return { shape: shapes.addImage(png), members: undefined }
   const { left, top, width, height } = model.bounds
   const marks = plot.marks.filter((mark) => mark.milestone === true || mark.height > 0 && mark.width > 0)
   if (marks.length < 2) return refuse('unsupported', 'Choose an image for a plot with fewer than two visible marks.')
@@ -44,10 +63,11 @@ export function stage(shapes: Shapes, model: Model, plot: Plot, png: string) {
       top: top + height * mark.top + (mark.milestone ? (height * mark.height - size) / 2 : 0),
       width: mark.milestone ? size : width * mark.width, height: mark.milestone ? size : height * mark.height,
     })
+    shape.load('id')
     shape.fill.setSolidColor(mark.value < 0 ? '#B24A39' : mark.series % 2 !== 0 ? '#547AC4' : '#116347')
     return shape
   })
-  return shapes.addGroup(members)
+  return { shape: shapes.addGroup(members), members }
 }
 
 export function place(shape: Shape, model: Model) {
