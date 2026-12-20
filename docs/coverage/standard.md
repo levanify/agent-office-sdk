@@ -82,3 +82,7 @@ The factory compares formula registrations, specifications and claims. EDITOR-FO
 ### Blocked array interoperability
 
 XLSX-SPILL-ERROR follows the [Microsoft spill error definition](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/7a27b5fb-48a8-4a1c-b67a-2ca5edc07514). Encode the intended width and height as additional columns and rows. Keep the cell metadata for dynamic evaluation separate from the value metadata that explains the error. The [rich value types schema](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/6b2ed0e0-75bc-4118-ad12-327520402707) allows an empty types root when a new file needs no overrides. Existing rich value structures and metadata indices must remain valid. Native Excel verification is independent of an SDK reopen.
+
+## SDK distribution
+
+For WORK-H4, each SDK archive must identify its MIT license, include the repository LICENSE verbatim and preserve the separate third-party notices. Include the project license alongside the notices in the offline bundle. Building an archive does not authorize a registry publication or qualify a release.
