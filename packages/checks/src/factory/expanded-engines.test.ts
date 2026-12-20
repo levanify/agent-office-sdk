@@ -5,8 +5,21 @@ import { ourRepository } from './small-repository.ts'
 
 it('M04 discovers all frame and record commands alongside the existing edit families', () => {
   const names = commands().map(one => one.operation)
-  expect(names.filter(name => name.startsWith('board.edit.')).sort()).toEqual(['addFrame', 'lockFrame', 'moveFrame', 'renameFrame', 'reparentFrame'].map(name => 'board.edit.' + name))
-  expect(names.filter(name => name.startsWith('records.edit.')).sort()).toEqual(['addRecord', 'createTable', 'deleteRecord', 'setField'].map(name => 'records.edit.' + name))
+  expect(names.filter(name => name.startsWith('board.edit.')).sort()).toEqual([
+    'addBranch', 'addComment', 'addFrame', 'arrangeFrames', 'bindRecords',
+    'bindSheet', 'connectFrames', 'deleteComment', 'drawStroke', 'editComment',
+    'hideFrame', 'importDiagram', 'importFlow', 'insertDiagram', 'insertPicture',
+    'lockFrame', 'moveBranch', 'moveFrame', 'plotBoardTable', 'reconnectFrames',
+    'renameFrame', 'reparentFrame', 'replyToComment', 'resizeBoardRow', 'resizeLane',
+    'resizePicture', 'resolveComment', 'setBoardCell', 'setBoardTable', 'setCalendar',
+    'setInkPoint', 'stackFrame', 'styleFrame',
+  ].map(name => 'board.edit.' + name))
+  expect(names.filter(name => name.startsWith('records.edit.')).sort()).toEqual([
+    'addComment', 'addRecord', 'collapseRecord', 'createForm', 'createRelation',
+    'createTable', 'deleteComment', 'deleteRecord', 'editComment', 'moveRecord',
+    'renameOption', 'replyToComment', 'resolveComment', 'reviseForm', 'setCalculations',
+    'setField', 'setLinks', 'submitForm', 'syncRecord',
+  ].map(name => 'records.edit.' + name))
 })
 
 it('M04 discovers capability cases written with the Vitest test alias before running them', async () => {
