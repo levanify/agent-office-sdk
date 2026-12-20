@@ -4,7 +4,7 @@ import type { ChartKind } from '@office/draw'
 import type { Selection } from './selection.ts'
 
 interface NativeChoice { readonly kind: ChartKind; readonly title: string }
-const registered = z.enum(['ColumnClustered', 'ColumnStacked', 'ColumnStacked100', 'BarClustered', 'BarStacked', 'BarStacked100', 'Line', 'Area', 'AreaStacked', 'AreaStacked100', 'Pie', 'Doughnut', 'XYScatter', 'Bubble'])
+export const registered = z.enum(['ColumnClustered', 'ColumnStacked', 'ColumnStacked100', 'BarClustered', 'BarStacked', 'BarStacked100', 'Line', 'Area', 'AreaStacked', 'AreaStacked100', 'Pie', 'Doughnut', 'XYScatter', 'Bubble'])
 export type NativeType = z.infer<typeof registered>
 export const nativeCharts: Readonly<Record<NativeType, NativeChoice>> = Object.freeze({
   ColumnClustered: Object.freeze({ kind: 'column', title: 'column' }),

@@ -68,7 +68,7 @@ async function resolve(context: Request, binding: string): Promise<Slot | Refusa
   return { state: 'bound', saved, item, record }
 }
 
-export function excelSources(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean): Sources {
+export function excelSources(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
   async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
     if (!supported) return unsupported()
     try {
@@ -131,6 +131,7 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
         if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.data)) return changed()
         const snapshot = await readRange(slot.item.getRange(), () => context.sync())
         if (isRefusal(snapshot)) return snapshot
+        if (reviewed && (!approved(reviewed) || JSON.stringify(snapshot) !== JSON.stringify(reviewed))) return changed()
         if (snapshot.sheetId !== slot.saved.sheet) return changed()
         if (!writable()) return denied()
         slot.item.delete()

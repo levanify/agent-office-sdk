@@ -5,7 +5,7 @@ import type { Selection } from './selection.ts'
 export const identity = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/)
 const field = z.string().min(1).max(255).refine((name) => name.trim().length > 0)
 const target = z.strictObject({ instance: identity, chart: identity, binding: identity })
-const source = target.extend({ key: field, values: z.array(field).min(1).max(255).readonly() })
+export const source = target.extend({ key: field, values: z.array(field).min(1).max(255).readonly() })
 export const definition = source.extend({ schema: z.literal(1), revision: z.literal(1), sheet: z.string().min(1).max(255) }).readonly()
 export type Definition = z.infer<typeof definition>
 const request = source.extend({ restore: z.strictObject({ sheet: field, row: z.int().nonnegative(), column: z.int().nonnegative() }).readonly().optional() })

@@ -1,3 +1,4 @@
+import { editLease, type EditLease } from '../model/edit-lease.ts'
 import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
@@ -38,7 +39,14 @@ const selection = z.object({
 const link = z.strictObject({ slide: objectId, shape: objectId, binding: identity }).readonly()
 type Selected = z.infer<typeof selection>
 type Bound = z.infer<typeof link>
+const edit = z.discriminatedUnion('operation', [
+  z.strictObject({ operation: z.literal('powerpoint.select'), request: identity }),
+  z.strictObject({ operation: z.literal('powerpoint.repair'), request: identity, binding: identity }),
+  z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().max(4000000) }),
+])
 export interface Companion {
+  readonly editChoices: readonly string[]
+  readonly approveEdit: (snapshot: Selected, provider: HostProvider, input: unknown) => EditLease<Selected | Bound> | Refusal
   readonly readChoices: readonly string[]
   readonly approveRead: (selection: Selected, provider: HostProvider) => ReadLease<Selected> | Refusal
   readonly platform: string
@@ -87,17 +95,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       const current = await resolve(context)
       return isRefusal(current) ? current : current.snapshot
     })
-    return {
-      platform: platform ?? 'Unknown platform', supportsBindings, readChoices: [operation],
-      async inspect() {
-        const result = await inspect()
-        reviewed = isRefusal(result) ? undefined : result
-        return result
-      },
-      approveRead(snapshot, provider) {
-        if (!reviewed || reviewed !== snapshot) return changed()
-        return readLease(provider, snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
-      },
+    const actions = (allowed: () => boolean): Pick<Companion, 'select' | 'bind' | 'refresh'> => ({
       select: (snapshot) => run<Selected>(async (context) => {
         const parsed = selection.safeParse(snapshot)
         if (!parsed.success || !parsed.data.shapes.length) return refuse('invalid', 'Choose shapes to select.')
@@ -105,6 +103,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (isRefusal(current)) return current
         if (current.slide.id !== parsed.data.slide) return changed()
         if (typeof current.slide.setSelectedShapes !== 'function') return unsupported
+        if (!allowed()) return denied()
         current.slide.setSelectedShapes(parsed.data.shapes.map((shape) => shape.id))
         await context.sync()
         const after = await resolve(context)
@@ -114,7 +113,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       }),
       bind: (snapshot, id) => run<Bound>(async (context) => {
         if (!supportsBindings || !context.presentation.bindings) return missing()
-        if (!writable()) return denied()
+        if (!allowed()) return denied()
         if (!identity.safeParse(id).success || !selection.safeParse(snapshot).success) return refuse('invalid', 'Choose a binding ID and a shape.')
         const bindings = context.presentation.bindings
         bindings.load('items/id')
@@ -123,14 +122,14 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         const shape = current.shapes[0]
         if (!shape || current.shapes.length !== 1 || shape.type !== 'GeometricShape') return refuse('invalid', 'Select a single geometric shape for an image fill.')
         if (JSON.stringify(current.snapshot) !== JSON.stringify(snapshot) || bindings.items.some((entry) => entry.id === 'AgentOffice.' + id)) return changed()
-        if (!writable()) return denied()
+        if (!allowed()) return denied()
         bindings.add(shape, 'Shape', 'AgentOffice.' + id)
         await context.sync()
         return frozen({ slide: current.slide.id, shape: shape.id, binding: id })
       }),
       refresh: (target, image) => run<Bound>(async (context) => {
         if (!supportsBindings || !context.presentation.bindings) return missing()
-        if (!writable()) return denied()
+        if (!allowed()) return denied()
         const parsed = link.safeParse(target)
         if (!parsed.success || typeof image !== 'string' || image.length > 4000000 || image.length % 4 !== 0 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
         const expected = parsed.data, key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
@@ -144,11 +143,40 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         await context.sync()
         if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
         if (typeof shape.fill?.setImage !== 'function') return missing()
-        if (!writable()) return denied()
+        if (!allowed()) return denied()
         shape.fill.setImage(image)
         await context.sync()
         return expected
       }),
+    })
+    const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => supportsBindings || name === 'powerpoint.select')
+    return {
+      platform: platform ?? 'Unknown platform', supportsBindings, readChoices: [operation],
+      async inspect() {
+        const result = await inspect()
+        reviewed = isRefusal(result) ? undefined : result
+        return result
+      },
+      approveRead(snapshot, provider) {
+        if (!reviewed || reviewed !== snapshot) return changed()
+        return readLease(provider, snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
+      },
+      ...actions(writable),
+      get editChoices() { return writable() ? [...editChoices] : [] },
+      approveEdit(snapshot, provider, input) {
+        const parsed = edit.safeParse(input)
+        if (!parsed.success) return refuse('invalid', 'Check the PowerPoint operation and arguments.')
+        const action = parsed.data
+        if (!reviewed || reviewed !== snapshot || !writable() || !editChoices.includes(action.operation)) return denied()
+        return editLease<Selected | Bound>(provider, action, undefined, async (live) => {
+          const host = actions(() => writable() && live() && reviewed === snapshot)
+          if (action.operation === 'powerpoint.select') return host.select(snapshot)
+          if (action.operation === 'powerpoint.repair') return host.bind(snapshot, action.binding)
+          const shape = snapshot.shapes[0]
+          if (!shape || snapshot.shapes.length !== 1) return changed()
+          return host.refresh({ slide: snapshot.slide, shape: shape.id, binding: action.binding }, action.image)
+        })
+      },
     }
   } catch {
     return unsupported

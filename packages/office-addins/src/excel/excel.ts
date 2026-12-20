@@ -1,5 +1,9 @@
+import { z } from 'zod'
+import { editLease, type EditLease } from '../model/edit-lease.ts'
+import type { HostProvider } from '../model/read-lease.ts'
+import { source, definition, identity, type Definition, type Source } from '../model/source.ts'
 import { managed, type Projections } from './projections.ts'
-import { checkNative, nativeType, type NativeType } from '../model/native-chart.ts'
+import { checkNative, registered, nativeType, type NativeType } from '../model/native-chart.ts'
 import { excelApproval, type ExcelApproval } from './approval.ts'
 import type { OfficeRuntime } from '../model/office.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -13,7 +17,15 @@ export interface Request {
 }
 export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
 interface Chart { readonly name: string; readonly chartType: NativeType }
+const edit = z.discriminatedUnion('operation', [
+  z.strictObject({ operation: z.literal('excel.insertChart'), request: identity, type: registered }),
+  z.strictObject({ operation: z.literal('excel.bindRange'), request: identity, source }),
+  z.strictObject({ operation: z.literal('excel.detach'), request: identity, definition }),
+])
+type Result = Chart | Definition | Source
 export interface ExcelPane extends Sources, ExcelApproval, Projections {
+  readonly editChoices: readonly string[]
+  readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
@@ -38,9 +50,39 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         return isRefusal(selection) ? selection : perform(selection, range, context)
       })
     }
+    const insert = (allowed: () => boolean): ExcelPane['insert'] => async (preview, type = 'ColumnClustered') => {
+      const requested = nativeType(type)
+      if (!requested) return refuse('unsupported', 'Choose an available native Excel chart.')
+      const request = revision
+      const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
+      if (!current || preview !== current) return stale
+      current = undefined
+      const denied = refuse('not_allowed', 'This workbook is read-only.')
+      const uncertain = refuse('locked', 'Check the worksheet for a new chart before trying again.')
+      try {
+        if (!allowed()) return denied
+        return await visit<Chart>(async (selection, range, context) => {
+          if (request !== revision || JSON.stringify(selection) !== JSON.stringify(preview)) return stale
+          const problem = checkNative(requested, selection)
+          if (problem) return problem
+          const charts = range.worksheet.charts
+          if (typeof charts?.add !== 'function') return refuse('unsupported', 'This Excel build cannot create a chart.')
+          if (!allowed()) return denied
+          const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
+          chart.load('name,chartType')
+          await context.sync()
+          if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== requested) return uncertain
+          return { name: chart.name, chartType: requested }
+        })
+      } catch {
+        return uncertain
+      }
+    }
+    const bindings = office.context.requirements.isSetSupported('ExcelApi', '1.4')
+    const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => bindings || name === 'excel.insertChart')
     return {
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
-      ...excelSources(excel, office.context.requirements.isSetSupported('ExcelApi', '1.4'), writable, approved),
+      ...excelSources(excel, bindings, writable, approved),
       ...managed(excel, office.context.requirements.isSetSupported('ExcelApi', '1.9'), writable, approved),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
@@ -55,33 +97,23 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           return refuse('invalid', 'Excel could not read the selection. Select one rectangle and try again.')
         }
       },
-      async insert(preview, type = 'ColumnClustered') {
-        const requested = nativeType(type)
-        if (!requested) return refuse('unsupported', 'Choose an available native Excel chart.')
-        const request = revision
-        const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
-        if (!current || preview !== current) return stale
-        current = undefined
-        const denied = refuse('not_allowed', 'This workbook is read-only.')
-        const uncertain = refuse('locked', 'Check the worksheet for a new chart before trying again.')
-        try {
-          if (!writable()) return denied
-          return await visit<Chart>(async (selection, range, context) => {
-            if (request !== revision || JSON.stringify(selection) !== JSON.stringify(preview)) return stale
-            const problem = checkNative(requested, selection)
-            if (problem) return problem
-            const charts = range.worksheet.charts
-            if (typeof charts?.add !== 'function') return refuse('unsupported', 'This Excel build cannot create a chart.')
-            if (!writable()) return denied
-            const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
-            chart.load('name,chartType')
-            await context.sync()
-            if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== requested) return uncertain
-            return { name: chart.name, chartType: requested }
-          })
-        } catch {
-          return uncertain
-        }
+      insert: insert(writable),
+      get editChoices() { return writable() ? [...editChoices] : [] },
+      approveEdit(snapshot, provider, input) {
+        const parsed = edit.safeParse(input)
+        if (!parsed.success) return refuse('invalid', 'Check the Excel operation and arguments.')
+        const action = parsed.data
+        if (!approved(snapshot) || !writable() || !editChoices.includes(action.operation)) return refuse('not_allowed', 'Review this selection in an editable workbook.')
+        const instance = action.operation === 'excel.insertChart' ? undefined : action.operation === 'excel.bindRange' ? action.source.instance : action.definition.instance
+        return editLease<Result>(provider, action, instance, async (live) => {
+          const allowed = () => writable() && live()
+          if (action.operation === 'excel.insertChart') return insert(allowed)(snapshot, action.type)
+          const sources = excelSources(excel, bindings, allowed, approved, snapshot)
+          if (action.operation === 'excel.detach') return sources.detach(action.definition)
+          const mapped = await sources.bind(snapshot, action.source)
+          return isRefusal(mapped) ? mapped : mapped.definition
+        })
+
       },
     }
   } catch {
