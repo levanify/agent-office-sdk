@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "fe69fe6510d06f5b023c5047e58b6d8681d84d8ae216e9f4da2c77880ac9863f"
+      "digest": "e8fec0843968044ea7f92e04596799f2d51b8a7ee460126d70688bcec376319c"
     }
   ],
   "tests": [
@@ -96,9 +96,10 @@
   },
   "regression": "Original H01 sheet outline unchanged. Both compact cases failed before the correction and passed afterwards. See .local/evidence/compact-green.log and .local/evidence/rotation-green.log.",
   "regressionRun": {
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/documents/charts-in-documents.test.ts --maxWorkers=1",
-    "passed": 100,
+    "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
+    "passed": 153,
     "failed": 0,
-    "log": ".local/evidence/rotation-green.log"
+    "log": ".local/evidence/charts-regression.log"
   }
 }

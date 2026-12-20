@@ -1,0 +1,86 @@
+{
+  "id": "TC14",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC14.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/bubble-size.ts",
+      "digest": "5deff2c13195bd10d20d45aaffe2d0ecc79bb08e06ddbfa17555edae946b3b57"
+    },
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "90424b3b1de5f230350d3f3091b18bc37070f7d5b3896c8262be281d2fa85734"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-lines.ts",
+      "digest": "e2b6d70fb05423bd197dffd526a7434f58645947249a6ed0385b590ac1bc8a2c"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "e8fec0843968044ea7f92e04596799f2d51b8a7ee460126d70688bcec376319c"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
+      "digest": "534b5f168fe8554d69cc914b39f2fdbd6afbf76e8594d7627c84b3a41c8e953f"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-style.ts",
+      "digest": "24e9f06bf75826c26aed5e4893a29b74ad644d216eeac4bfbaa5e57392de0a92"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/bubble-size.test.ts",
+      "title": "H14 uses area or diameter for bubble targets and scales both radii together [cap:TC14]",
+      "covers": [
+        "behavior",
+        "persist",
+        "boundary"
+      ],
+      "digest": "ce961d476e5f50fe4e134acc3ddca48534a2bf273db7869df3aa10c9beda67f2"
+    },
+    {
+      "file": "packages/checks/src/charts/bubble-size.test.ts",
+      "title": "H09 preserves native bubble settings across retry and undo and refuses invalid sizes [cap:TC14]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "undo",
+        "export",
+        "import"
+      ],
+      "digest": "ce961d476e5f50fe4e134acc3ddca48534a2bf273db7869df3aa10c9beda67f2"
+    },
+    {
+      "file": "packages/checks/src/charts/chart-panel.test.ts",
+      "title": "H07 edits bubble sizing independently of the data and text size [cap:TC14]",
+      "covers": [
+        "behavior",
+        "editor"
+      ],
+      "digest": "b7873dcf4873f0947cc8e46ae082923168793decfe3f1f44837f9ad1f21a15ce"
+    }
+  ],
+  "redCommit": "10bb68f7e4e307938b2aead625d7b9c3b1eea8fa",
+  "assertion": "setChartStyle rejected bubbleSize and bubbleScale as unknown. Panel omitted area and 60.",
+  "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts --maxWorkers=1",
+  "results": "3 failed and 10 passed before, 13 passed after. Focused lint and server types passed. Logs in .local/evidence/TC14-{red,green,static}.log",
+  "artifactEvidence": "Synthetic bubble PPTX with sizes 1 and 4. Painted dimensions and click regions matched. Area radii 1:2, diameter radii 1:4, global 50 to 100 doubled both. Scale 0 yielded no disks or targets. Reopen verified one native sizeRepresents, w and bubbleScale 300.",
+  "limitations": [
+    "Panel facts and edit boundary tested. Browser interaction, native PowerPoint Edit Data, SDK, discovery, transport and performance unverified.",
+    "Size legends, layering and weighted fit remain open."
+  ],
+  "dependencies": [
+    "Main owns shared schema snapshots. Sheets and Documents use the chart panel."
+  ],
+  "nextAction": "Main to aggregate and run integrated, discovery, UI, Office and performance gates. Continue with size legend and weighted fit.",
+  "regressionRun": {
+    "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
+    "passed": 153,
+    "failed": 0,
+    "log": ".local/evidence/charts-regression.log"
+  }
+}
