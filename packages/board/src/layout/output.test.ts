@@ -41,8 +41,8 @@ test('F09 assembles a fractional PNG crop across tile seams without dropping alp
   }))
   expect(tiles).toBeGreaterThan(1)
   expect(pixels.length).toBe(386 * 194 * 4)
-  expect([...pixels.slice(255 * 4, 257 * 4)]).toEqual([255, 0, 99, 128, 0, 0, 99, 128])
-  expect([...pixels.slice(-4)]).toEqual([129, 193, 99, 128])
+  expect(pixels.slice(255 * 4, 257 * 4)).toEqual(new Uint8Array([255, 0, 99, 128, 0, 0, 99, 128]))
+  expect(pixels.slice(-4)).toEqual(new Uint8Array([129, 193, 99, 128]))
   expect(session.save()).toEqual(before)
 })
 
