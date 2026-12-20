@@ -1,11 +1,8 @@
-import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
-import { z } from 'zod'
 
 it('V01 emits declarations for all twelve public SDK entries under strict types [cap:WORK-H4]', async () => {
   const root = fileURLToPath(new URL('../../../../', import.meta.url))
@@ -19,11 +16,11 @@ it('V01 emits declarations for all twelve public SDK entries under strict types 
       include: modules.map((name) => join(root, 'packages', name, 'src')),
       exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.cases.ts', '**/*.cases.tsx'].map((pattern) => join(root, 'packages', pattern)),
     }))
-    const errors = await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', 'node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'], { cwd: root, maxBuffer: 8_000_000, env: { GOMAXPROCS: '2' } }).then(() => [], (error: unknown) => {
-      const result = z.object({ code: z.number(), stdout: z.string() }).parse(error)
-      return [result.code, ...result.stdout.matchAll(/error TS[0-9]+/g).map((match) => match[0])]
-    })
-    expect(errors).toEqual([])
+    const compiler = Bun.spawn([process.execPath, '--no-env-file', '--no-install', 'node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'], { cwd: root, stdout: 'pipe', stderr: 'pipe', env: { GOMAXPROCS: '2' } })
+    const [code, out, errors] = await Promise.all([compiler.exited, Bun.readableStreamToText(compiler.stdout), Bun.readableStreamToText(compiler.stderr)])
+    expect(errors).toBe('')
+    expect(out.match(/error TS[0-9]+/g) ?? []).toEqual([])
+    expect(code).toBe(0)
     for (const name of modules) expect(await readFile(join(folder, 'packages', name, 'src/public.d.ts'), 'utf8')).toContain('export')
   } finally {
     await rm(folder, { recursive: true, force: true })

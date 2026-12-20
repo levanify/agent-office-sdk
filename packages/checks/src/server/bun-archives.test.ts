@@ -41,11 +41,11 @@ it('V01 packs every public module with declarations and dependency notices witho
     await mkdir(bin)
     await symlink(process.execPath, join(bin, 'bun'))
     const env = { PATH: bin, TMPDIR: folder, HOME: folder }
-    const built = await run(process.execPath, ['--no-env-file', '--no-install', 'packaging/packages.mjs'], { cwd: folder, env }).then(({ stdout }) => stdout.trim(), (error: unknown) => {
-      const failure = z.object({ stderr: z.string() }).parse(error)
-      return failure.stderr.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line)).join('\n').slice(0, 400)
-    })
-    expect(built).toBe('Packed 12 packages into packaging/dist/archives')
+    const build = Bun.spawn([process.execPath, '--no-env-file', '--no-install', 'packaging/packages.mjs'], { cwd: folder, env, stdout: 'pipe', stderr: 'pipe' })
+    const [code, out, errors] = await Promise.all([build.exited, Bun.readableStreamToText(build.stdout), Bun.readableStreamToText(build.stderr)])
+    expect(errors.split('\n').filter((line) => /^(Error|error):|ENOENT/.test(line))).toEqual([])
+    expect(code).toBe(0)
+    expect(out.trim()).toBe('Packed 12 packages into packaging/dist/archives')
     for (const name of names) {
       const archive = join(folder, 'packaging/dist/archives/office-' + name + '-0.1.0.tgz')
       const entry = async (file: string): Promise<string> => (await run('tar', ['-xOf', archive, 'package/' + file])).stdout

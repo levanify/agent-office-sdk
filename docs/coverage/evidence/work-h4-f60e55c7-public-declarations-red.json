@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "f60e55c7a32ab911b250fc3ffa6537ff6863702a",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-archives.test.ts ./packages/checks/src/server/worker-reports.test.ts ./packages/checks/src/server/public-declarations.test.ts",
+  "fixture": "packages/checks/src/server/public-declarations.test.ts",
+  "expected": "error TS2883",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"error TS2883\",\n+   \"error TS4094\",\n+   \"error TS4078\",\n+   \"error TS4058\",\n+   \"error TS4053\",\n+   \"error TS4023\",\n+   \"error TS4058\",\n+   \"error TS4058\",\n+   \"error TS4058\",\n+   \"error TS4058\",\n+   \"error TS4058\",\n+ ]\n\n- Expected  - 1\n+ Received  + 13",
+  "file": "packages/checks/src/server/public-declarations.test.ts",
+  "title": "V01 emits declarations for all twelve public SDK entries under strict types [cap:WORK-H4]"
+}
