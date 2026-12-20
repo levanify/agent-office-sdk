@@ -1,3 +1,4 @@
+import { publication } from './publication.ts'
 import { showSlides } from './slides.ts'
 import { previews } from './plot.ts'
 import { isRefusal } from '@office/core'
@@ -39,13 +40,16 @@ async function start() {
   read.disabled = false
   const lifetime = new Lifetime()
   lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
-  const plot = previews(lifetime)
+  const plot = previews(lifetime), parent = document.querySelector('main')
+  if (!parent) return
+  const publish = publication(lifetime, parent)
   let reviewed: Selection | undefined
   lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
     reviewed = undefined
     read.disabled = true
     insert.disabled = true
     plot()
+    publish()
     preview.replaceChildren()
     status.textContent = 'Reading selection…'
     const result = await pane.read()
@@ -56,6 +60,7 @@ async function start() {
       return
     }
     plot(result)
+    publish(result)
     preview.replaceChildren(tableOf(result))
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
     insert.disabled = !pane.writable
