@@ -21,6 +21,7 @@ const orMissing = (text: string): string => (text === '' ? 'missing' : text)
 function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues): readonly string[] {
   const { spec } = chart, { plot, finance } = spec, notes: string[] = [], keys = plot.kind === 'dots' ? [] : plot.rows.keys, list = shownSeries(spec).filter((s) => !parts.has(s.number)), name = (key: number): string => (plot.kind === 'dots' ? '' : labelTextsOf(plot.rows.labels, keys.indexOf(key), spec.from1904))
   for (const [index, series] of list.entries()) {
+    if ('lineBlanks' in series && series.lineBlanks !== undefined) notes.push(`${nameOf(series, index)} · ${series.lineBlanks === 'gap' ? 'leave gaps' : 'join across gaps'}`)
     const { fit, errors } = analysisOf(series.kept, 'keys' in series ? series.keys.length : keys.length)
     const amounts = !errors ? '' : 'fixed' in errors ? String(errors.fixed) : 'percent' in errors ? String(errors.percent) + '%' : 'paired amounts'
     if (fit === 'linear' || errors) notes.push([nameOf(series, index), ...(fit === 'linear' ? ['linear fit'] : []), ...(errors ? ['error bars ' + amounts] : [])].join(' · '))

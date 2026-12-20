@@ -70,6 +70,7 @@ export interface SeriesLook extends Analysis {
   readonly markers?: string | undefined
   readonly markerSize?: number | undefined
   readonly smooth?: boolean | undefined
+  readonly lineBlanks?: Line['lineBlanks'] | null
   readonly labels?: LabelChange | null | undefined
   readonly points?: readonly PointChange[] | undefined
 }
@@ -85,6 +86,7 @@ export const changedSeries = (spec: ChartSpec, number: number, change: <S extend
 export function withSeriesLook(chart: Chart, number: number, change: SeriesLook, house: House): Chart | Refusal<Wrong> {
   const { spec } = chart, size = house.size - 1
   let wrong: Refusal<Wrong> | undefined
+  if (change.lineBlanks !== undefined && (spec.plot.kind !== 'axes' || !spec.plot.groups.some((g) => g.kind === 'line' && g.stack === 'none' && g.series.some((s) => s.number === number)))) return refuse('not_that_kind', 'Only an unstacked line can override missing values')
   const plot = changedSeries(spec, number, (s, drawn) => {
     const rule = kindRules[drawn], symbols = change.markers !== undefined || change.markerSize !== undefined
     if (symbols && !rule.marker) wrong = refuse('invalid', 'Only lines and scatter points have markers')
@@ -97,7 +99,7 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
     const allowed = spec.finance === undefined && (spec.plot.kind === 'dots' ? !spec.plot.sized : spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.stack === 'none' && g.series.some((item) => item.number === number)))
     const kept = withAnalysis(s.kept, change, 'keys' in s ? s.keys.length : spec.plot.kind === 'axes' ? spec.plot.rows.keys.length : s.values.values.length, allowed)
     if (isRefusal(kept)) { wrong = kept; return s }
-    const marked = { ...s, kept, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
+    const marked = { ...s, ...(change.lineBlanks === undefined ? {} : { lineBlanks: change.lineBlanks ?? undefined }), kept, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
     return (change.points ?? []).reduce((x, p) => ({ ...x, points: pointStyle(x.points, x, p, drawn), labels: p.label === undefined ? x.labels : pointLabel(x.labels, p.key, p.label, drawn, size) }), marked)
   })
   return isRefusal(wrong) ? wrong : settled({ ...spec, plot })

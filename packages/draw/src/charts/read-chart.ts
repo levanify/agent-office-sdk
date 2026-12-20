@@ -53,7 +53,11 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
   const rows = rowsFrom(groups, memory, doubts)
   const read = some(groups.flatMap((g): readonly Group[] => {
     const { kept, shared } = keptPieces(g), direction = valueOf(g, 'c:barDir'), kind: GroupKind = g.name === 'c:areaChart' ? 'area' : g.name === 'c:lineChart' ? 'line' : direction === 'bar' ? 'bar' : 'column'
-    const word = valueOf(g, 'c:grouping'), series = some(rawSeries(g, doubts).map((s) => readLine(s, rows.keys, rows.labels, shared, doubts)))
+    const word = valueOf(g, 'c:grouping'), series = some(rawSeries(g, doubts).map((s) => {
+      const line = readLine(s, rows.keys, rows.labels, shared, doubts)
+      const policy = kind === 'line' && word !== 'stacked' && word !== 'percentStacked' ? memory.lineBlanks.get(s.number) : undefined
+      return policy === undefined ? line : { ...line, lineBlanks: policy }
+    }))
     const on = ordered[0]?.join() === childrenOf(g, 'c:axId').map((e) => attribute(e, 'val') ?? '').join() ? 'first' : 'second'
     return series === undefined ? [] : [{ kind, stack: word === 'stacked' ? 'stacked' : word === 'percentStacked' ? 'percent' : 'none', on, gap: numberIn(g, 'c:gapWidth'), overlap: numberIn(g, 'c:overlap'), varied: isOn(g, 'c:varyColors') ?? false, series, kept }]
   }))

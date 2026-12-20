@@ -55,7 +55,9 @@ interface AnySeries {
   readonly kept: readonly Element[]
 }
 export interface LookBefore { readonly drawn: GroupKind; readonly look?: Element | undefined; readonly marker?: Element | undefined; readonly smooth: boolean }
-export interface Line extends AnySeries { readonly before?: LookBefore | undefined; readonly values: Data; readonly ownLabels?: Element | undefined; readonly besideLabels?: KeptBeside | undefined }
+export const lineBlanks = ['gap', 'joined'] as const
+export type LineBlanks = (typeof lineBlanks)[number]
+export interface Line extends AnySeries { readonly lineBlanks?: LineBlanks | undefined; readonly before?: LookBefore | undefined; readonly values: Data; readonly ownLabels?: Element | undefined; readonly besideLabels?: KeptBeside | undefined }
 export interface Dots extends AnySeries { readonly keys: readonly number[]; readonly x: Data; readonly y: Data; readonly size?: Data | undefined }
 
 export const groupKinds = ['area', 'column', 'bar', 'line'] as const

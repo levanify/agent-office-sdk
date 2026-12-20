@@ -1,7 +1,7 @@
 import { quadrants } from './slice-pin.ts'
 import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
 import { uris } from './chart-rules.data.ts'
-import { groupKinds, type ChartSpec, type Data, type Finance, type LookBefore, type SlicePin, type Straight } from './chart-spec.ts'
+import { groupKinds, lineBlanks, type LineBlanks, type ChartSpec, type Data, type Finance, type LookBefore, type SlicePin, type Straight } from './chart-spec.ts'
 import { largest } from './largest.ts'
 import { numberData } from './write-data.ts'
 
@@ -48,7 +48,8 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const closed = plot.kind === 'rings' && plot.hole === 0 ? [element('ao:closedCentre')] : []
-  const all = [...closed, ...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]), ...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  const policies = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.flatMap((s) => s.lineBlanks === undefined ? [] : [element('ao:lineBlanks', { series: s.number, val: s.lineBlanks })])) : []
+  const all = [...policies, ...closed, ...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]), ...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
   return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
 }
 export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
@@ -59,6 +60,7 @@ export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: num
 }
 
 export interface Memory {
+  readonly lineBlanks: ReadonlyMap<number, LineBlanks>
   readonly closedCentre: boolean
   readonly pin: SlicePin | undefined
   readonly pareto: ChartSpec['pareto']
@@ -75,6 +77,11 @@ export function readMemory(ext: Element | undefined): Memory {
   const ranked = child(held, 'ao:pareto'), threshold = Number(ranked?.attributes['threshold'])
   const pointed = all.filter((e) => e.name === 'ao:points'), kept = child(held, 'ao:finance')
   return {
+    lineBlanks: new Map(all.flatMap((e): readonly (readonly [number, LineBlanks])[] => {
+      if (e.name !== 'ao:lineBlanks') return []
+      const policy = lineBlanks.find((p) => p === attribute(e, 'val')), number = Number(attribute(e, 'series'))
+      return policy !== undefined && Number.isSafeInteger(number) && number >= 0 ? [[number, policy]] : []
+    })),
     closedCentre: child(held, 'ao:closedCentre') !== undefined,
     pin: endAt !== undefined && Number.isSafeInteger(ring) && ring >= 0 && Number.isSafeInteger(key) && key >= 0 ? { series: ring, key, endAt } : undefined,
     pareto: ranked === undefined ? undefined : threshold > 0 && threshold <= 1 ? { threshold } : {},
