@@ -1,3 +1,4 @@
+import { cards, type CardColumns, type CardFilter } from './cards.ts'
 import { schedule } from './schedule.ts'
 import { kanban } from './kanban.ts'
 import { gridViews } from './grid.ts'
@@ -81,6 +82,10 @@ export function authorize(session: Host, access: () => Access | undefined, provi
   }
   const host = { current: permittedTable, revision: () => session.revision, patch: applyPatch }
   return Object.freeze({
+    cards: (id: string, columns: CardColumns, filter?: CardFilter) => {
+      const table = permittedTable(id)
+      return isRefusal(table) ? table : cards(table, session.revision, columns, filter)
+    },
     schedule: (table: string, start: string, end: string) => schedule(host, table, start, end),
     kanban: (table: string, group: string, order: string) => kanban(host, table, group, order),
     ...gridViews(host),

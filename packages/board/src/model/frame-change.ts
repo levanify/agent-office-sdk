@@ -1,3 +1,4 @@
+import { binding } from './binding.ts'
 import { divider, applyLane, checkLane, laneTouches } from './lane.ts'
 import { style } from './style.ts'
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
@@ -12,7 +13,8 @@ export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.
 export const visibility = record({ kind: z.literal('hidden'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
 export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
-export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle])
+export const rebind = record({ kind: z.literal('binding'), id: objectId, before: binding.nullable(), after: binding.nullable() })
+export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind])
 export type Change = z.output<typeof change>
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
@@ -50,8 +52,9 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'binding':
     case 'style':
-      if (JSON.stringify(item.style ?? null) !== JSON.stringify(edit.before)) return stale()
+      if (JSON.stringify(item[edit.kind] ?? null) !== JSON.stringify(edit.before)) return stale()
       break
     case 'hidden':
       if ((item.hidden ?? false) !== edit.before) return stale()
@@ -109,6 +112,11 @@ export function applyFrame(state: Board, edit: Change): Change {
   if (item === undefined) throw new Error('Missing checked frame')
   if (edit.kind === 'stack') {
     state.restack(item.parent, edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
+  if (edit.kind === 'binding') {
+    const { binding: _binding, ...rest } = item
+    state.put(frame.parse(edit.after === null ? rest : { ...rest, binding: edit.after }))
     return { ...edit, before: edit.after, after: edit.before }
   }
   if (edit.kind === 'style') {
