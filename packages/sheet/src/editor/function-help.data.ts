@@ -40,6 +40,7 @@ export const functionHelp = {
   SUMX2MY2: ['array_x, array_y', 'Sums the differences between corresponding squares'],
   SUMX2PY2: ['array_x, array_y', 'Sums the squares of corresponding pairs'],
   SUMXMY2: ['array_x, array_y', 'Sums squared differences between corresponding values'],
+  SERIESSUM: ['x, n, m, coefficients', 'Adds powers with a coefficient for each term'],
   BITAND: ['number1, number2', 'Keeps bits set in both numbers'],
   BITOR: ['number1, number2', 'Keeps bits set in either number'],
   BITXOR: ['number1, number2', 'Keeps bits set in exactly one number'],
