@@ -34,12 +34,12 @@ it('W08 counts punctuation, combining marks and a joined emoji in a multilingual
 it('W01 includes notes only on request and never counts deleted words or drawing placeholders [cap:DO-07]', () => {
   const file = documents.create('Notes', host)
   done(file.edit([
-    { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'One old' }, { table: { content: [['Two', 'Three']], headingRows: 0 } }] },
+    { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'One old' }, { table: { content: [['Two', 'Three']], headingRows: 0, totalRow: false } }] },
     { edit: 'setText', at: first, part: { find: ' old' }, text: '', tracked: true },
     { edit: 'addFootnote', at: first, offset: 3, text: 'Extra note' },
   ]))
   const original = snapshot(file)
-  const count = (includeNotes: boolean) => done(measure(snapshot(file), { scope: 'document', includeNotes }, 'viewer'))?.statistics
+  const count = (includeNotes: boolean) => done(measure(snapshot(file), { scope: 'document', includeNotes }, 'viewer')).statistics
   const body = { words: 3, characters: 11, withoutSpaces: 11 }
   expect(count(false)).toEqual(body)
   expect(count(true)).toEqual({ words: 5, characters: 21, withoutSpaces: 20 })
