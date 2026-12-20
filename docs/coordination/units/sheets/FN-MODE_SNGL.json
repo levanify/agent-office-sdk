@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "95ccc8a00cce2231d09a2b38b2746f32867eead69501846b884f059a74129923"
+      "digest": "efef402d438f83af8c29e9dd4570001b1e2b15105362eb5c6cf471c60da0fb18"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
+      "digest": "7ecee2f5a9bbde25e117d8b2104dbafa70920e25336bd29f2d05ece07b9f2c77"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/mode-sngl.ts",
@@ -109,7 +109,7 @@
     "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
     "log": ".local/evidence/modes-red.log"
   },
-  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
+  "build": "ac90229daf1a0cdce0d41ca820cda44034d6871a",
   "results": [
     "Ten failures at 4b44b001 and ten passes on the same command after implementation.",
     "874 focused tests passed. Scoped lint and server types passed."

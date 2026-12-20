@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
+      "digest": "7ecee2f5a9bbde25e117d8b2104dbafa70920e25336bd29f2d05ece07b9f2c77"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/chisq-test.ts",
@@ -109,7 +109,7 @@
     "assertion": "Error: We cannot calculate CHISQ.TEST yet, so a formula with it is not written. Use other functions, or type the number",
     "log": ".local/evidence/fit-red.log"
   },
-  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
+  "build": "ac90229daf1a0cdce0d41ca820cda44034d6871a",
   "results": [
     "Six failures at a0dd962a and six passes on the same command at c45fe2e6. 853 focused passes. Lint then rejected an untyped matcher in the N02 recalculation case. At 71dbf6e6, the same six and 853 cases passed after using direct assertions with unchanged reference values and precision. Scoped lint and server types passed."
   ],

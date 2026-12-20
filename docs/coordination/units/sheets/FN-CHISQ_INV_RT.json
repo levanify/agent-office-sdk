@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
+      "digest": "7ecee2f5a9bbde25e117d8b2104dbafa70920e25336bd29f2d05ece07b9f2c77"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/chisq-inv-rt.ts",
@@ -133,7 +133,7 @@
     "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
     "log": ".local/evidence/quantile-red.log"
   },
-  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
+  "build": "ac90229daf1a0cdce0d41ca820cda44034d6871a",
   "results": [
     "Nine initial failures at 7aa5b4b1. Seven passed at 1048b612. Both upper chi-square names missed the original tolerance at probability 0.99999. All nine passed after correcting the complement without changing references or thresholds.",
     "Two decimal complement cases failed at 46f6089f. The computed probability case passed. All three passed on correction.",

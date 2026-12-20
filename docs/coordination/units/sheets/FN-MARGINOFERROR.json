@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "d268d084469f2e9fd7710aebc833352a7ea196725ccf0478fe7b81dacff18630"
+      "digest": "7ecee2f5a9bbde25e117d8b2104dbafa70920e25336bd29f2d05ece07b9f2c77"
     },
     {
       "path": "packages/sheet/src/formulas/extensions/marginoferror.ts",
@@ -60,7 +60,7 @@
     "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
     "log": ".local/evidence/interval-red.log"
   },
-  "build": "f732bdb73edf8a850467630d2353eab83fff736b",
+  "build": "ac90229daf1a0cdce0d41ca820cda44034d6871a",
   "results": [
     "Six failures at b81a0e75 and six passes plus 862 regression passes. Initial lint flagged a redundant decimal digit in the spill case. After normalizing the literal to the shortest spelling of the same binary64 value, six failures at f3f7d267 and six passes with the byte-identical product patch.",
     "862 focused tests passed. Scoped lint and server types passed."
