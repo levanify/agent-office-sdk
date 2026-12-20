@@ -1,9 +1,9 @@
 import { isRefusal } from '@office/core'
-import { openExcel, type ExcelRuntime, type OfficeRuntime } from '../../excel/excel.ts'
+import { Lifetime } from '@office/draw/editor'
+import { z } from 'zod'
+import { readyOffice } from './office.ts'
+import { openExcel, type ExcelRuntime } from '../../excel/excel.ts'
 import type { Selection } from '../../model/selection.ts'
-
-declare const Office: OfficeRuntime | undefined
-declare const Excel: ExcelRuntime | undefined
 
 function tableOf(snapshot: Selection) {
   const table = document.createElement('table')
@@ -24,20 +24,27 @@ async function start() {
   const support = document.getElementById('support'), preview = document.getElementById('preview'), status = document.getElementById('status')
   const read = document.getElementById('read'), insert = document.getElementById('insert')
   if (!support || !preview || !status || !(read instanceof HTMLButtonElement) || !(insert instanceof HTMLButtonElement)) return
-  if (typeof Office !== 'undefined') await Office.onReady()
-  const pane = await openExcel(typeof Office === 'undefined' ? undefined : Office, typeof Excel === 'undefined' ? undefined : Excel)
+  const office = await readyOffice()
+  const excel = z.custom<ExcelRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
+  const runtime = excel.safeParse('Excel' in window ? window.Excel : undefined)
+  const pane = await openExcel(office, runtime.success ? runtime.data : undefined)
   if (isRefusal(pane)) {
     support.textContent = pane.message
     return
   }
   support.textContent = ['Excel', pane.platform, 'ExcelApi 1.2', pane.writable ? 'Local' : 'Read only'].join(' · ')
   read.disabled = false
-  read.onclick = async () => {
+  const lifetime = new Lifetime()
+  lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
+  let reviewed: Selection | undefined
+  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
+    reviewed = undefined
     read.disabled = true
     insert.disabled = true
     preview.replaceChildren()
     status.textContent = 'Reading selection…'
     const result = await pane.read()
+    if (!lifetime.open) return
     read.disabled = false
     if (isRefusal(result)) {
       status.textContent = result.message
@@ -46,15 +53,20 @@ async function start() {
     preview.replaceChildren(tableOf(result))
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
     insert.disabled = !pane.writable
-    insert.onclick = async () => {
-      read.disabled = true
-      insert.disabled = true
-      status.textContent = 'Checking selection…'
-      const chart = await pane.insert(result)
-      status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
-      read.disabled = false
-    }
-  }
+    reviewed = result
+  })
+  lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', async () => {
+    if (!reviewed) return
+    const result = reviewed
+    reviewed = undefined
+    read.disabled = true
+    insert.disabled = true
+    status.textContent = 'Checking selection…'
+    const chart = await pane.insert(result)
+    if (!lifetime.open) return
+    status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
+    read.disabled = false
+  })
 }
 
 void start().catch(() => {

@@ -4,14 +4,14 @@ import type { Selection } from '../model/selection.ts'
 import { readRange, type SelectedRange } from './range.ts'
 
 export interface Request {
-  readonly workbook: Storage & { getSelectedRange(): SelectedRange }
-  sync(): Promise<unknown>
+  readonly workbook: Storage & { readonly getSelectedRange: () => SelectedRange }
+  readonly sync: () => Promise<unknown>
 }
-export interface ExcelRuntime { run<T>(perform: (context: Request) => Promise<T>): Promise<T> }
+export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
 export interface OfficeRuntime {
-  onReady(): Promise<{ host: string | null; platform: string | null }>
+  readonly onReady: () => Promise<{ readonly host: string | null; readonly platform: string | null }>
   readonly context: {
-    readonly requirements: { isSetSupported(name: string, version: string): boolean }
+    readonly requirements: { readonly isSetSupported: (name: string, version: string) => boolean }
     readonly document: { readonly mode: string }
   }
 }
@@ -19,8 +19,8 @@ interface Chart { readonly name: string; readonly chartType: 'ColumnClustered' }
 export interface ExcelPane extends Sources {
   readonly platform: string
   readonly writable: boolean
-  read(): Promise<Selection | Refusal>
-  insert(preview: Selection): Promise<Chart | Refusal>
+  readonly read: () => Promise<Selection | Refusal>
+  readonly insert: (preview: Selection) => Promise<Chart | Refusal>
 }
 
 export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): Promise<ExcelPane | Refusal> {

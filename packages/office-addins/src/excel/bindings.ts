@@ -6,29 +6,29 @@ import type { ExcelRuntime, Request } from './excel.ts'
 
 interface Item {
   readonly isNullObject: boolean
-  load(properties: string): void
-  delete(): void
+  readonly load: (properties: string) => void
+  readonly delete: () => void
 }
 interface Binding extends Item {
   readonly type: string
-  getRange(): SelectedRange
+  readonly getRange: () => SelectedRange
 }
 export interface Storage {
   readonly settings?: {
-    getItemOrNullObject(key: string): Item & { readonly value: unknown }
-    add(key: string, value: string): void
+    readonly getItemOrNullObject: (key: string) => Item & { readonly value: unknown }
+    readonly add: (key: string, value: string) => void
   }
   readonly bindings?: {
-    getItemOrNullObject(id: string): Binding
-    add(range: SelectedRange, type: 'Range', id: string): void
+    readonly getItemOrNullObject: (id: string) => Binding
+    readonly add: (range: SelectedRange, type: 'Range', id: string) => void
   }
 }
 export interface Sources {
   readonly canBind: boolean
-  bind(preview: Selection, input: Source): Promise<Mapped | Refusal>
-  copy(preview: Selection, original: Definition, target: Target): Promise<Mapped | Refusal>
-  reopen(instance: string, binding: string): Promise<Mapped | Refusal>
-  detach(expected: Definition): Promise<Source | Refusal>
+  readonly bind: (preview: Selection, input: Source) => Promise<Mapped | Refusal>
+  readonly copy: (preview: Selection, original: Definition, target: Target) => Promise<Mapped | Refusal>
+  readonly reopen: (instance: string, binding: string) => Promise<Mapped | Refusal>
+  readonly detach: (expected: Definition) => Promise<Source | Refusal>
 }
 
 const changed = () => refuse('changed_since', 'Review the workbook, source mapping and binding before continuing.')
@@ -49,7 +49,7 @@ function parseDefinition(value: unknown): Definition | Refusal {
   return refuse('unsupported', 'Leave this mapping intact and check the add-in version.')
 }
 
-type Slot = { state: 'empty'; key: string } & Required<Storage> | { state: 'bound'; saved: Definition; item: Binding; record: Item }
+type Slot = { readonly state: 'empty'; readonly key: string } & Required<Storage> | { readonly state: 'bound'; readonly saved: Definition; readonly item: Binding; readonly record: Item }
 
 async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
   const { settings, bindings } = context.workbook

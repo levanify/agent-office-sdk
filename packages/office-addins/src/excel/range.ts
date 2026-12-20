@@ -2,12 +2,12 @@ import { frozen, refuse, type Refusal } from '@office/core'
 import type { Selection, Value, Cell } from '../model/selection.ts'
 import { z } from 'zod'
 
-type Loadable = { load(fields: string): void }
+type Loadable = { readonly load: (fields: string) => void }
 export interface SelectedRange extends Loadable {
   readonly worksheet: Loadable & {
     readonly id: unknown
     readonly name: unknown
-    readonly charts?: { add(type: 'ColumnClustered', source: SelectedRange, by: 'Auto'): Loadable & { name: unknown; chartType: unknown } }
+    readonly charts?: { readonly add: (type: 'ColumnClustered', source: SelectedRange, by: 'Auto') => Loadable & { readonly name: unknown; readonly chartType: unknown } }
   }
   readonly address: unknown
   readonly rowCount: unknown
@@ -19,8 +19,8 @@ export interface SelectedRange extends Loadable {
   readonly formulas: unknown
   readonly valueTypes: unknown
   readonly numberFormat: unknown
-  getRow(index: number): Loadable & { rowHidden: unknown }
-  getColumn(index: number): Loadable & { columnHidden: unknown }
+  readonly getRow: (index: number) => Loadable & { readonly rowHidden: unknown }
+  readonly getColumn: (index: number) => Loadable & { readonly columnHidden: unknown }
 }
 
 function valueOf(type: string | undefined, raw: unknown): Value | undefined {
