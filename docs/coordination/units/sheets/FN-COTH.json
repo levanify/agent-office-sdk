@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "fd7da58184bfb37953a97d8d92e5a1ee2d4253c7e564857ca94e598d74ba0b97"
+      "digest": "ce5059856b4e05008972c2557ddf24683fb0bfaa7ee330fdf64cae5f54f02fcb"
     },
     {
       "path": "packages/sheet/src/formulas/maths/coth.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/sheet/src/values/hyperbolic.ts",
-      "digest": "ba69161ed4a71b2883c90318a034563ca52c36384b06e00e7c03aa4ced9c6b69"
+      "digest": "562f6143872424c229dae85820584de8d81eea0897cddf10b71b7e9523a52010"
     },
     {
       "path": "packages/sheet/src/calculator/hyperbolic-examples.data.ts",
@@ -113,7 +113,7 @@
     "log": ".local/evidence/hyper-red.log",
     "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
   },
-  "build": "d165973390558a4a555e5b0af598227c27beea9b",
+  "build": "bfa73b7a62f77809c8851eba7d41e56cf0b8c89d",
   "results": [
     "14 focused failures before registration then 14 passing cases. All 799 tests passed without a title filter. Server types passed. After replacing Math.LN2 with the core logarithm the 14 selected tests and focused lint passed."
   ],

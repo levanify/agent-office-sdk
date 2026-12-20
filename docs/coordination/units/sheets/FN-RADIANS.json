@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "fd7da58184bfb37953a97d8d92e5a1ee2d4253c7e564857ca94e598d74ba0b97"
+      "digest": "ce5059856b4e05008972c2557ddf24683fb0bfaa7ee330fdf64cae5f54f02fcb"
     },
     {
       "path": "packages/sheet/src/formulas/maths/radians.ts",
@@ -80,7 +80,7 @@
     "log": ".local/evidence/steps-red.log",
     "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
   },
-  "build": "d165973390558a4a555e5b0af598227c27beea9b",
+  "build": "bfa73b7a62f77809c8851eba7d41e56cf0b8c89d",
   "results": [
     "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully.",
     "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
