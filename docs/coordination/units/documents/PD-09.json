@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be"
+      "digest": "4f4f29d96d26423d641c3f2a219d91d4adc8265dabfb14f59e9c69f7d8f9b570"
     },
     {
       "path": "packages/pdf/src/file/letters.ts",
-      "digest": "25fb509903d59446287d1ded2fd25883f399affbb29c85d57c4929e10598d179"
+      "digest": "520686dc7225522a049c4de75af39129379ea4270007b25b33014344fae8f159"
     },
     {
       "path": "packages/pdf/src/file/story-stream.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1"
+      "digest": "946357c62189d8451c2ad4ebc9e5b7c1c25269365d83b727a140266f6af3d74a"
     }
   ],
   "tests": [
@@ -130,7 +130,7 @@
   ],
   "redCommit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
   "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
-  "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+  "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
   "results": [
     "Four cases failed before and passed after.",
     "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -222,7 +222,11 @@
     }
   },
   "regression": {
-    "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-    "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+    "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+      "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+    }
   }
 }

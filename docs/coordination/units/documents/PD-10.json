@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be"
+      "digest": "4f4f29d96d26423d641c3f2a219d91d4adc8265dabfb14f59e9c69f7d8f9b570"
     },
     {
       "path": "packages/pdf/src/file/story-stream.ts",
@@ -37,7 +37,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1"
+      "digest": "946357c62189d8451c2ad4ebc9e5b7c1c25269365d83b727a140266f6af3d74a"
     },
     {
       "path": "packages/pdf/src/read/search.ts",
@@ -158,7 +158,7 @@
   ],
   "redCommit": "247906f46021b8f65f86135f28d90f8392b8fad0",
   "assertion": "AssertionError: expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]",
-  "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+  "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
   "results": [
     "Four original cases failed before and passed after. Two independent search cases failed before logical line matching and passed after.",
     "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -266,5 +266,29 @@
         "packages/pdf/src/file/wrapped-search.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-bounds.ts": "e0eed924d4f3c1b4ec34f36c4c149c6be83681839885451a7e761d6bda132b5f",
+      "packages/pdf/src/edits/text/set-text-style.ts": "dedf7acdcd1f60f04f2f9dd382cd2edc1af381de9d5be6d5622be139546ae8b1",
+      "packages/pdf/src/file/draft.ts": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be",
+      "packages/pdf/src/file/story-stream.ts": "8f757388c795200689226d1522a85cf2d84fdc1be8fc31c5f76b713fe50036df",
+      "packages/pdf/src/file/text-boxes.ts": "85563c98af80fff8c5eab1e01e07278ec93c5ff3fe12ada3409cd29f16ec22c4",
+      "packages/pdf/src/model/text-box.ts": "74a4f0523746e49ba0974e03c0ec80b67b399d7853e06cf2bb075266968e093d",
+      "packages/pdf/src/model/text-flow.ts": "f7783bac90f4ff066a226bd0a773adee69107b9d484f8b618d61f1c414ab8f17",
+      "packages/pdf/src/model/text-style.ts": "b9345ddbbce0a714fdb37014849667e39c774ab63f17d6362e5f847e4286908a",
+      "packages/pdf/src/public.ts": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1",
+      "packages/pdf/src/read/search.ts": "642c3fc27046ee0e90f79bb575a1a71b1d6c38acf73f28cd5e6609489c13fc9c"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/wrapped-rows.test.ts": "510d7f2dbf0789017f6b6acd8be04ebf5ac65fab18b7fbe4216fa0eefbe83a43",
+      "packages/pdf/src/file/wrapped-search.test.ts": "9089393518e42ce2062e1bc2a48c186ec16a58557756f78a640b9c6a18578eae",
+      "packages/pdf/src/file/text-bounds.test.ts": "f5d593b97afb7bc3cffc551f0ab9a8c39822012bef06f78ee28923a28933c6da"
+    }
+  },
+  "regression": {
+    "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+    "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }
