@@ -1,17 +1,17 @@
 ID,Feature,Work,Baseline,Implementation,UI,SDK,Persistence,Export,HTTP,MCP,Evidence,Next
-SH-01,Sheet copies and order,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-02,"Insert, remove and move grid axes",S1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,partial,partial,K2 objects,"Check column operations, moves, deletion, undo and Office copy identity"
-SH-03,Autofit and sizing,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-04,Cell spans,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-05,Frozen panes and hiding,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-06,Nested outlines,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-07,Paste by attribute,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-08,Pattern fill,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-09,Search and replace,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-10,Styled cell runs,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-11,"Borders, fills, wrap and alignment",S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-12,Value display codes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-13,Vertical and angled text,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-01,Sheet copies and order,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-02,"Insert, remove and move grid axes",S1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,K2 objects S1 612d1b6,Verify charts and anchored drawings on reorder. Add destination after last axis.
+SH-03,Autofit and sizing,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-04,Cell spans,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-05,Frozen panes and hiding,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-06,Nested outlines,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-07,Paste by attribute,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-08,Pattern fill,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-09,Search and replace,S1,Implemented,partial,unassessed,partial,unassessed,unassessed,partial,partial,S1 2dc98c7,"Verify full editor parity, large dense sheets and stale replacement targets."
+SH-10,Styled cell runs,S1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S1 2ae6fff,"Verify links, mixed fonts and native Excel editing."
+SH-11,"Borders, fills, wrap and alignment",S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-12,Value display codes,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
+SH-13,Vertical and angled text,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
 SH-14,Anchored pictures,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-15,Drawing objects,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-16,Predicate styling,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -53,7 +53,7 @@ SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,bl
 SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
 SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add period handles, 1904 fixtures and native Excel timelines"
 SH-54,Calculated pivot members,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add derived members, native exchange and independent calculation fixtures"
-SH-55,Editable charts,C1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,DC02,Extend point role selection to Sheets and test exports and refresh after row changes
+SH-55,Editable charts,C1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,DC02 TC02/08/09,Extend point role selection to Sheets and test exports and refresh after row changes
 SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -63,7 +63,7 @@ SH-61,Goal seek,S4,Implemented,implemented,partial,partial,partial,partial,parti
 SH-62,Sensitivity grids and scenarios,S4,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S4 scenarios,Verify concurrent changes and native Excel round trips. Extend nonnumeric cases and case management
 SH-63,Shared edits,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-65,Plain notes,S1,Implemented,partial,unassessed,partial,unassessed,partial,unassessed,unassessed,S1 7c8341c,"Repeat in the editor and service, check independent Excel behavior and remaining baseline cases."
 SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-67,Disconnected edits,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-68,Value provenance,L2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1 R3,Group related changes and align independently authored documents
@@ -186,8 +186,8 @@ SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05 TC06–07,"Check native group editing, resize and linked data updates. Add ridges and multi-series grouping."
-SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03 TC04–05,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
+SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05 TC06–07 TC02/08/09,"Check native group editing, resize and linked data updates. Add ridges and multi-series grouping."
+SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03 TC04–05 TC02/08/09,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
 SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-36,Links,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend

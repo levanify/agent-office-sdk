@@ -10,6 +10,8 @@ The [expanded scope](coverage/README.md) has a separate [406-feature ledger](cov
 
 At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs covered selected-file chat reads and edits, a local typed workbook SDK, pivot summaries and a three-file reporting workflow. A native Excel refresh changed a synthetic total from 35 to 46. An Excel-saved file still needs to be reopened and compared. At 07e4520 the packages passed local consumer, smoke and restore checks. That candidate includes engineering formulas and consented presenter controls with transient laser and ink. Subsequent work added timed playback, transitions, QUERY, typed workbook functions, slide handouts, speaker pages and batch images. See the [run record](coverage/README.md) for build-specific results. Keep the Office and owner holds in place.
 
+The full check at 9831bf2 passed 6,524 of 6,530 tests. The [verification record](coverage/README.md) lists subsequent fixes and focused checks for deck downloads, chart calculations, new sheet edits and workbook search. Release remains on hold pending an integrated run, contract review, Office validation and the remaining scope.
+
 ## What you can do with it today
 
 | Part | What works |

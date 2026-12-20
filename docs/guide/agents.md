@@ -364,3 +364,35 @@ Choose **Chart** and then **Mekko with units** or **Marimekko · percentage**. P
 ```
 
 Use `order` with `width` or `total` to sort from largest to smallest. Set `otherAfter` to keep the first N categories and combine the rest. Use `horizontal` to turn the stack direction.
+
+## Move rows or columns and format part of a cell
+
+Use a whole-row or whole-column address and a destination on the same sheet. The destination names the position before which to insert the moved block. Moving B before E puts B between D and E. The service refuses a move that would split a protected range or a formula reference.
+
+```json
+{ "edit": "moveAxes", "range": "Sheet1!B:B", "before": "Sheet1!E:E" }
+```
+
+For a text cell containing “North region”, the following edit makes “North” bold. Offsets count UTF-16 code units from zero and exclude the end. Keep surrogate pairs intact. Read the cell's runs to inspect the result. Use a null font to clear formatting on just that span.
+
+```json
+{ "edit": "setTextStyle", "at": "Sheet1!A1", "from": 0, "to": 5, "font": { "bold": true } }
+```
+
+## Find a calculated cell
+
+Send this body to fetch through MCP or HTTP. For the local SDK use the same find object in the options to workbook.objects.
+
+```json
+{
+  "id": "a_example",
+  "what": "object",
+  "place": "Sheet1!A1:F5000",
+  "find": { "inside": "shown", "text": "25%", "wholeCell": true },
+  "limit": 50
+}
+```
+
+Use value to match 0.25, shown to match 25%, or formula to match an expression. Matching ignores case unless matchCase is true. A page returns stable cell IDs, addresses and cell details. Send next as after with the same query. Restart if the service reports changed_since.
+
+To change text, pass the eligible addresses in the in array of replaceText and use the read revision as baseRevision. Set formulas to leave to preserve the expressions. Change the inputs of calculated values and fetch again to verify the result.

@@ -293,4 +293,32 @@ The draw chart module calculates proportional stacks. The deck edit addMekko mak
 
 The previous full check passed 6,505 of 6,507. The board task lacked a consent assertion for the session action. The idle check passed on its own. The two files passed together after 3721571. The customer run at 3721571 passed 6,520 of 6,521 cases across 514 files. L01 and P04 stayed open because the sharing confirmation case exceeded 30 seconds. All seven tests in files-in-our-app.test.ts passed on immediate rerun. That rerun does not replace the customer result. There were 85 proven rows, 71 pending Office and 83 pending owner review. Local archives and the ARM64 image passed 70 smoke, 21 restore and five guide checks. These packages precede T4 printing and TC06–07.
 
-Next rerun the integrated checks, verify release holds and implement chart source refresh and composition.
+### TC02/08/09 · SL-32, SL-33 and SH-55 · 362e0ab and 29917df
+
+The draw chart scales and axis descriptions now leave a gap and explain a zero percentage denominator. The former output included a zero label. The chart panel and setChartStyle allow Office defaults, aligned gaps or bounded interpolation for area series. Estimated points carry no labels. The Office extension records this choice, but Office can display blanks as zero. Explicit percentage bases remain open.
+
+The draw checks passed 51 tests across seven files. The linked area case in checks/src/server/decks.test.ts changed a source from 30 to 42, refreshed and retained the setting, inspected the Office XML, generated a PDF and exercised MCP editing and HTTP undo. Native Office rendering remains unverified.
+
+### S1 · SH-02 and SH-10 · 612d1b6 and 2ae6fff
+
+Sheet axis.ts and rotate-axes.ts move adjacent blocks of permanent keys. The first trial allowed a validation area and SUM(A1:B1) to split. The checks now refuse broken ranges. The sheet edit set-text-style.ts and read/cell-reply.ts support independent runs within one text cell. The format panel uses the selected substring. Overlap preserves the surrounding runs.
+
+All 13 workbook-session tests passed after the guard change. They cover stable handles, calculations, names, refusal, undo, redo, exported workbooks and Unicode boundaries. Chrome in files-in-our-app.test.ts moved a column and applied bold to a selection. MCP reversed the column move and cleared a style while preserving adjacent italics. Check drawing anchors, hyperlinks, native Excel and moves past the final column separately.
+
+### S1 · SH-01, SH-03–08, SH-11–13 and SH-65 · 7c8341c
+
+All five cases in checks/src/engines/authoring.test.ts passed on SDK workbooks and XLSX output. They cover independent sheet copies, recalculation and order, sizing, cell spans, panes, nested outlines, pasting by attribute, bidirectional fill, text direction, formats and a note. These checks cover only the exercised examples.
+
+### Release checks · 9831bf2
+
+Types and lint passed. The full run passed 6,524 of 6,530 tests in 515 files. Two browser cases found overlapping PDF choices. Four tests reported missing controls or fixtures for deck edits. The local package build produced eight archives and a Linux ARM64 image. The package checks passed 70 smoke, 21 restore and five guide cases. These results precede the S1 changes.
+
+The fixes in 0daa7ac, ff2ea27 and c3274ed restored one PDF choice and added edit builders and exhaustive fixtures. A refused move across a region became a separate negative case. A valid move now exercises history. The focused rerun passed 1,226 of 1,227. After correcting the expectation that moving a row has no typing target, all five spreadsheet collaboration cases passed. The full check still needs to run again.
+
+### S1 · SH-09 · 03013d82 → 2dc98c7
+
+The former SDK ignored the filter and HTTP refused find. WorkbookSession.objects and fetch now share a filter in sheet/src/read/objects.ts over populated cells, including formulas, raw results and displayed numbers. The existing global search index keeps its exclusion of calculated numbers. HTTP and MCP continuation tokens include the query, role, place and revision.
+
+All 43 focused checks passed across workbook-session, inspect-objects, what-agents-read and what-viewers-reach. A sparse workbook search found a result at row 999999. Two replacements recalculated 25% to 50% and undo restored 25%. A viewer retrieved a calculated result. A changed filter or revision invalidated the prior service page. The local SDK caller must check the revision before reusing positions. Dense-sheet cost and full editor parity remain open.
+
+Next implement insertion and replacement of workbook pictures in SH-14 and drawing objects in SH-15. Recheck native Office output and the remaining release holds.

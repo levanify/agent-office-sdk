@@ -1,13 +1,13 @@
 ID,Scope,Feature IDs,Plan line,Implementation,Local evidence,Desktop Office
 TC01,Simple and stacked columns or bars,SL-32 SL-33 SH-55,1058,unassessed,,unverified
-TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,unassessed,,unverified
+TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,partial,362e0ab zero totals leave gaps with warnings. Explicit bases remain open.,unverified
 TC03,Clustered columns or bars,SL-32 SL-33 SH-55,1060,unassessed,,unverified
 TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,partial,"chart-specimens.mjs grouped shapes and source column charts · TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
 TC05,Build-down waterfall,SL-32 SL-33 SH-55,1062,partial,"TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
 TC06,Mekko with units,SL-32 SL-33 SH-55,1063,partial,"TC06–07 a55ce37 area, widths, native groups, paste and undo. Snapshot only.",unverified
 TC07,Percentage Mekko or Marimekko,SL-32 SL-33 SH-55,1064,partial,"TC06–07 a55ce37 area, widths, native groups, paste and undo. Snapshot only.",unverified
-TC08,Stacked area,SL-32 SL-33 SH-55,1065,unassessed,,unverified
-TC09,Percentage area,SL-32 SL-33 SH-55,1066,unassessed,,unverified
+TC08,Stacked area,SL-32 SL-33 SH-55,1065,partial,"29917df missing layers, gap and interpolation. Native behavior remains open.",unverified
+TC09,Percentage area,SL-32 SL-33 SH-55,1066,partial,"362e0ab and 29917df missing layers, zero bases, linked refresh and undo.",unverified
 TC10,Line and rotated profile,SL-32 SL-33 SH-55,1067,unassessed,,unverified
 TC11,Combination,SL-32 SL-33 SH-55,1068,unassessed,,unverified
 TC12,Pie and doughnut,SL-32 SL-33 SH-55,1069,unassessed,,unverified
