@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { isRefusal, type Refusal } from '@office/core'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -49,4 +50,23 @@ it('N05 S11 gets visible pivot totals by their field and member even after sorti
   expect(answers(book)).toEqual([16, 16, '#REF!', 16, '#REF!', '#REF!', '#REF!'])
   value(book.undo())
   expect(answers(book)).toEqual(expected)
+})
+
+it('N22 S11 reads the visible results of an imported row-only report by field name without taking over the native cache', async () => {
+  const bytes = await readFile(new URL('../../../../reference/apache-poi/test-data/spreadsheet/54436.xlsx', import.meta.url))
+  const book = value(workbooks.importOffice(new Uint8Array(bytes), 'Categories.xlsx', host()))
+  const values = [
+    ['=GETPIVOTDATA("Score",A8,"Category","Category 2")'],
+    ['=GETPIVOTDATA("Sum of Score",B9)'],
+    ['=GETPIVOTDATA("Sum of Score",A8,"Category","Missing")'],
+    ['=GETPIVOTDATA("Sum of Score",A8,"Other","Category 1")'],
+    ['=GETPIVOTDATA("Sum of Score",A8,"category","category 1")'],
+  ]
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!E1', values }]))
+  const answers = (session: typeof book) => value(value(session.range('Sheet1!E1:E5')).read()).cells.map((row) => row[0]?.error ?? row[0]?.value)
+  const expected = [12, 15, '#REF!', '#REF!', 3]
+  expect(answers(book)).toEqual(expected)
+  expect(answers(workbooks.open(value(book.save()), host()))).toEqual(expected)
+  const again = value(workbooks.importOffice(value(book.exportOffice()).bytes, 'Categories.xlsx', host()))
+  expect(answers(again)).toEqual(expected)
 })
