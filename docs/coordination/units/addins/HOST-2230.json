@@ -29,11 +29,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "bdf74f1e7e5d5140edfa13ac0ac029bccfcd850c24358e2ea05fb3d6bd7c829b"
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "160edffc79b70f29ea720d395311537a6c6c4892c64e8b3b9b7641f78fc796cb"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     }
   ],
   "tests": [
@@ -67,7 +67,7 @@
     "Local API with injected authority and transaction provider. No external writes, persistent destination history, live Decks targets, HTTP/MCP, native Excel, automatic mode or cloud reader. Durable idempotency and destination authorization depend on platform."
   ],
   "dependencies": [
-    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Connect the reporting group review to authenticated platform transactions and the pane, verify real Decks outputs, independent edits and multi-session recovery.",

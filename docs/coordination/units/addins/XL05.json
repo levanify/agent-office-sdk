@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "160edffc79b70f29ea720d395311537a6c6c4892c64e8b3b9b7641f78fc796cb"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     },
     {
       "path": "packages/office-addins/pane.css",
@@ -62,7 +62,7 @@
     "Disconnected local preview only. No authority, verified calculation freshness, remote publish, refresh, revert or installed transport."
   ],
   "dependencies": [
-    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Coordinate the live destination lease and conditional group commit with Platform and Charts.",

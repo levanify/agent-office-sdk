@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "bdf74f1e7e5d5140edfa13ac0ac029bccfcd850c24358e2ea05fb3d6bd7c829b"
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
@@ -52,7 +52,7 @@
     "Simulated host and local command approvals. No external link propagation, native retention, platform transport or durable multi-client conflict control verified."
   ],
   "dependencies": [
-    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify the duplicate and Save As flow in Excel with a trusted workbook identity provider and destination policy.",

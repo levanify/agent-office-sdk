@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "160edffc79b70f29ea720d395311537a6c6c4892c64e8b3b9b7641f78fc796cb"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
@@ -58,7 +58,7 @@
     "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
   ],
   "dependencies": [
-    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",

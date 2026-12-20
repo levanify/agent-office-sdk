@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/index.html",
-      "digest": "8149333f5269d3b9bf1500765b14da1549a323cbfde14d335ca3108511871cd5"
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
     },
     {
       "path": "packages/office-addins/pane.css",
@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "160edffc79b70f29ea720d395311537a6c6c4892c64e8b3b9b7641f78fc796cb"
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "bdf74f1e7e5d5140edfa13ac0ac029bccfcd850c24358e2ea05fb3d6bd7c829b"
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",
@@ -105,7 +105,7 @@
     "Date system unknown. Selection and native write are separate host calls. Superseded preview detection is pane-local."
   ],
   "dependencies": [
-    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Run isolated Mac and Windows Office probes and save/reopen from trusted development HTTPS. Verify native change handling and web separately.",
