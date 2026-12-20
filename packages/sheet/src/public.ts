@@ -56,6 +56,8 @@ import { setSheetView } from './edits/sheets/set-sheet-view.ts'
 import { removeTable } from './edits/tables/remove-table.ts'
 import { setPivot } from './edits/tables/set-pivot.ts'
 import { setTable } from './edits/tables/set-table.ts'
+import { moveAxes } from './edits/look/move-axes.ts'
+import { restoreAxes } from './edits/undo/restore-axes.ts'
 import { putBack } from './edits/undo/put-back.ts'
 import { cameBackTo } from './returned/came-back.ts'
 import { emptyWorkbook } from './file/empty-workbook.ts'
@@ -65,13 +67,13 @@ import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
     confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
-    deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
+    deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const sheet = defineType<WorkbookReader, Workbook>()({
-  name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
+  name: 'spreadsheet', inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
   edits: registered(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },

@@ -22,6 +22,16 @@ export function digits(view: SheetView, by: 1 | -1): void {
   const { style, cell } = view.look, value = shownValue(cell)
   restyle(view, { numberFormat: changeDigits(style.numberFormat, by, typeof value === 'number' ? String(value) : '') }, by > 0 ? 'Show more digits' : 'Show fewer digits')
 }
+export function moveLines(view: SheetView, of: 'rows' | 'columns', direction: 1 | -1): void {
+  const choice = view.state.choice
+  if (choice.picks.length !== 1) { view.say('Select one continuous range to move'); return }
+  const box = boxOfPick(currentPick(choice)), rows = of === 'rows'
+  const start = rows ? box.fromRow : box.fromColumn, end = rows ? box.toRow : box.toColumn
+  const before = direction === 1 ? end + 2 : start - 1
+  if (before < 1 || before > view.sheet[of].length) { view.say('This move reaches the edge of the sheet'); return }
+  const dest = rows ? { ...box, fromRow: before, toRow: before } : { ...box, fromColumn: before, toColumn: before }
+  view.edit([{ edit: 'moveAxes', range: addressOfBox(view, box, of), before: addressOfBox(view, dest, of) }], 'Move ' + of)
+}
 export function insertLines(view: SheetView, of: 'rows' | 'columns'): void {
   const edits = [...view.state.choice.picks].map(boxOfPick).sort((a, b) => (of === 'rows' ? b.fromRow - a.fromRow : b.fromColumn - a.fromColumn)).map((box): RawEdit => (of === 'rows' ? insertRows(addressOfBox(view, { ...box, toRow: box.fromRow }, 'rows'), count(box, of)) : insertColumns(addressOfBox(view, { ...box, toColumn: box.fromColumn }, 'columns'), count(box, of))))
   view.edit(edits, of === 'rows' ? 'Insert rows' : 'Insert columns')

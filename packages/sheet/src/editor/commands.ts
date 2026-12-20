@@ -1,7 +1,7 @@
 import type { IconName } from '@office/draw/editor'
 import type { CellStyle } from '../model/style.ts'
 import { wordsOfCell } from './cell-words.ts'
-import { addressesOf, deleteHere, deleteLines, digits, fillFrom, freeze, groupLines, insertHere, insertLines, quickTotals, refont, restyle, showLines, sortBy, sumHere, toggleFilter } from './command-edits.ts'
+import { addressesOf, deleteHere, deleteLines, digits, fillFrom, freeze, groupLines, insertHere, insertLines, moveLines, quickTotals, refont, restyle, showLines, sortBy, sumHere, toggleFilter } from './command-edits.ts'
 import { copyFrom, pasteHere } from './copying.ts'
 import { regionAround } from './moves.ts'
 import { clearCells, mergeCells, recalculate, setReferences } from './raw-edits.ts'
@@ -73,6 +73,10 @@ export const commands = {
   fillDown: { says: 'Fill down', keys: ['Mod+D'], run: (v: SheetView) => { fillFrom(v, 'down') } },
   fillRight: { says: 'Fill right', keys: ['Mod+R'], run: (v: SheetView) => { fillFrom(v, 'right') } },
   selectAll: { says: 'Select everything', keys: ['Mod+A'], looksOnly: true, run: wholeSheet },
+  rowsUp: { says: 'Move rows up', run: (v: SheetView) => { moveLines(v, 'rows', -1) } },
+  rowsDown: { says: 'Move rows down', run: (v: SheetView) => { moveLines(v, 'rows', 1) } },
+  columnsLeft: { says: 'Move columns left', run: (v: SheetView) => { moveLines(v, 'columns', -1) } },
+  columnsRight: { says: 'Move columns right', run: (v: SheetView) => { moveLines(v, 'columns', 1) } },
   insertRows: { says: 'Insert rows above', run: (v: SheetView) => { insertLines(v, 'rows') } },
   insertColumns: { says: 'Insert columns before', run: (v: SheetView) => { insertLines(v, 'columns') } },
   insertCellsDown: { says: 'Insert cells and move the others down', keys: ['Mod+Shift+='], run: (v: SheetView) => { insertHere(v, 'down') } },

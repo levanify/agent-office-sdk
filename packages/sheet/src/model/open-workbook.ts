@@ -165,6 +165,9 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return before
   }
   #inheritedLook(): void { this.#movedBeside.add('looks'); if (this.#calculation.precisionAsShown) this.#everything = true }
+  readonly exchange = (id: SheetId, axis: 'rows' | 'columns', start: number, middle: number, end: number): void => {
+    this.#lines(id)[axis].exchange(start, middle, end)
+  }
   readonly insertRows = (id: SheetId, before: RowKey, runs: readonly Run<'RowKey'>[]): readonly Run<'RowKey'>[] => this.#lines(id).rows.insert(before, runs)
   readonly insertColumns = (id: SheetId, before: ColumnKey, runs: readonly Run<'ColumnKey'>[]): readonly Run<'ColumnKey'>[] => this.#lines(id).columns.insert(before, runs)
   readonly removeRows = (id: SheetId, runs: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean): void => this.#lines(id).rows.remove(runs, fill, forget)

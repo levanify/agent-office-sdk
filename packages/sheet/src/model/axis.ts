@@ -49,6 +49,21 @@ export class Axis<Name extends string> implements AxisReader<Name> {
     const run = this.#find(key)
     return run === undefined ? undefined : run.gone !== true ? key : this.keyAt(way === 'down' ? run.start : run.start - 1)
   }
+  readonly exchange = (start: number, middle: number, end: number): void => {
+    const groups: Run<Name>[][] = [[], [], [], []]
+    for (const run of this.#all) {
+      let at = run.start, offset = 0
+      for (const [i, until] of [start, middle, end, this.#length + 2].entries()) {
+        if (at >= until) continue
+        const count = run.gone === true ? run.count : Math.min(until - at, run.count - offset)
+        groups[i]?.push(part(run, this.#of(run.first + offset), this.#of(count)))
+        offset += count
+        if (offset === run.count) break
+        at += count
+      }
+    }
+    this.#set([0, 2, 1, 3].flatMap((i) => groups[i] ?? []))
+  }
   readonly insert = (before: LastingNumberOf<Name>, runs: readonly Run<Name>[]): readonly Run<Name>[] => {
     const fresh = runs.filter((run) => this.#find(run.first) === undefined), back = runs.filter((run) => this.#find(run.first) !== undefined)
     for (const run of back) this.#mark(run, (r) => ({ first: r.first, count: r.count }))
