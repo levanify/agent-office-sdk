@@ -22,7 +22,7 @@ const none: ReadonlySet<number> = new Set()
 export function keyNamed(all: readonly number[], labels: RowLabels, wanted: string | number, hidden = none): number | Refusal<Wrong> {
   const places = all.flatMap((key, i) => (hidden.has(key) ? [] : [i])), keys = places.map((i) => all[i] ?? 0)
   if (typeof wanted === 'number' && Number.isInteger(wanted) && keys[wanted - 1] !== undefined) return keys[wanted - 1] ?? 0
-  const headed = withHeadings(labels), text = plain(String(wanted)), found = all.filter((key, i) => !hidden.has(key) && (plain(labelTextsOf(headed, i, false)) === text || plain(String(labels.levels[0]?.[i] ?? '')) === text)), [first] = found
+  const headed = withHeadings(labels, 'identity'), text = plain(String(wanted)), found = all.filter((key, i) => !hidden.has(key) && (plain(labelTextsOf(headed, i, false)) === text || plain(String(labels.levels[0]?.[i] ?? '')) === text)), [first] = found
   if (first !== undefined && found.length === 1) return first
   return refuse('invalid', found.length > 1 ? `${found.length} rows are called "${wanted}". Give the number of the row instead, such as 3` : `There is no row "${wanted}". This chart has ${keys.length} rows: ${places.slice(0, 12).map((place, i) => [labelTextsOf(headed, place, false), String(i + 1)].find((t) => t !== '')).join(', ')}`)
 }

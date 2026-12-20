@@ -43,7 +43,7 @@ const cleanName = (name: Name | undefined): Name | undefined => (name === undefi
 
 const nameOfRow = (labels: RowLabels, i: number): string | undefined => { const all = labels.levels.map((l) => l[i] ?? null); return all.every((v) => v === null) ? undefined : JSON.stringify(all.map((v) => (v === null ? null : String(v)))) }
 export function keptKeys(before: Rows, labels: RowLabels, count: number, next: number): { readonly keys: readonly number[]; readonly next: number } {
-  const prior = withHeadings(before.labels), incoming = withHeadings(labels)
+  const prior = withHeadings(before.labels, 'identity'), incoming = withHeadings(labels, 'identity')
   const known = new Map<string, number>(), twice = new Set<string>()
   for (const [i, key] of before.keys.entries()) {
     const name = nameOfRow(prior, i)

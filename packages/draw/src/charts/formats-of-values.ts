@@ -31,14 +31,23 @@ export function movedFormats(data: Formats, values: readonly Value[], cameFrom: 
 export const shown = (value: Value, format: string, from1904: boolean): string => (typeof value === 'number' ? formatNumber(value, format, { date1904: from1904 }).text.trim() : value ?? '')
 export const shownAt = (data: Data, row: number, from1904: boolean): string => shown(data.values[row] ?? null, formatAt(data, row) ?? general, from1904)
 export const formatOf = (look: NumberLook | undefined, linked: string | undefined): string => (look === undefined || (look.linked && linked !== undefined) ? linked ?? general : look.code)
-export function withHeadings(labels: RowLabels): RowLabels {
+export function withHeadings(labels: RowLabels, use: 'identity' | 'display'): RowLabels {
   if (labels.kind !== 'levels') return labels
+  const leaves = labels.levels[0] ?? [], repeated = new Set<Value>()
+  if (use === 'display') {
+    const seen = new Set<Value>()
+    for (const leaf of leaves) {
+      if (seen.has(leaf)) repeated.add(leaf)
+      seen.add(leaf)
+    }
+    if (repeated.size === 0) return labels
+  }
   const levels = labels.levels.map((level, i) => {
     if (i === 0) return level
     let heading: Value = null
-    return level.map((value) => {
+    return level.map((value, row) => {
       if (value !== null && value !== '') heading = value
-      return heading
+      return use === 'identity' || repeated.has(leaves[row] ?? null) ? heading : value
     })
   })
   return { ...labels, levels }

@@ -106,7 +106,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   if (opened === undefined) return undefined
   if (opened.kind === 'kept') return { ...nothing, why: opened.why }
   const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
-  const headings = rows === undefined ? undefined : withHeadings(rows.labels)
+  const headings = rows === undefined ? undefined : withHeadings(rows.labels, 'display')
   const names = rows === undefined || headings === undefined ? [] : rows.keys.map((_, i) => headings.kind === 'none' ? String(i + 1) : labelTextsOf(headings, i, spec.from1904))
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
