@@ -1,0 +1,57 @@
+{
+  "id": "CHAT-INSPECT",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/CHAT-INSPECT.md",
+  "sources": [
+    {
+      "path": "app/src/server/example-agent.ts",
+      "digest": "bdf8f1bf36281f8d68eb8a79849771f3fb30a56f194ff01b23e176182bb6b6ce"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U05 keeps stale and foreign selections out of provider input [cap:CHAT-INSPECT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "permissions",
+        "invalid",
+        "isolation",
+        "http"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "a07449a4db32b19199355cdc2b3af6b967e992ed",
+    "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+    "title": "U05 withholds stale text from the chat stream when the selected value changes during inference [cap:CHAT-INSPECT]",
+    "assertion": "AssertionError: expected [ 'request', 'text' ] to deeply equal [ 'request', 'error' ]",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "4aed276016796c8d472081e808c121ad75388b5d",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision.",
+  "limitations": "Synthetic Responses only. A newer revision is possible after the final read.",
+  "dependencies": [
+    "WORK-I1",
+    "GROUP-U12"
+  ],
+  "nextAction": "Check access revocation during a delayed provider response.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ]
+}
