@@ -485,3 +485,29 @@ When an imported formula points directly to another workbook, use `setOutsideLin
 ```
 
 Use `updateLinks` with the link IDs or `"links":"all"` to refresh. A failed refresh leaves the previous numbers in place. Check the refusal before relying on them.
+
+### Check sources before trusting a result
+
+On a local workbook session, call `sources()` to distinguish saved external references in `outside` from active local `links`. Every local link gives its saved display and revision. A lookup may return current, changed, unconfirmed, gone or not_checked_yet. Inspect the status again after a refresh. An update of all links can skip an inaccessible source. An individual link ID requests an explicit result.
+
+### Fit a series or show error bars
+
+Select an ordinary unstacked chart in Sheets or Decks and open Series. Linear trendline and Error bars use the selected series. Fixed amounts and percentages apply on each side. For individual amounts enter one nonnegative distance per point, including blank points, in source order.
+
+```json
+{"edit":"setSeries","chart":"Sheet1!Chart 1","series":"Sales","fit":"linear","errors":{"minus":[1,0,3],"plus":[1,2,4]}}
+```
+
+Use `{"percent":5}` for five percent or `{"fixed":2}` for two units. Set `fit` or `errors` to null to remove that setting. These edits replace value-axis error amounts. Recheck individual amounts after adding rows.
+
+### Count a sample
+
+In Sheets choose Insert, Chart, then Histogram or Pareto. Give one row or column with the observations. Define a bin count or enter upper bounds in increasing order. With bounds of 0 and 3, the three bins contain values up to 0, values above 0 through 3, and values above 3.
+
+```json
+{"edit":"addChart","on":"Sheet1!E2","kind":"column","snapshotBins":[0,3],"data":{"series":[{"values":"Sheet1!A1:A6"}]}}
+```
+
+Use `combo` for descending frequencies with a cumulative percentage line. Use a number in `snapshotBins` for equal-width bins. The chart is an editable snapshot. Recreate it when the sample changes. A linked external file cannot be used as a snapshot source.
+
+The drawing SDK exposes `distributionOf(values, { bins: [0, 3], median: 'include' })`. It counts finite numbers only. The default quartile policy excludes the median of odd samples from both halves. The include policy uses it in both. Whiskers end at the most extreme observations within 1.5 interquartile ranges of the quartiles.

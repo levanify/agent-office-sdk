@@ -445,4 +445,34 @@ At a62c355, before the pivot, name and link changes above and below, `pnpm check
 
 The first mapped edit failed on an unknown rangeMap. The sheet edit in `edits/data/set-outside-links.ts` and mapping in `changing/outside-books.ts` now resolve direct external cell references against accessible local sources. The 19 cases in `changing/awkward-cells.test.ts` include a moved rectangle, coverage, conflicting rectangles, unconfirmed and missing values, failed refresh and undo. The focused run passed 513 tests in eight files. In `checks/src/beside-chat/workbook-source.test.ts`, MCP remapped an imported XLSX reference to C6. HTTP read 57 and 58, refreshed after a source edit and MCP read 81 and 82. Types and lint passed. The contract check found zero breaks and 252 review items.
 
-Next expose source freshness through the local SDK and test offline reads. Editor mapping, automatic jobs, mixed external formulas and independent Office validation remain open. Only eligible local artifacts are resolved. There is no external network fetch.
+Automatic jobs, mixed external formulas and independent Office validation remain open. Only eligible local artifacts are resolved. There is no external network fetch.
+
+### F4 · SH-47 editor and SDK
+
+The initial SDK test failed because the session had no sources method. The report now uses the same revision and location logic as refresh, with a distinct unconfirmed state for old results or changed labels. See `draw/src/changing/following.ts` and `sheet/src/sdk/workbook-session.ts`. The 17 cases in `checks/src/engines/workbook-session.test.ts` cover a saved snapshot, a missing source, an offline read with unchanged revision and value, refresh from 12 to 28, undo and disposal.
+
+In the editor, the first browser run could not find Add mapping. The new controls in `sheet/src/editor/file-dialogs.tsx` and `raw-edits.ts` share rectangle validation from `changing/outside-books.ts` and the limit in `edits/data/set-outside-links.ts`. The browser and changing tests passed 20 cases across two files. Chrome refused two cells for a single original cell and MCP saw 57 and 58 after the corrected selection. The browser exercised a test server with edits announced locally. No production announcement was changed.
+
+### C1 · SH-60 linear fit and errors
+
+The original setSeries rejected both keys. New inputs in `draw/src/edits/chart/set-series.ts` and `charts/change-look.ts` write native [trendline](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.charts.trendline) and [error bar](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.charts.errorbars) elements through `charts/series-analysis.ts`. The value domain includes interval endpoints in `chart-scales.ts` and `plot-space.ts`. Rendering in `draw-chart.ts` and `draw-axes.ts` keeps the source index through empty observations. The read description and panel live in `chart-says.ts`, `editor/chart-panel/chart-facts.ts` and `series-part.tsx`.
+
+The first reorder kept the old interval sequence. The fixes in `change-data.ts` and `placed-cells.ts` follow point IDs on a reorder or source deletion. New points get zero paired amounts. A repeat fit initially replaced unrelated imported fits and their captions. After the fix, 26 cases in `draw-chart.test.ts` passed including the imported exponential and labelled linear fits, geometry, missing points, unsupported series and clearing. The combined panel and rendering run before that last regression passed 35 cases. The first catalog run measured 46,030 against the 46,000 limit. Shorter series descriptions restored the check, with all 44 cases in that run passing.
+
+In `checks/src/beside-chat/chart-analysis.test.ts`, a double click opened the chart in Chrome. The editor refused incomplete pairs and saved valid ones. The downloaded spreadsheet contained the native trendline and custom amounts. MCP changed these to 7 percent and HTTP cleared both settings. This was a local announced test server. Desktop Office results are pending. The fit is linear and supports unstacked ordinary series and scatter plots. The errors are numeric amounts along the value axis. Source-cell ranges, other error models, prediction intervals and non-linear fit editing remain open. An imported error type that cannot be drawn is reported in the preview.
+
+The SDK case in `checks/src/engines/chart-analysis.test.ts` checks that a rejected pair leaves the original XML untouched, undo and redo recover the exact chart XML and the edited XLSX can be reopened. A broad run passed 264 of 265 tests during the change to imported trends. With the fix and the SDK case, the repeat passed 266 of 266 across 25 files in 163.60 seconds. The three type checks and lint passed. The contract check identified zero breaking changes and 267 review items.
+
+### C2 · SH-58 sample distributions
+
+The pure SDK entry point `distributionOf` in `draw/src/charts/distribution.ts` and `draw/src/public.ts` takes an unsorted sample, numeric bin count or explicit upper bounds, and a median inclusion rule. It reports excluded observations, interval counts, stable cumulative shares, quartiles, whiskers and outliers. The independent scan in `distribution.test.ts` compares every interval for 80 sparse inputs. Other vectors cover duplicate endpoints, signed data, a singleton, invalid limits and odd-sized samples under both quartile policies.
+
+The shared path in `draw/src/changing/charts-made.ts` and `edits/chart/add-chart.ts` turns a single local sample into a native column or combination chart. Sheet controls in `editor/further-dialogs.tsx` and `raw-edits.ts` label the snapshot and reject invalid limits. The first Chrome test could not select Histogram. With that control, `checks/src/beside-chat/distribution.test.ts` exported counts of 2, 1 and 3. MCP added a Pareto snapshot. Editing the sample through HTTP left both exports unchanged. A separate slide test checks counts 5, 4 and 3 and cumulative percentages 41.7, 75 and 100. The first spacing test found a 50 percent column gap. Histograms now use zero gap.
+
+Snapshots deliberately keep the calculated counts, with no source link. Full live updates, categorical Pareto thresholds in CP04, a true box plot, native chart extensions and desktop verification remain open. Next work on SH-58 and CP04 should track identity when categories change order.
+
+The repeated distribution suite passed 52 cases across six files in 48.27 seconds. Lint and all three type targets passed. The contract reported zero breaking changes and 277 items requiring review.
+
+### Release check · 3635c4d
+
+The customer run passed 6,687 of 6,688 tests across 530 files. N22 failed again in the isolated public workbook check. The Apache POI fixture 54436.xlsx stored 3 in A14, but the new GETPIVOTDATA path classified the result as saved. This is a single-axis native pivot. No expected answers or exceptions were changed. The release record shows 86 proven, one open, 70 awaiting Office and 84 awaiting owner review. The packages at this revision passed 70 smoke, 21 restore and 5 guide cases.

@@ -12,7 +12,7 @@ At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs co
 
 At c6089bf the customer run passed 6,633 of 6,635 tests. C07 and R07 timed out. They passed separately with one worker. The release record remains red. Local packages passed 70 smoke, 21 restore and 5 guide checks. Subsequent work through 4a4c213 added editable sparklines and workbook structure rules and fixed a missing worksheet permission check for linked pivots. A focused run passed 516 tests in 10 files. The new commands still require owner review before announcement.
 
-At a62c355 all 6,671 tests in 521 files passed with rules, types, lint and known gap checks. The local packages passed 70 smoke, 21 restore and 5 guide checks. Subsequent targeted checks covered moving pivots, range sources, reusable results, GETPIVOTDATA, linked timelines, scoped names, function import and linked workbook refresh. See the [run record](coverage/README.md) for separate verification and known limits. The extended ledger currently has one implemented row, 90 partial and 315 unassessed.
+At a62c355 all 6,671 tests in 521 files passed with rules, types, lint and known gap checks. The local packages passed 70 smoke, 21 restore and 5 guide checks. Subsequent targeted checks covered moving pivots, range sources, reusable results, GETPIVOTDATA, linked timelines, scoped names, function import and linked workbook refresh. See the [run record](coverage/README.md) for separate verification and known limits. The extended ledger currently has one implemented row, 92 partial and 313 unassessed.
 
 The 073f720 local packages passed 70 smoke, 21 restore and 5 guide cases. Later work covers duplicate removal and range validation. Check the expanded ledger separately from the original release gates.
 
@@ -111,3 +111,7 @@ The known limits of each part are listed where the part is described: [spreadshe
 The owner approved the original 13 exceptions and scoped access to internals for local checks. [The exception list](../exceptions.json) now has 10 product and 14 test entries through 31 December 2027. One obsolete entry was removed. Test imports are limited to named modules.
 
 Commercial rights to the licensed research remain unresolved. No licensed workbooks are distributed. A public service still needs hosting accounts, a domain, a name, prices and licence terms. Further interoperability evidence needs representative add-in models, decks and reports. No commit hooks, scheduled runs or paid agent jobs were enabled.
+
+## Workbook sources and chart analysis
+
+The 3635c4d local package checks passed 70 smoke, 21 restore and 5 guide cases. Later targeted checks cover the editor and local SDK for linked workbooks, linear fits, and fixed, percentage and paired error bars. Histogram and Pareto snapshots are also available. A distribution summary in the SDK includes whiskers and outliers. Editable box plots remain open. The [coverage record](coverage/README.md) separates these checks from native Office validation.
