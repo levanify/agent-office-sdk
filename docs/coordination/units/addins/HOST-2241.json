@@ -1,0 +1,83 @@
+{
+  "id": "HOST-2241",
+  "specification": "docs/coordination/units/addins/HOST-2241.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/native-chart.ts",
+      "digest": "4035366ddb83aeecef4dcc691a17289560927d866e2f402279f6280cbbe36d88"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "f43a3a9af6b0fe69f34407e9b11fb58fa22d3a541f1c5b823de3f1c7bf84f4f9"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "065a14295a1b9ec81edd9bf9e26641cbe35d9bc521360419c61300195cc704b7"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "0a4855b1d7c0c79500f11c638795b5d35fa466511952dd2984766d6c6ab85a93"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "35633804a702167db8d15a7ea1bfb68786759f18e2d7e4c1263031725087aee0"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/native.test.ts",
+      "title": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]",
+      "digest": "c4e33a1101f4f124d86627bfd3bb7ff5555aa57fc2574a88cf8d253da2b2275e",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "XYScatter with equal X and incomplete bubble ranges"
+  ],
+  "limitations": [
+    "Synthetic Excel calls, no native Excel launch or sideload. SDK file import is independent of Office. No manual denominators, combination chart, labels, native history or fit controls."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual Office interpretation, captured native edits and saved object identity through main.",
+  "redProof": {
+    "id": "HOST-2241",
+    "kind": "red",
+    "build": "8075362292f242fbfac01134a66e44be484f97d1",
+    "file": "packages/office-addins/src/excel/native.test.ts",
+    "title": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]",
+    "actual": "AssertionError: expected { name: 'Object 1', …(1) } to match object { chartType: 'XYScatter' }",
+    "expected": "chartType: 'XYScatter'",
+    "fixture": "XYScatter with equal X and incomplete bubble ranges",
+    "run": "native-red"
+  },
+  "redHistory": [
+    {
+      "commit": "8075362292f242fbfac01134a66e44be484f97d1",
+      "assertion": "Excel returned ColumnClustered for the requested chart type."
+    }
+  ],
+  "red": {
+    "commit": "8075362292f242fbfac01134a66e44be484f97d1",
+    "assertion": "AssertionError: expected { name: 'Object 1', …(1) } to match object { chartType: 'XYScatter' }",
+    "file": "packages/office-addins/src/excel/native.test.ts",
+    "title": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]"
+  }
+}

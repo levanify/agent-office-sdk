@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "417f7653588a4b5654c73f1baf00467a84f33806f996589fbd1d9203cf8582c6"
+      "digest": "35633804a702167db8d15a7ea1bfb68786759f18e2d7e4c1263031725087aee0"
     },
     {
       "path": "packages/office-addins/src/excel/approval.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "e1c3d3c7b64bdaa2d78b7df4f90b89fc8fd3a6b19f93e9889e4ea09952e73a82"
+      "digest": "f43a3a9af6b0fe69f34407e9b11fb58fa22d3a541f1c5b823de3f1c7bf84f4f9"
     }
   ],
   "tests": [
