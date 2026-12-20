@@ -81,7 +81,7 @@ describe('the rules of the codebase', () => {
       }
       const [code, out] = await node('packages/checks/run/lint.mjs', ...Object.keys(samples))
       expect(code).toBe(1)
-      const stopped = out.split('\n').filter((line) => line.includes('[one-door]')).map((line) => line.split(' ')[0]).sort()
+      const stopped = out.split('\n').filter((line) => line.includes('[one-door]')).flatMap((line) => line.split(' ', 1)).sort()
       expect(stopped).toEqual([engine + ':1', engine + ':2', engine + ':3', engine + ':4', server + ':1', server + ':2', server + ':3', database + ':2'].sort())
     } finally {
       for (const file of Object.keys(samples)) await rm(join(folder, file), { force: true })
