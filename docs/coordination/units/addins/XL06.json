@@ -4,6 +4,22 @@
   "stage": "partial",
   "sources": [
     {
+      "path": "packages/office-addins/package.json",
+      "digest": "6ccdfb3c51c1d875b8aa5e127564d11d776d7a424cc93b00f2ba231ec89c2e05"
+    },
+    {
+      "path": "packages/office-addins/src/model/standalone.ts",
+      "digest": "7c9a87d513bfd2150600ce517500b3c0efcfbbf859e1fc472f5dfcc5f1417854"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "1032fab9c940cc03369ed6db35947bb21acfc049bff1f139b3e6e4cdb20a6138"
+    },
+    {
+      "path": "packages/office-addins/src/model/publication.ts",
+      "digest": "6bf641a9617ee69ff4e18ca5058d3f2a9d3ec988cbb4b460f7fc2f0c4ebc8a3a"
+    },
+    {
       "path": "packages/office-addins/src/model/office.ts",
       "digest": "c956f845385226a77f68fb8a387bd8c48881e89ceed8cbe50aadfd58e518aa29"
     },
@@ -25,7 +41,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "c269cd7e94d5100dfe5db8f8abfe9e44d595135e29420a1ff82b12893f10b083"
     },
     {
       "path": "packages/office-addins/powerpoint.xml",
@@ -78,25 +94,43 @@
         "boundary",
         "discover"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/standalone.test.ts",
+      "title": "H09 updates a standalone PPTX native chart and keeps the approved rows through a second import [cap:XL06]",
+      "digest": "fb5e41562d72ee057b1a96f1b1a7cf92744d69489d52e37611148035884f970e",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "undo",
+        "redo",
+        "retry",
+        "export",
+        "import",
+        "persist",
+        "sdk"
+      ]
     }
   ],
   "results": {
-    "passed": 4,
+    "passed": 5,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill."
+    "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill.",
+    "Real standalone PPTX created, exported, imported, updated with setChartData, undone, redone and reimported via public Decks SDK. Monthly results contains May 125 and June 98. Independent note preserved. Hidden data excluded."
   ],
   "limitations": [
-    "No native PowerPoint, standalone PPTX, transport, distributed conflict, full PNG decoding or Office undo proof. Image fills remain static. Binding creation and collision checks are separate calls."
+    "No native PowerPoint, transport, distributed conflict, full PNG decoding or Office undo proof. Image fills remain static. Binding creation and collision checks are separate calls."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Main to run real PowerPoint with the isolated fixture. Coordinate standalone chart export and reimport with Charts and Deck.",
+  "next": "Main to run real PowerPoint with the isolated fixture. Main must register the @office/deck workspace:* development dependency in the lockfile and verify independent PowerPoint editing on installed clients.",
   "redProof": {
     "id": "XL06",
     "kind": "red",
@@ -112,6 +146,10 @@
     {
       "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
       "assertion": "Expected one PowerPoint inspection button, found none."
+    },
+    {
+      "commit": "83e975fe4c8d231ab3746394b8c53de67caa53f7",
+      "assertion": "PPTX imported but no standalone edit plan was available."
     }
   ],
   "red": {
