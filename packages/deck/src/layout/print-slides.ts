@@ -2,6 +2,7 @@ import { refuse, type Refusal, type SlideOutput } from '@office/core'
 import { drawText, layoutText, ParagraphCache, plainParagraph, rectangle, type FontBook, type Instruction, type PageDrawing, type Pages, type PlacedLine } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 import { notesOf } from '../model/notes.ts'
+import { printMaster } from '../model/print-master.ts'
 import { deckPages } from './pages.ts'
 
 const width = 612, height = 792, margin = 36, gap = 18
@@ -15,6 +16,18 @@ function fit(page: PageDrawing, x: number, y: number, w: number, h: number): Ins
 function textIn(text: string, x: number, y: number, w: number, fonts: ParagraphCache, size: number) {
   const paragraphs = text.split(/\r?\n/).map((part) => plainParagraph([{ text: part, font: { family: 'Arial', bold: false, italic: false }, size, colour: '#202933' }]))
   return layoutText(paragraphs, { frame: { x, y, width: w, height }, wrap: true, anchor: 'top' }, fonts)
+}
+function framed(pages: Pages, fields: ReturnType<typeof printMaster>, fonts: ParagraphCache): Pages {
+  const stamp = (text: string, y: number) => {
+    const field = textIn(text, margin, y, width - 2 * margin, fonts, 10)
+    return field.lines.length <= 1 ? field : textIn(text, margin, y, width - 2 * margin, fonts, 7)
+  }
+  const fieldsOnPaper = [stamp(fields.header, 12), stamp(fields.footer, height - 23)]
+  const printed = fieldsOnPaper.flatMap(drawText)
+  return { ...pages, page: (i) => {
+    const page = pages.page(i)
+    return page === undefined ? undefined : { ...page, instructions: [...page.instructions, ...printed], notExact: [...page.notExact, ...fieldsOnPaper.flatMap((field) => field.notExact)] }
+  } }
 }
 function handouts(slides: Pages, slots: number, fonts: ParagraphCache): Pages {
   const columns = slots === 2 ? 1 : 2, rows = slots / columns
@@ -84,10 +97,14 @@ export function printSlides(deck: DeckReader, fonts: FontBook | ParagraphCache, 
     },
   }
   switch (options.layout) {
-    case 'notes': return speakers(deck, slides, cache)
-    case 'handouts2': return handouts(slides, 2, cache)
-    case 'handouts4': return handouts(slides, 4, cache)
-    case 'handouts6': return handouts(slides, 6, cache)
+    case 'notes': {
+      const notes = speakers(deck, slides, cache)
+      return 'refused' in notes ? notes : framed(notes, printMaster(deck, 'notes'), cache)
+    }
+    case 'handouts': case 'handouts2': case 'handouts4': case 'handouts6': {
+      const fields = printMaster(deck, 'handout'), slots = options.layout === 'handouts' ? fields.slots ?? 4 : Number(options.layout.slice(-1))
+      return framed(handouts(slides, slots, cache), fields, cache)
+    }
     case undefined:
     case 'slides': return slides
   }

@@ -3,7 +3,7 @@ import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { answer, basis, id, next, page, staleNumbers, version } from '../define/fields.ts'
 
 const slideOutput = taking({
-  layout: z.enum(['slides', 'handouts2', 'handouts4', 'handouts6', 'notes']).optional().describe('PDF layout. Speaker notes require editor access.'),
+  layout: z.enum(['slides', 'handouts', 'handouts2', 'handouts4', 'handouts6', 'notes']).optional().describe('PDF layout. Speaker notes require editor access.'),
   includeHidden: z.boolean().optional().describe('Include hidden slides. Otherwise only visible slides print.'),
   numbers: z.array(z.int().positive()).min(1).max(500).optional().describe('One-based slide numbers in print order, without duplicates. Omit for all.'),
   background: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe('Replace the slide background with this solid colour.'),

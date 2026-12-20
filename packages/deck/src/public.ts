@@ -27,6 +27,7 @@ import { duplicateSlide } from './edits/slides/duplicate-slide.ts'
 import { moveSlides } from './edits/slides/move-slides.ts'
 import { setBackground } from './edits/slides/set-background.ts'
 import { setFooter } from './edits/slides/set-footer.ts'
+import { setPrintMaster } from './edits/slides/set-print-master.ts'
 import { setNotes } from './edits/slides/set-notes.ts'
 import { setSlide } from './edits/slides/set-slide.ts'
 import { addTable } from './edits/tables/add-table.ts'
@@ -51,7 +52,7 @@ import type { Deck, DeckReader } from './model/deck.ts'
 const registered = [
     rename, addPicture, cropPicture, replacePicture, addShape, arrangeShapes, copyShapes, deleteShapes,
     groupShapes, setPosition, setShapeStyle, addSlide, deleteSlides, duplicateSlide, moveSlides, setBackground,
-    setFooter, setNotes, setSlide, addTable, deleteTableColumns, deleteTableRows, insertTableColumns, insertTableRows,
+    setFooter, setNotes, setPrintMaster, setSlide, addTable, deleteTableColumns, deleteTableRows, insertTableColumns, insertTableRows,
     mergeTableCells, setTableCells, setTableLayout, replaceText, setHyperlink, setParagraphStyle, setTextStyle, setText,
     addChart, setChartData, addSeries, removeSeries, moveSeries, setSeries, setAxis, setFinanceParts, setChartText, setChartStyle, copyChart,
     linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource,

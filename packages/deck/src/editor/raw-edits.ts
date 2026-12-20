@@ -29,6 +29,7 @@ export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'de
 export const setSlide = (slide: string, to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null }): RawEdit => ({ edit: 'setSlide', slide, ...to })
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({ edit: 'setBackground', slides, background })
 export const setFooter = (to: { readonly slides?: readonly string[]; readonly number?: boolean; readonly date?: boolean | string; readonly text?: string | null }): RawEdit => ({ edit: 'setFooter', ...to })
+export const setPrintMaster = (kind: 'notes' | 'handout', fields: { readonly header?: string; readonly footer?: string; readonly slots?: number }): RawEdit => ({ edit: 'setPrintMaster', kind, ...fields })
 export const setNotes = (slide: string, text: string): RawEdit => ({ edit: 'setNotes', slide, text })
 
 export const addTable = (slide: string, position: Box, rows: number, columns: number): RawEdit => ({ edit: 'addTable', slide, position: rounded({ ...position }), rows, columns })

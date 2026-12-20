@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Chosen, Colours, Empty, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
-import { setBackground, setFooter, setSlide } from './raw-edits.ts'
+import { printMaster } from '../model/print-master.ts'
+import { setBackground, setFooter, setSlide, setPrintMaster } from './raw-edits.ts'
 import { inkFor, useTheme } from './theme-ink.ts'
 
 export function SlidePanel({ view }: Open): ReactNode {
@@ -36,6 +37,14 @@ export function SlidePanel({ view }: Open): ReactNode {
       <Written says="Text" value={facts.footer ?? ''} off={off} hint="No text" onDone={(text) => { foot({ text: text.trim() === '' ? null : text }, false, 'Footer text') }} />
       <div className="ao-sides"><Press says="Use on every slide" look="plain" off={off} onPress={() => { foot({ number: facts.number, date: facts.date === undefined ? false : true, text: facts.footer ?? null }, true, 'Footer on every slide') }} /></div>
     </Part>
+    {canEdit ? (['notes', 'handout'] as const).map((kind) => {
+      const master = printMaster(view.deck, kind), name = kind === 'notes' ? 'Speaker notes' : 'Handouts'
+      return <Part key={kind} title={name + ' master'}>
+        <Written says={name + ' header'} value={master.header} off={off} hint="No header" onDone={(header) => { view.edit([setPrintMaster(kind, { header })], name + ' header') }} />
+        <Written says={name + ' footer'} value={master.footer} off={off} hint="No footer" onDone={(footer) => { view.edit([setPrintMaster(kind, { footer })], name + ' footer') }} />
+        {kind === 'handout' ? <Chosen says="Slides per handout" value={String(master.slots)} options={['2', '4', '6'].map((value) => ({ value, says: value }))} off={off} onChoose={(value) => { view.edit([setPrintMaster(kind, { slots: Number(value) })], 'Slides per handout') }} /> : null}
+      </Part>
+    }) : null}
     <Part title="Section">
       {facts.begins ? <><Written says="Name" value={facts.section ?? ''} off={off} onDone={(name) => { const [slide] = view.choice.slides; if (slide !== undefined && name.trim() !== '') view.edit([setSlide(slide, { section: name })], 'Rename a section') }} /><div className="ao-sides"><Press says="Join with the section before" look="plain" off={off} onPress={() => { const [slide] = view.choice.slides; if (slide !== undefined) view.edit([setSlide(slide, { section: null })], 'Remove a section') }} /></div></>
         : <><p className="ao-quiet">{facts.section === undefined ? 'This deck has no sections' : `In "${facts.section}"`}</p><div className="ao-sides"><Press says="Begin a section here" look="plain" off={off || !one} onPress={() => { view.openDialog('section') }} /></div></>}

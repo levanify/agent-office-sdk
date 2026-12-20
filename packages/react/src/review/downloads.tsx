@@ -46,6 +46,7 @@ export function Downloads({ id, kind, full, uploaded, place }: { readonly id: st
     { says: kind === 'deck' ? 'PDF including hidden slides' : 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
     ...kind === 'deck' ? [
       { says: 'Visible slides as PDF', onPress: () => { get({ format: 'pdf', slides: {} }) } },
+      { says: 'Handouts from master', onPress: () => { get({ format: 'pdf', slides: { layout: 'handouts' } }) } },
       ...(['handouts2', 'handouts4', 'handouts6'] as const).map((layout) => ({ says: 'Handouts · ' + layout.slice(-1) + ' per page', onPress: () => { get({ format: 'pdf', slides: { layout } }) } })),
       ...full ? [{ says: 'Speaker notes as PDF', onPress: () => { get({ format: 'pdf', slides: { layout: 'notes' } }) } }] : [],
       ...(['png', 'jpeg'] as const).map((encoding) => ({ says: 'Visible slides as ' + encoding.toUpperCase() + ' · ZIP', onPress: () => { get({ format: 'png', slides: {}, encoding, width: 1920 }) } })),

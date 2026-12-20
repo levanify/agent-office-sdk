@@ -5,7 +5,7 @@ export interface Reference { readonly type: string; readonly target: string; rea
 
 const types = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 export const relationTypes = {
-  slide: `${types}slide`, layout: `${types}slideLayout`, master: `${types}slideMaster`, notes: `${types}notesSlide`, notesMaster: `${types}notesMaster`, theme: `${types}theme`,
+  slide: `${types}slide`, layout: `${types}slideLayout`, master: `${types}slideMaster`, notes: `${types}notesSlide`, notesMaster: `${types}notesMaster`, handoutMaster: `${types}handoutMaster`, theme: `${types}theme`,
   image: `${types}image`, hyperlink: `${types}hyperlink`, chart: `${types}chart`, chartWorkbook: `${types}package`, chartShapes: `${types}chartUserShapes`, customXml: `${types}customXml`, customXmlSettings: `${types}customXmlProps`, tableStyles: `${types}tableStyles`,
   presentation: `${types}officeDocument`, coreProperties: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', appProperties: `${types}extended-properties`,
 } as const

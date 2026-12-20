@@ -1,4 +1,5 @@
-import { isRefusal, placeFrom, type Place, type Refusal, type Role } from '@office/core'
+import { printMaster } from '../model/print-master.ts'
+import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -30,6 +31,11 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && (ask.place === 'Notes Master' || ask.place === 'Handout Master')) {
+    if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can inspect print templates')
+    const kind = ask.place === 'Notes Master' ? 'notes' : 'handout'
+    return { objects: [{ id: kind + 'Master', place: ask.place, kind: 'printMaster', text: JSON.stringify(printMaster(deck, kind)) }], marks: new Map() }
+  }
   switch (ask.what) {
     case 'outline': {
       const all = outlineOf(deck, ask.place)
