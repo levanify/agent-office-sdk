@@ -75,7 +75,8 @@ export function gammaDistribution(desk: Desk, observation: number, shape: number
   const x = observation / scale
   if (!Number.isFinite(x)) return cumulative === true ? 1 : 0
   const logX = x < leastNormal ? logarithm(observation) - logarithm(scale) : logarithm(x)
-  return cumulative ? probability(desk, shape, x, logX, cumulative === true) : exponent(logKernel(shape, x, logX) - logarithm(observation))
+  if (cumulative === false) return exponent(logKernel(shape, x, logX) - logarithm(observation))
+  return probability(desk, shape, x, logX, cumulative === true)
 }
 
 export function poissonAt(desk: Desk, x: number, mean: number, cumulative: boolean) {
