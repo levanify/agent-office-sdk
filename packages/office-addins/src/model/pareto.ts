@@ -21,7 +21,13 @@ export interface ParetoPlan {
 }
 
 export function pareto(snapshot: Selection, input: unknown): ParetoPlan | Refusal {
-  const parsed = recipe.safeParse(input)
+  if (typeof input === 'string' && input.length > 4096) return refuse('invalid', 'Choose a smaller saved recipe.')
+  let parsed
+  try {
+    parsed = typeof input === 'string' ? recipe.safeParse(JSON.parse(input)) : recipe.safeParse(input)
+  } catch {
+    return refuse('invalid', 'The saved recipe is unreadable.')
+  }
   if (!parsed.success) return refuse('invalid', 'Choose two fields and a threshold from 0 to 100%.')
   const definition = parsed.data
   const field = (name: string) => snapshot.fields.findIndex((item, index) => item.heading === name && snapshot.hiddenColumns[index] === false)
