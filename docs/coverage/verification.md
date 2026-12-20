@@ -114,3 +114,18 @@ The structural audit found no errors across 1,447 IDs. The [claims](claims.json)
 | Office companions | All 49 focused cases passed in 20 files with clean package lint. Sixteen prior red receipts remain historical after test file changes. Current proofs match the current test bytes. Simulated Excel and PowerPoint behavior, local previews and browser tests leave installation, authenticated publication and live native validation open. |
 
 These are overlapping focused checks. The latest integrated customer release, performance and package runs are still pending. Previous Office differences, installation requirements and owner review holds remain in force.
+
+## 20 December · aa169d21
+
+The structural check found zero errors across 1,447 entries. The registry holds 1,758 links between capabilities and cases. There are 727 partial claims and 720 unassessed entries. All remain on hold. The 406 product rows are a subset. The [dashboard](../coordination/dashboard.md) retains their separate counts.
+
+| Subject | Reproduction and verification |
+| --- | --- |
+| Sheets | The final preimplementation replay at c9213be4 reproduced 44 failing comparisons including the six additional counting cases beyond the initial 38. Integration through 58400727 passed 905 tests in 50 files, types and lint. The 57 units include 56 additional formula names and WORK-F1. |
+| Excel | Compared all 288 synthetic counting expressions, including the two future-function prefixes, against Excel for Mac 16.118 saves. The cached numbers and errors matched the SDK and its XLSX reopen exactly. There are 2,089 retained observations across 44 limited native receipts. AMORDEGRC, ODDLPRICE and ODDLYIELD differences remain unresolved. |
+| M04 | Four tests at 37d33607 reproduced matching summaries with incorrect or missing raw results. The additional revision and reason-code checks at 91ed6b5d failed before correction. All 15 focused checks then passed. Five route contracts incorrectly inherited edit semantics. After two failures at eb97748d the corrected route policies passed 39 related checks. |
+| T18 and T20 | The full c154ce95 run failed at 46,727 spreadsheet characters against a strict 46,000 limit. Both the budget and grammar cases failed at 90f41ca9. The multi-edit type descriptions now use int, text and bool. The single-edit wording and all constraints stay intact. All 15 focused cases passed. The same ten catalog and reply cases passed after exposing concrete case names to the factory. |
+| K21 and XL07 | K21 omitted MJS and then detected a disallowed config import after including the file. Directly exporting the configuration function passed 470 rule examples and four add-in checks including both manifests. |
+| Platform and Office | All 71 tests in 18 files passed after integrating provider validation, client identity checks during delayed responses and source-specific Pareto selection. These tests use synthetic data and simulated Office interactions. |
+
+Next verify the committed checkout with the complete suite. Review the pending document, board, record, chart, formula and companion submissions independently and preserve pending Office, performance and owner decisions.
