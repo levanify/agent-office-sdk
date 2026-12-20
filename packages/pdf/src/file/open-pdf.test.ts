@@ -9,23 +9,24 @@ function done<T>(value: T | Refusal): T {
   return value
 }
 const stream = (body: string, attrs = ''): string => `<< /Length ${body.length} ${attrs} >>\nstream\n${body}\nendstream`
-function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid', rotation = 90, first = '0 0 1 rg 10 20 30 40 re f', resources = '<< >>'): Uint8Array {
+function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid', rotation = 90, first = '0 0 1 rg 10 20 30 40 re f', resources = '<< >>', link?: string): Uint8Array {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count 2 /Kids [${kids}] /MediaBox [0 0 200 100] >>`,
     '<< /Type /Page /Parent 2 0 R /Contents 6 0 R /Resources << /XObject << /Scan 7 0 R >> >> >>',
-    `<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate ${rotation} /Resources ${resources} /Contents 5 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate ${rotation} /Resources ${resources} /Contents 5 0 R${link === undefined ? '' : ' /Annots [8 0 R]'} >>`,
     stream(first),
     stream(second),
     stream(image, '/Type /XObject /Subtype /Image /Filter /DCTDecode /Width 12 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8'),
   ]
+  if (link !== undefined) objects.push(link)
   let pdf = '%PDF-1.4\n', rows = '0000000000 65535 f \n'
   for (const [i, body] of objects.entries()) {
     rows += `${String(pdf.length).padStart(10, '0')} 00000 n \n`
     pdf += `${i + 1} 0 obj\n${body}\nendobj\n`
   }
   const xref = pdf.length
-  pdf += `xref\n0 8\n${rows}trailer\n<< /Size 8 /Root 1 0 R ${trailer} >>\nstartxref\n${xref}\n%%EOF\n`
+  pdf += `xref\n0 ${objects.length + 1}\n${rows}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R ${trailer} >>\nstartxref\n${xref}\n%%EOF\n`
   return Uint8Array.from(pdf, (c) => c.charCodeAt(0))
 }
 it('L09 renders the cited rotated crop in page tree order without decoding the next page [cap:PD-01]', () => {
@@ -207,4 +208,46 @@ it('L09 refuses unauthorized PDF writes and invalid bookmark trees without chang
   }
   expect(done(draft.save())).toEqual(bytes)
   expect(draft.undo()).toHaveProperty('refused', 'invalid')
+})
+
+const annotation = '<< /Type /Annot /Subtype /Link /Rect [10 30 50 60] /Border [0 0 0] /Dest [3 0 R /Fit] >>'
+const linkedPdf = (link = annotation) => fixture('', undefined, undefined, undefined, 90, undefined, undefined, link)
+const destination = { revision: 0, id: 'l_8g0R', target: 1 }
+it('L09 retargets a PDF page link and navigates to the saved page without moving the rectangle [cap:PD-06]', () => {
+  const original = done(openPdf(linkedPdf())), draft = done(original.edit('editor', shelfContext()))
+  const link = { id: 'l_8g0R', page: 1, target: 2, rect: [10, 30, 50, 60] }
+  expect(original.links()).toEqual([link])
+  expect(done(draft.setLinkTarget(destination))).toBe(1)
+  expect(done(draft.setLinkTarget(destination))).toBe(1)
+  expect(draft.links()).toEqual([{ ...link, target: 1 }])
+  const saved = done(draft.save()), reopened = done(openPdf(saved))
+  expect(new TextDecoder().decode(saved)).toContain('/Dest [4 0 R /Fit]')
+  expect(reopened.links()).toEqual([{ ...link, target: 1 }])
+  expect(done(reopened.navigate({ page: reopened.links()[0]?.target ?? 0, zoom: 1 })).id).toBe('4 0 R')
+  expect(done(reopened.render({ page: 1 }))).toEqual(done(original.render({ page: 1 })))
+  expect(original.links()).toEqual([link])
+})
+it('L09 replays mixed PDF link and bookmark history and refuses stale or missing targets [cap:PD-06]', () => {
+  const bytes = linkedPdf(), pdf = done(openPdf(bytes)), draft = done(pdf.edit('owner', shelfContext()))
+  expect(draft.setLinkTarget({ ...destination, target: 3 })).toHaveProperty('refused', 'invalid')
+  expect(draft.setLinkTarget({ ...destination, id: 'l_9g0R' })).toHaveProperty('refused', 'deleted')
+  done(draft.setLinkTarget(destination))
+  expect(draft.setLinkTarget({ ...destination, target: 2 })).toHaveProperty('refused', 'changed_since')
+  done(draft.setBookmarks({ revision: 1, entries: hierarchy }))
+  const saved = done(draft.save()), reopened = done(openPdf(saved))
+  expect(done(reopened.bookmarks())).toEqual(hierarchy)
+  expect(reopened.links()[0]?.target).toBe(1)
+  expect(done(draft.undo())).toBe(3)
+  expect(draft.links()[0]?.target).toBe(1)
+  expect(draft.bookmarks()).toEqual([])
+  expect(done(draft.undo())).toBe(4)
+  expect(done(draft.save())).toEqual(bytes)
+  done(draft.redo())
+  done(draft.redo())
+  expect(done(draft.save())).toEqual(saved)
+})
+it('L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]', () => {
+  expect(openPdf(linkedPdf(annotation.replace('/Dest [3 0 R /Fit]', '/A << /S /Launch >>')))).toHaveProperty('refused', 'unsupported')
+  expect(openPdf(linkedPdf(annotation.replace('10 30 50 60', '50 30 10 60')))).toHaveProperty('refused', 'invalid')
+  expect(openPdf(linkedPdf(annotation.replace('3 0 R /Fit', '7 0 R /Fit')))).toHaveProperty('refused', 'invalid')
 })
