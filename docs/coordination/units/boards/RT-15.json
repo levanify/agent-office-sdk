@@ -93,7 +93,11 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "d8d1b37a0ce945778056f263abbd3e290cc3720a99eaa711646420c8d200ea53"
+      "digest": "ec7d9e71afe1464d86813b05f1880a58d23352a93d0a1000efa014488a33a73c"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "1a9e8cd6a978f667444111f2417ffe60593ff92357e25862e74810c7d530ff61"
     },
     {
       "path": "packages/table/src/read/query.ts",
@@ -123,7 +127,7 @@
   "redCommit": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "8abff53b7e41a4fe84b35ad9e2545a0308402667",
+    "build": "df6af0e71fa56613d9e67fac4c741625cebb3876",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

@@ -1,0 +1,159 @@
+{
+  "id": "RT-44",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-44.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/sync/sync-record.ts",
+      "digest": "e3bc2ee623152ccb78b1462d8fbc65bd146e5ea2706eb0b05bc4d307e01f73a8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-sync.ts",
+      "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "1abe55cfdf3601e821550c5eaf9363e772d31430e76d266792c331076d25100d"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "c27f22e12d61b043444a9a254cb12c261dd97512039fe71483b5cf1942115365"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "a3ea6ac5577f0d28e6c59ddcb6ea99ea9e4a1628a7e0c759848785627d96572a"
+    },
+    {
+      "path": "packages/table/src/model/form.ts",
+      "digest": "4ca4bd4711c6ee8475ceb70d3be3186267cd693f115ae4de6dcea1f835edee10"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "3012c714b018ed138ed819071a53de3fc10be65ef16f250979da7c9286ee6f38"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "3c321172144bb92b2c849fa0bd26dd7d9af69212d49e2dbe3a39587abf83868c"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "a5ece835a89ae782e3229df4cd994edf278c75bcc0d587a98d626f3c72bafdde"
+    },
+    {
+      "path": "packages/table/src/model/sync.ts",
+      "digest": "788049b2de3cf2c6808bdc9ba8ca896dc19712ee326095070998fddcd916ba7e"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "ec7d9e71afe1464d86813b05f1880a58d23352a93d0a1000efa014488a33a73c"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "1a9e8cd6a978f667444111f2417ffe60593ff92357e25862e74810c7d530ff61"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "6936e875ba69ed58ea4feb4bba2e0c8df8b0ff9589d6665280bd0754d00946f3"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "cb67651a6ecf3a1b19714f804460c73c448acabc5388664f27e5a5daa66656e0"
+    },
+    {
+      "path": "packages/table/src/read/sync.ts",
+      "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/access.test.ts",
+      "title": "A06 rechecks viewer, commenter, editor and revoked access on each call [cap:RT-44]",
+      "digest": "8eaff7d7e1a5f4b175cf226eef1f2208f7a5721c66bf8875b7a40b39f1b9c0a2",
+      "covers": [
+        "behavior",
+        "permissions",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "e992af8a4dcfa248fdd7e138ec5d7c612962e753",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "df6af0e71fa56613d9e67fac4c741625cebb3876",
+    "passed": 1,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Fresh grant callback over a two-table saved base. Tested revocation, role rejection, filtered lookup, totals and selected-column CSV.",
+  "limitations": "The caller must be bound by an authorized host to one session. No HTTP, browser, tenant service, history or MCP checks.",
+  "dependencies": [
+    "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Connect platform permission resolution and use restricted projections at service entry points.",
+  "red": [
+    {
+      "commit": "e992af8a4dcfa248fdd7e138ec5d7c612962e753",
+      "file": "packages/table/src/read/access.test.ts",
+      "title": "A06 rechecks viewer, commenter, editor and revoked access on each call [cap:RT-44]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "8eaff7d7e1a5f4b175cf226eef1f2208f7a5721c66bf8875b7a40b39f1b9c0a2"
+    }
+  ]
+}

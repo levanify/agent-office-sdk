@@ -124,7 +124,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to deeply equal { space: 'pixel', x: -15, y: 25 }",
   "results": {
-    "build": "8abff53b7e41a4fe84b35ad9e2545a0308402667",
+    "build": "df6af0e71fa56613d9e67fac4c741625cebb3876",
     "passed": 5,
     "failed": 0,
     "types": "focused strict",
