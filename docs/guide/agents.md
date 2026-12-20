@@ -433,3 +433,13 @@ For setInputRule pass `rule: {allow: 'checkbox', checked: 'Done', unchecked: 'Pe
 On builds that advertise splitText, fetch an object with a one-column place and `split: {delimiter: ',', destination: 'Revenue!J2'}`. Each object carries the destination, the original cell and the proposed text. Check every page for collision entries. Leaving out destination starts at the original column. The first destination row must match the selection.
 
 Send splitText with range and the same delimiter, quote and destination at the previewed revision. The default quote is a double quote. Repeat it inside a quoted field to include a literal quote. An empty quote disables quoting. Fields are text even if they begin with an equals sign. Empty fields clear their cells. Only pass overwrite when replacing all reported collisions is intended.
+
+### Remove duplicate rows
+
+Preview a spreadsheet with `what: 'object'`, a cell range in place and `duplicates: {keys: ['A', 'B']}`. Keys use sheet column letters. Each match has a permanent row ID, the row to delete in place and the row to keep in text. The first row is a header by default. Use headings false to include it, matchCase true for exact case or keep last to retain the last occurrence. Blank keys match blanks. Text and numeric keys are distinct.
+
+Read every page before sending deleteRows with the same range in rows and the same duplicates options at the previewed revision. This deletes entire rows including hidden matches. Select all columns in each record. The current limits are 64 literal key columns, 10,000 rows, 100,000 key cells and four million characters of encoded keys.
+
+### Validate a paste
+
+Pass `validate: true` on setCells or copyCells for paste-style validation. A stop rule can refer to another value in the same proposed rectangle. If any stop rule fails, correct the listed cells and retry the batch. A selection with stop rules currently needs literal values. For an internal copy choose `what: 'values'` to paste the calculated results. Omitting validate keeps the standard write and warning behavior.

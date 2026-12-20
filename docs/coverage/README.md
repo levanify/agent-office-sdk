@@ -355,4 +355,24 @@ The initial preview returned source cells without proposed values. Sheet model/s
 
 One catalog test failed at 46,242 characters against the 46,000 limit. The formatter in server/src/actions/takes-in-words.ts now names shorter repeated descriptions and avoids a redundant branch. The example now addresses the Revenue sheet in the sample file. Both suites passed 14 tests. Types and lint passed on changed TypeScript files. The idle caret case in checks/run/sheet-editor-speed.mjs reproduced alone. The old fixed click reached E14 and the formatted input was 7%. Selecting E13 by name and checking its identity before measuring produced 7 passes with no threshold change. The caret required 0.9 ms per second and no drawing calls in that run.
 
-Next work on SH-26 with typed row keys, a duplicate preview and undo. Keep SH-22 personal filtering independent of shared visibility. Repeat the release gate and hold the customer build for Office and owner checks.
+### Local package checks · 073f720
+
+The SDK consumer passed on Node, DOM and React, including undo and Office round trips. The Linux ARM64 server image passed contents checks. The packaged application passed 70 smoke, 21 restore and 5 guide cases locally. The loopback chat page returned HTTP 200. The registered contract excludes new edits until a subsequent announcement.
+
+### S2 · SH-26
+
+The preview originally returned individual cells. The model in sheet/src/model/duplicate-rows.ts now identifies duplicate rows from case-aware literal keys. The editor in dialogs.tsx uses the same plan as objects.ts and delete-rows.ts. Deletion uses the existing reversible row operation and its conflict and protection checks. The 426-test run included authoring, collaboration, browser, edit and catalog checks. Text 1 and number 1 remained distinct. A blank second key matched another blank. Undo restored row IDs and an adjusted reference went from C8 to C6 and back. The browser showed the matches and the service agreed on the same IDs over HTTP and MCP. The report reopened the surviving value in the SDK. Affected rows with adjacent cells outside the chosen rectangle and formula keys were refused.
+
+The local test harness copied temporary React contract output while another check removed it. The app build in checks/src/beside-chat/built-pages.ts now excludes that transient directory. An uncached app build with a non-copyable entry in the temporary directory produced an index of 1,128 bytes. Contract comparison reported no breaks and 242 items for owner review.
+
+### S2 · SH-24
+
+Both setCells and copyCells initially rejected the validate option. With validate true the sheet calculator now tries proposed values together in calculator/calculate.ts and calculator/input-rules.ts. It evaluates custom formulas before committing and restores trial state on refusal. The external and internal clipboard paths request validation where rules exist. The authoring case reported B2, A3 and B4 in one refusal and kept the original values and dependent sums intact. A valid correction updated the sums and undo restored them. In files-in-our-app.test.ts, MCP created the rule, Chrome showed E4 and E5 together and HTTP confirmed unchanged values before a corrected paste. The associated calculator, edit, paste, agent and catalog run passed 425 cases. A separate browser and reply run passed 11 cases. A paste containing formulas in a selection with stop rules currently requires paste as values. Existing direct agent writes without validate retain their warning behavior. The contract has zero reported breaks and 243 review items.
+
+### S2 range regressions · SH-16–20, SH-28–30
+
+The public workbook SDK tests in checks/src/engines/authoring.test.ts passed all 14 cases. The new cases use XLSX bytes and reimport. They verify the winning conditional colour and stop flag, bar, icon and gradient records, a two-key sort, a date serial threshold intersecting a team list and clearing it, TRIM around punctuation and leading zeroes, and striped table growth under a filter. Renaming Qty to Units updated current-row and whole-column formulas. The total grew from 8 to 15 and returned to 8 after undo. Recheck the outstanding native Office and interactive cases listed by ID.
+
+The integrated editor and workbook regression run passed 123 tests in 11 files. The conditional scale timing case measured 1.6 ms to adjust one change and 119 ms to recompute the full scale on this Mac.
+
+The full pnpm check at 073f720 passed all static checks and 6,625 of 6,626 tests in 516 files. The existing S09 A01 sheet rename test failed for splitText. The destination was compared with the current sheet name even when the same request renamed it. Resolve an explicitly named destination against permanent sheet identity before planning the fields.
