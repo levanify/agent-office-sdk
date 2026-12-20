@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
+      "digest": "160edffc79b70f29ea720d395311537a6c6c4892c64e8b3b9b7641f78fc796cb"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
+      "digest": "bdf74f1e7e5d5140edfa13ac0ac029bccfcd850c24358e2ea05fb3d6bd7c829b"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
