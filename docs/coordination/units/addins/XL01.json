@@ -13,19 +13,19 @@
     },
     {
       "path": "packages/office-addins/index.html",
-      "digest": "2a1a24c776fd75e592ea68f3a6dcbb5590393b8e194cb1d54a6c398d2146ca0b"
+      "digest": "8149333f5269d3b9bf1500765b14da1549a323cbfde14d335ca3108511871cd5"
     },
     {
       "path": "packages/office-addins/pane.css",
-      "digest": "ddfdaf09528ffed8102a8a2ae0b52c800248bb685dd5b5690413333ca38e77d7"
+      "digest": "94a0836e8deab16ff0b4d01c63310ce35e5f2cb7a7d19c0e0293d3e19ec33ab1"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "16cc668863d988ec55574153ecbd37e6bf28ed495c6cf6fcfb3bb9ca2e4eecf7"
+      "digest": "27ceba9a0f1d357ae7ded8a2123d56726e0eddbbb1be7ed68ea3c65699463763"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "f60b88c460d0fde24b53f3c7e711ce8ffffb23c66d48c87d3e19b8ac828bc663"
+      "digest": "817a5754d1a78502df6cde840a35e764db6e9386964288823712d03a48695c3a"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -33,11 +33,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "1889dcd5a15c01f13db6ad246a14f58a7d25793cda6c34cfdd1f181713e74b12"
+      "digest": "cf86e93b4422532557c9e0df2909c1a4f7810a63eb19269bc37eb52d82dae8e2"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",
-      "digest": "fb2ca174163b140833fea78caf6b0c87ff9389695ad3c2e3f4516bd92944f2e2"
+      "digest": "f7d62fa8f29c37a1f508ccc761b9ce6b5531a6dcb6ddde52a35c2a730501be8e"
     }
   ],
   "tests": [
