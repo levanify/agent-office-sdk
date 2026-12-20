@@ -1005,5 +1005,8 @@
 {"id": "WORK-R3", "file": "packages/sheet/src/changing/what-agents-read.test.ts", "title": "E09 differences name what changed by where it stands now, also after rows moved", "covers": ["behavior"]},
 {"id": "WORK-R4", "file": "packages/checks/src/beside-chat/while-others-change-it.test.ts", "title": "E09 reaches change 501 and another file without a conflict before merging a draft", "covers": ["behavior", "boundary", "browser", "editor"]},
 {"id": "WORK-R4", "file": "packages/checks/src/server/drafts-over-files.test.ts", "title": "E14 includes conflict-free draft files and refuses to merge after another reviewed file changes", "covers": ["behavior", "concurrency"]},
-{"id": "WORK-R4", "file": "packages/checks/src/server/drafts-over-files.test.ts", "title": "L10 shows the number of a draft early to nobody who was not named when it was sent", "covers": ["permissions"]}
+{"id": "WORK-R4", "file": "packages/checks/src/server/drafts-over-files.test.ts", "title": "L10 shows the number of a draft early to nobody who was not named when it was sent", "covers": ["permissions"]},
+{"id": "WORK-R4", "file": "packages/checks/src/server/three-file-review.test.ts", "title": "E14 T21 returns the same change on retry and undoes all three files together [cap:WORK-R4]", "covers": ["behavior", "regression", "retry", "undo"]},
+{"id": "WORK-R4", "file": "packages/checks/src/server/three-file-review.test.ts", "title": "E14 T21 invalidates the review after access to one of three files is removed [cap:WORK-R4]", "covers": ["behavior", "regression", "permissions", "concurrency"]},
+{"id": "WORK-R4", "file": "packages/checks/src/server/three-file-review.test.ts", "title": "E14 shows both other files when only one conflicts over HTTP and MCP [cap:WORK-R4]", "covers": ["behavior", "regression", "http", "mcp", "agent", "concurrency"]}
 ]
