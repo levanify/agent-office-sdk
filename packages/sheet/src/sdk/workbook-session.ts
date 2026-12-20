@@ -42,6 +42,7 @@ export class WorkbookSession<Edit extends RawEdit> {
   dispose(): void { this.#session.dispose() }
   save(): Uint8Array | Refusal { return this.#session.save() }
   readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.#session.edit(edits)
+  readonly editAt = (baseRevision: number, edits: readonly Edit[]): SessionEvent | Refusal => this.#session.editAt(baseRevision, edits)
   undo(): SessionEvent | Refusal { return this.#session.undo() }
   redo(): SessionEvent | Refusal { return this.#session.redo() }
   constructor(engine: Engine, snapshot: Uint8Array, host: WorkbookHost, notes?: readonly string[]) {

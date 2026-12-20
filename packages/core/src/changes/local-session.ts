@@ -1,4 +1,5 @@
 import type { Context, InputOf, RawEdit } from '../define/edit.ts'
+import { editBatch, version } from '../define/fields.ts'
 import { refuse, type Refusal } from '../define/refusal.ts'
 import type { ArtifactType } from '../define/type.ts'
 import type { Recorded } from './change.ts'
@@ -57,13 +58,20 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
   }
   save(): Uint8Array | Refusal { return this.#opened?.save() ?? closed() }
   readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.applyBatch(edits)
+  readonly editAt = (baseRevision: number, edits: readonly Edit[]): SessionEvent | Refusal => {
+    if (this.disposed) return closed()
+    if (!version.safeParse(baseRevision).success) return refuse('invalid', 'Supply a nonnegative revision number')
+    if (baseRevision !== this.#revision) return refuse('changed_since', 'Inspect the current revision before submitting this batch')
+    return this.applyBatch(edits)
+  }
   undo(): SessionEvent | Refusal { return this.#reverse('undo', this.#past) }
   redo(): SessionEvent | Refusal { return this.#reverse('redo', this.#future) }
   applyBatch(edits: readonly RawEdit[]): SessionEvent | Refusal {
     if (this.#opened === undefined || this.#host === undefined) return closed()
-    if (edits.length === 0) return refuse('invalid', 'Supply at least one edit')
+    const batch = editBatch.safeParse(edits)
+    if (!batch.success) return refuse('invalid', 'Supply between one and 1,000 named edits')
     const context = this.#host.context()
-    return this.#record('edit', this.#opened.request(edits, context, { now: context.now, fresh: 'no' }))
+    return this.#record('edit', this.#opened.request(batch.data, context, { now: context.now, fresh: 'no' }))
   }
   #reverse(kind: 'undo' | 'redo', stack: readonly Recorded[]): SessionEvent | Refusal {
     if (this.#opened === undefined || this.#host === undefined) return closed()

@@ -114,7 +114,8 @@ export const told = {
 export const toldFields = ['moved?', 'changes?', 'errors?', 'dependents?', 'notes?']
 
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
-export const rawEdit = z.looseObject({ edit: z.string().max(60) })
+const rawEdit = z.looseObject({ edit: z.string().max(60) })
+export const editBatch = z.array(rawEdit).min(1).max(1_000)
 export const moving = z.union([
   taking({ kind: z.literal('give'), to: z.string().max(500).describe('An email address or a person\'s ID'), role: z.enum(['viewer', 'commenter', 'editor', 'owner']) }),
   taking({ kind: z.literal('remove'), from: z.string().max(500) }),

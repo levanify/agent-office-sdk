@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { forms, giving, taking, writes } from '../define/action.ts'
-import { answer, based, callId, id, next, rawEdit, status, taken, told, toldFields, version } from '../define/fields.ts'
+import { answer, based, callId, editBatch, id, next, status, taken, told, toldFields, version } from '../define/fields.ts'
 
 export const edit = writes({
   role: 'commenter',
@@ -8,7 +8,7 @@ export const edit = writes({
   input: taking({
     id, draft: z.string().max(200).optional().describe('"new" starts a private copy, and its ID goes on with it'), baseRevision: version,
     reliedOn: z.array(z.string().max(500)).min(1).max(1_000).optional().describe('Leave it out, and the edit relies on everything you were shown. Or name the "seen" of single replies, if it depends only on what those showed'),
-    edits: z.array(rawEdit).min(1).max(1_000), changeId: callId, ...based,
+    edits: editBatch, changeId: callId, ...based,
   }),
   reply: giving({
     status, approvalUrl: z.string().optional(), ...taken, revision: z.int().optional(), draft: id.optional(),

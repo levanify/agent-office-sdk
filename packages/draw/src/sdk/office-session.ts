@@ -30,6 +30,7 @@ export class OfficeSession<R, W extends R, Edit extends RawEdit, Part, Differenc
   dispose(): void { this.#session.dispose() }
   save(): Uint8Array | Refusal { return this.#session.save() }
   readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.#session.edit(edits)
+  readonly editAt = (baseRevision: number, edits: readonly Edit[]): SessionEvent | Refusal => this.#session.editAt(baseRevision, edits)
   undo(): SessionEvent | Refusal { return this.#session.undo() }
   redo(): SessionEvent | Refusal { return this.#session.redo() }
   readonly #provider: Provider<R, W, Part, Difference, Left>
