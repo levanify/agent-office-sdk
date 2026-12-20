@@ -57,9 +57,9 @@ function eachPair(desk: Desk, xs: Block, ys: Block, take: (x: number, y: number)
   return undefined
 }
 export function pairedSum(desk: Desk, xs: Block, ys: Block, term: (x: number, y: number) => number): number | ErrorValue {
-  let total = 0, matched = false
-  const problem = eachPair(desk, xs, ys, (x, y) => { matched = true; total += term(x, y) })
-  return problem ?? (!matched && desk.calculationGeneration === 15 ? failures.zero : total)
+  let total = 0, count = 0
+  const problem = eachPair(desk, xs, ys, (x, y) => { count++; total += term(x, y) })
+  return problem ?? (count === 0 && desk.calculationGeneration === 15 ? failures.zero : total)
 }
 export interface Spread { readonly count: number; readonly meanX: number; readonly meanY: number; readonly xx: number; readonly yy: number; readonly xy: number }
 export function spreadOf(desk: Desk, xs: Block, ys: Block): Spread | ErrorValue {
