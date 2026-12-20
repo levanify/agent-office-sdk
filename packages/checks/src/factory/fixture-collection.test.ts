@@ -18,7 +18,7 @@ it('M04 collects every suite and runs pure case builders through a direct suite 
       for (const one of fixturesOf(path, source)) linked.add(one)
     }
   }
-  const suites = []
+  const suites: string[] = []
   for (const path of expected) {
     if (linked.has(path) && path.includes('.cases.') && !(await readFile(join(ourRepository, path), 'utf8')).includes('vitest')) continue
     suites.push(path)
