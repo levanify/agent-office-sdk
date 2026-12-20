@@ -467,10 +467,21 @@
   ],
   "developmentVerified": false,
   "release": "hold",
-  "next": "Run the clean combined check. Fast-forward local main only on success and recheck that exact revision before allocating fresh branches to actionable workstreams.",
-  "ledger": "4b83737b",
+  "next": "Pass the complete combined check, fast-forward local main, then pass the complete check again on that revision. Keep feature workstreams idle through the separate Bun 1.5 milestone.",
+  "ledger": "f5439304",
   "structuralErrors": 0,
   "partialRoadmap": 210,
   "unassessedRoadmap": 196,
-  "readyRoadmap": 0
+  "readyRoadmap": 0,
+  "firstFullRun": {
+    "revision": "21dd687e",
+    "passed": 7991,
+    "failed": 9,
+    "suites": 911
+  },
+  "focusedRerun": {
+    "passed": 166,
+    "failed": 0,
+    "suites": 18
+  }
 }

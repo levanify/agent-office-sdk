@@ -2,6 +2,10 @@
 
 Main owns the local integration branch, common APIs, verification, registries and release decisions. Preserve each submitted branch, commit ancestry, regression and original result. Keep the existing worktree directories and session map. Never switch a worktree while a session or check is writing in it.
 
+## Current sequence after round 16
+
+Finish the integration and verify local main first. Keep the feature branches idle. The owner has placed a dedicated Bun 1.5 migration between this integration and the next feature batch. Only create feature branches from the updated main after the migration has been merged and verified. Keep the validation records for both baselines.
+
 ## Repeat until the release ledger closes
 
 1. Before launching work, take the exact local main commit whose complete development check passed in a clean tree. Require both the integration check and the check on main against that SHA. Keep the results for each in separate logs. A previous passing revision or a clean structural check alone is insufficient. Keep release, native Office and owner holds separate from the development decision.

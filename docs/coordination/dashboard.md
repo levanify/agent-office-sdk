@@ -1,6 +1,6 @@
 # Integration dashboard
 
-Snapshot 2026-12-20T23:57:59+08:00 · integration candidate `4b83737b` · **Customer distribution on hold**
+Snapshot 2026-12-21T00:56:36+08:00 · integration candidate `f5439304` · **Customer distribution on hold**
 
 The [ownership registry](owners.json) assigns one primary and named contributors to each ID. [Session contracts](README.md) define dependencies. Local session IDs, live test logs and credentials stay outside Git.
 
