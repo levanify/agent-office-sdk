@@ -1,6 +1,7 @@
 import { exponent, logarithm } from '@office/core'
-import { betaArea, betaCoordinates, logBetaKernel, logBetaSmallShape } from './beta-probability.ts'
+import { betaArea, betaCoordinates, inverseBetaLogOdds, logBetaKernel, logBetaSmallShape } from './beta-probability.ts'
 import type { Desk } from './desk.ts'
+import { complement } from './probability-complement.ts'
 import { failures } from './value.ts'
 
 type Result = 'lower' | 'upper' | 'both' | 'density'
@@ -21,4 +22,29 @@ export function studentLegacy(desk: Desk, t: number, degrees: number, tails: num
   const count = Math.trunc(tails)
   if (t < 0 || (count !== 1 && count !== 2)) return failures.number
   return student(desk, t, degrees, count === 1 ? 'upper' : 'both')
+}
+
+function logCritical(desk: Desk, area: number, df: number) {
+  const odds = inverseBetaLogOdds(desk, area, df / 2, 0.5)
+  return typeof odds === 'number' ? (logarithm(df) - odds) / 2 : odds
+}
+
+export function studentQuantile(desk: Desk, area: number, degrees: number, signed = false) {
+  const df = Math.trunc(degrees)
+  if (area <= 0 || area > 1 || (signed && area === 1) || df < 1 || !Number.isSafeInteger(df)) return failures.number
+  if (area === (signed ? 0.5 : 1)) return 0
+  const both = signed ? 2 * (area > 0.5 ? complement(area) : area) : area
+  const logValue = logCritical(desk, both, df)
+  if (typeof logValue !== 'number') return logValue
+  const value = exponent(logValue)
+  return signed && area < 0.5 ? -value : value
+}
+
+export function studentConfidence(desk: Desk, alpha: number, deviation: number, size: number) {
+  const n = Math.trunc(size)
+  if (alpha <= 0 || alpha >= 1 || deviation <= 0 || n < 1 || !Number.isSafeInteger(n)) return failures.number
+  if (n === 1) return failures.zero
+  const logValue = logCritical(desk, alpha, n - 1)
+  if (typeof logValue !== 'number') return logValue
+  return exponent(logValue + logarithm(deviation) - logarithm(n) / 2)
 }
