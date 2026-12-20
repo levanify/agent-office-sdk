@@ -1,0 +1,11 @@
+{
+  "id": "FN-COS",
+  "kind": "red",
+  "build": "0af2053bc578dd6ba6be64cf5b8976d085bfbdea",
+  "run": "pnpm exec vitest run packages/sheet/src/file/generation-spill.test.ts --maxWorkers=1",
+  "fixture": "N12 follows a growing and shrinking angle spill with the precision of the opened workbook [cap:SH-39] [cap:FN-COS]",
+  "expected": "[ 2, 1, 6.1257422745431e-17, null ]",
+  "actual": "AssertionError: expected [ 2, 1, 6.123233995736766e-17, null ] to deeply equal [ 2, 1, 6.1257422745431e-17, null ]",
+  "file": "packages/sheet/src/file/generation-spill.test.ts",
+  "title": "N12 follows a growing and shrinking angle spill with the precision of the opened workbook [cap:SH-39] [cap:FN-COS]"
+}
