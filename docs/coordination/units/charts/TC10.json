@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "44af95072a10d85f73468925630feeb1365ba15b747bc8e88ea11ce1f9ab328f"
+      "digest": "4c84699828ad01311edb0464ef00861646615aa61780e0c2383b4496aeba9f71"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
-      "digest": "1578a5e06ef4bc1c2594a6b6e8302ad59e4d75ff1e2380b37d1126bd211ca98d"
+      "digest": "bad373217bc78691e50291981f9715ef927f5dabe9b765a8f716b3318c71dcb1"
     },
     {
       "path": "packages/draw/src/charts/chart-spec.ts",
@@ -37,7 +37,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "4e39fc675bed454623dfd459023735072bd1faa9468b9a17e5be51e504e62d0f"
+      "digest": "5524f615471d2d109419c94247040e39c034b0b24bc98e80325c97224e3e993b"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
@@ -153,5 +153,12 @@
     "passed": 260,
     "failed": 0,
     "log": ".local/evidence/cache-regression.log"
+  },
+  "areasRegression": {
+    "build": "9b42b0d0283a98094b7d3f787fe9009b3e25270b",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts --maxWorkers=1",
+    "passed": 158,
+    "failed": 0,
+    "log": ".local/evidence/areas-regression.log"
   }
 }
