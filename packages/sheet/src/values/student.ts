@@ -9,6 +9,10 @@ type Result = 'lower' | 'upper' | 'both' | 'density'
 export function student(desk: Desk, t: number, degrees: number, result: Result) {
   const df = Math.trunc(degrees)
   if (df < 1 || !Number.isSafeInteger(df) || (result === 'both' && t < 0)) return failures.number
+  return studentAt(desk, t, df, result)
+}
+
+export function studentAt(desk: Desk, t: number, df: number, result: Result) {
   if (t === 0 && result !== 'density') return result === 'both' ? 1 : 0.5
   const logDf = logarithm(df), a = df / 2
   const { x, y, logX, logY } = betaCoordinates(logDf - 2 * logarithm(Math.abs(t)))

@@ -172,6 +172,8 @@ export const functionHelp = {
   'T.INV.2T': ['probability, deg_freedom', 'Two-tailed Student t critical value'],
   TINV: ['probability, deg_freedom', 'Two-tailed Student t critical value'],
   'CONFIDENCE.T': ['alpha, standard_dev, size', 'Half-width of a Student t confidence interval'],
+  'T.TEST': ['array1, array2, tails, type', 'Compare means with a paired, pooled or unequal variance t test'],
+  TTEST: ['array1, array2, tails, type', 'Compare means with a paired, pooled or unequal variance t test'],
   'T.DIST': ['x, deg_freedom, cumulative', 'Student t cumulative probability or density'],
   'T.DIST.RT': ['x, deg_freedom', 'Student t probability above a signed value'],
   'T.DIST.2T': ['x, deg_freedom', 'Two-tailed Student t probability'],
