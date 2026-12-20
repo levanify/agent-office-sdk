@@ -17,7 +17,7 @@ function session() {
   const runtime: ExcelRuntime = {
     async run(perform) {
       const token = {}
-      let reading = false
+      const request = { reading: false }
       const workbook = {
         getSelectedRange() { throw new Error('Unexpected selection read') },
         settings: {
@@ -42,7 +42,7 @@ function session() {
                 },
               },
               getRange() {
-                reading = true
+                request.reading = true
                 host.reads++
                 const valuesAtRead = [['Key', 'Total'], ['Private', values.get(id) ?? 2]]
                 return {
@@ -59,7 +59,7 @@ function session() {
       }
       const result = await perform({ workbook, application: { calculationState: 'Done', calculationMode: 'Automatic', load() {} },
         runtime: { load() {}, enableEvents: host.enabled }, sync: host.onSync })
-      if (reading) await host.afterRead()
+      if (request.reading) await host.afterRead()
       return result
     },
     async resume(token, remove) {
@@ -130,7 +130,7 @@ test('L02 stops pending Excel event registration and retains manual review on un
   expect(typeof grant.watch).toBe('function')
   const started = Promise.withResolvers<void>(), release = Promise.withResolvers<void>()
   f.host.onSync = async () => {
-    if (f.listeners.size) { started.resolve(); await release.promise }
+    if (f.listeners.size > 0) { started.resolve(); await release.promise }
   }
   const registering = grant.watch(f.life, (value) => news.push(value))
   await started.promise
