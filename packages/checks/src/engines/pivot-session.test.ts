@@ -360,3 +360,31 @@ it('S18 S11 refuses all linked outputs when a second sheet disallows pivot chang
   value(book.edit([change]))
   expect(value(book.pivots()).find((item) => item.at === at)?.filter).toEqual(change.filter)
 })
+
+it('S11 moves overlapping and cross-sheet reports with their filter consumers and rolls back collisions', () => {
+  const { book, host } = budget(), at = 'Sheet1!F1'
+  value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
+  const move = { edit: 'setPivot' as const, at: pivot.at, moveTo: 'Summary!C3' }
+  value(book.edit([move]))
+  const cell = (place: string) => value(value(book.range(place)).read()).cells[0]?.[0]
+  expect(cell('Summary!B2')).toEqual({ state: 'empty' })
+  expect(cell('Summary!F8')?.value).toBe(29)
+  expect(value(book.pivots()).find((p) => p.at === at)?.filtersFrom).toBe(move.moveTo)
+  const change = { ...move, at: move.moveTo, moveTo: 'Sheet1!A2' }, before = book.revision
+  expect(book.edit([change])).toHaveProperty('refused')
+  expect(book.revision).toBe(before)
+  expect(cell('Summary!F8')?.value).toBe(29)
+  value(book.edit([{ ...change, moveTo: 'Sheet1!L2' }]))
+  expect(cell('Summary!F8')).toEqual({ state: 'empty' })
+  expect(cell('Sheet1!O7')?.value).toBe(29)
+  const again = workbooks.open(value(book.save()), host)
+  expect(value(again.pivots()).find((p) => p.at === at)?.filtersFrom).toBe('Sheet1!L2')
+  value(again.edit([{ edit: 'setPivot', at: 'Sheet1!L2', filter: { field: 'Region', members: ['East'] } }]))
+  expect(value(again.pivots()).find((p) => p.at === at)?.filter?.members).toEqual(['East'])
+  value(book.undo())
+  expect(cell('Summary!F8')?.value).toBe(29)
+  expect(cell('Sheet1!O7')).toEqual({ state: 'empty' })
+  value(book.undo())
+  expect(cell('Summary!E7')?.value).toBe(29)
+  expect(value(book.pivots()).find((p) => p.at === at)?.filtersFrom).toBe(pivot.at)
+})
