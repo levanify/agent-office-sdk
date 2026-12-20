@@ -10,7 +10,7 @@ export type Bookmark = z.infer<typeof entry>
 export const Bookmarks = z.array(entry).max(512).readonly()
 export const SetBookmarks = record({ revision: z.int().nonnegative(), entries: Bookmarks })
 export type SetBookmarks = z.infer<typeof SetBookmarks>
-export const Outline = z.array(record({ title: Title, target: Target, depth: Amount.refine((n) => depth.safeParse(n).success) })).max(512).readonly()
+export const Outline = z.array(record({ title: Title, target: Target, depth: z.pipe(depth, Amount) })).max(512).readonly()
 export type Outline = z.infer<typeof Outline>
 export const Replacement = record({ before: Outline, after: Outline })
 export type Replacement = z.infer<typeof Replacement>

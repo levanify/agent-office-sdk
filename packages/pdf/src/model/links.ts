@@ -4,10 +4,11 @@ import { Target } from './outline.ts'
 
 export const LinkId = lastingId('PdfLink', 'l_')
 export type LinkId = z.infer<typeof LinkId>
-export const Destination = record({ id: LinkId, target: z.int().positive() })
+const destination = z.strictObject({ id: LinkId, target: z.int().positive() })
+export const Destination = destination.readonly()
 export const Retarget = record({ id: LinkId, before: Target, after: Target })
 export type Retarget = z.infer<typeof Retarget>
-export const SetLinkTarget = record({ revision: z.int().nonnegative(), ...Destination.unwrap().shape })
+export const SetLinkTarget = destination.extend({ revision: z.int().nonnegative() }).readonly()
 export type SetLinkTarget = z.input<typeof SetLinkTarget>
 export interface PageLink {
   readonly id: LinkId

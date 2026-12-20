@@ -5,6 +5,8 @@ import { outlineObjects } from './outlines.ts'
 import type { Annotation } from './page-links.ts'
 import type { Sheet } from './page-tree.ts'
 
+const ascii = (text: string): Uint8Array => Uint8Array.from(text, (c) => c.charCodeAt(0))
+
 function retained(value: Value, limit: number): boolean {
   if (typeof value === 'object') {
     const items = value.kind === 'array' ? value.items : [...value.fields.values()]
@@ -47,11 +49,11 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
   const root = bodies.length + 1, outlines = outlineObjects(entries, pages, root)
   const size = root + outlines.length
   if (size > 50000) return unsupported()
-  const ascii = new TextEncoder(), chunks: Uint8Array[] = [file.bytes.subarray(0, 8), ascii.encode('\n')]
+  const newline = Uint8Array.of(10), chunks: Uint8Array[] = [file.bytes.subarray(0, 8), newline]
   let length = 9, offsets = '0000000000 65535 f \n'
   const add = (bytes: Uint8Array): void => {
     offsets += String(length).padStart(10, '0') + ' 00000 n \n'
-    chunks.push(bytes, ascii.encode('\n'))
+    chunks.push(bytes, newline)
     length += bytes.length + 1
   }
   const link = entries.length === 0 ? '' : ` /Outlines ${root} 0 R`
@@ -62,12 +64,12 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
     if (item !== undefined) {
       const dest = pages[item.target - 1]
       if (dest === undefined) return invalid()
-      add(ascii.encode(`${i + 1} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${item.rect.join(' ')}] /Border [0 0 0] /Dest [${dest.id} /Fit] >>\nendobj`))
-    } else if (ref === file.root) add(ascii.encode(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link} >>\nendobj`))
+      add(ascii(`${i + 1} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${item.rect.join(' ')}] /Border [0 0 0] /Dest [${dest.id} /Fit] >>\nendobj`))
+    } else if (ref === file.root) add(ascii(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link} >>\nendobj`))
     else add(body)
   }
-  for (const [i, body] of outlines.entries()) add(ascii.encode(`${root + i} 0 obj\n${body}\nendobj`))
-  const end = ascii.encode(`xref\n0 ${size}\n${offsets}trailer\n<< /Size ${size} /Root ${file.root} >>\nstartxref\n${length}\n%%EOF\n`)
+  for (const [i, body] of outlines.entries()) add(ascii(`${root + i} 0 obj\n${body}\nendobj`))
+  const end = ascii(`xref\n0 ${size}\n${offsets}trailer\n<< /Size ${size} /Root ${file.root} >>\nstartxref\n${length}\n%%EOF\n`)
   if (length + end.length > 16 * 1024 * 1024) return unsupported()
   const result = new Uint8Array(length + end.length)
   let at = 0
