@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "524340e45fbf47a70d274241df031991c3c0502989519b53c96ab75e889eab75"
+      "digest": "40f773c386cb8fe2f074c696f988ba56f97dad8c1ef6232454ab6e3f0b5742e3"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/binom-inv.ts",
@@ -119,7 +119,7 @@
     "digest": "4c3440facfbb75765e20b0a1ce50ff8adc8b67b334b264e604426a36ac982b20",
     "log": ".local/evidence/binomq-red.log"
   },
-  "build": "65034e03d56be17677db9dc23a53029bd2c41552",
+  "build": "e4eb6048fcb82d06a9f538b5d4489e67cc72fee0",
   "results": [
     "Six initial failures at c23e4f93 and six passes on the same command after implementation.",
     "861 focused tests passed. Scoped lint and server types passed.",
