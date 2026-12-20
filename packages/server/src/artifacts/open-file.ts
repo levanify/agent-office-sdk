@@ -66,8 +66,14 @@ function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: 
   return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i]) ? change : { ...change, recorded: { ...change.recorded, ...now } }
 }
 export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
-  const noOffice = (): Refusal => refuse('unsupported', `A ${type.name} has no Office file provider`)
-  const capabilities = Object.freeze({ office: type.readOffice !== undefined, pages: type.pages !== undefined, view: type.seen !== undefined, links: type.links !== undefined, citations: type.cites !== undefined, values: type.valueAt !== undefined })
+  const { name } = type
+  if (name !== type.core.name) throw new TypeError(`The ${name} provider uses the ${type.core.name} engine`)
+  const office = [type.endings, type.readOffice, type.writeOffice].some((member) => member !== undefined)
+  const links = [type.links, type.linksShown].some((member) => member !== undefined)
+  if (office && (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')) throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
+  if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function')) throw new TypeError(`The ${name} link provider needs links and linksShown`)
+  const noOffice = (): Refusal => refuse('unsupported', `A ${name} has no Office file provider`)
+  const capabilities = Object.freeze({ office, pages: type.pages !== undefined, view: type.seen !== undefined, links, citations: type.cites !== undefined, values: type.valueAt !== undefined })
   const open = (snapshot: Uint8Array): OpenFile => {
     const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role, cut?: PictureCutter): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader)
     return {
@@ -127,4 +133,11 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
 }
 export const saying = (types: readonly Served[], isSaid: (type: string, edit: string) => boolean): readonly Served[] => types.map((t) => ({ ...t, edits: t.edits.map((e) => ({ ...e, isSaid: isSaid(t.name, e.name) })) }))
 const readyToSend = (edit: string, example: unknown): unknown => ({ edit, ...(typeof example === 'object' ? example : {}) })
-export const registryOf = (types: readonly Served[]): Registry => new Map(types.map((t) => [t.name, t]))
+export function registryOf(types: readonly Served[]): Registry {
+  const registry = new Map<string, Served>()
+  for (const type of types) {
+    if (registry.has(type.name)) throw new TypeError(`Two providers are registered for ${type.name}`)
+    registry.set(type.name, type)
+  }
+  return registry
+}

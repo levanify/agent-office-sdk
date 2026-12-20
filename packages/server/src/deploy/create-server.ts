@@ -85,10 +85,10 @@ export interface Office {
 const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
-  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
   const types = registryOf(options.workshop === undefined && options.painter === undefined
     ? options.types.map((type) => ({ ...type, capabilities: Object.freeze({ ...type.capabilities, pages: false, view: false }) }))
     : options.types)
+  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
   const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
   const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, fileSaved: (file) => { rooms.savedElsewhere(file).catch(report) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }
