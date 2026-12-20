@@ -1,3 +1,7 @@
+import { schedule } from './read/calendar.ts'
+import { setCalendar } from './edits/frames/set-calendar.ts'
+export type { CalendarSource } from './read/calendar.ts'
+export type { CalendarInput } from './model/calendar.ts'
 import { mindMap } from './layout/mind-map.ts'
 import { addBranch } from './edits/frames/add-branch.ts'
 import { moveBranch } from './edits/frames/move-branch.ts'
@@ -47,7 +51,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([setCalendar, addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],
@@ -68,7 +72,7 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
-  history, discussions, mindMap,
+  history, discussions, mindMap, schedule,
   offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
   resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
   media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),

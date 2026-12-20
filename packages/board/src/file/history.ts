@@ -59,6 +59,7 @@ export function history(input: Request, source: () => Source | undefined) {
     if (isRefusal(from)) return from
     if (isRefusal(to)) return to
     for (const item of to.frames.values()) {
+      if (item.calendar?.kind === 'records' && current?.canReadSource?.(item.calendar.source) !== true) return denied()
       if (item.binding !== undefined && current?.canReadSource?.(item.binding.source) !== true) return denied()
     }
     return { subject, before, after, from, to }
