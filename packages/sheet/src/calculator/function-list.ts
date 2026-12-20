@@ -1,6 +1,5 @@
 import { timevalue } from '../formulas/dates/timevalue.ts'
-import { arrayConstrain } from '../formulas/extensions/array-constrain.ts'
-import { flatten } from '../formulas/extensions/flatten.ts'
+import { extensions } from './extensions.ts'
 import { finance } from './finance.ts'
 import { getpivotdata } from '../formulas/lookup/getpivotdata.ts'
 import { query } from '../formulas/lookup/query.ts'
@@ -389,7 +388,7 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, arrayConstrain, flatten, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, ...extensions, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
