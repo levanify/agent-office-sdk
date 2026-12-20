@@ -1,0 +1,182 @@
+{
+  "id": "RT-35",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-35.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/rename-option.ts",
+      "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/sync/sync-record.ts",
+      "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-sync.ts",
+      "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "c27f22e12d61b043444a9a254cb12c261dd97512039fe71483b5cf1942115365"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
+    },
+    {
+      "path": "packages/table/src/model/form.ts",
+      "digest": "4ca4bd4711c6ee8475ceb70d3be3186267cd693f115ae4de6dcea1f835edee10"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "d9fae8232ade6c37b0fb53f0baac554b3fe6d4578b6806b0dd2e98223247189e"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "e06473bd94689ddfa309d0e4090dfa4510be3f2dd683e1c0cbbfdf48940dcfda"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "818ff5b29571f2b15fb2050cc42ed1b5adaced395fdea29e5462ba65ea2c317f"
+    },
+    {
+      "path": "packages/table/src/model/sync.ts",
+      "digest": "788049b2de3cf2c6808bdc9ba8ca896dc19712ee326095070998fddcd916ba7e"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "be70400682679a9649740484b0b09452a56d3dc3e7959c8269376be186ea3f90"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "65eb53fae7085e21bef2397cb7e0d652e90aa0edebf076a3cf2c1ca1d8c02963"
+    },
+    {
+      "path": "packages/table/src/read/dashboard.ts",
+      "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "8b21fb8c6bf64123ddd0e88f05d298f29abdc28d462284ce02a344b14f5332d9"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "ed508614158d62d82a53818b55006a17e1d894a29233d14db358ceb9f581dc98"
+    },
+    {
+      "path": "packages/table/src/read/sync.ts",
+      "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/dashboard.test.ts",
+      "title": "F09 reconciles permitted duration bars and metric at one revision [cap:RT-35] [cap:RT-36]",
+      "digest": "8ccbf6657b239e10b77ce9080efb1c8b1ee84b827ddde6f2192009044a23cf6c",
+      "covers": [
+        "behavior"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/dashboard.test.ts",
+      "title": "A09 refuses duplicate widgets, a non-duration measure and unsafe dashboard totals [cap:RT-35] [cap:RT-36]",
+      "digest": "8ccbf6657b239e10b77ce9080efb1c8b1ee84b827ddde6f2192009044a23cf6c",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "fe4b707c0b37ea27095e8f019d2fdecebd9f5c25",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "51b9b76c2dfe5602877c1a70d6b923a03b5d9ddd",
+    "passed": 2,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks",
+      "Repeat package lint after main corrections land"
+    ],
+    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
+    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
+  },
+  "artifactEvidence": "Reopened four-row base with viewer grants, elapsed seconds reconciled to visible source records, priority highlights and changed revision checks.",
+  "limitations": "Local grant-bound view only. Caller supplies widget layout, highlight rules and filter. No persisted dashboard, chart rendering, HTTP, MCP or browser proof.",
+  "dependencies": [
+    "Main to verify table lockfile and aggregate partial evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Persist authorized layout definitions, connect neutral chart data and add host controls.",
+  "red": [
+    {
+      "commit": "fe4b707c0b37ea27095e8f019d2fdecebd9f5c25",
+      "file": "packages/table/src/read/dashboard.test.ts",
+      "title": "F09 reconciles permitted duration bars and metric at one revision [cap:RT-35] [cap:RT-36]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "8ccbf6657b239e10b77ce9080efb1c8b1ee84b827ddde6f2192009044a23cf6c"
+    },
+    {
+      "commit": "fe4b707c0b37ea27095e8f019d2fdecebd9f5c25",
+      "file": "packages/table/src/read/dashboard.test.ts",
+      "title": "A09 refuses duplicate widgets, a non-duration measure and unsafe dashboard totals [cap:RT-35] [cap:RT-36]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "8ccbf6657b239e10b77ce9080efb1c8b1ee84b827ddde6f2192009044a23cf6c"
+    }
+  ]
+}

@@ -97,15 +97,19 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "46150f93d79b6bc6e11958fdd1d560664cfd6e2bd901364f1d8bee57f50fd84f"
+      "digest": "be70400682679a9649740484b0b09452a56d3dc3e7959c8269376be186ea3f90"
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "1a9e8cd6a978f667444111f2417ffe60593ff92357e25862e74810c7d530ff61"
+      "digest": "65eb53fae7085e21bef2397cb7e0d652e90aa0edebf076a3cf2c1ca1d8c02963"
+    },
+    {
+      "path": "packages/table/src/read/dashboard.ts",
+      "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
     },
     {
       "path": "packages/table/src/read/query.ts",
-      "digest": "6936e875ba69ed58ea4feb4bba2e0c8df8b0ff9589d6665280bd0754d00946f3"
+      "digest": "8b21fb8c6bf64123ddd0e88f05d298f29abdc28d462284ce02a344b14f5332d9"
     },
     {
       "path": "packages/table/src/read/related.ts",
@@ -160,7 +164,7 @@
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "aba4f3e376a95290468b6d7a62aeb2d517e42323",
+    "build": "51b9b76c2dfe5602877c1a70d6b923a03b5d9ddd",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",
