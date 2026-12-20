@@ -24,19 +24,20 @@ export function quartileOf(desk: Desk, among: Value, quarter: number, endpoints:
   const whole = Math.trunc(quarter)
   return quarter < 0 || whole > 4 ? failures.number : percentileOf(desk, among, whole / 4, endpoints)
 }
-export function percentRankOf(desk: Desk, among: Value, number: number, digits = 3, endpoints: Endpoints = 'inclusive'): number | ErrorValue {
+export function percentRankOf(desk: Desk, among: Value, number: number, digits = 3, variant: Endpoints | 'legacy' = 'inclusive'): number | ErrorValue {
   const found = numbersIn(desk, [among])
   if ('error' in found) return found
-  if (digits < 1 || found.length === 0) return failures.number
+  if (digits < 1) return failures.number
+  if (found.length === 0) return variant === 'legacy' ? failures.missing : failures.number
   const sorted = ascending(found), above = sorted.findIndex((n) => n >= number), high = sorted[above], low = sorted[above - 1]
   if (high === undefined || high > number && low === undefined) return failures.missing
-  if (sorted.length === 1) return endpoints === 'inclusive' ? 1 : 0.5
+  if (sorted.length === 1) return variant === 'exclusive' ? 0.5 : 1
   let place = above
   if (high > number && low !== undefined) {
     const span = high - low
     const fraction = Number.isFinite(span) ? (number - low) / span : (number / 2 - low / 2) / (high / 2 - low / 2)
     place = above - 1 + fraction
   }
-  const rank = endpoints === 'exclusive' ? (place + 1) / (sorted.length + 1) : place / (sorted.length - 1)
+  const rank = variant === 'exclusive' ? (place + 1) / (sorted.length + 1) : place / (sorted.length - 1)
   return roundTo(rank, digits, Math.floor)
 }

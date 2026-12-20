@@ -3,5 +3,5 @@ import { percentRankOf } from '../../values/ranking.ts'
 
 export const percentrank = defineFunction({
   name: 'PERCENTRANK', takes: ['values', 'number', 'number?'], errors: 'passed',
-  calculate: percentRankOf,
+  calculate: (desk, among, number, digits) => percentRankOf(desk, among, number, digits, 'legacy'),
 })
