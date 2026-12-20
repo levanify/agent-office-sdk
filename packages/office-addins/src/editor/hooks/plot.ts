@@ -39,6 +39,12 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
   return figure
 }
 
+function sourceKey(source: Selection, kind: string) {
+  const roles = kind === 'CP04' ? 0 : kind === 'gantt' ? 3 : kind === 'units' ? 2 : 1
+  const headings = source.fields.slice(0, roles).map((field) => field.heading?.trim())
+  return JSON.stringify([source.sheetId, source.row, source.column, source.table?.id, source.definedName, kind, headings])
+}
+
 export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'previewWindow'>) {
   const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
   if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
@@ -46,7 +52,7 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
   let address: string | undefined
   let warning: string | undefined
   let data: readonly (readonly unknown[])[] = []
-  const draw = () => {
+  const draw = (refreshed = false) => {
     const ranked = kind.value === 'CP04'
     options.show(ranked && source !== undefined && warning === undefined)
     const bridge = kind.value === 'bridge' || kind.value === 'reverse'
@@ -58,16 +64,16 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
     }
     const result = ranked && source ? pane.compose(source, options.read(), region.read()) : undefined
     const plan = result === undefined ? advanced(kind.value, data, anchor.valueAsNumber) : isRefusal(result) ? result : columns(result)
-    const styles = panel.show(isRefusal(plan) ? undefined : plan)
+    const styles = panel.show(isRefusal(plan) ? undefined : plan, refreshed)
     if (isRefusal(plan)) return output.replaceChildren(plan.message)
     const figure = picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles)
     if (result && !isRefusal(result)) addCurve(figure, result)
     output.replaceChildren(figure)
   }
-  const options = controls(life, anchor, draw)
+  const options = controls(life, anchor, () => draw())
   const panel = markPanel(life, output, draw)
   life.listen<HTMLElementEventMap, 'change'>(kind, 'change', () => { panel.reset(); draw() })
-  life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', draw)
+  life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', () => draw())
   const region = previewControls(life, kind, () => update(false))
   const update = (keep: boolean) => {
     panel.reset(keep)
@@ -78,12 +84,11 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
     options.fields(cells, keep)
     data = cells?.rows.map((row) => row.map((cell) => cell.kind === 'error' ? null : cell.value)) ?? []
     kind.disabled = !source
-    draw()
+    draw(keep && source !== undefined)
   }
   return (snapshot?: Selection) => {
-    const next = snapshot && JSON.stringify([snapshot.sheetId, snapshot.row, snapshot.column, snapshot.table?.id, snapshot.definedName])
-    const keep = kind.value === 'CP04' && address !== undefined && (!snapshot || next === address) && !region.read()
-    if (snapshot || !keep) address = next
+    if (!snapshot) address = source && !region.read() ? sourceKey(source, kind.value) : undefined
+    const keep = address !== undefined && (!snapshot || sourceKey(snapshot, kind.value) === address)
     source = snapshot
     region.load(snapshot)
     update(keep)

@@ -58,7 +58,8 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
       selected = undefined
       panel.hidden = true
     },
-    show(plot: Plot | undefined) {
+    show(plot: Plot | undefined, refreshed = false) {
+      if (refreshed) styles.retain(plot)
       plan = plot
       undo.disabled = !styles.canUndo
       redo.disabled = !styles.canRedo
