@@ -15,10 +15,9 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
   graph.setAttribute('role', 'img')
   graph.setAttribute('aria-label', kind + ' preview')
   graph.setAttribute('viewBox', '-6 -6 312 192')
-  const palette = ['#116347', '#547ac4', '#ba641a', '#76508f']
   for (const mark of plan.marks) {
     const rect = document.createElementNS(ns, 'rect'), title = document.createElementNS(ns, 'title')
-    const style = styles.read(mark.id), label = style?.label ?? mark.label
+    const { label, color } = styles.appearance(mark)
     rect.setAttribute('role', 'button')
     rect.setAttribute('tabindex', '0')
     rect.setAttribute('aria-label', label)
@@ -31,7 +30,7 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
     rect.setAttribute('y', String(mark.milestone ? center - 4 : y))
     rect.setAttribute('width', String(mark.milestone ? 8 : mark.width * 300))
     rect.setAttribute('height', String(mark.milestone ? 8 : mark.height * 180))
-    rect.setAttribute('fill', style?.color ?? (mark.value < 0 ? '#b24a39' : palette[mark.series % palette.length] ?? '#116347'))
+    rect.setAttribute('fill', color)
     if (mark.milestone) rect.setAttribute('transform', 'rotate(45 ' + String(x) + ' ' + String(center) + ')')
     graph.append(rect)
   }

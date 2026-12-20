@@ -12,16 +12,22 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   panel.hidden = true
   container.after(panel)
   let styles = new MarkStyles(), plan: Plot | undefined, selected: string | undefined
+  const inspect = () => {
+    const mark = plan?.marks.find((item) => item.id === selected)
+    panel.hidden = !mark
+    if (!mark) return
+    const current = styles.appearance(mark)
+    label.value = current.label
+    color.value = current.color
+    heading.textContent = 'Value ' + String(mark.value)
+    warning.textContent = ''
+  }
   const activate = (node: EventTarget | null) => {
     if (!(node instanceof SVGElement)) return
     const target = node.closest('rect'), id = target?.dataset['id']
     if (!target || id === undefined || id === '') return
     selected = id
-    label.value = target.getAttribute('aria-label') ?? ''
-    color.value = target.getAttribute('fill') ?? ''
-    heading.textContent = 'Value ' + (target.dataset['value'] ?? '')
-    warning.textContent = ''
-    panel.hidden = false
+    inspect()
     label.focus()
   }
   life.listen<HTMLElementEventMap, 'click'>(container, 'click', (event) => activate(event.target))
@@ -63,7 +69,7 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
       plan = plot
       undo.disabled = !styles.canUndo
       redo.disabled = !styles.canRedo
-      panel.hidden = !plot?.marks.some((mark) => mark.id === selected)
+      inspect()
       return styles
     },
   }
