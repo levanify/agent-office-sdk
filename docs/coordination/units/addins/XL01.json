@@ -33,11 +33,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "3e1806ead04dfaf79d028a325cfdfab74a5a25c92cdd8c7e48846ba0fbd55bc8"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",
-      "digest": "c9f879f7d73333e6a0fe25f9f630eb4472c45a876bd20a318380de5fdae84d54"
+      "digest": "147d1388b8bb4c053f0895a96c3945c0c70c65ce8b4fadcb21648dc1c76eeb38"
     }
   ],
   "tests": [
@@ -88,15 +88,28 @@
       "covers": [
         "concurrency"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/pending.test.ts",
+      "title": "H01 leaves Excel unchanged when the pane closes while validating a chart insertion [cap:XL01]",
+      "digest": "28a5fd6c032906f847ca9ef2bb93234097462cccbcceeec642b897a083832517",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "permissions",
+        "isolation"
+      ]
     }
   ],
   "results": {
-    "passed": 5,
+    "passed": 6,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Closing the Excel pane during validation prevented the delayed native chart request in an isolated synthetic browser session.",
     "Vite production build opened from manifest URL via intercepted Chrome requests. Synthetic Mac host returned Sales!A1:B2, $42 and Chart 7. No external requests.",
     "XML well-formedness via xmllint. Focused strict TypeScript and Oxlint passed."
   ],
@@ -121,6 +134,10 @@
     "run": "XL01-race-red"
   },
   "redHistory": [
+    {
+      "commit": "1b882335ebeb05f678686f60f674d809d1f70664",
+      "assertion": "AssertionError: expected no writes on pane closure. Received ColumnClustered."
+    },
     {
       "commit": "a736e6fe83b49c2d26b7bfa65e9694b6ff583c53",
       "assertion": "Expected excel.xml among discoverable manifest files, received node_modules and src."

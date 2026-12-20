@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",
-      "digest": "175525cecb5659ea4a9eac002c1abe49461385be27ecaab5c56b0192d4864d4e"
+      "digest": "b41944680d60f6a2b4d555e12c88366fcf993de2f7db09a8cc5cbce5cdf5d296"
     }
   ],
   "tests": [
