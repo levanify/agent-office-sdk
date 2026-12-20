@@ -54,14 +54,15 @@ async function reviewed() {
   const office = { onReady: async () => ({ host: 'Excel', platform: 'Mac' }), context: {
     document: { mode: 'readWrite' }, requirements: { isSetSupported: () => true },
   } }
-  const runtime: ExcelRuntime = { run: async (fn) => fn({ workbook, sync: async () => {} }) }
+  const application = { calculationMode: 'Automatic', calculationState: 'Done', load() {} }
+  const runtime: ExcelRuntime = { run: async (fn) => fn({ workbook, application, sync: async () => {} }) }
   const open = async () => accepted(await openExcel(office, runtime))
   const pane = await open(), preview = accepted(await pane.read())
   const provider = { expires: 10, current: () => ({
     tenant: 'org', principal: 'owner', selection: 'cells', instance: 'original', revision: 1, now: 2, connected: true, permitted: true, editor: true,
   }) }
   const approved = accepted(pane.approveEdit(preview, provider, { operation: 'excel.detach', request: 'one', definition: saved }))
-  return { open, pane, preview, source, state, detach: () => approved.invoke('excel.detach', 'one') }
+  return { open, pane, preview, source, state, saved, provider, detach: () => approved.invoke('excel.detach', 'one') }
 }
 
 test('L02 rejects mappings changed during the bounds or contents batch on reopen and bind retry [cap:XL02]', async () => {
@@ -99,5 +100,53 @@ test('L01 withholds an inverse when a detach leaves or replaces a setting [cap:X
     expect(f.state.removals).toBe(1)
     const current = await (await f.open()).reopen('original', 'lines')
     expect(current).toMatchObject(event === 'retain' ? { refused: 'deleted' } : { definition: { chart: 'other' } })
+  }
+})
+
+test('L02 retires the comparison grant when a settled workbook changes mapping mid-read [cap:EXCEL-RECONCILE]', async () => {
+  for (const field of ['address', 'values']) {
+    const f = await reviewed()
+    const lease = accepted(f.pane.approveReconcile(f.provider, f.saved))
+    f.state.change = field
+    const result = await lease.invoke('excel.reconcile')
+    expect(result).toMatchObject({ refused: 'changed_since' })
+    expect(JSON.stringify([result, lease.activity()])).not.toMatch(/AA|other|sales/)
+    expect(lease.discover()).toEqual([])
+    expect(await (await f.open()).reopen('original', 'lines')).toMatchObject({ definition: { chart: 'other' } })
+  }
+})
+
+test('L04 blocks group preview and delivery on mid-read mapping changes with equal cells [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]', async () => {
+  for (const operation of ['excel.publish', 'excel.refresh']) {
+    for (const stage of ['preview', 'commit']) {
+      const f = await reviewed()
+      let calls = 0
+      const provider = {
+        ...f.provider, current: () => ({ ...f.provider.current(), selection: 'lines' }),
+        allows: () => true,
+        async commit() {
+          calls++
+          return { tenant: 'org', deck: 'deck', group: 'report', request: 'one', revision: operation === 'excel.publish' ? 1 : 2, paused: false }
+        },
+      }
+      const intent = {
+        operation, tenant: 'org', deck: 'deck', group: 'report', request: 'one', revision: operation === 'excel.publish' ? 0 : 1,
+        source: f.saved, targets: [{ slide: 'one', object: 'sales', kind: 'chart' }],
+      }
+      if (stage === 'preview') {
+        f.state.change = 'address'
+        const result = await f.pane.reviewGroup(provider, intent)
+        expect(result).toMatchObject({ refused: 'changed_since' })
+        expect(JSON.stringify(result)).not.toContain('AA')
+      } else {
+        const grant = accepted(accepted(await f.pane.reviewGroup(provider, intent)).approve())
+        f.state.change = 'values'
+        const result = await grant.invoke(operation, 'one')
+        expect(result).toMatchObject({ refused: 'changed_since' })
+        expect(await grant.invoke(operation, 'one')).toEqual(result)
+      }
+      expect(calls).toBe(0)
+      expect(await (await f.open()).reopen('original', 'lines')).toMatchObject({ definition: { chart: 'other' } })
+    }
   }
 })
