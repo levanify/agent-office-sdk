@@ -42,8 +42,10 @@ it('N02 matches a fresh table calculation after observed and expected cell edits
   for (const [observed, expected, answer] of [[2, 4, 0.317310507862914], [2, 0, '#DIV/0!'], [2, '=1/0', '#DIV/0!'], [2, 4, 0.317310507862914], [1, 4, 1]] as const) {
     const update = { A1: observed, E2: expected }
     book.type(update)
-    const wanted = typeof answer === 'number' ? expect.closeTo(answer, 13) : answer
-    expect(book.values('G1', 'H1')).toEqual([wanted, wanted])
+    for (const cell of ['G1', 'H1']) {
+      if (typeof answer === 'number') expect(book.value(cell)).toBeCloseTo(answer, 13)
+      else expect(book.value(cell)).toBe(answer)
+    }
     expect(book.values('G1', 'H1')).toEqual(worked({ ...cells, ...update }).values('G1', 'H1'))
   }
 })
