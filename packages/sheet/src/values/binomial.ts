@@ -88,3 +88,13 @@ export function binomialThreshold(desk: Desk, trials: number, p: number, area: n
   }
   return low
 }
+
+export function negativeBinomial(desk: Desk, failureCount: number, successes: number, p: number, cumulative = false) {
+  const f = Math.trunc(failureCount), r = Math.trunc(successes)
+  if (failureCount < 0 || r < 1 || !Number.isSafeInteger(f) || !Number.isSafeInteger(r) || p < 0 || p > 1) return failures.number
+  if (p === 0) return 0
+  if (p === 1) return cumulative || f === 0 ? 1 : 0
+  const q = p > 0.5 ? complement(p) : 1 - p
+  if (f === 0) return mass(r, r, p, q)
+  return cumulative ? betaArea(desk, r, f + 1, p, q) : exponent(logBetaKernel(r, f, p, q) - logarithm(f))
+}

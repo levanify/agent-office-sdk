@@ -1,7 +1,9 @@
+import { negbinomdist } from '../formulas/statistics/negbinomdist.ts'
+import { negbinomDist } from '../formulas/statistics/negbinom-dist.ts'
 import { critbinom } from '../formulas/statistics/critbinom.ts'
 import { binomInv } from '../formulas/statistics/binom-inv.ts'
 import { binomDist } from '../formulas/statistics/binom-dist.ts'
 import { binomdist } from '../formulas/statistics/binomdist.ts'
 import { binomDistRange } from '../formulas/statistics/binom-dist-range.ts'
 
-export const countFunctions = [binomDist, binomdist, binomDistRange, binomInv, critbinom] as const
+export const countFunctions = [binomDist, binomdist, binomDistRange, binomInv, critbinom, negbinomDist, negbinomdist] as const

@@ -156,6 +156,8 @@ export const functionHelp = {
   BETAINV: ['probability, alpha, beta, [A], [B]', 'Inverse cumulative beta probability on a chosen interval'],
   'BINOM.INV': ['trials, probability_s, alpha', 'First success count whose cumulative probability reaches alpha'],
   CRITBINOM: ['trials, probability_s, alpha', 'First success count whose cumulative probability reaches alpha'],
+  'NEGBINOM.DIST': ['number_f, number_s, probability_s, cumulative', 'Probability of at most or exactly this many failures before the final success'],
+  NEGBINOMDIST: ['number_f, number_s, probability_s', 'Probability of exactly this many failures before the final success'],
   'BINOM.DIST': ['number_s, trials, probability_s, cumulative', 'Binomial probability for exactly or at most the chosen number of successes'],
   BINOMDIST: ['number_s, trials, probability_s, cumulative', 'Binomial probability for exactly or at most the chosen number of successes'],
   'BINOM.DIST.RANGE': ['trials, probability_s, number_s, [number_s2]', 'Probability of an inclusive range of success counts'],
