@@ -79,5 +79,25 @@
     "testDigests": {
       "packages/doc/src/read/font-ranges.test.ts": "ba5cee2ab0fa9590cf90318e6ffdaf29502e31e59a388327b20709ec19481533"
     }
+  },
+  "redProof": {
+    "id": "DO-01",
+    "commit": "aff764050f00a497d0162e2592667a15a55f41b5",
+    "file": "packages/doc/src/read/font-ranges.test.ts",
+    "title": "W01 inspects both sides of a boundary after insertion, undo, redo and a style reset [cap:DO-01]",
+    "assertion": "AssertionError: expected { place: 'paragraph 1', …(3) } to match object { id: 'k_00000001', …(2) }",
+    "run": {
+      "log": ".local/evidence/DO-01-red.log",
+      "digest": "89444a14857db9dc957268ca62a78cdcbd367132e5db4d587238d3bc437f16f6",
+      "started": "16:37:38",
+      "result": "2 failed | 1 passed (3)",
+      "files": [
+        "packages/doc/src/read/font-ranges.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/font-ranges.test.ts",
+    "title": "W01 inspects both sides of a boundary after insertion, undo, redo and a style reset [cap:DO-01]"
   }
 }

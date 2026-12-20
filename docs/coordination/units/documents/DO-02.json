@@ -90,5 +90,25 @@
   "regression": {
     "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
     "result": "82/82 reader, editing and formatting cases passed after adding scoped statistics. Existing object reads unchanged. Engine, server, browser types and focused lint passed."
+  },
+  "redProof": {
+    "id": "DO-02",
+    "commit": "ec7b4dc0115657752d8672a72935c2c2303a99da",
+    "file": "packages/doc/src/editor/decorated-paste.test.ts",
+    "title": "W08 copies the custom and palette backgrounds of adjacent struck and lowered text [cap:DO-02]",
+    "assertion": "AssertionError: expected '<div data-ao=\"document\"><p data-ao-pa…' to contain 'background-color:#ABCDEF'",
+    "run": {
+      "log": ".local/evidence/DO-02-red.log",
+      "digest": "b987f8edcbffe5ba3cbd11dfeb728ec7d7e9000872014439559869b6e89c44b7",
+      "started": "17:26:29",
+      "result": "2 failed | 1 passed (3)",
+      "files": [
+        "packages/doc/src/editor/decorated-paste.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/editor/decorated-paste.test.ts",
+    "title": "W08 copies the custom and palette backgrounds of adjacent struck and lowered text [cap:DO-02]"
   }
 }

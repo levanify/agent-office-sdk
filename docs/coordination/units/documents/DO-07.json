@@ -126,5 +126,22 @@
         ]
       }
     ]
+  },
+  "redProof": {
+    "id": "DO-07",
+    "commit": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
+    "file": "packages/doc/src/read/count-cells.test.ts",
+    "title": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]",
+    "assertion": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }",
+    "run": {
+      "log": ".local/evidence/DO-07-cells-red.log",
+      "digest": "f04c28ad61b18ec2e8e9ae4ccf663134de0064926a118dd196db5567863bde71",
+      "started": "18:00:58",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/doc/src/read/statistics.test.ts",
+        "packages/doc/src/read/count-cells.test.ts"
+      ]
+    }
   }
 }

@@ -66,5 +66,25 @@
   "regression": {
     "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
     "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "redProof": {
+    "id": "DO-48",
+    "commit": "fc1e1df300db83ef882d14edc7a19825d0987e90",
+    "file": "packages/doc/src/read/locked-page-reference.test.ts",
+    "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]",
+    "assertion": "AssertionError: expected [ 'Fixed 1', 'Live 1' ] to deeply equal [ 'Fixed ?', 'Live 1' ]",
+    "run": {
+      "log": ".local/evidence/DO-48-red.log",
+      "digest": "2d066aed23e597f7f3cc3d786ecd6e58e32ce29e833f02a76b1c09a16594097f",
+      "started": "16:50:50",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/read/locked-page-reference.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/locked-page-reference.test.ts",
+    "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]"
   }
 }

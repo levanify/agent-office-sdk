@@ -66,5 +66,25 @@
   "regression": {
     "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
     "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "redProof": {
+    "id": "DO-04",
+    "commit": "bc757ae057f13b78311a310db954878f0d832f53",
+    "file": "packages/doc/src/layout/paragraph-spacing.test.ts",
+    "title": "W04 separates space after the last paragraph on one page from space before the next [cap:DO-04]",
+    "assertion": "AssertionError: expected [ [ 20, 40 ], [ 44, 64 ] ] to deeply equal [ [ 20, 40 ], [ 26, 46 ] ]",
+    "run": {
+      "log": ".local/evidence/DO-04-red.log",
+      "digest": "d4b2c4af2ebfce0fd574bd4f93ba5505af74650f1ed382bd673c88b74f285e84",
+      "started": "17:32:30",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/layout/paragraph-spacing.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/paragraph-spacing.test.ts",
+    "title": "W04 separates space after the last paragraph on one page from space before the next [cap:DO-04]"
   }
 }

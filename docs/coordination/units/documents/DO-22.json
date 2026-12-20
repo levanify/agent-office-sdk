@@ -103,5 +103,21 @@
   "redTest": {
     "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
     "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]"
+  },
+  "redProof": {
+    "id": "DO-22",
+    "commit": "227fa621f468fea269024ef53a46ff7694c372cb",
+    "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+    "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]",
+    "assertion": "AssertionError: expected [ false, false, false ] to deeply equal [ false, true, false ]",
+    "run": {
+      "log": ".local/evidence/DO-22-red.log",
+      "digest": "a736bb9261ce2c54eaf65f957a40f1dcf345adf833fd2be11bf97a85069ca2d0",
+      "started": "16:43:58",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/layout/paragraph-keeps.test.ts"
+      ]
+    }
   }
 }

@@ -228,5 +228,25 @@
   "redTest": {
     "file": "packages/pdf/src/file/physical-render.test.ts",
     "title": "L09 draws physical PDF units once and clips regions in displayed points [cap:PD-01]"
+  },
+  "redProof": {
+    "id": "PD-01",
+    "commit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+    "file": "packages/pdf/src/file/physical-render.test.ts",
+    "title": "L09 draws physical PDF units once and clips regions in displayed points [cap:PD-01]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { drawing: { width: 100, …(1) }, …(1) }",
+    "run": {
+      "log": ".local/evidence/preflight-pdf-red.log",
+      "digest": "8e5dda49dd0f15af045d2d8a43ff4afc54edfe0fc1a8a9fc141feffbcad42eae",
+      "started": "17:47:33",
+      "result": "5 failed (5)",
+      "files": [
+        "packages/pdf/src/file/literal-outline.test.ts",
+        "packages/pdf/src/file/physical-render.test.ts",
+        "packages/pdf/src/file/physical-preview.test.ts",
+        "packages/pdf/src/file/physical-navigation.test.ts",
+        "packages/pdf/src/file/physical-search.test.ts"
+      ]
+    }
   }
 }

@@ -121,5 +121,22 @@
   "redTest": {
     "file": "packages/doc/src/read/replace-unicode.test.ts",
     "title": "W01 refuses unpaired surrogates while retaining valid emoji in a cross-run replacement [cap:DO-06]"
+  },
+  "redProof": {
+    "id": "DO-06",
+    "commit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
+    "file": "packages/doc/src/read/replace-unicode.test.ts",
+    "title": "W01 refuses unpaired surrogates while retaining valid emoji in a cross-run replacement [cap:DO-06]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/preflight-doc-red.log",
+      "digest": "a51f40f9936df3c52effe7a3ffb0bda84368cd0f98534d8beab1ec6c5fe12949",
+      "started": "17:46:32",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/layout/separate-frames.test.ts",
+        "packages/doc/src/read/replace-unicode.test.ts"
+      ]
+    }
   }
 }

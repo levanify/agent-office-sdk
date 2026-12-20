@@ -92,5 +92,25 @@
   "regression": {
     "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
     "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "redProof": {
+    "id": "DO-18",
+    "commit": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
+    "file": "packages/doc/src/layout/facing-pages.test.ts",
+    "title": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]",
+    "assertion": "AssertionError: expected [ [ '1', 60, 60 ], …(2) ] to deeply equal [ [ '1', 60, 60 ], …(2) ]",
+    "run": {
+      "log": ".local/evidence/DO-18-red.log",
+      "digest": "1983d78e1a604960ae2c942225bd0db2919b2ccb40affa5a12ae433197adf5c7",
+      "started": "16:41:07",
+      "result": "2 failed | 1 passed (3)",
+      "files": [
+        "packages/doc/src/layout/facing-pages.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/facing-pages.test.ts",
+    "title": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]"
   }
 }

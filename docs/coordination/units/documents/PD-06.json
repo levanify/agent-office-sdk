@@ -141,5 +141,21 @@
   "redTest": {
     "file": "packages/pdf/src/file/open-pdf.test.ts",
     "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]"
+  },
+  "redProof": {
+    "id": "PD-06",
+    "commit": "97f55f73d85a5c9c4e0e57917fe176677d024d13",
+    "file": "packages/pdf/src/file/open-pdf.test.ts",
+    "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/PD-06-red.log",
+      "digest": "c85466ee7a0024f5b81c94f603c82dacb51166e59c7e615559a66d1b833ef7af",
+      "started": "17:22:50",
+      "result": "3 failed | 13 passed (16)",
+      "files": [
+        "packages/pdf/src/file/open-pdf.test.ts"
+      ]
+    }
   }
 }

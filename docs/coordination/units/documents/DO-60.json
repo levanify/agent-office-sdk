@@ -71,5 +71,25 @@
   "regression": {
     "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
     "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "redProof": {
+    "id": "DO-60",
+    "commit": "554163f8d5ac3d83cc493de88915010dbbf0159c",
+    "file": "packages/doc/src/read/review-words.test.ts",
+    "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]",
+    "assertion": "AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+    "run": {
+      "log": ".local/evidence/DO-60-red.log",
+      "digest": "9819233dd9175ae405a2a68f6789caaeca71050a89cccacb2a76582bc85b9a71",
+      "started": "16:47:35",
+      "result": "1 failed | 1 passed (2)",
+      "files": [
+        "packages/doc/src/read/review-words.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/review-words.test.ts",
+    "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]"
   }
 }

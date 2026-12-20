@@ -173,5 +173,25 @@
   "redTest": {
     "file": "packages/pdf/src/file/physical-search.test.ts",
     "title": "L09 reports adjacent run glyphs in physical points of a rotated PDF crop [cap:PD-04]"
+  },
+  "redProof": {
+    "id": "PD-04",
+    "commit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+    "file": "packages/pdf/src/file/physical-search.test.ts",
+    "title": "L09 reports adjacent run glyphs in physical points of a rotated PDF crop [cap:PD-04]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { id: '3 0 R', page: 1, …(2) } ]",
+    "run": {
+      "log": ".local/evidence/preflight-pdf-red.log",
+      "digest": "8e5dda49dd0f15af045d2d8a43ff4afc54edfe0fc1a8a9fc141feffbcad42eae",
+      "started": "17:47:33",
+      "result": "5 failed (5)",
+      "files": [
+        "packages/pdf/src/file/literal-outline.test.ts",
+        "packages/pdf/src/file/physical-render.test.ts",
+        "packages/pdf/src/file/physical-preview.test.ts",
+        "packages/pdf/src/file/physical-navigation.test.ts",
+        "packages/pdf/src/file/physical-search.test.ts"
+      ]
+    }
   }
 }
