@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/doc/src/read/outline.ts",
-      "digest": "fb2c05efd07baea20b482e382248b987fee734a009423b4a5d8bae83e5f18f5c"
+      "digest": "ab87265e4479666edf28e60ecf8eecf1af6fa8aeeec29d7cea3b9fea738c0f71"
     },
     {
       "path": "packages/doc/src/read/search-entries.ts",
@@ -45,7 +45,7 @@
   ],
   "redCommit": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
   "assertion": "AssertionError: expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]",
-  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
   "results": [
     "Both failed in the original focused run. Both passed in the ten-case rerun.",
     "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -100,5 +100,20 @@
         "packages/doc/src/read/outline-identity.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+    "sourceDigests": {
+      "packages/doc/src/model/headings.ts": "f648b6dfa7d2bcccfda3149968d0ebbad65ad994963bf9f9d319048fea1a7855",
+      "packages/doc/src/read/outline.ts": "fb2c05efd07baea20b482e382248b987fee734a009423b4a5d8bae83e5f18f5c",
+      "packages/doc/src/read/search-entries.ts": "552e9b749e6be1078452b5814c707c1d2c14c9d2f6b49b51cbcfdf4ad371f7e2"
+    },
+    "testDigests": {
+      "packages/doc/src/read/outline-identity.test.ts": "c6fc542d6df73607cdc9631b6a6c66a9059a4639cf016e0bffbd28aac2c0a111"
+    }
+  },
+  "regression": {
+    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+    "result": "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/doc/src/layout/document-pages.ts",
-      "digest": "93db43adc75f4210bba4c666aedcf1d4e0bf042bf273c8a9dc1f1e2dc2aab3ea"
+      "digest": "76fc2dbc05778a91b6bb259889f6445587cb3df29fd5ccddc793d5fa763995c9"
     },
     {
       "path": "packages/doc/src/layout/layout-run.ts",
@@ -55,7 +55,7 @@
   ],
   "redCommit": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
   "assertion": "The collapsed page still drew SalesWestBudgetAmountsTotalSalesEast instead of SalesSalesEast.",
-  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
   "results": [
     "One failed before and one passed after on the same file.",
     "142/142 focused cases passed. Engine, browser and server types and focused lint passed.",
@@ -114,7 +114,7 @@
     }
   },
   "regression": {
-    "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
-    "result": "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+    "result": "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }
