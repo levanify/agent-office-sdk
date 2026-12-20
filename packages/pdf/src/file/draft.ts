@@ -1,4 +1,5 @@
-import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { atLeast, ChangeId, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { HistoryStep, type PdfChange, type PdfHistory } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
@@ -26,7 +27,13 @@ import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
+interface Entry {
+  readonly summary: PdfChange
+  readonly inverse: Undo<Writer>
+}
 export interface PdfDraft {
+  readonly history: () => PdfHistory
+  readonly historyStep: (request: HistoryStep) => number | Refusal
   readonly previewReplace: (request: ReplaceQuery) => ReplacePlan | Refusal
   readonly replaceText: (request: ReplacePlan) => number | Refusal
   readonly editableText: () => readonly ImportedRun[]
@@ -85,13 +92,18 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     const target = links.get(item.id), page = target === undefined ? undefined : numbers.get(target)
     return page === undefined || page === item.target ? item : { ...item, target: page }
   })
-  const past: Undo<Writer>[] = [], future: Undo<Writer>[] = []
+  const past: Entry[] = [], future: Entry[] = []
+  let lastStep: HistoryStep | undefined
   function apply(ready: Prepared<Writer>, base: number, unchanged: boolean): number | Refusal {
     if (base <= revision && unchanged) return revision
     if (base !== revision) return refuse('changed_since', 'Read the current revision before editing')
+    const change = ChangeId.safeParse('h_' + context.ids.next())
+    if (!change.success) return refuse('invalid', 'Supply a valid change identity')
     const inverse = ready.run(state)
     if (isRefusal(inverse)) return inverse
-    past.push(inverse)
+    past.push({ summary: Object.freeze({ change: change.data, edit: ready.edit }), inverse })
+    lastStep = undefined
+    latestReplacement = undefined
     future.length = 0
     return ++revision
   }
@@ -100,9 +112,16 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     const { before, after } = BoxUpdate.parse(ready.recorded)
     return apply(ready, base, sameStory(before, after))
   }
-  function travel(redo: boolean): number | Refusal {
-    const from = redo ? future : past, to = redo ? past : future, step = from.at(-1)
-    if (step === undefined) return refuse('invalid', 'There is no such change')
+  function travel(direction: HistoryStep['direction'], request?: HistoryStep): number | Refusal {
+    if (request !== undefined && request.revision !== revision) {
+      if (request.revision === lastStep?.revision && direction === lastStep.direction && request.change === lastStep.change) return revision
+      return refuse('changed_since', 'Read the current history before stepping')
+    }
+    const redo = direction === 'redo', from = redo ? future : past, to = redo ? past : future
+    const entry = from.at(-1)
+    if (entry === undefined) return refuse('invalid', 'There is no such change')
+    if (request !== undefined && request.change !== entry.summary.change) return refuse('changed_since', 'That change is not next in history')
+    const step = entry.inverse
     const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox, editText, replaceText].find((candidate) => candidate.name === step.edit)
     if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
     const prepared = edit.confirm(state, step.recorded)
@@ -110,10 +129,18 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     const inverse = prepared.run(state)
     if (isRefusal(inverse)) return inverse
     from.pop()
-    to.push(inverse)
+    to.push({ summary: entry.summary, inverse })
+    lastStep = { revision, direction, change: entry.summary.change }
+    latestReplacement = undefined
     return ++revision
   }
   return {
+    history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
+    historyStep: (request) => {
+      const parsed = HistoryStep.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose undo or redo with a change identity and revision')
+      return travel(parsed.data.direction, parsed.data)
+    },
     previewReplace: (request) => {
       const parsed = ReplaceQuery.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a query, replacement and scope of next or all')
@@ -193,8 +220,8 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
       const { before, after } = Retarget.parse(ready.recorded)
       return apply(ready, base, before === after)
     },
-    undo: () => travel(false),
-    redo: () => travel(true),
+    undo: () => travel('undo'),
+    redo: () => travel('redo'),
     save: () => {
       const changed = current().filter((item, index) => item !== annotations[index])
       const original = [...groups.values()].every((item, i) => {
