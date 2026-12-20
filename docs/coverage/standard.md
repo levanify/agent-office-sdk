@@ -132,3 +132,7 @@ A release reviewer or agent must be able to recompute a pass from the recorded o
 - For performance, record the metric, file, title and raw nonnegative samples in the metric's own units. Derive the nearest-rank p95 from at least 100 individual local observations. Require a cell edit below 50 ms and a 50-client fan-out below 150 ms for their respective series. Normal scrolling requires 300 consecutive frames and zero dropped frames. Compare each series independently and reject duplicate series. Use the existing budgets at plan lines 530–531. Other performance evidence requires a registered metric with an independently reviewed budget before it can count.
 
 A receipt proves the identified run only. Full-suite checks, device, Office, separate performance suites and owner requirements still apply. No check performs network requests, opens an Office application or modifies the measured artifact.
+
+## M04 · Operation policies
+
+The six route contracts follow plan lines 2133–2138. Discovery (ROUTE-ALL) and projection (ROUTE-FETCH) read the authorized revision. Verify that neither operation adds history nor consumes an undo or redo entry. ROUTE-EDIT describes atomic mutations, ROUTE-JOB describes resumable work, ROUTE-SESSION describes a scoped expiring interaction and ROUTE-GOVERNED requires the original approval context. A contract with a mismatched policy must fail structural validation before any of its evidence can qualify.
