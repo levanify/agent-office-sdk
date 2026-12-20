@@ -1,0 +1,11 @@
+{
+  "id": "FN-TIMEVALUE",
+  "kind": "red",
+  "build": "9a907d21773213faad2743c15030687ba979b7e5",
+  "run": "clock-red",
+  "fixture": "TIMEVALUE with 2:24 AM and dated seconds",
+  "expected": "expected null to be 0.1",
+  "actual": "AssertionError: expected null to be 0.1 // Object.is equality",
+  "file": "packages/sheet/src/calculator/clock-text.test.ts",
+  "title": "N05 reads the clock independently of the serial day without losing seconds [cap:FN-TIMEVALUE]"
+}
