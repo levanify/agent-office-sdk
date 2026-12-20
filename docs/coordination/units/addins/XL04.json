@@ -12,16 +12,20 @@
       "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
     },
     {
+      "path": "packages/office-addins/src/model/advanced.ts",
+      "digest": "2b184409f4384363c377758768a90de3d978d5227fbdc7cc711dbe94a59e1c6f"
+    },
+    {
       "path": "packages/office-addins/src/model/mark-style.ts",
-      "digest": "fe551a34f5b53eae1c7b9269bd440fe904b92a8a58e2a8e5c83de3c44757f2ae"
+      "digest": "25a349820f56b087b4ac669e69af7f2a358b63238cfe51bdc6c73208f115fed8"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "064a1935df6e90315f990daf9138d0c8f30d2009b0cc8da8cec73ce7948c8bed"
+      "digest": "8f04d0429c55b3f6d0f8de8d3a057c1ed498bfd37290caf4866102096923fd7a"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "ed635ff45525419ee69dc122d48e6c99c43bd0e3506b9a154689bf5cce93e424"
+      "digest": "b995b98eebce84d7bde6a7fde392fd643c21c9c500bb58ce10838c10d6757500"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
@@ -61,6 +65,42 @@
       ]
     },
     {
+      "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
+      "title": "H07 follows reordered series and drops deleted mark history on bridge and percentage Mekko refresh [cap:XL04]",
+      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
+      "title": "H07 keeps tasks and weighted segments through edits but separates different width and date roles [cap:XL04]",
+      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
+      "title": "H07 clears a bridge override on ambiguous or replaced source keys [cap:XL04]",
+      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "invalid",
+        "isolation"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/excel/retention.test.ts",
       "title": "H07 preserves a ranked highlight by key on refresh but clears it on sheet replacement [cap:HOST-2243] [cap:XL04]",
       "digest": "5167453b133acc776956af05b53828f0f722cfea961b541e447248f6cbeef73a",
@@ -75,18 +115,19 @@
     }
   ],
   "results": {
-    "passed": 3,
+    "passed": 6,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Bridge, reverse, percentage Mekko, weighted Mekko and Gantt followed a reordered East mark in the built pane. Reintroduced or ambiguous keys and changed roles had no stale styles or history.",
     "Isolated Chrome with synthetic PC host, Enter selects East, apply style changes fill to #654321. Undo, redo and reset leave source value 30 unchanged.",
     "Simulated host regression. V01 clears mark and publication data when the development pane closes",
     "Built Pareto pane in Chrome. Changing A from 3 to 12 moved the highlighted bar to the first rank. Undo and redo worked and replacing the worksheet cleared the highlight."
   ],
   "limitations": [
-    "Pareto mark history follows stable keys on same-anchor refresh only. Other changes reset this local styling. No saved formatting model or native or transport parity."
+    "Only same-anchor full selection refresh preserves compatible marks. Changing preview range or orientation resets edits. No saved formatting model or native or transport parity."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -105,6 +146,10 @@
     "run": "strict-red"
   },
   "redHistory": [
+    {
+      "commit": "d8793ef33ee529757d08c5277cd8311743827aca",
+      "assertion": "AssertionError: expected +0 to be 1 for both reordered bridge series and refreshed tasks."
+    },
     {
       "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
       "assertion": "Expected one selectable East mark in the bridge. Found none."

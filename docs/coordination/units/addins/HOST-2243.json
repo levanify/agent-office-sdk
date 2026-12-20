@@ -17,11 +17,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "064a1935df6e90315f990daf9138d0c8f30d2009b0cc8da8cec73ce7948c8bed"
+      "digest": "8f04d0429c55b3f6d0f8de8d3a057c1ed498bfd37290caf4866102096923fd7a"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "ed635ff45525419ee69dc122d48e6c99c43bd0e3506b9a154689bf5cce93e424"
+      "digest": "b995b98eebce84d7bde6a7fde392fd643c21c9c500bb58ce10838c10d6757500"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
