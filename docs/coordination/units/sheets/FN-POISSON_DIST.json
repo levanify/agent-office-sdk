@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "385d7fd314532335ed0895e76d82c955cab8fab4ad6952cf390783cff8cc8f43"
+      "digest": "ec600dd892c32bba0ba82861a6c1b63a3f6e0024901a3eaf5f3e98543294e55a"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "967882ae761b0c7d893d283bf5f247be3d87ad4baf97299ce788bda72a04c936"
+      "digest": "870184f2808f241ca36c1d94ffe95c8a1ece1d7f4b48e678e2c856a56530a3eb"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/poisson-dist.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/sheet/src/values/gamma-probability.ts",
-      "digest": "c31f34d40d538ffd95926b5c90b6ad1c2cb6d57f0b04c5ea3758f9a95e5bc29e"
+      "digest": "c4fa8d42e3fa00797f38c95eeab76a5940439420130fc8282d3bc69fc75d7482"
     },
     {
       "path": "packages/sheet/src/values/gamma.ts",
@@ -123,7 +123,7 @@
     "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
     "log": ".local/evidence/arrival-red.log"
   },
-  "build": "cc2386e091c7dc2854fd4bf6a842b9575e4b760d",
+  "build": "5023ce88cbf5d6f3a26cf734932f85d917dca310",
   "results": [
     "Eight initial failures at e1f62064 and eight passes on the same command after implementation.",
     "857 focused tests passed. Scoped lint and server types passed.",
