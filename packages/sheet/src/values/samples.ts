@@ -89,10 +89,16 @@ export function spreadOf(desk: Desk, xs: Block, ys: Block): Spread | ErrorValue 
   for (const [i, x] of left.entries()) xy += (x - meanX) * ((right[i] ?? 0) - meanY)
   return { count, meanX, meanY, xx: squaresAround(left), yy: squaresAround(right), xy }
 }
-export function percentile(sorted: Numbers, part: number): number | ErrorValue {
+export type Endpoints = 'inclusive' | 'exclusive'
+export function percentile(sorted: Numbers, part: number, endpoints: Endpoints = 'inclusive'): number | ErrorValue {
   if (sorted.length === 0 || !(part >= 0 && part <= 1)) return failures.number
-  const at = part * (sorted.length - 1), below = Math.floor(at), low = sorted[below] ?? 0, high = sorted[below + 1] ?? low
-  return at === below ? low : low + (high - low) * (at - below)
+  const at = endpoints === 'exclusive' ? part * (sorted.length + 1) - 1 : part * (sorted.length - 1)
+  const below = Math.floor(at), low = sorted[below], high = sorted[below + 1]
+  if (low === undefined) return failures.number
+  if (at === below) return low
+  if (high === undefined) return failures.number
+  const fraction = at - below, span = high - low
+  return Number.isFinite(span) ? low + span * fraction : low * (1 - fraction) + high * fraction
 }
 export function onTheLine(desk: Desk, x: number, ys: Block, xs: Block): number | ErrorValue {
   const s = spreadOf(desk, xs, ys)

@@ -20,10 +20,6 @@ export function summaryOf(which: number, values: readonly Scalar[]): number | Er
   if (which === 3) return values.length
   return values.find(isFailure) ?? summaries.get(which)?.(values.filter((v) => typeof v === 'number')) ?? failures.value
 }
-function betweenEnds(sorted: Numbers, part: number): number | ErrorValue {
-  const at = part * (sorted.length + 1), below = Math.floor(at), low = sorted[below - 1], high = sorted[below]
-  return sorted.length === 0 || part <= 0 || part >= 1 || low === undefined || high === undefined && at > below ? failures.number : at === below ? low : low + ((high ?? low) - low) * (at - below)
-}
 export function placeOf(which: number, values: readonly Scalar[], k: number): number | ErrorValue {
   const problem = values.find(isFailure)
   if (problem !== undefined) return problem
@@ -33,8 +29,8 @@ export function placeOf(which: number, values: readonly Scalar[], k: number): nu
     case 15: return k < 1 ? failures.number : sorted[place - 1] ?? failures.number
     case 16: return percentile(sorted, k)
     case 17: return percentile(sorted, quarter / 4)
-    case 18: return betweenEnds(sorted, k)
-    case 19: return quarter < 1 || quarter > 3 ? failures.number : betweenEnds(sorted, quarter / 4)
+    case 18: return percentile(sorted, k, 'exclusive')
+    case 19: return quarter < 1 || quarter > 3 ? failures.number : percentile(sorted, quarter / 4, 'exclusive')
     default: return failures.value
   }
 }

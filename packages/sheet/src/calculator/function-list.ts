@@ -125,13 +125,7 @@ import { mode } from '../formulas/statistics/mode.ts'
 import { dispersionFunctions } from './dispersion.ts'
 import { lifetimeFunctions } from './lifetime-functions.ts'
 import { normalFunctions } from './normal-functions.ts'
-import { percentileInc } from '../formulas/statistics/percentile-inc.ts'
-import { percentile } from '../formulas/statistics/percentile.ts'
-import { percentrank } from '../formulas/statistics/percentrank.ts'
-import { quartileInc } from '../formulas/statistics/quartile-inc.ts'
-import { quartile } from '../formulas/statistics/quartile.ts'
-import { rankEq } from '../formulas/statistics/rank-eq.ts'
-import { rank } from '../formulas/statistics/rank.ts'
+import { rankFunctions } from './rank-functions.ts'
 import { rsq } from '../formulas/statistics/rsq.ts'
 import { slope } from '../formulas/statistics/slope.ts'
 import { small } from '../formulas/statistics/small.ts'
@@ -360,13 +354,7 @@ const functions: readonly SheetFunction[] = [
   ...dispersionFunctions,
   ...lifetimeFunctions,
   ...normalFunctions,
-  percentileInc,
-  percentile,
-  percentrank,
-  quartileInc,
-  quartile,
-  rankEq,
-  rank,
+  ...rankFunctions,
   rsq,
   slope,
   small,
