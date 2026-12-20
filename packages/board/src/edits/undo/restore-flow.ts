@@ -1,3 +1,4 @@
+import { compatible } from '../../model/semantic.ts'
 import { defineInverse, placeFrom, refuse, undoWith, type Inverse, type NonEmpty, type Touch } from '@office/core'
 import type { Board, BoardReader } from '../../model/frame.ts'
 import { graphChange, type GraphChange } from '../../model/flow.ts'
@@ -6,7 +7,7 @@ const stale = () => refuse('changed_since', 'Inspect the current flow before rep
 const invalid = () => refuse('invalid', 'Use unique unlocked flow nodes and links within the imported graph')
 function check(state: BoardReader, { frames, edges, insert }: GraphChange) {
   if (frames.length === 0 || frames.length > 1000 || edges.length > 1000) return invalid()
-  const nodes = new Set(frames.map(item => item.id)), links = new Set(edges.map(edge => edge.id))
+  const nodes = new Map(frames.map(item => [item.id, item.entity])), links = new Set(edges.map(edge => edge.id))
   if (nodes.size !== frames.length || links.size !== edges.length) return invalid()
   for (const item of frames) {
     if (item.parent !== null || item.locked || item.x + item.width <= item.x || item.y + item.height <= item.y) return invalid()
@@ -15,6 +16,7 @@ function check(state: BoardReader, { frames, edges, insert }: GraphChange) {
   }
   for (const edge of edges) {
     if (edge.from.id === edge.to.id || !nodes.has(edge.from.id) || !nodes.has(edge.to.id)) return invalid()
+    if (!compatible(edge.semantic, nodes.get(edge.from.id), nodes.get(edge.to.id))) return invalid()
     const current = state.edges.get(edge.id)
     if (insert ? current !== undefined : JSON.stringify(current) !== JSON.stringify(edge)) return stale()
   }

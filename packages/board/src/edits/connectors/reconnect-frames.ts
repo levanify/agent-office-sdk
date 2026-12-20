@@ -14,7 +14,7 @@ export const reconnectFrames = defineEdit<BoardReader, Board>()({
     if (!id.success) return refuse('invalid', 'Supply a connector ID')
     const before = state.edges.get(id.data)
     if (before === undefined) return refuse('deleted', 'Choose an existing connector')
-    const result = connector.safeParse({ ...input, label: before.label })
+    const result = connector.safeParse({ ...before, ...input })
     return result.success ? { before, after: result.data } : refuse('invalid', 'Supply valid endpoint IDs')
   },
 })

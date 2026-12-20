@@ -1,3 +1,5 @@
+import { insertDiagram } from './edits/frames/insert-diagram.ts'
+import { importDiagram } from './edits/frames/import-diagram.ts'
 import { importFlow } from './edits/frames/import-flow.ts'
 import { restoreFlow } from './edits/undo/restore-flow.ts'
 import { resizeLane } from './edits/frames/resize-lane.ts'
@@ -24,7 +26,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addFrame, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [restoreFrame, restoreConnector, restoreFlow],

@@ -6,7 +6,7 @@ import { frame, Board, validTree, type BoardReader } from '../model/frame.ts'
 
 const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), frames: z.array(frame), edges: z.array(connector).optional() })
 export function saveBoard(state: BoardReader): Uint8Array {
-  const edges = state.edges.size === 0 ? undefined : Array.from(state.edges.values()).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  const edges = state.edges.size === 0 ? undefined : Array.from(state.edges.values())
   return bytesOfText(JSON.stringify({ version: 1, title: state.title, frames: Array.from(state.frames.values()), edges }))
 }
 

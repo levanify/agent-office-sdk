@@ -1,3 +1,4 @@
+import { semantic } from './semantic.ts'
 import { lastingId, lastingText, record } from '@office/core'
 import { z } from 'zod'
 import { objectId } from './spatial-index.ts'
@@ -7,5 +8,5 @@ const side = z.enum(['left', 'right', 'top', 'bottom'])
 export const portInput = record({ id: z.string(), side })
 const port = record({ id: objectId, side })
 export const edgeLabel = lastingText('EdgeLabel', 32767)
-export const connector = record({ id: edgeId, from: port, to: port, label: edgeLabel })
+export const connector = record({ id: edgeId, from: port, to: port, label: edgeLabel, semantic: semantic.optional() })
 export type Connector = z.output<typeof connector>

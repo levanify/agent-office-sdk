@@ -1,3 +1,4 @@
+import { compatible } from '../../model/semantic.ts'
 import { defineInverse, isRefusal, placeFrom, record, refuse, undoWith, type Inverse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
 import { ancestry, type Board, type BoardReader } from '../../model/frame.ts'
@@ -10,6 +11,7 @@ function check(state: BoardReader, { before, after }: Change) {
   const edge = after ?? before
   if (edge === null || (before !== null && after !== null && before.id !== after.id)) return refuse('invalid', 'Change one connector')
   if (JSON.stringify(state.edges.get(edge.id) ?? null) !== JSON.stringify(before)) return refuse('changed_since', 'Inspect the current connector')
+  if (!compatible(edge.semantic, state.frames.get(edge.from.id)?.entity, state.frames.get(edge.to.id)?.entity)) return refuse('invalid', 'Choose compatible diagram endpoints')
   if (edge.from.id === edge.to.id) return refuse('invalid', 'Choose two different endpoints')
   for (const port of [edge.from, edge.to]) {
     const chain = ancestry(state, port.id)

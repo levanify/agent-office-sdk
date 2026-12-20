@@ -1,3 +1,4 @@
+import { compatible, entity } from './semantic.ts'
 import { style } from './style.ts'
 import { lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
@@ -11,7 +12,7 @@ export const label = lastingText('FrameLabel', 32767)
 export const position = record({ parent: objectId.nullable(), x: distance, y: distance })
 export const frame = record({
   id: objectId, parent: objectId.nullable(), x: distance, y: distance,
-  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(), style: style.optional(),
+  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(), style: style.optional(), entity: entity.optional(),
 })
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
@@ -146,6 +147,9 @@ export function subtreeSize(state: BoardReader, item: Frame, x: number, y: numbe
 }
 
 export function validTree(state: BoardReader): boolean {
+  for (const edge of state.edges.values()) {
+    if (!compatible(edge.semantic, state.frames.get(edge.from.id)?.entity, state.frames.get(edge.to.id)?.entity)) return false
+  }
   let reached = 0
   for (const root of state.frames.values()) {
     if (root.parent !== null) continue

@@ -7,6 +7,7 @@ interface Point { readonly x: number; readonly y: number }
 interface Box extends Point { readonly width: number; readonly height: number }
 interface Route {
   readonly id: string
+  readonly semantic: Connector['semantic']
   readonly points: readonly Point[]
   readonly origin: Point
   readonly arrow: LineWithHeads
@@ -29,7 +30,13 @@ function crosses(a: Point, b: Point, box: Box) {
 }
 
 function route(edge: Connector, source: Box, target: Box, obstacles: readonly Box[]): Route | Refusal {
-  const [start, a] = port(source, edge.from.side), [finish, b] = port(target, edge.to.side)
+  const link = edge.semantic
+  const attach = (box: Box, side: Connector['from']['side']) => {
+    if (link?.kind !== 'message') return port(box, side)
+    const x = box.x + box.width / 2, y = box.y + 60 + 36 * link.order
+    return [{ x, y }, { x: x + (side === 'right' ? 8 : -8), y }] as const
+  }
+  const [start, a] = attach(source, edge.from.side), [finish, b] = attach(target, edge.to.side)
   let top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y), left = Math.min(a.x, b.x), right = Math.max(a.x, b.x)
   for (const box of obstacles) {
     top = Math.min(top, box.y)
@@ -51,7 +58,7 @@ function route(edge: Connector, source: Box, target: Box, obstacles: readonly Bo
       const prior = points.at(-1) ?? start
       const distance = Math.abs(prior.x - point.x) + Math.abs(prior.y - point.y)
       if (distance === 0) continue
-      if (obstacles.some(box => crosses(prior, point, box))) {
+      if (link?.kind !== 'message' && obstacles.some(box => crosses(prior, point, box))) {
         cost = Infinity
         break
       }
@@ -71,7 +78,7 @@ function route(edge: Connector, source: Box, target: Box, obstacles: readonly Bo
   if (best === undefined) return refuse('unsupported', 'Move the frames to leave room for an orthogonal route')
   const path = best.map((p, i) => (i === 0 ? 'M' : 'L') + (p.x - start.x) + ' ' + (p.y - start.y)).join('')
   const arrow = withHeads(path, 2, undefined, { kind: 'triangle', width: 'med', length: 'med' })
-  return { id: edge.id, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
+  return { id: edge.id, semantic: link, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
 }
 
 export function routes(state: BoardReader | undefined): readonly Route[] | Refusal {
