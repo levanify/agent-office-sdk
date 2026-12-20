@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "4dde3d091dfc44b5a5a3ab568ae5d7c1303a86300c59d74db1e41b4e031340bb"
+      "digest": "493378246b953f5265ee4e788819e25ef9ebaed05db69ed414cbd6f71f6bda70"
     },
     {
       "path": "packages/sheet/src/formulas/maths/fact.ts",
@@ -117,7 +117,7 @@
     "log": ".local/evidence/native-red.log",
     "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
   },
-  "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
+  "build": "9925cea05c19f36bdd74251fbe904e29f9fed910",
   "results": [
     "All 9 selected tests failed before and passed after. Full focused rerun passed all 762 tests in 9 files.",
     "Server types including tests and focused lint passed.",
