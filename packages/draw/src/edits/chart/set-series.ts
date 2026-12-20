@@ -6,12 +6,12 @@ import { chartReasons, linesOf, seriesOf, type Chart } from '../../charts/chart.
 import { groupKinds, lineBlanks } from '../../charts/chart-spec.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { ChartColour, dashNames } from '../../charts/looks.ts'
+import { ChartColour } from '../../charts/looks.ts'
 import { ChartSource, Gathering, Values, gather, nameFrom } from '../../changing/chart-source.ts'
 import { chartAt, chartStep, dataOf, hiddenRows, newLinks, oldLinks, type ChartReason } from '../../changing/chart-step.ts'
 import { feeding } from '../../changing/linked-charts.ts'
 import { linksInKind, linksWithout } from '../../changing/links-after.ts'
-import { ChartAt, LabelLook, PointRef, SeriesRef } from '../../changing/chart-words.ts'
+import { ChartAt, LabelLook, LineLook, PointRef, SeriesRef } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 const Size = z.number().nonnegative()
@@ -22,7 +22,7 @@ export const setSeries = defineEdit<HasCharts, WritesCharts>()({
   input: z.strictObject({
     chart: ChartAt, series: z.union([z.literal('all'), SeriesRef]).describe('A name, a number, or "all"'), name: z.string().max(2_000).nullable().optional(),
     kind: z.enum(plainChartKinds).optional().describe('One series takes column, line or area'), data: ChartSource.optional().describe('Changing kind only. Give x and y for scatter or labels to leave scatter'), mayLose: z.boolean().optional().describe('Allow a new kind to drop fits, error bars and line gap overrides'),
-    axis: z.enum(['first', 'second']).optional(), colour: ChartColour.optional(), width: z.number().min(0).max(1_584).optional().describe('Line points'), dash: z.enum(dashNames).optional(),
+    axis: z.enum(['first', 'second']).optional(), ...LineLook.shape,
     markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(), markerSize: z.int().min(2).max(72).optional(), smooth: z.boolean().optional(),
     lineBlanks: z.enum(lineBlanks).nullable().optional().describe('Leave gaps or join across them for one unstacked line. Null follows the chart. Office uses the chart-wide setting'),
     fit: z.literal('linear').nullable().optional(), errors: z.union([z.strictObject({ plus: Amounts, minus: Amounts }), z.strictObject({ fixed: Size }), z.strictObject({ percent: Size })]).nullable().optional(),

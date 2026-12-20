@@ -4,7 +4,7 @@ import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
-import { drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
+import { clustered, drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
 import type { CellTexts, ChartSpec, Dots, LabelContent, LabelPlace, Labels, Legend, Line, Name, Plot, PointLabel, PointStyle, SlicePin } from './chart-spec.ts'
 import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
@@ -136,6 +136,7 @@ export interface StyleChange {
   readonly colours?: readonly Colour[] | undefined
   readonly bubbleSize?: BubbleSizing['bubbleSize'] | undefined
   readonly bubbleScale?: number | undefined
+  readonly alignClusterLabels?: boolean | undefined
   readonly gap?: number | undefined
   readonly overlap?: number | undefined
   readonly gridlines?: Colour | undefined
@@ -150,6 +151,7 @@ export interface StyleChange {
 }
 export function withStyle(chart: Chart, change: StyleChange, house: House, shown: readonly number[]): Chart | Refusal<Wrong> {
   const { spec } = chart, round = spec.plot.kind === 'pie' || spec.plot.kind === 'rings'
+  if (change.alignClusterLabels !== undefined && !(spec.plot.kind === 'axes' && spec.plot.groups.some(clustered))) return refuse('not_that_kind', 'Align outside labels on clustered bars or columns')
   if (change.areaBlanks !== undefined && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none'))) return refuse('not_that_kind', 'Only a stacked area has whole-stack blank handling')
   if ((change.gap !== undefined || change.overlap !== undefined) && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => ruleOf(g).element === kindRules.column.element))) return refuse('not_that_kind', 'Only columns and bars have a gap and an overlap')
   if (change.hole !== undefined && spec.plot.kind !== 'rings') return refuse('not_that_kind', 'Only a doughnut has a hole')
@@ -170,7 +172,7 @@ export function withStyle(chart: Chart, change: StyleChange, house: House, shown
   if (change.gridlines !== undefined && (plot.kind === 'axes' || plot.kind === 'dots')) { const grid = change.gridlines === 'none' ? undefined : { look: withLine(undefined, { colour: change.gridlines === 'quiet' ? faint : change.gridlines, width: 0.5 }) }; plot = { ...plot, first: { ...plot.first, y: { ...plot.first.y, grid } } } }
   const look = change.background === undefined ? spec.look : withFill(spec.look, change.background), text = change.size === undefined && change.font === undefined ? spec.words : withWords(spec.words, { size: change.size, font: change.font }), { colours = [] } = change
   const keptInside = change.areaBlanks === undefined ? spec.keptInside : withAreaBlanks(spec.keptInside, change.areaBlanks)
-  let next: Chart | Refusal<Wrong> = settled({ ...spec, keptInside, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
+  let next: Chart | Refusal<Wrong> = settled({ ...spec, alignClusterLabels: change.alignClusterLabels ?? spec.alignClusterLabels, keptInside, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
   if (colours.length === 0) return next
   if (round) {
     const { plot: p } = spec, keys = p.kind === 'dots' ? [] : p.rows.keys

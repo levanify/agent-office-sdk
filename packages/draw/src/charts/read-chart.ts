@@ -109,7 +109,7 @@ export function readChart(root: Element): OpenedChart {
   if (plot === undefined || doubts.first !== undefined) return kept(doubts.first ?? 'It is of a kind that we do not edit')
   const usual = usualNext({ plot }), blanks = valueOf(chart, 'c:dispBlanksAs'), outside = others(tree, 'c:date1904', 'c:chart', 'c:spPr', 'c:txPr')
   const spec: ChartSpec = {
-    plot, title: readTitle(child(chart, 'c:title')), titleGone: isOn(chart, 'c:autoTitleDeleted') ?? false, legend: legendIn(child(chart, 'c:legend'), plot),
+    plot, alignClusterLabels: memory.alignClusterLabels, title: readTitle(child(chart, 'c:title')), titleGone: isOn(chart, 'c:autoTitleDeleted') ?? false, legend: legendIn(child(chart, 'c:legend'), plot),
     table: child(plotArea, 'c:dTable'), layout: child(plotArea, 'c:layout'), plotLook: child(plotArea, 'c:spPr'), look: child(tree, 'c:spPr'), words: child(tree, 'c:txPr'),
     blanks: blanks === 'gap' ? 'gap' : blanks === 'span' ? 'joined' : 'zero', onlyVisible: isOn(chart, 'c:plotVisOnly') ?? true, from1904: isOn(tree, 'c:date1904') ?? false,
     pareto: memory.pareto, source: { kind: 'placed' }, straights: [], nextSeries: Math.max(usual.series, memory.next?.series ?? 0), nextRow: Math.max(usual.row, memory.next?.row ?? 0),

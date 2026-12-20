@@ -1,0 +1,155 @@
+{
+  "id": "OFFICE-1",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/OFFICE-1.md",
+  "sources": [
+    {
+      "path": "packages/sheet/src/file/write-workbook.ts",
+      "digest": "311d535603207d4eb67efbccf41e3075240be1e667158469932924bd397238a3"
+    },
+    {
+      "path": "packages/sheet/src/file/chart-caches.ts",
+      "digest": "3568dcca86dd744fd4d76065a0367a461570f53fdc4aebc542f2fafa3e1bbdb4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/desktop.ts",
+      "digest": "dda4baaef9062217a8e92b0cde753baa5c9b04730f1a42573cf41858338f7240"
+    },
+    {
+      "path": "packages/sheet/src/file/calculation-settings.ts",
+      "digest": "38246e2242e755b4ccb2d8e1466f36b054e55939d460e70eb767e711dcc635c1"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/cos.ts",
+      "digest": "e17757908006276bccf104bb8ecd59dfce08f4de09d63557f0fe44cc03efec69"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/sin.ts",
+      "digest": "ef6375524cd17124fb239816585ff86852f01aa9b62520df934711e9b3bea4f2"
+    },
+    {
+      "path": "packages/sheet/src/model/workbook.ts",
+      "digest": "0259dfdf036e58479fcbf5a0c2047ea8ff66a57f74e70a7e2de7f06f3fa47999"
+    },
+    {
+      "path": "packages/sheet/src/values/desk.ts",
+      "digest": "58d4fcec3d09f6c26a5dda0057cb18dbbc2c195353daa4daaa5650673c6a3730"
+    },
+    {
+      "path": "packages/sheet/src/values/unit-circle.ts",
+      "digest": "77ee90b7e272088b2f290cfc65bb7da1fe7160d7c80768b674b326c09285296e"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+      "title": "H11 restores the original native chart part on undo with calculated sources [cap:OFFICE-1]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d61fcd41f04aabcc35df3b103bc0398104b8b77d4a3e70496653877eeb819dcf"
+    },
+    {
+      "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+      "title": "H11 refreshes a dependent source through chart undo and restores its Office cache on data undo [cap:OFFICE-1]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d61fcd41f04aabcc35df3b103bc0398104b8b77d4a3e70496653877eeb819dcf"
+    },
+    {
+      "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+      "title": "H11 retains a small genuine source edit when undoing chart formatting [cap:OFFICE-1]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d61fcd41f04aabcc35df3b103bc0398104b8b77d4a3e70496653877eeb819dcf"
+    },
+    {
+      "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+      "title": "H11 distinguishes a changed angle from opening recalculation after a snapshot [cap:OFFICE-1]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d61fcd41f04aabcc35df3b103bc0398104b8b77d4a3e70496653877eeb819dcf"
+    },
+    {
+      "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+      "title": "H11 preserves shared source formulas and row metadata on undo but exports changed angles [cap:OFFICE-1]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d61fcd41f04aabcc35df3b103bc0398104b8b77d4a3e70496653877eeb819dcf"
+    }
+  ],
+  "redCommit": "0b5c96a3c8d2532a28ea5af7981f7e3884088a6b",
+  "assertion": "Chain 35, 47813.xlsx, chart g_2a0. Chart undo restored the held XML exactly. Three recalculated values in Numbers!B2:B721 differed, causing export to rewrite B3 from 1.7452406437283512E-2 to 0.01745240643728351. Snapshot comparison also failed.",
+  "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/office-cache-undo.test.ts --maxWorkers=1",
+  "results": "Two chart cases failed at 89a755b0 and a third failed after adding snapshot coverage at e54b74b3. Native chart restoration passed with a preliminary writer change but H11 then exposed a shared worksheet formula rewritten at C92. That separate regression failed at 0b5c96a3. Main fixed generation 12 calculations. H11 and five focused cases passed on the merge and again after removing the preliminary writer change.",
+  "artifactEvidence": "Compared xl/charts/chart1.xml to the original after undo. Saved, reopened and checked a 30 degree input, a 90 degree input replacing the 180 degree source, a literal 0.01745240643728352 and independent workbook snapshots.",
+  "limitations": [
+    "Regression coverage of worksheet charts backed by generation 12 trigonometric formulas. Other cache differences need separate fixtures.",
+    "Native PowerPoint Edit Data, integrated pnpm check and large benchmarks remain with Main. No new host command or permission."
+  ],
+  "dependencies": [
+    "Main requested the Sheets writer chart-cache repair on 894beca7. Uses Main generation 12 SIN and COS compatibility. The final branch keeps the existing chart cache comparison. The corpus is read only."
+  ],
+  "nextAction": "Main to integrate, aggregate verification, run combined checks and native checks. Continue native chart and presentation coverage.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems"
+  ],
+  "initialRed": {
+    "commit": "89a755b0e9c970a4eaf41495a9312a9d910dd965",
+    "results": "2 failed and 1 passed before adding the snapshot case. See .local/evidence/OFFICE-1-red.log."
+  },
+  "replay": {
+    "file": "packages/checks/src/charts/office-chains.test.ts",
+    "title": "H11 survives chains of up to 30 edits, half of them from charts that Office made, each step saved and opened again",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/office-chains.test.ts packages/checks/src/charts/office-cache-undo.test.ts --maxWorkers=1",
+    "baseline": "3813b1ce7a2a01864b2db2512dc8a9c7fb2df92a",
+    "before": ".local/evidence/H11-baseline.log",
+    "after": ".local/evidence/legacy-calculation.log",
+    "chains": 80,
+    "intermediate": ".local/evidence/H11-worksheet-red.log",
+    "merged": ".local/evidence/legacy-merged.log",
+    "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf"
+  },
+  "snapshotRed": {
+    "commit": "e54b74b3e8fd23f0114856e121b167d9b5c2dd4e",
+    "results": "3 failed and 1 passed. See .local/evidence/OFFICE-1-snapshot-red.log."
+  },
+  "worksheetRed": {
+    "commit": "0b5c96a3c8d2532a28ea5af7981f7e3884088a6b",
+    "results": "C92 was expanded to a standalone formula. 1 failed and 4 passed. See .local/evidence/OFFICE-1-worksheet-red.log."
+  },
+  "sourceOwnership": "Main corrected generation 12 calculations at a2e0c7e4e4f4383726d7fbba1aa489e065cc7cd7 and 03df193d224d96c77b31644583d17e0b8fd4be77. The original chart writer and cache comparisons are unchanged at the verified revision. No additional calculation during export.",
+  "cacheRegression": {
+    "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-anchor.test.ts packages/sheet/src/file/chart-data.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/office-cache-undo.test.ts packages/sheet/src/file/what-leaves.test.ts packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+    "passed": 260,
+    "failed": 0,
+    "log": ".local/evidence/cache-regression.log"
+  }
+}

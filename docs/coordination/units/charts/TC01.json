@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/change-kind.ts",
-      "digest": "889e582812c682141e56c0c7156b6cb569aa7ed8fd02b6e67766ad72c34c4d1b"
+      "digest": "dd30bab7fc0e254187173070098e7f108dbe46a7c04585ba9f635eafe99dd882"
     }
   ],
   "tests": [
@@ -66,5 +66,12 @@
     "passed": 168,
     "failed": 0,
     "log": ".local/evidence/mixed-regression.log"
+  },
+  "baseRegression": {
+    "build": "b69ae95a08a7a8be2b15421b9a8e54f79d87e62a",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+    "passed": 219,
+    "failed": 0,
+    "log": ".local/evidence/base-regression.log"
   }
 }

@@ -14,6 +14,21 @@ export interface Asked { readonly x: number; readonly y: number; readonly across
 export interface Labelled { readonly series: Line | Dots; readonly name: string; readonly key: number; readonly row: number; readonly category: string; readonly value: Data; readonly blank?: number | undefined; readonly size?: Data | undefined; readonly share?: number | undefined; readonly place: (place: string) => Asked; readonly usual: string; readonly colour?: string | undefined }
 export interface ReadyLabel { readonly written: Written; readonly at: Asked; readonly look: Element | undefined; readonly turn: number; readonly moved: boolean; readonly place: string }
 
+export function alignedLabels(items: readonly { readonly row: number; readonly label: ReadyLabel }[]): readonly ReadyLabel[] {
+  const starts = new Map<number, number>(), ends = new Map<number, number>()
+  for (const { row, label } of items) {
+    if (label.moved || label.place !== 'outEnd') continue
+    const { across, down, x, y } = label.at, vertical = across === 'middle', side = vertical ? down : across, anchor = vertical ? y : x
+    if (side === 'start') starts.set(row, Math.max(anchor, starts.get(row) ?? anchor))
+    else ends.set(row, Math.min(anchor, ends.get(row) ?? anchor))
+  }
+  return items.map(({ row, label }) => {
+    if (label.moved || label.place !== 'outEnd') return label
+    const { at } = label, vertical = at.across === 'middle', side = vertical ? at.down : at.across, anchor = (side === 'start' ? starts : ends).get(row)
+    return anchor === undefined ? label : { ...label, at: vertical ? { ...at, y: anchor } : { ...at, x: anchor } }
+  })
+}
+
 export class LabelPainter {
   readonly #words: ChartWords
   readonly #looks: LookPainter

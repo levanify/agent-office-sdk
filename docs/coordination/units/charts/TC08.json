@@ -1,0 +1,128 @@
+{
+  "id": "TC08",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC08.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/change-series.ts",
+      "digest": "fd32a0e819914ecd8dda6af5f0ccb006e1cd9b75cfc2506e154dbabbe92595a3"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-edits.ts",
+      "digest": "b1a41ccdc4cd4c744e1167e52ae1eebb13b0f86ee4fc0521488ab94003daf635"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
+      "digest": "db1565470ecf268e6f251841f060f3a8561ba2059af742c0fa7f08c8b090b296"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/move-series.ts",
+      "digest": "d8723e457fe3b3a18b7e83af7a9f68d8969b8aa9d8df5a989d566c0796edd069"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/area-order.test.ts",
+      "title": "H04 reverses one whole area stack with the same IDs and rejects a conflicting order [cap:TC08]",
+      "covers": [
+        "behavior",
+        "undo",
+        "concurrency",
+        "persist",
+        "export",
+        "import"
+      ],
+      "digest": "ced96c14c16776eb78428f80bb814faf67e4a6552ad59ccfbe5fb293977ae145"
+    },
+    {
+      "file": "packages/checks/src/charts/area-order.test.ts",
+      "title": "H14 keeps real targets and interpolates only missing observations after reversing area layers [cap:TC08]",
+      "covers": [
+        "behavior",
+        "import",
+        "export"
+      ],
+      "digest": "ced96c14c16776eb78428f80bb814faf67e4a6552ad59ccfbe5fb293977ae145"
+    },
+    {
+      "file": "packages/checks/src/charts/area-order.test.ts",
+      "title": "H09 reverses worksheet references by identity even when layer names repeat [cap:TC08]",
+      "covers": [
+        "behavior",
+        "persist",
+        "export",
+        "import"
+      ],
+      "digest": "ced96c14c16776eb78428f80bb814faf67e4a6552ad59ccfbe5fb293977ae145"
+    },
+    {
+      "file": "packages/checks/src/charts/area-order.test.ts",
+      "title": "H04 refuses unsupported reversals without changing a series named all [cap:TC08]",
+      "covers": [
+        "behavior",
+        "invalid"
+      ],
+      "digest": "ced96c14c16776eb78428f80bb814faf67e4a6552ad59ccfbe5fb293977ae145"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/area-order.test.ts",
+      "title": "H04 reverses all layers while keeping the edited series selected in Sheets [cap:TC08]",
+      "covers": [
+        "behavior",
+        "editor",
+        "export",
+        "persist"
+      ],
+      "digest": "c31ddfdb4de7974f71907cbb510ba26e847eeb5b024d56e4475679f2b7560fc0"
+    },
+    {
+      "file": "packages/checks/src/server/linked-area-order.test.ts",
+      "title": "H09 keeps linked area data with the correct layer after a reversal and refresh over MCP [cap:TC08]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "http",
+        "mcp",
+        "discover",
+        "permissions"
+      ],
+      "digest": "d0b708ce429a12354e9b1fefd4531accc7fd2c5e667e2e7714f657b249d2c7bc"
+    }
+  ],
+  "redCommit": "f682803085b9e0985b980b52cdee3713c3bb28c2",
+  "assertion": "The command refused reverse as a nonnumeric destination, and the browser offered no reversal control.",
+  "build": "01550bad617ae27ba87e148a1dcc194cd469cc42",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/area-order.test.ts packages/checks/src/beside-chat/area-order.test.ts packages/checks/src/server/linked-area-order.test.ts --maxWorkers=1",
+  "results": "All five initial tests failed before implementation and passed on the same files. The post-implementation linked replay passed. Logs .local/evidence/TC08-fixture-red.log, TC08-green.log and linked-order-replay.log.",
+  "artifactEvidence": "Reversed a three-layer area in PPTX. Compared DOCX target identities and geometry after reversing and reversing back. Verified XLSX source references with duplicate headings and the selected layer in the browser. A linked deck refreshed to Cost 18 and Sales 92 after reversal, then restored 2 and 5 after undo. A viewer could not edit.",
+  "limitations": [
+    "Only a single stacked or percent area group with multiple independent layers. No mixed or derived groups. Native Office may draw blanks as zero.",
+    "Native Office, full integration and large benchmarks remain with Main."
+  ],
+  "dependencies": [
+    "Uses the existing moveSeries permission, inverse and touches. Numeric destinations retain the previous behavior. New literal reverse requires series all."
+  ],
+  "nextAction": "Main to aggregate, refresh moveSeries discovery and check native Office, SDK and integrated gates. Continue with timeline controls.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems",
+    "types browser: no problems"
+  ],
+  "initialRed": {
+    "commit": "92e1ec43fd792f7973b3b12656c2505f1da76212",
+    "results": "Five failures. Corrected the accessible Series locator, addSeries fixture shape and use of the native package for reference inspection before the product commit."
+  },
+  "postImplementation": {
+    "commit": "4241bead5ea520ddf53aa7bd7d23b5e538f4c52c",
+    "role": "Additional transport, permission and source refresh regression. No historical red claimed."
+  },
+  "layersRegression": {
+    "build": "01550bad617ae27ba87e148a1dcc194cd469cc42",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts packages/checks/src/charts/area-order.test.ts packages/checks/src/beside-chat/area-order.test.ts packages/checks/src/server/linked-area-order.test.ts --maxWorkers=1",
+    "passed": 164,
+    "failed": 0,
+    "log": ".local/evidence/layers-regression.log"
+  }
+}

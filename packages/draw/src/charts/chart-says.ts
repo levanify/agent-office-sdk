@@ -2,8 +2,8 @@ import { analysisOf } from './series-analysis.ts'
 import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import type { Chart } from './chart.ts'
-import { barSpacing } from './chart-scales.ts'
-import { drawnAs } from './chart.ts'
+import { barSpacing, percentageBase } from './chart-scales.ts'
+import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
 import { derivedNumbers } from './derived.ts'
@@ -19,7 +19,7 @@ const told = (s: Line | Dots, i: number, from1904: boolean): string => { const d
 
 const orMissing = (text: string): string => (text === '' ? 'missing' : text)
 function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues): readonly string[] {
-  const { spec } = chart, { plot, finance } = spec, notes: string[] = [], keys = plot.kind === 'dots' ? [] : plot.rows.keys, list = shownSeries(spec).filter((s) => !parts.has(s.number)), name = (key: number): string => (plot.kind === 'dots' ? '' : labelTextsOf(plot.rows.labels, keys.indexOf(key), spec.from1904))
+  const { spec } = chart, { plot, finance } = spec, notes: string[] = [], keys = plot.kind === 'dots' ? [] : plot.rows.keys, list = shownSeries(spec).filter((s) => !parts.has(s.number)), name = (row: number): string => (plot.kind === 'dots' || plot.rows.labels.kind === 'none' ? String(row + 1) : labelTextsOf(plot.rows.labels, row, spec.from1904))
   for (const [index, series] of list.entries()) {
     if ('lineBlanks' in series && series.lineBlanks !== undefined) notes.push(`${nameOf(series, index)} · ${series.lineBlanks === 'gap' ? 'leave gaps' : 'join across gaps'}`)
     const { fit, errors } = analysisOf(series.kept, 'keys' in series ? series.keys.length : keys.length)
@@ -27,8 +27,11 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
     if (fit === 'linear' || errors) notes.push([nameOf(series, index), ...(fit === 'linear' ? ['linear fit'] : []), ...(errors ? ['error bars ' + amounts] : [])].join(' · '))
   }
   if (plot.kind === 'axes') {
+    const base = percentageBase(plot)?.target
+    if (base !== undefined) notes.push(`100% on the value axis represents ${base}`)
+    if (spec.alignClusterLabels === true && plot.groups.some(clustered)) notes.push('Outside labels align by cluster · Office positions them individually')
     for (const group of plot.groups) {
-      if (group.stack !== 'none' || (group.kind !== 'column' && group.kind !== 'bar') || group.series.length < 2) continue
+      if (!clustered(group)) continue
       const { gap, overlap } = barSpacing(group)
       if (gap === clusterSpacing.gap && overlap === clusterSpacing.overlap) continue
       notes.push(`Clustered ${group.kind}s on the ${group.on} axis · gap ${gap}% · overlap ${overlap}%`)
@@ -41,12 +44,19 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
   if (plot.kind === 'pie' && plot.notShown.length > 0) notes.push(`A pie shows one series. ${plot.notShown.length} more ${plot.notShown.length === 1 ? 'is' : 'are'} kept and not shown`)
   if (plot.kind === 'axes' && plot.second !== undefined) notes.push(`On the second axis: ${shownSeries(spec).flatMap((s, i) => (plot.groups.some((g) => g.on === 'second' && g.series.some((x) => x.number === s.number)) ? [nameOf(s, i)] : [])).join(', ')}`)
   if (finance?.kind === 'bridge' && bridge !== undefined) {
+    const { opening } = bridge
+    if (opening === 'missing') notes.push(`The opening total "${name(0)}" is missing. Enter an opening amount or a later numeric total to calculate it.`)
+    else if (opening === 'blocked') notes.push(`The opening total "${name(0)}" cannot be calculated. Check the steps before the first numeric total for errors.`)
+    else if (opening.anchor !== undefined) notes.push(`The opening total "${name(0)}" is calculated from "${name(opening.anchor)}" in row ${opening.anchor + 1}. The source cell is blank.`)
     for (const [i, value] of bridge.parts.total.entries()) {
-      if (finance.steps.values[i] === null && typeof value === 'number') notes.push('The total "' + name(keys[i] ?? -1) + '" is calculated from the other bars. The source cell is blank.')
+      if (i > 0 && finance.steps.values[i] === null && typeof value === 'number') notes.push(`The total "${name(i)}" is calculated from the other bars. The source cell is blank.`)
     }
-    for (const miss of bridge.misses) notes.push(`The total "${name(keys[miss.row] ?? -1)}" says ${shown(miss.says, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}, but the steps before it add up to ${shown(miss.adds, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}`)
+    for (const { row, says, adds } of bridge.misses) {
+      const format = formatAt(finance.steps, row) ?? 'General', balance = shown(adds, format, spec.from1904)
+      notes.push(`The total "${name(row)}" in row ${row + 1} says ${shown(says, format, spec.from1904)}, but the steps before it add up to ${balance}. Clear the value in row ${row + 1} and keep it marked as a total to use ${balance}.`)
+    }
   }
-  if (finance?.kind === 'growth') { const ends = growthFrom(spec, finance); notes.push(ends === undefined ? 'The growth arrow is left out, because it needs two numbers above zero' : `Growth from ${name(finance.fromRow)} to ${name(finance.toRow)}: ${(ends.rate * 100).toFixed(1)}% a year`) }
+  if (finance?.kind === 'growth') { const ends = growthFrom(spec, finance); notes.push(ends === undefined ? 'The growth arrow is left out, because it needs two numbers above zero' : `Growth from ${name(keys.indexOf(finance.fromRow))} to ${name(keys.indexOf(finance.toRow))}: ${(ends.rate * 100).toFixed(1)}% a year`) }
   return notes
 }
 export function chartSays(chart: Chart): ChartSays {

@@ -1,4 +1,6 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { each, isRefusal, refuse, type Refusal } from '@office/core'
+import { bridgeConnectors } from './finance-data.ts'
+import { withLine, type LineChange } from './looks.ts'
 import { growthFrom } from './growth-arrow.ts'
 import { linesOf, type Chart, type Wrong } from './chart.ts'
 import type { ChartSpec, Data, Finance, Rows, Source } from './chart-spec.ts'
@@ -33,6 +35,7 @@ export function rebuilt(spec: ChartSpec, finance: Own, house: House): Chart | Re
 }
 
 export interface FinanceChange {
+  readonly connectors?: LineChange | undefined
   readonly totals?: readonly number[] | undefined
   readonly low?: Data | undefined
   readonly high?: Data | undefined
@@ -41,13 +44,23 @@ export interface FinanceChange {
 }
 export function withFinanceParts(chart: Chart, change: FinanceChange, house: House): Chart | Refusal<Wrong> {
   const { spec } = chart, { finance } = spec, markers = change.low !== undefined || change.high !== undefined || change.middle !== undefined
+  const { connectors } = change
+  if (connectors !== undefined && finance?.kind !== 'bridge') return refuse('not_that_kind', 'Only a bridge has connectors between steps')
+  if (connectors !== undefined && connectors.colour === undefined && connectors.width === undefined && connectors.dash === undefined) return refuse('invalid', 'Choose a connector colour, width or dash pattern')
   if (change.totals !== undefined && finance?.kind !== 'bridge') return refuse('not_that_kind', 'Only a bridge has bars that are totals')
   if (markers && finance?.kind !== 'football_field') return refuse('not_that_kind', 'Only a football field has low, middle and high markers')
   if (change.growth !== undefined && finance?.kind !== 'growth') return refuse('not_that_kind', 'Only a line with a growth arrow has a start and an end')
   const count = chart.spec.plot.kind === 'axes' ? chart.spec.plot.rows.keys.length : 0, odd = [change.low, change.middle ?? undefined, change.high].find((d) => d !== undefined && d.values.length !== count)
   if (odd !== undefined) return refuse('different_lengths', `The football field has ${count} rows, and here are ${odd.values.length} values. Give one for each row`)
   switch (finance?.kind) {
-    case 'bridge': return change.totals === undefined ? chart : withPlot(rebuilt(spec, { ...finance, totals: change.totals }, house), (made) => fromZero(made, spec.plot))
+    case 'bridge': {
+      const changed = change.totals === undefined ? chart : withPlot(rebuilt(spec, { ...finance, totals: change.totals }, house), (made) => fromZero(made, spec.plot))
+      if (isRefusal(changed) || connectors === undefined) return changed
+      const { plot } = changed.spec, joins = bridgeConnectors(finance)
+      if (plot.kind !== 'axes') return refuse('not_that_kind', 'A bridge needs axes')
+      const groups = each(plot.groups, (group) => ({ ...group, series: each(group.series, (line) => joins.includes(line.number) ? { ...line, look: withLine(line.look, connectors) } : line) }))
+      return settled({ ...changed.spec, plot: { ...plot, groups } })
+    }
     case 'football_field': return markers ? rebuilt(spec, { ...finance, low: change.low ?? finance.low, high: change.high ?? finance.high, middle: change.middle === null ? undefined : change.middle ?? finance.middle }, house) : chart
     case 'growth': {
       const { growth } = change

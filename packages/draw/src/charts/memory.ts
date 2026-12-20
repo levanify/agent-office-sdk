@@ -49,7 +49,8 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const closed = plot.kind === 'rings' && plot.hole === 0 ? [element('ao:closedCentre')] : []
   const policies = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.flatMap((s) => s.lineBlanks === undefined ? [] : [element('ao:lineBlanks', { series: s.number, val: s.lineBlanks })])) : []
-  const all = [...policies, ...closed, ...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]), ...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  const alignment = spec.alignClusterLabels === true ? [element('ao:alignClusterLabels')] : []
+  const all = [...alignment, ...policies, ...closed, ...(pin === undefined ? [] : [element('ao:slicePin', { ...pin })]), ...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
   return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
 }
 export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
@@ -61,6 +62,7 @@ export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: num
 
 export interface Memory {
   readonly lineBlanks: ReadonlyMap<number, LineBlanks>
+  readonly alignClusterLabels: boolean
   readonly closedCentre: boolean
   readonly pin: SlicePin | undefined
   readonly pareto: ChartSpec['pareto']
@@ -82,6 +84,7 @@ export function readMemory(ext: Element | undefined): Memory {
       const policy = lineBlanks.find((p) => p === attribute(e, 'val')), number = Number(attribute(e, 'series'))
       return policy !== undefined && Number.isSafeInteger(number) && number >= 0 ? [[number, policy]] : []
     })),
+    alignClusterLabels: child(held, 'ao:alignClusterLabels') !== undefined,
     closedCentre: child(held, 'ao:closedCentre') !== undefined,
     pin: endAt !== undefined && Number.isSafeInteger(ring) && ring >= 0 && Number.isSafeInteger(key) && key >= 0 ? { series: ring, key, endAt } : undefined,
     pareto: ranked === undefined ? undefined : threshold > 0 && threshold <= 1 ? { threshold } : {},

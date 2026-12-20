@@ -8,6 +8,13 @@ import type { Axes, Axis, ChartSpec, Data, Dots, Group, LineBlanks, Plot } from 
 import { extensionIn } from './extensions.ts'
 import { bounded, extentOf, type Extent } from './scale.ts'
 
+export function percentageBase(plot: Plot): { readonly target: number | undefined } | undefined {
+  if (plot.kind !== 'axes' || plot.groups.length !== 1) return undefined
+  const [group] = plot.groups, { format, unit } = plot.first.y
+  if (group.stack !== 'stacked' || group.kind === 'line' || group.on !== 'first') return undefined
+  return { target: format?.linked === false && /^0(?:\.0+)?%$/.test(format.code) ? unit?.size : undefined }
+}
+
 export const barSpacing = (group: Group): { readonly gap: number; readonly overlap: number } => ({ gap: group.gap ?? 150, overlap: group.overlap ?? 0 })
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }

@@ -4,10 +4,11 @@ import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { plainChartKinds } from '../../charts/change-kind.ts'
 import { openChart } from '../../charts/chart-files.ts'
-import { barSpacing } from '../../charts/chart-scales.ts'
+import { barSpacing, percentageBase } from '../../charts/chart-scales.ts'
 import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, LineBlanks, Rows } from '../../charts/chart-spec.ts'
-import type { Chart } from '../../charts/chart.ts'
+import { clustered, linesOf, type Chart } from '../../charts/chart.ts'
+import { bridgeConnectors } from '../../charts/finance-data.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
@@ -34,10 +35,13 @@ export interface ChartFacts {
   readonly slicePin?: { readonly series: number; readonly point: number; readonly endAt: number }
   readonly bubbleSize?: BubbleSizing['bubbleSize']
   readonly bubbleScale?: number
+  readonly percentageBase?: ReturnType<typeof percentageBase>
+  readonly alignClusterLabels?: boolean
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
   readonly axes: Readonly<Partial<Record<AxisName, AxisFacts>>>
   readonly grid: GridOfChart
+  readonly connectors?: Pick<SeriesFacts, 'width' | 'dash' | 'ink'> | undefined
   readonly totals: readonly number[]
   readonly growth: { readonly series: number; readonly from: number; readonly to: number; readonly periods: number | undefined } | undefined
   readonly labelCells: string | undefined
@@ -59,6 +63,17 @@ function inkIn(look: Element | undefined): SeriesInk | undefined {
 function lineLook({ look, marker }: Line | Dots, isLine: boolean): Pick<SeriesFacts, 'ink' | 'width' | 'dash' | 'marker'> {
   const line = look === undefined ? undefined : child(look, 'a:ln'), wide = line === undefined ? undefined : attribute(line, 'w'), dashed = line === undefined ? undefined : child(line, 'a:prstDash'), symbol = marker === undefined ? undefined : child(marker, 'c:symbol')
   return { ink: isLine ? inkIn(line) : inkIn(look), width: wide === undefined ? undefined : Number(wide) / pointsWide, dash: dashNamed(dashed === undefined ? 'solid' : attribute(dashed, 'val') ?? 'solid'), marker: symbol === undefined ? 'auto' : attribute(symbol, 'val') ?? 'auto' }
+}
+function connectorFacts(spec: Chart['spec']): ChartFacts['connectors'] {
+  if (spec.finance?.kind !== 'bridge') return undefined
+  const joins = bridgeConnectors(spec.finance), looks = linesOf(spec).filter((line) => joins.includes(line.number)).map((line) => lineLook(line, true)), [one] = looks
+  if (one === undefined) return undefined
+  const colour = (ink: SeriesInk | undefined) => typeof ink === 'string' ? ink : ink?.theme
+  return {
+    width: looks.every((look) => look.width === one.width) ? one.width : undefined,
+    dash: looks.every((look) => look.dash === one.dash) ? one.dash : 'mixed',
+    ink: looks.every((look) => colour(look.ink) === colour(one.ink)) ? one.ink : undefined,
+  }
 }
 const labelLook = (labels: Labels | undefined): Pick<SeriesFacts, 'labels' | 'labelPlace' | 'labelFormat'> => (labels === undefined || labels.gone ? { labels: [], labelPlace: undefined, labelFormat: '' } : { labels: labels.shows, labelPlace: labels.place, labelFormat: labels.format === undefined || labels.format.linked ? '' : labels.format.code })
 type SaysCells = (from: string) => string
@@ -111,6 +126,8 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   return {
+    connectors: connectorFacts(spec), percentageBase: percentageBase(plot),
+    ...(plot.kind === 'axes' && plot.groups.some(clustered) ? { alignClusterLabels: spec.alignClusterLabels ?? false } : {}),
     ...(pin === undefined ? {} : { slicePin: { series: shownSeries(spec).findIndex((s) => s.number === pin.series) + 1, point: row(pin.key), endAt: pin.endAt } }),
     ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),
     editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: spacing?.gap,

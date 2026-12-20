@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/change-kind.ts",
-      "digest": "889e582812c682141e56c0c7156b6cb569aa7ed8fd02b6e67766ad72c34c4d1b"
+      "digest": "dd30bab7fc0e254187173070098e7f108dbe46a7c04585ba9f635eafe99dd882"
     },
     {
       "path": "packages/draw/src/charts/change-series.ts",
-      "digest": "5b532290507f51383438af5d216eea6143cb5d96ebf4eda0f1eecd1600a94b11"
+      "digest": "fd32a0e819914ecd8dda6af5f0ccb006e1cd9b75cfc2506e154dbabbe92595a3"
     },
     {
       "path": "packages/draw/src/edits/chart/add-series.ts",
@@ -73,8 +73,8 @@
     },
     {
       "file": "packages/checks/src/beside-chat/cluster-panel.test.ts",
-      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11]",
-      "digest": "b31a4a928ee4610e4f1c44759d8fbadedb2560adc129ab5e78b36dcad98c6e95",
+      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11] [cap:TC10]",
+      "digest": "fe1eec3ed2fbec2dfa464462ed2057651502c6aeabd9253335c11c6b667a19e6",
       "covers": [
         "behavior",
         "editor",
@@ -121,5 +121,27 @@
     "scope": "Retrospective Sheets Playwright case. Initial wide table inferred row series. Declared seriesIn columns and asserted the three headers before editing.",
     "artifact": "501 reverted to 80. XLSX contained gap 45 and overlap -25 after adding the average and moving Margin to the second axis. The panel confirmed the same axis for Average of Margin. The workbook contained two value axes and one line group.",
     "static": ".local/evidence/panel-static.log"
+  },
+  "combinedPanel": "Browser verified the cluster alignment and per-line blank policy in a mixed chart after axis changes. Both controls and downloaded XLSX extension matched. See alignmentRegression.",
+  "alignmentRegression": {
+    "build": "915af877163fa1ee5ba8d54686d98f24fb934408",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts --maxWorkers=1",
+    "passed": 188,
+    "failed": 0,
+    "log": ".local/evidence/aligned-regression.log"
+  },
+  "baseRegression": {
+    "build": "b69ae95a08a7a8be2b15421b9a8e54f79d87e62a",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+    "passed": 219,
+    "failed": 0,
+    "log": ".local/evidence/base-regression.log"
+  },
+  "layersRegression": {
+    "build": "01550bad617ae27ba87e148a1dcc194cd469cc42",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts packages/checks/src/charts/area-order.test.ts packages/checks/src/beside-chat/area-order.test.ts packages/checks/src/server/linked-area-order.test.ts --maxWorkers=1",
+    "passed": 164,
+    "failed": 0,
+    "log": ".local/evidence/layers-regression.log"
   }
 }

@@ -4,11 +4,10 @@ import { Colours } from '../colours.tsx'
 import { Amount, Chosen, Entry, Part, Tick, Written } from '../panel-fields.tsx'
 import { IconPress, Press } from '../press.tsx'
 import { addSeries, moveSeries, removeSeries, setChartStyle, setSeries } from './chart-edits.ts'
-import { chartInkFor, shownInk } from './chart-ink.ts'
+import { chartInkFor, dashes, shownInk } from './chart-ink.ts'
 import type { Charted } from './chart-panel.tsx'
 
 const kinds = [{ value: 'column', says: 'Columns' }, { value: 'line', says: 'Line' }, { value: 'area', says: 'Area' }] as const
-const dashes = [{ value: 'solid', says: 'Solid' }, { value: 'dashed', says: 'Dashes' }, { value: 'dotted', says: 'Dots' }, { value: 'dashDot', says: 'Dash and dot' }, { value: 'longDash', says: 'Long dashes' }] as const
 const markers = [{ value: 'none', says: 'None' }, { value: 'circle', says: 'Circles' }, { value: 'square', says: 'Squares' }, { value: 'diamond', says: 'Diamonds' }, { value: 'triangle', says: 'Triangles' }, { value: 'dash', says: 'Dashes' }, { value: 'x', says: 'Crosses' }, { value: 'plus', says: 'Plus signs' }, { value: 'star', says: 'Stars' }] as const
 const contents = [{ value: 'none', says: 'None' }, { value: 'value', says: 'Numbers' }, { value: 'percent', says: 'Percent' }, { value: 'category', says: 'Labels' }, { value: 'series', says: 'Names' }] as const
 const standing = [{ value: 'outside_end', says: 'Outside the end' }, { value: 'inside_end', says: 'Inside the end' }, { value: 'centre', says: 'In the middle' }, { value: 'inside_base', says: 'At the foot' }, { value: 'above', says: 'Above' }, { value: 'below', says: 'Below' }, { value: 'left', says: 'Left' }, { value: 'right', says: 'Right' }, { value: 'best', says: 'Where there is room' }] as const
@@ -22,6 +21,7 @@ export function SeriesPart({ picked: initialMark, facts, chart, off, theme, send
   const standFor = (standsFor[dots ? 'dots' : facts.kind === 'pie' ? 'pie' : one.kind] ?? []).filter((p) => !stacked || p !== 'outside_end'), stands = standing.filter((s) => standFor.includes(s.value)), shows = contents.find((c) => one.labels.includes(c.value))?.value ?? 'none'
   return <Part title="Series">
     <Chosen says="Series" value={String(at)} options={facts.series.map((s, i) => ({ value: String(i), says: s.name }))} onChoose={(value) => { setOpen(Number(value)) }} />
+    {(facts.kind === 'stacked_area' || facts.kind === 'percent_area') && facts.series.length > 1 ? <Press says="Reverse layers" look="plain" off={off} onPress={() => { if (send([moveSeries(chart, 'all', 'reverse')], 'Reverse layers')) setOpen(facts.series.length - n) }} /> : null}
     <Written key={`${n} ${one.name}`} says="Name" value={one.name} off={off || fixed} onDone={(name) => { set({ name: name.trim() === '' ? null : name }, 'Rename a series') }} />
     <div className="ao-row"><span>Colour</span><Colours says="Colour of the series" icon="fill" value={shownInk(theme, one.ink)} off={off} theme={theme.map((t) => t.colour)} onChoose={(colour) => { if (colour !== null) set({ colour: chartInkFor(theme, colour) }, 'Colour of a series') }} /></div>
     {plain && !fixed ? <div className="ao-pair"><Chosen says="Drawn as" value={kinds.find((k) => k.value === one.kind)?.value ?? 'column'} options={kinds} off={off || facts.series.length < 2} onChoose={(kind) => { set({ kind }, 'Change the kind of a series') }} /><Chosen says="Measured on" value={one.axis} options={[{ value: 'first', says: 'First axis' }, { value: 'second', says: 'Second axis' }]} off={off || facts.series.length < 2} onChoose={(axis) => { set({ axis }, 'Change the axis of a series') }} /></div> : null}
