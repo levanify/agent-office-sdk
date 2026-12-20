@@ -466,5 +466,11 @@
   "CMD-RECORDS-SET-FIELD": [
     "RT-41",
     "RT-51"
+  ],
+  "CMD-PDF-SET-BOOKMARKS": [
+    "PD-05"
+  ],
+  "CMD-PDF-SET-LINK-TARGET": [
+    "PD-06"
   ]
 }
