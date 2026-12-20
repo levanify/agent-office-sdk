@@ -1,3 +1,4 @@
+import { sliceAngle } from './slice-pin.ts'
 import type { Mark } from './draw-bars.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { arcFrom } from '../layout/shape-path.ts'
@@ -53,10 +54,11 @@ function spread(list: readonly Placed[], frame: Frame): readonly Placed[] {
 }
 export interface PieParts { readonly marks: readonly Mark[]; readonly instructions: readonly Instruction[]; readonly labels: readonly Instruction[] }
 export function drawRound(plot: Round, from1904: boolean, area: Frame, fixed: boolean, looks: LookPainter, painter: LabelPainter): PieParts {
+  const turned = plot.pin === undefined ? plot.turned : sliceAngle(plot, plot.pin) ?? plot.turned
   const keys = plot.rows.keys, all = plot.kind === 'pie' ? [plot.shown] : plot.series, labelled = plot.kind === 'pie' && plot.shown.labels !== undefined && !plot.shown.labels.gone, texts = keys.map((_, row) => labelTextsOf(plot.rows.labels, row, from1904))
   const readyFor = (slice: Slice): ReadyLabel | undefined => { const { series: s, row, key, share } = slice, fill = flatFill(looksOf(s, plot.varied, looks.theme).point(key, row).look, looks.theme, looksOf(s, plot.varied, looks.theme).point(key, row).usual), own: Labels | undefined = s.labels, place = own?.place, inside = plot.kind === 'rings' || place === 'centre' || place === 'inside_end' || (place === undefined && share > 0.08); return painter.ready({ series: s, name: s.name?.text ?? '', key, row, category: texts[row] ?? '', value: s.values, share, usual: plot.kind === 'rings' ? 'ctr' : 'bestFit', colour: inside && own?.words === undefined && fill !== undefined && isDark(fill.colour) ? themeShade('bg1', looks.theme).colour : undefined, place: (p) => asked(slice, p) }, own) }
   const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 }, room = Math.min(area.width, area.height) / 2, trial = { ...centre, inner: 0, outer: room }
-  const ready = (outer: number): readonly Placed[] => { const at = { ...centre, inner: 0, outer }; return slicesOf(plotFirst(plot), keys, plot.turned, at).flatMap((slice) => { const label = readyFor(slice); return label === undefined ? [] : [settle(slice, label)] }) }
+  const ready = (outer: number): readonly Placed[] => { const at = { ...centre, inner: 0, outer }; return slicesOf(plotFirst(plot), keys, turned, at).flatMap((slice) => { const label = readyFor(slice); return label === undefined ? [] : [settle(slice, label)] }) }
   const settle = (slice: Slice, label: ReadyLabel): Placed => { if (label.place !== 'bestFit') return { slice, label, outside: label.place === 'outEnd' }; const long = slice.outer * slice.sweep / 57.3 * 0.75, fits = label.written.width < slice.outer * 0.62 && label.written.height < long && label.written.width < Math.max(long, slice.outer * 0.4) && slice.sweep > 18; return { slice, label: { ...label, at: asked(slice, fits ? 'inEnd' : 'outEnd') }, outside: !fits } }
   let outer = room
   if (labelled && !fixed) { const beside = ready(trial.outer).filter((p) => p.outside), wide = Math.max(0, ...beside.map((p) => p.label.written.width)), high = Math.max(0, ...beside.map((p) => p.label.written.height)); if (beside.length > 0) outer = Math.max(room * 0.45, Math.min(area.width / 2 - wide - 8, area.height / 2 - high - 4)) }
@@ -65,7 +67,7 @@ export function drawRound(plot: Round, from1904: boolean, area: Frame, fixed: bo
   const hole = plot.kind === 'rings' ? outer * plot.hole / 100 : 0, ring = (outer - hole) / all.length, instructions: Instruction[] = [], labels: Placed[] = [], marks: Mark[] = []
   for (const [i, s] of all.entries()) {
     const painted = looksOf(s, plot.varied, looks.theme)
-    for (const slice of slicesOf(s, keys, plot.turned, { ...centre, inner: plot.kind === 'rings' ? hole + i * ring : 0, outer: plot.kind === 'rings' ? hole + (i + 1) * ring : outer })) {
+    for (const slice of slicesOf(s, keys, turned, { ...centre, inner: plot.kind === 'rings' ? hole + i * ring : 0, outer: plot.kind === 'rings' ? hole + (i + 1) * ring : outer })) {
       const { look, usual, apart } = painted.point(slice.key, slice.row), away = edge(slice, slice.outer * apart / 100), moved = { ...slice, x: away.x, y: away.y }
       instructions.push(...looks.shape(slicePath(moved), { x: centre.x - outer, y: centre.y - outer, width: 2 * outer, height: 2 * outer }, look, { fill: usual }))
       const { x, y, outer: radius, inner, from, sweep, row } = moved

@@ -4,32 +4,8 @@
   "specification": "docs/coordination/units/boards/BO-02.md",
   "sources": [
     {
-      "path": "packages/board/src/edits/connectors/connect-frames.ts",
-      "digest": "9bb55876521aa9fdb5fd2094f5aa5495d24d0d2440d544f841265b0b3475472a"
-    },
-    {
-      "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
-      "digest": "1a34b6388d3f859b3883970c8d795b329d98878f21e5add326dab73d5316102f"
-    },
-    {
       "path": "packages/board/src/edits/frames/add-frame.ts",
       "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
-    },
-    {
-      "path": "packages/board/src/edits/frames/hide-frame.ts",
-      "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
-    },
-    {
-      "path": "packages/board/src/edits/frames/import-diagram.ts",
-      "digest": "84cf743013f7f088d9a1de73c3b90df15b6014b5751b766f45e7f3928f9fea6a"
-    },
-    {
-      "path": "packages/board/src/edits/frames/import-flow.ts",
-      "digest": "451dcb3ac8497ad5f5387935ac00c4752f8de1702d4fb2817313137674311777"
-    },
-    {
-      "path": "packages/board/src/edits/frames/insert-diagram.ts",
-      "digest": "89586562db27c4d81fa591955bf292f17b22caae084258d10c6dceb84449c557"
     },
     {
       "path": "packages/board/src/edits/frames/lock-frame.ts",
@@ -46,6 +22,66 @@
     {
       "path": "packages/board/src/edits/frames/reparent-frame.ts",
       "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "7e1523547a30dab6e9fe8ac0aaebce7356842dd39ae93f6c332f170a8376b743"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "06ee8e0cb25666264fe9eb622e3526f3d72e68699eba33a251297bf674a118bd"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "08823ad34705e923bd34274f35bd59eed0786f62bb873abac2b76aaa89d3e73f"
+    },
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "3fbfe3e1031477358a3939c07d0eb1918b489900c1bf490d176db485b52d19e6"
+    },
+    {
+      "path": "packages/ooxml/src/public.ts",
+      "digest": "0a8dbc31d0432fc2904a43018a0fd5543f3d2eb73ad335c43032e84fcd1301ae"
+    },
+    {
+      "path": "packages/ooxml/src/xml/encoding.ts",
+      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc"
+    },
+    {
+      "path": "packages/board/src/edits/connectors/connect-frames.ts",
+      "digest": "9bb55876521aa9fdb5fd2094f5aa5495d24d0d2440d544f841265b0b3475472a"
+    },
+    {
+      "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
+      "digest": "1a34b6388d3f859b3883970c8d795b329d98878f21e5add326dab73d5316102f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/hide-frame.ts",
+      "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
+    },
+    {
+      "path": "packages/board/src/edits/frames/import-diagram.ts",
+      "digest": "84cf743013f7f088d9a1de73c3b90df15b6014b5751b766f45e7f3928f9fea6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/import-flow.ts",
+      "digest": "451dcb3ac8497ad5f5387935ac00c4752f8de1702d4fb2817313137674311777"
+    },
+    {
+      "path": "packages/board/src/edits/frames/insert-diagram.ts",
+      "digest": "89586562db27c4d81fa591955bf292f17b22caae084258d10c6dceb84449c557"
     },
     {
       "path": "packages/board/src/edits/frames/resize-lane.ts",
@@ -66,14 +102,6 @@
     {
       "path": "packages/board/src/edits/undo/restore-flow.ts",
       "digest": "8a2dcc3bb1fdf9890a1ac1c78035299b13238ec914bf9b8fb6ea26ee89e3c0e7"
-    },
-    {
-      "path": "packages/board/src/edits/undo/restore-frame.ts",
-      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
-    },
-    {
-      "path": "packages/board/src/file/snapshot.ts",
-      "digest": "7e1523547a30dab6e9fe8ac0aaebce7356842dd39ae93f6c332f170a8376b743"
     },
     {
       "path": "packages/board/src/file/templates.ts",
@@ -112,14 +140,6 @@
       "digest": "c8e97597db01f00c87d346db8a9c157eb83086a8c78abdda84ed4e34441554b9"
     },
     {
-      "path": "packages/board/src/model/frame-change.ts",
-      "digest": "06ee8e0cb25666264fe9eb622e3526f3d72e68699eba33a251297bf674a118bd"
-    },
-    {
-      "path": "packages/board/src/model/frame.ts",
-      "digest": "08823ad34705e923bd34274f35bd59eed0786f62bb873abac2b76aaa89d3e73f"
-    },
-    {
       "path": "packages/board/src/model/lane.ts",
       "digest": "5823b09170a2ebc3c13f9cf19b7dfc2c4887d74289a724248468a71e070981e1"
     },
@@ -128,20 +148,8 @@
       "digest": "110707fff76d26e86018db9c93bd206b588efbf35f514b654bd28fdaa43a164f"
     },
     {
-      "path": "packages/board/src/model/spatial-index.ts",
-      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
-    },
-    {
       "path": "packages/board/src/model/style.ts",
       "digest": "fe3edde715777a8c2fda153e158c5afcacf19aaaa8c54564699d057b46890071"
-    },
-    {
-      "path": "packages/board/src/model/viewport.ts",
-      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
-    },
-    {
-      "path": "packages/board/src/public.ts",
-      "digest": "3fbfe3e1031477358a3939c07d0eb1918b489900c1bf490d176db485b52d19e6"
     }
   ],
   "tests": [
@@ -157,7 +165,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A01 keeps child world bounds on attach and inherits parent motion through undo and redo [cap:BO-02]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "undo",
@@ -167,7 +175,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A08 rolls back earlier moves on locked ancestry, missing parents and cycles [cap:BO-02] [cap:BO-06]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "invalid"
       ]
@@ -175,7 +183,7 @@
     {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "A02 reopens an editable frame hierarchy in an independent session [cap:BO-43] [cap:BO-02]",
-      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838",
       "covers": [
         "behavior",
         "persist",
@@ -191,6 +199,16 @@
       "covers": [
         "invalid"
       ]
+    },
+    {
+      "file": "packages/board/src/file/frames.test.ts",
+      "title": "A02 refuses damaged frame file text and preserves a literal replacement character [cap:BO-02]",
+      "covers": [
+        "invalid",
+        "persist",
+        "regression"
+      ],
+      "digest": "5c74da60882f4b464e2e31c2f9fc08d80d53aa46a7af90a4d29afb998bf46838"
     },
     {
       "file": "packages/board/src/layout/interaction.test.ts",

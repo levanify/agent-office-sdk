@@ -4,7 +4,7 @@ import { calendarOf } from '../locale/number-format.ts'
 import { child } from '@office/ooxml'
 import { valueOf } from './assembled.ts'
 import { uris } from './chart-rules.data.ts'
-import type { Axes, Axis, ChartSpec, Data, Dots, Group, Plot } from './chart-spec.ts'
+import type { Axes, Axis, ChartSpec, Data, Dots, Group, LineBlanks, Plot } from './chart-spec.ts'
 import { extensionIn } from './extensions.ts'
 import { bounded, extentOf, type Extent } from './scale.ts'
 
@@ -18,11 +18,11 @@ export function blanksOf({ blanks, keptInside }: ChartSpec): Blanks {
   return { area: areaBlanks(keptInside), shown: blanks, errorsToo: asBlank === '1' }
 }
 export const isError = (data: Data | undefined, i: number, { errorsToo }: Blanks): boolean => typeof data?.values[i] === 'string' && !errorsToo
-export function missingIn(kind: Group['kind'], stacked: boolean, failed: boolean, { shown }: Blanks): Missing {
+export function missingIn(kind: Group['kind'], stacked: boolean, failed: boolean, { shown }: Blanks, line?: LineBlanks): Missing {
   if (kind === 'column' || kind === 'bar') return shown === 'zero' && (stacked || !failed) ? 'zero' : 'gap'
   if (stacked) return 'zero'
   if (kind === 'area') return shown === 'gap' ? 'gap' : 'zero'
-  return failed ? 'joined' : shown
+  return failed ? 'joined' : line ?? shown
 }
 export interface Dot { readonly x: number; readonly y: number }
 export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | 'gap' | 'joined' {
@@ -53,7 +53,7 @@ export function stackOf(original: Group, count: number, blanks: Blanks): Readonl
     const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0) / unit, 0) : 1
     let up = 0, down = 0
     for (const s of group.series) {
-      const given = numberAt(s.values, i), missing = missingIn(group.kind, group.stack !== 'none', isError(s.values, i, blanks), blanks), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
+      const given = numberAt(s.values, i), missing = missingIn(group.kind, group.stack !== 'none', isError(s.values, i, blanks), blanks, s.lineBlanks), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
       if (group.stack !== 'none') { if (below) down = to; else up = to }
       out.get(s.number)?.push(given === undefined && missing !== 'zero' ? missing : { from, to })
     }

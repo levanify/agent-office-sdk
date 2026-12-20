@@ -1,0 +1,11 @@
+{
+  "id": "BO-43",
+  "kind": "red",
+  "build": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
+  "run": "vitest run packages/board/src/file/nested-precision.test.ts at 6b752be7",
+  "fixture": "A08 aborts a move that would make a descendant unrepresentable after reopening [cap:BO-02] [cap:BO-43]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'invalid' }",
+  "file": "packages/board/src/file/nested-precision.test.ts",
+  "title": "A08 aborts a move that would make a descendant unrepresentable after reopening [cap:BO-02] [cap:BO-43]"
+}

@@ -3,11 +3,11 @@ import { editBatch, version } from '../define/fields.ts'
 import { refuse, type Refusal } from '../define/refusal.ts'
 import type { ArtifactType } from '../define/type.ts'
 import type { Recorded } from './change.ts'
-import { OpenArtifact, type Attempt } from './open-artifact.ts'
+import { OpenArtifact, type Attempt, type Guard } from './open-artifact.ts'
 
 export type EditCommand<E> = E extends { readonly name: string } ? { readonly edit: E['name'] } & InputOf<E> : never
 type Operation = 'edit' | 'undo' | 'redo'
-export interface SessionHost { readonly context: () => Context }
+export interface SessionHost { readonly context: () => Context; readonly guard?: Guard }
 export interface SessionEvent { readonly kind: Operation | 'disposed'; readonly revision: number; readonly recalculated: number }
 
 type Listener = (event: SessionEvent) => void
@@ -71,13 +71,13 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
     const batch = editBatch.safeParse(edits)
     if (!batch.success) return refuse('invalid', 'Supply between one and 1,000 named edits')
     const context = this.#host.context()
-    return this.#record('edit', this.#opened.request(batch.data, context, { now: context.now, fresh: 'no' }))
+    return this.#record('edit', this.#opened.request(batch.data, context, { now: context.now, fresh: 'no' }, this.#host.guard))
   }
   #reverse(kind: 'undo' | 'redo', stack: readonly Recorded[]): SessionEvent | Refusal {
     if (this.#opened === undefined || this.#host === undefined) return closed()
     const prior = stack.at(-1)
     if (prior === undefined) return refuse('invalid', `Nothing to ${kind}`)
-    return this.#record(kind, this.#opened.accept(prior.undo, { now: this.#host.context().now, fresh: 'no' }, {}, 'undo'))
+    return this.#record(kind, this.#opened.accept(prior.undo, { now: this.#host.context().now, fresh: 'no' }, this.#host.guard, 'undo'))
   }
   #record(kind: Operation, result: Recorded | Attempt): SessionEvent | Refusal {
     if ('refusal' in result) return result.refusal

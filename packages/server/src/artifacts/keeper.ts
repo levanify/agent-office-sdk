@@ -176,7 +176,7 @@ export class Keeper {
   }
 
   async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly missed: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
-    const files = new Map<string, Opened>(), covered: string[] = [], hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
+    const files = new Map<string, Opened | Refusal>(), covered: string[] = [], hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
     for (const w of wanted) hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source'))
     const shut = new Set<string>(), agreedBy = new Map(wanted.flatMap((w) => (w.agreedBy === undefined ? [] : [[w.artifact, w.agreedBy] as const])))
     for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look' && await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id, everything: everything || agreedBy.has(id) }) === 0) shut.add(id)
@@ -188,27 +188,36 @@ export class Keeper {
       const opened = await this.#sync(tx, asking.organisation, row, branch, keep.missed, agreed)
       if (opened === undefined) continue
       files.set(name, opened)
+      if (isRefusal(opened)) continue
       if (asking.who !== undefined) opened.held.openedBy(asking.who.person_id)
       if (asked.get(name)?.how === 'save') covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
     }
-    const at = (id: string, branch = 'main'): Opened | undefined => files.get(`${id}/${branch}`)
+    const at = (id: string, branch = 'main') => files.get(`${id}/${branch}`)
     const needed = (all: readonly Wanted[]): void => {
       const missing = all.filter(({ artifact: id, branch, how }) => !asked.has(`${id}/${branch}`) || (branch === 'main' && strongest(hows.get(id) ?? 'look', how) !== (hows.get(id) ?? 'look')))
       if (missing.length > 0) throw new NeedMore(missing)
     }
     return {
-      tx, asking, world: this.world, isOpen: this.isOpen, opened: at, asked: (id, branch = 'main') => asked.has(`${id}/${branch}`), needed, covered,
+      tx, asking, world: this.world, isOpen: this.isOpen, asked: (id, branch = 'main') => asked.has(`${id}/${branch}`), needed, covered,
+      opened: (id, branch) => {
+        const opened = at(id, branch)
+        if (isRefusal(opened)) throw new Stopped(opened)
+        return opened
+      },
       file: (id, branch = 'main', how = 'look') => {
         needed([{ artifact: id, branch, how }])
         const found = at(id, branch)
+        if (isRefusal(found)) return found
         return found === undefined || found.role === undefined ? notThere() : found
       },
       about: async (id, branch = 'main') => {
         const open = at(id, branch)
+        if (isRefusal(open)) return open
         if (open !== undefined && open.held.revision === (open.draft?.revision ?? open.row.revision)) return asking.who !== undefined && open.role === undefined ? notThere() : open
         const row = await tx.one(artifact.one, { id }), draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: id })
         if (row === undefined || (asking.who !== undefined && row.role === null) || (branch !== 'main' && draft === undefined)) return notThere()
-        return { row, role: roleFrom(row.role), type: this.#type(row), draft }
+        const type = this.#type(row)
+        return isRefusal(type) ? type : { row, role: roleFrom(row.role), type, draft }
       },
       workedOut: (name, which) => apart.done(name, which),
       apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
@@ -217,6 +226,7 @@ export class Keeper {
         this.#open.delete(nameOfFile({ organisation: asking.organisation, artifact: id, branch }))
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch, keep.missed)
         if (opened === undefined) return notThere()
+        if (isRefusal(opened)) return opened
         asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
         files.set(`${id}/${branch}`, opened)
         if (branch === 'main') hows.set(id, 'save')
@@ -229,15 +239,15 @@ export class Keeper {
     }
   }
 
-  #type(row: Artifact): Served {
-    const type = this.world.types.get(row.type)
-    if (type === undefined) throw new Error(`This server does not know the type ${row.type}`)
-    return type
+  #type(row: Artifact): Served | Refusal {
+    return this.world.types.get(row.type) ?? (row.gone && roleFrom(row.role) !== 'owner' ? notThere() : refuse('unsupported', 'This server cannot open this kind of file'))
   }
-  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string, tell: (saved: Saved) => void, agreed?: Agreed & { readonly role: number }): Promise<Opened | undefined> {
-    const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key), type = this.#type(row)
+  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string, tell: (saved: Saved) => void, agreed?: Agreed & { readonly role: number }): Promise<Opened | Refusal | undefined> {
+    const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key)
     const draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: row.id })
     if (branch !== 'main' && draft === undefined) return undefined
+    const type = this.#type(row)
+    if (isRefusal(type)) return type
     const target = draft?.revision ?? row.revision
     let held = this.#open.get(name)
     if (held !== undefined && held.revision > target) { this.#open.delete(name); held = undefined }

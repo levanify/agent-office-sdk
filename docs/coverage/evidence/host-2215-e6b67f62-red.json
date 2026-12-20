@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2215",
+  "kind": "red",
+  "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+  "run": "managed-red",
+  "fixture": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]",
+  "expected": "expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+  "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+  "file": "packages/office-addins/src/excel/managed.test.ts",
+  "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]"
+}

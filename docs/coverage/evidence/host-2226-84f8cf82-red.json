@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2226",
+  "kind": "red",
+  "build": "84f8cf8219b84ea4e8d05abecac055ce70dc44cb",
+  "run": "relink-red",
+  "fixture": "S09 lists only approved bindings and relinks a duplicate without reusing the old target [cap:EXCEL-LISTBINDINGS] [cap:EXCEL-RELINK] [cap:HOST-2208] [cap:HOST-2226] [cap:HOST-2229]",
+  "expected": "expected [ 'excel.insertChart', …(2) ] to include 'excel.relink'",
+  "actual": "AssertionError: expected [ 'excel.insertChart', …(2) ] to include 'excel.relink'",
+  "file": "packages/office-addins/src/excel/relink.test.ts",
+  "title": "S09 lists only approved bindings and relinks a duplicate without reusing the old target [cap:EXCEL-LISTBINDINGS] [cap:EXCEL-RELINK] [cap:HOST-2208] [cap:HOST-2226] [cap:HOST-2229]"
+}

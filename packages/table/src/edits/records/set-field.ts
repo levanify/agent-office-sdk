@@ -13,6 +13,7 @@ export const setField = defineEdit<BaseReader, Base>()({
     if (!table.success || !id.success) return refuse('invalid', 'Supply valid table and record IDs')
     const cell = state.tables.get(table.data)?.rows.get(id.data)?.values.find(v => v.field === input.field)
     if (cell === undefined) return missing()
-    return patch.parse({ kind: 'patch', table: table.data, id: id.data, field: cell.field, before: cell.display, after: input.display })
+    const result = patch.safeParse({ kind: 'patch', table: table.data, id: id.data, field: cell.field, before: cell.display, after: input.display })
+    return result.success ? result.data : refuse('invalid', 'Supply well-formed field text')
   },
 })

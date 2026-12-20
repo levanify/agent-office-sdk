@@ -40,7 +40,7 @@ test('A09 refuses nonfinite and degenerate camera operations [cap:BO-01]', async
 test('T01 returns only intersecting world bounds in paint order across distant tiles [cap:BO-01]', async () => {
   const { viewport, spatialIndex } = await import('../public.ts')
   const objects = Array.from({ length: 4096 }, (_, i) => ({
-    id: 'b_' + i, x: (i % 2 ? far : -far) + i % 64 * 20, y: -far + Math.floor(i / 64) * 20, width: 20, height: 10,
+    id: 'b_' + i, x: (i % 2 === 1 ? far : -far) + i % 64 * 20, y: -far + Math.floor(i / 64) * 20, width: 20, height: 10,
   }))
   const index = value(spatialIndex(objects))
   for (const x of [far, -far, 0]) {

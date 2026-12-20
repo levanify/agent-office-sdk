@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { barcode, decimal, duration, field, fieldId } from './scalar.ts'
 export { fieldId, fieldInput } from './scalar.ts'
 export const fields = z.array(field).min(1).refine(items => new Set(items.map(f => f.id)).size === items.length).readonly()
-export const displayValue = lastingText('DisplayText', 32767)
+export const displayValue = lastingText('DisplayText', 32767).refine(text => text.isWellFormed())
 export const displayText = displayValue.nullable()
 export const assignment = record({ field: fieldId, display: displayText })
 const assignments = listOf(assignment)

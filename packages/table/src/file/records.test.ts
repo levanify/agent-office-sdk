@@ -23,7 +23,7 @@ const patch = { edit: 'setField', table: 't_1', record: 'r_2', field: 'f_2', dis
 const remove = { edit: 'deleteRecord', table: 't_1', record: 'r_2' } satisfies TableEdit
 
 test('A01 restores typed contacts across deletion, undo and redo [cap:RT-01] [cap:RT-51]', () => {
-  expect(records?.listed('addRecord')?.role).toBe('editor')
+  expect(records.listed('addRecord')?.role).toBe('editor')
   const session = tables.create('Base', host())
   value(session.edit([create, add, patch]))
   const before = session.save()
@@ -37,7 +37,7 @@ test('A01 restores typed contacts across deletion, undo and redo [cap:RT-01] [ca
 })
 
 test('A02 validates saved contacts and rejects corrupted rows on reopen [cap:RT-01] [cap:RT-51]', () => {
-  expect(records?.name).toBe('records')
+  expect(records.name).toBe('records')
   const session = tables.create('Base', host())
   value(session.edit([create, add]))
   const saved = value(session.save())
@@ -50,7 +50,7 @@ test('A02 validates saved contacts and rejects corrupted rows on reopen [cap:RT-
 })
 
 test('A08 refuses a required contact clear and rolls back earlier patches [cap:RT-01] [cap:RT-51]', () => {
-  expect(records?.listed('setField')?.role).toBe('editor')
+  expect(records.listed('setField')?.role).toBe('editor')
   const session = tables.create('Base', host())
   value(session.edit([create, add]))
   const before = session.save()
@@ -60,7 +60,7 @@ test('A08 refuses a required contact clear and rolls back earlier patches [cap:R
 })
 
 test('T03 pins pages to the session, table and revision [cap:RT-51]', () => {
-  expect(records?.name).toBe('records')
+  expect(records.name).toBe('records')
   const session = tables.create('Base', host())
   value(session.edit([create, add, add, create]))
   const first = value(session.page('t_1', 1))
@@ -77,7 +77,7 @@ test('T03 pins pages to the session, table and revision [cap:RT-51]', () => {
 })
 
 test('E08 merges disjoint record fields and undoes just one change [cap:RT-41]', () => {
-  expect(records?.listed('setField')?.role).toBe('editor')
+  expect(records.listed('setField')?.role).toBe('editor')
   const context = host().context(), settle = { now, fresh: 'no' } satisfies import('@office/core').SettleContext
   const base = new OpenArtifact(records, records.empty('Base'))
   base.request([create, add], context, settle)
@@ -98,7 +98,7 @@ test('E08 merges disjoint record fields and undoes just one change [cap:RT-41]',
 })
 
 test('F09 exports the selected record and column order with literal CSV escaping [cap:RT-50]', () => {
-  expect(records?.name).toBe('records')
+  expect(records.name).toBe('records')
   const session = tables.create('Base', host())
   value(session.edit([create, add, add, patch]))
   const csv = session.csv('t_1', ['r_3', 'r_2'], ['f_2', 'f_1'])

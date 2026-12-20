@@ -1,0 +1,42 @@
+import { refuse, type Refusal } from '@office/core'
+import { z } from 'zod'
+import type { Plot } from './advanced.ts'
+
+const style = z.strictObject({ label: z.string().trim().min(1).max(255), color: z.string().regex(/^#[0-9a-fA-F]{6}$/) }).readonly()
+type Style = z.infer<typeof style>
+interface Change { readonly id: string; readonly before: Style | undefined; readonly after: Style | undefined }
+export class MarkStyles {
+  readonly #styles = new Map<string, Style>()
+  readonly #undo: Change[] = []
+  readonly #redo: Change[] = []
+  get canUndo() { return this.#undo.length > 0 }
+  get canRedo() { return this.#redo.length > 0 }
+  read(id: string) { return this.#styles.get(id) }
+  edit(plan: Plot, id: string, input: Style | undefined): Refusal | undefined {
+    if (!plan.marks.some((mark) => mark.id === id)) return refuse('deleted', 'Select a visible chart mark.')
+    const parsed = style.optional().safeParse(input)
+    if (!parsed.success) return refuse('invalid', 'Use a label of 1–255 characters and a six-digit hex color.')
+    const before = this.read(id), after = parsed.data
+    if (before?.label === after?.label && before?.color === after?.color) return undefined
+    this.#undo.push({ id, before, after })
+    this.#redo.length = 0
+    this.#apply(id, after)
+    return undefined
+  }
+  undo() {
+    const change = this.#undo.pop()
+    if (!change) return
+    this.#apply(change.id, change.before)
+    this.#redo.push(change)
+  }
+  redo() {
+    const change = this.#redo.pop()
+    if (!change) return
+    this.#apply(change.id, change.after)
+    this.#undo.push(change)
+  }
+  #apply(id: string, value: Style | undefined) {
+    if (value) this.#styles.set(id, value)
+    else this.#styles.delete(id)
+  }
+}

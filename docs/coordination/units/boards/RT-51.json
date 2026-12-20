@@ -4,20 +4,8 @@
   "specification": "docs/coordination/units/boards/RT-51.md",
   "sources": [
     {
-      "path": "packages/table/src/edits/forms/create-form.ts",
-      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
-    },
-    {
-      "path": "packages/table/src/edits/forms/submit-form.ts",
-      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
-    },
-    {
       "path": "packages/table/src/edits/records/add-record.ts",
       "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
-    },
-    {
-      "path": "packages/table/src/edits/records/collapse-record.ts",
-      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
     },
     {
       "path": "packages/table/src/edits/records/create-table.ts",
@@ -28,16 +16,64 @@
       "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
     },
     {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "7fa7ca0d41e465f1a1d3ffe1ea85b24b5888dfec5169170f0e0383e118c904fe"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "b2502d214bca5c937078f1446f04730262287f1f7a5708c9d776b63e390270ef"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "8f6ba73484f8d962f71c664d3fe0aa7d68bed23ea60db9bb0cda92fa5fe82d88"
+    },
+    {
+      "path": "packages/ooxml/src/public.ts",
+      "digest": "0a8dbc31d0432fc2904a43018a0fd5543f3d2eb73ad335c43032e84fcd1301ae"
+    },
+    {
+      "path": "packages/ooxml/src/xml/encoding.ts",
+      "digest": "8513d18505301497f52f3f8a640280a630e393cb8bfb7e953d509e566d7426fc"
+    },
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/records/collapse-record.ts",
+      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
+    },
+    {
       "path": "packages/table/src/edits/records/move-record.ts",
       "digest": "337247ddcb6ee2e9e97207f8c52e229b88949db2c615adabdc3e693e27b8baf0"
     },
     {
       "path": "packages/table/src/edits/records/rename-option.ts",
       "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
-    },
-    {
-      "path": "packages/table/src/edits/records/set-field.ts",
-      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
     },
     {
       "path": "packages/table/src/edits/relations/create-relation.ts",
@@ -60,24 +96,8 @@
       "digest": "eb31c993e254e3b38af0bdf1dc5a85b1b8f8dcbc5e2086a0a02d6658238da20b"
     },
     {
-      "path": "packages/table/src/edits/undo/restore-record.ts",
-      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
-    },
-    {
       "path": "packages/table/src/edits/undo/restore-sync.ts",
       "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
-    },
-    {
-      "path": "packages/table/src/file/csv.ts",
-      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
-    },
-    {
-      "path": "packages/table/src/file/snapshot.ts",
-      "digest": "7fa7ca0d41e465f1a1d3ffe1ea85b24b5888dfec5169170f0e0383e118c904fe"
-    },
-    {
-      "path": "packages/table/src/model/contact.ts",
-      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
     },
     {
       "path": "packages/table/src/model/form.ts",
@@ -92,14 +112,6 @@
       "digest": "45f7645f3ad1e89c296855f01c12c49562eb09d27c63ea355c7179b562b0c6d4"
     },
     {
-      "path": "packages/table/src/model/record-change.ts",
-      "digest": "b2502d214bca5c937078f1446f04730262287f1f7a5708c9d776b63e390270ef"
-    },
-    {
-      "path": "packages/table/src/model/records.ts",
-      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
-    },
-    {
       "path": "packages/table/src/model/relation.ts",
       "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
     },
@@ -110,10 +122,6 @@
     {
       "path": "packages/table/src/model/sync.ts",
       "digest": "d530701f7fd8a07b2a41ea8ede2654eb9fcb007b96c966af3c4a0d5633545436"
-    },
-    {
-      "path": "packages/table/src/public.ts",
-      "digest": "8f6ba73484f8d962f71c664d3fe0aa7d68bed23ea60db9bb0cda92fa5fe82d88"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -140,7 +148,7 @@
     {
       "file": "packages/table/src/file/records.test.ts",
       "title": "A01 restores typed contacts across deletion, undo and redo [cap:RT-01] [cap:RT-51]",
-      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
       "covers": [
         "behavior",
         "undo",
@@ -150,7 +158,7 @@
     {
       "file": "packages/table/src/file/records.test.ts",
       "title": "A02 validates saved contacts and rejects corrupted rows on reopen [cap:RT-01] [cap:RT-51]",
-      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
       "covers": [
         "behavior",
         "persist",
@@ -162,7 +170,7 @@
     {
       "file": "packages/table/src/file/records.test.ts",
       "title": "A08 refuses a required contact clear and rolls back earlier patches [cap:RT-01] [cap:RT-51]",
-      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
       "covers": [
         "invalid"
       ]
@@ -170,15 +178,36 @@
     {
       "file": "packages/table/src/file/records.test.ts",
       "title": "T03 pins pages to the session, table and revision [cap:RT-51]",
-      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266",
+      "digest": "38ad87b868b9e08a8ee112f3dfd6f2bc0d4ed9d2a492c29e324be5f719ba5662",
       "covers": [
         "boundary",
         "concurrency"
       ]
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "E08 rejects a broken field without consuming the other writer revision [cap:RT-41] [cap:RT-50] [cap:RT-51]",
+      "covers": [
+        "invalid",
+        "concurrency",
+        "undo",
+        "export"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
+    {
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "A02 distinguishes damaged record bytes from a literal replacement character [cap:RT-51]",
+      "covers": [
+        "invalid",
+        "persist",
+        "regression"
+      ],
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
     }
   ],
-  "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
-  "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
+  "assertion": "AssertionError: expected TableSession{} to match object { refused: 'invalid' }",
   "results": {
     "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
     "passed": 4,
@@ -202,6 +231,13 @@
   ],
   "next": "Persist view definitions, extend field types and integrate with platform.",
   "red": [
+    {
+      "commit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
+      "file": "packages/table/src/file/utf8.test.ts",
+      "title": "A02 distinguishes damaged record bytes from a literal replacement character [cap:RT-51]",
+      "assertion": "AssertionError: expected TableSession{} to match object { refused: 'invalid' }",
+      "digest": "b2c6185dac60bcabfc0b6a67584099c04fa1499e878db98ea675ed0abaf74ec1"
+    },
     {
       "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
       "file": "packages/table/src/file/records.test.ts",

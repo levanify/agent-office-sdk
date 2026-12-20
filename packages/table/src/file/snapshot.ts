@@ -3,7 +3,7 @@ import { mapping, sourceKey, validMapping } from '../model/sync.ts'
 import { form, validForm } from '../model/form.ts'
 import { Relation, relationSpec, targets } from '../model/relation.ts'
 import { refuse, type Refusal } from '@office/core'
-import { bytesOfText, textOfBytes } from '@office/ooxml'
+import { bytesOfText, strictUtf8 } from '@office/ooxml'
 import { z } from 'zod'
 import { definition, recordId, Table, ordered, rowData, validateRow, Base, type BaseReader } from '../model/records.ts'
 
@@ -24,8 +24,13 @@ export function saveBase(state: BaseReader): Uint8Array {
 }
 export function readBase(bytes: Uint8Array): Base | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 base with valid schemas and unique records')
+  const text = strictUtf8(bytes)
+  if (text === undefined) return invalid()
   let parsed
-  try { parsed = snapshot.safeParse(JSON.parse(textOfBytes(bytes))) } catch { return invalid() }
+  try { parsed = snapshot.safeParse(JSON.parse(text)) } catch (error) {
+    if (error instanceof SyntaxError) return refuse('invalid', 'Supply valid JSON')
+    throw error
+  }
   if (!parsed.success) return invalid()
   const base = new Base(parsed.data.title)
   for (const data of parsed.data.tables) {

@@ -28,6 +28,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly putResults: (state: Writer, results: unknown) => void
   readonly startFrom?: (state: Writer, results: unknown) => void
   readonly midway?: { readonly behind: (state: Reader) => boolean; readonly joined: (state: Reader, early: readonly SettledMidway[], last?: Settled) => Settled; readonly putEarlier: (state: Writer, results: unknown, editsBefore: number) => void; readonly settlingFirst: (state: Reader, settle: () => void) => Reader }
+  readonly checkpoint?: (state: Writer) => () => void
   readonly begin?: (state: Writer, edits: 'said' | 'stored') => void
 }
 export interface SettleContext {

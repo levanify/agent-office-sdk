@@ -1,0 +1,97 @@
+{
+  "id": "EXCEL-PUBLISH",
+  "specification": "docs/coordination/units/addins/EXCEL-PUBLISH.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/group.ts",
+      "digest": "6dd8007ff0f8e143dc215621cb999e216121a1792df161ea4833fad2dab7d49e"
+    },
+    {
+      "path": "packages/office-addins/src/excel/group.ts",
+      "digest": "765c010a76286c5057d8432598401dd22c400f5554556fe5cc22932a29d9c53a"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+    },
+    {
+      "path": "packages/office-addins/src/model/publication.ts",
+      "digest": "6bf641a9617ee69ff4e18ca5058d3f2a9d3ec988cbb4b460f7fc2f0c4ebc8a3a"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/group.test.ts",
+      "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]",
+      "digest": "da026f90a5c7bbd44822243c51c14c2fb22e32ba473521f7ce80ad1952caa1e3",
+      "covers": [
+        "behavior",
+        "permissions",
+        "boundary",
+        "isolation",
+        "retry",
+        "concurrency",
+        "undo",
+        "invalid",
+        "discover"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert."
+  ],
+  "limitations": [
+    "Local API with injected authority and transaction provider. No external writes, persistent destination history, live Decks targets, HTTP/MCP, native Excel, automatic mode or cloud reader. Durable idempotency and destination authorization depend on platform."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Connect the reporting group review to authenticated platform transactions and the pane, verify real Decks outputs, independent edits and multi-session recovery.",
+  "redProof": {
+    "id": "EXCEL-PUBLISH",
+    "kind": "red",
+    "build": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
+    "file": "packages/office-addins/src/excel/group.test.ts",
+    "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
+    "expected": "groupChoices",
+    "fixture": "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert.",
+    "run": "group-red"
+  },
+  "redHistory": [
+    {
+      "commit": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
+      "assertion": "Expected a conditional reporting group review."
+    }
+  ],
+  "red": {
+    "commit": "f5ef7cfc6a9a49444b859d9c7ff096ad05ceafb7",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(21) } to match object { groupChoices: [ …(3) ] }",
+    "file": "packages/office-addins/src/excel/group.test.ts",
+    "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]"
+  }
+}

@@ -55,7 +55,7 @@ function plotElements(spec: ChartSpec, writing: Writing): readonly Element[] {
     }
     case 'pie': case 'rings': {
       const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
-      return [assembled(rule.element, rule.element, [value('c:varyColors', plot.varied), ...linesOf(spec).map((s) => lineElement(s, rule, plot.rows, writing)), value('c:firstSliceAng', plot.turned), plot.kind === 'rings' ? value('c:holeSize', plot.hole) : undefined, ...plot.kept])]
+      return [assembled(rule.element, rule.element, [value('c:varyColors', plot.varied), ...linesOf(spec).map((s) => lineElement(s, rule, plot.rows, writing)), value('c:firstSliceAng', plot.turned), plot.kind === 'rings' ? value('c:holeSize', plot.hole === 0 ? 1 : plot.hole) : undefined, ...plot.kept])]
     }
   }
 }

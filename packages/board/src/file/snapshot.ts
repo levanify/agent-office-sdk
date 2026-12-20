@@ -1,5 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
-import { bytesOfText, textOfBytes } from '@office/ooxml'
+import { bytesOfText, strictUtf8 } from '@office/ooxml'
 import { z } from 'zod'
 import { connector } from '../model/connector.ts'
 import { frame, Board, validTree, type BoardReader } from '../model/frame.ts'
@@ -12,8 +12,13 @@ export function saveBoard(state: BoardReader): Uint8Array {
 
 export function readBoard(bytes: Uint8Array): Board | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 board with unique frames and an acyclic parent tree')
+  const text = strictUtf8(bytes)
+  if (text === undefined) return invalid()
   let parsed
-  try { parsed = snapshot.safeParse(JSON.parse(textOfBytes(bytes))) } catch { return invalid() }
+  try { parsed = snapshot.safeParse(JSON.parse(text)) } catch (error) {
+    if (error instanceof SyntaxError) return refuse('invalid', 'Supply valid JSON')
+    throw error
+  }
   if (!parsed.success) return invalid()
   const state = new Board(parsed.data.title, parsed.data.frames)
   for (const edge of parsed.data.edges ?? []) {

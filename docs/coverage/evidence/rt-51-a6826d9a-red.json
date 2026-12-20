@@ -1,0 +1,11 @@
+{
+  "id": "RT-51",
+  "kind": "red",
+  "build": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
+  "run": "vitest run packages/table/src/file/utf8.test.ts at a6826d9a",
+  "fixture": "A02 distinguishes damaged record bytes from a literal replacement character [cap:RT-51]",
+  "expected": "expected TableSession{} to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected TableSession{} to match object { refused: 'invalid' }",
+  "file": "packages/table/src/file/utf8.test.ts",
+  "title": "A02 distinguishes damaged record bytes from a literal replacement character [cap:RT-51]"
+}
