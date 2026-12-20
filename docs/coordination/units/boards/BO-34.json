@@ -90,7 +90,7 @@
   "redCommit": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "d15482b8a93c6b51eaef69f5e800008d6ed939ec",
+    "build": "5b4561df751a9392c4f8b250f804b321dba00eba",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
