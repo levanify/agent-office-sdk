@@ -1,0 +1,144 @@
+{
+  "id": "BO-43",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/BO-43.md",
+  "sources": [
+    {
+      "path": "packages/board/src/edits/frames/add-frame.ts",
+      "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/lock-frame.ts",
+      "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/move-frame.ts",
+      "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
+    },
+    {
+      "path": "packages/board/src/edits/frames/rename-frame.ts",
+      "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
+    },
+    {
+      "path": "packages/board/src/edits/frames/reparent-frame.ts",
+      "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "cfb01e171e5c75288d1327316caf8a97a86c3da5f9448a3153f7c255288e691c"
+    },
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "f96687eef8052434b3d1f749c10715d919518cbdbd3f4ebed928e0c21b382b20"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/board/src/file/frame-precision.test.ts",
+      "title": "F03 rejects a locked saved frame with collapsed bounds [cap:BO-06] [cap:BO-43]",
+      "digest": "2b99d43652a48160aba2b1ab8d8297dbe74657f6fda490900b065d2ac28aefdf",
+      "covers": [
+        "invalid",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/frames.test.ts",
+      "title": "A02 reopens an editable frame hierarchy in an independent session [cap:BO-43] [cap:BO-02]",
+      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "covers": [
+        "behavior",
+        "persist",
+        "import",
+        "isolation",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/frames.test.ts",
+      "title": "F03 refuses cyclic, duplicate, truncated and foreign snapshots [cap:BO-43]",
+      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "covers": [
+        "invalid",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/frames.test.ts",
+      "title": "E08 composes independent moves and label changes but detects competing moves on replay [cap:BO-26] [cap:BO-43]",
+      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
+      "covers": [
+        "behavior",
+        "undo",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/board/src/file/nested-precision.test.ts",
+      "title": "A08 aborts a move that would make a descendant unrepresentable after reopening [cap:BO-02] [cap:BO-43]",
+      "digest": "ac86f4e187838b19e7f3cbff140c21fed92133c73459746b175cdfdcc694d8ff",
+      "covers": [
+        "invalid"
+      ]
+    }
+  ],
+  "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
+  "results": {
+    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "passed": 5,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Version 1 UTF-8 board with nested frame references. Exercised save, edit, undo, replay and independent reopen in focused suite.",
+  "limitations": "Frames only. Host permission checks, live service, transient pointers, browser, native conversion and transport not verified.",
+  "dependencies": [
+    "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Connect views and gestures to core sessions",
+  "red": [
+    {
+      "commit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
+      "file": "packages/board/src/file/nested-precision.test.ts",
+      "title": "A08 aborts a move that would make a descendant unrepresentable after reopening [cap:BO-02] [cap:BO-43]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
+      "digest": "ac86f4e187838b19e7f3cbff140c21fed92133c73459746b175cdfdcc694d8ff"
+    },
+    {
+      "commit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+      "file": "packages/board/src/file/frame-precision.test.ts",
+      "title": "F03 rejects a locked saved frame with collapsed bounds [cap:BO-06] [cap:BO-43]",
+      "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
+      "digest": "2b99d43652a48160aba2b1ab8d8297dbe74657f6fda490900b065d2ac28aefdf"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+import { isRefusal, lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
+import { z } from 'zod'
+import { assignment, contactSchema, fields, type ContactSchema } from './contact.ts'
+
+export const tableId = lastingId('Table', 't_')
+export const recordId = lastingId('Record', 'r_')
+export const tableLabel = lastingText('TableLabel', 256, /\S/)
+export const definition = record({ id: tableId, label: tableLabel, fields })
+export const rowData = record({ id: recordId, values: listOf(assignment) })
+export type Definition = z.output<typeof definition>
+export type Row = z.output<typeof rowData>
+export interface TableReader {
+  readonly definition: Definition
+  readonly schema: ContactSchema
+  readonly rows: ReadonlyMap<Row['id'], Row>
+}
+export class Table implements TableReader {
+  readonly definition: Definition
+  readonly schema: ContactSchema
+  readonly #rows = new Map<Row['id'], Row>()
+  constructor(spec: Definition) {
+    this.definition = spec
+    const schema = contactSchema(spec.fields)
+    if (isRefusal(schema)) throw new Error(schema.message)
+    this.schema = schema
+  }
+  get rows(): ReadonlyMap<Row['id'], Row> { return this.#rows }
+  put(row: Row): void { this.#rows.set(row.id, row) }
+  remove(id: Row['id']): void { this.#rows.delete(id) }
+}
+export interface BaseReader { readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
+export class Base implements BaseReader {
+  readonly title: string
+  readonly #tables = new Map<Definition['id'], Table>()
+  constructor(title: string) { this.title = title }
+  get tables(): ReadonlyMap<Definition['id'], Table> { return this.#tables }
+  put(table: Table): void { this.#tables.set(table.definition.id, table) }
+  remove(id: Definition['id']): void { this.#tables.delete(id) }
+}
+
+export function validateRow(schema: ContactSchema, row: Row): Refusal<'invalid'> | undefined {
+  if (row.values.length !== schema.fields.length || row.values.some((v, index) => v.field !== schema.fields[index]?.id)) {
+    return refuse('invalid', 'Supply one value per field in schema order')
+  }
+  const values = schema.row(row.values)
+  return isRefusal(values) ? refuse('invalid', values.message) : undefined
+}
+
+export function ordered(rows: ReadonlyMap<Row['id'], Row>): readonly Row[] {
+  return Array.from(rows.values()).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+}
