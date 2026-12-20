@@ -1,6 +1,6 @@
 import { unpackFiles } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
-import { isRefusal, type Refusal } from '@office/core'
+import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
 import { loadFonts } from '@office/draw'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
@@ -360,4 +360,38 @@ it('S28 keeps text and attached connector ends on moved shapes after reopening i
   expect(detached).not.toContain('a:endCxn')
   session.dispose()
   again.dispose()
+})
+
+it('L04 S22 inspects linked numbers without changing them and reports unavailable sources after reopening', () => {
+  const local = host(), base = local.context()
+  let latest = 11, available: 'online' | 'gone' | 'offline' | 'old' = 'online'
+  const linked: Context['linked'] = (artifact, address) => available === 'offline' ? undefined : available === 'gone' ? 'gone' : {
+    artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: latest, mark: 'stamp' + latest, old: available === 'old',
+    rows: [[{ kind: 'number', number: Amount.parse(latest) }]], shown: [[String(latest)]], format: undefined,
+  }
+  const client = { context: () => ({ ...base, linked }) }, book = workbooks.create('Watch', client)
+  success(book.edit([{ edit: 'linkTo', at: 'Sheet1!A1', artifact: 'a_1', address: 'Model!B3' }, { edit: 'setCells', at: 'Sheet1!B1', values: [['=A1+1']] }]))
+  const snapshot = success(book.save()), copy = workbooks.open(snapshot, client), revision = copy.revision
+  const status = () => success(copy.sources()).links
+  expect(status()).toMatchObject([{ at: 'Sheet1!A1', address: 'Model!B3', saved: '11', state: 'current' }])
+  latest = 27
+  expect(status()).toMatchObject([{ saved: '11', state: 'changed', latestRevision: 27 }])
+  available = 'old'
+  expect(status()).toMatchObject([{ state: 'unconfirmed' }])
+  available = 'gone'
+  expect(status()).toMatchObject([{ state: 'gone' }])
+  available = 'offline'
+  expect(status()).toMatchObject([{ state: 'not_checked_yet', saved: '11' }])
+  expect(copy.edit([{ edit: 'updateLinks', links: 'all' }])).toHaveProperty('refused')
+  expect(copy.revision).toBe(revision)
+  const result = success(copy.range('Sheet1!B1'))
+  expect(success(result.read()).cells).toMatchObject([[{ value: 12 }]])
+  available = 'online'
+  success(copy.edit([{ edit: 'updateLinks', links: 'all' }]))
+  expect(success(result.read()).cells).toMatchObject([[{ value: 28 }]])
+  expect(status()).toMatchObject([{ saved: '27', state: 'current' }])
+  success(copy.undo())
+  expect(status()).toMatchObject([{ saved: '11', state: 'changed' }])
+  copy.dispose()
+  expect(copy.sources()).toHaveProperty('refused')
 })
