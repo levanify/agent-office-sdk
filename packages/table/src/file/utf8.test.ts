@@ -13,7 +13,7 @@ function host() {
   const context = (): Context => ({ ids: { next: () => String(++id) }, author: 'u_1', now: '2026-01-01T00:00:00Z', linked: () => undefined, upload: () => undefined })
   return { context }
 }
-const column = { id: 'f_1', kind: 'text', label: 'Name', required: true } satisfies Extract<TableEdit, { edit: 'createTable' }>['fields'][number]
+const column = { id: 'f_1', kind: 'text', label: 'Name', required: true } satisfies Extract<TableEdit, { readonly edit: 'createTable' }>['fields'][number]
 const create = { edit: 'createTable', label: 'Guests', fields: [column] } satisfies TableEdit
 const add = { edit: 'addRecord', table: 't_1', values: [{ field: 'f_1', display: '李🌊' }] } satisfies TableEdit
 const patch = { edit: 'setField', table: 't_1', record: 'r_2', field: 'f_1', display: '�🌊' } satisfies TableEdit
