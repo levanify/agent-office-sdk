@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { Connected } from './connected.ts'
 
 export function databaseError(error: unknown): never {
-  if (error instanceof Bun.SQL.PostgresError && error.errno !== undefined) throw Object.assign(new Error(error.message, { cause: error }), { code: error.errno })
+  if (error instanceof Bun.SQL.PostgresError && error.errno !== undefined) throw Object.assign(new Error(error.message, { cause: error }), { code: error.errno, constraint: error.constraint })
   throw error
 }
 

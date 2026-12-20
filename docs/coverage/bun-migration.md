@@ -188,3 +188,7 @@ All three fault seeds then timed out at 60 seconds each with named prepares. At 
 ### C02 and WORK-H4 — folder constraint refusals on native SQL
 
 The server must retain PostgreSQL's constraint identifier together with SQLSTATE when it translates a database error. A signed-in editor who adds a folder with a slash in its name or duplicates an existing sibling name must receive the existing invalid refusal and HTTP 400. Do not treat a known name collision as a retryable serialization conflict. Preserve the workspace and return no server diagnostics or internal database identifiers to the caller. Keep genuine transactional conflicts distinct. Use the public action, a real HTTP request and a fresh read after both refusals. Repeat the multi-user folder and validation tests without changing their expectations.
+
+### Native SQL constraint replay
+
+The serial check at 529bcb27 passed types, lint, rule examples and the original capability checks. It stopped after 343 files, with 2,578 passing tests and two failures. Its partial report cannot qualify a release. Both failures lost PostgreSQL constraint identifiers during error translation. The focused HTTP case at 80e032c0 observed 500 instead of 400. Retaining the identifier alongside SQLSTATE restored the existing domain refusals for bad folder names and duplicates. The real HTTP and direct action test, original input validation, five-browser coordination and folder suites passed 37 tests across four files in 102 seconds.
