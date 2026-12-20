@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "f9e5f3e9c0cf54aee8d24b4ba794c6bba00d34174f12d3f0f74e7f0d9f1dcda6"
+      "digest": "a5a0159258fd3f0b618ad30a284edb8cadf50db35204e79a677bbc8b42871acc"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
-      "digest": "08556eb11b764031827abdeb55abfc9d852ac1eaf02585ff2266795f0ecbe34a"
+      "digest": "e58486bf844ce4b80b1a062e445630909c60d2efea8fb5050890e7475faa49d1"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -29,6 +29,18 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/cleanup.test.ts",
+      "title": "H09 completes interrupted cleanup without losing the replacement or deleting another drawing [cap:HOST-2228]",
+      "digest": "53302539454a74c00f3cd8f15b087dc2f12ec70e6b93dea29618692395e6a40c",
+      "covers": [
+        "behavior",
+        "retry",
+        "permissions",
+        "persist",
+        "isolation"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/managed.test.ts",
       "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
@@ -62,18 +74,18 @@
     }
   ],
   "results": {
-    "passed": 3,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object."
+    "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
     "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights.",
-    "An unconfirmed staged object can remain hidden. An interruption after committing the new record and before deleting the old view may leave an earlier drawing for manual review."
+    "An unconfirmed staged object can remain hidden. After interruption a moved or renamed drawing requires manual review."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -88,7 +100,7 @@
     "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]",
     "actual": "AssertionError: expected { object: 'shape3', …(4) } to match object { revision: 1, object: 'shape2', …(1) }",
     "expected": "revision: 1",
-    "fixture": "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object.",
+    "fixture": "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
     "run": "recovery-red"
   },
   "redHistory": [
@@ -99,6 +111,10 @@
     {
       "commit": "a9d805f9eeda2ac547be9a36541029d977e6026b",
       "assertion": "AssertionError: expected [ 'Pending', …(1) ] to deeply equal []"
+    },
+    {
+      "commit": "36cc027593c4945d10815d6b3f8efc0c4af9b79d",
+      "assertion": "AssertionError: expected { object: 'shape3', …(4) } to match object { Object (revision, interrupted, ...) }"
     }
   ],
   "red": {

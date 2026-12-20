@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "f9e5f3e9c0cf54aee8d24b4ba794c6bba00d34174f12d3f0f74e7f0d9f1dcda6"
+      "digest": "a5a0159258fd3f0b618ad30a284edb8cadf50db35204e79a677bbc8b42871acc"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
-      "digest": "08556eb11b764031827abdeb55abfc9d852ac1eaf02585ff2266795f0ecbe34a"
+      "digest": "e58486bf844ce4b80b1a062e445630909c60d2efea8fb5050890e7475faa49d1"
     },
     {
       "path": "packages/office-addins/src/public.ts",
