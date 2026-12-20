@@ -1,0 +1,62 @@
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { commands, drift } from './commands.ts'
+import { surface } from './assess.ts'
+
+export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
+const locked = new Map(Object.entries({
+  'case-history.json': '2c06236deb70a1f96bc59fb1da7720a3b520c1550fe6417e66672a35a750236b',
+  'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
+  'specifications.json': '2d05625726758a8768a2694f1d475788c4c256a2b65eed58f7db4950deba9571',
+  'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
+  'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
+  'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',
+  'progress.csv': '25e2da972bb32f5ef8348f7d3c59e9f07bf611b80f0e9333094288f9d4a3e79b',
+  'charts.csv': '1d46bc036ecf700b1c7c98fea65c3cc102f4aaa25ce27beac993679638d2d9a7',
+}))
+export async function original(repository: string, name: string): Promise<string> {
+  const content = await readFile(join(repository, 'docs/coverage', name), 'utf8')
+  if (fingerprint(content) !== locked.get(name)) throw new Error(name + ' differs from the protected scope. Preserve the baseline and record new evidence separately')
+  return content
+}
+const words = z.string().trim().min(1)
+const identity = z.string().regex(/^[A-Z][A-Z0-9_-]+$/)
+export const specification = z.strictObject({
+  id: identity, parents: z.array(identity), family: z.enum(['Benchmark', 'Additional', 'Extension', 'Shared', 'Work', 'Formula', 'Plot', 'Chart', 'Chat', 'Lifecycle', 'Command', 'Route', 'Office', 'Reliability']),
+  operation: words, purpose: words, inputs: words, outputs: words, acceptance: words, route: z.enum(['edit', 'fetch', 'job', 'session', 'governed']), lines: z.array(z.int().positive()),
+})
+const policies = {
+  edit: 'Resolve stable targets on the read revision. Apply atomically with an inverse. Refuse stale dependencies, retry once per change ID and verify redo after reconnect.',
+  fetch: 'Read a single authorized revision through the last page. Preserve ordering and revision, refuse invalid cursors and never modify history.',
+  job: 'Deduplicate by request. Validate limits before expensive work, support cancellation and resume, and publish only a complete validated result.',
+  session: 'Require a live scoped lease. On revocation or expiry stop and refuse. Keep private selection separate from persisted content. Deduplicate replayed commands.',
+  governed: 'Check current authority and bind approval to exact inputs. Reject replay after policy or revision changes. Expose irreversible effects before consent and record an audit event.',
+}
+export async function scopeAt(repository: string) {
+  const [raw, plan] = await Promise.all(['specifications.json', 'expanded-plan.md', 'baseline.csv', 'original-functions.txt', 'progress.csv', 'charts.csv'].map((file) => original(repository, file)))
+  const lines = (plan ?? '').split('\n'), entries = z.array(specification).nonempty().parse(JSON.parse(raw ?? ''))
+  const errors = drift(commands(), entries.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'))
+  if (errors.length > 0) throw new Error(errors.join('\n'))
+  const operations = new Set<string>()
+  return entries.map((entry) => {
+    if (operations.has(entry.operation)) throw new Error(entry.id + ' duplicate operation ' + entry.operation)
+    operations.add(entry.operation)
+    for (const line of entry.lines) if ((lines[line - 1]?.trim() ?? '') === '') throw new Error(entry.id + ' bad plan reference ' + String(line))
+    const required = surface.options.filter((name) => {
+      if (name === 'undo' || name === 'redo') return entry.route !== 'fetch'
+      if (name === 'native') return !['Reliability', 'Route'].includes(entry.family)
+      return true
+    })
+    return {
+      ...entry, required, invariants: policies[entry.route],
+      user: 'Perform the acceptance scenario through the editor or host. Inspect changes, warnings and undo availability before leaving the artifact.',
+      agent: 'Discover ' + entry.operation + ', inspect the target, invoke with the same role via installed SDK, HTTP and MCP, then compare effects and refusal results.',
+      security: 'Authorize tenant, resource, role and dependencies before reading or writing. Deny cross-tenant access without disclosure or side effects.',
+      failures: 'Exercise missing, malformed, empty, boundary, unauthorized, stale and conflicting inputs. Observe typed refusals, retained state and no duplicate effects.',
+      persistence: 'Reopen at the acknowledged revision and verify identity, values, history and session separation. Import and export independently, report compatibility losses.',
+      performance: 'Run the applicable load, latency, memory and recovery checks at plan lines 526 through 533. Retain the measured results and enforce the existing budgets.',
+    }
+  })
+}

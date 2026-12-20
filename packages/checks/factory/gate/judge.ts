@@ -1,6 +1,10 @@
 import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { freshCopy, removeCopy, type Place } from '../closed/fresh-copy.ts'
+import { isThere } from '../closed/if-there.ts'
+import { scopeAt } from '../expanded/catalog.ts'
+import { changeErrors } from '../expanded/verify.ts'
+import { titlesIn } from '../release/all-tests.ts'
 import { ownDatabase } from '../closed/own-database.ts'
 import { must } from '../closed/programs.ts'
 import type { Allowed } from '../closed/run-closed.ts'
@@ -49,6 +53,10 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   const commit = (await must('git', ['rev-parse', `${asked.base}^{commit}`], { in: repository })).trim(), so = (said: readonly Finding[]): boolean => { findings.push(...said); return findings.some((f) => f.weight === 'refuse') }
   await apply(changed, patch)
   if (so(await oldCasesKept(base, changed, files))) return findings
+  if (await isThere(join(base.folder, 'docs/coverage/specifications.json'))) {
+    const ids = new Set((await scopeAt(base.folder)).map((spec) => spec.id))
+    if (so(changeErrors(ids, await titlesIn(base.folder), await titlesIn(changed.folder)).map(refuse))) return findings
+  }
   const entry = await entryOf(changed, files)
   if (typeof entry === 'string') return [...findings, refuse(entry)]
   if (!isKnownKind(entry.kind)) findings.push(askPerson(`"${entry.kind}" is a new kind of mistake. A person adds it to mistakes/kinds.data.ts, so that nobody can dodge "the second of its kind" with a new word`))

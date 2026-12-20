@@ -1,0 +1,99 @@
+import { z } from 'zod'
+import type { Ran } from '../release/standing.ts'
+
+const text = z.string().trim().min(1)
+const digest = z.string().regex(/^[a-f0-9]{64}$/)
+const item = z.strictObject({ path: text, digest })
+export const surface = z.enum(['behavior', 'boundary', 'invalid', 'permissions', 'isolation', 'undo', 'redo', 'retry', 'concurrency', 'persist', 'import', 'export', 'sdk', 'http', 'mcp', 'browser', 'editor', 'discover', 'agent', 'performance', 'regression', 'native'])
+type Surface = z.infer<typeof surface>
+const test = z.strictObject({ file: text, title: text, digest, covers: z.array(surface).min(1).readonly() })
+const proof = z.strictObject({ kind: z.enum(['red', 'integration', 'native', 'performance']), report: item })
+export const record = z.strictObject({
+  id: text, stage: z.enum(['partial', 'implemented']), sources: z.array(item).min(1).readonly(),
+  tests: z.array(test).min(1).readonly(), receipts: z.array(proof).readonly(),
+})
+export type Claim = z.infer<typeof record>
+export interface Spec { readonly id: string; readonly required: readonly Surface[]; readonly parents: readonly string[] }
+type Title = Pick<Ran, 'title' | 'file'>
+export interface Inventory {
+  readonly specs: readonly Spec[]
+  readonly claims: readonly Claim[]
+  readonly files: ReadonlyMap<string, string>
+  readonly changed: readonly string[]
+  readonly titles: readonly Title[]
+  readonly ran: readonly Ran[] | undefined
+}
+const key = ({ file, title }: Title): string => JSON.stringify([file, title])
+function sourceName(id: string, { file, title }: Title): string {
+  const formula = /^N05 works out ([A-Z0-9.]+) /.exec(title)?.[1]
+  if (formula !== undefined && id === 'FN-' + formula.replaceAll('.', '_')) return key({ file, title: title.replace('works out ' + formula + ' ', 'works out ${name} ') })
+  const type = new Map([['SL-32', 'deck'], ['SH-55', 'spreadsheet']]).get(id)
+  if (type !== undefined && title.endsWith('saved ' + type)) return key({ file, title: title.slice(0, -type.length) + '${type}' })
+  return key({ file, title })
+}
+export function assess({ specs, claims, files, changed, titles, ran }: Inventory) {
+  const errors: string[] = [], registry = new Map<string, Spec>(), work = new Map<string, Claim>(), children = new Map<string, string[]>()
+  for (const spec of specs) {
+    if (registry.has(spec.id)) errors.push(spec.id + ' duplicate spec')
+    registry.set(spec.id, spec)
+  }
+  for (const { id, parents } of specs) for (const parent of parents) {
+    if (!registry.has(parent)) errors.push(id + ' missing parent ' + parent)
+    children.set(parent, [...children.get(parent) ?? [], id])
+  }
+  const visited = new Set<string>(), active = new Set<string>()
+  function visit(id: string): void {
+    if (active.has(id)) errors.push(id + ' cycle in capabilities')
+    if (visited.has(id)) return
+    visited.add(id)
+    active.add(id)
+    for (const child of children.get(id) ?? []) visit(child)
+    active.delete(id)
+  }
+  for (const id of registry.keys()) visit(id)
+  const missing = new Set(changed), names = new Set(titles.map(key)), runs = new Map<string, Ran[]>(), links = new Set<string>()
+  for (const one of ran ?? []) runs.set(key(one), [...runs.get(key(one)) ?? [], one])
+  const stages = new Map<string, string[]>()
+  for (const claim of claims) {
+    const { id, stage, tests, sources, receipts } = claim, spec = registry.get(id)
+    if (work.has(id)) errors.push(id + ' duplicate claim')
+    work.set(id, claim)
+    if (spec === undefined) { errors.push(id + ' missing spec'); continue }
+    const check = (path: string, hash: string): void => {
+      if (files.get(path) !== hash) errors.push(id + ' missing or changed ' + path)
+      missing.delete(path)
+    }
+    const covered = new Set<Surface>(), unique = new Set<string>()
+    for (const source of sources) check(source.path, source.digest)
+    for (const one of tests) {
+      check(one.file, one.digest)
+      const label = key(one), result = runs.get(label)
+      if ((!names.has(label) && !names.has(sourceName(id, one))) || unique.has(label)) errors.push(id + ' missing or duplicate case ' + label)
+      unique.add(label)
+      links.add(id + label)
+      if (ran !== undefined && (result?.length !== 1 || result[0]?.state !== 'passed')) errors.push(id + ' expected exactly one passing case ' + one.file + ' ' + one.title)
+      for (const name of one.covers) covered.add(name)
+    }
+    const absent: string[] = spec.required.filter((name) => !covered.has(name))
+    if (!receipts.some((one) => one.kind === 'red')) absent.push('red proof')
+    if (stage === 'implemented' && absent.length > 0) errors.push(id + ' missing ' + absent.join(', '))
+    for (const kind of ['integration', 'performance', ...(spec.required.includes('native') ? ['native'] : [])]) {
+      if (!receipts.some((one) => one.kind === kind)) absent.push(kind + ' proof')
+    }
+    if (!covered.has('behavior')) errors.push(id + ' needs a behavior case')
+    if (ran === undefined) absent.push('full run')
+    else if (tests.some((one) => runs.get(key(one))?.length !== 1 || runs.get(key(one))?.[0]?.state !== 'passed')) absent.push('test failed')
+    if (stage === 'partial') absent.push('implementation')
+    stages.set(id, absent)
+  }
+  for (const path of missing) errors.push(path + ' needs an expanded specification and linked test')
+  for (const one of [...titles, ...ran ?? []]) {
+    for (const [, id = ''] of one.title.matchAll(/\[cap:([^\]]*)\]/g)) {
+      if (!registry.has(id) || !links.has(id + key(one))) errors.push(one.file + ' unknown or unlinked capability ' + id)
+    }
+  }
+  const open = new Set([...registry.keys()].filter((id) => stages.get(id)?.length !== 0))
+  for (const id of open) for (const parent of registry.get(id)?.parents ?? []) open.add(parent)
+  for (const id of open) if (work.get(id)?.stage === 'implemented' && children.get(id)?.some((child) => open.has(child))) errors.push(id + ' has unfinished children')
+  return { errors: [...new Set(errors)], open: [...open], stages, ready: errors.length === 0 && open.size === 0 && registry.size > 0 && ran !== undefined }
+}

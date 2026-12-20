@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { verifyAt } from './expanded/verify.ts'
 import { codeNow, ranOn, runAll, titlesIn } from './release/all-tests.ts'
 import { officeSaid, ownerSaid } from './release/judged.data.ts'
 import { linesIn, linesOf, unitsIn } from './release/plan.ts'
@@ -27,6 +28,11 @@ for (const state of ['open', 'waits for real Office', 'waits for the owner', 'pr
 if (unknown.length > 0) say(`\nTests name numbers that no page lists:\n  ${unknown.join('\n  ')}`)
 const needed = { office: lines.filter((line) => line.judge === 'Office' && !officeSaid.some((said) => said.line === line.id)).length, owner: units.filter((unit) => unit.needsOwner && lines.some((line) => line.unit === unit.name) && !ownerSaid.some((said) => said.unit === unit.name)).map((unit) => unit.name) }
 say(`\nWhatever the tests say, ${needed.office} lines need real Office, and the owner has to look at ${needed.owner.length === 0 ? 'nothing' : `units ${needed.owner.join(', ')}`}`)
-const answer = readiness(standings, unknown)
+const expanded = await verifyAt(repository, ran)
+say('Expanded capabilities on hold ' + String(expanded.open.length) + ' of ' + String(expanded.ledger.length))
+if (values.all) for (const one of expanded.ledger) say(one.id + ' ' + one.release + ' ' + one.missing.join(', '))
+for (const problem of expanded.errors) say(problem)
+const legacy = readiness(standings, unknown)
+const answer = expanded.ready && code.isClean && ran !== undefined && ran.length > 0 && ran.every((one) => one.state === 'passed') ? legacy : 'not ready'
 say(`\nrelease: ${answer}`)
 process.exitCode = { ready: 0, 'not ready': 1, 'waits for a person': 3 }[answer]

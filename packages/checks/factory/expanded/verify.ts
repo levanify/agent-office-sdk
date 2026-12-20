@@ -1,0 +1,82 @@
+import { globSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { join, relative } from 'node:path'
+import { z } from 'zod'
+import { titlesIn } from '../release/all-tests.ts'
+import { linesIn } from '../release/plan.ts'
+import { unknownNumbers, type Ran } from '../release/standing.ts'
+import { assess, record } from './assess.ts'
+import { fingerprint, original, scopeAt } from './catalog.ts'
+import { editCase } from './commands.ts'
+import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
+
+const told = z.object({ success: z.literal(true), testResults: z.array(z.object({
+  name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })),
+})).nonempty() })
+export function readRun(repository: string, raw: string): readonly Ran[] {
+  return told.parse(JSON.parse(raw)).testResults.flatMap(({ name, assertionResults }) =>
+    assertionResults.map(({ title, status }): Ran => ({ file: relative(repository, name), title, state: status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'did not run' })))
+}
+const history = z.array(z.strictObject({ id: z.string(), file: z.string(), title: z.string(), covers: z.array(z.string()).nonempty() }))
+const hashes = z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/))
+const exclude = (name: string): boolean => /(^|\/)(node_modules|dist|dist-chat|\.vite)(\/|$)/.test(name)
+async function snapshot(repository: string) {
+  const before = new Map(Object.entries(hashes.parse(JSON.parse(await original(repository, 'source-baseline.json')))))
+  const paths = globSync('{packages,app,plugin,packaging}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,css,html,sql,json}', { cwd: repository, exclude })
+  const files = new Map<string, string>()
+  for (const path of new Set([...before.keys(), ...paths])) {
+    if (!product.test(path) && !path.startsWith('packages/checks/src/')) continue
+    if (!before.has(path) && !paths.includes(path)) continue
+    const content = await readFile(join(repository, path), 'utf8')
+    files.set(path, fingerprint(content))
+  }
+  const changed = compareFiles(before, files).filter((path) => !path.startsWith('packages/checks/src/factory/'))
+  return { files, changed }
+}
+export async function verifyAt(repository: string, ran?: readonly Ran[]) {
+  const read = (file: string): Promise<string> => readFile(join(repository, 'docs', file), 'utf8')
+  const [specs, titles, snapshotNow, raw, legacy, gaps] = await Promise.all([
+    scopeAt(repository), titlesIn(repository), snapshot(repository), read('coverage/claims.json'), read('capabilities.md'), read('known-gaps.md'),
+  ])
+  const claims = z.array(record).parse(JSON.parse(raw)), { files, changed } = snapshotNow
+  const bySpec = new Map(specs.map((spec) => [spec.id, spec]))
+  const templates = new Map<string, string>(), examples: Named[] = []
+  for (const { id, tests } of claims) {
+    const spec = bySpec.get(id)
+    if (spec?.family !== 'Command') continue
+    for (const { file, title } of tests) {
+      const pattern = editCase(spec, file, title)
+      if (pattern === undefined) continue
+      const source = templates.get(file) ?? await readFile(join(repository, file), 'utf8')
+      templates.set(file, source)
+      if (source.includes(pattern)) examples.push({ file, title })
+    }
+  }
+  const result = assess({ specs, claims, files, changed, titles: [...titles, ...examples], ran })
+  const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
+  const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
+  const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
+  for (const one of ran ?? []) if (!/^[A-Z]\d{2} /.test(one.title)) errors.push(one.file + ' missing capability on ' + one.title)
+  for (const claim of claims) {
+    errors.push(...bindingErrors(claim, changed, retained))
+    await verifyProof(repository, claim)
+  }
+  const byId = new Map(claims.map((one) => [one.id, one]))
+  const ledger = specs.map((spec) => {
+    const claim = byId.get(spec.id)
+    return { ...spec, implementation: claim?.stage ?? 'unassessed', missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required], release: result.open.includes(spec.id) || errors.length > 0 ? 'hold' : 'ready' }
+  })
+  return { errors, open: result.open, ledger, ready: result.ready && errors.length === 0 }
+}
+
+type Named = Pick<Ran, 'file' | 'title'>
+export function changeErrors(known: ReadonlySet<string>, before: readonly Named[], after: readonly Named[]): readonly string[] {
+  const names = new Set(before.map((one) => JSON.stringify([one.file, one.title])))
+  const added = after.filter((one) => !names.has(JSON.stringify([one.file, one.title])))
+  if (added.length === 0) return ['Add a new behavioral test with an expanded capability ID']
+  return added.flatMap(({ file, title }) => {
+    const ids = [...title.matchAll(/\[cap:([^\]]+)\]/g)].map(([, id = '']) => id)
+    if (ids.length === 0) return [file + ' needs [cap:ID] for ' + title]
+    return ids.filter((id) => !known.has(id)).map((id) => file + ' unknown capability ' + id)
+  })
+}
