@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "a7781cea7cbae71b517832eeebb4db0e0f0d7d888aacbf910908c450146de20f"
+      "digest": "46222e27b13149754ad63bd4985b23342cc7ab2a6220653af58fbc5d3c4b506b"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "272ac3e2be93fec58f3506957a3bb3bbc89102f7f9c1fb61e0f2f4ddd401cb3b"
+      "digest": "60d63f2d4b82ce7488c67f9ebaab17acec6ffaadf01c0f20f7198c1b8da0f91e"
     },
     {
       "path": "packages/sheet/src/formulas/maths/combina.ts",
@@ -137,7 +137,7 @@
     "log": ".local/evidence/native-red.log",
     "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
   },
-  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "build": "2c94d776e71ba91948e28b883407497a1a2c230b",
   "results": [
     "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
     "Engine types and focused lint passed.",

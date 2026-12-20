@@ -47,7 +47,7 @@
     "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
     "log": ".local/evidence/bivariate-red.log"
   },
-  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "build": "2c94d776e71ba91948e28b883407497a1a2c230b",
   "results": [
     "15 failures at ce6d42ae and 15 passes with the same command after implementation.",
     "884 focused tests passed. Scoped lint and server types passed.",

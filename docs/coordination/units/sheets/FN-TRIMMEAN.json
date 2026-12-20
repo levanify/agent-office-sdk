@@ -1,0 +1,159 @@
+{
+  "id": "FN-TRIMMEAN",
+  "specification": "docs/coordination/units/sheets/FN-TRIMMEAN.md",
+  "specificationDigest": "d6098ebf69f55750d4cf0d0997cf78522ea2da697b86e88ce03a1fadf6f5a8dc",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "46222e27b13149754ad63bd4985b23342cc7ab2a6220653af58fbc5d3c4b506b"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "60d63f2d4b82ce7488c67f9ebaab17acec6ffaadf01c0f20f7198c1b8da0f91e"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/trimmean.ts",
+      "digest": "cf890d6dc26f84af09f49d591890e67aff1796c45aa7d088086ce98909160b33"
+    },
+    {
+      "path": "packages/sheet/src/calculator/modes-examples.data.ts",
+      "digest": "3e8f0522c6270e4704658299bb899a674e3ae92320bb4d370e898a2b51c3afde"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/modes-round-trip.test.ts",
+      "digest": "6d499039bac0b34decbdb82ad2c9429e5540743781226d600de6184d69359233",
+      "title": "N05 preserves modes and frequency counts through XLSX reopen [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT] [cap:FN-FREQUENCY] [cap:FN-TRIMMEAN]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/modes-round-trip.test.ts",
+      "digest": "6d499039bac0b34decbdb82ad2c9429e5540743781226d600de6184d69359233",
+      "title": "N05 T16 deduplicates concurrent mode edits in an independent copy [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT] [cap:FN-FREQUENCY] [cap:FN-TRIMMEAN]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "title": "N05 checks TRIMMEAN against sorted and counted samples [cap:FN-TRIMMEAN]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "title": "N05 checks duplicate and trimming boundaries [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT] [cap:FN-FREQUENCY] [cap:FN-TRIMMEAN]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "title": "N12 spills tied modes and right-closed bins across blockers and shrinking inputs [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT] [cap:FN-FREQUENCY] [cap:FN-TRIMMEAN]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4b44b00163adc85cce140b69b489c03c50b276f1",
+    "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+    "title": "N05 checks TRIMMEAN against sorted and counted samples [cap:FN-TRIMMEAN]",
+    "assertion": "AssertionError: TRIMMEAN: TRIMMEAN({1,2,2,4},0.25): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/mode-frequency.test.ts packages/checks/src/server/modes-round-trip.test.ts --maxWorkers=1",
+    "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+    "log": ".local/evidence/modes-red.log"
+  },
+  "build": "2c94d776e71ba91948e28b883407497a1a2c230b",
+  "results": [
+    "Ten failures at 4b44b001 and ten passes on the same command after implementation.",
+    "874 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Python multimode, direct interval counts and sorted rational samples provided 16 single modes, 16 mode sums, 64 frequency counts and 32 trimmed means. The spill test places and clears blockers, shrinks both outputs and checks dependent spill sums and propagated errors.",
+    "Reopen a workbook containing the two _xlfn mode names, unprefixed FREQUENCY and TRIMMEAN and references to their input row. Edit, undo and redo in an independent copy, check discovery and exercise concurrent HTTP and MCP retries."
+  ],
+  "logs": [
+    ".local/evidence/modes-red.log",
+    ".local/evidence/modes-green.log",
+    ".local/evidence/modes-regression.log",
+    ".local/evidence/modes-lint.log",
+    ".local/evidence/modes-types.log"
+  ],
+  "limitations": [
+    "Tie ordering, unsorted or repeated bin limits and direct arguments require native comparison. Browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "4b44b00163adc85cce140b69b489c03c50b276f1",
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "title": "N05 checks TRIMMEAN against sorted and counted samples [cap:FN-TRIMMEAN]",
+      "assertion": "AssertionError: TRIMMEAN: TRIMMEAN({1,2,2,4},0.25): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/mode-frequency.test.ts packages/checks/src/server/modes-round-trip.test.ts --maxWorkers=1",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "log": ".local/evidence/modes-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 874,
+    "logs": [
+      ".local/evidence/modes-regression.log",
+      ".local/evidence/modes-lint.log",
+      ".local/evidence/modes-types.log"
+    ]
+  },
+  "implementationBuild": "2c94d776e71ba91948e28b883407497a1a2c230b"
+}
