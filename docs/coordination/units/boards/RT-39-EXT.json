@@ -84,6 +84,10 @@
       "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
     },
     {
+      "path": "packages/table/src/file/app.ts",
+      "digest": "3885f7e38a8e42ae239e3ffd3a0b2af25111230feed0250b183b4cd7b7e01471"
+    },
+    {
       "path": "packages/table/src/file/csv.ts",
       "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
     },
@@ -149,11 +153,15 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "5b56c27837588f29da61fe7be0823225ed9988cce50ae2d330f87aa3f0bf5f7f"
+      "digest": "c384b9e33d633db314fa8cbb9e9b6e9b06ce8516d87891e9a408d5f8e106d66c"
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "a3dc9267a1f11add62a571d3034791be0d41d726c14c9278e29b2e0b7fbdf516"
+      "digest": "a4e1bdf96bd37c4e9c1e7346b0d10c2574922a28c06db83b83e46652fdd80d35"
+    },
+    {
+      "path": "packages/table/src/read/app.ts",
+      "digest": "8f03fe68bcf1dc56458327a33f393a655ad470d43918628793ba242436dceae7"
     },
     {
       "path": "packages/table/src/read/audit-fields.ts",
@@ -238,7 +246,7 @@
   "redCommit": "4cd5663410feebdf74c0473952ee5037229e9c75",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "fb0c06eabc16b1a3f46b050dbd534ed10650517f",
+    "build": "61dbe5f8fb85467e361dcb592efb1b342f3eed05",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
