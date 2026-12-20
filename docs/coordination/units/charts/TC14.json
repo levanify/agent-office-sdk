@@ -1,0 +1,100 @@
+{
+  "id": "TC14",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC14.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/bubble-size.ts",
+      "digest": "5deff2c13195bd10d20d45aaffe2d0ecc79bb08e06ddbfa17555edae946b3b57"
+    },
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "88a95b58abf115b247214bc8f8e7abcaf6369aefa5b7e6048b51431de4ae3ec7"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-lines.ts",
+      "digest": "e2b6d70fb05423bd197dffd526a7434f58645947249a6ed0385b590ac1bc8a2c"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
+      "digest": "60775b92cca0c6cbc7534770cec395956a92d14a70b14de29c42910a55b58661"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-style.ts",
+      "digest": "32662213398af07dc4baf55227e1d46b3e49643b695f124ff762632b10a2cc89"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/bubble-size.test.ts",
+      "title": "H14 uses area or diameter for bubble targets and scales both radii together [cap:TC14]",
+      "covers": [
+        "behavior",
+        "persist",
+        "boundary"
+      ],
+      "digest": "ce961d476e5f50fe4e134acc3ddca48534a2bf273db7869df3aa10c9beda67f2"
+    },
+    {
+      "file": "packages/checks/src/charts/bubble-size.test.ts",
+      "title": "H09 preserves native bubble settings across retry and undo and refuses invalid sizes [cap:TC14]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "undo",
+        "export",
+        "import"
+      ],
+      "digest": "ce961d476e5f50fe4e134acc3ddca48534a2bf273db7869df3aa10c9beda67f2"
+    },
+    {
+      "file": "packages/checks/src/charts/chart-panel.test.ts",
+      "title": "H07 edits bubble sizing independently of the data and text size [cap:TC14]",
+      "covers": [
+        "behavior",
+        "editor"
+      ],
+      "digest": "b7873dcf4873f0947cc8e46ae082923168793decfe3f1f44837f9ad1f21a15ce"
+    }
+  ],
+  "redCommit": "10bb68f7e4e307938b2aead625d7b9c3b1eea8fa",
+  "assertion": "setChartStyle rejected bubbleSize and bubbleScale as unknown. Panel omitted area and 60.",
+  "build": "b802f0d9f2ab4e0ddb603b7f0ec5dda4071f2564",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts --maxWorkers=1",
+  "results": "3 failed and 10 passed before, 13 passed after. Focused lint and server types passed. Logs in .local/evidence/TC14-{red,green,static}.log",
+  "artifactEvidence": "Synthetic bubble PPTX with sizes 1 and 4. Painted dimensions and click regions matched. Area radii 1:2, diameter radii 1:4, global 50 to 100 doubled both. Scale 0 yielded no disks or targets. Reopen verified one native sizeRepresents, w and bubbleScale 300.",
+  "limitations": [
+    "Panel facts and edit boundary tested. Browser interaction, native PowerPoint Edit Data, SDK, discovery, transport and performance unverified.",
+    "Size legends, layering and weighted fit remain open."
+  ],
+  "dependencies": [
+    "Main owns shared schema snapshots. Sheets and Documents use the chart panel."
+  ],
+  "nextAction": "Main to aggregate and run integrated, discovery, UI, Office and performance gates. Continue with size legend and weighted fit.",
+  "regressionRun": {
+    "build": "24f599b1985246b3a6ad8d53afcda4aa7394ef02",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 160,
+    "failed": 0,
+    "log": ".local/evidence/clusters-all-green.log"
+  },
+  "ringRegression": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
+  }
+}

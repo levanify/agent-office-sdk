@@ -31,7 +31,7 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
       const of = straight.averageOf === undefined ? undefined : seriesNamed(chart, straight.averageOf)
       if (isRefusal(of)) return of
       if ((of === undefined) === (straight.at === undefined)) return refuse('invalid', 'Give either "at" or "averageOf"')
-      const at = of === undefined ? { value: straight.at ?? 0 } : { averageOf: of.number }, next = withStraight(chart, at, straight.name ?? (of === undefined ? 'Target' : `Average of ${nameOf(of, shownSeries(chart.spec).indexOf(of))}`), found.house, found.source)
+      const at = of === undefined ? { value: straight.at ?? 0 } : { averageOf: of.number }, next = withStraight(chart, at, input.axis, straight.name ?? (of === undefined ? 'Target' : `Average of ${nameOf(of, shownSeries(chart.spec).indexOf(of))}`), found.house, found.source)
       return isRefusal(next) ? next : chartStep(found, next)
     }
     const gathered = gather(file.charts, context, input.data ?? {}, found.at)

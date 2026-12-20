@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-ADOPTCHART",
+  "kind": "red",
+  "build": "283b4def20dfc5300c4981262aad0e617d84fb08",
+  "run": "chart-scope-red",
+  "fixture": "H07 refuses adoption and title changes outside the approved chart selection [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]",
+  "expected": "expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+  "actual": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+  "file": "packages/office-addins/src/excel/chart-scope.test.ts",
+  "title": "H07 refuses adoption and title changes outside the approved chart selection [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]"
+}

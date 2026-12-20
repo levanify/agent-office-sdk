@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SERIES",
+  "kind": "red",
+  "build": "b2b1c65166e99cbe00dff1922bcb6af6901ef56d",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+  "fixture": "H04 H16 document moves the derived mean with its source [cap:CMD-DOCUMENT-SET-SERIES]",
+  "expected": "expected [ 'B' ] to deeply equal [ 'B', 'Mean' ]",
+  "actual": "AssertionError: expected [ 'B' ] to deeply equal [ 'B', 'Mean' ]",
+  "file": "packages/checks/src/charts/host-commands.test.ts",
+  "title": "H04 H16 document moves the derived mean with its source [cap:CMD-DOCUMENT-SET-SERIES]"
+}
