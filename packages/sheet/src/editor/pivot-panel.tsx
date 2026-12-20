@@ -3,7 +3,7 @@ import { rowsBehind, type PivotPage } from '../read/pivot-rows.ts'
 import { writeBox } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
-import { pivotsOn } from '../model/pivot-status.ts'
+import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import { aggregations, dateGroups, pivotOrders, type Table } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { Jump, useEditAsOpened, type Open } from './panel-fields.tsx'
@@ -13,30 +13,54 @@ import { setPivot } from './raw-edits.ts'
 const periods = { none: 'Original values', month: 'Month', quarter: 'Quarter', year: 'Year' } as const
 const ordering = { label: 'Label', largest: 'Largest subtotal first', smallest: 'Smallest subtotal first' } as const
 const words = { sum: 'Sum', count: 'Count filled cells', min: 'Minimum', max: 'Maximum', average: 'Average' } as const
-function Fields({ view, table }: Open & { readonly table: Table }): ReactNode {
+function Fields({ view, table, initialPivot }: Open & { readonly table: Table; readonly initialPivot?: PivotInfo }): ReactNode {
   const edit = useEditAsOpened(view)
   const fields = table.columns.map((c) => ({ value: String(c.column), says: c.name }))
-  const [row, setRow] = useState(fields[0]?.value ?? ''), [column, setColumn] = useState(fields[1]?.value ?? ''), [amount, setAmount] = useState(fields[2]?.value ?? fields[0]?.value ?? '')
-  const [rowDates, setRowDates] = useState<(typeof dateGroups)[number]>('none'), [columnDates, setColumnDates] = useState<(typeof dateGroups)[number]>('none')
-  const [rowOrder, setRowOrder] = useState<(typeof pivotOrders)[number]>('label')
-  const [aggregate, setAggregate] = useState<(typeof aggregations)[number]>('sum')
+  const current = (name: string | undefined, start: number) => (initialPivot === undefined ? fields[start] : fields.find((field) => field.says === name))?.value ?? ''
+  const [row, setRow] = useState(() => current(initialPivot?.rows, 0)), [column, setColumn] = useState(() => current(initialPivot?.columns, 1))
+  const [amount, setAmount] = useState(() => current(initialPivot?.values, fields.length > 2 ? 2 : 0))
+  const [rowDates, setRowDates] = useState<(typeof dateGroups)[number]>(initialPivot?.rowDates ?? 'none'), [columnDates, setColumnDates] = useState<(typeof dateGroups)[number]>(initialPivot?.columnDates ?? 'none')
+  const [rowOrder, setRowOrder] = useState<(typeof pivotOrders)[number]>(initialPivot?.rowOrder ?? 'label')
+  const [aggregate, setAggregate] = useState<(typeof aggregations)[number]>(initialPivot?.aggregate ?? 'sum')
   const [at, setAt] = useState(() => {
     const { row, column } = view.state.choice.active
-    return writeBox({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
+    return initialPivot?.at ?? writeBox({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
   })
   const name = (value: string): string | undefined => fields.find((f) => f.value === value)?.says
-  const off = row === column || [row, column, amount].some((key) => name(key) === undefined) || at.trim() === ''
-  return <>
-    <Chosen says="Row field" options={fields} value={row} onChoose={setRow} />
-    <Chosen says="Column field" options={fields} value={column} onChoose={setColumn} />
-    <Chosen says="Value field" options={fields} value={amount} onChoose={setAmount} />
+  const incomplete = [row, column, amount].some((key) => name(key) === undefined)
+  const swap = (): void => { setRow(column); setColumn(row); setRowDates(columnDates); setColumnDates(rowDates) }
+  const place = (axis: 'Rows' | 'Columns' | 'Values', value: string): void => {
+    if (name(value) === undefined) return
+    if (axis === 'Values') { setAmount(value); return }
+    if (value === (axis === 'Rows' ? column : row)) { swap(); return }
+    if (axis === 'Rows') { setRow(value); setRowDates('none') }
+    else { setColumn(value); setColumnDates('none') }
+  }
+  const target = (axis: 'Rows' | 'Columns' | 'Values', says: string, value: string) => <div role="group" aria-label={axis} onDragOver={(event) => { event.preventDefault() }} onDrop={(event) => {
+    event.preventDefault()
+    place(axis, event.dataTransfer.getData('application/x-office-pivot-' + table.id))
+  }}>
+    <Chosen says={says} options={name(value) === undefined ? [{ value: '', says: 'Choose a replacement' }, ...fields] : fields} value={name(value) === undefined ? '' : value} onChoose={(key) => { place(axis, key) }} />
+  </div>
+  const apply = (): void => {
+    const destination = withSheet(view, at), where = initialPivot === undefined ? { at: destination } : { at: initialPivot.at, ...(destination === initialPivot.at ? {} : { moveTo: destination }) }
+    edit([setPivot({ ...where, source: table.name, rows: name(row), columns: name(column), values: name(amount), aggregate, rowDates, columnDates, rowOrder })], initialPivot === undefined ? 'Create pivot' : 'Update pivot')
+  }
+  return <div role="group" aria-label={initialPivot === undefined ? 'New pivot' : 'Edit ' + initialPivot.at} className="ao-stack">
+    <p className="ao-quiet">Drag a field to a selector or choose it from the list.</p>
+    <div className="ao-panel-buttons">{fields.map((field) => <span className="ao-pivot-field" draggable key={field.value} onDragStart={(event) => { event.dataTransfer.setData('application/x-office-pivot-' + table.id, field.value) }}>{field.says}</span>)}</div>
+    {incomplete ? <p role="status">Replace the missing fields before updating the pivot.</p> : null}
+    {target('Rows', 'Row field', row)}
+    {target('Columns', 'Column field', column)}
+    <Press says="Swap rows and columns" onPress={swap} />
+    {target('Values', 'Value field', amount)}
     <Chosen says="Summarize by" options={aggregations.map((value) => ({ value, says: words[value] }))} value={aggregate} onChoose={setAggregate} />
     <Chosen says="Group row dates" options={dateGroups.map((value) => ({ value, says: periods[value] }))} value={rowDates} onChoose={setRowDates} />
     <Chosen says="Group column dates" options={dateGroups.map((value) => ({ value, says: periods[value] }))} value={columnDates} onChoose={setColumnDates} />
     <Chosen says="Order rows by" options={pivotOrders.map((value) => ({ value, says: ordering[value] }))} value={rowOrder} onChoose={setRowOrder} />
     <Entry says="Top left cell" value={at} onChange={setAt} />
-    <Press says="Create pivot" look="main" off={off} onPress={() => { edit([setPivot({ at: withSheet(view, at), source: table.name, rows: name(row), columns: name(column), values: name(amount), aggregate, rowDates, columnDates, rowOrder })], 'Create pivot') }} />
-  </>
+    <Press says={initialPivot === undefined ? 'Create pivot' : 'Update pivot'} look="main" off={incomplete || row === column || at.trim() === ''} onPress={apply} />
+  </div>
 }
 
 function SourceRows({ view }: Open): ReactNode {
@@ -71,6 +95,7 @@ export function PivotPanel({ view }: Open): ReactNode {
       return <div key={at}>
       <p>{name ?? 'Missing source'} · {words[aggregate]} · {at}</p>
       <p role="status">{state === 'current' ? nativeProblem ?? 'Pivot is current' : state === 'stale' ? 'Source changed. Refresh this pivot.' : 'Check the source and fields before refreshing.'}</p>
+      {sourceTable === undefined ? null : <details><summary>Change fields or move</summary><Fields key={JSON.stringify(pivot)} view={view} table={sourceTable} initialPivot={pivot} /></details>}
       {sourceTable === undefined ? null : <PivotAnalysis key={JSON.stringify(pivot)} view={view} initialPivot={pivot} table={sourceTable} related={pivots.filter((p) => p.source === name)} />}
       <div className="ao-panel-buttons">
         <Press says="Refresh pivot" off={name === undefined} onPress={() => { view.edit([setPivot({ at })], 'Refresh pivot') }} />

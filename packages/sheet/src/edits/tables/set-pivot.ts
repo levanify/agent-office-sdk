@@ -45,7 +45,7 @@ function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar
     if (row === undefined) continue
     for (let c = box.fromColumn; c <= box.toColumn; c++) {
       const column = sheet.columns.keyAt(c)
-      if (column === undefined || retained !== undefined && r <= retained.toRow && c <= retained.toColumn) continue
+      if (column === undefined || retained !== undefined && r >= retained.fromRow && r <= retained.toRow && c >= retained.fromColumn && c <= retained.toColumn) continue
       const value = cells[r - box.fromRow]?.[c - box.fromColumn] ?? null
       writes.push({ row, column, content: value === null ? {} : { typed: lastingScalar(value) } })
     }
@@ -93,14 +93,17 @@ function applyOutput(to: Recording, { sheet, old, next, writes, plot }: Change):
 }
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Refresh by top left cell. Link filtersFrom to another pivot on the same table or use null to detach',
-  input: z.strictObject({ ...pivotGrouping, chart: z.string().min(1).max(2000).nullable().optional().describe('Bind an existing chart by name or ID to the pivot body. Set null to detach it'), expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a table. Refresh at its corner. Use filtersFrom to link pivots or null to detach',
+  input: z.strictObject({ ...pivotGrouping, chart: z.string().min(1).max(2000).nullable().optional().describe('Bind an existing chart by name or ID to the pivot body. Set null to detach it'), expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, moveTo: CellAddress.optional(), source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
   stored: record({ ...outputFields, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom, expression, chart }) => {
+  resolve: (book, { at, moveTo, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom, expression, chart }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, area } = found, old = atAnchor(sheet, area)
+    if (moveTo !== undefined && (remove || old === undefined)) return refuse('invalid', 'Move an existing pivot by its top left cell without removing it')
+    const destination = moveTo === undefined ? found : locateCell(book, moveTo)
+    if (isRefusal(destination)) return destination
     const followers = old === undefined ? [] : linkedTo(book, sheet.id, area)
     if (followers.length > 0 && remove) return refuse('in_the_way', 'Detach the pivots that use these filters before removing this pivot')
     if (remove) return old === undefined ? missing('The pivot') : { sheet: sheet.id, old, writes: output(sheet, old.area, []) }
@@ -163,20 +166,24 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       const plot = chartFromTable(chartsEdited(book), next.chart, { ...block, values: body, waits: () => false })
       return isRefusal(plot) ? refuse('invalid', plot.message) : { ...changed, plot }
     }
-    const next = { ...fields, table: from.table.id, source: from.sheet.id, area }
-    const primary = update(sheet, old, next, owner ?? next)
-    if (isRefusal(primary) || followers.length === 0) return primary
+    const next = { ...fields, table: from.table.id, source: from.sheet.id, area: destination.area }
+    const across = destination.sheet.id !== sheet.id
+    const primary = update(destination.sheet, across ? undefined : old, next, owner ?? next)
+    if (isRefusal(primary)) return primary
     const linked: Change[] = []
+    if (across && old !== undefined) linked.push({ sheet: sheet.id, old, writes: output(sheet, old.area, []) })
     for (const { target, pivot } of followers) {
-      const change = update(target, pivot, pivot, next)
+      const filtersFrom = { sheet: destination.sheet.id, row: destination.area.fromRow, column: destination.area.fromColumn }
+      const change = update(target, pivot, { ...pivot, filtersFrom }, next)
       if (isRefusal(change)) return change
       linked.push(change)
     }
-    return { ...primary, linked }
+    return linked.length === 0 ? primary : { ...primary, linked }
   },
   check: (book, change) => {
-    const { old, sheet, linked = [], next } = change
-    if (old !== undefined && linkedTo(book, sheet, old.area).length !== linked.length) return refuse('changed_since', 'Read the new pivot links before changing these filters')
+    const { linked = [], next } = change
+    const origin = linked.find((item) => item.next === undefined) ?? change
+    if (origin.old !== undefined && linkedTo(book, origin.sheet, origin.old.area).length !== linked.filter((item) => item.next !== undefined).length) return refuse('changed_since', 'Read the new pivot links before changing these filters')
     if (next?.filtersFrom !== undefined && filterOwner(book, next.filtersFrom) === undefined) return missing('The linked pivot')
     const reserved = new Map<SheetId, Set<string>>()
     for (const item of [change, ...linked]) {

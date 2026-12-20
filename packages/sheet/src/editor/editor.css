@@ -108,3 +108,5 @@
 .ao-protect-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; max-height: 240px; overflow: auto; }
 .ao-series-cells { gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 .ao-series-cells b { font-weight: 550; }
+.ao-pivot-field { padding: 3px 7px; border: 1px solid var(--line); border-radius: var(--radius-s); cursor: grab; overflow-wrap: anywhere; user-select: none; -webkit-user-drag: element; }
+.ao-pivot-field:active { cursor: grabbing; }
