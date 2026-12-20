@@ -55,5 +55,5 @@ export const addShape = defineEdit<WorkbookReader, Workbook>()({
     const target = to.sheet(sheet), title = automatic ? freeName(target, ends.length === 0 ? 'Shape' : 'Connector') : drawing.name
     to.part(sheet, 'drawings', [...target.parts.drawings, ownShape(target, drawing, title)])
   }),
-  example: { kind: 'rect', name: 'Start', text: 'Take order', at: 'Sheet1!B2' },
+  example: { kind: 'rect', name: 'Start', text: 'Take order', at: 'Revenue!B2' },
 })

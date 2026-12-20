@@ -58,5 +58,5 @@ export const addPicture = defineEdit<WorkbookReader, Workbook>()({
     to.picture(path, bytes)
     to.part(sheet, 'drawings', replacing ? current.map((d) => d.id === drawing.id ? drawing : d) : [...current, addition])
   }),
-  example: { at: 'Sheet1!B2', upload: 'u_logo', name: 'Logo', description: 'Company logo', width: 120 },
+  example: { at: 'Revenue!B2', upload: 'u_logo', description: 'Company logo', width: 120 },
 })

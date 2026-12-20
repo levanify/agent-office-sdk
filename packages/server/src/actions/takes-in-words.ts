@@ -71,13 +71,13 @@ class Writing {
   #written(shape: Shape): string { return `${this.#bare(shape)}${shape.description === undefined ? '' : ` /* ${shape.description} */`}` }
   #bare(s: Shape): string {
     const either = s.anyOf ?? s.oneOf
-    if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(' | ')
+    if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(this.#isAlone ? ' | ' : '|')
     if (s.const !== undefined) return quoted(s.const)
-    if (s.enum !== undefined) return s.enum.length > mostChoices && !this.#isAlone ? `${s.enum.slice(0, firstChoices).map(quoted).join(' | ')} | ... /* ${s.enum.length} in all. Ask for this edit alone to see them */` : s.enum.map(quoted).join(' | ')
+    if (s.enum !== undefined) return s.enum.length > mostChoices && !this.#isAlone ? `${s.enum.slice(0, firstChoices).map(quoted).join(this.#isAlone ? ' | ' : '|')} | ... /* ${s.enum.length} in all. Ask for this edit alone to see them */` : s.enum.map(quoted).join(this.#isAlone ? ' | ' : '|')
     if (s.prefixItems !== undefined) return `[${s.prefixItems.map((x) => this.of(x)).join(', ')}]`
-    if (typeof s.type === 'object') return s.type.map((type) => this.#bare({ ...s, type })).join(' | ')
+    if (typeof s.type === 'object') return s.type.map((type) => this.#bare({ ...s, type })).join(this.#isAlone ? ' | ' : '|')
     switch (s.type) {
-      case 'array': { const one = s.items === undefined ? 'any' : this.of(s.items); return / /.test(one) && !one.startsWith('{') ? `(${one})[]` : `${one}[]` }
+      case 'array': { const one = s.items === undefined ? 'any' : this.of(s.items); return /[ |]/.test(one) && !one.startsWith('{') ? `(${one})[]` : `${one}[]` }
       case 'object': return this.fields(s)
       case 'integer': return `whole number${limits(s)}`
       case 'number': return `number${limits(s)}`
@@ -87,9 +87,10 @@ class Writing {
     }
   }
   fields({ properties, required = [], additionalProperties: more }: Shape): string {
-    const rest = typeof more === 'object' ? [`[name]: ${this.of(more)}`] : []
-    const all = [...Object.entries(properties ?? {}).map(([name, shape]) => `${fieldName(name)}${required.includes(name) ? '' : '?'}: ${this.of(shape)}`), ...rest]
-    return all.length === 0 ? '{}' : `{ ${all.join(', ')} }`
+    const space = this.#isAlone ? ' ' : ''
+    const rest = typeof more === 'object' ? [`[name]:${space}${this.of(more)}`] : []
+    const all = [...Object.entries(properties ?? {}).map(([name, shape]) => `${fieldName(name)}${required.includes(name) ? '' : '?'}:${space}${this.of(shape)}`), ...rest]
+    return all.length === 0 ? '{}' : `{${space}${all.join(',' + space)}${space}}`
   }
 }
 export function takesInWords(edits: readonly Described[]): InWords {

@@ -12,5 +12,5 @@ export const moveAxes = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ range: RangeAddress, before: RangeAddress }),
   resolve: (book, { range, before }) => ordered(book, range, before),
   apply: (book, move) => undoWith(restoreAxes, swapped(book, move)),
-  example: { range: 'Sheet1!B:C', before: 'Sheet1!F:F' },
+  example: { range: 'Revenue!B:B', before: 'Revenue!D:D' },
 })

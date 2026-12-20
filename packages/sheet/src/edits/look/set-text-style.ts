@@ -76,5 +76,5 @@ export const setTextStyle = defineEdit<WorkbookReader, Workbook>()({
     const here = hereOf(book, sheet, area), cell = here === undefined ? undefined : target(here)
     if (cell !== undefined) recording.content(sheet, cell.row, cell.column, { typed: cell.text, rich: styled(cell.text, cell.rich, from, to, face) })
   }),
-  example: { at: 'Sheet1!A1', from: 0, to: 3, font: { bold: true, colour: '#174664' } },
+  example: { at: 'Revenue!A1', from: 0, to: 3, font: { bold: true, colour: '#174664' } },
 })
