@@ -1,3 +1,4 @@
+import { Lifetime } from '@office/draw/editor'
 import { isRefusal, type Refusal } from '@office/core'
 import { expect, test } from 'vitest'
 import { openExcel, openPowerPoint, type ExcelRuntime, type PowerPointRuntime } from '../public.ts'
@@ -29,11 +30,12 @@ test('P03 withholds Excel source details if the activity observer withdraws at d
   }
   const runtime: ExcelRuntime = { run: async (perform) => perform({ workbook, sync: async () => {} }) }
   const pane = accepted(await openExcel(office, runtime)), read = accepted(pane.approveBindings(provider, ['source']))
-  const stop = pane.agent.subscribe(() => {
+  const lifetime = new Lifetime()
+  lifetime.follow(pane.agent.subscribe, () => {
     if (pane.agent.activity().at(-1)?.outcome === 'read') pane.agent.revokeAll()
   })
   const result = await read.invoke('excel.listBindings')
-  stop()
+  lifetime.close()
   expect(result).toMatchObject({ refused: 'host_unavailable' })
   expect(JSON.stringify([result, pane.agent.activity()])).not.toMatch(/Secret|Margin/)
   expect(read.discover()).toEqual([])
@@ -50,12 +52,13 @@ test('P03 withholds the PowerPoint receipt after withdrawal without repeating th
   const runtime: PowerPointRuntime = { run: async (perform) => perform({ presentation, sync: async () => {} }) }
   const pane = accepted(await openPowerPoint(office, runtime))
   const edit = accepted(pane.approveEdit(accepted(await pane.inspect()), provider, { operation: 'powerpoint.select', request: 'first' }))
-  const stop = pane.agent.subscribe(() => {
+  const lifetime = new Lifetime()
+  lifetime.follow(pane.agent.subscribe, () => {
     if (pane.agent.activity().at(-1)?.outcome === 'edited') pane.agent.revokeAll()
   })
   const run = () => edit.invoke('powerpoint.select', 'first')
   const first = await run()
-  stop()
+  lifetime.close()
   expect(first).toMatchObject({ refused: 'host_unavailable' })
   expect(await run()).toMatchObject({ refused: 'host_unavailable' })
   expect(writes).toBe(1)
