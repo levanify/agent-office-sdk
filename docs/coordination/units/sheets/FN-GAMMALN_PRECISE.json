@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "4fec362d0326c2aff4f812d71f96673ec40ed8902ceb99a50368e63f5b778a20"
+      "digest": "385d7fd314532335ed0895e76d82c955cab8fab4ad6952cf390783cff8cc8f43"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e7db0530d540959d1716cbfb4c4aa023b0d14642b3f63ea0565c28f64325e02b"
+      "digest": "967882ae761b0c7d893d283bf5f247be3d87ad4baf97299ce788bda72a04c936"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/gammaln-precise.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/sheet/src/values/gamma.ts",
-      "digest": "58718a8c1646db9a6f5e78fd7996e77a507401233be119ffaff64b8f5e5a7a94"
+      "digest": "e60c768df50f897e7514058894881bb17a60ceebfe99a5cfee8aeff838c9db18"
     },
     {
       "path": "packages/sheet/src/values/log-gamma.data.ts",
@@ -117,7 +117,7 @@
     "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
     "log": ".local/evidence/gamma-red.log"
   },
-  "build": "60e35c1814cdc9cf2eb650cded6e0e844be2e435",
+  "build": "cc2386e091c7dc2854fd4bf6a842b9575e4b760d",
   "results": [
     "Seven failures at f482bf1b and seven passes on the same command after implementation.",
     "858 focused tests passed. Scoped lint and server types passed.",

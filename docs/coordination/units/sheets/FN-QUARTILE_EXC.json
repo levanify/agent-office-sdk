@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e7db0530d540959d1716cbfb4c4aa023b0d14642b3f63ea0565c28f64325e02b"
+      "digest": "967882ae761b0c7d893d283bf5f247be3d87ad4baf97299ce788bda72a04c936"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/quartile-exc.ts",
@@ -121,7 +121,7 @@
     "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
     "log": ".local/evidence/rank-red.log"
   },
-  "build": "60e35c1814cdc9cf2eb650cded6e0e844be2e435",
+  "build": "cc2386e091c7dc2854fd4bf6a842b9575e4b760d",
   "results": [
     "15 failures at b10f7c40 and 15 passes with the same command after implementation.",
     "866 focused tests passed. Scoped lint and server types passed."
