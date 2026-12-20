@@ -2,6 +2,7 @@ import { exponent, logarithm } from '@office/core'
 import type { Desk } from './desk.ts'
 import { logGammaPositive, nearLogDistance, stirlingCorrection } from './gamma.ts'
 import { logOnePlus } from './hyperbolic.ts'
+import { complement } from './probability-complement.ts'
 import { failures } from './value.ts'
 
 function logBeta(small: number, large: number) {
@@ -52,14 +53,55 @@ export function betaDistribution(desk: Desk, observation: number, a: number, b: 
   if (observation === end) return cumulative ? 1 : endpoint(b, a, width, divisor)
   const left = observation / divisor - start / divisor, right = end / divisor - observation / divisor
   const x = left / width, y = right / width
-  if (cumulative && a === b && x === y) return 0.5
   const logX = x === 0 ? logarithm(left) - logarithm(width) : x > 0.5 ? logOnePlus(-y) : logarithm(x)
   const logY = y === 0 ? logarithm(right) - logarithm(width) : y > 0.5 ? logOnePlus(-x) : logarithm(y)
   const base = kernel(a, b, x, y, logX, logY)
   if (!cumulative) return exponent(base - logX - logY - logarithm(width)) / divisor
+  return probability(desk, a, b, x, y, base)
+}
+
+function probability(desk: Desk, a: number, b: number, x: number, y: number, base: number) {
+  if (a === b && x === y) return 0.5
   const upper = x * (b + 1) > y * (a + 1)
   const factor = upper ? fraction(desk, b, a, y) : fraction(desk, a, b, x)
   if (typeof factor !== 'number') return factor
   const tail = Math.min(1, exponent(base + logarithm(factor) - logarithm(upper ? b : a)))
   return upper ? 1 - tail : tail
+}
+
+const logOddsLimit = logarithm(Number.MAX_VALUE) - logarithm(Number.MIN_VALUE) + 1
+
+function coordinates(logOdds: number) {
+  const common = -logOnePlus(exponent(-Math.abs(logOdds)))
+  const logX = common + Math.min(0, logOdds), logY = common - Math.max(0, logOdds)
+  return { x: exponent(logX), y: exponent(logY), logX, logY }
+}
+
+function onInterval(logOdds: number, start: number, end: number) {
+  const { x, y, logX, logY } = coordinates(logOdds)
+  const width = end - start
+  if (!Number.isFinite(width)) return start * y + end * x
+  if (x <= y) return start + (x < 2.2250738585072014e-308 ? exponent(logX + logarithm(width)) : x * width)
+  return end - (y < 2.2250738585072014e-308 ? exponent(logY + logarithm(width)) : y * width)
+}
+
+export function betaQuantile(desk: Desk, area: number, alpha: number, beta: number, start = 0, end = 1) {
+  if (area <= 0 || area > 1 || alpha <= 0 || beta <= 0 || start >= end) return failures.number
+  if (area === 1) return end
+  const upper = area > 0.5, target = upper ? complement(area) : area
+  const a = upper ? beta : alpha, b = upper ? alpha : beta
+  let low = -logOddsLimit, high = logOddsLimit
+  for (let i = 0; i < 72; i++) {
+    desk.spend(1)
+    const middle = (low + high) / 2
+    if (middle === low || middle === high) break
+    const { x, y, logX, logY } = coordinates(middle)
+    const found = probability(desk, a, b, x, y, kernel(a, b, x, y, logX, logY))
+    if (typeof found !== 'number') return found
+    if (found === target) return onInterval(upper ? -middle : middle, start, end)
+    if (found < target) low = middle
+    else high = middle
+  }
+  const point = (low + high) / 2
+  return onInterval(upper ? -point : point, start, end)
 }

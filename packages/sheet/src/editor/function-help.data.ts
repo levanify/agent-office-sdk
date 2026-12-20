@@ -152,6 +152,8 @@ export const functionHelp = {
   CHAR: ['number', 'The character with this number'],
   'CHISQ.TEST': ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
   CHITEST: ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
+  'BETA.INV': ['probability, alpha, beta, [A], [B]', 'Inverse cumulative beta probability on a chosen interval'],
+  BETAINV: ['probability, alpha, beta, [A], [B]', 'Inverse cumulative beta probability on a chosen interval'],
   'BETA.DIST': ['x, alpha, beta, cumulative, [A], [B]', 'Beta cumulative probability or density on a chosen interval'],
   BETADIST: ['x, alpha, beta, [A], [B]', 'Beta cumulative probability on a chosen interval'],
   'CHISQ.DIST': ['x, deg_freedom, cumulative', 'Chi-square cumulative probability or density'],

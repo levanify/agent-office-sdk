@@ -2,6 +2,7 @@ import { exponent, logarithm } from '@office/core'
 import type { Desk } from './desk.ts'
 import { logGammaPositive, nearLogDistance, stirlingCorrection } from './gamma.ts'
 import { normalBelow, normalDensity } from './normal.ts'
+import { complement } from './probability-complement.ts'
 import { failures } from './value.ts'
 
 const iterationLimit = 100_000
@@ -94,12 +95,6 @@ function chiShape(degrees: number) {
 export function chiSquareAt(desk: Desk, observation: number, degrees: number, cumulative: boolean | 'right') {
   const shape = chiShape(degrees)
   return typeof shape === 'number' ? gammaDistribution(desk, observation, shape, 2, cumulative) : shape
-}
-
-const probabilityUnits = 1e15
-function complement(area: number): number {
-  const units = Math.round(area * probabilityUnits)
-  return units / probabilityUnits === area ? (probabilityUnits - units) / probabilityUnits : 1 - area
 }
 
 type Tail = 'lower' | 'upper'
