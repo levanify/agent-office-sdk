@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/deck/src/model/timeline.ts",
-      "digest": "84ef2964a2c5bc6eee2369c18a0ba6cb6c6b99fee9edacfb8fabb473e8ad6257"
+      "digest": "25181943fce91629793f88f7bac794884bc7367b3976e12d2c79ab2eb2c94a79"
     },
     {
       "path": "packages/deck/src/public.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/draw/src/charts/timeline.ts",
-      "digest": "e29cd7a3daf339ad2825605853c97e30ca2dd5d234dc17697be5def23d2aec1d"
+      "digest": "dfe04ba48aadc43c99af4c6e18cf01ed68c2a6966039b7eca33338cfe56b3c72"
     },
     {
       "path": "packages/draw/src/public.ts",
@@ -41,7 +41,7 @@
     },
     {
       "path": "packages/deck/src/editor/timeline-input.tsx",
-      "digest": "9b58a6f27c8fc517de4e740577b1f44f7ea3a8dab40c5ceed00374ba169cc7c8"
+      "digest": "ab4506ec3597258a6f2e1285bea7e8d9c8e05816991562c50035ce76a91ea5f7"
     }
   ],
   "tests": [
@@ -130,6 +130,46 @@
         "persist"
       ],
       "redCommit": "2e15c4ca31a51ec6c03c2249a0238b8f244a2ec6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-guides.test.ts",
+      "title": "D04 clips timeline shading and bracket ticks at real endpoints and shares a milestone line across rows [cap:TC15]",
+      "digest": "e4f60ae7611ae663b8ceae8017b92c6bdd9382e1d9da742cb9af71c4b4ddce57",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "undo",
+        "redo",
+        "isolation"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-guides.test.ts",
+      "title": "D04 rejects unresolved offscreen and excessive timeline guides before a valid retry [cap:TC15]",
+      "digest": "e4f60ae7611ae663b8ceae8017b92c6bdd9382e1d9da742cb9af71c4b4ddce57",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "boundary"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/timeline-guides.test.ts",
+      "title": "D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]",
+      "digest": "a2f6a89c6b9d1fca7f2a739f0b636a1aa49162da9fc79d0c6a07e8a55a0418ce",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "invalid",
+        "export",
+        "import"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
     }
   ],
   "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6",
@@ -139,14 +179,14 @@
   "results": "The five initial cases failed, then passed on the unchanged timeline file. A separate two-author case failed, then passed on the unchanged timeline-authors file. See .local/evidence/TC15-red.log, TC15-green.log, authors-red.log and authors-green.log.",
   "artifactEvidence": "Inserted an anchored timeline spanning a leap day. Inspected localized labels, visible native shapes, overlap and clipping on reopened PPTX files. Replotted a later month and restored the original period using full editor metadata. Clean and lower-role copies omitted the offscreen source. Both replay orders of concurrent groups preserved unique drawing numbers, package validation and reopened identities.",
   "limitations": [
-    "The editor adds a new group. Changing an existing group in place, workbook binding, fiscal dates, shading and brackets remain open. The paste field accepts unquoted, tab- or comma-delimited cells.",
+    "The editor adds a new group. Changing an existing group in place, workbook binding, fiscal dates and row templates remain open. Paste supports unquoted tab- or comma-delimited fields.",
     "Main owns native PowerPoint save, presentation print evidence, large benchmarks and integrated verification."
   ],
   "dependencies": [
     "Draw calendar plan, D04 shape insertion, D08 shape identity, Decks clean projections and existing role checks.",
     "Main to aggregate partial evidence and run integrated checks."
   ],
-  "nextAction": "Main to refresh addShape discovery. Coordinate a dedicated timeline window edit with the shared edit trials. Continue native calendar controls.",
+  "nextAction": "Coordinate the shared trial for a dedicated calendar window edit. Refresh discovery for addShape kind timeline with guides.",
   "static": [
     "lint: no problems (21 own rules, and Oxlint)",
     "types server: no problems",
@@ -183,5 +223,25 @@
     "passed": 171,
     "failed": 0,
     "log": ".local/evidence/dialog-regression.log"
+  },
+  "overlaysVerification": {
+    "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa",
+    "build": "fad2bc2b9e3663623f72ed331e1484bb7a9d50f4",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts --maxWorkers=1",
+    "assertion": "Two native cases refused the guides field. The browser had no Calendar guides field.",
+    "results": "Failed before implementation and passed on the unchanged test. Logs .local/evidence/guides-red.log and guides-green.log.",
+    "static": [
+      "lint: no problems (21 own rules, and Oxlint)",
+      "types server: no problems",
+      "types browser: no problems"
+    ],
+    "artifactEvidence": "Inspected saved PowerPoint coordinates, clipping and order. Shading lay behind the activities and an anchored line spanned both rows. Clipped bracket ends lacked false ticks. Verified a clean export, undo, byte-identical replay and package checks. Chromium preview changed from three guides to zero and restored the original data."
+  },
+  "overlaysRegression": {
+    "build": "fad2bc2b9e3663623f72ed331e1484bb7a9d50f4",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/overlays-regression.log"
   }
 }
