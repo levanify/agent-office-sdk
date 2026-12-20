@@ -1,9 +1,11 @@
 import { form, formId, evaluate, validForm } from './form.ts'
 import { isRefusal, type Context, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { displayText, fieldId } from './contact.ts'
+import { optionId, optionLabel } from './scalar.ts'
+import { displayText, fieldId, storedAssignment } from './contact.ts'
 import { definition, Table, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
 
+export const rename = record({ kind: z.literal('renameOption'), table: tableId, field: fieldId, option: optionId, before: optionLabel, after: optionLabel })
 export const create = record({ kind: z.literal('create'), definition })
 export const add = record({ kind: z.literal('add'), table: tableId, row: rowData })
 export const remove = record({ kind: z.literal('delete'), table: tableId, row: rowData })
@@ -11,7 +13,7 @@ export const patch = record({ kind: z.literal('patch'), table: tableId, id: reco
 export const createIntake = record({ kind: z.literal('createForm'), spec: form })
 export const submission = record({ kind: z.literal('submission'), form: formId, version: z.literal(1), table: tableId, row: rowData })
 export const answerList = z.array(z.strictObject({ field: z.string(), display: z.string().nullable() })).readonly()
-export const change = z.discriminatedUnion('kind', [createIntake, record({ kind: z.literal('removeForm'), spec: form }), submission, create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
+export const change = z.discriminatedUnion('kind', [rename, createIntake, record({ kind: z.literal('removeForm'), spec: form }), submission, create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
 export type Change = z.output<typeof change>
 type Patch = z.output<typeof patch>
 
@@ -28,7 +30,7 @@ export function newRow(state: BaseReader, key: string, input: z.output<typeof an
   if (table === undefined) return missing()
   const cells = table.schema.row(input)
   if (isRefusal(cells)) return refuse('invalid', cells.message)
-  const row = { id: 'r_' + context.ids.next().replace(/[^a-zA-Z0-9]/g, ''), values: cells.map(({ field, display }) => ({ field, display })) }
+  const row = { id: 'r_' + context.ids.next().replace(/[^a-zA-Z0-9]/g, ''), values: cells.map(storedAssignment) }
   const result = add.safeParse({ kind: 'add', table: id.data, row })
   return result.success ? result.data : refuse('invalid', 'Use a valid record identifier')
 }
@@ -55,6 +57,12 @@ export function checkRecord(state: BaseReader, edit: Change) {
   }
   const table = state.tables.get(edit.table)
   if (table === undefined) return missing()
+  if (edit.kind === 'renameOption') {
+    const field = table.definition.fields.find(f => f.id === edit.field)
+    const option = field?.kind === 'choice' ? field.options.find(o => o.id === edit.option) : undefined
+    if (option === undefined) return missing()
+    return option.label === edit.before ? undefined : stale()
+  }
   const row = table.rows.get(edit.kind === 'patch' ? edit.id : edit.row.id)
   if (edit.kind === 'submission') {
     const spec = state.forms.get(edit.form)
@@ -79,6 +87,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
 }
 
 export function recordTouches(_state: BaseReader, edit: Change): NonEmpty<Touch> {
+  if (edit.kind === 'renameOption') return [{ writes: placeFrom([edit.table, edit.field, edit.option].join('/')), what: 'content' }]
   if ('spec' in edit) return [{ writes: placeFrom(edit.spec.id), what: 'existence' }, { uses: placeFrom(edit.spec.table), what: 'existence' }]
   if (edit.kind === 'submission') return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }, { uses: placeFrom(edit.form), what: 'existence' }]
   if ('definition' in edit) return [{ writes: placeFrom(edit.definition.id), what: 'existence' }]
@@ -99,6 +108,10 @@ export function applyRecord(state: Base, edit: Change): Change {
   }
   const table = state.tables.get(edit.table)
   if (table === undefined) throw new Error('Missing checked table')
+  if (edit.kind === 'renameOption') {
+    table.renameOption(edit.field, edit.option, edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
   if (edit.kind === 'patch') {
     const row = table.rows.get(edit.id)
     if (row === undefined) throw new Error('Missing checked row')

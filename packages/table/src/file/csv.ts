@@ -1,4 +1,4 @@
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { bytesOfText } from '@office/ooxml'
 import { z } from 'zod'
 import { fieldId } from '../model/contact.ts'
@@ -23,7 +23,9 @@ export function csv(table: TableReader, records: readonly string[], fields: read
   for (const id of ids.data) {
     const row = table.rows.get(id)
     if (row === undefined) return refuse('deleted', 'Choose existing records')
-    const cells = new Map(row.values.map(v => [v.field, v.display]))
+    const projected = table.schema.row(row.values)
+    if (isRefusal(projected)) return projected
+    const cells = new Map(projected.map(v => [v.field, v.display]))
     lines.push(keys.data.map(key => quote(cells.get(key) ?? '')).join(','))
   }
   return bytesOfText(lines.join('\r\n') + '\r\n')

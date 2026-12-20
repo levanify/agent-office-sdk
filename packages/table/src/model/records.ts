@@ -18,14 +18,25 @@ export interface TableReader {
   readonly rows: ReadonlyMap<Row['id'], Row>
 }
 export class Table implements TableReader {
-  readonly definition: Definition
-  readonly schema: ContactSchema
+  #definition: Definition
+  #schema: ContactSchema
+  get definition() { return this.#definition }
+  get schema() { return this.#schema }
   readonly #rows = new Map<Row['id'], Row>()
   constructor(spec: Definition) {
-    this.definition = spec
+    this.#definition = spec
     const schema = contactSchema(spec.fields)
     if (isRefusal(schema)) throw new Error(schema.message)
-    this.schema = schema
+    this.#schema = schema
+  }
+  renameOption(field: string, option: string, label: string): void {
+    const fields = this.definition.fields.map(f => f.id === field && f.kind === 'choice'
+      ? { ...f, options: f.options.map(o => o.id === option ? { ...o, label } : o) } : f)
+    const spec = definition.parse({ ...this.definition, fields })
+    const schema = contactSchema(spec.fields)
+    if (isRefusal(schema)) throw new Error(schema.message)
+    this.#definition = spec
+    this.#schema = schema
   }
   get rows(): ReadonlyMap<Row['id'], Row> { return this.#rows }
   put(row: Row): void { this.#rows.set(row.id, row) }

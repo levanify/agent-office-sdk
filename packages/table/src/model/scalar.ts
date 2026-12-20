@@ -7,12 +7,17 @@ const unit = lastingText('QuantityUnit', 32)
 const currency = lastingText('CurrencyCode', 3, /^[A-Z]{3}$/)
 
 export const fieldId = lastingId('Field', 'f_')
+export const optionId = lastingId('ChoiceOption', 'o_')
+export const optionLabel = lastingText('OptionLabel', 256, /\S/)
+const options = z.array(record({ id: optionId, label: optionLabel })).min(1)
+  .refine(items => new Set(items.map(o => o.id)).size === items.length).readonly()
 const label = lastingText('FieldLabel', 256, /\S/)
 const kind = z.enum(['text', 'phone', 'email', 'url', 'date', 'duration', 'flag'])
 const input = Object.freeze({ id: z.string(), label: z.string(), required: z.boolean() })
 const stored = Object.freeze({ id: fieldId, label, required: z.boolean() })
 export const fieldInput = z.union([
   record({ ...input, kind }),
+  record({ ...input, kind: z.literal('choice'), multiple: z.boolean(), options: z.array(record({ id: z.string(), label: z.string() })).readonly() }),
   record({ ...input, kind: z.literal('decimal'), precision: z.number(), unit: z.string() }),
   record({ ...input, kind: z.literal('currency'), precision: z.number(), currency: z.string() }),
   record({ ...input, kind: z.literal('rating'), maximum: z.number() }),
@@ -20,6 +25,7 @@ export const fieldInput = z.union([
 ])
 export const field = z.union([
   record({ ...stored, kind }),
+  record({ ...stored, kind: z.literal('choice'), multiple: z.boolean(), options }),
   record({ ...stored, kind: z.literal('decimal'), precision: places, unit }),
   record({ ...stored, kind: z.literal('currency'), precision: places, currency }),
   record({ ...stored, kind: z.literal('rating'), maximum: stars }),

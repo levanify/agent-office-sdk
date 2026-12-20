@@ -13,6 +13,7 @@ export interface ContactValue {
   readonly field: Field['id']
   readonly kind: Field['kind']
   readonly display: string | null
+  readonly optionIds?: readonly string[]
   readonly value: string | number | boolean | null
 }
 export interface ContactSchema {
@@ -23,7 +24,7 @@ export interface ContactSchema {
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
 const calendarDay = z.string().date()
-function normalize(spec: Field, display: string): ContactValue['value'] | undefined {
+function normalize(spec: Exclude<Field, { kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
   switch (spec.kind) {
     case 'date': return calendarDay.safeParse(display).success ? display : undefined
     case 'flag': return display === 'true' ? true : display === 'false' ? false : undefined
@@ -51,6 +52,10 @@ function normalize(spec: Field, display: string): ContactValue['value'] | undefi
 export function contactSchema(input: readonly unknown[]): ContactSchema | Refusal {
   const parsed = fields.safeParse(input)
   if (!parsed.success) return refuse('invalid', 'Supply unique field IDs, nonblank labels, kinds and required flags')
+  const choices = new Map<string, ReadonlyMap<string, string>>()
+  for (const field of parsed.data) {
+    if (field.kind === 'choice') choices.set(field.id, new Map(field.options.map(option => [option.id, option.label])))
+  }
   const known = new Set(parsed.data.map(f => f.id))
   return {
     fields: parsed.data,
@@ -63,6 +68,19 @@ export function contactSchema(input: readonly unknown[]): ContactSchema | Refusa
       for (const f of parsed.data) {
         const display = given.get(f.id) ?? null
         if (f.required && (display === null || display === '')) return refuse('invalid', 'Supply a value for ' + f.id)
+        if (f.kind === 'choice') {
+          const optionIds = display === null ? [] : display.split(',')
+          const options = choices.get(f.id)
+          if ((!f.multiple && optionIds.length > 1) || new Set(optionIds).size !== optionIds.length) return refuse('invalid', 'Choose distinct options within the selection limit')
+          const labels: string[] = []
+          for (const id of optionIds) {
+            const label = options?.get(id)
+            if (label === undefined) return refuse('invalid', 'Choose existing option IDs')
+            labels.push(label)
+          }
+          row.push({ field: f.id, kind: f.kind, optionIds, value: display, display: display === null ? null : labels.join(', ') })
+          continue
+        }
         const value = display === null ? null : normalize(f, display)
         if (value === undefined) return refuse('invalid', 'Supply a valid ' + f.kind + ' for ' + f.id)
         row.push({ field: f.id, kind: f.kind, display, value })
@@ -70,4 +88,9 @@ export function contactSchema(input: readonly unknown[]): ContactSchema | Refusa
       return row
     },
   }
+}
+
+export function storedAssignment(cell: ContactValue) {
+  const display = cell.optionIds === undefined ? cell.display : cell.optionIds.length === 0 ? null : cell.optionIds.join(',')
+  return { field: cell.field, display }
 }

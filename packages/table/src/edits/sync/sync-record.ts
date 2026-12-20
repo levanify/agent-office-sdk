@@ -1,5 +1,6 @@
 import { defineEdit, isRefusal, record, refuse } from '@office/core'
 import { z } from 'zod'
+import { storedAssignment } from '../../model/contact.ts'
 import { answerList } from '../../model/record-change.ts'
 import { tableId, type Base, type BaseReader } from '../../model/records.ts'
 import { checkSync, incoming, mapping, sourceKey } from '../../model/sync.ts'
@@ -19,7 +20,7 @@ export const syncRecord = defineEdit<BaseReader, Base>()({
     const id = prior?.id ?? 'r_' + context.ids.next().replace(/[^a-zA-Z0-9]/g, '')
     const cells = input.values === null ? null : table.schema.row(input.values)
     if (isRefusal(cells)) return refuse('invalid', cells.message)
-    const remote = cells === null ? null : { id, values: cells.map(({ field, display }) => ({ field, display })) }
+    const remote = cells === null ? null : { id, values: cells.map(storedAssignment) }
     const result = mapping.safeParse({ table: input.table, source: input.source, key: input.key, watermark: input.watermark, id, remote })
     return result.success ? incoming(state, result.data) : refuse('invalid', 'Supply a valid source and external key')
   },

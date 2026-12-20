@@ -13,6 +13,7 @@ import { restoreLinks } from './edits/undo/restore-links.ts'
 import { links, related } from './read/related.ts'
 export { contactSchema, type ContactSchema, type ContactValue } from './model/contact.ts'
 import { defineType, isRefusal, LocalSession, refuse, type EditCommand, type Refusal, type SessionHost } from '@office/core'
+import { renameOption } from './edits/records/rename-option.ts'
 import { createTable } from './edits/records/create-table.ts'
 import { addRecord } from './edits/records/add-record.ts'
 import { deleteRecord } from './edits/records/delete-record.ts'
@@ -24,7 +25,7 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, syncRecord, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, renameOption, syncRecord, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
   name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreSync],
