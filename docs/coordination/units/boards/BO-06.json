@@ -176,7 +176,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "191b00dd6c0b751bfbc93f528e6c30b6351a9579",
+    "build": "9713644c9e4cad97af2d4b41cb7e886aaebe200a",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

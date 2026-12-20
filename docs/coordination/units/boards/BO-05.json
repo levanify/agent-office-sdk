@@ -159,7 +159,7 @@
   "redCommit": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "191b00dd6c0b751bfbc93f528e6c30b6351a9579",
+    "build": "9713644c9e4cad97af2d4b41cb7e886aaebe200a",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

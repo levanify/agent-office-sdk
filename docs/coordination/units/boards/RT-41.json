@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "b3983432278f930d42d95503999ad1fc50a0973fbb86f6316018ef13169f26d9"
+      "digest": "c37144583522552f3576a35533d2df6c7149c2efb34069eeb0dcb0fd5a215e9a"
     },
     {
       "path": "packages/table/src/model/record-change.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "8f6ba73484f8d962f71c664d3fe0aa7d68bed23ea60db9bb0cda92fa5fe82d88"
+      "digest": "09157cb1ff972e82bff2ddfccfd38c74343710bff4815195e2dde43531e02dc9"
     },
     {
       "path": "packages/table/src/edits/forms/create-form.ts",
@@ -109,7 +109,7 @@
     },
     {
       "path": "packages/table/src/model/scalar.ts",
-      "digest": "3f2aba387ab14aed332ed1aa3ae07d9a064a15af1d932e016589591268e54be6"
+      "digest": "26211e4fa552ea1253feb1ba62d6e6ec1afb73f26bac5772a9280962efb82277"
     },
     {
       "path": "packages/table/src/model/sync.ts",
@@ -117,7 +117,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "65eb53fae7085e21bef2397cb7e0d652e90aa0edebf076a3cf2c1ca1d8c02963"
+      "digest": "cf9c69f978059b6a3bbfd1541b6c043292e985d3a15aa60606082d2510f29315"
     },
     {
       "path": "packages/table/src/read/dashboard.ts",
@@ -134,6 +134,22 @@
     {
       "path": "packages/table/src/read/sync.ts",
       "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    },
+    {
+      "path": "packages/table/src/file/grid.ts",
+      "digest": "e17c1edfed758a00744666fd17bd3952cd53d5845d68242449ef085864948b0c"
+    },
+    {
+      "path": "packages/table/src/model/reference.ts",
+      "digest": "ebb7e5635d7510289acd4b8630e83a6ad2ea3db0e6ec2d2c0997c8dacbeaac4c"
+    },
+    {
+      "path": "packages/table/src/read/grid.ts",
+      "digest": "cae63687c3e1937fad69b15d3cc533812400189fe76327a55606df1415ed8f23"
+    },
+    {
+      "path": "packages/table/src/read/resources.ts",
+      "digest": "727cd7b6ec16b54ecdf7ce399cae05afefbafcc90471142422300d229810aa6b"
     }
   ],
   "tests": [
@@ -162,7 +178,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "191b00dd6c0b751bfbc93f528e6c30b6351a9579",
+    "build": "9713644c9e4cad97af2d4b41cb7e886aaebe200a",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
