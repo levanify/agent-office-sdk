@@ -62,3 +62,7 @@ The real workspace must emit declarations for all public modules under the exist
 ### C09 and WORK-H4 — installed consumer
 
 A developer who follows the integration guide in an empty folder must be able to install the SDK with Bun 1.5.0 and local archives. Bun must read each indirect Office dependency from the same archive set as the direct React and server dependencies. A changed archive path or unresolved internal package must fail verification. The guide and consumer use Bun to check TypeScript, execute the workbook example and run the browser build. Keep the existing invalid edit diagnostics, SVG path comparisons, Office import, review, save, undo and redo checks. The closed build may use only its pinned runtime. Keep database and browser checks local.
+
+### M04 and M07 — memory between test groups
+
+The single-worker trial of access, served and editor cases retained over 3 GiB RSS in one Bun test process and the host reported elevated pressure. Keep processes short even in serial mode. Run at most 32 test files per invocation and finish each group before starting the next. Keep the same per-case timeouts, worker count, global four-hour deadline and exact suite multiset, including repeated titles. A group must match its own requested files. A failed case anywhere must fail the overall check and must never leave a passing report. A malformed or missing report is a failed run. Prove process replacement with real process IDs and check the combined XML with the same parser used by the release gate.
