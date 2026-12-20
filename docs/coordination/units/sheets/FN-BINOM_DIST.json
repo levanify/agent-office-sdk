@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/count-functions.ts",
-      "digest": "0270bc4b17b699bee1f0478fb560284ed4537feca65721e65ff72a444372065b"
+      "digest": "0bb0540443d4ba002f761dba110b931986e90342db50d4059118e7d79d753255"
     },
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "41d2ace9f4b4cce50125888781275d49db8350d319ee825f27795a242e26b489"
+      "digest": "5555d48eeead3a28e9111c0e46c510b449f772177f8cb7ad0061eb312d3bff4d"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/binom-dist.ts",
@@ -117,7 +117,7 @@
     "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
     "log": ".local/evidence/binomial-red.log"
   },
-  "build": "16b77596c531e698b748b0327b0dd6af8ebfefa9",
+  "build": "92c3aefcc1675a78d9edce48d8c35cd490a03bbf",
   "results": [
     "Seven initial failures at f87811f9 and seven passes on the same command after implementation.",
     "855 focused tests passed. Scoped lint and server types passed."

@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "41d2ace9f4b4cce50125888781275d49db8350d319ee825f27795a242e26b489"
+      "digest": "5555d48eeead3a28e9111c0e46c510b449f772177f8cb7ad0061eb312d3bff4d"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/beta-dist.ts",
@@ -117,7 +117,7 @@
     "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
     "log": ".local/evidence/beta-red.log"
   },
-  "build": "16b77596c531e698b748b0327b0dd6af8ebfefa9",
+  "build": "92c3aefcc1675a78d9edce48d8c35cd490a03bbf",
   "results": [
     "Six failures at 953bc78e. All six passed on the same command after implementation.",
     "873 focused tests passed. Scoped lint and server types passed.",

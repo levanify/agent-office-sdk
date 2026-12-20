@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "41d2ace9f4b4cce50125888781275d49db8350d319ee825f27795a242e26b489"
+      "digest": "5555d48eeead3a28e9111c0e46c510b449f772177f8cb7ad0061eb312d3bff4d"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/confidence-t.ts",
@@ -109,7 +109,7 @@
     "digest": "ac99e1ea687f76cad4b8e7690c308604033c951c6bf544d9fe96c5fa13b130ee",
     "log": ".local/evidence/tquantile-red.log"
   },
-  "build": "16b77596c531e698b748b0327b0dd6af8ebfefa9",
+  "build": "92c3aefcc1675a78d9edce48d8c35cd490a03bbf",
   "results": [
     "Eight failures at 34eeaf6e. The first implementation passed seven. A new signed test mistakenly applied a negative relative error limit to an exact negative result. Applied the existing magnitude-based 1E−12 relative criterion without changing any references. Ran all eight again without the product patch at bf2a1681 and all eight failed. Reapplied the identical patch and all eight passed.",
     "863 focused tests passed. Scoped lint and server types passed."
