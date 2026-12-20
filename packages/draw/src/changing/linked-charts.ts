@@ -72,28 +72,55 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
   return { link, held: { numbers, data: { ...data, labels: numeric ? { ...labels, ...look, kind: 'numbers', levels: [values] } : { ...labels, kind: labels.levels.length > 1 ? 'levels' : 'text', levels: labels.levels.map((l, i) => (i === level ? texts : l)) } } } }
 }
 
-const numbersIn = (data: NewData): readonly (readonly Value[])[] => (data.kind === 'dots' ? data.series.flatMap((s) => [s.x.values, s.y.values, s.size?.values ?? []]) : data.series.map((s) => s.values.values))
 const categoryIds = (link: Link): boolean => link.feeds?.part === 'ids' && link.feeds.series.length === 0
-export function keyedCategories(spec: ChartSpec, data: NewData, before: readonly Link[], links: readonly Link[]): NewData | Refusal<ChartReason> {
-  const { plot } = spec, link = links.find(categoryIds)
+const sameFeed = (a: Link, b: Link): boolean => a.artifact === b.artifact && (a.id === b.id || a.address === b.address)
+export function keyedData(spec: ChartSpec, { data, numbers }: Held, before: readonly Link[], links: readonly Link[]): NewData | Refusal<ChartReason> {
+  const { plot } = spec
+  let next = spec.nextRow
+  if (data.kind === 'dots' && plot.kind === 'dots') {
+    const series = [...data.series]
+    for (const link of links) {
+      const feeds = link.feeds
+      if (feeds?.part !== 'ids') continue
+      const [number] = feeds.series, i = numbers.findIndex((n) => n === number)
+      const group = series[i], old = plot.series.find((s) => s.number === number), ids = feeds.names
+      if (group === undefined || ids?.length !== group.y.values.length || group.texts !== undefined && group.texts.texts.length !== ids.length) return otherShape(link)
+      const previous = before.find((l) => l.feeds?.part === 'ids' && l.feeds.series[0] === number && sameFeed(l, link))
+      const prior = previous?.feeds?.names
+      if (previous !== undefined && (old === undefined || prior?.length !== old.keys.length)) return otherShape(link)
+      const byId = new Map(prior?.map((id, j) => [id, old?.keys[j]]))
+      series[i] = { ...group, keys: ids.map((id) => byId.get(id) ?? next++) }
+    }
+    return { ...data, series }
+  }
+  const link = links.find(categoryIds)
   if (link === undefined) return data
   if (data.kind !== 'table' || plot.kind === 'dots' || spec.pareto !== undefined) return refuse('invalid', 'Category IDs require a chart with shared categories in source order')
   const ids = link.feeds?.names
   if (ids === undefined || data.labels.levels.some((level) => level.length !== ids.length) || data.series.some((s) => s.values.values.length !== ids.length)) return otherShape(link)
-  const previous = before.find((l) => categoryIds(l) && l.artifact === link.artifact && (l.id === link.id || l.address === link.address))
+  const previous = before.find((l) => categoryIds(l) && sameFeed(l, link))
   const prior = previous?.feeds?.names
   if (previous !== undefined && prior?.length !== plot.rows.keys.length) return otherShape(link)
   const byId = new Map(prior?.map((id, i) => [id, plot.rows.keys[i]]))
-  let next = spec.nextRow
   return { ...data, keys: ids.map((id) => byId.get(id) ?? next++) }
 }
+function missingAfter(keys: readonly number[], moved: readonly number[] | undefined): (before: Data | undefined, after: Data | undefined) => boolean {
+  const positions = moved === undefined ? undefined : new Map(moved.map((key, i) => [key, i]))
+  return (before, after) => before?.values.some((value, i) => {
+    const row = positions === undefined ? i : positions.get(keys[i] ?? -1)
+    return typeof value === 'number' && row !== undefined && after?.values[row] === null
+  }) === true
+}
 function losesNumber(before: NewData, after: NewData, plot: ChartSpec['plot']): boolean {
-  const now = numbersIn(after)
-  const positions = after.kind === 'table' && plot.kind !== 'dots' && after.keys !== undefined ? new Map(after.keys.map((key, i) => [key, i])) : undefined
-  return numbersIn(before).some((values, i) => values.some((v, j) => {
-    const row = positions === undefined || plot.kind === 'dots' ? j : positions.get(plot.rows.keys[j] ?? -1)
-    return typeof v === 'number' && row !== undefined && now[i]?.[row] === null
-  }))
+  if (before.kind === 'dots' && after.kind === 'dots' && plot.kind === 'dots') {
+    return before.series.some((s, i) => {
+      const now = after.series[i], lost = missingAfter(plot.series[i]?.keys ?? [], now?.keys)
+      return lost(s.x, now?.x) || lost(s.y, now?.y) || lost(s.size, now?.size)
+    })
+  }
+  if (before.kind !== 'table' || after.kind !== 'table' || plot.kind === 'dots') return false
+  const lost = missingAfter(plot.rows.keys, after.keys)
+  return before.series.some((s, i) => lost(s.values, after.series[i]?.values))
 }
 export const canFollow = (file: HasCharts, at: string): boolean => linksOf(file, at).some((l) => l.feeds !== undefined)
 export function updatedChart(file: HasCharts, at: string, context: Context, oldIsFine: boolean | undefined): ChartStep | Refusal<ChartReason> {
@@ -115,24 +142,9 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
     held = next.held
     if (fresh !== undefined) links.push({ ...next.link, address: fresh.address, revision: fresh.revision, mark: fresh.mark, state: 'current', ...(fresh.confirmedBy === undefined ? {} : { confirmedBy: fresh.confirmedBy }) })
   }
-  const plot = chart.spec.plot
-  if (held.data.kind === 'dots' && plot.kind === 'dots') {
-    const series = [...held.data.series]
-    let nextKey = chart.spec.nextRow
-    for (const link of links) {
-      const feeds = link.feeds
-      if (feeds?.part !== 'ids') continue
-      const i = held.numbers.findIndex((n) => feeds.series.some((number) => number === n))
-      const group = series[i], old = plot.series[i], ids = feeds.names, prior = all.find((l) => l.id === link.id)?.feeds?.names
-      if (group === undefined || old === undefined || prior?.length !== old.keys.length || ids?.length !== group.y.values.length || group.texts !== undefined && group.texts.texts.length !== ids.length) return otherShape(link)
-      const byId = new Map(prior.map((id, j) => [id, old.keys[j]]))
-      series[i] = { ...group, keys: ids.map((id) => byId.get(id) ?? nextKey++) }
-    }
-    held = { ...held, data: { kind: 'dots', series } }
-  }
-  const keyed = keyedCategories(chart.spec, held.data, all, links)
+  const keyed = keyedData(chart.spec, held, all, links)
   if (isRefusal(keyed)) return keyed
-  if (losesNumber(before.data, keyed, plot)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
+  if (losesNumber(before.data, keyed, chart.spec.plot)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
   const data = chart.spec.pareto === undefined ? keyed : rankedCategories(keyed, chart.spec.pareto)
   if (isRefusal(data)) return data
   const next = withData(chart, data, found.house, found.source)
