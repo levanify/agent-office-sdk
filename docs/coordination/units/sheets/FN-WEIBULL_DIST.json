@@ -1,0 +1,162 @@
+{
+  "id": "FN-WEIBULL_DIST",
+  "specification": "docs/coordination/units/sheets/FN-WEIBULL_DIST.md",
+  "specificationDigest": "ebe1afe33b28e4bcb6fcb31f198018d961bc5fa25b332764c6203a563570849d",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "296ccf5c0dddd3a70a38cbdf871ec73dc7112ba9afe4b42f0c5b19bece0d9cff"
+    },
+    {
+      "path": "packages/sheet/src/calculator/lifetime-functions.ts",
+      "digest": "5cbed956801d5574fcfe43cc510e52b79bf3a5b279b7fe3aa133f916ba5e9093"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "cf159c1ef265db85315faea26343af9b36860ef70d6f69f1b34a964b6cb3f1c7"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/weibull-dist.ts",
+      "digest": "1d59db182a1f0bda6ca59e7a78d13747f791f29c2b393f7e4cf4815a496945c1"
+    },
+    {
+      "path": "packages/sheet/src/values/lifetime.ts",
+      "digest": "61aa440c79d1fd41a53053a1047e17c8e31d4eab0fcc7c33039ba76724f87536"
+    },
+    {
+      "path": "packages/sheet/src/calculator/lifetime-examples.data.ts",
+      "digest": "5df5fa67a59fc2f6786006ea8e4d6ae1a2429dad293d6a2e4f76b1d4e4ee2916"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/lifetime-round-trip.test.ts",
+      "digest": "fac9087e46a190befbb739c9a01b026fda94e591cb80f69d726bdb3c4e44e39b",
+      "title": "N05 preserves exponential and Weibull results through XLSX reopen [cap:FN-EXPON_DIST] [cap:FN-EXPONDIST] [cap:FN-WEIBULL_DIST] [cap:FN-WEIBULL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/lifetime-round-trip.test.ts",
+      "digest": "fac9087e46a190befbb739c9a01b026fda94e591cb80f69d726bdb3c4e44e39b",
+      "title": "N05 T16 deduplicates concurrent distribution edits in an independent copy [cap:FN-EXPON_DIST] [cap:FN-EXPONDIST] [cap:FN-WEIBULL_DIST] [cap:FN-WEIBULL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/lifetime-distributions.test.ts",
+      "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
+      "title": "N05 checks WEIBULL.DIST with independent decimal references [cap:FN-WEIBULL_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/lifetime-distributions.test.ts",
+      "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
+      "title": "N05 checks distribution boundaries and propagated errors [cap:FN-EXPON_DIST] [cap:FN-EXPONDIST] [cap:FN-WEIBULL_DIST] [cap:FN-WEIBULL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/lifetime-distributions.test.ts",
+      "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
+      "title": "N12 preserves equivalent exponential and unit shape distributions after an array edit [cap:FN-EXPON_DIST] [cap:FN-EXPONDIST] [cap:FN-WEIBULL_DIST] [cap:FN-WEIBULL]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "71180059f39316365810ea732bca06a1ae0e6026",
+    "file": "packages/sheet/src/calculator/lifetime-distributions.test.ts",
+    "title": "N05 checks WEIBULL.DIST with independent decimal references [cap:FN-WEIBULL_DIST]",
+    "assertion": "AssertionError: WEIBULL.DIST(0,1,2,TRUE): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/lifetime-distributions.test.ts packages/checks/src/server/lifetime-round-trip.test.ts --maxWorkers=1",
+    "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
+    "log": ".local/evidence/lifetime-red.log"
+  },
+  "build": "47aac562f9b85af7d1358a81615fa8e2b48fbb6f",
+  "results": [
+    "Eight failing tests at 71180059 and eight passes with the same command after implementation. Focused regression, scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Python Decimal with 260 significant digits supplied 32 independent results for each exponential name and 44 per Weibull name. Cases include positive densities when the intermediate power or survival probability underflows, very small cumulative probabilities and mixed scale values. Shape one agrees with exponential results after spill edits.",
+    "SDK export preserves the two legacy names and adds _xlfn to the modern spellings. Reopen, edit, undo and redo in a separate copy. Client checks exercise discovery under different permissions, HTTP and MCP retries, isolation and undo."
+  ],
+  "logs": [
+    ".local/evidence/lifetime-red.log",
+    ".local/evidence/lifetime-green.log",
+    ".local/evidence/lifetime-regression.log",
+    ".local/evidence/lifetime-lint.log",
+    ".local/evidence/lifetime-types.log"
+  ],
+  "limitations": [
+    "Shape below one at zero has unbounded density. The #NUM! choice requires native confirmation. Native and browser checks pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "71180059f39316365810ea732bca06a1ae0e6026",
+      "file": "packages/sheet/src/calculator/lifetime-distributions.test.ts",
+      "title": "N05 checks WEIBULL.DIST with independent decimal references [cap:FN-WEIBULL_DIST]",
+      "assertion": "AssertionError: WEIBULL.DIST(0,1,2,TRUE): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/lifetime-distributions.test.ts packages/checks/src/server/lifetime-round-trip.test.ts --maxWorkers=1",
+      "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
+      "log": ".local/evidence/lifetime-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 852,
+    "logs": [
+      ".local/evidence/lifetime-regression.log",
+      ".local/evidence/lifetime-lint.log",
+      ".local/evidence/lifetime-types.log"
+    ]
+  },
+  "implementationBuild": "47aac562f9b85af7d1358a81615fa8e2b48fbb6f"
+}
