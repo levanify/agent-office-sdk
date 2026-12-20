@@ -290,7 +290,7 @@
   "redCommit": "7fbddfaf300fd683be96b071bac7ff778b6e7406",
   "assertion": "AssertionError: expected { node: 'go', action: 'mark', \u2026(2) } to match object { refused: 'not_allowed' }",
   "results": {
-    "build": "974afe6fce0bf12149db310abb7b1d18b079da6e",
+    "build": "9237b6d828972d1918deda243883ae97bc99e8d4",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",

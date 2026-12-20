@@ -321,7 +321,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected TableSession{} to match object { refused: 'invalid' }",
   "results": {
-    "build": "974afe6fce0bf12149db310abb7b1d18b079da6e",
+    "build": "9237b6d828972d1918deda243883ae97bc99e8d4",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",

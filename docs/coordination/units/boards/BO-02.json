@@ -33,11 +33,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "db1df83e3f2ccd4506f7d90c73bedc175640890f06382481338467a0f545fe46"
+      "digest": "fb0a57841ccc113996b559d4e4e7848ab920f59e9063984ea3ec055da859cde3"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "1ed3bef27dc86cc2ee376a99d6f2f7df9def7c9d7e2362a0e6065c985555f473"
+      "digest": "c23074569e7b07c56fb4fdf957325043e215ddd61c9aba8a016add109a645ecb"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "72be7420749f7c817a0fea94810b1e2d013f59235b454a46f32e8f5c9ac5f3b6"
+      "digest": "42b3c478b5dcf9e3d1ca1d8103f4fbfee74fe9f139debafa3bceef42ed933e2c"
     },
     {
       "path": "packages/ooxml/src/public.ts",
@@ -93,7 +93,7 @@
     },
     {
       "path": "packages/board/src/edits/frames/style-frame.ts",
-      "digest": "24c728898bb8030be4c073e11388bf51b11970d1f42052905f5647e20709a4ae"
+      "digest": "9f0dea272b98bad53b2b7966f23d70df72d571c6aa18a1fed1713b47e1f7c72f"
     },
     {
       "path": "packages/board/src/edits/undo/restore-connector.ts",
@@ -109,7 +109,7 @@
     },
     {
       "path": "packages/board/src/layout/interaction.ts",
-      "digest": "f138e37317cd54666ea62aa12ed9f2b020c7634a4e9d732794cea24560610e8c"
+      "digest": "ce6ea2e1f07b444832989986eb81edf016ea99f9ed8fe64f61c6acf28d1ff7b0"
     },
     {
       "path": "packages/board/src/layout/presentation.ts",
@@ -121,7 +121,7 @@
     },
     {
       "path": "packages/board/src/layout/vector.ts",
-      "digest": "ee31aeb88a059353be848b2cd4f7484c51d48be1d74f4c7202110ca1c64d27dc"
+      "digest": "9678081253127630904617c283a9648e5a0cc8752106e41a8b6614ca0ee1942c"
     },
     {
       "path": "packages/board/src/model/connector.ts",
@@ -149,11 +149,15 @@
     },
     {
       "path": "packages/board/src/model/style.ts",
-      "digest": "fe3edde715777a8c2fda153e158c5afcacf19aaaa8c54564699d057b46890071"
+      "digest": "5fbbb49d05425f559a3507b05875500d082fc696a307af5be9f9ffafc9d64939"
     },
     {
       "path": "packages/board/src/edits/frames/add-branch.ts",
       "digest": "e16c489713e0afd65da9d51af97431a37983f7a8ab958ed810f4093ff40021dc"
+    },
+    {
+      "path": "packages/board/src/edits/frames/arrange-frames.ts",
+      "digest": "767d6c155e1b28893cb95a4605b61937db26777c25887fc300715015dbb5dc7b"
     },
     {
       "path": "packages/board/src/edits/frames/bind-records.ts",
@@ -228,6 +232,10 @@
       "digest": "18e4c1c163ed6e027d889f6c707af82bfe16bbf6d8f224e6a75f1bc3b6e6220d"
     },
     {
+      "path": "packages/board/src/model/arrangement.ts",
+      "digest": "3e369b55dc739e0b978bf5983d1df3fd06fe0431959c94e04c5a43c64084817a"
+    },
+    {
       "path": "packages/board/src/model/binding.ts",
       "digest": "12cad0df943c5a119b0472a6b6932d6c0856bb412692e44819039221c531b79c"
     },
@@ -242,6 +250,10 @@
     {
       "path": "packages/board/src/model/calendar.ts",
       "digest": "5668e0b87e9d71bd30a01308a47d1e69927fd13b5d49033538be8190812c2b05"
+    },
+    {
+      "path": "packages/board/src/model/face.ts",
+      "digest": "f92f6f54b48f07a4df0f5429dd4aef42fe6f45c05731fd61e38c492826dbc99d"
     },
     {
       "path": "packages/board/src/model/matrix.ts",
@@ -351,7 +363,7 @@
   "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "974afe6fce0bf12149db310abb7b1d18b079da6e",
+    "build": "9237b6d828972d1918deda243883ae97bc99e8d4",
     "passed": 8,
     "failed": 0,
     "types": "focused strict",
