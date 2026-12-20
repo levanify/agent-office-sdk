@@ -56,7 +56,10 @@ it('L09 reports clipping and preserves redo for an invalid resize or a one-point
   expect(editor.setTextBounds(wrap)).toBe(2)
   expect(editor.undo()).toBe(3)
   for (const box of [{ ...wide, x: 106 }, { ...wide, y: 64 }, { ...narrow, height: 45 }, { ...narrow, width: 5 }]) {
-    expect(editor.setTextBounds({ ...wrap, revision: 3, box })).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/clip/i) })
+    const result = editor.setTextBounds({ ...wrap, revision: 3, box })
+    expect(result).toHaveProperty('refused', 'invalid')
+    if (!isRefusal(result)) throw new Error('Expected a clipping refusal')
+    expect(result.message).toMatch(/clip/i)
   }
   expect(editor.setTextBounds({ ...wrap, revision: 3, fit: 'strict' })).toHaveProperty('refused', 'invalid')
   expect(editor.setTextBounds({ ...wrap, revision: 3, id: 'p_7g0R' })).toHaveProperty('refused', 'deleted')
