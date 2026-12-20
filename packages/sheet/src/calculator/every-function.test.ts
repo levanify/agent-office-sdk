@@ -1,3 +1,4 @@
+import { selectionExamples } from './selection-examples.data.ts'
 import { unicodeExamples } from './unicode-examples.data.ts'
 import { financeExamples } from './finance-examples.data.ts'
 import { describe, expect, it } from 'vitest'
@@ -53,4 +54,12 @@ it('N05 compares Unicode scalars with a Calc workbook [cap:FN-UNICHAR]', () => {
 
 it('N05 compares the leading code point with a Calc workbook [cap:FN-UNICODE]', () => {
   for (const [formula, value] of unicodeExamples.UNICODE) expect(result(formula, 'plain')).toBe(value)
+})
+
+it('N05 checks COMBIN against independent integer counts [cap:FN-COMBIN]', () => {
+  for (const [formula, answer] of selectionExamples.COMBIN) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]', () => {
+  for (const [formula, answer] of selectionExamples.COMBINA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
 })
