@@ -101,3 +101,7 @@ N05 applies at the shared calculation boundary. A user or authorized agent suppl
 M04 requires a nonempty set of typed results for each native receipt. Record the capability, source build, synthetic fixture and saved artifact SHA-256 digests, cell or object, operation, independent expected value and observed SDK result. Identify the native client, provider and limited scope in the receipt. A success summary with any failed, missing, duplicated or foreign comparison must stop development and release checks. Match types and primitive values exactly. Preserve the finance harness tolerance of one part in a billion relative or absolute for noninteger quotes. No tolerance applies to text, integer conversions, booleans or errors.
 
 Preserve previous native comparisons independently of the current receipt. Replacing a build must retain each fixture identity, case, operation and expected result. A scoped match cannot satisfy untested requirements, change a protected answer or stand in for a human decision.
+
+### Equal principal repayment
+
+FN-ISPMT accepts rate, zero-based period, term and opening balance. Return the negative interest on outstanding principal. Preserve the remaining fraction near the end of the term, zero at payoff and the existing division error for a zero term. Use constant work in the shared engine. Recalculate after an authorized edit and retain the expression on save. The Excel grid includes five whole-number quotes with fractional rates that must be exact. Recheck the other 55 quotes and the independent SDK and transport examples.
