@@ -28,3 +28,4 @@ fieldset button + button { background: white; color: #116347; }
 fieldset label:not([hidden]) { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 fieldset input[type=checkbox] { width: 16px; height: 16px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+main > select { width: 100%; margin-bottom: 8px; }

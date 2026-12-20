@@ -1,3 +1,4 @@
+import { nativeCharts, nativeType } from '../../model/native-chart.ts'
 import { publication } from './publication.ts'
 import { showSlides } from './slides.ts'
 import { previews } from './plot.ts'
@@ -43,6 +44,14 @@ async function start() {
   const plot = previews(lifetime), parent = document.querySelector('main')
   if (!parent) return
   const publish = publication(lifetime, parent)
+  const native = document.createElement('select')
+  native.setAttribute('aria-label', 'Worksheet chart type')
+  for (const [type, choice] of Object.entries(nativeCharts)) native.add(new Option(choice.title, type))
+  insert.before(native)
+  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', () => {
+    const type = nativeType(native.value)
+    if (type) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
+  })
   let reviewed: Selection | undefined
   lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
     reviewed = undefined
@@ -83,7 +92,7 @@ async function start() {
     read.disabled = true
     insert.disabled = true
     status.textContent = 'Checking selection…'
-    const chart = await pane.insert(result)
+    const chart = await pane.insert(result, nativeType(native.value))
     if (!lifetime.open) return
     status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
     read.disabled = false

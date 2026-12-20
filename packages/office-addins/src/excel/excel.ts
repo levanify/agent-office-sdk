@@ -1,3 +1,4 @@
+import { checkNative, nativeType, type NativeType } from '../model/native-chart.ts'
 import { excelApproval, type ExcelApproval } from './approval.ts'
 import type { OfficeRuntime } from '../model/office.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -10,12 +11,12 @@ export interface Request {
   readonly sync: () => Promise<unknown>
 }
 export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
-interface Chart { readonly name: string; readonly chartType: 'ColumnClustered' }
+interface Chart { readonly name: string; readonly chartType: NativeType }
 export interface ExcelPane extends Sources, ExcelApproval {
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
-  readonly insert: (preview: Selection) => Promise<Chart | Refusal>
+  readonly insert: (preview: Selection, type?: NativeType) => Promise<Chart | Refusal>
 }
 
 export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): Promise<ExcelPane | Refusal> {
@@ -51,7 +52,9 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           return refuse('invalid', 'Excel could not read the selection. Select one rectangle and try again.')
         }
       },
-      async insert(preview) {
+      async insert(preview, type = 'ColumnClustered') {
+        const requested = nativeType(type)
+        if (!requested) return refuse('unsupported', 'Choose an available native Excel chart.')
         const request = revision
         const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
         if (!current || preview !== current) return stale
@@ -62,15 +65,16 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           if (!writable()) return denied
           return await visit<Chart>(async (selection, range, context) => {
             if (request !== revision || JSON.stringify(selection) !== JSON.stringify(preview)) return stale
-            if (!selection.rows.some((row) => row.some((cell) => cell.kind === 'number'))) return refuse('invalid', 'Include a number to chart.')
+            const problem = checkNative(requested, selection)
+            if (problem) return problem
             const charts = range.worksheet.charts
             if (typeof charts?.add !== 'function') return refuse('unsupported', 'This Excel build cannot create a chart.')
             if (!writable()) return denied
-            const chart = charts.add('ColumnClustered', range, 'Auto')
+            const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
             chart.load('name,chartType')
             await context.sync()
-            if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== 'ColumnClustered') return uncertain
-            return { name: chart.name, chartType: chart.chartType }
+            if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== requested) return uncertain
+            return { name: chart.name, chartType: requested }
           })
         } catch {
           return uncertain
