@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "ddb64f7ba61cc19ba6566cdc3f3cfec832d381b3ba78dd867670ab43bccb451c"
+      "digest": "5a51f71a80cf1c0d83e449557002726c7eef393cf496fcdbd5326fe105240abf"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f47bebd694a0a67c6a4f3cfd29d3e33cc9ba6fd2edb33fcf655600518ca285f4"
+      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/t-dist-2t.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/sheet/src/values/student.ts",
-      "digest": "1092285a442b57237ca9129fde47f07cd98afa6cb1df0bb9351ec42e938618b7"
+      "digest": "bd96d417b1d9a483fa580ef06d71cac407cdd41c0b58a6921b2aebf3505d39a4"
     },
     {
       "path": "packages/sheet/src/calculator/tcurve-examples.data.ts",
@@ -113,7 +113,7 @@
     "digest": "8e9b1a66ffc579ecaee432c780b9ef2d3649ca7715ec388fd25e1ba594691ce5",
     "log": ".local/evidence/tcurve-red.log"
   },
-  "build": "49b126a014e523c91bc46478e4d27982ba133fa2",
+  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
   "results": [
     "Eight failures at 4cf65bb0 and eight passes on the same command after implementation.",
     "867 focused tests passed. Scoped lint and server types passed."

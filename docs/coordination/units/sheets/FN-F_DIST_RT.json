@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "ddb64f7ba61cc19ba6566cdc3f3cfec832d381b3ba78dd867670ab43bccb451c"
+      "digest": "5a51f71a80cf1c0d83e449557002726c7eef393cf496fcdbd5326fe105240abf"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f47bebd694a0a67c6a4f3cfd29d3e33cc9ba6fd2edb33fcf655600518ca285f4"
+      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/f-dist-rt.ts",
@@ -113,7 +113,7 @@
     "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
     "log": ".local/evidence/fcurve-red.log"
   },
-  "build": "49b126a014e523c91bc46478e4d27982ba133fa2",
+  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
   "results": [
     "Seven failures at e5f58253 and seven passes on the same command after implementation.",
     "862 focused tests passed. Scoped lint and server types passed."

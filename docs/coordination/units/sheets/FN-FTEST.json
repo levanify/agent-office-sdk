@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "ddb64f7ba61cc19ba6566cdc3f3cfec832d381b3ba78dd867670ab43bccb451c"
+      "digest": "5a51f71a80cf1c0d83e449557002726c7eef393cf496fcdbd5326fe105240abf"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f47bebd694a0a67c6a4f3cfd29d3e33cc9ba6fd2edb33fcf655600518ca285f4"
+      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/ftest.ts",
@@ -121,7 +121,7 @@
     "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
     "log": ".local/evidence/ftest-red.log"
   },
-  "build": "49b126a014e523c91bc46478e4d27982ba133fa2",
+  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
   "results": [
     "Six initial failures at eeaff56c. The same command passed all six before and after consolidating beta tail selection.",
     "867 focused tests passed. Scoped lint and server types passed."

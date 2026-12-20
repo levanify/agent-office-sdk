@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f47bebd694a0a67c6a4f3cfd29d3e33cc9ba6fd2edb33fcf655600518ca285f4"
+      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/negbinomdist.ts",
@@ -109,7 +109,7 @@
     "digest": "bbe72cce37a323be3ad2fad10a6b7e8014812a949b81293705b9e6adae1e9047",
     "log": ".local/evidence/failures-red.log"
   },
-  "build": "49b126a014e523c91bc46478e4d27982ba133fa2",
+  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
   "results": [
     "Six failures at b2747fbb and six passes on the same command after implementation.",
     "858 focused tests passed. Scoped lint and server types passed."

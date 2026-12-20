@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f47bebd694a0a67c6a4f3cfd29d3e33cc9ba6fd2edb33fcf655600518ca285f4"
+      "digest": "06235b4c6338c65af5693dcf67ce7e679f53bff6d6b381ee360fc65565f20df6"
     },
     {
       "path": "packages/sheet/src/formulas/extensions/roundbank.ts",
@@ -109,7 +109,7 @@
     "log": ".local/evidence/bank-red.log",
     "digest": "4cb972538da1a90dcd8f85d6dea3c10a273a46364e8fcd255a81631d0e8b6afa"
   },
-  "build": "49b126a014e523c91bc46478e4d27982ba133fa2",
+  "build": "5061ced9df3fb24aff529ef4775c9328674005c4",
   "results": [
     "Five failures at the dedicated test commit. All five passed on the same command after implementation."
   ],
