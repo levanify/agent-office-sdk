@@ -17,3 +17,9 @@ Use the adapter's bounded reads. Never publish, contact another tenant or retain
 ## Additional regression
 
 Host authority time must never move backwards during a grant. Revoke discovery and prevent subsequent reads or writes if a provider returns an older timestamp, including a time still inside the original interval. Use one monotonic observation per approval, with no global clock.
+
+## Image integrity before a host write
+
+Accept a base64 PNG up to 3 MB. Apply the public Draw image dimensions and pixel limit and check [PNG chunk framing](https://www.w3.org/TR/png-3/#5Chunk-layout) locally. Require a complete signature, one leading 13-byte header, contiguous nonempty image data in total, valid chunk lengths and checksums, and an empty final trailer without extra bytes. Reject truncation, a damaged data chunk, misplaced framing, excessive dimensions, invalid base64 and extra data with a safe message. Validate a proposed PowerPoint command before approval and the direct host path before a fill. Validate a rendered Excel image before creating settings, a pending journal or a shape. A valid payload reaches only the selected object unchanged.
+
+Use bounded linear work on the compressed bytes. Do not decode the pixel stream or re-encode the image in the adapter. The operating host must still support and decode the given pixel format. Compare exact bytes for a valid synthetic PNG in both hosts. Check corrupt variants and confirm zero mutations, unchanged bindings and no extra objects. Native rendering, persisted image appearance and undo remain separate. No credentials, images in activity logs or publication.
