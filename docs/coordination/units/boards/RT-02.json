@@ -81,11 +81,15 @@
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "c37144583522552f3576a35533d2df6c7149c2efb34069eeb0dcb0fd5a215e9a"
+      "digest": "21745b8441f0b6d1b83b8b94ce5b15e83f572b8655039aa5cd562af1777a13a0"
     },
     {
       "path": "packages/table/src/model/form.ts",
       "digest": "4ca4bd4711c6ee8475ceb70d3be3186267cd693f115ae4de6dcea1f835edee10"
+    },
+    {
+      "path": "packages/table/src/model/intervals.ts",
+      "digest": "0e7d4efc807a77a41383609d056af1d2691733bd03ea83d12c05e652f846aeb6"
     },
     {
       "path": "packages/table/src/model/link-change.ts",
@@ -125,7 +129,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "2b0d11f2edbac9d2f6025ff1dc0213b8140855019600e0ef0b92c3c82730aef9"
+      "digest": "fbc1481be0abc890671f9385da4bc13813f57ecae313ff3f56d4f569879929d0"
     },
     {
       "path": "packages/table/src/read/dashboard.ts",
@@ -150,6 +154,10 @@
     {
       "path": "packages/table/src/read/resources.ts",
       "digest": "727cd7b6ec16b54ecdf7ce399cae05afefbafcc90471142422300d229810aa6b"
+    },
+    {
+      "path": "packages/table/src/read/schedule.ts",
+      "digest": "3dbfe4f6c2f549817460b033b81a8c3f6b640cc161a46c1e57514bc25572efb1"
     },
     {
       "path": "packages/table/src/read/sync.ts",
@@ -184,7 +192,7 @@
   "redCommit": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to match object { revision: 1 }",
   "results": {
-    "build": "5e9a6aa2c8d3123c85489296484d73cb5170b199",
+    "build": "441e5d998938dfb3b0e9035c8f64a30b1428cda8",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
