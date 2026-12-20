@@ -25,11 +25,11 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+      "digest": "e83e38cf4812427b21f2a1244e43fa20b165239cb14a1ec6c5c83be6cefd1f7f"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",
-      "digest": "219c8956c07dac5e000b5b09ee2ac26ae30945ee62a060d23ebbbfa93bcc128d"
+      "digest": "e3f7579d1a71c23e81610c828c2e8aa6254da828e949a14d0b545a31e6d0a653"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",

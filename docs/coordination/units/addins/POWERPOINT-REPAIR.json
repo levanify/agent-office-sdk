@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+      "digest": "e83e38cf4812427b21f2a1244e43fa20b165239cb14a1ec6c5c83be6cefd1f7f"
     }
   ],
   "tests": [

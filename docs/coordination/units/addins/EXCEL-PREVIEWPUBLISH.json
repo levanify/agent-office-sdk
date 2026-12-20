@@ -59,7 +59,7 @@
     "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
   ],
   "limitations": [
-    "Local typed API only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
+    "Local host authorization only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
