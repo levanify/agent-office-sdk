@@ -34,11 +34,11 @@ it('N02 tracks inserted, moved, renamed and deleted tabs through XLSX and undo [
     await boss.edit(copy, [{ edit: 'moveSheet', sheet: 'Data', position: 2 }])
     expect(await values()).toEqual([[1, 2, 2, 2]])
     await boss.edit(copy, [{ edit: 'renameSheet', sheet: 'Data', name: 'Now' }])
-    expect(await values()).toEqual([[1, 2, 2, '#N/A']])
+    expect(await boss.read(copy, { place: 'Sheet1!A1:D1' })).toMatchObject({ cells: [[{ value: 1 }, { value: 2 }, { value: 2 }, { error: '#N/A' }]] })
     const removed = await boss.edit(copy, [{ edit: 'deleteSheet', sheet: 'Now' }])
     expect(await read(copy)).toEqual([[1, 1]])
     await boss.do('undo', { of: [idIn(removed, 'change')] })
-    expect(await values()).toEqual([[1, 2, 2, '#N/A']])
+    expect(await boss.read(copy, { place: 'Sheet1!A1:D1' })).toMatchObject({ cells: [[{ value: 1 }, { value: 2 }, { value: 2 }, { error: '#N/A' }]] })
     expect(await read(id)).toEqual([[2, 2]])
   } finally { await close() }
 }, 120_000)
