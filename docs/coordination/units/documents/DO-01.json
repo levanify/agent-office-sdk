@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "3962a5fe10a32a5343441a8158cff46486905b97d3ad200e8a8e39b18a409795"
+      "digest": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
   ],
   "redCommit": "aff764050f00a497d0162e2592667a15a55f41b5",
   "assertion": "2 failed and 1 passed. Both targeted object reads lacked runs for A😀+BC. Exported XML had already matched.",
-  "build": "443127cc47a236cdd5f42aa68109722011f18322",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "3/3 focused after implementation",
     "129/129 across changing-text, readings, what-viewers-get, two-people, files and document-deck-session",
@@ -68,13 +68,16 @@
   ],
   "next": "Compare native Word reopen and run integrated gates.",
   "regression": {
-    "build": "7757e4a763fce4494dd995bdf22844d208095eaf",
-    "updatedFiles": [
-      {
-        "file": "packages/doc/src/read/read-part.ts",
-        "digest": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
-      }
-    ],
-    "result": "All three font range cases passed alongside the decoration change and focused regressions."
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "firstBuild": {
+    "build": "443127cc47a236cdd5f42aa68109722011f18322",
+    "sourceDigests": {
+      "packages/doc/src/read/read-part.ts": "3962a5fe10a32a5343441a8158cff46486905b97d3ad200e8a8e39b18a409795"
+    },
+    "testDigests": {
+      "packages/doc/src/read/font-ranges.test.ts": "ba5cee2ab0fa9590cf90318e6ffdaf29502e31e59a388327b20709ec19481533"
+    }
   }
 }

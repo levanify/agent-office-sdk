@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/model/style-input.ts",
-      "digest": "ae01eb647a10933ef61ca8f05e26013a119552fa03ef520c89b50bec1f2d9e85"
+      "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
   ],
   "redCommit": "8e07a0e48a23f64f3b399483621a5161c5f8e5a8",
   "assertion": "2 failed before. The first line began at x=50 instead of 35 when setting hanging with firstLine null, and 50 instead of 62 when clearing hanging alone. Invalid input case passed.",
-  "build": "3a08f53e166a792b723c5be8ed4723b39a614152",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "3/3 focused, 64/64 across paragraph keeps, decoration paste, font ranges, changing text and pages. Focused lint and server types passed."
   ],
@@ -65,13 +65,16 @@
   ],
   "next": "Verify RTL and numbered-list geometry and compare Word reopen.",
   "regression": {
-    "build": "748242df1d5153338a2521717a36644703ec5cff",
-    "updatedFiles": [
-      {
-        "file": "packages/doc/src/model/style-input.ts",
-        "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
-      }
-    ],
-    "result": "Paragraph keeps and indent cases passed on the paragraph border revision."
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "firstBuild": {
+    "build": "3a08f53e166a792b723c5be8ed4723b39a614152",
+    "sourceDigests": {
+      "packages/doc/src/model/style-input.ts": "ae01eb647a10933ef61ca8f05e26013a119552fa03ef520c89b50bec1f2d9e85"
+    },
+    "testDigests": {
+      "packages/doc/src/layout/paragraph-indents.test.ts": "e00e5069808c50c3283572262ca8448eaf5f695107af34f18b50b2b1be35c3d5"
+    }
   }
 }

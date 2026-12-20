@@ -1,0 +1,125 @@
+{
+  "id": "DO-06",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-06.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/text/replace-text.ts",
+      "digest": "1367271c430d4b2acfda54afcb56986d9b48388813ada72ccd40b97bb1c70e0f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/replace-unicode.test.ts",
+      "title": "W01 refuses unpaired surrogates while retaining valid emoji in a cross-run replacement [cap:DO-06]",
+      "digest": "35aceda1cb8762ed223ba217c9d9dc41d8fdaa3944c8372797d92bcef10c4b05",
+      "covers": [
+        "behavior",
+        "sdk",
+        "invalid",
+        "boundary",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/replace-runs.test.ts",
+      "title": "W01 replaces repeated words across styled runs once within the selected paragraph [cap:DO-06]",
+      "digest": "e5dcb10f26501727f1387e59cccb147304e09c3a11d1d2b707ba520b6d7752cf",
+      "covers": [
+        "behavior",
+        "sdk",
+        "boundary",
+        "export",
+        "import",
+        "isolation",
+        "undo",
+        "redo",
+        "retry",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/replace-runs.test.ts",
+      "title": "W01 refuses all paragraph break encodings in a cross-run replacement before changing the file [cap:DO-06]",
+      "digest": "e5dcb10f26501727f1387e59cccb147304e09c3a11d1d2b707ba520b6d7752cf",
+      "covers": [
+        "behavior",
+        "invalid",
+        "regression"
+      ]
+    }
+  ],
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "redCommit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "results": [
+    "2/2 passed, 103/103 focused regressions and server types and lint passed after normalizing before validation.",
+    "New immutable regression failed by assertion before the correction. Same file passed on the coordinated revision."
+  ],
+  "artifacts": [
+    "DOCX stored bold prefix and first replacement, italic middle and second replacement, then unmodified coloured suffix. Scope excluded the second paragraph. Reimport and history retained the three ranges.",
+    "Both lone surrogate halves refused before a revision change. A valid emoji with variation selector survived DOCX round trip."
+  ],
+  "limitations": [
+    "Native Word, complex changes, other stories, live UI, HTTP, MCP, performance and integrated gates pending."
+  ],
+  "dependencies": [
+    "Main to integrate and run native checks. Platform to verify discovery and transport."
+  ],
+  "next": "Exercise the same mixed-run request through authorized host routes.",
+  "typedReproduction": {
+    "redCommit": "e6bd8a14c6febebc19c4eacad2d35b866e6b2bfe",
+    "assertion": "Same failed assertion after spelling out the two SDK defaults. No expected answer changed."
+  },
+  "firstBuild": {
+    "build": "3383af6cbcbb016baf952e2250b3b84f05bab4a8",
+    "sourceDigests": {
+      "packages/doc/src/edits/text/replace-text.ts": "7230b8186b59dee6d298fa7e3214027eba970b8ec6760a1c993b061d2f1e45bf"
+    },
+    "testDigests": {
+      "packages/doc/src/read/replace-runs.test.ts": "e5dcb10f26501727f1387e59cccb147304e09c3a11d1d2b707ba520b6d7752cf"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "originalRed": {
+    "redCommit": "fa67868b22fceb252d3ee8f7a48f0872d2efa06a",
+    "assertion": "The lone carriage return was accepted at revision 2 instead of refusing invalid. Styled cross-run case passed initially.",
+    "tests": [
+      {
+        "file": "packages/doc/src/read/replace-runs.test.ts",
+        "title": "W01 replaces repeated words across styled runs once within the selected paragraph [cap:DO-06]",
+        "digest": "f34eedcc7682e76ed098a1d8b55fbedd36105a8ce0f5ecbc90f15a244bd381cd",
+        "covers": [
+          "behavior",
+          "sdk",
+          "boundary",
+          "export",
+          "import",
+          "isolation",
+          "undo",
+          "redo",
+          "retry",
+          "concurrency"
+        ]
+      },
+      {
+        "file": "packages/doc/src/read/replace-runs.test.ts",
+        "title": "W01 refuses all paragraph break encodings in a cross-run replacement before changing the file [cap:DO-06]",
+        "digest": "f34eedcc7682e76ed098a1d8b55fbedd36105a8ce0f5ecbc90f15a244bd381cd",
+        "covers": [
+          "behavior",
+          "invalid",
+          "regression"
+        ]
+      }
+    ]
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/replace-unicode.test.ts",
+    "title": "W01 refuses unpaired surrogates while retaining valid emoji in a cross-run replacement [cap:DO-06]"
+  }
+}

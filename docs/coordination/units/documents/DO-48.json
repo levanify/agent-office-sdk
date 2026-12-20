@@ -38,7 +38,7 @@
   ],
   "redCommit": "fc1e1df300db83ef882d14edc7a19825d0987e90",
   "assertion": "Both failed. Locked question mark replaced with 1 in paginated read and 2 after moving and reopening.",
-  "build": "546c7b08f9c7d33bfe8b4b51222c55773b81d103",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "2/2 focused",
     "50/50 with fields-and-lists, references-and-ranges and contents-follow",
@@ -53,5 +53,18 @@
   "dependencies": [
     "Main to aggregate and compare Word output. Platform to verify host reads."
   ],
-  "next": "Exercise a moved caption and return upload under integrated checks."
+  "next": "Exercise a moved caption and return upload under integrated checks.",
+  "firstBuild": {
+    "build": "546c7b08f9c7d33bfe8b4b51222c55773b81d103",
+    "sourceDigests": {
+      "packages/doc/src/model/page-fields.ts": "6457b84a98554a0468c7dfcfb81e499bf851b719c3efb00a3f36bf968feb61b2"
+    },
+    "testDigests": {
+      "packages/doc/src/read/locked-page-reference.test.ts": "f97f0265baa3625b14c75d637b0184dfebc2ee647da29aa14d4e680c66c54bd9"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  }
 }

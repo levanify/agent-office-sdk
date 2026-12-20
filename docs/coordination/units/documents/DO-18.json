@@ -60,7 +60,7 @@
   ],
   "redCommit": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
   "assertion": "2 failed, 1 passed. Imported second page body and header x=90 instead of 30. The SDK refused unknown mirror.",
-  "build": "b3583c4c8b10a7b7790fe5787d496f34efd1c132",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "3/3 focused",
     "32/32 with pages and editing",
@@ -76,5 +76,21 @@
   "dependencies": [
     "Main to aggregate changed setSection digest and contract. Platform to verify discovery and transport permissions."
   ],
-  "next": "Compare the facing-page fixture with native Word and run integrated gates."
+  "next": "Compare the facing-page fixture with native Word and run integrated gates.",
+  "firstBuild": {
+    "build": "b3583c4c8b10a7b7790fe5787d496f34efd1c132",
+    "sourceDigests": {
+      "packages/doc/src/editor/page-panel.tsx": "84c1e18e11fd107c0d0a2d2ec9bf7ab21229f6baffb6e31089ece3c8dfe3e843",
+      "packages/doc/src/edits/sections/set-section.ts": "49eb56975080da6798ec57603cee8adad47df6b286d6b5583c87f22602fc79e6",
+      "packages/doc/src/layout/paginate.ts": "c0f5c8c648a9b9f1e3223a4bd781014603b960f1575ffd765bfaa821b3f14a98",
+      "packages/doc/src/model/measures.ts": "ce225d30f53281f224fbbc65275df3606975749625d8b25fd664849e6b98448a"
+    },
+    "testDigests": {
+      "packages/doc/src/layout/facing-pages.test.ts": "a237899f1822cf66e66b92fe68c5d67321077a2d7bb14d4fe30f35255962f557"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  }
 }

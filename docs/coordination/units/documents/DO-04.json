@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/layout/stack.ts",
-      "digest": "6a0babc66a279391514287b3bc8e95399aa16ecf06b306c3a4abd2553816ddd0"
+      "digest": "822166e6b7e281468c43fe12adda8b4af469238a92335b52185552346f58b33e"
     }
   ],
   "tests": [
@@ -39,7 +39,7 @@
   ],
   "redCommit": "bc757ae057f13b78311a310db954878f0d832f53",
   "assertion": "Both cases saw page two line tops [44,64] instead of [26,46] because 24 points after the preceding paragraph displaced 6 points of leading space across the page break.",
-  "build": "71dfd0d2686b7f5fc95871d6260f919d728a1cd5",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "2/2 focused, 61/61 regressions across indents, keeps, pages and changing text. Server types and focused lint passed."
   ],
@@ -53,5 +53,18 @@
   "dependencies": [
     "Main to compare native spacing and run integrated checks. Platform to exercise the host."
   ],
-  "next": "Compare the explicit break case in Word and exercise grid and contextual spacing."
+  "next": "Compare the explicit break case in Word and exercise grid and contextual spacing.",
+  "firstBuild": {
+    "build": "71dfd0d2686b7f5fc95871d6260f919d728a1cd5",
+    "sourceDigests": {
+      "packages/doc/src/layout/stack.ts": "6a0babc66a279391514287b3bc8e95399aa16ecf06b306c3a4abd2553816ddd0"
+    },
+    "testDigests": {
+      "packages/doc/src/layout/paragraph-spacing.test.ts": "6e77376f07ba23ead7bd0f46878c143f15453f6321e4cc71dbfad0a7ca6346ad"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  }
 }

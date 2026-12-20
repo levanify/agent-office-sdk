@@ -13,34 +13,52 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "47e51c4db314858d8dd4d881da0b5516db871ab345d5bb6a583346ede8e88707"
+      "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
     },
     {
       "path": "packages/pdf/src/file/objects.ts",
-      "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
+      "digest": "6596dd09526f418397d6b85d03247e3d2d83732750aa90e7fc271b026c751ad5"
     },
     {
       "path": "packages/pdf/src/file/outlines.ts",
-      "digest": "cf07ae35f02254cdebb6c6f8ff06c72ad377c7916872e71d5e60103331346176"
+      "digest": "26f08767de676b34784f0180742e6579dd089cfe8a0cff9144ae6501320ef0bd"
     },
     {
       "path": "packages/pdf/src/file/save-pdf.ts",
-      "digest": "957baf4eae0a69cb5b24117e9bb2e02e2f458813a3b399a81f6154c3d3b6f570"
+      "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
     },
     {
       "path": "packages/pdf/src/model/outline.ts",
-      "digest": "53ba4bfd678903c860f12e1116b497fe53ce21e4a450ea9e43a3ff19107869d1"
+      "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
+      "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
     }
   ],
   "tests": [
     {
+      "file": "packages/pdf/src/file/literal-outline.test.ts",
+      "title": "L09 imports an escaped literal outline title and preserves it on a page change [cap:PD-05]",
+      "digest": "010eeca053f1082b6f86a4fc5248fbe957aeb8209f1893cba0e5bc3d87cbf470",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        }
+      ]
+    },
+    {
       "file": "packages/pdf/src/file/open-pdf.test.ts",
       "title": "L09 saves linked PDF outlines with stable Fit destinations and edits them after reopening [cap:PD-05]",
-      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
       "covers": [
         "behavior",
         "sdk",
@@ -53,7 +71,7 @@
     {
       "file": "packages/pdf/src/file/open-pdf.test.ts",
       "title": "L09 isolates PDF outline edits, rejects stale changes and preserves undo on retry [cap:PD-05]",
-      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
       "covers": [
         "behavior",
         "sdk",
@@ -66,7 +84,7 @@
     {
       "file": "packages/pdf/src/file/open-pdf.test.ts",
       "title": "L09 refuses unauthorized PDF writes and invalid bookmark trees without changing bytes [cap:PD-05]",
-      "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
       "covers": [
         "behavior",
         "sdk",
@@ -75,62 +93,133 @@
       ]
     }
   ],
-  "redCommit": "62abdc132f4612852ac29b028168fb936115b716",
-  "assertion": "3 failed with pdf.edit is not a function. Previous 10 cases passed.",
-  "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
+  "redCommit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { title: 'Part (A) \\ notes', …(2) } ]",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "13/13 focused PDF cases passed, scoped strict TypeScript passed. 23 import-map and 17 known-place lint findings pending package registration.",
-    "Poppler 25.07.0 read the saved 2537-byte PDF independently and produced identical PNG files before and after the edit at 72 dpi on both pages."
+    "Poppler 25.07.0 read the saved 2537-byte PDF independently and produced identical PNG files before and after the edit at 72 dpi on both pages.",
+    "New immutable regression failed by assertion before the correction. Same file passed on the coordinated revision.",
+    "Package layer registration findings resolved on the merged revision. PDF lint and engine types passed."
   ],
   "artifacts": [
     "Poppler pdftohtml -xml extracted the two roots and two children with matching text and page targets 1, 2, 1, 2, including a supplementary Unicode character.",
-    "Inspected direct Fit references, UTF-16BE title, sibling links via reopen and counts in saved bytes. Replacing the second item removed the old title and clearing removed the outline. Undo restored original PDF bytes."
+    "Inspected direct Fit references, UTF-16BE title, sibling links via reopen and counts in saved bytes. Replacing the second item removed the old title and clearing removed the outline. Undo restored original PDF bytes.",
+    "Escaped parentheses and backslash in a literal outline title survived editing the Fit destination and reopening the new UTF-16 title."
   ],
   "limitations": [
     "Dense classic generation-zero object tables with simple catalog, trailer and suffix outline tree only. No named destinations, arbitrary prior outline encodings, actions or reorder UI.",
     "Host supplied roles and local revision only. No server-side retention, collaborative rebase, authenticated transport, MCP or UI verification yet. Integrated and large checks pending."
   ],
   "dependencies": [
-    "Main to register layer, workspace dependencies, new edits and aggregate proof. Platform to bind role and revisions to authenticated sessions."
+    "Main has registered PDF engine rules and tsconfig. Workspace lockfile and integrated checks remain with main. Platform owns host permission, transport and discovery.",
+    "Main to recognize the directly imported sibling physical-page.cases.ts in fixturesOf and bind its digest."
   ],
   "next": "Extend outline import and exercise host-level conflicting edits and named destinations.",
   "regression": {
-    "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
-    "updatedFiles": [
-      {
-        "file": "packages/pdf/src/file/draft.ts",
-        "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+    "previous": {
+      "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+      "updatedFiles": [
+        {
+          "file": "packages/pdf/src/file/draft.ts",
+          "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
+        },
+        {
+          "file": "packages/pdf/src/file/save-pdf.ts",
+          "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
+        },
+        {
+          "file": "packages/pdf/src/model/outline.ts",
+          "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
+        },
+        {
+          "file": "packages/pdf/src/public.ts",
+          "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+        },
+        {
+          "file": "packages/pdf/src/file/open-pdf.test.ts",
+          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+        },
+        {
+          "file": "packages/pdf/src/file/open-pdf.test.ts",
+          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+        },
+        {
+          "file": "packages/pdf/src/file/open-pdf.test.ts",
+          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+        }
+      ],
+      "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+      "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
+      "artifacts": {
+        "PD-05.pdf": "6ef119122c74ae4e41fa50845d351896f6621ec49512f7cb02800098d4aabaf1"
       },
-      {
-        "file": "packages/pdf/src/file/save-pdf.ts",
-        "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
-      },
-      {
-        "file": "packages/pdf/src/model/outline.ts",
-        "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
-      },
-      {
-        "file": "packages/pdf/src/public.ts",
-        "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
-      },
-      {
-        "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-      },
-      {
-        "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-      },
-      {
-        "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-      }
-    ],
-    "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
-    "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
-    "artifacts": {
-      "PD-05.pdf": "6ef119122c74ae4e41fa50845d351896f6621ec49512f7cb02800098d4aabaf1"
+      "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
+    }
+  },
+  "firstBuild": {
+    "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
+    "sourceDigests": {
+      "packages/pdf/src/edits/outline/set-bookmarks.ts": "1bea2736855cf50d739dccbd309d08e540614b5c6c13203d7b7b35db98cc41ef",
+      "packages/pdf/src/edits/undo/restore-bookmarks.ts": "120658f11588c076d5dd19f6d66ea5e78a933685c8bf82e2fcb4c08c79bd4b32",
+      "packages/pdf/src/file/draft.ts": "47e51c4db314858d8dd4d881da0b5516db871ab345d5bb6a583346ede8e88707",
+      "packages/pdf/src/file/objects.ts": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49",
+      "packages/pdf/src/file/outlines.ts": "cf07ae35f02254cdebb6c6f8ff06c72ad377c7916872e71d5e60103331346176",
+      "packages/pdf/src/file/save-pdf.ts": "957baf4eae0a69cb5b24117e9bb2e02e2f458813a3b399a81f6154c3d3b6f570",
+      "packages/pdf/src/model/outline.ts": "53ba4bfd678903c860f12e1116b497fe53ce21e4a450ea9e43a3ff19107869d1",
+      "packages/pdf/src/public.ts": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
     },
-    "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
+    "testDigests": {
+      "packages/pdf/src/file/open-pdf.test.ts": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
+    }
+  },
+  "originalRed": {
+    "redCommit": "62abdc132f4612852ac29b028168fb936115b716",
+    "assertion": "3 failed with pdf.edit is not a function. Previous 10 cases passed.",
+    "tests": [
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 saves linked PDF outlines with stable Fit destinations and edits them after reopening [cap:PD-05]",
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "export",
+          "import",
+          "persist",
+          "regression"
+        ]
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 isolates PDF outline edits, rejects stale changes and preserves undo on retry [cap:PD-05]",
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "undo",
+          "redo",
+          "isolation",
+          "invalid"
+        ]
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 refuses unauthorized PDF writes and invalid bookmark trees without changing bytes [cap:PD-05]",
+        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "invalid",
+          "permissions"
+        ]
+      }
+    ]
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/literal-outline.test.ts",
+    "title": "L09 imports an escaped literal outline title and preserves it on a page change [cap:PD-05]"
   }
 }

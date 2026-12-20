@@ -59,7 +59,7 @@
   ],
   "redCommit": "ec7b4dc0115657752d8672a72935c2c2303a99da",
   "assertion": "2 failed before. HTML lacked background-color:#ABCDEF and DOCX reimport object reads omitted highlight, raised and strike. Malformed colour refusal passed.",
-  "build": "7757e4a763fce4494dd995bdf22844d208095eaf",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "3/3 focused, 97/97 regression across font ranges, stretch edits, changing text, readings, viewer masking and SDK sessions. Focused lint and browser/server types passed.",
     "Local Chrome using the editor clipboard encoder, DOM parser and paste handler reproduced an empty custom background before and rgb(171, 205, 239) after."
@@ -74,5 +74,21 @@
   "dependencies": [
     "Main to aggregate optional run properties in discovery. Platform to exercise clipboard events, permissions and transport."
   ],
-  "next": "Measure baseline and wrapped highlight geometry against the approved Word reference."
+  "next": "Measure baseline and wrapped highlight geometry against the approved Word reference.",
+  "firstBuild": {
+    "build": "7757e4a763fce4494dd995bdf22844d208095eaf",
+    "sourceDigests": {
+      "packages/doc/src/editor/copy-html.ts": "b0c4d4ed2ee130140ec47955fd0d463dea6342dde4e5ca92c8c344c0d29b72dc",
+      "packages/doc/src/layout/text-runs.ts": "2d9e2b582e533eb1184402e1eb54083c92f5d187df8df9917e7fe2b143f59c32",
+      "packages/doc/src/model/run-format.ts": "fff3ea0e257892bec09df1891d00fdb8730f72023728e585760151ce88dee32b",
+      "packages/doc/src/read/read-part.ts": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
+    },
+    "testDigests": {
+      "packages/doc/src/editor/decorated-paste.test.ts": "4d16d955769ef6d054a68a38794cfdfa8f408bd285cacb8b2534df1199e3a6e5"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  }
 }

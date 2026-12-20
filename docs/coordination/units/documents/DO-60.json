@@ -42,7 +42,7 @@
   ],
   "redCommit": "554163f8d5ac3d83cc493de88915010dbbf0159c",
   "assertion": "1 failed, 1 passed. Both format titles omitted the words in the affected runs. Independent review decisions already worked.",
-  "build": "06fd4999f6f6c95eb6043b3b56550bf1d8468a53",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
   "results": [
     "2/2 focused",
     "66/66 with readings, editing, what-viewers-get and changes-tracked-in-word",
@@ -58,5 +58,18 @@
   "dependencies": [
     "Main to aggregate. Platform to exercise current-revision checks and tenant isolation."
   ],
-  "next": "Verify interactive reviewer selection and Word return with the integrated build."
+  "next": "Verify interactive reviewer selection and Word return with the integrated build.",
+  "firstBuild": {
+    "build": "06fd4999f6f6c95eb6043b3b56550bf1d8468a53",
+    "sourceDigests": {
+      "packages/doc/src/model/change-list.ts": "fad1eb48f5dbf3226a559e18c23d43ee6fd7cf24ee93fe9c143e5e31ab39f283"
+    },
+    "testDigests": {
+      "packages/doc/src/read/review-words.test.ts": "3df34f4f80e840c1ad36f068681b13fcd949731f58b3bfa48d3e5abbb908171f"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  }
 }
