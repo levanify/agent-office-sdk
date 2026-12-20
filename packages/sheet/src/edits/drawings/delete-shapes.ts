@@ -1,5 +1,6 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, some } from '@office/core'
 import { z } from 'zod'
+import { withoutShapes } from '../../changing/sheet-shapes.ts'
 import { drawingAt, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -34,7 +35,7 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
   touches: (_book, { shapes }) => some(shapes.map((id) => ({ writes: placeFrom(id), what: 'existence' } as const))) ?? [{ uses: placeFrom('drawings'), what: 'existence' }],
   apply: (book, { shapes }) => undoable(book, (to) => {
     const gone = new Set<string>(shapes)
-    for (const { id, parts } of book.sheets) if (parts.drawings.some((d) => gone.has(d.id))) to.part(id, 'drawings', parts.drawings.filter((d) => !gone.has(d.id)))
+    for (const { id, parts } of book.sheets) if (parts.drawings.some((d) => gone.has(d.id))) to.part(id, 'drawings', withoutShapes(parts.drawings, gone))
     to.citedLinks(book.margin.links.filter((l) => gone.has(l.at)).map((l) => [l.id, undefined]))
   }),
   example: { shapes: ['Revenue!Logo'] },

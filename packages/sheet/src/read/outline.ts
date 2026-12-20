@@ -1,4 +1,5 @@
 import type { Refusal } from '@office/core'
+import { textInShape } from '../model/shape-text.ts'
 import { quotedSheet } from '../model/address.ts'
 import { shownValue } from '../model/cell.ts'
 import { drawingsCalled, type DrawingPlace } from '../model/drawing-place.ts'
@@ -45,7 +46,8 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing), row = sheet.rows.positionOf(from.row) ?? 1, column = sheet.columns.positionOf(from.column) ?? 1
-  return { place: cellName(sheet, row, column), id: drawing.id, title: drawing.kind === 'chart' ? chartWords(book, drawing, false) : `${drawing.kind === 'picture' ? 'Picture' : 'Drawing'} ${drawing.name}` }
+  const text = textInShape(drawing)
+  return { place: cellName(sheet, row, column), id: drawing.id, title: drawing.kind === 'chart' ? chartWords(book, drawing, false) : `${drawing.kind === 'picture' ? 'Picture' : 'Drawing'} ${drawing.name}${text === undefined || text === '' ? '' : ' · ' + shorter(text)}` }
 }
 function firstText(sheet: SheetReader, row: number): string {
   const key = sheet.rows.keyAt(row)

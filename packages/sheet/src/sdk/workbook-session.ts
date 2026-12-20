@@ -9,6 +9,7 @@ import type { Copy } from '../file/what-leaves.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf, type Content } from '../read/content.ts'
+import { outlineOf } from '../read/outline.ts'
 import { objectsOf, type ObjectPage } from '../read/objects.ts'
 import { differencesOf, type Difference } from '../read/differences.ts'
 import { boxName, cellName, placeAt, spotIn } from '../read/places.ts'
@@ -43,6 +44,9 @@ export class WorkbookSession<Edit extends RawEdit> {
   }
   objects(place: string, page?: { readonly find?: CellFind; readonly limit?: number; readonly after?: string }): ObjectPage | Refusal {
     return this.#session.reader === undefined ? closed() : objectsOf(this.#session.reader, { place, find: page?.find, limit: page?.limit ?? 100, after: page?.after })
+  }
+  outline(place?: string, page?: { readonly limit?: number; readonly after?: string }): ReturnType<typeof outlineOf> {
+    return this.#session.reader === undefined ? closed() : outlineOf(this.#session.reader, { place, limit: page?.limit ?? 100, after: page?.after })
   }
   pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
     return this.#session.reader === undefined ? closed() : rowsBehind(this.#session.reader, this.revision, address, page)

@@ -68,6 +68,7 @@ export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at, ol
 export const citeSource = (at: string, to: To): RawEdit => ({ edit: 'citeSource', at, ...to })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
 export const deleteShapes = (sheet: string, shapes: readonly string[]): RawEdit => ({ edit: 'deleteShapes', sheet, shapes })
+export const addShape = (input: { readonly at: string; readonly kind: 'rect' | 'roundRect' | 'ellipse' | 'diamond' } | { readonly from: string; readonly to: string; readonly kind: 'connector' }): RawEdit => ({ edit: 'addShape', ...input })
 export const addPicture = (target: { readonly at: string } | { readonly replace: string }, upload: string, description: string): RawEdit => ({ edit: 'addPicture', ...target, upload, description })
 export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeOnSheet', shape, ...to })
 export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })

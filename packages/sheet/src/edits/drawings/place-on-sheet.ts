@@ -4,6 +4,8 @@ import { sizeOfDrawing } from '../../changing/geometry.ts'
 import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { cornerAt, drawingAt, units, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
+import { textInShape } from '../../model/shape-text.ts'
+import { attached, changeText } from '../../changing/sheet-shapes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { locate } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -19,9 +21,10 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   name: 'placeOnSheet', version: 1, role: 'editor', says: 'Moves or resizes a chart, picture or shape on its sheet, renames it, or says whether it follows the cells under it',
   input: z.strictObject({
     shape: z.string().min(1).max(2_000).describe('A name such as "Revenue!Chart 1", or its ID'), at: CellAddress.optional().describe('The cell at its top left, or the range it covers'), right: offset.describe('Points from the left of that cell'), down: offset, width: size.describe('In points'), height: size,
+    text: z.string().max(10_000).optional().describe('Replace the text of a simple shape'),
     follows: z.enum(['both', 'place', 'nothing']).optional().describe('Moves and sizes with the cells, only moves with them, or neither'), name: z.string().min(1).max(200).optional(), description: z.string().max(10_000).optional().describe('What it shows, for people who cannot see it'),
   }),
-  stored: record({ shape: DrawingId, anchor: Anchor, name: UserText, about: UserText.optional() }),
+  stored: record({ shape: DrawingId, text: UserText.optional(), anchor: Anchor, name: UserText, about: UserText.optional() }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, input) => {
     const found = drawingAt(book, input.shape, () => true, 'drawing')
@@ -31,7 +34,8 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(corner)) return corner
     if (corner !== undefined && corner.sheet.id !== sheet.id) return refuse('invalid', `That cell is on ${corner.sheet.name}, and the drawing is on ${sheet.name}. A chart goes to another sheet with copyChart`)
     if (input.at === undefined && (input.right !== undefined || input.down !== undefined)) return refuse('invalid', 'Say with "at" which cell "right" and "down" are measured from')
-    const follows = input.follows ?? anchor.follows, from = corner?.from ?? (follows === 'nothing' ? anchor.from : cornerUnder(book, sheet, drawing)), about = input.description ?? drawing.about, rest = { shape: drawing.id, name: input.name === undefined ? drawing.name : words(input.name), ...(about === undefined ? {} : { about: words(about) }) }, was = sizeOfDrawing(book, sheet, drawing)
+    if (input.text !== undefined && textInShape(drawing) === undefined) return refuse('invalid', 'Choose a shape with editable text')
+    const follows = input.follows ?? anchor.follows, from = corner?.from ?? (follows === 'nothing' ? anchor.from : cornerUnder(book, sheet, drawing)), about = input.description ?? drawing.about, rest = { shape: drawing.id, ...input.text === undefined ? {} : { text: words(input.text) }, name: input.name === undefined ? drawing.name : words(input.name), ...(about === undefined ? {} : { about: words(about) }) }, was = sizeOfDrawing(book, sheet, drawing)
     const covers = area !== undefined && area.whole === 'cells' && (area.box.fromRow !== area.box.toRow || area.box.fromColumn !== area.box.toColumn) && input.width === undefined && input.height === undefined
     const endRow = covers ? sheet.rows.keyAt(area.box.toRow + 1) : undefined, endColumn = covers ? sheet.columns.keyAt(area.box.toColumn + 1) : undefined
     if (endRow !== undefined && endColumn !== undefined) return { ...rest, anchor: { from, to: { row: endRow, column: endColumn, right: units(0), down: units(0) }, follows: input.follows ?? 'both' } }
@@ -44,9 +48,11 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     return whyKeptAsItIs(found.drawing) ?? saysNo(whyProtected(found.sheet, 'objects', 'moving drawings'))
   },
   touches: (_book, { shape }) => [{ writes: placeFrom(shape), what: 'format' }],
-  apply: (book, { shape, anchor, name, about }) => undoable(book, (to) => {
-    const sheet = drawingWithId(book, shape)?.sheet
-    if (sheet !== undefined) to.part(sheet.id, 'drawings', sheet.parts.drawings.map((d) => (d.id === shape ? { ...d, anchor, name, about } : d)))
+  apply: (book, { shape, anchor, name, about, text }) => undoable(book, (to) => {
+    const found = drawingWithId(book, shape)
+    if (found === undefined) return
+    const { sheet, drawing } = found, moved = { ...text === undefined ? drawing : changeText(drawing, text), anchor, name, about }
+    to.part(sheet.id, 'drawings', attached(book, sheet, sheet.parts.drawings.map((d) => d.id === shape ? moved : d), moved))
   }),
   example: { shape: 'Revenue!Logo', at: 'Revenue!H2', width: 120, height: 60 },
 })

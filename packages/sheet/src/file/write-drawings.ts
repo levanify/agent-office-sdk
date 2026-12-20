@@ -37,14 +37,14 @@ function fresh(drawing: Drawing, part: string): Element {
     element('xdr:spPr', {}, [frame(), element('a:prstGeom', { prst: 'rect' }, [element('a:avLst')])]),
   ]), close])
 }
-function writeOne(drawing: Drawing, at: PlacedAnchor, links: DrawingLinks, number: () => number): Element | undefined {
+function writeOne(drawing: Drawing, at: PlacedAnchor, links: DrawingLinks, number: (preferred: number) => number): Element | undefined {
   const part = links.partFor(drawing), kept = drawing.kept === undefined ? undefined : readXml(drawing.kept)
   if (kept === undefined && (part === undefined || drawing.kind === 'kept')) return undefined
   const base = kept ?? fresh(drawing, part ?? ''), was = drawing.part
   let first = true
   return mapElements(base, (e) => {
     const moved = anchorNames.has(e.name) ? anchored(e, at) : e
-    const named = moved.name === 'xdr:cNvPr' ? withAttributes(moved, { id: number(), ...(first ? { name: drawing.name, descr: drawing.about } : {}) }) : moved
+    const named = moved.name === 'xdr:cNvPr' ? withAttributes(moved, { id: number(kept === undefined ? 0 : Number(attribute(moved, 'id'))), ...(first ? { name: drawing.name, descr: drawing.about } : {}) }) : moved
     if (moved.name === 'xdr:cNvPr') first = false
     if (!Object.keys(named.attributes).some((a) => a.startsWith('r:'))) return named
     return { ...named, attributes: Object.fromEntries(Object.entries(named.attributes).map(([a, v]) => [a, a.startsWith('r:') ? linked(v, links, was, part) : v])) }
@@ -70,7 +70,17 @@ export function writeDrawings(now: View, before: View, old: string | undefined, 
     kept.set(d.id, same.slice)
     for (const e of everyElement(readXml(same.slice.text))) if (e.name === 'xdr:cNvPr') used.add(Number(attribute(e, 'id') ?? 0))
   }
-  const number = (): number => { let n = 2; while (used.has(n)) n++; used.add(n); return n }
+  const reserved = new Set<number>()
+  for (const d of now.sheet.parts.drawings) if (d.kept !== undefined && !kept.has(d.id)) {
+    for (const e of everyElement(readXml(d.kept))) if (e.name === 'xdr:cNvPr') reserved.add(Number(attribute(e, 'id')))
+  }
+  const number = (preferred: number): number => {
+    if (preferred > 0 && reserved.has(preferred) && !used.has(preferred)) { used.add(preferred); return preferred }
+    let n = 2
+    while (used.has(n) || reserved.has(n)) n++
+    used.add(n)
+    return n
+  }
   const next = now.sheet.parts.drawings.flatMap((d) => {
     const same = kept.get(d.id), at = placedAnchor(d.anchor, now)
     if (same !== undefined) return [same]
