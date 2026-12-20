@@ -39,6 +39,34 @@ try {
   const words = async () => JSON.stringify(await good('fetch', { id: deck, what: 'content' }))
   await one.goto(url); await two.goto(url); await ready(one); await ready(two); await picture(one, 'opened')
   const same = async (what) => { await ready(one); await ready(two); await still(one); await still(two); const a = await drawn(one), b = await drawn(two); if (pictures !== undefined && !a.equals(b)) { await writeFile(`${pictures}/differs-${shots}-0.png`, a); await writeFile(`${pictures}/differs-${shots}-1.png`, b) } test(a.equals(b), `${what}: both windows draw the same slide`); await one.reload(); await ready(one); const n = await two.locator('.ao-slide-count').textContent(); while (await one.locator('.ao-slide-count').textContent() !== n) { await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('PageDown'); await one.waitForTimeout(60) } await still(one); const anew = await drawn(one); if (pictures !== undefined && !anew.equals(a)) { await writeFile(`${pictures}/anew-${shots}-0.png`, a); await writeFile(`${pictures}/anew-${shots}-1.png`, anew) } test(anew.equals(a), 'and so does the file opened again from the server') }
+  await scenario('D12 consented remote show', async () => {
+    const current = () => act(two, 'fetch', { id: deck, what: 'presentation' })
+    const button = (name) => one.getByRole('button', { name, exact: true }).click()
+    const pressed = one.context().waitForEvent('page', { timeout: 12_000 })
+    await button('Presenter view')
+    const audience = await pressed
+    await audience.getByLabel('Slide 1', { exact: true }).waitFor()
+    test((await current()).error?.refused === 'not_allowed', 'a local show does not grant control')
+    const opening = one.waitForResponse((r) => r.url().endsWith('/v1/session'))
+    await button('Allow my agents to control this show')
+    test((await opening).ok(), 'the signed-in presenter granted control')
+    const before = await current(), { session, sequence, screen } = before.presentation
+    const input = { id: deck, command: { action: 'send', session, sequence, control: { action: 'next' } }, changeId: before.generation + '-advance-once' }
+    const sent = await act(two, 'session', input), again = await act(two, 'session', input)
+    test(sent.status === 'waiting' && again.sequence === sent.sequence, 'the service queued one command')
+    await audience.getByLabel('Slide 2', { exact: true }).waitFor({ timeout: 12_000 })
+    for (let i = 0; i < 20 && (await current()).presentation?.status === 'waiting'; i++) await two.waitForTimeout(100)
+    const received = await current()
+    test(received.presentation.screen.slide === screen.next && received.presentation.status === 'active', 'the presenter confirmed the observed slide')
+    const closing = one.waitForResponse((r) => r.url().endsWith('/v1/session'))
+    await button('Stop agent control')
+    await closing
+    test((await current()).error?.refused === 'not_allowed', 'withdrawal reaches the other client')
+    await button('End show')
+    test((await good('fetch', { id: deck })).revision === before.revision, 'the presentation leaves file history alone')
+    await one.locator('.ao-slide-keys').focus()
+    await one.keyboard.press('Home')
+  })
   await scenario('E03 two windows on one deck', async () => {
     for (const p of [one, two]) { await p.locator('.ao-slide-keys').focus(); await p.keyboard.press('PageDown') }
     const [x, y] = await place(one, 200, 74), [toX, toY] = await place(one, 320, 150); await one.mouse.move(x, y); await one.mouse.down(); await one.mouse.move(toX, toY, { steps: 8 })
