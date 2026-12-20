@@ -8,7 +8,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | 73 partial IDs on the integrated branch. See the [dashboard](../coordination/dashboard.md) for branch-specific work. |
+| Benchmark and additional | 281 + 125 | 89 partial IDs on the integrated branch. See the [dashboard](../coordination/dashboard.md) for branch-specific work. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
@@ -142,3 +142,14 @@ Since `68a0dd29` the number of roadmap IDs with partial evidence rose from 62 to
 | H11 and OFFICE-1 | Undo changed the native chart cache in 47813.xlsx. Four focused chart cases initially passed on the separate chart branch, but a worksheet difference remained. After merging the generation fix, all five focused cases and the 80-chain replay passed on that branch, including after removing the extra recalculation at export. |
 
 At `1528352a` the two original failing files passed together. All three cases passed in 77.45 seconds including the 80 H11 edit chains and both N22 workbook collections. No additional cache logic was required on main. Rerun the full suite after integration. Keep the Office, performance, and owner holds in place.
+
+
+## 20 December · e870ec78
+
+The merge includes DO-01 through DO-08, DO-18, DO-22, DO-48, DO-60 and PD-01 through PD-06. DO-01 and DO-18 already had partial evidence. The new PDF command registrations bring the expanded inventory to 1,449 entries. Of these, 745 have partial evidence, 704 are unassessed and none are ready. The 406 roadmap entries include 89 with partial evidence. Since `68a0dd29`, the number of links from cases to capabilities rose from 1,219 to 1,822.
+
+| Area | Evidence and limits |
+| --- | --- |
+| Documents | The document and PDF integration run passed 153 tests in 30 files. The separate command replay at `8b145b22` incorrectly committed an invalid batch as revision 2. The identical test passed on the corrected code, including undo, redo and DOCX reopen. Twelve reviewed document request schemas now include optional language or paragraph controls. Proofreading depends on a host provider. |
+| PDF | The initial catalog examples both failed at `bbbc25f6`. The link case then exposed an outline ordering restriction. At `0f91bc9b` the writer refused interleaved objects and the reader accepted an overlapping free record. Five cases passed after preserving live object numbers and rebuilding the free list. Poppler read two pages in each file. Apple PDFKit independently found the original bookmark on page 1, no bookmark after removal, and the new bookmark on page 2. The link moved from page 2 to page 1 only on request. These observations cover three synthetic files. The local reader supports a limited classic PDF subset, with hosted access and broader viewer verification still open. |
+| Combined | 873 focused tests passed in 42 files on the merged tree. The structural check passed. A complete development run and the separate release checks are still required. |

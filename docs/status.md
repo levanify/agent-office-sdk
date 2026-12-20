@@ -6,7 +6,7 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Th
 
 ## Expanded verification
 
-The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. At local revision `b824843a` the factory checked all 1,447 specifications with zero structural errors. There are 727 partial claims, including 374 formula names and 73 of the 406 product rows. No expanded capability has cleared all release gates.
+The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. At local revision `e870ec78` all 1,449 specifications passed structural validation. There are 745 partial claims, including 374 formula names and 89 of the 406 product rows. The merged workbook, document, PDF and server checks ran together and 873 focused tests passed in 42 files. No expanded capability has cleared all release gates.
 
 The full run at `894beca7` passed 7,209 of 7,211 tests in 675 files. N22 exposed legacy calculation differences. H11 found that a chart edit followed by undo changed the saved XML in an Excel file. The Vite build configuration also failed lint. After the arithmetic and configuration fixes, 718 focused tests passed, including both public workbook sets. A separate 11 spill tests passed. The changed-file lint, all three type checks and the registry check passed. At `1528352a` all three cases in the two previously failing files passed together, including all 80 chart chains. A complete rerun remains open. No new customer package is qualified.
 
