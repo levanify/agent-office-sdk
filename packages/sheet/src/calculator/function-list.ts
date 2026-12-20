@@ -63,6 +63,11 @@ import { floorPrecise } from '../formulas/maths/floor-precise.ts'
 import { radians } from '../formulas/maths/radians.ts'
 import { degrees } from '../formulas/maths/degrees.ts'
 import { sqrtpi } from '../formulas/maths/sqrtpi.ts'
+import { acos } from '../formulas/maths/acos.ts'
+import { asin } from '../formulas/maths/asin.ts'
+import { acot } from '../formulas/maths/acot.ts'
+import { atan } from '../formulas/maths/atan.ts'
+import { atan2 } from '../formulas/maths/atan2.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -274,6 +279,11 @@ const functions: readonly SheetFunction[] = [
   radians,
   degrees,
   sqrtpi,
+  acos,
+  asin,
+  acot,
+  atan,
+  atan2,
   abs,
   mround,
   round,
