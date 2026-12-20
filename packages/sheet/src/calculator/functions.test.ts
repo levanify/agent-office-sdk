@@ -1,3 +1,4 @@
+import { complexExamples } from './complex-examples.data.ts'
 import { thresholdExamples } from './threshold-examples.data.ts'
 import { bankExamples } from './bank-examples.data.ts'
 import { numeralExamples } from './numeral-examples.data.ts'
@@ -168,7 +169,7 @@ it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
   for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
 })
 
-const proven = new Set([thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([complexExamples, thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
