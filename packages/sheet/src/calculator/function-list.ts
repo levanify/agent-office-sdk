@@ -131,6 +131,7 @@ import { trimmean } from '../formulas/statistics/trimmean.ts'
 import { mode } from '../formulas/statistics/mode.ts'
 import { dispersionFunctions } from './dispersion.ts'
 import { lifetimeFunctions } from './lifetime-functions.ts'
+import { gammaFunctions } from './gamma-functions.ts'
 import { normalFunctions } from './normal-functions.ts'
 import { rankFunctions } from './rank-functions.ts'
 import { rsq } from '../formulas/statistics/rsq.ts'
@@ -367,6 +368,7 @@ const functions: readonly SheetFunction[] = [
   trimmean,
   ...dispersionFunctions,
   ...lifetimeFunctions,
+  ...gammaFunctions,
   ...normalFunctions,
   ...rankFunctions,
   rsq,
