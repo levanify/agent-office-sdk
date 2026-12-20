@@ -9,11 +9,12 @@ interface Draft {
   readonly scale: Timeline['scale']
   readonly locale: string
   readonly today: string
+  readonly guides: string
   readonly anchors: string
   readonly tasks: string
 }
 export const initialCalendar = (): Draft => ({
-  start: '2028-01-01', end: '2028-03-31', scale: 'month', locale: '', today: '', anchors: 'launch,2028-02-29',
+  start: '2028-01-01', end: '2028-03-31', scale: 'month', locale: '', today: '', guides: '', anchors: 'launch,2028-02-29',
   tasks: 'Row,ID,Label,Shape,Start,End\nDesign,a,Prototype,bar,2028-01-02,2028-02-02\nDelivery,b,Build,arrow,2028-01-22,@launch\nDelivery,c,Launch,milestone,@launch,',
 })
 const fields = (line: string) => line.split(line.includes('\t') ? '\t' : ',').map((field) => field.trim())
@@ -26,6 +27,15 @@ export function pastedTimeline(draft: Draft) {
   const dates = draft.anchors.trim() === '' ? [] : draft.anchors.trim().split(/\r?\n/).map(fields)
   if (dates.some((entry) => entry.length !== 2)) return 'Give each named date a name and an ISO date.'
   const anchors = dates.map(([id, date]) => ({ id, date }))
+  const guides = []
+  for (const line of draft.guides.trim().split(/\r?\n/)) {
+    if (line === '') continue
+    const cells = fields(line), [id, kind, from = '', to = '', label] = cells
+    if (kind === 'line' && cells.length === 3) guides.push({ id, kind, date: edge(from) })
+    else if (kind === 'shade' && cells.length === 4) guides.push({ id, kind, start: edge(from), end: edge(to) })
+    else if (kind === 'bracket' && cells.length === 5) guides.push({ id, kind, start: edge(from), end: edge(to), label })
+    else return 'Use an ID, line, shade or bracket, the dates and a label for brackets.'
+  }
   const groups = new Map<string, unknown[]>()
   for (const [i, cells] of items.entries()) {
     const [row = '', id, label, kind, from = '', to = ''] = cells
@@ -35,13 +45,13 @@ export function pastedTimeline(draft: Draft) {
     groups.set(row, group)
   }
   const rows = [...groups].map(([label, entries], i) => ({ label, id: 'row' + (i + 1), items: entries }))
-  const source = Timeline.safeParse({ start, end, scale, rows, anchors, ...locale === '' ? {} : { locale }, ...today === '' ? {} : { today } })
+  const source = Timeline.safeParse({ start, end, scale, rows, anchors, ...guides.length === 0 ? {} : { guides }, ...locale === '' ? {} : { locale }, ...today === '' ? {} : { today } })
   if (!source.success) {
     const path = source.error.issues[0]?.path.join('.') ?? 'calendar'
     return 'Check ' + path + '. Use YYYY-MM-DD dates, known shapes and simple IDs.'
   }
   const plan = timeline(source.data)
-  return isRefusal(plan) ? plan.message : { source: source.data, visible: plan.items.length, total: items.length }
+  return isRefusal(plan) ? plan.message : { source: source.data, visible: plan.items.length, total: items.length, guides: plan.lines.length + plan.shades.length + plan.brackets.length }
 }
 
 interface Fields {
@@ -50,7 +60,7 @@ interface Fields {
   readonly preview: ReturnType<typeof pastedTimeline>
 }
 export function CalendarFields({ draft, change, preview }: Fields): ReactNode {
-  const activities = useId(), dates = useId()
+  const activities = useId(), dates = useId(), guides = useId()
   return <>
     <div className="ao-pair">
       <Entry says="Window start" value={draft.start} onChange={(start) => { change({ ...draft, start }) }} />
@@ -66,6 +76,7 @@ export function CalendarFields({ draft, change, preview }: Fields): ReactNode {
     </div>
     <p className="ao-quiet">Paste a row, ID, label, shape, start and end with headings. Use bar, arrow, chevron, pentagon or milestone. Enter dates as YYYY-MM-DD or @name. Leave the end blank for milestones.</p>
     <div className="ao-stack"><label htmlFor={activities}>Activities</label><textarea id={activities} rows={5} spellCheck={false} value={draft.tasks} onChange={(event) => { change({ ...draft, tasks: event.currentTarget.value }) }} /></div>
-    {typeof preview === 'string' ? <p role="alert">{preview}</p> : <p role="status">{preview.visible} of {preview.total} activities in view. Full copies keep all activities.</p>}
+    <div className="ao-stack"><label htmlFor={guides}>Calendar guides</label><textarea id={guides} rows={2} placeholder="m,line,@launch&#10;s,shade,2028-01-01,@launch&#10;p,bracket,2028-01-01,@launch,Build" spellCheck={false} value={draft.guides} onChange={(event) => { change({ ...draft, guides: event.currentTarget.value }) }} /></div>
+    {typeof preview === 'string' ? <p role="alert">{preview}</p> : <p role="status">{preview.visible} of {preview.total} activities and {preview.guides} {preview.guides === 1 ? 'guide' : 'guides'} in view. Full copies keep all activities.</p>}
   </>
 }

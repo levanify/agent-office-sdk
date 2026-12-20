@@ -10,9 +10,15 @@ const activity = z.discriminatedUnion('kind', [
   z.strictObject({ id, label, kind: z.enum(['bar', 'arrow', 'chevron', 'pentagon']), start: edge, end: edge }),
   z.strictObject({ id, label, kind: z.literal('milestone'), date: edge }),
 ])
+const guide = z.discriminatedUnion('kind', [
+  z.strictObject({ id, kind: z.literal('line'), date: edge }),
+  z.strictObject({ id, kind: z.literal('shade'), start: edge, end: edge }),
+  z.strictObject({ id, kind: z.literal('bracket'), start: edge, end: edge, label }),
+])
 export const Timeline = z.strictObject({
   start: date, end: date, scale: z.enum(['day', 'week', 'month', 'quarter', 'year']),
   locale: z.string().min(1).max(40).optional(), today: date.optional(),
+  guides: z.array(guide).max(32).optional(),
   anchors: z.array(z.strictObject({ id, date })).max(128).optional(),
   rows: z.array(z.strictObject({ id, label, items: z.array(activity).max(32) })).min(1).max(32),
 })
@@ -22,7 +28,13 @@ interface Span { readonly left: number; readonly right: number }
 interface Period extends Span { readonly label: string }
 interface Mark extends Period { readonly id: string; readonly kind: Activity['kind']; readonly track: number }
 interface Row { readonly id: string; readonly label: string; readonly track: number; readonly count: number }
+interface Line { readonly id: string; readonly at: number }
+interface Shade extends Span { readonly id: string }
+interface Bracket extends Shade { readonly label: string; readonly starts: boolean; readonly ends: boolean }
 interface CalendarPlan {
+  readonly lines: readonly Line[]
+  readonly shades: readonly Shade[]
+  readonly brackets: readonly Bracket[]
   readonly periods: readonly Period[]
   readonly rows: readonly Row[]
   readonly items: readonly Mark[]
@@ -67,6 +79,21 @@ export function timeline(source: Timeline): CalendarPlan | Refusal<'invalid'> {
     anchors.set(anchor.id, dayOf(anchor.date))
   }
   const resolve = (at: z.infer<typeof edge>) => typeof at === 'string' ? dayOf(at) : anchors.get(at.anchor)
+  const clip = (from: number, to: number) => ({ left: x(Math.max(first, from)), right: x(Math.min(after, to + 1)) })
+  const lines: Line[] = [], shades: Shade[] = [], brackets: Bracket[] = [], guideIds = new Set<string>()
+  const guides = source.guides ?? []
+  if (guides.filter((g) => g.kind === 'bracket').length > 8) return refuse('invalid', 'Supply at most eight calendar brackets')
+  for (const g of guides) {
+    if (guideIds.has(g.id)) return refuse('invalid', 'Duplicate guide ' + g.id)
+    guideIds.add(g.id)
+    const from = resolve(g.kind === 'line' ? g.date : g.start), to = g.kind === 'line' ? from : resolve(g.end)
+    if (from === undefined || to === undefined) return refuse('invalid', 'Missing date anchor for guide ' + g.id)
+    if (from > to) return refuse('invalid', 'Guide ends before it starts: ' + g.id)
+    if (from >= after || to < first) continue
+    if (g.kind === 'line') lines.push({ id: g.id, at: x(from + 0.5) })
+    else if (g.kind === 'shade') shades.push({ id: g.id, ...clip(from, to) })
+    else brackets.push({ id: g.id, ...clip(from, to), label: g.label, starts: from >= first, ends: to < after })
+  }
   const rowIds = new Set<string>(), itemIds = new Set<string>()
   let tracks = 0
   for (const row of source.rows) {
@@ -87,13 +114,12 @@ export function timeline(source: Timeline): CalendarPlan | Refusal<'invalid'> {
       const available = ends.findIndex((last) => last < from), index = available < 0 ? ends.length : available
       ends[index] = to
       if (from >= after || to < first) continue
-      const left = x(Math.max(first, from)), right = x(Math.min(after, to + 1))
-      items.push({ id: item.id, kind: item.kind, label: item.label, track: tracks + index, left, right })
+      items.push({ id: item.id, kind: item.kind, label: item.label, track: tracks + index, ...clip(from, to) })
     }
     const count = Math.max(1, ends.length)
     rows.push({ id: row.id, label: row.label, track: tracks, count })
     tracks += count
   }
   const now = source.today === undefined ? undefined : dayOf(source.today)
-  return { periods, rows, items, tracks, today: now !== undefined && now >= first && now < after ? x(now + 0.5) : undefined }
+  return { periods, rows, items, tracks, lines, shades, brackets, today: now !== undefined && now >= first && now < after ? x(now + 0.5) : undefined }
 }
