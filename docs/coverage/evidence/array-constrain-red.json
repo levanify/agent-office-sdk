@@ -1,0 +1,11 @@
+{
+  "id": "FN-ARRAY_CONSTRAIN",
+  "kind": "red",
+  "build": "371f870e207e54fb151f6adc9a9defcd4a425220",
+  "run": "reshape-red",
+  "fixture": "Dynamic spill of clipped and row-major ranges",
+  "expected": "expected [ null, null, null",
+  "actual": "AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ 1, 'A', 2, 'B', 2, 2 ]",
+  "file": "packages/sheet/src/calculator/array-extensions.test.ts",
+  "title": "N05 limits computed arrays without padding and updates clipped dependencies [cap:FN-ARRAY_CONSTRAIN]"
+}
