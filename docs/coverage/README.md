@@ -279,4 +279,10 @@ A stronger test of the XLSX itself caught a zero opening still in the chart cach
 
 The download action, picture painter, workbench and React menu offer individual slide JPEG and PNG exports. Tests first rejected JPEG and returned 600 pixels for a requested 1,200. The corrected renderer passed both sizes for each format. The access, service, rendering and contract regression passed 116 tests. Chrome deck-through-server R01 downloaded and decoded a JPEG at 960 × 540 and PNG at 1,920 × 1,080. This does not verify identical appearance in Office. The original React download interface and existing setFinanceParts replay were preserved after four compatibility failures. The comparison now reports zero breaks and 220 changes for review.
 
-Next verify the expanded candidate and add batch image output, then continue chart work. Preserve all release holds.
+### T4 print · SL-61 through SL-64 · 71d8023
+
+The core download schema, server action and workbench, deck page layout and React downloads now support ordered selections, explicit hidden-slide handling, two, four or six slides per sheet, speaker pages and image archives. The server limits a ZIP to 32 slides and 48 MiB of image data. The existing full PDF includes hidden slides. The slide inspector and setPrintMaster edit control running headers, footers and handout density. Deck model, read and layout code use separate PowerPoint master parts. Speaker PDFs and master inspection require edit rights.
+
+Before these changes the server refused slides and setPrintMaster. All 17 cases in checks/src/server/decks.test.ts then passed, including reader access, editor undo and reopening both master parts. Chrome downloaded all six outputs from the synthetic three-slide deck. Poppler reported 612 × 792 pt pages with embedded Liberation Sans. A two-up master yielded two handout pages, a four-up override one. Neither contained the private notes. The speaker PDF yielded five pages with 95 numbered lines in order and running text on each page. The archive passed unzip verification. These checks do not certify imported templates, rich notes, internal links or application re-saves. Desktop Office checks remain on hold.
+
+Next check proportional chart geometry and PowerPoint shapes, then run the integrated checks.

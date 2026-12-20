@@ -332,3 +332,25 @@ Select a slide, open **Download**, then choose JPEG or PNG at 960 or 1,920 pixel
 ```
 
 Check the response for rendering warnings before sharing the image.
+
+## Print a deck
+
+Open **Download** for all slides, visible slides, handouts, speaker pages or an archive of visible slide images. The full PDF includes hidden slides. Speaker pages contain private text. Editors can set headers and footers separately in the slide panel and set a two, four or six slide handout grid.
+
+The same options work with the download action over HTTP and MCP. For example, print slides three and one in that order using the handout master.
+
+```json
+{"id":"DECK_ID","format":"pdf","slides":{"layout":"handouts","numbers":[3,1]}}
+```
+
+Choose `handouts2`, `handouts4` or `handouts6` to override the grid. Choose `notes` for speaker pages. With `slides` specified, hidden slides are skipped unless you set `includeHidden` to true. Omit `numbers` for the entire deck. Use either `slides` or `place`. An image request using `slides` returns a ZIP, limited to 32 slides and 48 MiB of encoded images.
+
+```json
+{"id":"DECK_ID","format":"png","width":1920,"slides":{"numbers":[1,2],"background":"#FFFFFF"}}
+```
+
+Editors can fetch `object` at `Notes Master` or `Handout Master`. Use an edit like this to repeat a heading. Empty text clears the field.
+
+```json
+{"edit":"setPrintMaster","kind":"handout","header":"Quarterly update","slots":4}
+```

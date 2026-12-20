@@ -215,10 +215,10 @@ SL-57,Notes fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,
 SL-58,Transition fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-59,Animation fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-60,VBA and controls,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-61,Print layouts,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SL-62,Notes and handout masters,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-63,Direct PDF,T4,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
-SL-64,Still images,T4,Partially implemented,partial,partial,partial,unassessed,partial,partial,partial,T4 images,"Batch images, custom background and native visual comparisons"
+SL-61,Print layouts,T4,Partially implemented,partial,partial,partial,unassessed,partial,partial,partial,T4 print,Compare imported slide sizes and rich notes against PowerPoint
+SL-62,Notes and handout masters,T4,Missing,partial,partial,partial,partial,partial,partial,partial,T4 print,"Compare native master edits, theme inheritance, imported placeholders and Office re-save"
+SL-63,Direct PDF,T4,Implemented,partial,partial,partial,unassessed,partial,partial,partial,X1 T4 print,"Check internal and external link destinations, font substitution and fixture tolerances"
+SL-64,Still images,T4,Partially implemented,partial,partial,partial,unassessed,partial,partial,partial,T4 images T4 print,"Compare background replacement and geometry to Office, add DPI presets"
 SL-65,Movie render,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-66,Alt text and reading sequence,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 BO-01,Infinite workspace,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,K2 negative only,Implement provider. Verify full lifecycle including permissions and export before enabling creation
