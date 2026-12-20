@@ -68,7 +68,7 @@ async function resolve(context: Request, chart: string, writable: () => boolean,
     settings.add(key, text)
     await context.sync()
     observed = text
-    return undefined
+    return record.staged || record.pending === null ? check() : undefined
   }
   const remove = async (expected: Placement) => {
     const candidate = shapes.getItemOrNullObject(expected.object)
