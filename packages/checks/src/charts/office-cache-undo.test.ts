@@ -50,3 +50,18 @@ it('H11 distinguishes a changed angle from opening recalculation after a snapsho
   expect(angle.undo()).toBeUndefined()
   expect(part(copy.twin().pack()) === part(original)).toBe(true)
 })
+
+it('H11 preserves shared source formulas and row metadata on undo but exports changed angles [cap:OFFICE-1]', async () => {
+  const bytes = await fixture(), original = OfficePackage.open(bytes), work = chartInFile.sheet(bytes, 'g_2a0')
+  const numbers = (pack: OfficePackage): string => pack.text('xl/worksheets/sheet1.xml') ?? ''
+  const cosine = (pack: OfficePackage): string | undefined => part(pack).split('Numbers!$C$2:$C$721')[1]?.match(/<c:pt idx="90"><c:v>([^<]+)<\/c:v>/)?.[1]
+  const angle = work.run('setCells', { at: 'Numbers!A92', values: [[0]] })
+  const edited = work.again().pack()
+  expect(Number(cosine(edited))).toBe(1)
+  expect(numbers(edited)).toContain('<f>COS(RADIANS(A92))</f><v>1</v>')
+  expect(angle.undo()).toBeUndefined()
+  const back = work.twin().pack()
+  expect(cosine(back)).toBe(cosine(original))
+  expect(numbers(back).includes('<c r="C92" s="3"><f t="shared" si="3"/><v>6.1257422745431001E-17</v>')).toBe(true)
+  expect(numbers(back) === numbers(original)).toBe(true)
+})
