@@ -1,7 +1,7 @@
 {
   "id": "FN-BITOR",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "bits",
   "expected": "19 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-bitor-cases.json",
-  "digest": "509c1801542c9730b2bd14ebde5bb05ac0cd6209debca9e4e8e1f88fa062d692"
+  "digest": "fa9e5b76d06bef95a2bdf98a15390c5daf5dbea8b986bafac505e92bbbaf5803"
 }

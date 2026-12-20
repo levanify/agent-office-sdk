@@ -18,7 +18,7 @@ let problems = 0
 const tell = (line) => { problems++; console.log(line) }
 for (const e of examples) { const hits = hitsOf(e); if (e.isWrong ? !hits.some((h) => h.rule === e.rule) : hits.length > 0) tell(`${e.name}, ${e.isWrong ? 'wrong' : 'right'}: ${e.file} ${e.code}\n   ${hits.map((h) => `${h.rule}: ${h.message}`).join('\n   ') || 'not noticed'}`) }
 types.close()
-const every = 'K21 accepts a real file of every kind of place, with every rule switched on', paths = sourceFiles().filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')), excused = new Set(JSON.parse(read('exceptions.json')).map((e) => e.file))
+const every = 'K21 accepts a real file of every kind of place, with every rule switched on', paths = sourceFiles().filter((f) => /\.(tsx?|mjs)$/.test(f) && !f.endsWith('.d.ts')), excused = new Set(JSON.parse(read('exceptions.json')).map((e) => e.file))
 for (const place of places.filter((p) => !p.path.endsWith('.d'))) {
   const file = paths.find((f) => place.pattern.test(f) && !excused.has(f) && !/\.(test|cases)\./.test(f))
   if (file === undefined) { if (!examples.some((e) => !e.isWrong && place.pattern.test(e.file))) tell(`${every}: no file stands in ${place.path}, so nobody knows whether the rules accept one`) }

@@ -1,0 +1,11 @@
+{
+  "id": "FN-SERIESSUM",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]",
+  "expected": "SERIESSUM(2,0,1,{1,2,3}): expected null to be 17 // Object.is equality",
+  "actual": "AssertionError: SERIESSUM(2,0,1,{1,2,3}): expected null to be 17 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]"
+}

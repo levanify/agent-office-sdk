@@ -1,0 +1,11 @@
+{
+  "id": "FN-EVEN",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares EVEN against independent numeric examples [cap:FN-EVEN]",
+  "expected": "EVEN(-11): expected null to be -12 // Object.is equality",
+  "actual": "AssertionError: EVEN(-11): expected null to be -12 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares EVEN against independent numeric examples [cap:FN-EVEN]"
+}

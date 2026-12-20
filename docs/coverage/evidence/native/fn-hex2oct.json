@@ -1,7 +1,7 @@
 {
   "id": "FN-HEX2OCT",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "radix",
   "expected": "16 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-hex2oct-cases.json",
-  "digest": "77be675e4fe263e8d8a72fe38f85a244a5d605d66d50a5b2e5a2a94c6e2ab0bd"
+  "digest": "17616cf43e32bff2cbedf561b729bce87a5683e08bb58912efd1d48b17783e78"
 }

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-F1",
+  "kind": "red",
+  "build": "9f4d2c735c4a6eea43df771e190d5d4db61ad979",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/finite-literals.test.ts --maxWorkers=1",
+  "fixture": "N09 catches an overflowing numeric token before arithmetic [cap:WORK-F1]",
+  "expected": "expected '#NUM!' to be 17 // Object.is equality",
+  "actual": "AssertionError: expected '#NUM!' to be 17 // Object.is equality",
+  "file": "packages/sheet/src/calculator/finite-literals.test.ts",
+  "title": "N09 catches an overflowing numeric token before arithmetic [cap:WORK-F1]"
+}

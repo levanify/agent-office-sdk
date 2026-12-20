@@ -1,0 +1,199 @@
+{
+  "id": "FN-SERIESSUM",
+  "specification": "docs/coordination/units/sheets/FN-SERIESSUM.md",
+  "specificationDigest": "e768fda6f9c711a8a6f272ddedbe8249e4df83415a4da96d5e9e82feb96456aa",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/math-aggregates.ts",
+      "digest": "f8cd1bcdad5bada7b6c23efa2f9ac29793b96d9d9f659b4ebf4aa005eeda6385"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/seriessum.ts",
+      "digest": "4a2b61f209b766b660d9346b55415fd2b4565c22f8ccd971812e65b5d5e76687"
+    },
+    {
+      "path": "packages/sheet/src/calculator/series-examples.data.ts",
+      "digest": "a02dcccb1d20446b1fb95944339b55ce5a23f0929023d1cf6e2762ee01faefc2"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/series-round-trip.test.ts",
+      "digest": "ea84d437b00b639ba0f8a7d54540a5640744b5385faaa5afab53c6a394229ebf",
+      "title": "N05 recalculates series results on XLSX reopen [cap:FN-SERIESSUM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/series-round-trip.test.ts",
+      "digest": "ea84d437b00b639ba0f8a7d54540a5640744b5385faaa5afab53c6a394229ebf",
+      "title": "N05 T16 deduplicates concurrent series edits in an independent copy [cap:FN-SERIESSUM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/power-series.test.ts",
+      "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1",
+      "title": "N05 checks power series boundaries [cap:FN-SERIESSUM]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/power-series.test.ts",
+      "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1",
+      "title": "N05 recalculates spilled series terms on coefficient edits [cap:FN-SERIESSUM]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+    "file": "packages/sheet/src/calculator/power-series.test.ts",
+    "title": "N05 recalculates spilled series terms on coefficient edits [cap:FN-SERIESSUM]",
+    "assertion": "AssertionError: expected [ null, null ] to deeply equal [ 17, 2 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,power-series}.test.ts packages/checks/src/server/series-round-trip.test.ts -t 'FN-SERIESSUM' --maxWorkers=1",
+    "log": ".local/evidence/series-red.log",
+    "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "Five expected failures before registration. Five passed on the same focused command."
+  ],
+  "artifacts": [
+    "Independent Decimal power sums and explicit error cases in 21 vectors at 12 significant digits. Updating coefficients recalculates both spilled outputs, propagates a missing value and recovers after correction.",
+    "The SDK exports SERIESSUM(A1,0,1,{1,2,3}) and reopens 2.75. Changing the input yields 1.6875. Undo and redo restore each state. HTTP and MCP discovery check permissions, a concurrent retry applies once and the original workbook stays independent."
+  ],
+  "logs": [
+    ".local/evidence/series-red.log",
+    ".local/evidence/series-green.log"
+  ],
+  "limitations": [
+    "Native zero base and logical input behavior and dedicated browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "vectorTable": "packages/sheet/src/calculator/series-examples.data.ts",
+  "implementationBuild": "dcf41280a161580fc55bcc2097b820c5da1eeecb",
+  "latestRegression": {
+    "tests": 817,
+    "logs": [
+      ".local/evidence/series-regression.log",
+      ".local/evidence/series-lint.log",
+      ".local/evidence/series-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+      "file": "packages/sheet/src/calculator/power-series.test.ts",
+      "title": "N05 recalculates spilled series terms on coefficient edits [cap:FN-SERIESSUM]",
+      "assertion": "AssertionError: expected [ null, null ] to deeply equal [ 17, 2 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,power-series}.test.ts packages/checks/src/server/series-round-trip.test.ts -t 'FN-SERIESSUM' --maxWorkers=1",
+      "log": ".local/evidence/series-red.log",
+      "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1"
+    },
+    {
+      "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+      "file": "packages/sheet/src/calculator/power-series.test.ts",
+      "title": "N05 checks power series boundaries [cap:FN-SERIESSUM]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,power-series}.test.ts packages/checks/src/server/series-round-trip.test.ts -t 'FN-SERIESSUM' --maxWorkers=1",
+      "log": ".local/evidence/series-red.log",
+      "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1"
+    },
+    {
+      "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+      "file": "packages/checks/src/server/series-round-trip.test.ts",
+      "title": "N05 recalculates series results on XLSX reopen [cap:FN-SERIESSUM]",
+      "assertion": "Error: We cannot calculate SERIESSUM yet, so a formula with it is not written. Use other functions, or type the number",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,power-series}.test.ts packages/checks/src/server/series-round-trip.test.ts -t 'FN-SERIESSUM' --maxWorkers=1",
+      "log": ".local/evidence/series-red.log",
+      "digest": "ea84d437b00b639ba0f8a7d54540a5640744b5385faaa5afab53c6a394229ebf"
+    },
+    {
+      "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+      "file": "packages/checks/src/server/series-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent series edits in an independent copy [cap:FN-SERIESSUM]",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,power-series}.test.ts packages/checks/src/server/series-round-trip.test.ts -t 'FN-SERIESSUM' --maxWorkers=1",
+      "log": ".local/evidence/series-red.log",
+      "digest": "ea84d437b00b639ba0f8a7d54540a5640744b5385faaa5afab53c6a394229ebf"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "64b8ca3d2ad253dbe4f221c6670b47504dd39598",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]",
+    "assertion": "SERIESSUM(2,0,1,{1,2,3}): expected null to be 17 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
+}

@@ -1,6 +1,7 @@
 import { some, type NonEmpty } from '@office/core'
 import type { ErrorCode, Formula, Scalar } from '../model/cell.ts'
 import { errorCodes } from '../model/cell.ts'
+import { failures } from '../values/value.ts'
 import { Unreadable, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
 import { readTableWords, type TableWords } from './table-words.ts'
 
@@ -117,7 +118,7 @@ class TreeReader {
   #operand(): Tree {
     const t = this.#tokens[this.#at++]
     switch (t?.kind) {
-      case 'number': return { kind: 'value', value: Number(t.text) }
+      case 'number': return { kind: 'value', value: numberInToken(t.text) }
       case 'string': return { kind: 'value', value: textIn(t.text) }
       case 'error': return { kind: 'value', value: { error: errorNamed(t.text) } }
       case 'reference': return { kind: 'reference', at: this.#references++ }
@@ -148,12 +149,17 @@ class TreeReader {
   }
   #constant(): Scalar {
     const minus = this.#take('-'), signed = minus || this.#take('+'), t = this.#tokens[this.#at++]
-    if (t?.kind === 'number') return minus ? -Number(t.text) : Number(t.text)
+    if (t?.kind === 'number') return numberInToken(t.text, minus)
     if (!signed && t?.kind === 'string') return textIn(t.text)
     if (!signed && t?.kind === 'error') return { error: errorNamed(t.text) }
     if (!signed && t?.kind === 'word' && (t.text === 'TRUE' || t.text === 'FALSE')) return t.text === 'TRUE'
     throw new Unreadable('Only numbers, text, TRUE, FALSE and errors can stand between { and }')
   }
+}
+function numberInToken(text: string, minus = false): Scalar {
+  const value = Number(text)
+  if (!Number.isFinite(value)) return failures.number
+  return minus ? -value : value
 }
 const textIn = (quoted: string): string => quoted.slice(1, -1).replaceAll('""', '"')
 export const treeFrom = (tokens: readonly Token[]): Tree => new TreeReader(tokens).whole()

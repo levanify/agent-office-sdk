@@ -11,3 +11,7 @@ Use an authenticated provider scoped to a single tenant, principal, instance and
 ## Boundaries
 
 An isolated provider must stage all linked slide and table changes or none, deduplicate by tenant and request, verify live authority at commit and return the matching receipt. Retain the last successful revision for guarded revert. Revert carries IDs and revisions only. Bound work by the XL01 selection and 100 unique destinations. No network, tenant writes, background refresh or external identity inference in the add-in. Use XL02 bindings and the XL05 review policy. Main and platform verify persistent receipts, authenticated SDK, HTTP and MCP, Decks changes and native files separately.
+
+## Authority changes during review
+
+A visible local preview does not guarantee continued write access. If access to one destination is removed between preview and approval, refuse to issue the grant. Recheck after each host read and immediately before any provider call. A revoked or disconnected session cannot become actionable by reconnecting under a previously reviewed request. The agent sees only a bounded refusal. A provider failure never returns private diagnostics or prior worksheet values.

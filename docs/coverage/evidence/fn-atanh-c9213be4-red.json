@@ -1,0 +1,11 @@
+{
+  "id": "FN-ATANH",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 checks ATANH against independent hyperbolic values [cap:FN-ATANH]",
+  "expected": "ATANH(-0.999999999999): expected null to be -14.1620952092 // Object.is equality",
+  "actual": "AssertionError: ATANH(-0.999999999999): expected null to be -14.1620952092 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 checks ATANH against independent hyperbolic values [cap:FN-ATANH]"
+}

@@ -1,7 +1,7 @@
 {
   "id": "FN-DOLLARFR",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "finance",
   "expected": "60 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-dollarfr-cases.json",
-  "digest": "e813a5300608181491feb273ed21cd06c82babe989ac08d05e3b8eeba92b0643"
+  "digest": "f8b1a83d16245e902438ff2999db75d1ab980bc553296fea938b96a7e50d2a11"
 }

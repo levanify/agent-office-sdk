@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "9e05f53350b0167842f986ecaed1a195bc5d8a38",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/delayed-failure.test.ts --maxWorkers=1",
+  "fixture": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]",
+  "expected": "expected [ { status: 'fulfilled', …(1) } ] to match object [ { status: 'rejected', …(1) } ]",
+  "actual": "AssertionError: expected [ { status: 'fulfilled', …(1) } ] to match object [ { status: 'rejected', …(1) } ]",
+  "file": "packages/react/src/connection/delayed-failure.test.ts",
+  "title": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]"
+}

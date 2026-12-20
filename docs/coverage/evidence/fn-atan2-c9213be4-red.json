@@ -1,0 +1,11 @@
+{
+  "id": "FN-ATAN2",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]",
+  "expected": "ATAN2(1,0): expected null to be +0 // Object.is equality",
+  "actual": "AssertionError: ATAN2(1,0): expected null to be +0 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]"
+}

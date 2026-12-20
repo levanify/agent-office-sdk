@@ -30,16 +30,26 @@ describe('what an agent reads is short, in order and complete', () => {
   }, 100_000)
   afterAll(async () => { await office.close() })
 
-  it.each(Object.entries(asked))('T20 T18 describes the edits of a %s within a limit, with every field and an example that works', async (type, { edits, of, most, all }) => {
+  const catalogLength = async (type: keyof typeof asked): Promise<number> => {
+    const { edits, of, most } = asked[type]
     const has = of.edits.map((e) => e.name), names = edits.filter((e) => has.includes(e)), reply = await agent.does('fetch', { id: id(type), what: 'edits', place: names.join(' ') }), said = JSON.stringify({ edits: reply['edits'], shared: reply['shared'] })
     expect(names).toEqual(edits)
     expect(said.length).toBeLessThan(most)
     const whole = await agent.does('fetch', { id: id(type), what: 'edits', place: has.join(' ') }), listed = listIn(whole, 'edits', Edit), text = JSON.stringify({ edits: whole['edits'], shared: whole['shared'] })
-    expect(text.length).toBeLessThan(all)
     for (const edit of of.edits.filter((e) => e.name !== 'rename')) {
       expect(listed.find((l) => l.name === edit.name)?.example).toEqual(Object.assign({ edit: edit.name }, edit.example))
       for (const field of fieldsOf(z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' }))) expect(text, `${edit.name} ${field}`).toMatch(new RegExp(`\\b${field}\\b`))
     }
+    return text.length
+  }
+  it('T20 T18 describes the edits of a spreadsheet within a limit, with every field and an example that works', async () => {
+    expect(await catalogLength('spreadsheet')).toBeLessThan(asked.spreadsheet.all)
+  }, 60_000)
+  it('T20 T18 describes the edits of a deck within a limit, with every field and an example that works', async () => {
+    expect(await catalogLength('deck')).toBeLessThan(asked.deck.all)
+  }, 60_000)
+  it('T20 T18 describes the edits of a document within a limit, with every field and an example that works', async () => {
+    expect(await catalogLength('document')).toBeLessThan(asked.document.all)
   }, 60_000)
   it('T18 L05 names the place that a source was given to, in every type', async () => {
     const web = 'https://example.com/report', places = { spreadsheet: 'Sheet1!B5', deck: 'Slide 1/Title 1', document: 'paragraph 1' }

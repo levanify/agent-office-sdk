@@ -1,4 +1,4 @@
-{"id":"XLSX-SPILL-ERROR","build":"a188fe4b1550988e521817975f088de3b1d83129",
+{"id":"XLSX-SPILL-ERROR","build":"deb1e4e789397335598e617a88eb268bf3548ece",
 "rows":[
 {"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"A1","operation":"_xlfn.SEQUENCE(3)","expected":"#SPILL!","actual":"#SPILL!"},
 {"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"E1","operation":"_xlfn.SEQUENCE(2,3)","expected":"#SPILL!","actual":"#SPILL!"},
