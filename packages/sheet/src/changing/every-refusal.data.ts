@@ -10,6 +10,10 @@ export const everyRefusal: readonly RefusalCases[] = [
     linked: { input: { range: 'Revenue!A8', delimiter: ' ', destination: 'Revenue!B8', overwrite: true } },
     covered: { input: { range: 'Revenue!J2', delimiter: ',', destination: 'Revenue!G2', overwrite: true } },
   } },
+  { edit: 'setSparkline', proves: 'S28', cases: {
+    invalid: { input: { target: 'Revenue!B8', source: 'Revenue!B8:C8' } },
+    not_allowed: { input: { target: 'Revenue!E8', source: 'Revenue!B8:C8' }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } },
+  } },
   { edit: 'setCells', proves: 'S01', cases: {
     not_allowed: { input: { at: 'Input!A2', values: [[1]] } }, part_of_array: { input: { at: 'Revenue!H4', values: [[1]] } }, part_of_sensitivity: { input: { at: 'Model!F3', values: [[1]] } },
     covered: { input: { at: 'Revenue!G2', values: [[1]] } }, pivot: { input: { at: "'Q1 Notes'!F3", values: [[1]] }, in: 'pivot' }, linked: { input: { at: 'Revenue!B8', values: [[1]] } }, unsupported: { input: { at: 'Revenue!J1', values: [['=WEBSERVICE("x")']] } },

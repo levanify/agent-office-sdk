@@ -2,6 +2,7 @@ export interface EditCase { readonly edit: string; readonly proves: string; read
 export const everyEdit: readonly EditCase[] = [
   { edit: 'rename', proves: 'A01', inputs: [{ title: 'Plan 2027' }] },
   { edit: 'splitText', proves: 'S01', inputs: [{ range: 'Revenue!A8', delimiter: ' ', destination: 'Revenue!J8' }] },
+  { edit: 'setSparkline', proves: 'S28', inputs: [{ target: 'Revenue!J8', source: 'Revenue!B8:D8', kind: 'column', colour: '#CC4477' }] },
   { edit: 'setCells', proves: 'S01', inputs: [{ at: 'Revenue!B3', values: [[120, '=B3*2'], ['text', null]] }, { at: 'Deals!A5', values: [['Dunn', 4, 4]] }, { at: 'Revenue!J3', values: [['=SEQUENCE(3)']] }, { at: 'Revenue!H3', values: [[1], [2]] }, { at: 'Deals!D1', values: [['Price']] }] },
   { edit: 'fillCells', proves: 'S19', inputs: [{ range: 'Revenue!D4:D6', direction: 'down' }, { range: 'Revenue!B15:F15', direction: 'right', mode: 'series', from: 2 }] },
   { edit: 'copyCells', proves: 'S19', inputs: [{ from: 'Revenue!B2:D4', to: 'Revenue!J2' }, { from: 'Revenue!B7:C7', to: 'Deals!F8', what: 'values' }] },
