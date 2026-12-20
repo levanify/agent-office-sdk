@@ -29,7 +29,7 @@ export function fits(content: Artwork | undefined, width: number, height: number
       size.across * size.down <= 200_000_000 && height === width * size.down / size.across
   }
   const half = content.width / 2, first = content.samples[0]
-  return content.samples.every(p => p.x >= half && p.y >= half && p.x <= width - half && p.y <= height - half) &&
+  return content.samples.every(p => p.x >= half && p.y >= half && p.x + half <= width && p.y + half <= height) &&
     content.samples.some(p => p.x !== first?.x || p.y !== first.y)
 }
 

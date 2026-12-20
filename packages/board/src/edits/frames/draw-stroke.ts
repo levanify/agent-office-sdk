@@ -15,10 +15,10 @@ export const drawStroke = defineEdit<BoardReader, Board>()({
     const xs = samples.map(p => p.x), ys = samples.map(p => p.y)
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
     if (left === right && top === bottom) return refuse('invalid', 'Draw between two distinct points')
-    const x = left - width / 2, y = top - width / 2
-    const artwork = { kind: 'ink', width, colour, samples: samples.map(p => ({ x: p.x - x, y: p.y - y, pressure: p.pressure })) }
+    const half = width / 2, x = left - half, y = top - half
+    const artwork = { kind: 'ink', width, colour, samples: samples.map(p => ({ x: p.x - left + half, y: p.y - top + half, pressure: p.pressure })) }
     const id = 'b_' + context.ids.next().replace(/[^a-zA-Z0-9]/g, '')
-    const item = { id, x, y, width: right - left + width, height: bottom - top + width, label: '', artwork, parent: null, locked: false, clip: true }
+    const item = { id, x, y, width: right - left + half + half, height: bottom - top + half + half, label: '', artwork, parent: null, locked: false, clip: true }
     const result = create.safeParse({ kind: 'create', item })
     return result.success ? result.data : refuse('invalid', 'Use representable brush bounds and local coordinates')
   },
