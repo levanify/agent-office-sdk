@@ -1,0 +1,117 @@
+{
+  "id": "FN-FACTDOUBLE",
+  "specification": "docs/coordination/units/sheets/FN-FACTDOUBLE.md",
+  "specificationDigest": "2442f8ebfae60d4b3e8d154564e0994fc11f9e1e765d621540ef6e6dbbafb6eb",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "6363132de4aed3c19974439fcb0165996f6f43ee0ffdf064bf9503a278a38907"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "c71698aa75e16a6c3a0bf803c80465177c8425808061b05f4e227d619cbfee45"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/factdouble.ts",
+      "digest": "2f98c25deea066e762aeb06a4258ac31305ee018eb170b2b97db3d506450b5bb"
+    },
+    {
+      "path": "packages/sheet/src/values/descending-product.ts",
+      "digest": "16e0ce9b933101c155e5d8dc8689a65ff6448ac51aff0e1ee4ceb2548f233fa4"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "1910a5659936fa88a115181ee791ce94e3e266bdc1df73622cddb711db8104e9",
+      "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/product-round-trip.test.ts",
+      "digest": "61222b6b29508e1fd70bb94624138dc255443550b4c55017fe6213098faa6657",
+      "title": "N05 recalculates factorials and ordered choices on XLSX reopen [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/product-round-trip.test.ts",
+      "digest": "61222b6b29508e1fd70bb94624138dc255443550b4c55017fe6213098faa6657",
+      "title": "N05 T16 discovers and edits ordered choices in independent copies [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/count-products.test.ts",
+      "digest": "7cebf163203f02a62f9d7282fcfcb89c15d9eef81eb627e33687c61ae9f5f53f",
+      "title": "N05 tests parity, truncation and factorial boundaries [cap:FN-FACT] [cap:FN-FACTDOUBLE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/count-products.test.ts",
+      "digest": "7cebf163203f02a62f9d7282fcfcb89c15d9eef81eb627e33687c61ae9f5f53f",
+      "title": "N05 spills and recalculates ordered products [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "8c457a74d790767ec5d96d7f4b09ff0e44ec8ce4",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
+    "assertion": "FACTDOUBLE(0): expected null to be 1 // Object.is equality"
+  },
+  "build": "593735532046979c3914861faf6c89369bca3fbd",
+  "results": [
+    "All 9 selected tests failed before and passed after. Full focused rerun passed all 762 tests in 9 files.",
+    "Server types including tests and focused lint passed."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/product-examples.data.ts uses Python factorials, the odd and even double factorial identities, math.perm and integer exponentiation. Each operation has at least 18 distinct answers.",
+    "Synthetic XLSX contains FACT, FACTDOUBLE, PERMUT and _xlfn.PERMUTATIONA with cached values 24, 8, 12 and 16. Changing A1 from 4 to 5 in the imported workbook produces 120, 15, 20 and 25. Undo and redo restore both sets.",
+    "An HTTP read-only client sees denied operations. Authorized MCP discovery, HTTP editing, XLSX import, replaying the MCP change over HTTP and undo checked separately."
+  ],
+  "logs": [
+    ".local/evidence/products-red.log",
+    ".local/evidence/products-green.log",
+    ".local/evidence/products-regression.log",
+    ".local/evidence/products-types.log",
+    ".local/evidence/products-lint.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion, concurrency or performance claim. Native confirmation of zero input and negative fractional arguments remains open.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+}
