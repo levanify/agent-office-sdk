@@ -257,7 +257,7 @@
   "redCommit": "2c87e7ec7c1588133031d698e3884c3c41b5140a",
   "assertion": "AssertionError: expected undefined to be 'commenter' // Object.is equality",
   "results": {
-    "build": "6f8ad989a9de72e1bd027c6e22c5049ba848b444",
+    "build": "fb0c06eabc16b1a3f46b050dbd534ed10650517f",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",
