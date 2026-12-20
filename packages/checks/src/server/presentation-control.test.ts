@@ -15,6 +15,10 @@ it('D12 T16 C05 requires a presenter, scopes control to the consenting user, and
     const names = async (key: string) => z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) }).parse((await askMcp(origin, key, 'tools/list')).json).result.tools.map((t) => t.name)
     expect(await names(agent.key)).toContain('session')
     expect(await names(reader.key)).not.toContain('session')
+    await mcp.edit(id, [{ edit: 'setSlide', slide: 'Slide 1', advanceMs: 2750, transition: 'fade' }])
+    expect(JSON.stringify(await http.do('fetch', { id, what: 'outline' }))).toContain('advance after 2750 ms')
+    await http.edit(id, [{ edit: 'setSlide', slide: 'Slide 1', advanceMs: null }])
+    expect(JSON.stringify(await mcp.do('fetch', { id, what: 'outline' }))).not.toContain('advance after')
     const inspect = { id, command: { action: 'inspect' } }, screen = { slide: 'first', black: false, next: 'second' }
     const start = { id, command: { action: 'start', allowControl: true, screen } }
     expect(await mcp.send('session', { ...inspect, changeId: mcp.changeId() })).toHaveProperty('refused', 'not_allowed')
@@ -48,13 +52,17 @@ it('D12 T16 C05 requires a presenter, scopes control to the consenting user, and
     const restarted = await boss.do('session', start)
     expect(restarted).not.toHaveProperty('session', session)
     expect(await mcp.send('session', { id, command, changeId: mcp.changeId() })).toHaveProperty('refused', 'changed_since')
-    const expires = Date.parse(idIn(restarted, 'expires'))
+    const play = { ...command, session: idIn(restarted, 'session'), control: { action: 'play' } }
+    expect(await mcp.do('session', { id, command: play })).toMatchObject({ pending: { action: 'play' } })
+    const renewed = await boss.do('session', { id, command: { ...report, session: play.session, screen: { ...screen, playback: 'playing' } } })
+    expect(await http.do('session', inspect)).toMatchObject({ screen: { playback: 'playing' } })
+    const expires = Date.parse(idIn(renewed, 'expires'))
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       vi.setSystemTime(expires + 1)
       expect(await http.send('session', { ...inspect, changeId: http.changeId() })).toHaveProperty('refused', 'not_allowed')
       expect(await boss.send('fetch', { what: 'presentation', id })).toHaveProperty('refused', 'not_allowed')
     } finally { vi.useRealTimers() }
-    expect(await boss.do('fetch', { id })).toHaveProperty('revision', 1)
+    expect(await boss.do('fetch', { id })).toHaveProperty('revision', 3)
   } finally { await files.close() }
 }, 120_000)

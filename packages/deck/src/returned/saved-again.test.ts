@@ -27,3 +27,20 @@ test('F11 a clean copy that PowerPoint saved again deletes nothing that the clea
   const upload = givenFrom(live, 'clean'), taken = takenOver(upload, rewrittenByOffice(upload.gave, { renumbers: true }))
   expect(taken.said).toEqual({ edits: [], asks: [], twins: [], notes: [] })
 })
+
+test('D12 F11 a timed slide keeps its native transition after a clean download, reload and timer removal', () => {
+  const live = liveDeck().does({ edit: 'setSlide', slide: 'Slide 1', advanceMs: 2750, transition: 'fade', transitionSpeed: 'slow' })
+  const timed = givenFrom(live, 'clean')
+  const first = (bytes: Uint8Array) => {
+    const { deck } = readDeck(bytes)
+    expect(checkPackage(OfficePackage.open(bytes))).toEqual([])
+    return JSON.stringify(deck.tree(deck.slides[0]?.path ?? ''))
+  }
+  expect(first(timed.gave)).toContain('"advTm":"2750"')
+  expect(first(timed.gave)).toContain('p:fade')
+  expect(comparedWith(timed, rewrittenByOffice(timed.gave, { renumbers: true }))).toMatchObject({ edits: [], asks: [] })
+  const manual = first(givenFrom(live.does({ edit: 'setSlide', slide: 'Slide 1', advanceMs: null })).gave)
+  expect(manual).not.toContain('advTm')
+  expect(manual).toContain('p:fade')
+  expect(manual).toContain('"spd":"slow"')
+})
