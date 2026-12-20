@@ -1,0 +1,107 @@
+{
+  "id": "FN-DEGREES",
+  "specification": "docs/coordination/units/sheets/FN-DEGREES.md",
+  "specificationDigest": "b5cb38ee9f69142fdf4764aab747d39abb08cfed4c8cd475933514b2d5106b12",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "bba59ee6fd9ffd773008d60d9407a73e1167cc64083f5c9aecb541c3c767ab42"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "7b38f5d12b3aeff948bea01836e4bd0a05becf0787e9e60358e0b582ac3ca822"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/degrees.ts",
+      "digest": "2e38655acbe2395ffe0504a4d85701399bd0f032f76286a9e81eb72f2e63e034"
+    },
+    {
+      "path": "packages/sheet/src/values/whole-steps.ts",
+      "digest": "f2a43737b1b533487adeffb4a25733a6ab099f42c2206267321c2a2a0e22e5c9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "c400c64905f9ee36c45e81501e9d10893c4ac093a6aca6e7f6f23cd2e620016a",
+      "title": "N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/rounding-round-trip.test.ts",
+      "digest": "8ece34fee70f2c259a1d02cb3d7773a28de3bfce2a359e178dd8b90a6c4a2caa",
+      "title": "N05 preserves mathematical spellings and results across XLSX edits [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/rounding-round-trip.test.ts",
+      "digest": "8ece34fee70f2c259a1d02cb3d7773a28de3bfce2a359e178dd8b90a6c4a2caa",
+      "title": "N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522",
+      "title": "N05 preserves coercion and error boundaries in numeric transforms [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-RADIANS] [cap:FN-DEGREES] [cap:FN-SQRTPI]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]",
+    "assertion": "DEGREES(0): expected null to be +0 // Object.is equality"
+  },
+  "build": "da8f0678a26ece7a70c2cacb6aab0e8acdace314",
+  "results": [
+    "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/rounding-examples.data.ts uses independent Python integer enumeration, ceil, floor, degrees, radians and square roots. At least 17 cases per function. Integer comparisons are exact. The existing harness rounds angle and root comparisons to 12 significant digits.",
+    "The synthetic workbook stores ISO.CEILING without a prefix, both .PRECISE names with _xlfn. and the five other functions without prefixes. A change from 4.3 to -4.3 after SDK import checks rounding direction, angle sign and the SQRTPI domain error with undo and redo. The two agent clients repeat the edit and verify a stable change ID."
+  ],
+  "logs": [
+    ".local/evidence/steps-red.log",
+    ".local/evidence/steps-green.log",
+    ".local/evidence/steps-regression.log",
+    ".local/evidence/steps-types.log",
+    ".local/evidence/steps-client-final.log",
+    ".local/evidence/steps-lint-final.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion, concurrency or timing claim. Native decimal and extreme magnitude behavior remains to be compared.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+}
