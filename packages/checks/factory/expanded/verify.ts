@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { z } from 'zod'
 import { workbooks } from '@office/sheet'
+import { successfulRun } from '../runtime/junit.ts'
 import { titlesIn } from '../release/all-tests.ts'
 import { linesIn } from '../release/plan.ts'
 import { unknownNumbers, type Ran } from '../release/standing.ts'
@@ -16,6 +17,7 @@ const told = z.object({ success: z.literal(true), testResults: z.array(z.object(
   name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })),
 })).nonempty() })
 export function readRun(repository: string, raw: string): readonly Ran[] {
+  if (raw.trimStart().startsWith('<')) return successfulRun(raw).tests
   return told.parse(JSON.parse(raw)).testResults.flatMap(({ name, assertionResults }) =>
     assertionResults.map(({ title, status }): Ran => ({ file: relative(repository, name), title, state: status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'did not run' })))
 }
