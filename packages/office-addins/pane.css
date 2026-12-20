@@ -19,3 +19,9 @@ select, input { padding: 7px; border: 1px solid #829990; border-radius: 4px; fon
 details p { font-size: 12px; color: #52635e; }
 figure { margin: 12px 0; }
 figcaption { font-size: 16px; font-weight: 600; text-align: center; }
+rect[role=button] { cursor: pointer; }
+rect[role=button]:focus, rect[role=button]:hover { stroke: #102c25; stroke-width: 2; }
+fieldset { min-width: 0; border: 1px solid #cedad4; border-radius: 6px; padding: 10px; margin: 12px 0; }
+fieldset button, main > input { margin: 4px 0; }
+fieldset input, main > input { width: 100%; box-sizing: border-box; }
+fieldset button + button { background: white; color: #116347; }
