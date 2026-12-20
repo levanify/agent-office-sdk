@@ -40,7 +40,7 @@ test('H07 preserves a ranked highlight by key on refresh but clears it on sheet 
     await page.getByRole('button', { name: 'Read selection' }).click()
     await page.getByText('Report!A1:C4').waitFor()
     await page.getByLabel('Chart preview').selectOption('CP04')
-    const measure = page.getByLabel('Measure', { exact: true })
+    const measure = page.getByRole('combobox', { name: 'Measure', exact: true })
     await measure.selectOption('New')
     const bars = page.getByRole('img', { name: 'Pareto preview' }).locator('rect')
     expect(await bars.first().getAttribute('aria-label')).toBe('C')
