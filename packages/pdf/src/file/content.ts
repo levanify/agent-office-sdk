@@ -1,6 +1,7 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { rectangle, type Instruction, type Matrix } from '@office/draw'
+import { rectangle, type Instruction, type Matrix, type Media } from '@office/draw'
 import { dictionary, invalid, latin, reference, unsupported, type Resolve } from './objects.ts'
+import { pageImages } from './images.ts'
 import type { Sheet } from './page-tree.ts'
 
 const channel = (value: number): string => Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, '0').toUpperCase()
@@ -8,14 +9,14 @@ interface State { readonly matrix: Matrix; readonly colour: string }
 function concatenate([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix {
   return [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
 }
-export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) => Instruction | Refusal, intent: 'view' | 'print' = 'view'): readonly Instruction[] | Refusal {
+export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) => Instruction | Refusal, intent: 'view' | 'print' | 'validate' = 'view'): readonly Instruction[] | Refusal {
   const stream = contents(page, resolve)
   if (isRefusal(stream)) return stream
   const output: Instruction[] = [], operands: number[] = [], stack: State[] = []
   let matrix: Matrix = [1, 0, 0, 1, 0, 0], name: string | undefined
   const visibility: boolean[] = []
   let visible = true, property: string | undefined
-  const paint = (item: Instruction): void => { if (visible) output.push({ kind: 'group', matrix, inside: [item] }) }
+  const paint = (item: Instruction): void => { if (visible && intent !== 'validate') output.push({ kind: 'group', matrix, inside: [item] }) }
   let colour = '#000000', path = '', count = 0
   for (const match of latin(stream).matchAll(/%[^\r\n]*|[^\s%]+/g)) {
     const token = match[0]
@@ -38,7 +39,7 @@ export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) 
           return !isRefusal(other) && other.fields.get('/Type') === '/OCMD' ? unsupported() : invalid()
         }
         visibility.push(visible)
-        visible = visible && group[intent]
+        visible = visible && (intent === 'validate' || group[intent])
         property = undefined
       } else if (token !== 'Do') return unsupported()
       else if (visible) {
@@ -91,4 +92,18 @@ export function contents(page: Sheet, resolve: Resolve): Uint8Array | Refusal {
   if (object.stream === undefined) return invalid()
   if (object.fields.has('/F') || object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
   return object.stream
+}
+
+export function checkLayerContent(pages: readonly Sheet[], resolve: Resolve): Refusal | undefined {
+  let remaining = 4 * 1024 * 1024
+  const media = new Map<string, Media>()
+  for (const page of pages) {
+    const stream = contents(page, resolve)
+    if (isRefusal(stream)) return stream
+    remaining -= stream.length
+    if (remaining < 0) return unsupported()
+    const checked = commands(page, resolve, pageImages(page.resources, resolve, media).image, 'validate')
+    if (isRefusal(checked)) return checked
+  }
+  return undefined
 }

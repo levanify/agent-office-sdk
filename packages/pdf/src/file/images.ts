@@ -2,8 +2,7 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { pictureSize, type Instruction, type Media } from '@office/draw'
 import { dictionary, invalid, reference, type Resolve, type Value } from './objects.ts'
 
-export function pageImages(resources: Value | undefined, resolve: Resolve) {
-  const media = new Map<string, Media>()
+export function pageImages(resources: Value | undefined, resolve: Resolve, media = new Map<string, Media>()) {
   const image = (name: string): Instruction | Refusal => {
     const entries = dictionary(resources, resolve)
     if (isRefusal(entries)) return entries

@@ -1,6 +1,7 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
+import { checkLayerContent } from './content.ts'
 import type { Groups } from './optional-content.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
 import { Retarget, SetLinkTarget, type LinkWriter, type PageLink } from '../model/links.ts'
@@ -28,6 +29,10 @@ export interface PdfDraft {
 
 export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: readonly Annotation[], groups: Groups, role: Role, context: Context): PdfDraft | Refusal {
   if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
+  if (groups.size > 0) {
+    const failure = checkLayerContent(pages, file.resolve)
+    if (failure !== undefined) return failure
+  }
   const data = readOutline(file, pages)
   if (isRefusal(data)) return data
   const bodies = baseObjects(file, data.objects)
