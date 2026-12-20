@@ -121,4 +121,4 @@ export const workbooks = new WorkbookFactory<WorkbookEdit>(sheet)
 export type { PivotPage, PivotRow, PivotRows } from './read/pivot-rows.ts'
 export type { ScenarioInfo } from './model/scenario-status.ts'
 export type { PivotInfo } from './model/pivot-status.ts'
-export type { WorkbookEvent, WorkbookHost, WorkbookRange, WorkbookSession } from './sdk/workbook-session.ts'
+export type { WorkbookEvent, WorkbookHost, WorkbookRange, WorkbookSession, WorkbookSources } from './sdk/workbook-session.ts'

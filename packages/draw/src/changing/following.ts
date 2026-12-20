@@ -28,3 +28,23 @@ export function isAnother(link: Link, now: LinkedRange, beside: readonly Link[] 
 }
 export const calledOther = (place: string, now: LinkedRange): Refusal<'unconfirmed'> =>
   refuse('unconfirmed', `The cell behind the number at ${place}, now ${now.at ?? now.address}, has other labels beside and above it than when it was linked, so it may be another number. It says ${now.shown[0]?.[0] ?? ''}. Link the right cell again, or ask a person and then add "oldIsFine": true`)
+
+export interface LinkStatus {
+  readonly id: string
+  readonly at: string
+  readonly artifact: string
+  readonly address: string
+  readonly saved: string
+  readonly revision: number
+  readonly latestRevision?: number
+  readonly latestAddress?: string
+  readonly state: 'not_checked_yet' | 'gone' | 'unconfirmed' | 'changed' | 'current'
+}
+export function linkStatus(context: Pick<Context, 'linked'>, link: Link, at: string, beside: readonly Link[]): LinkStatus {
+  const { id, artifact, address, revision, shown } = link, saved = { id, at, artifact, address, revision, saved: shown }
+  const now = newestOf(context, link)
+  if (now === undefined) return { ...saved, state: 'not_checked_yet' }
+  if (now === 'gone' || isMissing(now)) return { ...saved, state: 'gone' }
+  const state = now.old || isAnother(link, now, beside) ? 'unconfirmed' : saysTheSame(link.mark, now.mark) ? 'current' : 'changed'
+  return { ...saved, latestRevision: now.revision, latestAddress: now.at ?? now.address, state }
+}

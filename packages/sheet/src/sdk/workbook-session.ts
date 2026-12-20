@@ -1,6 +1,6 @@
 import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
 import { isRefusal, LocalSession, refuse, type CellFind, type FilterView, type DuplicateKeys, type SplitFields, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
-import type { FontBook, Pages } from '@office/draw'
+import { linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
@@ -19,6 +19,10 @@ import { pagesAt } from '../read/shown-pages.ts'
 
 type Engine = ArtifactType<'spreadsheet', WorkbookReader, Workbook>
 export type WorkbookHost = SessionHost
+export interface WorkbookSources {
+  readonly outside: readonly { readonly name: string; readonly state: 'cached' }[]
+  readonly links: readonly LinkStatus[]
+}
 export type WorkbookEvent = SessionEvent
 export interface WorkbookRange {
   readonly place: Place
@@ -51,6 +55,15 @@ export class WorkbookSession<Edit extends RawEdit> {
   }
   pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
     return this.#session.reader === undefined ? closed() : rowsBehind(this.#session.reader, this.revision, address, page)
+  }
+  sources(): WorkbookSources | Refusal {
+    const book = this.#session.reader, host = this.#session.host
+    if (book === undefined || host === undefined) return closed()
+    const context = host.context(), links = book.margin.links
+    return {
+      outside: book.outside.map(({ name }) => ({ name, state: 'cached' })),
+      links: links.map((link) => linkStatus(context, link, book.addressOf(link.at) ?? link.id, links)),
+    }
   }
   namedFunctions(): readonly NamedFunction[] | Refusal {
     const book = this.#session.reader
