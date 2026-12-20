@@ -81,14 +81,10 @@ export class Library {
   readonly upload = async (file: Chosen, into: string | undefined): Promise<Uploaded> => {
     const kind = kindOfName(file.name)
     if (kind === undefined) throw new Failure('unsupported', `${file.name} is not an Excel, PowerPoint, Word or CSV file`)
-    const { check } = this.#wire.calls.caller()
     const from = await this.#wire.sendFile(file, into), title = file.name.replace(/\.[^.]+$/, '')
-    check()
     const made = await this.#wire.calls.act('create', { type: kind, title, from, ...(into === undefined ? {} : { in: into }) })
-    check()
     if (made.id !== undefined && !made.existed) this.#note([{ id: made.id, kind, title, parent: made.in }])
     await this.refresh()
-    check()
     return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
   }
   readonly copy = async (entry: Entry, into: string | undefined): Promise<Outcome> => {
