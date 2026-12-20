@@ -9,9 +9,9 @@ You have a report and a copy of the code. Find out whether the report is right, 
 ## Run code only like this
 
 ```bash
-CLOSED node node_modules/vitest/vitest.mjs run packages/sheet/src/model
-CLOSED node packages/checks/run/types.mjs
-CLOSED node packages/checks/run/lint.mjs packages/sheet/src/model
+CLOSED bun packages/checks/factory/runtime/tests.ts packages/sheet/src/model
+CLOSED bun packages/checks/run/types.mjs
+CLOSED bun packages/checks/run/lint.mjs packages/sheet/src/model
 ```
 
 It runs in this folder, without keys and without a network. Read and change files in the usual way. Cases that need the database of the server or Chrome do not run here. The gate runs the first kind for you.

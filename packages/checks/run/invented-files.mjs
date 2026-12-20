@@ -23,7 +23,7 @@ const into = realpathSync(values.into)
 mustBeOutside(into)
 const writer = fileURLToPath(new URL('./write-invented.mjs', import.meta.url))
 const sources = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'checks/run', 'checks/package.json', 'checks/node_modules'].map((part) => join(root, 'packages', part))
-const policy = profile({ folder: into, libraries: join(root, 'node_modules'), node: realpathSync(process.execPath), sources, directories: [join(root, 'packages'), join(root, 'packages/checks')], doors: [] })
+const policy = profile({ folder: into, libraries: join(root, 'node_modules'), runtime: realpathSync(process.execPath), sources, directories: [join(root, 'packages'), join(root, 'packages/checks')], doors: [] })
 const args = ['-p', policy, process.execPath, '--no-env-file', '--no-install', writer, '--into', into, '--small', String(small)]
 const result = spawnSync('/usr/bin/sandbox-exec', args, { cwd: into, env: { HOME: into, TMPDIR: into }, stdio: 'inherit', timeout: 1_800_000 })
 if (result.error) throw result.error

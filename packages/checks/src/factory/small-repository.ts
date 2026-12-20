@@ -21,7 +21,6 @@ process.exitCode = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc
 export const smallFiles: Readonly<Record<string, string>> = {
   'package.json': '{ "name": "small", "type": "module" }\n', '.gitignore': '.env\nnode_modules/\n.local/\n', 'exceptions.json': '[]\n',
   'tsconfig.json': '{ "compilerOptions": { "strict": true, "target": "es2025", "module": "esnext", "moduleResolution": "bundler", "allowImportingTsExtensions": true, "noEmit": true, "skipLibCheck": true, "types": [] }, "include": ["packages/sheet/src", "packages/doc/src"] }\n',
-  'vitest.config.ts': "import { defineConfig } from 'vitest/config'\nexport default defineConfig({ test: { include: ['packages/*/src/**/*.test.ts'], pool: 'threads', maxWorkers: 2 } })\n",
   'packages/checks/run/types.mjs': types, 'packages/checks/run/lint.mjs': lint, 'packages/checks/lint/rules.mjs': "export const forbidden = ['toLocaleUpperCase']\n",
   'packages/checks/run/models.mjs': "import { readFileSync } from 'node:fs'\nprocess.exitCode = readFileSync('test-files/model.txt', 'utf8') === 'a licensed model' ? 0 : 1\n", 'packages/checks/run/round-trip.mjs': '\n',
   'docs/specs.md': '# Specs\n\nAn average leaves empty cells out.\n', 'packages/server/src/access/roles.ts': "export const mayOpen = (role: string): boolean => role !== 'nobody'\n",
@@ -46,7 +45,7 @@ export class SmallRepository {
   private constructor(folder: string) { this.folder = folder }
   static async make(): Promise<SmallRepository> {
     const made = new SmallRepository(await realpath(await mkdtemp(join(tmpdir(), 'small-repository-'))))
-    await cp(join(ourRepository, 'pnpm-lock.yaml'), join(made.folder, 'pnpm-lock.yaml'))
+    await cp(join(ourRepository, 'bun.lock'), join(made.folder, 'bun.lock'))
     await symlink(join(ourRepository, 'node_modules'), join(made.folder, 'node_modules'))
     await writeFile(join(made.folder, '.git-exclude'), 'node_modules\n.git-exclude\n')
     await put(made.folder, smallFiles)

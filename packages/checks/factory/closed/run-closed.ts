@@ -15,16 +15,18 @@ async function quietDoors(): Promise<number> {
   return chosen
 }
 export async function runClosed({ folder, libraries }: Place, command: readonly string[], { minutes = 20, shows = false, database, models }: Allowed = {}): Promise<Ran> {
-  const node = await realpath(dirname(dirname(process.execPath))), closed = join(folder, '.closed'), first = database === undefined ? undefined : await quietDoors(), [program = '', ...args] = command, hook = join(closed, 'own-doors.mjs')
+  const runtime = await realpath(process.execPath), closed = join(folder, '.closed'), first = database === undefined ? undefined : await quietDoors(), [program = '', ...args] = command, hook = join(closed, 'own-doors.mjs')
   await rm(join(closed, 'doors'), { recursive: true, force: true })
   await mkdir(join(closed, 'doors'), { recursive: true })
   if (first !== undefined) await must('cp', [fileURLToPath(new URL('./run/own-doors.mjs', import.meta.url)), hook])
   const doors = first === undefined ? [] : Array.from({ length: doorsOfEach }, (_, i) => first + i), file = `${folder}.sb`
-  await writeFile(file, profile({ folder, libraries, node, doors, ...(database === undefined ? {} : { database: database.port }), ...(models === undefined ? {} : { models: await realpath(models) }) }))
+  await writeFile(file, profile({ folder, libraries, runtime, doors, ...(database === undefined ? {} : { database: database.port }), ...(models === undefined ? {} : { models: await realpath(models) }) }))
   const env = {
-    PATH: `${join(node, 'bin')}:/usr/bin:/bin`, HOME: join(closed, 'home'), TMPDIR: join(closed, 'tmp'), LANG: 'en_US.UTF-8', NO_COLOR: '1', CLOSED: 'yes',
-    ...(first === undefined ? {} : { NODE_OPTIONS: `--import=${hook}`, CLOSED_DOORS: `${first}+${doorsOfEach}`, CLOSED_DOORS_TAKEN: join(closed, 'doors') }),
+    PATH: `${dirname(runtime)}:/usr/bin:/bin`, HOME: join(closed, 'home'), TMPDIR: join(closed, 'tmp'), LANG: 'en_US.UTF-8', NO_COLOR: '1', CLOSED: 'yes',
+    ...(first === undefined ? {} : { CLOSED_DOORS: `${first}+${doorsOfEach}`, CLOSED_DOORS_TAKEN: join(closed, 'doors') }),
     ...(database === undefined ? {} : { OFFICE_TEST_DATABASE: database.owner }),
   }
-  try { return await run('/usr/bin/sandbox-exec', ['-f', file, program, ...args], { in: folder, env, minutes, shows }) } finally { await rm(file, { force: true }) }
+  const flags = ['--no-env-file', '--no-install', ...(first === undefined ? [] : ['--preload', hook])]
+  const invoke = program === 'bun' ? args[0] === 'test' ? [runtime, 'test', ...flags, ...args.slice(1)] : [runtime, ...flags, ...args] : command
+  try { return await run('/usr/bin/sandbox-exec', ['-f', file, ...invoke], { in: folder, env, minutes, shows }) } finally { await rm(file, { force: true }) }
 }

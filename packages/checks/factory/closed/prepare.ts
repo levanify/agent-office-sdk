@@ -5,7 +5,7 @@ import type { Report } from '../reports/form.ts'
 import { freshCopy, type Place } from './fresh-copy.ts'
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
-export const closedCommand = `node ${here('../closed.ts')}`
+export const closedCommand = `bun ${here('../closed.ts')}`
 interface Wanted { readonly repository: string; readonly commit: string; readonly report: Report; readonly file?: string; readonly steps?: 'steps.md' | 'second-look.md' }
 export async function prepare({ repository, commit, report, file, steps = 'steps.md' }: Wanted): Promise<Place> {
   const place = await freshCopy({ repository, commit }), given = join(place.folder, 'given')
