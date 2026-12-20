@@ -20,6 +20,18 @@
       "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
     },
     {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
       "path": "packages/table/src/edits/undo/restore-record.ts",
       "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
     },
@@ -29,19 +41,27 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "12e555611291ec6f488656289315cc8d11e8554487800eccb87e473726749cb3"
+      "digest": "dfb62fe8e9b76205d513205bc87ba3007bf626b9a5a19b4400e9208f8837202f"
     },
     {
       "path": "packages/table/src/model/contact.ts",
       "digest": "dc04c1e8db7f4bcd13424b3e372157d9e345db258edd2088873bc04e8f3c56d4"
     },
     {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "959d8efae18bb665f7ecc2102a624354d69a0d8b44e925946fe04819add4b637"
+      "digest": "182755e905609cc9fc0343eb16006da3d9b8ccd510ffeb56f23442b4796d2d15"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "3efbc9a4659fb12c945e06c08dde83d10c7910f187f526b28707c3564343a3ed"
+      "digest": "1aee25597bb48433ec7c37c8c93334b4549eed2cbf3ef6e57b6662a7ee5ebc0a"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
     },
     {
       "path": "packages/table/src/model/scalar.ts",
@@ -49,11 +69,15 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "c72857d4ddf18ac8357383daf2af5c855238e89900b0d9deacee350f4344dae8"
+      "digest": "467c75d381a7b27e40c07fa342272276d69e61973b4095850525e78acdb20fc3"
     },
     {
       "path": "packages/table/src/read/query.ts",
       "digest": "6936e875ba69ed58ea4feb4bba2e0c8df8b0ff9589d6665280bd0754d00946f3"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "cb67651a6ecf3a1b19714f804460c73c448acabc5388664f27e5a5daa66656e0"
     }
   ],
   "tests": [
@@ -117,7 +141,7 @@
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "09c0c0403b166f4efc7665a9961c9e6447896a24",
+    "build": "d15482b8a93c6b51eaef69f5e800008d6ed939ec",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",

@@ -149,7 +149,7 @@
   "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "09c0c0403b166f4efc7665a9961c9e6447896a24",
+    "build": "d15482b8a93c6b51eaef69f5e800008d6ed939ec",
     "passed": 7,
     "failed": 0,
     "types": "focused strict",

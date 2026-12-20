@@ -1,0 +1,161 @@
+{
+  "id": "RT-13",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-13.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "5135138c1db43be806ae848d7e887435c55bf48ceea25aec436581125fa9a93c"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "1abe55cfdf3601e821550c5eaf9363e772d31430e76d266792c331076d25100d"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "dfb62fe8e9b76205d513205bc87ba3007bf626b9a5a19b4400e9208f8837202f"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "dc04c1e8db7f4bcd13424b3e372157d9e345db258edd2088873bc04e8f3c56d4"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "182755e905609cc9fc0343eb16006da3d9b8ccd510ffeb56f23442b4796d2d15"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "1aee25597bb48433ec7c37c8c93334b4549eed2cbf3ef6e57b6662a7ee5ebc0a"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "a5ece835a89ae782e3229df4cd994edf278c75bcc0d587a98d626f3c72bafdde"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "467c75d381a7b27e40c07fa342272276d69e61973b4095850525e78acdb20fc3"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "6936e875ba69ed58ea4feb4bba2e0c8df8b0ff9589d6665280bd0754d00946f3"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "cb67651a6ecf3a1b19714f804460c73c448acabc5388664f27e5a5daa66656e0"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A02 reopens ordered links and rebuilds reverse membership without copying rows [cap:RT-12] [cap:RT-13]",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d",
+      "covers": [
+        "behavior",
+        "persist",
+        "import",
+        "isolation",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A08 rejects duplicate links, missing targets and deletion of referenced records [cap:RT-12] [cap:RT-13]",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d",
+      "covers": [
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A01 undoes unlink and deletion as one transaction and restores the reverse index [cap:RT-12] [cap:RT-13]",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d",
+      "covers": [
+        "behavior",
+        "undo",
+        "redo"
+      ]
+    }
+  ],
+  "redCommit": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+  "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "results": {
+    "build": "d15482b8a93c6b51eaef69f5e800008d6ed939ec",
+    "passed": 3,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Two-table project and task base with ordered links, reverse membership, deletion refusal, duration lookup and undo.",
+  "limitations": "On-demand typed values, counts and elapsed seconds. No general formula engine, incremental rollup cache, native computed columns or server-side visibility proof.",
+  "dependencies": [
+    "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Add computed column definitions and enforce target visibility through the platform projection.",
+  "red": [
+    {
+      "commit": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A02 reopens ordered links and rebuilds reverse membership without copying rows [cap:RT-12] [cap:RT-13]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d"
+    },
+    {
+      "commit": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A08 rejects duplicate links, missing targets and deletion of referenced records [cap:RT-12] [cap:RT-13]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d"
+    },
+    {
+      "commit": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+      "file": "packages/table/src/read/relations.test.ts",
+      "title": "A01 undoes unlink and deletion as one transaction and restores the reverse index [cap:RT-12] [cap:RT-13]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "ec812710ea4de23a5a5ca46dc7ee0d80e4a510089c38de4ee120a09701bc257d"
+    }
+  ]
+}
