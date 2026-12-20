@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "13b444cc5c73c7714a3c30090aa19fb6d0352361d8675b6c53614724deb72ead"
+      "digest": "2914d5d84b61024d352f382a22302418521f72c29896353f4b1a5b117417caf6"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -42,6 +42,39 @@
       ]
     },
     {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 keeps a competing projection reservation and rechecks permission before the first settings write [cap:HOST-2228]",
+      "digest": "f8eed1b3d9ccc7c21b3288e9a2e34ce020bd71f268cb5a6a4f5bf781e459c93c",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 preserves the old drawing and another settings change during reveal [cap:HOST-2228]",
+      "digest": "f8eed1b3d9ccc7c21b3288e9a2e34ce020bd71f268cb5a6a4f5bf781e459c93c",
+      "covers": [
+        "behavior",
+        "persist",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 keeps a staged drawing when its reservation disappears during recovery [cap:HOST-2228]",
+      "digest": "f8eed1b3d9ccc7c21b3288e9a2e34ce020bd71f268cb5a6a4f5bf781e459c93c",
+      "covers": [
+        "behavior",
+        "persist",
+        "concurrency",
+        "regression"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/excel/managed.test.ts",
       "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
       "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
@@ -74,13 +107,14 @@
     }
   ],
   "results": {
-    "passed": 4,
+    "passed": 7,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup."
+    "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
+    "A competing reservation blocked initial staging. The original drawing survived journal replacement at reveal and a hidden staging candidate survived removal of its reservation. Mode downgrade blocked mutation and another chart stayed independent. Simulated read and write remain separate operations without atomicity across coauthors."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
@@ -107,6 +141,10 @@
     {
       "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
       "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "2b627dccadc57cd2113c75d1ea1695292a6499cb",
+      "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "a9d805f9eeda2ac547be9a36541029d977e6026b",

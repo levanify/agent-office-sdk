@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "13b444cc5c73c7714a3c30090aa19fb6d0352361d8675b6c53614724deb72ead"
+      "digest": "2914d5d84b61024d352f382a22302418521f72c29896353f4b1a5b117417caf6"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -46,12 +46,13 @@
     {
       "file": "packages/office-addins/src/model/image.test.ts",
       "title": "H09 refuses incomplete or corrupt images before Excel settings or staging [cap:HOST-2216]",
-      "digest": "58ea8169b3ea028f3e91ce49f92f6237e6488817a0b7ef82cc911bf50f2d9bf3",
+      "digest": "3db8a5dba79750b169912b36552e4145b8b65d150c9b7677126d83be8ea889ed",
       "covers": [
         "behavior",
         "invalid",
         "boundary",
-        "regression"
+        "regression",
+        "persist"
       ]
     },
     {
@@ -75,7 +76,7 @@
   "artifacts": [
     "Image fill and signed source model",
     "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
-    "Excel refused damaged images before journal and shape creation. A two-chunk one-pixel PNG reached the image adapter unchanged. No pixel-stream decoding claim."
+    "Excel refused damaged images before journal and shape creation. A two-chunk one-pixel PNG reached the image adapter unchanged and reopened as a complete projection. No pixel-stream decoding claim."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",

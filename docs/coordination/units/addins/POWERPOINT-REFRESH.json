@@ -50,7 +50,7 @@
     {
       "file": "packages/office-addins/src/model/image.test.ts",
       "title": "L07 refuses incomplete or corrupt PNG fills before PowerPoint approval or mutation [cap:POWERPOINT-REFRESH]",
-      "digest": "58ea8169b3ea028f3e91ce49f92f6237e6488817a0b7ef82cc911bf50f2d9bf3",
+      "digest": "3db8a5dba79750b169912b36552e4145b8b65d150c9b7677126d83be8ea889ed",
       "covers": [
         "behavior",
         "invalid",
