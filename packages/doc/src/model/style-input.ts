@@ -2,7 +2,7 @@ import { element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { colourIn, highlightColour, highlightNames, type Theme } from './theme.ts'
 import { child } from '@office/ooxml'
-import { drop, put, setOrDrop, setting, twips } from './tree.ts'
+import { drop, put, setOrDrop, setting, twips, wholeOf } from './tree.ts'
 
 export const themeColours = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const
 const inFile: ReadonlyMap<string, string> = new Map([['dark1', 'text1'], ['light1', 'background1'], ['dark2', 'text2'], ['light2', 'background2']])
@@ -78,6 +78,7 @@ export const ParagraphStyleInput = z.strictObject({
   firstLine: points.nullable().optional().describe('How far the first line stands after that'), rightToLeft: z.boolean().nullable().optional(),
   widowControl: z.boolean().nullable().optional().describe('Keep the first two and last two lines together across a page or column break'),
   keepWithNext: z.boolean().nullable().optional(), keepLinesTogether: z.boolean().nullable().optional(), startOnNewPage: z.boolean().nullable().optional(),
+  lineLeft: LineInput.nullable().optional(), lineRight: LineInput.nullable().optional(), lineBetween: LineInput.nullable().optional(),
   fill: ColourInput.nullable().optional(), lineBelow: LineInput.nullable().optional(), lineAbove: LineInput.nullable().optional(),
 })
 export type ParagraphStyleInput = z.infer<typeof ParagraphStyleInput>
@@ -89,7 +90,7 @@ const merged = (settings: Element, name: string, changes: Readonly<Record<string
 const wide = (value: number | null): number | undefined => (value === null ? undefined : twips(value))
 const dashes = { solid: 'single', double: 'double', dotted: 'dotted', dashed: 'dashed' } as const
 export const lineElement = (name: string, line: LineInput, theme: Theme, space?: number): Element =>
-  line === 'none' ? element(name, { 'w:val': 'nil' }) : element(name, { 'w:val': dashes[line.dash ?? 'solid'], 'w:sz': Math.round((line.width ?? 0.5) * 8), 'w:space': space ?? 0, ...(line.colour === undefined ? { 'w:color': 'auto' } : colourAttributes(theme, line.colour, 'border')) })
+  line === 'none' ? element(name, { 'w:val': 'nil', 'w:space': space }) : element(name, { 'w:val': dashes[line.dash ?? 'solid'], 'w:sz': Math.round((line.width ?? 0.5) * 8), 'w:space': space ?? 0, ...(line.colour === undefined ? { 'w:color': 'auto' } : colourAttributes(theme, line.colour, 'border')) })
 
 export function withParagraphStyle(settings: Element, style: ParagraphStyleInput, theme: Theme): Element {
   let next = setOrDrop(settings, 'w:jc', typeof style.align === 'string' ? alignments[style.align] : style.align)
@@ -111,9 +112,16 @@ export function withParagraphStyle(settings: Element, style: ParagraphStyleInput
     })
   }
   if (style.fill !== undefined) next = style.fill === null ? drop(next, 'w:shd') : put(next, shading(theme, style.fill))
-  for (const [name, line] of [['w:top', style.lineAbove], ['w:bottom', style.lineBelow]] as const) {
+  for (const [name, line] of [
+    ['w:top', style.lineAbove], ['w:left', style.lineLeft], ['w:bottom', style.lineBelow], ['w:right', style.lineRight], ['w:between', style.lineBetween],
+  ] as const) {
     if (line === undefined) continue
-    const before = child(next, 'w:pBdr') ?? element('w:pBdr'), borders = line === null ? drop(before, name) : put(before, lineElement(name, line, theme, 4))
+    const before = child(next, 'w:pBdr') ?? element('w:pBdr')
+    const alias = name === 'w:left' ? 'w:start' : name === 'w:right' ? 'w:end' : undefined
+    const edges = alias === undefined ? before : drop(before, alias)
+    const side = alias === undefined ? undefined : child(before, alias) ?? child(before, name)
+    const space = line === 'none' ? wholeOf(side?.attributes['w:space']) : 4
+    const borders = line === null ? drop(edges, name) : put(edges, lineElement(name, line, theme, space))
     next = borders.children.length === 0 ? drop(next, 'w:pBdr') : put(next, borders)
   }
   return next
