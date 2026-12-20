@@ -226,6 +226,16 @@ export const rules = [
     right: ['export function Bar({ host }: Open): ReactNode { const title = usePartOfFile(host, (view) => view.reader.title); return <p>{title}</p> }', 'export function Bar({ host }: Open): ReactNode { const names = useRead(host, ({ reader }) => reader.names.map((n) => n.name)); return <p>{names.join()}</p> }', 'export function Bar({ host }: Open): ReactNode { return <button onClick={() => { tell(host.view().reader) }} /> }', 'export function Bar({ view }: Open): ReactNode { const add = (): void => { view.edit(view.sheet.name) }; return <Press onPress={add} /> }', ['packages/sheet/src/editor/cell-words.ts', 'export const title = (view: View): string => view.reader.title']] },
   { id: 'one-door', stops: 'Reaching the database, the network or a hosting company from anywhere',
     visit: (n, { file }) => { const at = find(file); if (!at || at.loose || isTest(file)) return
+      if (ts.isElementAccessExpression(n) && isText(n.argumentExpression) && n.argumentExpression.text === 'Bun') return 'Use the direct Bun capability at its host boundary'
+      if (ts.isIdentifier(n) && n.text === 'Bun') {
+        const parent = n.parent
+        const capability = ts.isPropertyAccessExpression(parent) && parent.expression === n ? parent.name.text :
+          ts.isQualifiedName(parent) && parent.left === n ? parent.right.text : undefined
+        if (!capability) return 'Use a named Bun capability at its host boundary. Do not alias the runtime'
+        if (['SQL', 'ReservedSQL'].includes(capability)) {
+          if (!file.startsWith('packages/server/src/store/db/')) return 'Only server/store/db can use the Bun SQL client'
+        } else if (!file.startsWith('packages/server/src/deploy/') || !['serve', 'file', 'build', 'resolveSync', 'Server', 'ServerWebSocket'].includes(capability)) return 'Bun file, worker and server effects belong in server/deploy'
+      }
       const what = importedFrom(n), doors = [[/^(pg|postgres|kysely|drizzle-orm)(\/|$)/, at.database, 'Only server/store/db reaches the database. A table or a change across tables lists its queries, and store/db runs them'], [/^(@supabase\/|@cloudflare\/|cloudflare:|wrangler)/, at.host, 'Only server/access and server/deploy name a hosting company, so we can leave it'], [/^stripe(\/|$)/, at.payment, 'Only server/plans talks about payment'], [/^react(-dom)?(\/|$)/, at.runs === 'browser' || isEditor(file) || owner(file) === 'react', 'Only editor/ and the react package use React'], [/^node:/, at.runs === 'server', 'An engine uses no files and no network. Pass in what it needs']]
       for (const [door, open, message] of doors) if (what !== undefined && door.test(what) && !open) return message
       const library = what === undefined || /^(\.|node:|@office\/)/.test(what) ? undefined : what.split('/').slice(0, what.startsWith('@') ? 2 : 1).join('/')
