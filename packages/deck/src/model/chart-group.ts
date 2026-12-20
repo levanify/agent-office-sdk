@@ -4,17 +4,16 @@ import { newGroup, newPresetShape, newTextBox } from './new-shape.ts'
 import { withBody } from './new-slide.ts'
 import { plain, type Box, type ShapePosition } from './position.ts'
 import { withWholeLook } from './shape-look.ts'
-import { everyShape, numberOfShape } from './shape-tree.ts'
+import { shapeNumbers } from './shape-tree.ts'
 import { withParagraphStyle, withTextStyle } from './style-input.ts'
 import { newShapeId } from './targets.ts'
 import { changeParagraphs, changeRuns, replaceWhole } from './text-body.ts'
 
 export function chartGroup(tree: Element | undefined, context: Context, name: string, position: ShapePosition) {
-  const used = new Set(everyShape(tree).map((s) => numberOfShape(s.element))), shapes: Element[] = []
-  let number = 1
+  const next = shapeNumbers(tree), shapes: Element[] = []
   const identity = () => {
-    do { number++ } while (used.has(String(number)))
-    return { id: newShapeId(context), number }
+    const id = newShapeId(context)
+    return { id, number: next(id) }
   }
   const part = (title: string, box: Box, fill: string | undefined, text: string, preset = 'rect', colour = fill === undefined ? '#18354A' : '#FFFFFF') => {
     const start = { ...identity(), name: name + ' / ' + title, position: plain(box), description: undefined }
