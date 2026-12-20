@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/draw/src/charts/change-look.ts",
-      "digest": "f925daa565839f571e6c40035d0beff5dc4460b80a65980be40172e3880915ed"
+      "digest": "88a95b58abf115b247214bc8f8e7abcaf6369aefa5b7e6048b51431de4ae3ec7"
     },
     {
       "path": "packages/draw/src/charts/draw-lines.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "b5374b2e9c220d2b1cb3fb07d243d299a4a6b9804911c2faec384cee77ab6f31"
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
@@ -89,5 +89,12 @@
     "passed": 174,
     "failed": 0,
     "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
   }
 }

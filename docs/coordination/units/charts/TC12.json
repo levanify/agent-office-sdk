@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/change-look.ts",
-      "digest": "f925daa565839f571e6c40035d0beff5dc4460b80a65980be40172e3880915ed"
+      "digest": "88a95b58abf115b247214bc8f8e7abcaf6369aefa5b7e6048b51431de4ae3ec7"
     },
     {
       "path": "packages/draw/src/charts/chart-spec.ts",
-      "digest": "529330a9b34c982852baf7c3d550c354d48b2fb7f63b963de8760b00472a3b46"
+      "digest": "3973ee7e3344f624a2a71f2afae23489dc286f55000c1a1f5821d752c4dff589"
     },
     {
       "path": "packages/draw/src/charts/derived.ts",
@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/draw/src/charts/memory.ts",
-      "digest": "646d9af669dcad6b115fa5ec40fea2b9c58a3ec733a1d7218494edb83321b00b"
+      "digest": "eb86a8aa958664bef36f8f9a2ff2bcc9eb1270b05e8d0f7969d09ec909043a30"
     },
     {
       "path": "packages/draw/src/charts/read-chart.ts",
-      "digest": "51653a51075fcf943ff7457aa6d36243c1cce03ec0652d1bea3ec1d64a529f48"
+      "digest": "c1845f71e27ec0ab58e26a2ab4c847aa2a067db57f148a169b508aa7fd7fb238"
     },
     {
       "path": "packages/draw/src/charts/slice-pin.ts",
@@ -33,11 +33,11 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "b5374b2e9c220d2b1cb3fb07d243d299a4a6b9804911c2faec384cee77ab6f31"
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
-      "digest": "8b5880eb5250385675b86e29986c656d8c05d4dbe1cabf30181a46301ee822c2"
+      "digest": "7628a4a9bbb23cbda4522cc1aa5f8057dc124fa18b22365fbeb77162f7a6a8a4"
     },
     {
       "path": "packages/draw/src/edits/chart/set-chart-style.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "6e8c356ee64fb784a36acc4196625b371033488b24ef1ef5b0d6ccd1030cc8c6"
+      "digest": "107b8534836b8af08db4a1d74cf78111c367f682fd72c36021e194f4e14c51ba"
     },
     {
       "path": "packages/draw/src/charts/chart.ts",
@@ -234,5 +234,12 @@
     "passed": 174,
     "failed": 0,
     "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
   }
 }

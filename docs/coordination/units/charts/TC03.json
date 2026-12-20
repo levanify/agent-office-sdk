@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "6e8c356ee64fb784a36acc4196625b371033488b24ef1ef5b0d6ccd1030cc8c6"
+      "digest": "107b8534836b8af08db4a1d74cf78111c367f682fd72c36021e194f4e14c51ba"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
-      "digest": "bbfb0c43fc60a38bf347ca0aae00c780f451e7526f756b5400d7ce49582ff5bd"
+      "digest": "4d6d1098d8719d67cef7d59913cc76fda7207ac5460c327a84246aedbfbb65fa"
     },
     {
       "path": "packages/draw/src/charts/defaults.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "b5374b2e9c220d2b1cb3fb07d243d299a4a6b9804911c2faec384cee77ab6f31"
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
     },
     {
       "path": "packages/draw/src/charts/find-in-chart.ts",
@@ -266,5 +266,12 @@
     "passed": 174,
     "failed": 0,
     "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
   }
 }
