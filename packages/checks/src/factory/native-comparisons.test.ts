@@ -19,11 +19,11 @@ it('M04 inspects every native result even when both receipt summaries agree', as
       await verifyProof(repo.folder, { id, stage: 'partial', sources: [], tests: [], receipts: [{ kind, report: { path: receipt, digest: fingerprint(report) } }] }, retained)
     }
     await compare([observation])
-    await expect(compare([{ ...observation, actual: '110' }])).rejects.toThrow(/comparison/)
-    await expect(compare([{ ...observation, actual: 111 }])).rejects.toThrow(/comparison/)
-    await expect(compare([observation, observation])).rejects.toThrow(/duplicate/)
-    await expect(compare([observation], 'FN-DECIMAL')).rejects.toThrow(/comparison/)
-    await expect(compare([observation], id, [fingerprint('previous reference')])).rejects.toThrow(/lost/)
+    await expect(compare([{ ...observation, actual: '110' }])).rejects.toMatchObject({ reason: 'value' })
+    await expect(compare([{ ...observation, actual: 111 }])).rejects.toMatchObject({ reason: 'value' })
+    await expect(compare([observation, observation])).rejects.toMatchObject({ reason: 'duplicate' })
+    await expect(compare([observation], 'FN-DECIMAL')).rejects.toMatchObject({ reason: 'set' })
+    await expect(compare([observation], id, [fingerprint('previous reference')])).rejects.toMatchObject({ reason: 'lost' })
     await expect(compare([])).rejects.toThrow()
   } finally {
     await repo.remove()

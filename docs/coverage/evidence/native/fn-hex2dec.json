@@ -1,0 +1,14 @@
+{
+  "id": "FN-HEX2DEC",
+  "kind": "native",
+  "build": "1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-hex2dec-cases.json",
+  "digest": "e01b07dd029a68a1b6594f972993d273a379ba74fb8bd6d7131a9e7eb5992fbc"
+}

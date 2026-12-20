@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { must, run } from '../closed/programs.ts'
 import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
+import { NativeMismatch, references } from './native.ts'
 import { fingerprint } from './catalog.ts'
 
 const words = z.string().trim().min(1)
@@ -42,7 +43,8 @@ async function artifact(repository: string, path: string, hash: string): Promise
   if (fingerprint(content) !== hash || content.trim() === '') throw new Error(path + ' empty or stale evidence')
   return content
 }
-export async function verifyProof(repository: string, claim: Claim): Promise<void> {
+export async function verifyProof(repository: string, claim: Claim, retained: readonly string[] = []): Promise<void> {
+  const observed = new Set<string>()
   for (const { kind, report } of claim.receipts) {
     const text = await artifact(repository, report.path, report.digest), result = evidence.parse(JSON.parse(text))
     if (result.id !== claim.id || result.kind !== kind) throw new Error(report.path + ' wrong capability or stage')
@@ -65,10 +67,12 @@ export async function verifyProof(repository: string, claim: Claim): Promise<voi
       if (!claim.sources.some(({ path }) => after.includes(path))) throw new Error(report.path + ' missing subsequent implementation')
     } else {
       if (result.actual !== result.expected || result.path === report.path) throw new Error(report.path + ' unsuccessful comparison')
-      await artifact(repository, result.path, result.digest)
+      const body = await artifact(repository, result.path, result.digest)
+      if (kind === 'native') for (const reference of references(result, body)) observed.add(reference)
       for (const source of claim.sources) if (fingerprint(await atBuild(source.path)) !== source.digest) throw new Error(source.path + ' changed after evidence build')
     }
   }
+  if (retained.some((reference) => !observed.has(reference))) throw new NativeMismatch('lost', claim.id + ' lost native comparison')
 }
 
 interface Coverage { readonly id: string; readonly file: string; readonly title: string; readonly covers: readonly string[] }

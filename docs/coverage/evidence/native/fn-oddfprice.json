@@ -1,0 +1,14 @@
+{
+  "id": "FN-ODDFPRICE",
+  "kind": "native",
+  "build": "1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+  "run": "excel-local-synthetic",
+  "fixture": "coupons, finance",
+  "expected": "195 matched",
+  "actual": "195 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-oddfprice-cases.json",
+  "digest": "3a1bd54eae7d1c6fc04844407375b8199990e9958be4acbd3c16a4fc691623f8"
+}

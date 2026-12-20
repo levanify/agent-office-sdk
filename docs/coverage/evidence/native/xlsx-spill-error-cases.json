@@ -1,0 +1,7 @@
+{"id":"XLSX-SPILL-ERROR","build":"1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+"rows":[
+{"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"A1","operation":"_xlfn.SEQUENCE(3)","expected":"#SPILL!","actual":"#SPILL!"},
+{"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"E1","operation":"_xlfn.SEQUENCE(2,3)","expected":"#SPILL!","actual":"#SPILL!"},
+{"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"G2","operation":"blocking cell","expected":8,"actual":8},
+{"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"A3","operation":"blocking cell","expected":99,"actual":99},
+{"fixture":"blocked","input":"e68dcf96a6c2dc385c0d4a4acfebddca81bbf3b55e1d47073b44365af3e03114","saved":"308261fe108cfa59a1bbf4fce7b28d4e200faf60cddcea7f599eeb9930b122c7","at":"K1","operation":"6*7","expected":42,"actual":42}]}

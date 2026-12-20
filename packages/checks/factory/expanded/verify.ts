@@ -62,9 +62,12 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     claims.filter((c) => bySpec.get(c.id)?.family === 'Formula').map((c) => c.id),
   ))
   for (const one of ran ?? []) if (!/^[A-Z]\d{2} /.test(one.title)) errors.push(one.file + ' missing capability on ' + one.title)
+  const native = z.record(z.string(), z.array(z.string().regex(/^[a-f0-9]{64}$/)).nonempty())
+  const comparisons = native.parse(JSON.parse(await original(repository, 'native-history.json')))
+  for (const id of Object.keys(comparisons)) if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
   for (const claim of claims) {
     errors.push(...bindingErrors(claim, changed, retained))
-    await verifyProof(repository, claim)
+    await verifyProof(repository, claim, comparisons[claim.id])
   }
   const byId = new Map(claims.map((one) => [one.id, one]))
   const ledger = specs.map((spec) => {

@@ -1,0 +1,14 @@
+{
+  "id": "FN-BIN2OCT",
+  "kind": "native",
+  "build": "1e7aab567db96d7d0a1d7873ae6090fc61e7fecb",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bin2oct-cases.json",
+  "digest": "09f71a24303cad53b056e41eaf3db6fef09b6a8eb7db50f476ce0de9142f7717"
+}
