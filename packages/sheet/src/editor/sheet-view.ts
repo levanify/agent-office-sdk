@@ -1,3 +1,4 @@
+import { whySelection } from './selection-rules.ts'
 import { PersonalFilters, type PersonalFilter } from './personal-filters.ts'
 import type { Draft, FileHost, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
@@ -211,6 +212,10 @@ export class SheetView {
   readonly send = (event: EditorEvent): void => {
     const before = this.#state, after = sheetEditor.step(before, event)
     if (after === before) return
+    if (event.kind === 'choose') {
+      const reason = whySelection(this.book, this.sheet, after.choice)
+      if (reason !== undefined) { this.say(reason); return }
+    }
     this.#state = after
     const field = fieldOf(after), sheetChanged = after.sheet !== before.sheet
     if (sheetChanged) this.#keep(before)
