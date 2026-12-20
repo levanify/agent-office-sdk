@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "71b345322effcda3ef388d332fb571b10da647d767cf7673ee8806ae678c5cbf"
+      "digest": "96dce4a49c4ad1d3ea1e0488a7815fb721b9aab84785320003e617fb9174473a"
     },
     {
       "path": "packages/pdf/src/file/images.ts",
@@ -37,11 +37,11 @@
     },
     {
       "path": "packages/pdf/src/file/save-pdf.ts",
-      "digest": "3460ad6608e463d070c2d0be5338126f730d3d7e548c9873061dbce285abbba5"
+      "digest": "302605037bd79721427d7386181c0a4c95a3d57c3db5a717d7435f6b881ac5c5"
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
-      "digest": "c7d99d1151af70967c33947a8c4c62f98a542e7bc005ebd3c9a7ce9d588beaec"
+      "digest": "13d2b02bba93d7cf0ec632fab0e21440620915b23f09daf896ace86f18a03330"
     },
     {
       "path": "packages/pdf/src/model/layers.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "2c9b9dba29b981bf2f3a7d71211339fee4f9856550c511ecbe6f9ba94722f039"
+      "digest": "cf71f8eb3b9ec407e798f778c849b6c311353c22a6abc0dad85331e87c30caa0"
     }
   ],
   "tests": [
@@ -162,7 +162,7 @@
   ],
   "redCommit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
-  "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+  "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
   "results": [
     "Four cases failed before and passed after. Two separate malformed draft cases failed before draft validation and passed after.",
     "27/27 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -263,5 +263,30 @@
         "packages/pdf/src/file/layer-visibility.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+    "sourceDigests": {
+      "packages/pdf/src/edits/layers/set-layer.ts": "b4a14c9f0149bd1d98d70dba76b471b0d59c3b0a486126971f53a65bd19585f5",
+      "packages/pdf/src/file/content.ts": "e99182574df3d1cd55c991d297897bad9643580626d57fb722091bbada999649",
+      "packages/pdf/src/file/draft.ts": "71b345322effcda3ef388d332fb571b10da647d767cf7673ee8806ae678c5cbf",
+      "packages/pdf/src/file/images.ts": "b4aaedc70c8f3c47123c154be30f29ff0477e720f9b2b21d7e7ad94c350ab592",
+      "packages/pdf/src/file/optional-content.ts": "497ef0ef72b1870f649e4e582410873fcac39cac95989d1709f97cc3540e31a8",
+      "packages/pdf/src/file/outlines.ts": "166e2b028b91aab91e3992805d5baa2470e0d7ec107de817d6a4896947f40966",
+      "packages/pdf/src/file/page-tree.ts": "41c7e468d16655079883dacff83a2f07063ee2978e6c9534255ff26351ce4a70",
+      "packages/pdf/src/file/pdf-string.ts": "a62bf9c71904be549dc8eb60daa86864c9f862c81fc4897daf167d14cc0d6043",
+      "packages/pdf/src/file/save-pdf.ts": "3460ad6608e463d070c2d0be5338126f730d3d7e548c9873061dbce285abbba5",
+      "packages/pdf/src/layout/render-page.ts": "c7d99d1151af70967c33947a8c4c62f98a542e7bc005ebd3c9a7ce9d588beaec",
+      "packages/pdf/src/model/layers.ts": "888d93a5e74a5a10048e0be516860a5d6b29a4fa88c63277c4dbdb687293c2a4",
+      "packages/pdf/src/public.ts": "2c9b9dba29b981bf2f3a7d71211339fee4f9856550c511ecbe6f9ba94722f039"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/layer-visibility.test.ts": "c0aae7a64d0327eb1a7055a4cb274b3669bddd1d094b42a2c5d8d679e04e7542",
+      "packages/pdf/src/file/layer-draft.test.ts": "e4efd78462f211318f39056e0016a2d97d9b3ce19d15ec0a19a9f227ed2a782c"
+    }
+  },
+  "regression": {
+    "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+    "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }
