@@ -30,8 +30,11 @@ interface RoleData {
   readonly calculation: 'settled'
 }
 
-export type GroupCommand = GroupIntent & { readonly sourceRevision: number } & (
-  { readonly operation: 'excel.revert' } | { readonly operation: 'excel.publish' | 'excel.refresh'; readonly data: RoleData }
+type Revert = Extract<GroupIntent, { readonly operation: 'excel.revert' }>
+type Identifiers = Pick<Revert['source'], 'instance' | 'sheet' | 'binding' | 'chart' | 'revision'>
+export type GroupCommand = { readonly sourceRevision: number } & (
+  | (Omit<Revert, 'source'> & { readonly source: Identifiers })
+  | (Exclude<GroupIntent, Revert> & { readonly data: RoleData })
 )
 
 export function roleData(source: Mapped): RoleData | Refusal {

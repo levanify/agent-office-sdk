@@ -17,3 +17,7 @@ Use the adapter's bounded reads. Never publish, contact another tenant or retain
 ## Additional regression
 
 Host authority time must never move backwards during a grant. Revoke discovery and prevent subsequent reads or writes if a provider returns an older timestamp, including a time still inside the original interval. Use one monotonic observation per approval, with no global clock.
+
+## Confirming the approved mapping
+
+Follow [XL02](XL02.md) during reservation and settings acknowledgement. If another pane binds an independent chart to the reserved ID, preserve its definition and refuse the pending request without returning cell data. Approval must remain live through the second host write and final acknowledgement. A duplicate invocation observes the same refusal without repeating a write. Keep this local result separate from transport and native proof.

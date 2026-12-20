@@ -5,19 +5,23 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
+    },
+    {
+      "path": "packages/office-addins/src/model/png.ts",
+      "digest": "90d5ba553138991e20ed6000996d9ee002663dad9fe51564bf5a3b6c76c9a6cf"
     }
   ],
   "tests": [
@@ -42,16 +46,75 @@
         "discover",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/model/image.test.ts",
+      "title": "L07 refuses incomplete or corrupt PNG fills before PowerPoint approval or mutation [cap:POWERPOINT-REFRESH]",
+      "digest": "3db8a5dba79750b169912b36552e4145b8b65d150c9b7677126d83be8ea889ed",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/png.test.ts",
+      "title": "H09 keeps empty PNG data chunks contiguous with the rest of the image [cap:HOST-2216] [cap:POWERPOINT-REFRESH]",
+      "digest": "4e0fe98154680d3beb06c462834188927d2d33f320527d853fcd71e90603105b",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/confirmation.test.ts",
+      "title": "L07 blocks image fills after a PowerPoint binding disappears or duplicates during lookup [cap:POWERPOINT-REFRESH]",
+      "digest": "c0d77b9e42ec859692584193ea18409e7fb2dc6bb5cc1a3d722b22411b8ac522",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/parent.test.ts",
+      "title": "L07 refuses a PowerPoint binding with the same shape ID on a different slide [cap:POWERPOINT-REFRESH]",
+      "digest": "7691b7ffa0ea95c60a30ab97aab8591ec6b044ae1483be65cf7c65bd87743a2d",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/parent.test.ts",
+      "title": "L07 rechecks the active PowerPoint slide during binding lookup before any fill [cap:POWERPOINT-REFRESH]",
+      "digest": "7691b7ffa0ea95c60a30ab97aab8591ec6b044ae1483be65cf7c65bd87743a2d",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 7,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
+    "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
+    "A binding resolved to a shape with an identical ID on another slide. Refused a mismatched parent, an unverified proxy, duplicate binding IDs and a slide change at lookup. One verified local fill succeeded.",
+    "PowerPoint approval and direct refresh refuse damaged local images. A checksummed one-pixel PNG with two IDAT chunks was delivered unchanged. Compressed stream framing only, no native rendering claim.",
+    "Synthetic repair checked fresh binding IDs and parent slide after adding. No receipt on missing, duplicate or redirected link. A fresh pane refreshed a confirmed link. Missing and duplicate IDs at lookup prevented a fill.",
     "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
@@ -77,6 +140,22 @@
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "cfbd7b83b1642d848c0d6ee71327dbe5130bb884",
+      "assertion": "AssertionError: expected true to be false for a note inside IDAT after a leading empty chunk."
+    },
+    {
+      "commit": "db81d36d69eaa3d051aaa00a90126c7072802beb",
+      "assertion": "AssertionError: expected { slide: '256', shape: '7', …(1) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
+      "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'invalid' }"
+    },
+    {
+      "commit": "cb2ecf7306a3d4bf3f799e4c8c2cf8c6f43e1a46",
+      "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

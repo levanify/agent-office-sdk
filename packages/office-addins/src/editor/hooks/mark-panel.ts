@@ -12,16 +12,34 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   panel.hidden = true
   container.after(panel)
   let styles = new MarkStyles(), plan: Plot | undefined, selected: string | undefined
+  const active = () => container.querySelector<SVGRectElement>('rect[aria-pressed="true"]')
+  const clear = () => {
+    active()?.setAttribute('aria-pressed', 'false')
+    selected = undefined
+    warning.textContent = ''
+    heading.textContent = ''
+    label.value = ''
+    color.value = ''
+    panel.hidden = true
+  }
+  const inspect = () => {
+    const mark = plan?.marks.find((item) => item.id === selected)
+    if (!mark) return clear()
+    panel.hidden = false
+    const current = styles.appearance(mark)
+    label.value = current.label
+    color.value = current.color
+    heading.textContent = mark.label + ' · Value ' + String(mark.value)
+    warning.textContent = ''
+  }
   const activate = (node: EventTarget | null) => {
     if (!(node instanceof SVGElement)) return
     const target = node.closest('rect'), id = target?.dataset['id']
     if (!target || id === undefined || id === '') return
+    active()?.setAttribute('aria-pressed', 'false')
+    target.setAttribute('aria-pressed', 'true')
     selected = id
-    label.value = target.getAttribute('aria-label') ?? ''
-    color.value = target.getAttribute('fill') ?? ''
-    heading.textContent = 'Value ' + (target.dataset['value'] ?? '')
-    warning.textContent = ''
-    panel.hidden = false
+    inspect()
     label.focus()
   }
   life.listen<HTMLElementEventMap, 'click'>(container, 'click', (event) => activate(event.target))
@@ -29,6 +47,13 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
     if (event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     activate(event.target)
+  })
+  life.listen<HTMLElementEventMap, 'keydown'>(panel, 'keydown', (event) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    const target = active()
+    clear()
+    target?.focus()
   })
   const button = (text: string, action: () => void) => {
     const element = document.createElement('button')
@@ -51,19 +76,15 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   return {
     reset(keepStyles = false) {
       if (!keepStyles) styles = new MarkStyles()
-      warning.textContent = ''
-      heading.textContent = ''
-      label.value = ''
-      color.value = ''
-      selected = undefined
-      panel.hidden = true
+      clear()
     },
-    show(plot: Plot | undefined) {
+    show(plot: Plot | undefined, refreshed = false) {
+      if (refreshed) styles.retain(plot)
       plan = plot
       undo.disabled = !styles.canUndo
       redo.disabled = !styles.canRedo
-      panel.hidden = !plot?.marks.some((mark) => mark.id === selected)
-      return styles
+      inspect()
+      return { styles, selected }
     },
   }
 }

@@ -9,26 +9,96 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "362195c3d69d103468c207cef9358b99999d3f589b5de6077239e78f15ec716f"
+      "digest": "c7f749ba4f2e3080b0ae82ff9032f43e42dc166c7c340ff072ce59f7972e6dce"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L02 rejects mappings changed during the bounds or contents batch on reopen and bind retry [cap:XL02]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "persist",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 leaves a replacement mapping intact when ownership changes during detach [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "isolation",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 withholds an inverse when a detach leaves or replaces a setting [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L01 refuses a missing or redirected reservation and permission loss before saving [cap:XL02]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "permissions",
+        "invalid",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L02 preserves a competing definition on an approved bind and replays the same refusal [cap:XL02] [cap:EXCEL-BINDRANGE]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L02 confirms a settings write before returning a mapping and keeps completed retries idempotent [cap:XL02]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "concurrency"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/workbook.test.ts",
       "title": "L02 follows renamed and growing sources by binding across reopen [cap:XL02]",
@@ -87,12 +157,14 @@
     }
   ],
   "results": {
-    "passed": 6,
+    "passed": 12,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Changing ownership at geometry or values blocked stale reads and undo. No inverse for retained settings or a replacement at acknowledgement. A new pane still saw the independent chart.",
+    "Rechecked the reserved binding and its target, blocked redirected and missing reservations or permission loss, preserved another writer and withheld success for a lost or replaced setting. One successful bind was replayed without another write and reopened in a fresh pane.",
     "Serialized mapping stored separately from synthetic host range. New pane sees Results!A1:B4 after growth and reordered headers. Binding deletion preserves the definition."
   ],
   "limitations": [
@@ -116,6 +188,14 @@
     "run": "XL02-redo-red"
   },
   "redHistory": [
+    {
+      "commit": "a4feb291dd1c4431af5ed9f1b48aee35be7c3d97",
+      "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "761c6fdcdd7f9182d49bfb1879e9a4bbb0ba6e25",
+      "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }"
+    },
     {
       "commit": "7fc6335d5fbc7b97d889b8da66aa9c4828fbabe4",
       "assertion": "Expected canBind true on ExcelApi 1.4. Capability absent and pane.bind unavailable."

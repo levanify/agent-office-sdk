@@ -1,11 +1,13 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
-import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
+import { approvedReads, type HostProvider } from '../model/read-lease.ts'
 import { definition, type Mapped } from '../model/source.ts'
+import { connected, type Connected } from './events.ts'
 import { settled } from './bindings.ts'
 import type { ExcelRuntime } from './excel.ts'
 
 export interface Comparison {
-  readonly mode: 'manual'
+  readonly mode: 'manual' | 'automatic'
   readonly state: 'initial' | 'changed' | 'unchanged' | 'stale'
   readonly sequence: number
   readonly affected: readonly string[]
@@ -13,7 +15,7 @@ export interface Comparison {
 
 export interface Reconciliation {
   readonly canReconcile: boolean
-  readonly approveReconcile: (provider: HostProvider, source: unknown) => ReadLease<Comparison> | Refusal
+  readonly approveReconcile: (provider: HostProvider, source: unknown) => Connected | Refusal
 }
 
 function roles({ snapshot, keyColumn, valueColumns }: Mapped) {
@@ -25,7 +27,7 @@ function roles({ snapshot, keyColumn, valueColumns }: Mapped) {
   })
 }
 
-export function reconciliation(runtime: ExcelRuntime, supported: boolean): Reconciliation {
+export function reconciliation(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean): Reconciliation {
   return {
     canReconcile: supported,
     approveReconcile(provider, source) {
@@ -36,8 +38,7 @@ export function reconciliation(runtime: ExcelRuntime, supported: boolean): Recon
       let previous: string | undefined
       let sequence = 0
       let pending: Promise<Comparison | Refusal> | undefined
-      const compare = async (instance: string): Promise<Comparison | Refusal> => {
-        if (instance !== saved.instance) return refuse('not_allowed', 'Select the approved workbook.')
+      const compare = async (): Promise<Comparison | Refusal> => {
         const current = await runtime.run((context) => settled(context, saved))
         if (current === 'stale') return frozen({ mode: 'manual', state: 'stale', sequence, affected: [] })
         if (isRefusal(current)) return current
@@ -48,11 +49,12 @@ export function reconciliation(runtime: ExcelRuntime, supported: boolean): Recon
         previous = next
         return frozen({ mode: 'manual', state, sequence, affected: [saved.chart] })
       }
-      const read = (instance: string) => {
-        pending ??= compare(instance).finally(() => { pending = undefined })
+      const read = () => {
+        pending ??= compare().finally(() => { pending = undefined })
         return pending
       }
-      return approvedReads(provider, new Map([['excel.reconcile', read]]))
+      const lease = approvedReads(log, provider, new Map([['excel.reconcile', read]]), saved.instance)
+      return isRefusal(lease) ? lease : connected(log, runtime, saved, lease)
     },
   }
 }

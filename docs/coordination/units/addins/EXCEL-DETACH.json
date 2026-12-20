@@ -5,23 +5,23 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/model/native-chart.ts",
@@ -33,6 +33,31 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 leaves a replacement mapping intact when ownership changes during detach [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "isolation",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 withholds an inverse when a detach leaves or replaces a setting [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "retry"
+      ]
+    },
     {
       "file": "packages/office-addins/src/model/commands.test.ts",
       "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
@@ -57,13 +82,14 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Excel local command for EXCEL-DETACH",
+    "A change in either range batch blocked removal. The command withheld undo for partial deletion or concurrent replacement and replayed the refusal without deleting the replacement.",
     "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
   ],
   "limitations": [
@@ -89,6 +115,10 @@
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "a4feb291dd1c4431af5ed9f1b48aee35be7c3d97",
+      "assertion": "AssertionError: expected { instance: 'original', …(5) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

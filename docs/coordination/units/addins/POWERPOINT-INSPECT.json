@@ -5,15 +5,19 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/slides.ts",
+      "digest": "b41944680d60f6a2b4d555e12c88366fcf993de2f7db09a8cc5cbce5cdf5d296"
     }
   ],
   "tests": [
@@ -38,20 +42,52 @@
         "permissions",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/inspection.test.ts",
+      "title": "D12 discards PowerPoint inspections that finish after a later request [cap:POWERPOINT-INSPECT]",
+      "digest": "3fbdb85e19251f36c9097128f32e39bac9a60d573616bf775f807cb072f1efb8",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/inspection.test.ts",
+      "title": "D12 retires a previous PowerPoint review during a pending read and binding repair [cap:POWERPOINT-INSPECT]",
+      "digest": "3fbdb85e19251f36c9097128f32e39bac9a60d573616bf775f807cb072f1efb8",
+      "covers": [
+        "behavior",
+        "permissions",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/inspection.test.ts",
+      "title": "D12 clears the PowerPoint pane while inspecting and only offers edits on one editable shape [cap:POWERPOINT-INSPECT]",
+      "digest": "3fbdb85e19251f36c9097128f32e39bac9a60d573616bf775f807cb072f1efb8",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "permissions"
+      ]
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 5,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Ephemeral synthetic authorized host. No external caller, persisted credentials or native Office profile.",
+    "Simulated PowerPoint responses completed in reverse order. A superseded read and binding repair returned no data and made no edit. Verified the Vite-built task pane in Chromium through pending inspection, line selection, read-only presentation and rejected inspection.",
     "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
-    "Local typed API only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
+    "Local host authorization only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -73,6 +109,10 @@
     {
       "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
       "assertion": "No read discovery or scoped approval."
+    },
+    {
+      "commit": "c17a47f122b8acc5f0ef2f07cd0ea8049edc0980",
+      "assertion": "AssertionError: expected a prior selection response to match object { refused: 'changed_since' }. The old selection could be approved while replacement was pending and Bind was enabled before inspection."
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

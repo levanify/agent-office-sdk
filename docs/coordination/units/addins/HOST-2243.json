@@ -5,31 +5,31 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/model/pareto.ts",
-      "digest": "3c9ff089903045b2c5fec69c2893922819b41922e996ca49e50225f175099901"
+      "digest": "867ab483e095fa48d35991ce47f2d855df3e3fcb3fa216b1297904e118a1e884"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
-      "digest": "80101916f1bf55cb9700be1ea54ad6ed8a8b8c1a49210a5b8faf43432d74a0ad"
+      "digest": "cf157c2dc58fe9f87858afc0c4f1d74678c9aeec51ef52c0116d360c451a4ac1"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "4ba198780a2238e89d5b5d435955218355e025e6fd4e99b61bfe79f72b47cd3d"
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "ed635ff45525419ee69dc122d48e6c99c43bd0e3506b9a154689bf5cce93e424"
+      "digest": "0f339447c8eded0ac10c8c3e17b5254a72c340e18f9613731fa63568b4063e6c"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/index.html",

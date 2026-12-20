@@ -17,3 +17,9 @@ Expose the operation to the authorized agent via the same typed contract. Use th
 ## Additional regression
 
 A provider clock rollback invalidates inspection and preview grants before more data can leave the host. A new session requires fresh approval. Check time against the last sample as well as expiry.
+
+## Superseded Excel reads
+
+An inspection or publication preview grant belongs to one reviewed selection in one pane. Invalidate both operations at the start of a replacement read and when insertion consumes the review. Re-reading an identical rectangle never revives an older grant. Check this boundary before and after a read so any pending result is withheld. A failed replacement still retires the old grant. A new review requires a new approval. A separate pane holding its own approval is unaffected.
+
+Exercise same-value re-read, rejected host read, withdrawal during sync, independent panes, a fresh grant and chart creation. Verify that discovery withdraws without further host reads. Keep prior edit replay separate so a successful authorized insertion remains idempotent even after its read approval ends. No additional sync, network or persistence.

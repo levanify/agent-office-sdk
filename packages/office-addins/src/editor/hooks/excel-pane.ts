@@ -1,3 +1,4 @@
+import { agentPanel } from './activity.ts'
 import { nativeCharts, nativeType } from '../../model/native-chart.ts'
 import { publication } from './publication.ts'
 import { showSlides } from './slides.ts'
@@ -11,7 +12,7 @@ import type { Selection } from '../../model/selection.ts'
 
 function tableOf(snapshot: Selection) {
   const table = document.createElement('table')
-  table.createCaption().textContent = snapshot.address
+  table.createCaption().textContent = [snapshot.table?.name ?? snapshot.definedName, snapshot.address].filter(Boolean).join(' · ')
   for (const [r, row] of snapshot.rows.slice(0, 10).entries()) {
     const line = table.insertRow()
     for (const [c, cell] of row.slice(0, 6).entries()) {
@@ -28,43 +29,70 @@ async function start() {
   const support = document.getElementById('support'), preview = document.getElementById('preview'), status = document.getElementById('status')
   const read = document.getElementById('read'), insert = document.getElementById('insert')
   if (!support || !preview || !status || !(read instanceof HTMLButtonElement) || !(insert instanceof HTMLButtonElement)) return
-  const office = await readyOffice()
-  if (office && (await office.onReady()).host === 'PowerPoint') return showSlides(office)
-  const excel = z.custom<ExcelRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
+  const lifetime = new Lifetime()
+  lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
+  const office = await readyOffice(lifetime)
+  if (office && (await office.onReady()).host === 'PowerPoint') {
+    if (!lifetime.open) return
+    return showSlides(office, lifetime)
+  }
+  const excel = z.custom<{ readonly run: ExcelRuntime['run'] & NonNullable<ExcelRuntime['resume']> }>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
   const runtime = excel.safeParse('Excel' in window ? window.Excel : undefined)
-  const pane = await openExcel(office, runtime.success ? runtime.data : undefined)
+  const pane = await openExcel(office, runtime.success ? {
+    run: (perform) => runtime.data.run(perform),
+    resume: (context, remove) => runtime.data.run(context, remove),
+  } : undefined)
+  if (!lifetime.open) return
   if (isRefusal(pane)) {
     support.textContent = pane.message
     return
   }
   support.textContent = ['Excel', pane.platform, 'ExcelApi 1.2', pane.writable ? 'Local' : 'Read only'].join(' · ')
   read.disabled = false
-  const lifetime = new Lifetime()
-  lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
-  const plot = previews(lifetime, pane.compose), parent = document.querySelector('main')
+  const whole = document.createElement('button')
+  whole.textContent = 'Read whole table'
+  if (pane.canReadTable) read.after(whole)
+  const name = document.createElement('input'), named = document.createElement('button')
+  name.setAttribute('aria-label', 'Workbook name')
+  name.placeholder = 'Workbook name on this sheet'
+  named.textContent = 'Read named range'
+  if (pane.canReadName) preview.before(name, named)
+  const busy = (active: boolean) => {
+    read.disabled = whole.disabled = name.disabled = named.disabled = active
+  }
+  const plot = previews(lifetime, pane), parent = document.querySelector('main')
   if (!parent) return
   lifetime.until(() => parent.replaceChildren('Reopen the add-in to review a new selection.'))
+  agentPanel(lifetime, parent, pane.agent)
   const publish = publication(lifetime, parent)
   const native = document.createElement('select')
   native.setAttribute('aria-label', 'Worksheet chart type')
   for (const [type, choice] of Object.entries(nativeCharts)) native.add(new Option(choice.title, type))
-  insert.before(native)
-  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', () => {
+  const reason = document.createElement('p')
+  reason.setAttribute('aria-live', 'polite')
+  insert.before(native, reason)
+  let reviewed: Selection | undefined
+  const check = () => {
     const type = nativeType(native.value)
     if (type !== undefined) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
-  })
-  let reviewed: Selection | undefined
-  const review = async () => {
+    const failure = reviewed && pane.checkInsert(reviewed, native.value)
+    reason.textContent = failure?.message ?? ''
+    reason.hidden = !failure
+    insert.disabled = !reviewed || failure !== undefined
+  }
+  check()
+  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', check)
+  const review = async (load: typeof pane.read) => {
     reviewed = undefined
-    read.disabled = true
-    insert.disabled = true
+    busy(true)
+    check()
     plot()
     publish()
     preview.replaceChildren()
-    status.textContent = 'Reading selection…'
-    const result = await pane.read()
+    status.textContent = 'Reading worksheet…'
+    const result = await load()
     if (!lifetime.open) return
-    read.disabled = false
+    busy(false)
     if (isRefusal(result)) {
       status.textContent = result.message
       return
@@ -83,22 +111,25 @@ async function start() {
     if (result.fields.length > 50) summary.append('Showing the first 50 fields.')
     preview.replaceChildren(tableOf(result), summary)
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
-    insert.disabled = !pane.writable
     reviewed = result
+    check()
   }
   const create = async () => {
-    if (!reviewed) return
+    const type = nativeType(native.value)
+    if (!reviewed || type === undefined) return
     const result = reviewed
     reviewed = undefined
-    read.disabled = true
-    insert.disabled = true
+    busy(true)
+    check()
     status.textContent = 'Checking selection…'
-    const chart = await pane.insert(result, nativeType(native.value))
+    const chart = await pane.insert(result, type)
     if (!lifetime.open) return
     status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
-    read.disabled = false
+    busy(false)
   }
-  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', () => { void review().catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', () => { void review(pane.read).catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(whole, 'click', () => { void review(pane.readTable).catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(named, 'click', () => { void review(() => pane.readName(name.value)).catch(report) })
   lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', () => { void create().catch(report) })
 }
 

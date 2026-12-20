@@ -1,11 +1,12 @@
+import { agentPanel } from './activity.ts'
 import { base64 } from '@office/draw'
 import { isRefusal } from '@office/core'
-import { Lifetime } from '@office/draw/editor'
+import type { Lifetime } from '@office/draw/editor'
 import { z } from 'zod'
 import type { OfficeRuntime } from '../../model/office.ts'
 import { openPowerPoint, type PowerPointRuntime } from '../../powerpoint/presentation.ts'
 
-export async function showSlides(office: OfficeRuntime) {
+export async function showSlides(office: OfficeRuntime, life: Lifetime) {
   const main = document.querySelector('main')
   if (!main) return
   const title = document.createElement('h1'), support = document.createElement('p')
@@ -15,6 +16,7 @@ export async function showSlides(office: OfficeRuntime) {
   const host = z.custom<PowerPointRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
   const runtime = host.safeParse('PowerPoint' in window ? window.PowerPoint : undefined)
   const pane = await openPowerPoint(office, runtime.success ? runtime.data : undefined)
+  if (!life.open) return
   if (isRefusal(pane)) {
     support.textContent = pane.message
     return
@@ -24,23 +26,32 @@ export async function showSlides(office: OfficeRuntime) {
   inspect.textContent = 'Inspect selection'
   result.setAttribute('role', 'status')
   main.append(inspect, result)
-  const life = new Lifetime()
-  life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
   life.until(() => main.replaceChildren('Reopen the add-in to inspect a slide.'))
   const report = (error: unknown) => {
     if (life.open) result.textContent = error instanceof TypeError ? 'Check Office support for this presentation.' : 'Check the selected shape and file.'
   }
   let last: Awaited<ReturnType<typeof pane.inspect>> | undefined
+  const bind = document.createElement('button'), refresh = document.createElement('button')
+  const name = document.createElement('input'), file = document.createElement('input')
+  const controls = (busy: boolean) => {
+    inspect.disabled = name.disabled = file.disabled = busy
+    const valid = last && !isRefusal(last) && last.shapes.length === 1 && last.shapes[0]?.type === 'GeometricShape'
+    bind.disabled = busy || !valid || !pane.editChoices.includes('powerpoint.repair')
+    refresh.disabled = busy || !valid || !pane.editChoices.includes('powerpoint.refresh')
+  }
+  controls(false)
   const review = async () => {
-    inspect.disabled = true
+    last = undefined
+    result.textContent = 'Inspecting selection…'
+    controls(true)
     last = await pane.inspect()
     if (!life.open) return
-    inspect.disabled = false
+    controls(false)
     result.textContent = isRefusal(last) ? last.message : 'Slide ' + last.slide + ' · ' + last.shapes.map((item) => item.name + ' (' + item.id + ', ' + item.type + ')').join(', ')
   }
   life.listen<HTMLElementEventMap, 'click'>(inspect, 'click', () => { void review().catch(report) })
+  agentPanel(life, main, pane.agent)
   if (!pane.supportsBindings) return
-  const name = document.createElement('input'), file = document.createElement('input'), bind = document.createElement('button'), refresh = document.createElement('button')
   const description = document.createElement('p')
   description.textContent = 'Select and inspect one geometric shape. Give it a new binding name or use its existing name to replace the fill with a local PNG. This creates a static image.'
   name.placeholder = 'Binding name'
@@ -67,12 +78,13 @@ export async function showSlides(office: OfficeRuntime) {
   }
   for (const button of [bind, refresh]) {
     const update = async () => {
-      bind.disabled = refresh.disabled = inspect.disabled = true
+      controls(true)
+      result.textContent = button === bind ? 'Binding the selected shape…' : 'Replacing the image fill…'
       try {
         const message = await change(button === bind)
         if (life.open) result.textContent = message
       } finally {
-        if (life.open) bind.disabled = refresh.disabled = inspect.disabled = false
+        if (life.open) controls(false)
       }
     }
     life.listen<HTMLElementEventMap, 'click'>(button, 'click', () => { void update().catch(report) })

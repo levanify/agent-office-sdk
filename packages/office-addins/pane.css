@@ -29,3 +29,10 @@ fieldset label:not([hidden]) { display: flex; align-items: center; gap: 8px; ove
 fieldset input[type=checkbox] { width: 16px; height: 16px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
 main > select { width: 100%; margin-bottom: 8px; }
+.chart-zoom:not([hidden]) { display: grid; grid-template-columns: 40px 1fr 40px 1fr; align-items: center; gap: 6px; }
+.chart-zoom button { margin: 0; padding: 6px; }
+.chart-zoom span { text-align: center; font-variant-numeric: tabular-nums; }
+.chart-canvas { overflow: auto; max-height: 46vh; margin-bottom: 6px; }
+.chart-canvas svg { display: block; width: var(--chart-scale, 100%); }
+.chart-canvas rect[aria-pressed=true] { stroke: #102c25; stroke-width: 3; vector-effect: non-scaling-stroke; }
+legend { overflow-wrap: anywhere; }

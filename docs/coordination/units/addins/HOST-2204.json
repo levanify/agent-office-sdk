@@ -9,19 +9,43 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "362195c3d69d103468c207cef9358b99999d3f589b5de6077239e78f15ec716f"
+      "digest": "c7f749ba4f2e3080b0ae82ff9032f43e42dc166c7c340ff072ce59f7972e6dce"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    },
+    {
+      "path": "packages/office-addins/src/model/preview-window.ts",
+      "digest": "3e4d880504a3c64e3cd0634996ecfb9eb7c6250d4ffc0757d02f34eafb65c6af"
+    },
+    {
+      "path": "packages/office-addins/src/model/pareto.ts",
+      "digest": "867ab483e095fa48d35991ce47f2d855df3e3fcb3fa216b1297904e118a1e884"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/preview-window.ts",
+      "digest": "5352ea264af8712ab8f46b147ac417eb9ccc7a9ba574fb2b9afccf4f83005537"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/pareto.ts",
+      "digest": "cf157c2dc58fe9f87858afc0c4f1d74678c9aeec51ef52c0116d360c451a4ac1"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     }
   ],
   "tests": [
@@ -33,25 +57,48 @@
         "behavior",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/window.test.ts",
+      "title": "L01 crops and transposes the reviewed Excel cells without widening worksheet access [cap:HOST-2204]",
+      "digest": "ddb1fe55ba9dbe0190e955c65dee125543059b6119d3b4edef600bd31b4019bf",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/window.test.ts",
+      "title": "H14 changes local Pareto source orientation and clears a chart outside the approved region [cap:HOST-2204]",
+      "digest": "ddb1fe55ba9dbe0190e955c65dee125543059b6119d3b4edef600bd31b4019bf",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results."
+    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results.",
+    "Built pane in isolated Chromium and public adapter. Cropped the first column from a 4 by 6 read-only synthetic range, transposed it, preserved formula formatting, removed hidden roles from Pareto, changed the measure, cleared the invalid plot and reset the range."
   ],
   "limitations": [
-    "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
+    "No native Office or installed transport evidence. Date epoch is explicitly unknown."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Integrate field assignment, resize and transpose with chart pickers and native named sources.",
+  "next": "Verify native named sources, independent assignments for further chart families and platform discovery.",
   "redProof": {
     "id": "HOST-2204",
     "kind": "red",
@@ -67,6 +114,10 @@
     {
       "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
       "assertion": "Missing immutable field interpretation on read-only Excel selection."
+    },
+    {
+      "commit": "6439ab82da96cf38fa24bf4c2fa96e394e9eaa3f",
+      "assertion": "AssertionError: expected 'undefined' to be 'function' for previewWindow and expected +0 to be 1 for the transpose control."
     }
   ],
   "red": {

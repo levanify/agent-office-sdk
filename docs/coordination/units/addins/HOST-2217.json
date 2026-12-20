@@ -9,19 +9,39 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "362195c3d69d103468c207cef9358b99999d3f589b5de6077239e78f15ec716f"
+      "digest": "c7f749ba4f2e3080b0ae82ff9032f43e42dc166c7c340ff072ce59f7972e6dce"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/approval.ts",
+      "digest": "aa7354825a374dec59be50858637947c825ac3a87adca511c75849ebb5d9a4d1"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
+    },
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
+    },
+    {
+      "path": "packages/office-addins/src/excel/named.ts",
+      "digest": "ea3c77b29d713e0683edde745db7f5de0167e615cf42b86c1e36de1b3b99209b"
     }
   ],
   "tests": [
@@ -33,19 +53,99 @@
         "behavior",
         "regression"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/named.test.ts",
+      "title": "L01 resolves one visible name on the active Excel sheet and rechecks it on insertion [cap:HOST-2217]",
+      "digest": "fb7149242b20f85bca3214ad326556a72e72a52214c209eb25ae1f38c1629420",
+      "covers": [
+        "behavior",
+        "permissions",
+        "concurrency",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/named.test.ts",
+      "title": "L01 rejects ambiguous Excel names before reading private cells [cap:HOST-2217]",
+      "digest": "fb7149242b20f85bca3214ad326556a72e72a52214c209eb25ae1f38c1629420",
+      "covers": [
+        "behavior",
+        "invalid",
+        "isolation",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/named.test.ts",
+      "title": "H14 reads an explicitly named Excel rectangle from the built pane [cap:HOST-2217]",
+      "digest": "fb7149242b20f85bca3214ad326556a72e72a52214c209eb25ae1f38c1629420",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/table-identity.test.ts",
+      "title": "L01 rejects replacement during Excel table value loading without an extra sync [cap:HOST-2217]",
+      "digest": "5625f9ac71867da6bf59257fa2ea0e5631f0d04cfbdf4def762b6a598e17fff0",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "invalid",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/table.test.ts",
+      "title": "L01 reads an Excel table only on request and revalidates its identity before insertion [cap:HOST-2217]",
+      "digest": "3c84186d0ad42751bf496d3b40621211efbdbe8de87769a83fafafd8e9075bdd",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/table.test.ts",
+      "title": "L01 refuses ambiguous or unsupported Excel tables before loading values [cap:HOST-2217]",
+      "digest": "3c84186d0ad42751bf496d3b40621211efbdbe8de87769a83fafafd8e9075bdd",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/table.test.ts",
+      "title": "H14 switches from one selected cell to a whole structured Excel table in the built pane [cap:HOST-2217]",
+      "digest": "3c84186d0ad42751bf496d3b40621211efbdbe8de87769a83fafafd8e9075bdd",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 8,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results."
+    "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results.",
+    "Workbook-scoped name Revenue_Q1 resolved on a worksheet with an apostrophe. Checked three batches, an explicit browser action, changed references during insertion and zero data access for hidden, nonlocal or unsupported names.",
+    "Table replacement during value loading refused without another sync or any chart write. Rejected a padded table ID.",
+    "Vite-built Chromium pane and synthetic Excel. An explicit whole-table read grew from four to five rows after a rename, retained hidden state and formula, refused identical data under another table ID and inserted one line chart using the verified range in the simulator."
   ],
   "limitations": [
-    "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
+    "No native Office or installed transport evidence. Date epoch is explicitly unknown.",
+    "Named source support is limited to a direct absolute A1 range on the current worksheet. No saved named-source binding or managed projection.",
+    "Whole-table reviews require visible headers and no totals. Saved table binding and managed image persistence remain separate."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -67,6 +167,18 @@
     {
       "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
       "assertion": "Missing immutable field interpretation on read-only Excel selection."
+    },
+    {
+      "commit": "60193c18f06263454e740cb07bdb7604769c7644",
+      "assertion": "AssertionError: expected 'undefined' to be 'function' for readName and zero Read named range buttons in Chromium."
+    },
+    {
+      "commit": "4387372a3cf4b44a179505e4045e40af9bde3ed5",
+      "assertion": "AssertionError: the read returned the first table ID after the host replaced it during the values batch."
+    },
+    {
+      "commit": "1a007fcfc58b71ed12e6235b5dd13d52d343d7f2",
+      "assertion": "AssertionError: expected +0 to be 1 for the Read whole table button. Adapter omitted the table capability on both hosts."
     }
   ],
   "red": {

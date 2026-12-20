@@ -1,7 +1,8 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { publicationData } from '../model/publication.ts'
-import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
+import { duringReview, readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import type { Selection } from '../model/selection.ts'
 
 const choices = z.strictObject({ inspect: z.boolean(), columns: z.array(z.int().nonnegative()).max(10000).readonly() })
@@ -11,7 +12,7 @@ export interface ExcelApproval {
   readonly approveRead: (snapshot: Selection, provider: HostProvider, grants: z.infer<typeof choices>) => ReadLease<Review> | Refusal
 }
 
-export function excelApproval(current: () => Selection | undefined, read: () => Promise<Selection | Refusal>): ExcelApproval {
+export function excelApproval(log: ApprovalLog, current: () => Selection | undefined, read: (snapshot: Selection) => Promise<Selection | Refusal>): ExcelApproval {
   const inspect = 'excel.inspectSelection', preview = 'excel.previewPublish'
   return {
     readChoices: [inspect, preview],
@@ -28,7 +29,7 @@ export function excelApproval(current: () => Selection | undefined, read: () => 
         operations.set(preview, (source) => publicationData(source, columns))
       }
       if (operations.size === 0) return refuse('not_allowed', 'Choose at least one operation.')
-      return readLease(provider, snapshot, read, operations)
+      return readLease(log, duringReview(provider, () => current() === snapshot), snapshot, () => read(snapshot), operations)
     },
   }
 }

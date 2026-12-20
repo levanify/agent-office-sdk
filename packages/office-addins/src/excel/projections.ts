@@ -1,10 +1,11 @@
+import { intactPng } from '../model/png.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Plot } from '../model/advanced.ts'
-import { journal, projectModel, recovered, type Journal, type Projection } from '../model/projection.ts'
+import { journal, memberIds, placementOf, projectionId, projectModel, recovered, type Placement, type Journal, type Projection } from '../model/projection.ts'
 import type { Selection } from '../model/selection.ts'
 import { identity } from '../model/source.ts'
 import type { ExcelRuntime, Request } from './excel.ts'
-import { readRange } from './range.ts'
+import { rangeRequired, readRange } from './range.ts'
 import { matches, place, properties, stage } from './shapes.ts'
 
 export interface Projections {
@@ -28,7 +29,7 @@ function decode(text: unknown): Journal | Refusal {
   }
 }
 
-async function resolve(context: Request, chart: string) {
+async function resolve(context: Request, chart: string, writable: () => boolean, approved?: () => boolean) {
   const range = context.workbook.getSelectedRange(), sheet = range.worksheet
   const settings = context.workbook.settings, shapes = sheet.shapes
   if (!settings || !shapes) return unsupported()
@@ -36,8 +37,11 @@ async function resolve(context: Request, chart: string) {
   sheet.load('id')
   item.load('value')
   await context.sync()
-  const saved: Journal | Refusal = item.isNullObject ? { version: 1, current: null, pending: null } : decode(item.value)
+  let observed = item.isNullObject ? undefined : item.value
+  const saved: Journal | Refusal = item.isNullObject ? { version: 1, current: null, pending: null } : decode(observed)
   if (isRefusal(saved)) return saved
+  const extra = saved.staged ?? saved.retiring
+  if (extra && (extra.model.chart !== chart || extra.model.sheet !== sheet.id)) return conflict()
   const previous = saved.current
   if (previous && (previous.model.chart !== chart || previous.model.sheet !== sheet.id)) return conflict()
   const old = previous ? shapes.getItemOrNullObject(previous.object) : undefined
@@ -45,13 +49,43 @@ async function resolve(context: Request, chart: string) {
     old.load(properties)
     await context.sync()
     if (old.isNullObject) return refuse('deleted', 'The saved chart object is missing.')
-    if (!matches(old, previous)) return conflict()
+    if (old.visible !== true || !await matches(old, previous, () => context.sync())) return conflict()
+  }
+  const check = async () => {
+    const latest = settings.getItemOrNullObject(key)
+    latest.load('value')
+    await context.sync()
+    if (!writable()) return denied()
+    if (approved && !approved()) return conflict()
+    if (latest.isNullObject) return observed === undefined ? undefined : interrupted()
+    return observed !== undefined && latest.value === observed ? undefined : conflict()
   }
   const save = async (record: Journal) => {
-    settings.add(key, JSON.stringify(record))
+    const text = JSON.stringify(record)
+    if (text.length > 32768) return unsupported()
+    const failure = await check()
+    if (failure) return failure
+    settings.add(key, text)
     await context.sync()
+    observed = text
+    return record.staged || record.pending === null ? check() : undefined
   }
-  return { range, shapes, saved, old, save }
+  const remove = async (expected: Placement) => {
+    const candidate = shapes.getItemOrNullObject(expected.object)
+    candidate.load(properties)
+    const failure = await check()
+    if (failure) return failure
+    if (candidate.isNullObject) return undefined
+    if (!await matches(candidate, expected, () => context.sync())) return conflict()
+    if (expected.members) {
+      const changed = await check()
+      if (changed) return changed
+    }
+    candidate.delete()
+    await context.sync()
+    return undefined
+  }
+  return { range, shapes, saved, extra, save, remove }
 }
 
 export function managed(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean): Projections {
@@ -73,27 +107,32 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
     projections: supported ? ['image', 'group'] : [],
     stored: (chart) => run(false, async (context) => {
       if (!identity.safeParse(chart).success) return refuse('invalid', 'Choose a saved chart.')
-      const result = await resolve(context, chart)
+      const result = await resolve(context, chart, writable)
       return isRefusal(result) ? result : recovered(result.saved)
     }),
     restore: (chart, request) => run(true, async (context) => {
       if (!identity.safeParse(chart).success || !identity.safeParse(request).success) return conflict()
-      const slot = await resolve(context, chart)
+      const slot = await resolve(context, chart, writable)
       if (isRefusal(slot)) return slot
       if (slot.saved.pending !== request) return conflict()
       if (!writable()) return denied()
-      const restored: Journal = { ...slot.saved, pending: null }
-      await slot.save(restored)
-      return recovered(restored)
+      if (slot.extra) {
+        const failure = await slot.remove(slot.extra)
+        if (failure) return failure
+      }
+      if (!writable()) return denied()
+      const restored: Journal = { version: 1, current: slot.saved.current, pending: null }
+      return (await slot.save(restored)) ?? recovered(restored)
     }),
     project: (preview, request, render) => run(true, async (context) => {
+      if (preview.table || preview.definedName !== undefined) return rangeRequired()
       if (!approved(preview)) return conflict()
       const plan = projectModel(request, preview)
       if (isRefusal(plan)) return plan
       const { definition, plot } = plan
-      const slot = await resolve(context, definition.chart)
+      const slot = await resolve(context, definition.chart, writable, () => approved(preview))
       if (isRefusal(slot)) return slot
-      const { shapes, saved, old, save, range } = slot
+      const { shapes, saved, save, range } = slot
       if (saved.pending !== null) return interrupted()
       const previous = saved.current?.model
       if (previous?.request === definition.request) return JSON.stringify(previous) === JSON.stringify(definition) ? recovered(saved) : conflict()
@@ -102,36 +141,41 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       if (isRefusal(fresh)) return fresh
       if (!approved(preview) || JSON.stringify(preview) !== JSON.stringify(fresh)) return conflict()
       const png = definition.strategy === 'image' ? render(plot) : ''
-      if (definition.strategy === 'image' && (png.length > 4000000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png))) return refuse('invalid', 'Render the preview as a PNG up to 3 MB.')
+      if (definition.strategy === 'image' && !intactPng(png)) return refuse('invalid', 'Render the preview as a PNG up to 3 MB.')
       if (!writable()) return denied()
-      await save({ ...saved, pending: definition.request })
+      const reservation = await save({ ...saved, pending: definition.request })
+      if (reservation) return reservation
       if (!writable() || !approved(preview)) return interrupted()
-      const candidate = stage(shapes, definition, plot, png)
-      if (isRefusal(candidate)) {
-        await save(saved)
-        return candidate
-      }
+      const created = stage(shapes, definition, plot, png)
+      if (isRefusal(created)) return (await save(saved)) ?? created
+      const candidate = created.shape
       candidate.set({ visible: false })
       candidate.load('id')
       await context.sync()
-      if (!writable() || candidate.id === '') return interrupted()
+      if (!writable() || !projectionId.safeParse(candidate.id).success) return interrupted()
       place(candidate, definition)
       await context.sync()
-      const current = { object: candidate.id, model: definition }
-      if (!writable() || !approved(preview) || !matches(candidate, current)) return interrupted()
-      const complete: Journal = { version: 1, current, pending: null }
-      await save(complete)
-      if (!writable()) return interrupted()
+      const members = memberIds.safeParse(candidate.type === 'Group' && candidate.group ? created.members?.map((mark) => mark.id) : undefined)
+      if (!members.success) return interrupted()
+      const current = { object: candidate.id, model: definition, members: members.data }
+      if (!writable() || !approved(preview) || !await matches(candidate, current, () => context.sync())) return interrupted()
+      const staged = placementOf(current)
+      const staging = await save({ ...saved, pending: definition.request, staged })
+      if (staging) return staging
+      if (!writable() || !approved(preview)) return interrupted()
       candidate.set({ visible: true })
+      candidate.load(properties)
       await context.sync()
-      if (old && saved.current && writable()) {
-        old.load(properties)
-        await context.sync()
-        if (!matches(old, saved.current) || !writable()) return interrupted()
-        old.delete()
-        await context.sync()
+      if (!writable() || !approved(preview) || candidate.visible !== true || !await matches(candidate, current, () => context.sync())) return interrupted()
+      const complete: Journal = { version: 1, current, pending: null }
+      if (saved.current) {
+        const retiring = placementOf(saved.current)
+        const retirement = await save({ ...complete, pending: definition.request, retiring })
+        if (retirement) return retirement
+        const failure = await slot.remove(retiring)
+        if (failure) return failure
       }
-      return recovered(complete)
+      return (await save(complete)) ?? recovered(complete)
     }),
   }
 }

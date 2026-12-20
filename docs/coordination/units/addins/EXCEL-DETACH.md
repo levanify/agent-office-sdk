@@ -17,3 +17,7 @@ Use the adapter's bounded reads. Never publish, contact another tenant or retain
 ## Additional regression
 
 Host authority time must never move backwards during a grant. Revoke discovery and prevent subsequent reads or writes if a provider returns an older timestamp, including a time still inside the original interval. Use one monotonic observation per approval, with no global clock.
+
+## Detach across a host round trip
+
+Apply [XL02](XL02.md) while checking a saved source for detach. Reject an intervening definition, including one with equal sheet and cell data. Withhold undo until both host objects are confirmed absent. If a replacement appears at acknowledgement, an identical approved retry must preserve the replacement. No implicit repair or second deletion.

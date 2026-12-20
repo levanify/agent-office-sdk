@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/package.json",
-      "digest": "457f81f885342c1cca3066e40cba69100718bf789532eae530a4a5d4952ef819"
+      "digest": "6ccdfb3c51c1d875b8aa5e127564d11d776d7a424cc93b00f2ba231ec89c2e05"
     },
     {
       "path": "packages/office-addins/excel.xml",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
     }
   ],
   "tests": [

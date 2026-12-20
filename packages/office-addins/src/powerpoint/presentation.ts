@@ -1,5 +1,7 @@
+import { approvalLog, type AgentControls } from '../model/activity.ts'
+import { intactPng } from '../model/png.ts'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
-import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
+import { duringReview, readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { identity } from '../model/source.ts'
@@ -10,6 +12,7 @@ interface Shape {
   readonly name: string
   readonly type: string
   readonly load: (fields?: string) => void
+  readonly getParentSlide?: () => { readonly id: unknown; readonly load: (fields: string) => void }
   readonly fill: { readonly setImage: (data: string) => void }
 }
 interface Collection<T> {
@@ -42,9 +45,10 @@ type Bound = z.infer<typeof link>
 const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('powerpoint.select'), request: identity }),
   z.strictObject({ operation: z.literal('powerpoint.repair'), request: identity, binding: identity }),
-  z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().max(4000000) }),
+  z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().refine(intactPng) }),
 ])
 export interface Companion {
+  readonly agent: AgentControls
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selected, provider: HostProvider, input: unknown) => EditLease<Selected | Bound> | Refusal
   readonly readChoices: readonly string[]
@@ -72,6 +76,30 @@ async function resolve(context: Request) {
   return { slide, shapes: shapes.items, snapshot: parsed.data }
 }
 
+async function boundShape(context: Request, expected: Bound, operation: 'repair' | 'refresh') {
+  const key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
+  if (!bindings) return missing()
+  const matches = (snapshot: Selected) => snapshot.slide === expected.slide && snapshot.shapes.length === 1
+    && snapshot.shapes[0]?.id === expected.shape && snapshot.shapes[0].type === 'GeometricShape'
+  const count = () => bindings.items.filter((entry) => entry.id === key).length
+  bindings.load('items/id')
+  const current = await resolve(context)
+  if (isRefusal(current)) return current
+  const found = count()
+  if (found === 0 && operation === 'refresh') return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
+  if (found !== 1 || !matches(current.snapshot)) return changed()
+  const shape = bindings.getItem(key).getShape()
+  const parent = typeof shape.getParentSlide === 'function' ? shape.getParentSlide() : undefined
+  if (!parent && shape !== current.shapes[0]) return refuse('unsupported', 'PowerPoint cannot verify the slide for this binding.')
+  parent?.load('id')
+  shape.load('id,type')
+  bindings.load('items/id')
+  const latest = await resolve(context)
+  if (count() !== 1 || isRefusal(latest) || !matches(latest.snapshot) || (parent && parent.id !== expected.slide)) return changed()
+  if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
+  return shape
+}
+
 export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPointRuntime): Promise<Companion | Refusal> {
   const unsupported = refuse('unsupported', 'Open in PowerPoint with PowerPointApi 1.5 or later.')
   if (!office || !runtime || typeof runtime.run !== 'function') return unsupported
@@ -88,8 +116,10 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         return refuse('locked', 'Check the presentation before retrying.')
       }
     }
+    const log = approvalLog()
     const operation = 'powerpoint.inspect'
     let reviewed: Selected | undefined
+    let revision = 0
     const inspect = () => run<Selected>(async (context) => {
       const current = await resolve(context)
       return isRefusal(current) ? current : current.snapshot
@@ -122,25 +152,20 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!shape || current.shapes.length !== 1 || shape.type !== 'GeometricShape') return refuse('invalid', 'Select a single geometric shape for an image fill.')
         if (JSON.stringify(current.snapshot) !== JSON.stringify(snapshot) || bindings.items.some((entry) => entry.id === 'AgentOffice.' + id)) return changed()
         if (!allowed()) return denied()
+        const expected = frozen({ slide: current.slide.id, shape: shape.id, binding: id })
         bindings.add(shape, 'Shape', 'AgentOffice.' + id)
-        await context.sync()
-        return frozen({ slide: current.slide.id, shape: shape.id, binding: id })
+        const confirmed = await boundShape(context, expected, 'repair')
+        if (!allowed()) return denied()
+        return isRefusal(confirmed) ? confirmed : expected
       }),
       refresh: (target, image) => run<Bound>(async (context) => {
         if (!supportsBindings || !context.presentation.bindings) return missing()
         if (!allowed()) return denied()
         const parsed = link.safeParse(target)
-        if (!parsed.success || typeof image !== 'string' || image.length > 4000000 || image.length % 4 !== 0 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
-        const expected = parsed.data, key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
-        bindings.load('items/id')
-        const current = await resolve(context)
-        if (isRefusal(current)) return current
-        if (!bindings.items.some((entry) => entry.id === key)) return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
-        if (current.slide.id !== expected.slide || current.shapes.length !== 1 || current.shapes[0]?.id !== expected.shape) return changed()
-        const shape = bindings.getItem(key).getShape()
-        shape.load('id,type')
-        await context.sync()
-        if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
+        if (!parsed.success || !intactPng(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
+        const expected = parsed.data
+        const shape = await boundShape(context, expected, 'refresh')
+        if (isRefusal(shape)) return shape
         if (typeof shape.fill !== 'object' || typeof shape.fill.setImage !== 'function') return missing()
         if (!allowed()) return denied()
         shape.fill.setImage(image)
@@ -150,15 +175,19 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
     })
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => supportsBindings || name === 'powerpoint.select')
     return {
+      agent: log.controls,
       platform: platform ?? 'Unknown platform', supportsBindings, readChoices: [operation],
       async inspect() {
+        const request = ++revision
+        reviewed = undefined
         const result = await inspect()
-        reviewed = isRefusal(result) ? undefined : result
+        if (request !== revision) return changed()
+        if (!isRefusal(result)) reviewed = result
         return result
       },
       approveRead(snapshot, provider) {
         if (!reviewed || reviewed !== snapshot) return changed()
-        return readLease(provider, snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
+        return readLease(log, duringReview(provider, () => reviewed === snapshot), snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
       },
       ...actions(writable),
       get editChoices() { return writable() ? [...editChoices] : [] },
@@ -167,8 +196,8 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!parsed.success) return refuse('invalid', 'Check the PowerPoint operation and arguments.')
         const action = parsed.data
         if (!reviewed || reviewed !== snapshot || !writable() || !editChoices.includes(action.operation)) return denied()
-        return editLease<Selected | Bound>(provider, action, undefined, async (live) => {
-          const host = actions(() => writable() && live() && reviewed === snapshot)
+        return editLease<Selected | Bound>(log, duringReview(provider, () => reviewed === snapshot), action, undefined, async (live) => {
+          const host = actions(() => writable() && live())
           if (action.operation === 'powerpoint.select') return host.select(snapshot)
           if (action.operation === 'powerpoint.repair') return host.bind(snapshot, action.binding)
           const shape = snapshot.shapes[0]

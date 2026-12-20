@@ -2,7 +2,10 @@ import type { Field } from './fields.ts'
 import type { ShownCell } from '@office/draw'
 import type { ValueAt } from '@office/sheet'
 
-export interface Selection {
+type SourceIdentity = { readonly table: { readonly id: string; readonly name: string }; readonly definedName?: never }
+  | { readonly definedName?: string; readonly table?: never }
+export type Selection = SourceIdentity & Rectangle
+export interface Rectangle {
   readonly fields: readonly Field[]
   readonly sheetId: string
   readonly sheetName: string

@@ -4,28 +4,44 @@
   "stage": "partial",
   "sources": [
     {
+      "path": "packages/office-addins/package.json",
+      "digest": "6ccdfb3c51c1d875b8aa5e127564d11d776d7a424cc93b00f2ba231ec89c2e05"
+    },
+    {
+      "path": "packages/office-addins/src/model/standalone.ts",
+      "digest": "7c9a87d513bfd2150600ce517500b3c0efcfbbf859e1fc472f5dfcc5f1417854"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/publication.ts",
+      "digest": "6bf641a9617ee69ff4e18ca5058d3f2a9d3ec988cbb4b460f7fc2f0c4ebc8a3a"
+    },
+    {
       "path": "packages/office-addins/src/model/office.ts",
       "digest": "c956f845385226a77f68fb8a387bd8c48881e89ceed8cbe50aadfd58e518aa29"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",
-      "digest": "219c8956c07dac5e000b5b09ee2ac26ae30945ee62a060d23ebbbfa93bcc128d"
+      "digest": "b41944680d60f6a2b4d555e12c88366fcf993de2f7db09a8cc5cbce5cdf5d296"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/office.ts",
-      "digest": "c9f879f7d73333e6a0fe25f9f630eb4472c45a876bd20a318380de5fdae84d54"
+      "digest": "147d1388b8bb4c053f0895a96c3945c0c70c65ce8b4fadcb21648dc1c76eeb38"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     },
     {
       "path": "packages/office-addins/powerpoint.xml",
@@ -37,7 +53,23 @@
     },
     {
       "path": "packages/office-addins/pane.css",
-      "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+      "digest": "3c772d529c8a10de381fa0dc981d09a82dff8601ecda8e4fe99e0084ce89bb7c"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
+    },
+    {
+      "path": "packages/office-addins/src/model/activity.ts",
+      "digest": "36b1bac5ed006031d9182bc2cc33842312efcc78d45b23d91df8409b797ff9b4"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/activity.ts",
+      "digest": "ddc2395b73dd46748e9d9ae702134a7a98e3f770e624f24e6672c0029af6e9c6"
     }
   ],
   "tests": [
@@ -49,6 +81,61 @@
         "behavior",
         "browser",
         "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/host/delivery.test.ts",
+      "title": "P03 withholds the PowerPoint receipt after withdrawal without repeating the completed write [cap:XL06]",
+      "digest": "637ea91fe924f4bd252cf97d303cc7f6b300d8d8ccb6399db8a3788a6b2f1026",
+      "covers": [
+        "behavior",
+        "permissions",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P04 reports one PowerPoint edit per request and keeps the last hundred safe outcomes [cap:XL06]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "retry",
+        "permissions",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P03 shows a local agent activity panel in both built panes and clears it on page closure [cap:XL05] [cap:XL06]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/pending.test.ts",
+      "title": "L07 locks pending PowerPoint inputs and sends exactly the chosen local PNG after a confirmed bind [cap:XL06]",
+      "digest": "28a5fd6c032906f847ca9ef2bb93234097462cccbcceeec642b897a083832517",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/pending.test.ts",
+      "title": "L07 stops a pending PowerPoint binding or image replacement on pane closure [cap:XL06]",
+      "digest": "28a5fd6c032906f847ca9ef2bb93234097462cccbcceeec642b897a083832517",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "permissions",
+        "isolation"
       ]
     },
     {
@@ -78,25 +165,45 @@
         "boundary",
         "discover"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/standalone.test.ts",
+      "title": "H09 updates a standalone PPTX native chart and keeps the approved rows through a second import [cap:XL06]",
+      "digest": "fb5e41562d72ee057b1a96f1b1a7cf92744d69489d52e37611148035884f970e",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "undo",
+        "redo",
+        "retry",
+        "export",
+        "import",
+        "persist",
+        "sdk"
+      ]
     }
   ],
   "results": {
-    "passed": 4,
+    "passed": 10,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill."
+    "Built PowerPoint pane in Chromium held both inputs while binding and restored them after refusal. Verified the exact one-pixel PNG payload and one binding. Page closure blocked pending bind and refresh writes. Synthetic local host only.",
+    "Verified a single PowerPoint edit outcome for concurrent callers and a bounded history of one hundred approved reads without private fields. Withheld results on revocation from the activity listener. Disconnected Vite-built Chromium activity panel cleared on pagehide.",
+    "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill.",
+    "Real standalone PPTX created, exported, imported, updated with setChartData, undone, redone and reimported via public Decks SDK. Monthly results contains May 125 and June 98. Independent note preserved. Hidden data excluded."
   ],
   "limitations": [
-    "No native PowerPoint, standalone PPTX, transport, distributed conflict, full PNG decoding or Office undo proof. Image fills remain static. Binding creation and collision checks are separate calls."
+    "No native PowerPoint, transport, distributed conflict, full PNG decoding or Office undo proof. Image fills remain static. Binding creation and collision checks are separate calls."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Main to run real PowerPoint with the isolated fixture. Coordinate standalone chart export and reimport with Charts and Deck.",
+  "next": "Main to run real PowerPoint with the isolated fixture. Main must register the @office/deck workspace:* development dependency in the lockfile and verify independent PowerPoint editing on installed clients.",
   "redProof": {
     "id": "XL06",
     "kind": "red",
@@ -110,8 +217,28 @@
   },
   "redHistory": [
     {
+      "commit": "e2c8437470ec477e19667082e7e5c8e0a7463d11",
+      "assertion": "AssertionError: expected false to be true for the busy binding input."
+    },
+    {
+      "commit": "1b882335ebeb05f678686f60f674d809d1f70664",
+      "assertion": "AssertionError: expected a closed pane to send zero binding writes. Received AgentOffice.sales."
+    },
+    {
+      "commit": "9dee651e2565c5ea2ca9a342f7f771037632c348",
+      "assertion": "AssertionError: expected host_unavailable after withdrawal during result notification."
+    },
+    {
+      "commit": "aa37dca4c48fb24e5deb00687c1ba907ae6d3c3a",
+      "assertion": "AssertionError: expected undefined to be defined for the pane agent control. No activity panel in Chromium."
+    },
+    {
       "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
       "assertion": "Expected one PowerPoint inspection button, found none."
+    },
+    {
+      "commit": "83e975fe4c8d231ab3746394b8c53de67caa53f7",
+      "assertion": "PPTX imported but no standalone edit plan was available."
     }
   ],
   "red": {

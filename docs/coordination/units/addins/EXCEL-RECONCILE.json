@@ -5,19 +5,23 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "681ea6e5d46abb7ce84fd8aa7da90fe52475973477ca9b680b9667e331e9d1f2"
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/excel/reconcile.ts",
-      "digest": "1e3412d15ae201be992f99eca0415ac197f70199e4742e7e98222e93328b88d2"
+      "digest": "0b49bda11a0303cf07a74b3f5401f5befd7dd38d5ae3e5161033920e90d2f6d2"
+    },
+    {
+      "path": "packages/office-addins/src/excel/events.ts",
+      "digest": "7af4360746b2785d50e5a2934d104219e4a19f252a0a9428ab1975382a36df21"
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/model/source.ts",
@@ -25,14 +29,30 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L02 retires the comparison grant when a settled workbook changes mapping mid-read [cap:EXCEL-RECONCILE]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "permissions",
+        "concurrency",
+        "regression",
+        "discover"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/reconcile.test.ts",
       "title": "L02 coalesces connected comparisons and detects missed role changes without disclosing data [cap:EXCEL-RECONCILE] [cap:HOST-2207] [cap:HOST-2218] [cap:HOST-2231] [cap:HOST-2232]",
@@ -48,16 +68,17 @@
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Read-only simulated Excel workbook, three rows, one unmapped field, calculation and connectivity transitions, host reopening"
+    "Read-only simulated Excel workbook, three rows, one unmapped field, calculation and connectivity transitions, host reopening",
+    "Synthetic Excel replaced a mapping during geometry and cell loads while reporting calculation done. Both comparisons withheld stale data, retired discovery and preserved the replacement."
   ],
   "limitations": [
-    "Manual comparisons only. No subscription, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
+    "Local approval and simulated Excel. Event invalidation uses the public adapter with a supplied session lifetime. No installed pane event UI, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -79,6 +100,10 @@
     {
       "commit": "d4fb3585c0d9efea7784f12b86d42f44bf42e623",
       "assertion": "A read-only host should support connected comparison."
+    },
+    {
+      "commit": "493c455bf9cf12bc788ac5150239f296694c9d8b",
+      "assertion": "AssertionError: expected { mode: 'manual', …(3) } to match object { refused: 'changed_since' }"
     }
   ],
   "red": {
