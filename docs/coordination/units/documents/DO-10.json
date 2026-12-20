@@ -1,0 +1,150 @@
+{
+  "id": "DO-10",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-10.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/copy-html.ts",
+      "digest": "040382e17c0d73afa98e787c59f9a5d5fdff1857da4b7d6cb9bf13d37c7a6870"
+    },
+    {
+      "path": "packages/doc/src/editor/html-blocks.ts",
+      "digest": "7a97988052a424c0c437803e6baf3d9961527dbfcc52e6523c50fd5b6ea93618"
+    },
+    {
+      "path": "packages/doc/src/edits/text/set-text.ts",
+      "digest": "9049bf9b145348af3950031b1380c5e2be402185160dfc3aeba630f390dfe7f2"
+    },
+    {
+      "path": "packages/doc/src/model/code-sample.ts",
+      "digest": "714952d1fe7073b13faada87974e98ed8df945fe44dc1b5b334ddf466aafd1aa"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/editor/code-sample.test.ts",
+      "title": "W01 preserves literal tabs, blank lines and an escaped quote across language and theme changes [cap:DO-10]",
+      "digest": "c352e77610299c8b7e92e685efbee01c1eb66bea698b5fff1add2d04e484fde5",
+      "covers": [
+        "behavior",
+        "sdk",
+        "boundary",
+        "retry",
+        "concurrency",
+        "isolation",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/code-sample.test.ts",
+      "title": "W08 copies formatted source after DOCX import without dropping indentation or trailing spaces [cap:DO-10]",
+      "digest": "c352e77610299c8b7e92e685efbee01c1eb66bea698b5fff1add2d04e484fde5",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "editor"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/code-sample.test.ts",
+      "title": "W01 refuses malformed source and protects linked text without committing a partial change [cap:DO-10]",
+      "digest": "c352e77610299c8b7e92e685efbee01c1eb66bea698b5fff1add2d04e484fde5",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/literal-spaces.test.ts",
+      "title": "W08 gives HTML readers literal whitespace rules for indentation across source token boundaries [cap:DO-10]",
+      "digest": "f8d5e4fe64ec0f264c393fb632c7b127bbb1123b712dd7daeb6093ade215bff8",
+      "covers": [
+        "behavior",
+        "editor",
+        "boundary",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "a2ca832b93e264f00fbe256ca52fc88dd4075674",
+  "assertion": "The public setText edit rejected the literal source object as invalid before writing any runs.",
+  "build": "3d910fbf3f45a2ea6b52c1218713d80ca46eb912",
+  "results": [
+    "Two of three failed before implementation. The same three passed after adding source support.",
+    "112/112 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "A Chrome copy and paste probe then lost spaces. The separate clipboard test failed before the fix and passed after it.",
+    "113/113 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Reopened a DOCX with five manual breaks, one tab and preserved trailing spaces. Agent reads retained escaped JSON, lexical run colors and the original paragraph ID on restyle. Two local headless Chrome DOM probes copied the imported source, pasted it into a separate draft, exported another DOCX and reimported it. Text and monospace font matched, including leading spaces and a final manual break in the edge probe."
+  ],
+  "limitations": [
+    "Whole unprotected body paragraph only. Supports plain text and lexical JSON colors. The language and theme are input choices, not stored semantic metadata. Chrome exercised the editor clipboard functions with HTML in memory. System clipboard, editor controls, broader languages, service discovery, HTTP, MCP, native Word and large benchmarks pending."
+  ],
+  "dependencies": [
+    "Uses existing public drawing, font and OOXML APIs. Main coordinates native Word and integrated gates. Platform owns service authorization and discovery."
+  ],
+  "next": "Exercise the system clipboard in the integrated editor, including accessible language and theme controls.",
+  "clipboardRed": {
+    "id": "DO-10",
+    "commit": "6a30056d40d67dc24b964f5aa21b3854d01b0cb5",
+    "file": "packages/doc/src/editor/literal-spaces.test.ts",
+    "title": "W08 gives HTML readers literal whitespace rules for indentation across source token boundaries [cap:DO-10]",
+    "assertion": "AssertionError: expected '<div data-ao=\"document\"><p data-ao-pa…' to match /<p [^>]*white-space:\\s*(?:pre-wrap|br…/",
+    "run": {
+      "log": ".local/evidence/DO-10-spaces-red.log",
+      "digest": "35adfb19ea8f6f51f23940d001f6dcf85c70525fc0e5834ae8b9c86ff77a5cde",
+      "started": "20:27:07",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/doc/src/editor/literal-spaces.test.ts"
+      ]
+    }
+  },
+  "chrome": [
+    {
+      "probe": "chrome",
+      "digest": "a04ee03a9b58248ee2fa9248c60ee1c8e32bee8c8f1ff418d9e98c8b09806a52",
+      "bytes": 5092,
+      "characters": 57,
+      "sameText": true,
+      "fonts": [
+        "Liberation Mono"
+      ]
+    },
+    {
+      "probe": "edges",
+      "digest": "3a6d4db332c484f338fdb265e3c6ea99d1badfed0e370b8b593783456a551fe4",
+      "bytes": 5099,
+      "characters": 64,
+      "sameText": true,
+      "fonts": [
+        "Liberation Mono"
+      ]
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/editor/code-sample.test.ts",
+    "title": "W01 preserves literal tabs, blank lines and an escaped quote across language and theme changes [cap:DO-10]"
+  },
+  "redProof": {
+    "id": "DO-10",
+    "commit": "a2ca832b93e264f00fbe256ca52fc88dd4075674",
+    "file": "packages/doc/src/editor/code-sample.test.ts",
+    "title": "W01 preserves literal tabs, blank lines and an escaped quote across language and theme changes [cap:DO-10]",
+    "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+    "run": {
+      "log": ".local/evidence/DO-10-red.log",
+      "digest": "ba5dd09691215397d2d32ae920a208246092842469f00611cf94b1fa3c293b9b",
+      "started": "20:15:50",
+      "result": "2 failed | 1 passed (3)",
+      "files": [
+        "packages/doc/src/editor/code-sample.test.ts"
+      ]
+    }
+  }
+}
