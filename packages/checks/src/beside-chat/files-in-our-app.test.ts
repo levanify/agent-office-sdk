@@ -77,6 +77,51 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S13 keeps two personal views separate across editor, HTTP, MCP and tab reload', async () => {
+    const id = await model('Territories'), http = overHttp(await agentOf(boss), site.address).caller, mcp = overMcp(await agentOf(ben), site.address)
+    const place = 'Sheet1!D4:E8', values = [['Team', 'Qty'], ['East', 1], ['West', 2], ['East', 3], ['West', 4]]
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!D4', values }])
+    const ask = (value: string) => ({ id, place, what: 'object', filterView: { name: 'Mine', columns: [{ column: 'Team', values: [value] }] } })
+    const [east, west] = await Promise.all([http.do('fetch', ask('East')), mcp.do('fetch', ask('West'))])
+    expect(east).toMatchObject({ objects: [{ place: 'Sheet1!5:5' }, { place: 'Sheet1!7:7' }] })
+    expect(west).toMatchObject({ objects: [{ place: 'Sheet1!6:6' }, { place: 'Sheet1!8:8' }] })
+    const [a, b] = await Promise.all([opens(boss, id), opens(ben, id)])
+    const filters = async (page: Page, start = 'D4'): Promise<void> => {
+      await toCell(page, start)
+      await page.getByRole('button', { name: 'Data', exact: true }).click({ timeout: 5000 })
+      await page.getByRole('menuitem', { name: 'Personal filters' }).click({ timeout: 5000 })
+    }
+    const choose = async (page: Page, team: string): Promise<void> => {
+      await filters(page, 'D5')
+      await page.getByRole('textbox', { name: 'View name' }).fill('Mine')
+      await page.getByRole('textbox', { name: 'Show this value' }).fill(team)
+      await page.getByRole('button', { name: 'Save and apply' }).click({ timeout: 5000 })
+      await page.getByRole('button', { name: /Clear my filter.*Mine/ }).waitFor({ timeout: 5000 })
+    }
+    const second = async (page: Page): Promise<string> => {
+      await toCell(page, 'D4')
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('ArrowDown')
+      return page.getByLabel('Go to a cell or a name').inputValue()
+    }
+    try {
+      await choose(a.page, 'East')
+      await choose(b.page, 'West')
+      expect(await b.page.getByLabel('Go to a cell or a name').inputValue()).not.toBe('D5')
+      expect(await second(a.page)).toBe('D7')
+      expect(await second(b.page)).toBe('D8')
+      await a.page.reload()
+      await a.page.getByRole('grid').waitFor()
+      await filters(a.page)
+      await a.page.getByRole('button', { name: 'Apply Mine' }).click({ timeout: 5000 })
+      expect(await second(a.page)).toBe('D7')
+      await a.page.getByRole('button', { name: /Clear my filter/ }).click()
+      expect(await second(a.page)).toBe('D6')
+      expect(await second(b.page)).toBe('D8')
+      expect(await cellsOf(http, id, place)).toEqual(values)
+    } finally { await a.context.close(); await b.context.close() }
+  }, 60_000)
+
   it('S25 pastes both columns together and identifies each failed row before saving', async () => {
     const id = await model('Limits'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const at = 'Sheet1!D4', place = 'Sheet1!D4:E5', values = [[2, 6], [1, 4]]

@@ -356,3 +356,21 @@ it('S14 stops at the first matching style and preserves bars, icons and gradient
   expect(painting(copy)).toContain('ac1357')
   for (const file of [book, copy]) file.dispose()
 })
+
+it('S13 keeps named views independent on the same table and never exports a private filter', () => {
+  const book = workbooks.create('Regions', author()), range = 'Sheet1!A1:B5'
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Team', 'Points'], ['East', 3], ['West', 2], ['East', 1], ['West', 5]] }, { edit: 'setTable', name: 'Scores', range }]))
+  const xml = part(book), table = part(book, 'xl/tables/table1.xml')
+  const east = { name: 'Mine', columns: [{ column: 'Team', values: ['East'] }] }, west = { name: 'Mine', columns: [{ column: 'Team', values: ['West'] }] }
+  const first = done(book.objects('Scores', { filterView: east, limit: 1 }))
+  expect(first.objects).toMatchObject([{ kind: 'visibleRow', place: 'Sheet1!2:2' }])
+  expect(done(book.objects('Scores', { filterView: west })).objects.map((o) => o.place)).toEqual(['Sheet1!3:3', 'Sheet1!5:5'])
+  const next = done(book.objects('Scores', { filterView: east, after: first.next ?? '', limit: 1 }))
+  expect(next.objects).toMatchObject([{ kind: 'visibleRow', place: 'Sheet1!4:4' }])
+  expect(part(book)).toBe(xml)
+  expect(part(book, 'xl/tables/table1.xml')).toBe(table)
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', values: [['East']] }]))
+  expect(done(book.objects('Scores', { filterView: east })).objects.map((o) => o.place)).toEqual(['Sheet1!2:2', 'Sheet1!3:3', 'Sheet1!4:4'])
+  expect(book.objects('Scores', { filterView: { name: 'Wrong', columns: [{ column: 'Absent', values: [2] }] } })).toHaveProperty('refused', 'invalid')
+  book.dispose()
+})
