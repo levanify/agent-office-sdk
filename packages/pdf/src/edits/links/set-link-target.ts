@@ -2,6 +2,8 @@ import { defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
 import { Destination, LinkId, Retarget, type LinkReader, type LinkWriter } from '../../model/links.ts'
 import type { z } from 'zod'
 
+export const firstPage = Object.freeze({ id: LinkId.parse('l_8g0R'), target: 1 })
+
 export const setLinkTarget: Edit<LinkReader, LinkWriter, 'setLinkTarget', z.infer<typeof Destination>, Retarget> = defineEdit<LinkReader, LinkWriter>()({
   name: 'setLinkTarget', role: 'editor', version: 1, input: Destination, stored: Retarget,
   says: 'Change an existing internal PDF link to a one-based destination page',
@@ -21,5 +23,5 @@ export const setLinkTarget: Edit<LinkReader, LinkWriter, 'setLinkTarget', z.infe
     state.repoint(id, after)
     return undoWith(setLinkTarget, { id, before: after, after: before })
   },
-  example: { id: LinkId.parse('l_8g0R'), target: 1 },
+  example: firstPage,
 })

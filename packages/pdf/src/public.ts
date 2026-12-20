@@ -1,7 +1,7 @@
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
-import { setBookmarks } from './edits/outline/set-bookmarks.ts'
-import { setLinkTarget } from './edits/links/set-link-target.ts'
-import { Destination, SetLinkTarget, type PageLink } from './model/links.ts'
+import { introduction, setBookmarks } from './edits/outline/set-bookmarks.ts'
+import { firstPage, setLinkTarget } from './edits/links/set-link-target.ts'
+import { SetLinkTarget, type PageLink } from './model/links.ts'
 import { pageLinks, visibleLinks } from './file/page-links.ts'
 import { draft, type PdfDraft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
@@ -14,21 +14,20 @@ import { previews, type Thumbnail } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
 export type { PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
-function descriptor<Name extends string>({ name, version, role, says, refuses }: {
-  readonly name: Name
-  readonly version: number
-  readonly role: Role
-  readonly says: string
-  readonly refuses: readonly string[]
-}) {
-  return { name, version, role, says, refuses }
-}
 
 export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
-    Object.freeze({ ...descriptor(setBookmarks), input: SetBookmarks, example: SetBookmarks.parse({ revision: 0, entries: setBookmarks.example }) }),
-    Object.freeze({ ...descriptor(setLinkTarget), input: SetLinkTarget, example: SetLinkTarget.parse({ revision: 0, ...Destination.parse(setLinkTarget.example) }) }),
+    Object.freeze({
+      name: setBookmarks.name, role: setBookmarks.role, version: setBookmarks.version,
+      says: setBookmarks.says, refuses: setBookmarks.refuses, input: SetBookmarks,
+      example: Object.freeze({ revision: 0, entries: introduction }),
+    }),
+    Object.freeze({
+      name: setLinkTarget.name, role: setLinkTarget.role, version: setLinkTarget.version,
+      says: setLinkTarget.says, refuses: setLinkTarget.refuses, input: SetLinkTarget,
+      example: Object.freeze({ revision: 0, ...firstPage }),
+    }),
   ]),
 })
 
