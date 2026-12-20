@@ -1,3 +1,8 @@
+import { gammaInv } from '../formulas/statistics/gamma-inv.ts'
+import { gammainv } from '../formulas/statistics/gammainv.ts'
+import { chisqInv } from '../formulas/statistics/chisq-inv.ts'
+import { chisqInvRt } from '../formulas/statistics/chisq-inv-rt.ts'
+import { chiinv } from '../formulas/statistics/chiinv.ts'
 import { chisqDist } from '../formulas/statistics/chisq-dist.ts'
 import { chisqDistRt } from '../formulas/statistics/chisq-dist-rt.ts'
 import { chidist } from '../formulas/statistics/chidist.ts'
@@ -9,4 +14,4 @@ import { gamma } from '../formulas/statistics/gamma.ts'
 import { gammaln } from '../formulas/statistics/gammaln.ts'
 import { gammalnPrecise } from '../formulas/statistics/gammaln-precise.ts'
 
-export const gammaFunctions = [gamma, gammaln, gammalnPrecise, poisson, poissonDist, gammadist, gammaDist, chisqDist, chisqDistRt, chidist] as const
+export const gammaFunctions = [gamma, gammaln, gammalnPrecise, poisson, poissonDist, gammadist, gammaDist, chisqDist, chisqDistRt, chidist, gammaInv, gammainv, chisqInv, chisqInvRt, chiinv] as const

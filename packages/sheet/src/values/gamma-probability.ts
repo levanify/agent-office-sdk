@@ -88,8 +88,44 @@ export function poissonAt(desk: Desk, x: number, mean: number, cumulative: boole
   return cumulative ? probability(desk, count + 1, mean, logMean, false) : exponent(logKernel(count, mean, logMean) - logarithm(count))
 }
 
-export function chiSquareAt(desk: Desk, observation: number, degrees: number, cumulative: boolean | 'right') {
+function chiShape(degrees: number) {
   const whole = Math.trunc(degrees)
   if (whole < 1 || whole > 10_000_000_000) return failures.number
-  return gammaDistribution(desk, observation, whole / 2, 2, cumulative)
+  return whole / 2
+}
+
+export function chiSquareAt(desk: Desk, observation: number, degrees: number, cumulative: boolean | 'right') {
+  const shape = chiShape(degrees)
+  return typeof shape === 'number' ? gammaDistribution(desk, observation, shape, 2, cumulative) : shape
+}
+
+type Tail = 'lower' | 'upper'
+export function gammaQuantile(desk: Desk, area: number, shape: number, scale: number, tail: Tail = 'lower') {
+  if (area < 0 || area > 1 || shape <= 0 || scale <= 0) return failures.number
+  if (area === 0 || area === 1) return area === (tail === 'lower' ? 0 : 1) ? 0 : failures.number
+  const lower = area <= 0.5 ? tail === 'lower' : tail === 'upper'
+  const target = area <= 0.5 ? area : 1 - area
+  const logScale = logarithm(scale)
+  let low = logarithm(Number.MIN_VALUE) - logarithm(2), high = logarithm(Number.MAX_VALUE) + 1
+  for (let i = 0; i < 68; i++) {
+    desk.spend(1)
+    const middle = (low + high) / 2
+    if (middle === low || middle === high) break
+    const logX = middle - logScale, x = exponent(logX)
+    if (!Number.isFinite(x)) {
+      high = middle
+      continue
+    }
+    const found = probability(desk, shape, x, logX, lower)
+    if (typeof found !== 'number') return found
+    if (found === target) return exponent(middle)
+    if (lower ? found < target : found > target) low = middle
+    else high = middle
+  }
+  return exponent((low + high) / 2)
+}
+
+export function chiSquareQuantile(desk: Desk, area: number, degrees: number, tail: Tail) {
+  const shape = chiShape(degrees)
+  return typeof shape === 'number' ? gammaQuantile(desk, area, shape, 2, tail) : shape
 }
