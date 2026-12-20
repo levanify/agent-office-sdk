@@ -30,7 +30,7 @@ it('N12 recalculates spilled margins and endpoint membership after edits [cap:FN
   const book = worked({ A1: 0, A2: 2, B1: 0.25, B2: 0.5, C1: '=MARGINOFERROR(A1:A3,B1:B2)', D1: '=ISBETWEEN(C1:C2,0,0.6)' })
   expect(book.values('C1', 'C2', 'D1', 'D2')).toEqual([expect.closeTo(0.4142135623730951, 13), expect.closeTo(1, 13), true, false])
   book.type({ A2: 1 })
-  expect(book.values('C1', 'C2', 'D1', 'D2')).toEqual([expect.closeTo(0.20710678118654755, 13), expect.closeTo(0.5, 13), true, true])
+  expect(book.values('C1', 'C2', 'D1', 'D2')).toEqual([expect.closeTo(0.20710678118654754, 13), expect.closeTo(0.5, 13), true, true])
   book.type({ B2: 1 })
   expect(book.values('C2', 'D2')).toEqual(['#NUM!', '#NUM!'])
 })
