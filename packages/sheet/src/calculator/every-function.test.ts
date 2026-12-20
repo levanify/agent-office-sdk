@@ -1,3 +1,4 @@
+import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
 import { angleExamples } from './angle-examples.data.ts'
 import { roundingExamples } from './rounding-examples.data.ts'
 import { productExamples } from './product-examples.data.ts'
@@ -133,4 +134,44 @@ it('N05 compares ATAN with independent radian values [cap:FN-ATAN]', () => {
 
 it('N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]', () => {
   for (const [formula, answer] of angleExamples.ATAN2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks SINH against independent hyperbolic values [cap:FN-SINH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.SINH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks COSH against independent hyperbolic values [cap:FN-COSH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.COSH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks TANH against independent hyperbolic values [cap:FN-TANH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.TANH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks COTH against independent hyperbolic values [cap:FN-COTH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.COTH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks CSCH against independent hyperbolic values [cap:FN-CSCH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.CSCH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks SECH against independent hyperbolic values [cap:FN-SECH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.SECH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ASINH against independent hyperbolic values [cap:FN-ASINH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ASINH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ACOSH against independent hyperbolic values [cap:FN-ACOSH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ACOSH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ATANH against independent hyperbolic values [cap:FN-ATANH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ATANH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ACOTH against independent hyperbolic values [cap:FN-ACOTH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ACOTH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
