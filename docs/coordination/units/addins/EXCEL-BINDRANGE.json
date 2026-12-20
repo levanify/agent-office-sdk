@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "4b4f501fde08310083def20e187df4267162cca149973833b0a7da0325721813"
+      "digest": "73e4bac6b3b002932af6eda5d9410ad8ae7a61304a00601b04e2e65151e2660d"
     },
     {
       "path": "packages/office-addins/src/model/native-chart.ts",
@@ -33,6 +33,18 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L02 preserves a competing definition on an approved bind and replays the same refusal [cap:XL02] [cap:EXCEL-BINDRANGE]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "concurrency",
+        "retry"
+      ]
+    },
     {
       "file": "packages/office-addins/src/model/commands.test.ts",
       "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
@@ -57,13 +69,14 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Excel local command for EXCEL-BINDRANGE",
+    "Another writer inserted a definition during binding creation. The grant replayed the refusal without further writes or cell content. Fresh inspection recovered the competing chart.",
     "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
   ],
   "limitations": [
@@ -89,6 +102,10 @@
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "761c6fdcdd7f9182d49bfb1879e9a4bbb0ba6e25",
+      "assertion": "AssertionError: expected { instance: 'original', …(7) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "4b4f501fde08310083def20e187df4267162cca149973833b0a7da0325721813"
+      "digest": "73e4bac6b3b002932af6eda5d9410ad8ae7a61304a00601b04e2e65151e2660d"
     },
     {
       "path": "packages/office-addins/src/excel/events.ts",

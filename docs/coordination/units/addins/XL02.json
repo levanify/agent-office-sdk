@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "4b4f501fde08310083def20e187df4267162cca149973833b0a7da0325721813"
+      "digest": "73e4bac6b3b002932af6eda5d9410ad8ae7a61304a00601b04e2e65151e2660d"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
@@ -29,6 +29,40 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L01 refuses a missing or redirected reservation and permission loss before saving [cap:XL02]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "permissions",
+        "invalid",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L02 preserves a competing definition on an approved bind and replays the same refusal [cap:XL02] [cap:EXCEL-BINDRANGE]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/reservation.test.ts",
+      "title": "L02 confirms a settings write before returning a mapping and keeps completed retries idempotent [cap:XL02]",
+      "digest": "a966b662606142ef80e499da8de9d102062959c2ced5c30ed42309d4942d4b72",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "concurrency"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/workbook.test.ts",
       "title": "L02 follows renamed and growing sources by binding across reopen [cap:XL02]",
@@ -87,12 +121,13 @@
     }
   ],
   "results": {
-    "passed": 6,
+    "passed": 9,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Rechecked the reserved binding and its target, blocked redirected and missing reservations or permission loss, preserved another writer and withheld success for a lost or replaced setting. One successful bind was replayed without another write and reopened in a fresh pane.",
     "Serialized mapping stored separately from synthetic host range. New pane sees Results!A1:B4 after growth and reordered headers. Binding deletion preserves the definition."
   ],
   "limitations": [
@@ -116,6 +151,10 @@
     "run": "XL02-redo-red"
   },
   "redHistory": [
+    {
+      "commit": "761c6fdcdd7f9182d49bfb1879e9a4bbb0ba6e25",
+      "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }"
+    },
     {
       "commit": "7fc6335d5fbc7b97d889b8da66aa9c4828fbabe4",
       "assertion": "Expected canBind true on ExcelApi 1.4. Capability absent and pane.bind unavailable."
