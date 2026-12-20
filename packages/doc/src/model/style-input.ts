@@ -2,6 +2,7 @@ import { element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { colourIn, highlightColour, highlightNames, type Theme } from './theme.ts'
 import { child } from '@office/ooxml'
+import { language } from './proof-language.ts'
 import { drop, put, setOrDrop, setting, twips, wholeOf } from './tree.ts'
 
 export const themeColours = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const
@@ -22,6 +23,7 @@ export function colourAttributes(theme: Theme, colour: ColourInput, slot: Colour
 export const shading = (theme: Theme, colour: ColourInput): Element => element('w:shd', { 'w:val': 'clear', 'w:color': 'auto', ...colourAttributes(theme, colour, 'fill') })
 
 export const TextStyleInput = z.strictObject({
+  language: z.string().regex(language).nullable().optional().describe('Primary proofing language, such as fr-FR. Use null to inherit it'),
   font: z.string().min(1).max(100).nullable().optional().describe('A font name, or "heading" or "body" for the theme\'s'),
   size: z.number().min(1).max(1638).nullable().optional(), colour: ColourInput.nullable().optional(), bold: z.boolean().nullable().optional(), italic: z.boolean().nullable().optional(),
   underline: z.boolean().nullable().optional(), strike: z.boolean().nullable().optional(), raised: z.enum(['super', 'sub']).nullable().optional(),
@@ -37,6 +39,7 @@ const fontsFor = (font: string): Element => {
 export function withTextStyle(settings: Element, style: TextStyleInput, theme: Theme, of: 'words' | 'named style' = 'words'): Element {
   let next = settings
   const both = (names: readonly string[], value: string | number | boolean | null | undefined): void => { for (const name of names) next = setOrDrop(next, name, value) }
+  if (style.language !== undefined) next = merged(next, 'w:lang', { 'w:val': style.language ?? undefined })
   if (style.font !== undefined) next = style.font === null ? drop(next, 'w:rFonts') : put(next, fontsFor(style.font))
   both(['w:b', 'w:bCs'], style.bold)
   both(['w:i', 'w:iCs'], style.italic)

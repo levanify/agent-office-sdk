@@ -9,6 +9,7 @@ import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
+import { proofread, type Proof, type ProofreadAsk } from './proofread.ts'
 import { partOf, reachOf } from './reach.ts'
 import { statistics, type Statistics, type StatisticsAsk } from './statistics.ts'
 import { traceOf } from './trace.ts'
@@ -16,6 +17,7 @@ import { traceOf } from './trace.ts'
 export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
+  readonly proof?: Proof
   readonly statistics?: Statistics
   readonly text?: readonly TextEntry[]
   readonly objects?: readonly DocumentObject[]
@@ -68,7 +70,11 @@ function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
 const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
 
-export function read(full: DocReader, asked: ReadAsk | StatisticsAsk, pages?: PageNumbers): DocumentPart | Refusal {
+export function read(full: DocReader, asked: ReadAsk | StatisticsAsk | ProofreadAsk, pages?: PageNumbers): DocumentPart | Refusal {
+  if (asked.what === 'proofread') {
+    const result = proofread(full, asked)
+    return isRefusal(result) ? result : { proof: result, marks: new Map() }
+  }
   const doc = readerFor(full, asked.role)
   if (asked.what === 'statistics') {
     const result = statistics(doc, asked)
