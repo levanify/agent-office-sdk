@@ -1,5 +1,5 @@
-import { selectionFrames, shapePath, type Instruction } from '@office/draw'
-import { surfaceOf } from '@office/draw/editor'
+import { matrixOf, selectionFrames, shapePath, type Instruction } from '@office/draw'
+import { paintMark, surfaceOf } from '@office/draw/editor'
 import { markStretch } from '../model/link-fields.ts'
 import { placeholderType } from '../model/inherit.ts'
 import { placeholderOf } from '../model/shapes.ts'
@@ -177,6 +177,14 @@ export class MarksPaint {
       return
     }
     if (spots.length > 1 || only.kind !== 'line') outlined(context, moved, frame, colours.chosen, 1.5)
+    if (view.choice.mark !== undefined && only.kind === 'chart') {
+      context.save()
+      context.translate(moved.x, moved.y)
+      context.scale(moved.scale, moved.scale)
+      context.transform(...matrixOf(only.position))
+      paintMark(context, view.choice.mark, moved.scale, colours.chosen)
+      context.restore()
+    }
     if (!view.canEdit || by !== undefined) return
     for (const { at, held } of handlesOf(spots, stage.scale)) {
       const on = toScreen(stage, at)

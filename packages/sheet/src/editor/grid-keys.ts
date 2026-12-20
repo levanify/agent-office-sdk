@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { isApple, typesText } from '@office/draw/editor'
+import { isApple, nextMark, typesText } from '@office/draw/editor'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import { turnFixed } from './formula-words.ts'
@@ -57,6 +57,20 @@ export function pressedInPanel(view: SheetView, event: KeyboardEvent<HTMLElement
 function drawingKeys(view: SheetView, event: Keys): boolean {
   if (event.key === 'Escape') { take(event, () => { view.chooseDrawing(undefined) }); return true }
   const way = arrows[event.key], mod = event.ctrlKey || event.metaKey, by = mod ? 1 : 8
+  if (way !== undefined && event.altKey && !mod && !event.shiftKey) {
+    const chosen = view.drawings.chosen
+    if (chosen?.drawing.kind === 'chart') {
+      const made = view.measured().metrics.objects.of(chosen.drawing, chosen.frame)
+      const mark = nextMark(typeof made === 'string' ? [] : made.targets ?? [], view.chartMark, event.key)
+      if (mark !== undefined) {
+        take(event, () => {
+          view.chooseDrawing(chosen.drawing.id, mark)
+          if (view.panel !== 'drawing') view.openPanel('drawing')
+        })
+        return true
+      }
+    }
+  }
   if (way !== undefined && !event.shiftKey && !event.altKey) { take(event, () => { if (view.canEdit) view.drawings.nudge(way === 'left' ? -by : way === 'right' ? by : 0, way === 'up' ? -by : way === 'down' ? by : 0) }); return true }
   if (event.key === 'Enter' && !mod) { take(event, () => { if (view.panel !== 'drawing') view.openPanel('drawing') }); return true }
   if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'd') { take(event, () => { if (view.canEdit) view.drawings.duplicate() }); return true }

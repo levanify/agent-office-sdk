@@ -1,5 +1,5 @@
 import { PagePainter, type Frame, type ShownPicture } from '@office/draw'
-import { surfaceOf, type Surface } from '@office/draw/editor'
+import { paintMark, surfaceOf, type Surface } from '@office/draw/editor'
 import { boxIn } from '../model/boxes.ts'
 import type { Box } from '../model/address.ts'
 import { readAreaName } from '../model/place.ts'
@@ -203,6 +203,14 @@ function paintDrawingFrame(context: Context, view: SheetView, panes: Panes, pane
   const { doing } = view.state, drag = doing.kind === 'dragging' && doing.drag.kind === 'object' ? doing.drag : undefined
   const f = drag === undefined ? placed.frame : reshaped(placed.frame, { edge: drag.edge, keep: drag.keep, x: (drag.now.column - drag.began.column) / panes.scale, y: (drag.now.row - drag.began.row) / panes.scale }), frame = { x: pane.x + f.x * panes.scale, y: pane.y + f.y * panes.scale, width: f.width * panes.scale, height: f.height * panes.scale }
   ring(context, { x: frame.x - 1, y: frame.y - 1, width: frame.width + 2, height: frame.height + 2 }, colours.accent, 1.5, panes.sharpness)
+  const mark = view.chartMark
+  if (drag === undefined && mark !== undefined) {
+    context.save()
+    context.translate(frame.x, frame.y)
+    context.scale(panes.scale, panes.scale)
+    paintMark(context, mark, panes.scale, colours.accent)
+    context.restore()
+  }
   if (!view.canEdit) return
   context.fillStyle = colours.paper
   for (const { x, y } of gripsOf(frame)) {

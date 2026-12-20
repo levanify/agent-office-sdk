@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { isApple, typesText } from '@office/draw/editor'
+import { isApple, nextMark, typesText } from '@office/draw/editor'
 import { spotOfCell } from './chosen-cells.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import type { DeckView } from './deck-view.ts'
@@ -81,6 +81,17 @@ export function pressed(view: DeckView, event: KeyboardEvent): void {
   if (event.nativeEvent.isComposing || questionShown(view.state) !== undefined) return
   if (event.key === 'Escape') { take(event, () => { leave(view) }); return }
   if (dragOf(view.state) !== undefined) return
+  if (event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey && view.choice.shapes.length === 1) {
+    const { shapes } = view.choice, spot = view.page?.spots.find((s) => s.id === shapes[0])
+    const mark = nextMark(spot?.drawn?.targets ?? [], view.choice.mark, event.key)
+    if (mark !== undefined) {
+      take(event, () => {
+        view.send({ kind: 'choose', with: { kind: 'shapes', shapes, mark } })
+        if (view.panel !== 'chart') view.openPanel('chart')
+      })
+      return
+    }
+  }
   const found = pressedCommand(event)
   if (found !== undefined) { take(event, () => { runCommand(view, found) }); return }
   const mod = event.ctrlKey || event.metaKey, step = steps[event.key]
