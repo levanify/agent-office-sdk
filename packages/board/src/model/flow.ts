@@ -1,7 +1,7 @@
 import { isRefusal, listOf, record, refuse, type Context } from '@office/core'
 import { z } from 'zod'
-import { connector } from './connector.ts'
-import { frame } from './frame.ts'
+import { connector, edgeLabel } from './connector.ts'
+import { distance, frame, label } from './frame.ts'
 
 const contents = Object.freeze({ frames: listOf(frame), edges: listOf(connector) })
 export const imported = record({ insert: z.literal(true), ...contents })
@@ -13,7 +13,7 @@ const invalid = () => refuse('invalid', 'Supply a finite flow with unique defini
 const unsupported = () => refuse('unsupported', 'Use an acyclic LR, TD or TB flow with rectangles, decisions and directed links')
 
 function node(text: string): Node | undefined {
-  const match = /^([A-Za-z_][A-Za-z_0-9]*)(?:\[([^\[\]<>]+)\]|\{([^{}<>]+)\})?$/.exec(text.trim())
+  const match = /^([A-Za-z_][A-Za-z_0-9]*)(?:\[([^[\]<>]+)\]|\{([^{}<>]+)\})?$/.exec(text.trim())
   const id = match?.[1]
   if (id === undefined) return undefined
   return { id, label: match?.[2] ?? match?.[3], decision: match?.[3] !== undefined }
@@ -86,6 +86,10 @@ export function flow(source: string, x: number, y: number, context: Context) {
       style: { preset: item.decision ? 'diamond' : 'rect', fill: '#FFFFFF', colour: '#202124', size: 14, bold: false, italic: false },
     }
   })
+  for (const item of frames) {
+    if (!distance.safeParse(item.x).success || !distance.safeParse(item.y).success || !label.safeParse(item.label).success) return invalid()
+  }
+  if (links.some(link => !edgeLabel.safeParse(link.label).success)) return invalid()
   const next = (prefix: string) => prefix + context.ids.next().replace(/[^a-zA-Z0-9]/g, '')
   const ids = new Map(Array.from(nodes.keys(), id => [id, next('b_')]))
   const keys = Array.from(ids.values())
