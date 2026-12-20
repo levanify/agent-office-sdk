@@ -34,12 +34,12 @@ export async function snapshot(repository: string) {
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
     if (!product.test(path) && !path.startsWith('packages/checks/src/')) continue
-    if (!before.has(path) && !paths.includes(path)) continue
+    if (path.endsWith('.d.ts') && !paths.includes(path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
   const changed = compareFiles(before, files).filter((path) => !path.startsWith('packages/checks/src/factory/'))
-  return { files, changed }
+  return { before, files, changed }
 }
 export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const read = (file: string): Promise<string> => readFile(join(repository, 'docs', file), 'utf8')
@@ -65,7 +65,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   for (const claim of claims) for (const { file, fixtures } of claim.tests) {
     if (fixtures !== undefined && files.has(file) && !harness.has(file)) harness.set(file, await fixturesOf(file, await readFile(join(repository, file), 'utf8')))
   }
-  const result = assess({ specs, claims, files, changed, harness, titles: [...titles, ...examples], ran })
+  const result = assess({ specs, claims, before: snapshotNow.before, files, changed, harness, titles: [...titles, ...examples], ran })
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
   const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
@@ -88,7 +88,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     if (phase === undefined) throw new Error(spec.id + ' missing verification stages')
     return {
       ...spec, ...phase, ownership: assigned.expanded.get(spec.id), missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
-      sources: claim?.sources ?? [], tests: claim?.tests ?? [], receipts: claim?.receipts ?? [],
+      sources: claim?.sources ?? [], retiredDeclarations: claim?.retiredDeclarations ?? [], tests: claim?.tests ?? [], receipts: claim?.receipts ?? [],
       release: errors.length > 0 ? 'hold' : phase.release,
     }
   })
