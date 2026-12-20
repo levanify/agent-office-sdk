@@ -1,3 +1,4 @@
+import { integerExamples } from './integer-examples.data.ts'
 import { circularExamples } from './circular-examples.data.ts'
 import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
 import { angleExamples } from './angle-examples.data.ts'
@@ -199,4 +200,16 @@ it('N05 compares CSC at axes and large radian arguments [cap:FN-CSC]', () => {
 
 it('N05 compares SEC at axes and large radian arguments [cap:FN-SEC]', () => {
   for (const [formula, answer] of circularExamples.SEC) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares GCD with exact integer reference calculations [cap:FN-GCD]', () => {
+  for (const [formula, answer] of integerExamples.GCD) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares LCM with exact integer reference calculations [cap:FN-LCM]', () => {
+  for (const [formula, answer] of integerExamples.LCM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]', () => {
+  for (const [formula, answer] of integerExamples.MULTINOMIAL) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })

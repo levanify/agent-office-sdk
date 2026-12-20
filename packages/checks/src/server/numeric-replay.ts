@@ -14,7 +14,7 @@ interface FormulaRow {
   readonly original: readonly number[]
   readonly updated: readonly number[]
   readonly end: string
-  readonly prefixed: RegExp
+  readonly prefixed?: RegExp
 }
 
 function accepted<T>(result: T | Refusal): T {
@@ -27,7 +27,10 @@ export function checkNumericReopen({ formulas, original, updated, end, prefixed 
   accepted(accepted(source.range('Sheet1!A1:' + end)).set([[0.5, ...formulas]]))
   const bytes = accepted(source.exportOffice()).bytes
   const sheet = OfficePackage.open(bytes).text('xl/worksheets/sheet1.xml')
-  for (const formula of formulas) expect(sheet).toContain('>' + formula.slice(1).replace(prefixed, '_xlfn.$1(') + '</f>')
+  for (const formula of formulas) {
+    const body = formula.slice(1)
+    expect(sheet).toContain('>' + (prefixed ? body.replace(prefixed, '_xlfn.$1(') : body) + '</f>')
+  }
   const copy = accepted(workbooks.importOffice(bytes, 'Calculations.xlsx', host))
   const read = () => accepted(accepted(copy.range('Sheet1!B1:' + end)).read()).cells[0]?.map((cell) => cell.value)
   expect(read()).toEqual(original)
