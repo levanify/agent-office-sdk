@@ -63,7 +63,7 @@ try {
       }, saved.data.toString('base64'))
       test(saved.name.endsWith('.' + format.toLowerCase()) && size[0] === width && size[1] > 0, format + ' actual pixels ' + size.join(' by '))
     }
-    for (const name of ['Handouts · 4 per page', 'Speaker notes as PDF', 'Visible slides as JPEG · ZIP']) {
+    for (const name of ['Handouts · 4 per page', 'Speaker notes', 'Visible slides as JPEG · ZIP']) {
       const saved = await download(name), zipped = name.endsWith('ZIP')
       test(saved.name.endsWith(zipped ? '.zip' : '.pdf') && saved.data.subarray(0, 2).toString() === (zipped ? 'PK' : '%P'), name)
     }

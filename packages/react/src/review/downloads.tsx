@@ -43,12 +43,12 @@ export function Downloads({ id, kind, full, uploaded, place }: { readonly id: st
   const items: readonly MenuItem[] = [
     { says: fileFormats[kind].office, icon: fileFormats[kind].icon, onPress: () => { get({ format: 'office' }) } },
     ...kind === 'spreadsheet' ? [{ says: 'Excel file with numbers instead of formulas', onPress: () => { get({ format: 'office', numbersOnly: true }) } }] : [],
-    { says: kind === 'deck' ? 'PDF including hidden slides' : 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
+    { says: 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
     ...kind === 'deck' ? [
-      { says: 'Visible slides as PDF', onPress: () => { get({ format: 'pdf', slides: {} }) } },
+      { says: 'Visible slides only', onPress: () => { get({ format: 'pdf', slides: {} }) } },
       { says: 'Handouts from master', onPress: () => { get({ format: 'pdf', slides: { layout: 'handouts' } }) } },
       ...(['handouts2', 'handouts4', 'handouts6'] as const).map((layout) => ({ says: 'Handouts · ' + layout.slice(-1) + ' per page', onPress: () => { get({ format: 'pdf', slides: { layout } }) } })),
-      ...full ? [{ says: 'Speaker notes as PDF', onPress: () => { get({ format: 'pdf', slides: { layout: 'notes' } }) } }] : [],
+      ...full ? [{ says: 'Speaker notes', onPress: () => { get({ format: 'pdf', slides: { layout: 'notes' } }) } }] : [],
       ...(['png', 'jpeg'] as const).map((encoding) => ({ says: 'Visible slides as ' + encoding.toUpperCase() + ' · ZIP', onPress: () => { get({ format: 'png', slides: {}, encoding, width: 1920 }) } })),
     ] : [],
     ...kind === 'deck' && place !== undefined ? (['png', 'jpeg'] as const).flatMap((format) => [960, 1920].map((width) => ({
