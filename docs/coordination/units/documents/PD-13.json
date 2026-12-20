@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
     },
     {
       "path": "packages/pdf/src/model/history.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
     }
   ],
   "tests": [
@@ -89,7 +89,7 @@
   ],
   "redCommit": "eaf97d030f11e82fd141347e744ff626d36c3935",
   "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown",
-  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
   "results": [
     "Three cases failed before and passed after.",
     "54/54 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -152,5 +152,20 @@
         "packages/pdf/src/file/history-step.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "sourceDigests": {
+      "packages/pdf/src/file/draft.ts": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256",
+      "packages/pdf/src/model/history.ts": "725d9b17216de4e58761846b212795240412cb980d5603422c9f52aa3a597eb2",
+      "packages/pdf/src/public.ts": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/history-step.test.ts": "7f359647168ceefe320392c58bb4132be5972818c20ce33582c6cfa8a1dff5f4"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
     },
     {
       "path": "packages/pdf/src/file/imported-runs.ts",
@@ -57,7 +57,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
     },
     {
       "path": "packages/pdf/src/read/search.ts",
@@ -139,7 +139,7 @@
   ],
   "redCommit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
   "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
-  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
   "results": [
     "3 cases failed before and passed after in the four-case replacement run.",
     "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -228,7 +228,11 @@
     }
   },
   "regression": {
-    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
-    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed."
+    }
   }
 }

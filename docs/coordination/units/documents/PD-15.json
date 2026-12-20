@@ -1,0 +1,171 @@
+{
+  "id": "PD-15",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-15.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/images/insert-image.ts",
+      "digest": "c978cfa0efd9ac9497dccb0c3909e064ff41e3ba4db26db68c7754acd9d02f9c"
+    },
+    {
+      "path": "packages/pdf/src/edits/images/set-image-bounds.ts",
+      "digest": "70767a4b5435b80b13d41a16f583dc39a02a87f21ee77227de9189828bc637bb"
+    },
+    {
+      "path": "packages/pdf/src/edits/text/set-text-box.ts",
+      "digest": "e76ac9e1f2cbf6b7a79798730eeeabd18f573bc4488845135f9124781362782b"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/placed-images.ts",
+      "digest": "9edb6084f53a9f5e9f11ebebcdc51cae8afd99839b251d2b59938ce19bae77a6"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
+    },
+    {
+      "path": "packages/pdf/src/file/text-boxes.ts",
+      "digest": "4b324618d06f0675b61df20c0f61ee4f888b0716b2e22457d45d95028032d45d"
+    },
+    {
+      "path": "packages/pdf/src/model/jpeg.ts",
+      "digest": "dd0f6117864fef91814c09e14880c831f6f4517d83ff7a2afbaab0070d1f5560"
+    },
+    {
+      "path": "packages/pdf/src/model/placed-image.ts",
+      "digest": "72d9808eeafc3f9a78e2a71783f16716224b0236ecf0bf5f6c153a754dc18819"
+    },
+    {
+      "path": "packages/pdf/src/model/text-box.ts",
+      "digest": "c3b8043351939dc7aa075ef1a6aee3daa6d14c4af04b588d8ae6212e54af2e18"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/insert-image.test.ts",
+      "title": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]",
+      "digest": "31256fde49366ee10414b7bdf97392df078ccbc3fcc15dca0c086c2e11d4a75b",
+      "covers": [
+        "boundary",
+        "sdk",
+        "permissions",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/insert-image.cases.ts",
+          "digest": "6d5b3fef4d4d9c4f3b75dcf7e509703f4cb1b2da6e09e8d6bb69f1c38a7a449b"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/insert-image.test.ts",
+      "title": "L09 moves only one of two shared PDF image placements after reopening and without a new upload [cap:PD-14] [cap:PD-15]",
+      "digest": "31256fde49366ee10414b7bdf97392df078ccbc3fcc15dca0c086c2e11d4a75b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "concurrency",
+        "retry",
+        "undo",
+        "redo",
+        "isolation",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/insert-image.cases.ts",
+          "digest": "6d5b3fef4d4d9c4f3b75dcf7e509703f4cb1b2da6e09e8d6bb69f1c38a7a449b"
+        },
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    }
+  ],
+  "redCommit": "ed8104c53893f08fa9632e5bcfa9860c607610b8",
+  "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.insertImage is not …' was thrown",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "2 cases failed before and passed after in the four-case placement run.",
+    "58/58 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Saved three placements of the same synthetic 12 by 16 JPEG across two pages. Changed the upload bytes after insertion, then saved, reopened without the upload and moved and scaled one occurrence from 24 by 32 to 36 by 48 points. Verified exact bytes after undo and redo and checked view and print drawing equivalence.",
+    "Poppler pdfimages listed three uses of object 5 and extracted the original 971-byte image for every use in both files. Only the edited occurrence changed resolution from 36 to 24 dpi. At 72 dpi pdftoppm found ink in the moved rectangle, an empty previous rectangle, an unchanged second occurrence and a byte-identical second page raster.",
+    "Rejected missing uploads, truncated scan data with a replacement end marker, conflicting placement IDs, invalid bounds and unsupported mixed content. No upload handle was included in the saved test PDF."
+  ],
+  "limitations": [
+    "Managed image pages only. Blank or managed image pages must be unrotated at unit scale, with integral point bounds and supported page dictionaries. Text and images can coexist on separate pages. No rotation, cropping, reordering, general imported image editing or other codecs in this unit.",
+    "Up to 128 placements. Baseline three-component, eight-bit JPEG with a single interleaved scan and no restart intervals, up to 512 KiB each and 4 MiB distinct payloads. The engine validates structural markers and coded block counts. Decoding for display stays with the drawing client. Embedded image metadata is retained.",
+    "Installed SDK, HTTP, MCP, live editor controls, discovery, native application comparisons, full integrated checks and large benchmarks are pending."
+  ],
+  "dependencies": [
+    "Existing context upload API and public core and drawing APIs. No new dependency. Main to register insertImage and setImageBounds from packages/pdf/src/edits/images. Platform owns authorized upload resolution, controls, discovery and transport. Poppler used only for independent local comparison."
+  ],
+  "next": "Integrate through Main and Platform. Continue rotated placement, clip and stacking order in the next coordinated batch.",
+  "originalFailures": [
+    {
+      "id": "PD-15",
+      "commit": "ed8104c53893f08fa9632e5bcfa9860c607610b8",
+      "file": "packages/pdf/src/file/insert-image.test.ts",
+      "title": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]",
+      "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.insertImage is not …' was thrown"
+    },
+    {
+      "id": "PD-15",
+      "commit": "ed8104c53893f08fa9632e5bcfa9860c607610b8",
+      "file": "packages/pdf/src/file/insert-image.test.ts",
+      "title": "L09 moves only one of two shared PDF image placements after reopening and without a new upload [cap:PD-14] [cap:PD-15]",
+      "assertion": "TypeError: draft.insertImage is not a function"
+    }
+  ],
+  "artifactDigests": {
+    "PD-14-after.pdf": "d029836bf0c1d36bc3c92e20b5629ed9299e6b3f0172bbb01e3f41409456fef2",
+    "PD-14-before.pdf": "8fa6205fe44b20fff685886471a54c70e208d0e32cfe237257bf4f320d60071e"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/insert-image.test.ts",
+    "title": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]"
+  },
+  "redProof": {
+    "id": "PD-15",
+    "commit": "ed8104c53893f08fa9632e5bcfa9860c607610b8",
+    "file": "packages/pdf/src/file/insert-image.test.ts",
+    "title": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]",
+    "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.insertImage is not …' was thrown",
+    "run": {
+      "log": ".local/evidence/PD-14-red.log",
+      "digest": "2d7f631de19f1b176da27a5a9484d23a52fce0c749504e9a854d0e1e940022d5",
+      "started": "23:20:12",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/insert-image.test.ts"
+      ]
+    }
+  }
+}

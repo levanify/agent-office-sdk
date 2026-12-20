@@ -5,19 +5,19 @@
   "sources": [
     {
       "path": "packages/pdf/src/edits/text/set-text-box.ts",
-      "digest": "d8b8b9360dc3508e4c5d502714001d5375c24e0011f37e988554a9b41c425240"
+      "digest": "e76ac9e1f2cbf6b7a79798730eeeabd18f573bc4488845135f9124781362782b"
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
     },
     {
       "path": "packages/pdf/src/file/save-pdf.ts",
-      "digest": "2b1ae5dfa849790c4612118fa34f5bd492917ac5f06a198f9c4de1f259bdb632"
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
     },
     {
       "path": "packages/pdf/src/file/text-boxes.ts",
-      "digest": "85563c98af80fff8c5eab1e01e07278ec93c5ff3fe12ada3409cd29f16ec22c4"
+      "digest": "4b324618d06f0675b61df20c0f61ee4f888b0716b2e22457d45d95028032d45d"
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
@@ -29,11 +29,11 @@
     },
     {
       "path": "packages/pdf/src/model/text-box.ts",
-      "digest": "74a4f0523746e49ba0974e03c0ec80b67b399d7853e06cf2bb075266968e093d"
+      "digest": "c3b8043351939dc7aa075ef1a6aee3daa6d14c4af04b588d8ae6212e54af2e18"
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
     }
   ],
   "tests": [
@@ -151,7 +151,7 @@
   ],
   "redCommit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { id: '4 0 R', …(1) }",
-  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
   "results": [
     "Four cases failed before and passed after.",
     "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
@@ -265,20 +265,24 @@
     }
   },
   "regression": {
-    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
-    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
-      "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
       "previous": {
-        "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
-        "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
         "previous": {
-          "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-          "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
           "previous": {
-            "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
-            "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
+            }
           }
         }
       }
