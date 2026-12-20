@@ -35,7 +35,7 @@ export class ExampleAgent {
     if (selection === undefined || mode === undefined) throw new ChatFailure('Choose a selection first')
     const { file, place, revision } = selection
     const byId = place.startsWith('g_') && !place.includes('!')
-    const drawing = byId || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/![A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/i.test(place))
+    const drawing = byId || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/!\$?[A-Z]+\$?[0-9]+(?::\$?[A-Z]+\$?[0-9]+)?$/i.test(place))
     const look = await this.#do('fetch', { id: file, what: drawing ? 'outline' : 'content', place, limit: 200 })
     if (drawing && (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (byId && look.outline[0]?.id !== place))) throw new ChatFailure('Select one spreadsheet chart.')
     if (look.revision !== revision || look.seen === undefined) throw new ChatFailure(staleSelection)
