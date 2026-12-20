@@ -14,7 +14,7 @@ const png = () => 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+
 function shared() {
   const settings = new Map<string, string>()
   const drawings = new Map<string, ReturnType<typeof image>>()
-  const state = { mode: 'readWrite', reveal: 'normal', beforeDelete: false, dropWrite: false }
+  const state = { mode: 'readWrite', reveal: 'normal', beforeDelete: false, dropWrite: false, replace: 'never' }
   let count = 0
   function image() {
     const id = String(++count)
@@ -56,7 +56,12 @@ function shared() {
         isNullObject: !settings.has(name), value: settings.get(name), delete() {},
         load() { if (state.dropWrite) state.mode = 'readOnly' },
       }),
-      add(name: string, text: string) { settings.set(name, text) },
+      add(name: string, text: string) {
+        settings.set(name, text)
+        const newest = drawings.get(String(count))
+        if (!newest) return
+        if (state.replace === 'staging' && !newest.visible || state.replace === 'completion' && newest.visible) settings.set(name, other)
+      },
     },
   }
   const runtime: ExcelRuntime = { run: async (fn) => fn({ workbook, sync: async () => {} }) }
@@ -108,4 +113,20 @@ test('H09 keeps a staged drawing when its reservation disappears during recovery
   expect(f.drawings.size).toBe(2)
   expect(f.drawings.get(first.object)?.visible).toBe(true)
   expect(f.settings.has(key)).toBe(false)
+})
+
+test('H09 keeps a candidate hidden when another pane takes the staging record [cap:HOST-2228]', async () => {
+  const f = shared(), pane = await f.open()
+  f.state.replace = 'staging'
+  expect(await pane.project(accepted(await pane.read()), f.request, png)).toMatchObject({ refused: 'changed_since' })
+  expect([...f.drawings.values()].map((shape) => shape.visible)).toEqual([false])
+  expect(f.settings.get(key)).toBe(other)
+})
+
+test('H09 withholds a completion receipt when the saved journal was replaced [cap:HOST-2228]', async () => {
+  const f = shared(), pane = await f.open()
+  f.state.replace = 'completion'
+  expect(await pane.project(accepted(await pane.read()), f.request, png)).toMatchObject({ refused: 'changed_since' })
+  expect(f.settings.get(key)).toBe(other)
+  expect(await (await f.open()).stored('growth')).toMatchObject({ refused: 'deleted' })
 })
