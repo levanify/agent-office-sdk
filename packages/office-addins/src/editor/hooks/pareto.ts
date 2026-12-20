@@ -21,18 +21,26 @@ export function controls(life: Lifetime, anchor: HTMLInputElement, draw: () => v
   add('Threshold (%)', threshold)
   anchor.parentElement?.after(box)
   box.hidden = true
+  let prior: { readonly category: string; readonly measure: string; readonly threshold: string } | undefined
   return {
     show(enabled: boolean) { box.hidden = !enabled },
-    fields(selection?: Selection) {
+    fields(selection: Selection | undefined, sameSource: boolean) {
+      if (!selection && category.length > 0) prior = { category: category.value, measure: measure.value, threshold: threshold.value }
       category.replaceChildren()
       measure.replaceChildren()
+      threshold.value = ''
       if (!selection) return
       for (const [index, field] of selection.fields.entries()) {
         if (field.heading === undefined || selection.hiddenColumns[index] !== false) continue
         category.add(new Option(field.heading, field.heading))
         measure.add(new Option(field.heading, field.heading))
       }
-      if (measure.length > 1) measure.selectedIndex = 1
+      if (sameSource && prior) {
+        category.value = prior.category
+        measure.value = prior.measure
+        threshold.value = prior.threshold
+      } else if (measure.length > 1) measure.selectedIndex = 1
+      prior = undefined
     },
     read: () => ({ recipe: 'CP04', category: category.value, measure: measure.value, threshold: threshold.value === '' ? undefined : threshold.valueAsNumber / 100 }),
   }

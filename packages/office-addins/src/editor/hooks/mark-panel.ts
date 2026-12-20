@@ -49,8 +49,12 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   const redo = button('Redo style', () => { styles.redo(); redraw() })
   panel.append(warning)
   return {
-    reset() {
-      styles = new MarkStyles()
+    reset(keepStyles = false) {
+      if (!keepStyles) styles = new MarkStyles()
+      warning.textContent = ''
+      heading.textContent = ''
+      label.value = ''
+      color.value = ''
       selected = undefined
       panel.hidden = true
     },
