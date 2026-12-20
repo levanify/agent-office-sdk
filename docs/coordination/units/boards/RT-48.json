@@ -112,6 +112,10 @@
       "digest": "22e1181886c235b5649895e3ef6e2a5942563b52ce32c4b5d7f319eca8621be2"
     },
     {
+      "path": "packages/table/src/file/xlsx.ts",
+      "digest": "e344424485e6a20bf96244116f32c76ef0f4e6b7bced686093ba3a424dde514e"
+    },
+    {
       "path": "packages/table/src/model/calculations.ts",
       "digest": "a9534d65f0454754b0ec5b47a1f7abc36742e542cd50e6b61d1de262df3d4338"
     },
@@ -165,7 +169,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "0d7935e46d19fcbe102babcd9f2f6b71676b6e12380862c59b0afef4537c6fff"
+      "digest": "8e627e786c450fcccd7421aae2feb945836c17433064d01fbd70209f08246583"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -258,7 +262,7 @@
   "redCommit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "83e8a15fde24ced87a73e7a24136936ac15e6c82",
+    "build": "974afe6fce0bf12149db310abb7b1d18b079da6e",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

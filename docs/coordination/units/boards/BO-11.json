@@ -24,6 +24,10 @@
       "digest": "78c4bf2cc8ccb04ea65e4ba47540c19df21cf86b3c017a7d077afbbc791677df"
     },
     {
+      "path": "packages/board/src/edits/frames/bind-sheet.ts",
+      "digest": "5d69733fd7cc8d07eb8606d8dbb3d9a848b61d73d3a78e89846f95a36dde0385"
+    },
+    {
       "path": "packages/board/src/edits/frames/draw-stroke.ts",
       "digest": "8a24cd34778c49e59caddc1b5326db3c012d45e37df2dbf85fcc19541f08f24f"
     },
@@ -125,7 +129,7 @@
     },
     {
       "path": "packages/board/src/file/history.ts",
-      "digest": "990e1a58a59c2cb0dbb89c36976b43ab913c3ffc92b5ad850dd97791c1afc4ba"
+      "digest": "400ff4fc5e8c6f23441cb6e82cc356589f00760f4048785974901597de1d3d55"
     },
     {
       "path": "packages/board/src/file/offline.ts",
@@ -169,7 +173,7 @@
     },
     {
       "path": "packages/board/src/model/binding.ts",
-      "digest": "272669fe104c272e697a32b67b2e1962a9a28f4b767ca5d15c9c6b7004c275b4"
+      "digest": "12cad0df943c5a119b0472a6b6932d6c0856bb412692e44819039221c531b79c"
     },
     {
       "path": "packages/board/src/model/branch-change.ts",
@@ -201,11 +205,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "ac423b708140d11e8e1468dd71ab94edcf2b40bffc592bc0f9269eabf5b3670f"
+      "digest": "db1df83e3f2ccd4506f7d90c73bedc175640890f06382481338467a0f545fe46"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "fde9d08c75cf24ecc7f4f1e8de836c230c966626bed4a757963144080690dab0"
+      "digest": "1ed3bef27dc86cc2ee376a99d6f2f7df9def7c9d7e2362a0e6065c985555f473"
     },
     {
       "path": "packages/board/src/model/lane.ts",
@@ -237,7 +241,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "03a3875547134d4d97ef4e5b4a5f4d7c8f1de8cf9b4f3d9891a02a6d507f5738"
+      "digest": "72be7420749f7c817a0fea94810b1e2d013f59235b454a46f32e8f5c9ac5f3b6"
     },
     {
       "path": "packages/board/src/read/calendar.ts",
@@ -250,6 +254,10 @@
     {
       "path": "packages/board/src/read/embedded.ts",
       "digest": "5bdc2e794e35d5a62073f42a35a97505350a08178b0be851579019cadacba86d"
+    },
+    {
+      "path": "packages/board/src/read/sheet.ts",
+      "digest": "b76a820f176c5565546edabafa18ce0f0a5fe86d12765e4226c4a1260c0a7ae0"
     }
   ],
   "tests": [
@@ -268,7 +276,7 @@
   "redCommit": "495ebb1acfdf9e2251bfefcce9f701d8768b0317",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "83e8a15fde24ced87a73e7a24136936ac15e6c82",
+    "build": "974afe6fce0bf12149db310abb7b1d18b079da6e",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
