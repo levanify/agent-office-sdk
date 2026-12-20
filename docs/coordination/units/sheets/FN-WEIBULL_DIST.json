@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
+      "digest": "2b3d1ad0244aa8d4a39d38372cbd20e08b8f72b157d3766c86b161fbe38b478b"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/weibull-dist.ts",
@@ -113,7 +113,7 @@
     "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
     "log": ".local/evidence/lifetime-red.log"
   },
-  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
+  "build": "91bafcb36c67f466cf1aefe94ecce53165377386",
   "results": [
     "Eight failing tests at 71180059 and eight passes with the same command after implementation. Focused regression, scoped lint and server types passed."
   ],
