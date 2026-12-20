@@ -16,3 +16,7 @@ When a person or agent changes a native worksheet chart and undoes that change, 
 ## Acceptance and dependencies
 
 Use the real Apache POI 47813.xlsx fixture with chart g_2a0 and Numbers!B3 supplied by SIN of the angle in A3. Compare before and after chart undo byte for byte, including 1.7452406437283512E-2. Exercise a changed input, save, reopen and check the plotted result. Confirm an independent copy and undo of the data edit. Run the unchanged H11 Office chain suite including chain 35. Dependencies are the public artifact protocol, chart edits, Sheets formula and export engines and the read-only Office corpus. No changes to workbook math, protected answers or central registries. Main coordinates integrated checks, benchmarks and native Office.
+
+## Native source worksheet fidelity
+
+After restoring the chart part, H11 also detected that the writer expanded a shared COS formula in C92 and removed the original row spans. For a restored native chart, the unchanged plotted cells must use the same saved results in the worksheet and in the chart. Check the whole Numbers worksheet after undo and after snapshot reopen. Confirm that editing the angle at A92 updates both the chart and the worksheet result. Do not replace a changed formula, an unrelated cell, a changed style or an export refusal with old content. Keep the source selection local to one export.
