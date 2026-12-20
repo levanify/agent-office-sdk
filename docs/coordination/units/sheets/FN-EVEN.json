@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "bba59ee6fd9ffd773008d60d9407a73e1167cc64083f5c9aecb541c3c767ab42"
+      "digest": "612761e35345ffdf59c3bfd966707710fa6f3bf51abbd9e20f1aa19ecebe2e79"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "7b38f5d12b3aeff948bea01836e4bd0a05becf0787e9e60358e0b582ac3ca822"
+      "digest": "05639792aa0fd9f529700dac983af51f5026cc63a9df689fbafde3cfa1e31d8b"
     },
     {
       "path": "packages/sheet/src/formulas/maths/even.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "c400c64905f9ee36c45e81501e9d10893c4ac093a6aca6e7f6f23cd2e620016a",
+      "digest": "ee4d1bc2738f94c70b323a19bc7edcb5199f09d5f2aad75285d75b416a89040c",
       "title": "N05 compares EVEN against independent numeric examples [cap:FN-EVEN]",
       "covers": [
         "behavior",
@@ -86,9 +86,11 @@
     "title": "N05 compares EVEN against independent numeric examples [cap:FN-EVEN]",
     "assertion": "EVEN(-11): expected null to be -12 // Object.is equality"
   },
-  "build": "da8f0678a26ece7a70c2cacb6aab0e8acdace314",
+  "build": "285256d42e22a5abbc167aa49a8c6b4169b79345",
   "results": [
-    "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully."
+    "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
   ],
   "artifacts": [
     "packages/sheet/src/calculator/rounding-examples.data.ts uses independent Python integer enumeration, ceil, floor, degrees, radians and square roots. At least 17 cases per function. Integer comparisons are exact. The existing harness rounds angle and root comparisons to 12 significant digits.",
@@ -100,7 +102,11 @@
     ".local/evidence/steps-regression.log",
     ".local/evidence/steps-types.log",
     ".local/evidence/steps-client-final.log",
-    ".local/evidence/steps-lint-final.log"
+    ".local/evidence/steps-lint-final.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-clients.log"
   ],
   "limitations": [
     "No dedicated browser insertion, concurrency or timing claim. Native decimal and extreme magnitude behavior remains to be compared.",
@@ -112,5 +118,6 @@
     "SDK-FORMULAS",
     "EDITOR-FORMULAS"
   ],
-  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "da8f0678a26ece7a70c2cacb6aab0e8acdace314"
 }

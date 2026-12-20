@@ -1,29 +1,29 @@
 {
   "id": "FN-FACTDOUBLE",
   "specification": "docs/coordination/units/sheets/FN-FACTDOUBLE.md",
-  "specificationDigest": "2442f8ebfae60d4b3e8d154564e0994fc11f9e1e765d621540ef6e6dbbafb6eb",
+  "specificationDigest": "373ab2388b0932570643c377e98f7ddd1c4f400a57e02efcfbfd6a1a64f90272",
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "6363132de4aed3c19974439fcb0165996f6f43ee0ffdf064bf9503a278a38907"
+      "digest": "612761e35345ffdf59c3bfd966707710fa6f3bf51abbd9e20f1aa19ecebe2e79"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "c71698aa75e16a6c3a0bf803c80465177c8425808061b05f4e227d619cbfee45"
+      "digest": "05639792aa0fd9f529700dac983af51f5026cc63a9df689fbafde3cfa1e31d8b"
     },
     {
       "path": "packages/sheet/src/formulas/maths/factdouble.ts",
-      "digest": "2f98c25deea066e762aeb06a4258ac31305ee018eb170b2b97db3d506450b5bb"
+      "digest": "5fca33a246ecdbcce05130f93f333e85aba7ec4669a434d37f0ff245c728ecb4"
     },
     {
       "path": "packages/sheet/src/values/descending-product.ts",
-      "digest": "16e0ce9b933101c155e5d8dc8689a65ff6448ac51aff0e1ee4ceb2548f233fa4"
+      "digest": "5c64c22a68df05b7e127276070549d2ade198b8ce9f5bf26f59c442e26a3a445"
     }
   ],
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "1910a5659936fa88a115181ee791ce94e3e266bdc1df73622cddb711db8104e9",
+      "digest": "ee4d1bc2738f94c70b323a19bc7edcb5199f09d5f2aad75285d75b416a89040c",
       "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
       "covers": [
         "behavior",
@@ -56,12 +56,15 @@
         "http",
         "mcp",
         "retry",
-        "undo"
+        "undo",
+        "permissions",
+        "isolation",
+        "discover"
       ]
     },
     {
       "file": "packages/sheet/src/calculator/count-products.test.ts",
-      "digest": "7cebf163203f02a62f9d7282fcfcb89c15d9eef81eb627e33687c61ae9f5f53f",
+      "digest": "c3cbbaa34b212f57de1ed5fd96bccf532a7f4cee2a9d9ad0fb67988a47561ff8",
       "title": "N05 tests parity, truncation and factorial boundaries [cap:FN-FACT] [cap:FN-FACTDOUBLE]",
       "covers": [
         "behavior",
@@ -72,11 +75,26 @@
     },
     {
       "file": "packages/sheet/src/calculator/count-products.test.ts",
-      "digest": "7cebf163203f02a62f9d7282fcfcb89c15d9eef81eb627e33687c61ae9f5f53f",
+      "digest": "c3cbbaa34b212f57de1ed5fd96bccf532a7f4cee2a9d9ad0fb67988a47561ff8",
       "title": "N05 spills and recalculates ordered products [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
       "covers": [
         "behavior",
         "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "import",
+        "export",
+        "persist"
       ]
     }
   ],
@@ -86,26 +104,35 @@
     "title": "N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]",
     "assertion": "FACTDOUBLE(0): expected null to be 1 // Object.is equality"
   },
-  "build": "593735532046979c3914861faf6c89369bca3fbd",
+  "build": "285256d42e22a5abbc167aa49a8c6b4169b79345",
   "results": [
     "All 9 selected tests failed before and passed after. Full focused rerun passed all 762 tests in 9 files.",
-    "Server types including tests and focused lint passed."
+    "Server types including tests and focused lint passed.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "Excel count replay changed from 7 differences to zero across 25 cells on both fresh calculation and XLSX reload. All 288 cells across six functions matched exactly.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
   ],
   "artifacts": [
     "packages/sheet/src/calculator/product-examples.data.ts uses Python factorials, the odd and even double factorial identities, math.perm and integer exponentiation. Each operation has at least 18 distinct answers.",
     "Synthetic XLSX contains FACT, FACTDOUBLE, PERMUT and _xlfn.PERMUTATIONA with cached values 24, 8, 12 and 16. Changing A1 from 4 to 5 in the imported workbook produces 120, 15, 20 and 25. Undo and redo restore both sets.",
-    "An HTTP read-only client sees denied operations. Authorized MCP discovery, HTTP editing, XLSX import, replaying the MCP change over HTTP and undo checked separately."
+    "An HTTP read-only client sees denied operations. Authorized MCP discovery, HTTP editing, XLSX import, replaying the MCP change over HTTP and undo checked separately.",
+    "The workbook gives one for −1 and −0.5. Descend by two. The integer fixtures retain the mathematical value and store an additional Excel value only when different. See 8fdca6e1. The first red commits and the new native regression remain independently available."
   ],
   "logs": [
     ".local/evidence/products-red.log",
     ".local/evidence/products-green.log",
     ".local/evidence/products-regression.log",
     ".local/evidence/products-types.log",
-    ".local/evidence/products-lint.log"
+    ".local/evidence/products-lint.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-red.log",
+    ".local/evidence/native-green.log",
+    ".local/evidence/native-clients.log"
   ],
   "limitations": [
-    "No dedicated browser insertion, concurrency or performance claim. Native confirmation of zero input and negative fractional arguments remains open.",
-    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+    "Main must confirm native receipts at the integrated revision. No claim for other Excel versions, unseen boundaries, large benchmarks or release."
   ],
   "dependencies": [
     "WORK-F3",
@@ -113,5 +140,21 @@
     "SDK-FORMULAS",
     "EDITOR-FORMULAS"
   ],
-  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "593735532046979c3914861faf6c89369bca3fbd",
+  "nativeRegression": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A33 =FACTDOUBLE(55): expected 8.687364368561751e+36 to be 8.68736436856175e+36 // Object.is equality",
+    "client": "Excel for Mac 16.118",
+    "savedSHA256": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+    "referenceSHA256": "34587b4dcc3e017edc570d7f475910f4244bad5ca11671528713607b7fdbb732",
+    "reference": "packages/checks/src/server/native-counts.data.ts",
+    "cases": 25,
+    "differencesBefore": 7,
+    "differencesAfter": 0,
+    "reopenedDifferencesAfter": 0,
+    "fix": "285256d42e22a5abbc167aa49a8c6b4169b79345"
+  }
 }

@@ -1,0 +1,128 @@
+{
+  "id": "FN-ACOT",
+  "specification": "docs/coordination/units/sheets/FN-ACOT.md",
+  "specificationDigest": "5d70184b349878f130271487ca2620b8b1c27592e8023098b336bbf836ed6189",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "612761e35345ffdf59c3bfd966707710fa6f3bf51abbd9e20f1aa19ecebe2e79"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "05639792aa0fd9f529700dac983af51f5026cc63a9df689fbafde3cfa1e31d8b"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/acot.ts",
+      "digest": "c8ce1e7902326bb6e8b01504b728585fc51e7331b877cdd574325f556915b6bf"
+    },
+    {
+      "path": "packages/sheet/src/values/angle.ts",
+      "digest": "bbd898d39aa763f668739d84764e9dbc34e2624b0c1e764e5ff355e0c1700fa1"
+    },
+    {
+      "path": "packages/sheet/src/values/complex-number.ts",
+      "digest": "996c7673531ab74b4bf710a4debfa6c062e0b3de1a24bb3f6c2f0cd1e38abfd3"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "ee4d1bc2738f94c70b323a19bc7edcb5199f09d5f2aad75285d75b416a89040c",
+      "title": "N05 compares ACOT with independent radian values [cap:FN-ACOT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/angle-round-trip.test.ts",
+      "digest": "7193019a7beddee7c0b45ee993d45ee0e74f0ae601401b32402eec4b270167e8",
+      "title": "N05 recalculates angles on XLSX reopen [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ACOT] [cap:FN-ATAN] [cap:FN-ATAN2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/angle-round-trip.test.ts",
+      "digest": "7193019a7beddee7c0b45ee993d45ee0e74f0ae601401b32402eec4b270167e8",
+      "title": "N05 T16 deduplicates concurrent angle edits in an independent copy [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ACOT] [cap:FN-ATAN] [cap:FN-ATAN2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/inverse-angles.test.ts",
+      "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4",
+      "title": "N05 rejects invalid directions and preserves angle boundaries [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ATAN] [cap:FN-ACOT] [cap:FN-ATAN2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/inverse-angles.test.ts",
+      "digest": "d9e4b4a01a4116755477c0739d88f2a4390f5121748cfc84820e7978dc589dc4",
+      "title": "N05 updates direction arrays and retains complex quadrants [cap:FN-ACOS] [cap:FN-ASIN] [cap:FN-ATAN] [cap:FN-ACOT] [cap:FN-ATAN2]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "e6bdf89da95f8f73d423c9433d39c9b0edb46633",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares ACOT with independent radian values [cap:FN-ACOT]",
+    "assertion": "ACOT(-1): expected null to be 2.35619449019 // Object.is equality"
+  },
+  "build": "285256d42e22a5abbc167aa49a8c6b4169b79345",
+  "results": [
+    "Nine selected tests failed before registration and passed after.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
+  ],
+  "artifacts": [
+    "Independent Python math values in packages/sheet/src/calculator/angle-examples.data.ts exercise tiny and extreme magnitudes, signs, axes and near-endpoint accuracy at the 12 significant digits used by the workbook harness.",
+    "A synthetic XLSX with five angle calls nested in DEGREES changes from [0,90,45,45,45] to [180,-90,-45,135,135] after editing A1. The existing complex argument calculation still returns -135 degrees for -1-i.",
+    "Two concurrent requests over HTTP and MCP return one change and revision. A single undo restores the copy. The original workbook remains independent."
+  ],
+  "logs": [
+    ".local/evidence/angles-red.log",
+    ".local/evidence/angles-green.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-clients.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion, native Excel or timing comparison.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "ebc4cb4477a2ac1f84bc9ad43134535b21a969e7"
+}

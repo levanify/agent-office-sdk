@@ -1,15 +1,15 @@
 {
   "id": "FN-COMBINA",
   "specification": "docs/coordination/units/sheets/FN-COMBINA.md",
-  "specificationDigest": "92667b4b00222c8e06f6586d0caabc31d9771a444c44f164a6984921ad7ef4c4",
+  "specificationDigest": "1be4527c04ad0712ff723596cfb6b2e3d7d7799fd5feb2ed427ac94a774410f2",
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "bf2eab8df3ef18e8ac84f45ba733a19aefd807d584c7dcf5884d41011de04edd"
+      "digest": "612761e35345ffdf59c3bfd966707710fa6f3bf51abbd9e20f1aa19ecebe2e79"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "613d741e9c18f5e979fa3856e5db1f22a6a9520a148ab47c37f3e6fa029dae25"
+      "digest": "05639792aa0fd9f529700dac983af51f5026cc63a9df689fbafde3cfa1e31d8b"
     },
     {
       "path": "packages/sheet/src/formulas/maths/combina.ts",
@@ -17,13 +17,13 @@
     },
     {
       "path": "packages/sheet/src/values/selections.ts",
-      "digest": "9484624f1fa2299ba6dc066405feeb68cd1e82344c2bba919c4223b20b4eae02"
+      "digest": "aec5a2b45ca3e4cf9505f10d2e721c34f02df90d916c0eef31b796a7443eda04"
     }
   ],
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "717bd7a876fe0044a04775972de35f27569650039585c7c5ea74687b40c4c9cc",
+      "digest": "ee4d1bc2738f94c70b323a19bc7edcb5199f09d5f2aad75285d75b416a89040c",
       "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
       "covers": [
         "behavior",
@@ -73,7 +73,7 @@
     },
     {
       "file": "packages/sheet/src/calculator/selections.test.ts",
-      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950",
+      "digest": "12199cf22c5e7ca7af86e2daefa9858ea4a4b95de3b3f9e9d2df2e0d37871f27",
       "title": "N05 handles selection boundaries and propagates errors [cap:FN-COMBIN] [cap:FN-COMBINA]",
       "covers": [
         "behavior",
@@ -84,7 +84,7 @@
     },
     {
       "file": "packages/sheet/src/calculator/selections.test.ts",
-      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950",
+      "digest": "12199cf22c5e7ca7af86e2daefa9858ea4a4b95de3b3f9e9d2df2e0d37871f27",
       "title": "N05 broadcasts selection counts and updates dependent totals [cap:FN-COMBIN] [cap:FN-COMBINA]",
       "covers": [
         "behavior",
@@ -101,6 +101,21 @@
         "editor",
         "discover"
       ]
+    },
+    {
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "import",
+        "export",
+        "persist"
+      ]
     }
   ],
   "red": {
@@ -109,16 +124,19 @@
     "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
     "assertion": "COMBINA(0,0): expected null to be 1 // Object.is equality"
   },
-  "build": "c484c19ab7dd7f0eb9e5a75443a0a2e9e9a26506",
+  "build": "285256d42e22a5abbc167aa49a8c6b4169b79345",
   "results": [
     "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
     "Engine types and focused lint passed.",
-    "Intermediate subtraction preserves a one-unit difference. A final subtraction at this scale uses the established zero cleanup rule, also checked with literal operands."
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "Excel count replay changed from 20 differences to zero across 59 cells on both fresh calculation and XLSX reload. All 288 cells across six functions matched exactly.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
   ],
   "artifacts": [
     "packages/sheet/src/calculator/selection-examples.data.ts contains 17 Python math.comb examples per function rounded once to binary64.",
     "Synthetic XLSX worksheet XML stores COMBIN(A1,2) with 6 and _xlfn.COMBINA(A1,2) with 10. A fresh import recalculates to 45 and 55 after changing A1 from 4 to 10. Undo and redo restore each pair.",
-    "Local Chrome lists both functions and inserts COMBINA. MCP edits its precedent and HTTP reads 15."
+    "Local Chrome lists both functions and inserts COMBINA. MCP edits its precedent and HTTP reads 15.",
+    "A172 is 5 for (2,4.7) instead of the provisional error. Repeated picks also give 4 for (2,3). The ascending ratios use the same order as COMBIN. The integer fixtures retain the mathematical value and store an additional Excel value only when different. See 8fdca6e1. The first red commits and the new native regression remain independently available."
   ],
   "logs": [
     ".local/evidence/comb-red.log",
@@ -126,11 +144,16 @@
     ".local/evidence/picker-red.log",
     ".local/evidence/picker-green.log",
     ".local/evidence/engine.log",
-    ".local/evidence/comb-lint.log"
+    ".local/evidence/comb-lint.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-red.log",
+    ".local/evidence/native-green.log",
+    ".local/evidence/native-clients.log"
   ],
   "limitations": [
-    "Native confirmation needed for zero and out-of-domain arguments, especially COMBINA when k exceeds n. Browser insertion exercised COMBINA only. No dedicated concurrency or timing claim.",
-    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+    "Main must confirm native receipts at the integrated revision. No claim for other Excel versions, unseen boundaries, large benchmarks or release."
   ],
   "dependencies": [
     "WORK-F3",
@@ -138,5 +161,21 @@
     "SDK-FORMULAS",
     "EDITOR-FORMULAS"
   ],
-  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "c484c19ab7dd7f0eb9e5a75443a0a2e9e9a26506",
+  "nativeRegression": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A101 =COMBINA(20,10): expected 20030010 to be 20030009.999999993 // Object.is equality",
+    "client": "Excel for Mac 16.118",
+    "savedSHA256": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+    "referenceSHA256": "34587b4dcc3e017edc570d7f475910f4244bad5ca11671528713607b7fdbb732",
+    "reference": "packages/checks/src/server/native-counts.data.ts",
+    "cases": 59,
+    "differencesBefore": 20,
+    "differencesAfter": 0,
+    "reopenedDifferencesAfter": 0,
+    "fix": "285256d42e22a5abbc167aa49a8c6b4169b79345"
+  }
 }
