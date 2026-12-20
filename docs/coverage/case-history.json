@@ -1011,5 +1011,6 @@
 {"id": "WORK-R4", "file": "packages/checks/src/server/three-file-review.test.ts", "title": "E14 shows both other files when only one conflicts over HTTP and MCP [cap:WORK-R4]", "covers": ["behavior", "regression", "http", "mcp", "agent", "concurrency"]},
 {"id": "SDK-LOCAL-EVENTS", "file": "packages/checks/src/engines/session-notifications.test.ts", "title": "U01 sends a workbook revision before a nested undo and redo [cap:SDK-LOCAL-EVENTS]", "covers": ["behavior", "regression", "sdk", "invalid", "undo", "redo"]},
 {"id": "SDK-LOCAL-EVENTS", "file": "packages/checks/src/engines/session-notifications.test.ts", "title": "U01 finishes delivering a document edit before disposal [cap:SDK-LOCAL-EVENTS]", "covers": ["behavior", "regression", "sdk", "boundary", "invalid"]},
-{"id": "SDK-LOCAL-EVENTS", "file": "packages/checks/src/engines/session-notifications.test.ts", "title": "U01 snapshots deck subscriptions at each commit and keeps other sessions independent [cap:SDK-LOCAL-EVENTS]", "covers": ["behavior", "regression", "sdk"]}
+{"id": "SDK-LOCAL-EVENTS", "file": "packages/checks/src/engines/session-notifications.test.ts", "title": "U01 snapshots deck subscriptions at each commit and keeps other sessions independent [cap:SDK-LOCAL-EVENTS]", "covers": ["behavior", "regression", "sdk"]},
+{"id": "DRAW-FONT-METRICS", "file": "packages/draw/src/fonts/moving-font-tables.test.ts", "title": "D01 preserves every metric across memory growth between borrowed tables [cap:DRAW-FONT-METRICS]", "covers": ["behavior", "boundary", "regression"]}
 ]

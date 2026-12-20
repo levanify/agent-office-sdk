@@ -1,0 +1,11 @@
+{
+  "id": "DRAW-FONT-METRICS",
+  "kind": "red",
+  "build": "737bb249f5e470d02856171fdc9a8b86b3c7585d",
+  "run": "font-growth-red",
+  "fixture": "Grow WebAssembly memory between lookups of bundled OpenType tables",
+  "expected": "Cannot perform DataView.prototype.getUint16 on a detached ArrayBuffer",
+  "actual": "AssertionError: expected [Function load] to not throw an error but 'TypeError: Cannot perform DataView.pr\u2026' was thrown\n\n- Expected:\nundefined\n\n+ Received:\n\"TypeError: Cannot perform DataView.prototype.getUint16 on a detached ArrayBuffer\"",
+  "file": "packages/draw/src/fonts/moving-font-tables.test.ts",
+  "title": "D01 preserves every metric across memory growth between borrowed tables [cap:DRAW-FONT-METRICS]"
+}
