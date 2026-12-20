@@ -45,7 +45,7 @@ test('H02 ranks a visible Pareto measure with stable ties and keeps the original
   rows[1] = ['A', 5]
   const updated = accepted(await pane.read())
   expect(pane.compose(selection, input)).toMatchObject({ refused: 'changed_since' })
-  expect(accepted(pane.compose(updated, JSON.parse(JSON.stringify(plan.definition)))).points.map((point) => point.key)).toEqual(['A', 'B', 'C'])
+  expect(accepted(pane.compose(updated, JSON.stringify(plan.definition))).points.map((point) => point.key)).toEqual(['A', 'B', 'C'])
   rows[1] = ['B', 1]
   expect(pane.compose(accepted(await pane.read()), input)).toMatchObject({ refused: 'invalid' })
   rows[1] = ['A', -1]
@@ -83,5 +83,16 @@ test('H14 draws the Pareto line, visible bar labels and optional threshold in th
   } finally {
     await browser.close()
     await rm(outDir, { recursive: true, force: true })
+  }
+})
+
+test('H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]', async () => {
+  const { office, runtime } = fixture()
+  const pane = accepted(await openExcel(office, runtime)), selection = accepted(await pane.read())
+  const source = { recipe: 'CP04', category: 'Issue', measure: 'Count' }
+  const plan = accepted(pane.compose(selection, source))
+  expect(pane.compose(selection, JSON.stringify(plan.definition))).toEqual(plan)
+  for (const invalid of ['{', ' '.repeat(4097) + JSON.stringify(source), JSON.stringify({ ...source, access: true })]) {
+    expect(pane.compose(selection, invalid)).toMatchObject({ refused: 'invalid' })
   }
 })
