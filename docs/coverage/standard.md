@@ -105,3 +105,7 @@ Preserve previous native comparisons independently of the current receipt. Repla
 ### Equal principal repayment
 
 FN-ISPMT accepts rate, zero-based period, term and opening balance. Return the negative interest on outstanding principal. Preserve the remaining fraction near the end of the term, zero at payoff and the existing division error for a zero term. Use constant work in the shared engine. Recalculate after an authorized edit and retain the expression on save. The Excel grid includes five whole-number quotes with fractional rates that must be exact. Recheck the other 55 quotes and the independent SDK and transport examples.
+
+### Unsigned engineering functions
+
+Use the common formula execution, authorization, persistence and parity requirements. [BITAND](https://support.microsoft.com/en-gb/excel/functions/bitand-function), [BITOR](https://support.microsoft.com/en-gb/excel/functions/bitor-function), [BITXOR](https://support.microsoft.com/en-gb/excel/functions/bitxor-function), [BITLSHIFT](https://support.microsoft.com/en-gb/excel/functions/bitlshift-function), [BITRSHIFT](https://support.microsoft.com/en-gb/excel/functions/bitrshift-function) define the supported operations. Preserve 48 bits without JavaScript signed 32-bit coercion. The installed Excel 16.118 workbook probes additionally establish truncation of fractional shift counts, a zero result for zero input even at 54 places and zero for shifts of 49 through 53 places. Check those observed boundaries separately from the documented limit.
