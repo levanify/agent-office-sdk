@@ -1,3 +1,5 @@
+import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import { addComment } from './edits/margin/add-comment.ts'
 import { history } from './file/history.ts'
 import { calculated } from './read/calculations.ts'
 import { setCalculations } from './edits/relations/set-calculations.ts'
@@ -39,10 +41,10 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, setCalculations, addRecord, deleteRecord, setField])
+const edits = Object.freeze([addComment, replyToComment, editComment, resolveComment, deleteComment, createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, setCalculations, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
-  name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
+  name: 'records', edits, inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
   empty: title => saveBase(new Base(title)),
   open: bytes => {
     const parsed = readBase(bytes)

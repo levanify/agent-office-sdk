@@ -1,3 +1,4 @@
+import { Comment } from '@office/draw'
 import { calculatedId } from '../model/calculations.ts'
 import { calculated } from './calculations.ts'
 import { cards, type CardColumns, type CardFilter } from './cards.ts'
@@ -86,6 +87,13 @@ export function authorize(session: Host, access: () => Access | undefined, provi
   }
   const host = { current: permittedTable, revision: () => session.revision, patch: applyPatch }
   return Object.freeze({
+    discussions: (table: string, record: string) => {
+      const current = permittedTable(table), row = recordId.safeParse(record)
+      if (isRefusal(current) || !row.success || !current.rows.has(row.data) || session.reader === undefined) return denied()
+      const at = table + '/' + record
+      const visible = new Set([at, ...current.schema.fields.map(field => at + '/' + field.id)])
+      return session.reader.margin.comments.filter(c => visible.has(c.at)).map(c => Comment.parse(c))
+    },
     calculated: (table: string, record: string) => {
       const result = current()
       if (isRefusal(result)) return result

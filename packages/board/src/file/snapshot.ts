@@ -1,13 +1,15 @@
+import { Comment } from '@office/draw'
 import { refuse, type Refusal } from '@office/core'
 import { bytesOfText, strictUtf8 } from '@office/ooxml'
 import { z } from 'zod'
 import { connector } from '../model/connector.ts'
 import { frame, Board, validTree, type BoardReader } from '../model/frame.ts'
 
-const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), frames: z.array(frame), edges: z.array(connector).optional() })
+const snapshot = z.strictObject({ version: z.literal(1), comments: z.array(Comment).optional(), title: z.string(), frames: z.array(frame), edges: z.array(connector).optional() })
 export function saveBoard(state: BoardReader): Uint8Array {
   const edges = state.edges.size === 0 ? undefined : Array.from(state.edges.values())
-  return bytesOfText(JSON.stringify({ version: 1, title: state.title, frames: Array.from(state.frames.values()), edges }))
+  const comments = state.margin.comments.length === 0 ? undefined : state.margin.comments
+  return bytesOfText(JSON.stringify({ version: 1, title: state.title, comments, frames: Array.from(state.frames.values()), edges }))
 }
 
 export function readBoard(bytes: Uint8Array): Board | Refusal {
@@ -20,10 +22,18 @@ export function readBoard(bytes: Uint8Array): Board | Refusal {
     throw error
   }
   if (!parsed.success) return invalid()
-  const state = new Board(parsed.data.title, parsed.data.frames)
+  const state = new Board(parsed.data.title, parsed.data.frames, parsed.data.comments)
   for (const edge of parsed.data.edges ?? []) {
     if (state.edges.has(edge.id) || edge.from.id === edge.to.id || !state.frames.has(edge.from.id) || !state.frames.has(edge.to.id)) return invalid()
     state.connect(edge)
+  }
+  const ids = new Set<string>()
+  for (const comment of state.margin.comments) {
+    if (state.addressOf(comment.at) === undefined) return invalid()
+    for (const message of [comment, ...comment.replies]) {
+      if (ids.has(message.id) || message.text.trim() === '' || message.text.length > 10000) return invalid()
+      ids.add(message.id)
+    }
   }
   return state.frames.size === parsed.data.frames.length && validTree(state) ? state : invalid()
 }

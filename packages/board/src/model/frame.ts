@@ -1,9 +1,10 @@
+import { Margin, type Comment, type HasMargin } from '@office/draw'
 import { artwork, fits } from './media.ts'
 import { matrix } from './matrix.ts'
 import { binding } from './binding.ts'
 import { compatible, entity } from './semantic.ts'
 import { style } from './style.ts'
-import { lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
+import { UserText, lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { objectId } from './spatial-index.ts'
 import type { Connector } from './connector.ts'
@@ -20,8 +21,23 @@ export const frame = record({
 }).refine(f => fits(f.artwork, f.width, f.height))
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
-export interface BoardReader { readonly edges: ReadonlyMap<Connector['id'], Connector>; readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
+export function commentPoint(at: string) {
+  const [key, x, y, rest] = at.split('/')
+  const id = objectId.safeParse(key)
+  if (!id.success || rest !== undefined) return undefined
+  if (x === undefined) return { id: id.data, x: 0.5, y: 0.5 }
+  const ratio = /^(?:0(?:\.[0-9]+)?|1(?:\.0+)?)$/
+  if (y === undefined || !ratio.test(x) || !ratio.test(y)) return undefined
+  return { id: id.data, x: Number(x), y: Number(y) }
+}
+export interface BoardReader extends HasMargin { readonly edges: ReadonlyMap<Connector['id'], Connector>; readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
 export class Board implements BoardReader {
+  readonly margin: Margin
+  readonly anchorFor = (at: string) => {
+    const point = commentPoint(at)
+    return point !== undefined && this.frames.has(point.id) ? UserText.safeParse(at).data : undefined
+  }
+  readonly addressOf = (at: UserText) => this.anchorFor(at)
   readonly title: string
   readonly #edges = new Map<Connector['id'], Connector>()
   get edges(): ReadonlyMap<Connector['id'], Connector> { return this.#edges }
@@ -29,7 +45,8 @@ export class Board implements BoardReader {
   disconnect(id: Connector['id']): void { this.#edges.delete(id) }
   readonly #frames = new Map<FrameId, Frame>()
   readonly #children = new Map<FrameId, Set<FrameId>>()
-  constructor(title: string, frames: readonly Frame[]) {
+  constructor(title: string, frames: readonly Frame[], comments: readonly Comment[] = []) {
+    this.margin = new Margin({ comments, links: [], sources: [] })
     this.title = title
     for (const item of frames) this.put(item)
   }

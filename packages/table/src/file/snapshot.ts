@@ -1,3 +1,4 @@
+import { Comment } from '@office/draw'
 import { formulas, plan } from '../model/calculations.ts'
 import { validOutline } from '../model/outline.ts'
 import { mapping, sourceKey, validMapping } from '../model/sync.ts'
@@ -11,7 +12,7 @@ import { definition, recordId, Table, ordered, rowData, validateRow, Base, type 
 const stored = z.strictObject({ definition, rows: z.array(rowData) })
 const links = z.strictObject({ source: recordId, targets })
 const relation = z.strictObject({ spec: relationSpec, links: z.array(links) })
-const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional(), mappings: z.array(mapping).optional(), calculations: z.array(formulas).optional() })
+const snapshot = z.strictObject({ version: z.literal(1), comments: z.array(Comment).optional(), title: z.string(), tables: z.array(stored), relations: z.array(relation).optional(), forms: z.array(form).optional(), mappings: z.array(mapping).optional(), calculations: z.array(formulas).optional() })
 
 export function saveBase(state: BaseReader): Uint8Array {
   const tables = Array.from(state.tables.values(), table => ({ definition: table.definition, rows: ordered(table.rows) }))
@@ -22,7 +23,8 @@ export function saveBase(state: BaseReader): Uint8Array {
   const forms = state.forms.size === 0 ? undefined : Array.from(state.forms.values()).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   const mappings = state.mappings.size === 0 ? undefined : Array.from(state.mappings.entries()).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, v]) => v)
   const calculations = state.calculations.size === 0 ? undefined : Array.from(state.calculations, ([table, columns]) => ({ table, columns })).sort((a, b) => a.table < b.table ? -1 : a.table > b.table ? 1 : 0)
-  return bytesOfText(JSON.stringify({ version: 1, title: state.title, tables, relations, forms, mappings, calculations }))
+  const comments = state.margin.comments.length === 0 ? undefined : state.margin.comments
+  return bytesOfText(JSON.stringify({ version: 1, title: state.title, comments, tables, relations, forms, mappings, calculations }))
 }
 export function readBase(bytes: Uint8Array): Base | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 base with valid schemas and unique records')
@@ -34,7 +36,7 @@ export function readBase(bytes: Uint8Array): Base | Refusal {
     throw error
   }
   if (!parsed.success) return invalid()
-  const base = new Base(parsed.data.title)
+  const base = new Base(parsed.data.title, parsed.data.comments)
   for (const data of parsed.data.tables) {
     if (base.tables.has(data.definition.id)) return invalid()
     const table = new Table(data.definition)
@@ -68,6 +70,14 @@ export function readBase(bytes: Uint8Array): Base | Refusal {
     const key = sourceKey(item.table, item.source, item.key)
     if (base.mappings.has(key) || base.bound(item.table, item.id) || !validMapping(base, item)) return invalid()
     base.bind(key, item)
+  }
+  const ids = new Set<string>()
+  for (const comment of base.margin.comments) {
+    if (base.addressOf(comment.at) === undefined) return invalid()
+    for (const message of [comment, ...comment.replies]) {
+      if (ids.has(message.id) || message.text.trim() === '' || message.text.length > 10000) return invalid()
+      ids.add(message.id)
+    }
   }
   return base
 }

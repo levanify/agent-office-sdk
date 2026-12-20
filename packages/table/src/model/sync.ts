@@ -1,6 +1,6 @@
 import { isRefusal, lastingNumber, lastingText, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
+import { hasDiscussion, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
 
 const source = lastingText('RemoteSource', 200, /\S/)
 const external = lastingText('ExternalKey', 500, /\S/)
@@ -70,6 +70,7 @@ export function checkRestore(state: BaseReader, step: Transition) {
   if (table === undefined) return refuse('deleted', 'Choose an existing table')
   if (!equal(state.mappings.get(indexKey(item)) ?? null, step.before.mapping) || !equal(table.rows.get(item.id) ?? null, step.before.row)) return conflict()
   if (step.after.row === null && step.before.row !== null) {
+    if (hasDiscussion(state, item.table, item.id)) return refuse('invalid', 'Delete the discussions on this record before removing it')
     for (const child of table.rows.values()) {
       if (child.placement?.parent === item.id) return refuse('invalid', 'Move the children before deleting a synchronized parent')
     }

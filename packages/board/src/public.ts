@@ -1,3 +1,6 @@
+import { discussions } from './read/discussions.ts'
+import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import { addComment } from './edits/margin/add-comment.ts'
 import { history } from './file/history.ts'
 import { offline, resume, type BoardAccess } from './file/offline.ts'
 import { media } from './layout/media.ts'
@@ -28,7 +31,7 @@ import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
 import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
-import type { Board, BoardReader } from './model/frame.ts'
+import { Board, type BoardReader } from './model/frame.ts'
 import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
 import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
@@ -41,11 +44,11 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
-  name: 'board', edits, inverses: [restoreFrame, restoreConnector, restoreFlow],
-  empty: title => saveBoard({ title, frames: new Map(), children: new Map(), edges: new Map() }),
+  name: 'board', edits, inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],
+  empty: title => saveBoard(new Board(title, [])),
   open: bytes => {
     const result = readBoard(bytes)
     if (isRefusal(result)) throw new Error(result.message)
@@ -62,7 +65,7 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
-  history,
+  history, discussions,
   offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
   resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
   media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),

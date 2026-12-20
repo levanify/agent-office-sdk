@@ -60,6 +60,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
   if ((item.locked && edit.kind !== 'locked') || chain.some(p => p.locked)) return refuse('locked', 'Unlock the containing frame first')
   switch (edit.kind) {
     case 'remove':
+      if (state.margin.comments.some(c => c.at.split('/')[0] === id)) return stale()
       if (JSON.stringify(item) !== JSON.stringify(edit.item) || state.children.has(id) || Array.from(state.edges.values()).some(e => e.from.id === id || e.to.id === id)) return stale()
       break
     case 'stack': {

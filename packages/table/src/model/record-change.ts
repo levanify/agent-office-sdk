@@ -3,7 +3,7 @@ import { isRefusal, type Context, placeFrom, record, refuse, type NonEmpty, type
 import { z } from 'zod'
 import { optionId, optionLabel } from './scalar.ts'
 import { displayText, fieldId, storedAssignment } from './contact.ts'
-import { definition, Table, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
+import { definition, Table, hasDiscussion, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
 
 export const rename = record({ kind: z.literal('renameOption'), table: tableId, field: fieldId, option: optionId, before: optionLabel, after: optionLabel })
 export const create = record({ kind: z.literal('create'), definition })
@@ -84,6 +84,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
   if (edit.kind === 'add' || edit.kind === 'submission') return !state.bound(edit.table, edit.row.id) && row === undefined ? validateRow(table.schema, edit.row) : stale()
   if (row === undefined) return missing()
   if (edit.kind === 'delete') {
+    if (hasDiscussion(state, edit.table, row.id)) return refuse('invalid', 'Delete the discussions on this record before removing it')
     for (const child of table.rows.values()) {
       if (child.placement?.parent === row.id) return refuse('invalid', 'Move the children out of this branch before deleting the parent')
     }

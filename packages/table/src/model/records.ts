@@ -1,8 +1,9 @@
+import { Margin, type Comment, type HasMargin } from '@office/draw'
 import type { Column } from './calculations.ts'
 import type { Mapping } from './sync.ts'
 import type { Form } from './form.ts'
 import type { Relation, RelationReader, RelationSpec } from './relation.ts'
-import { isRefusal, lastingId, lastingNumber, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
+import { isRefusal, lastingId, UserText, lastingNumber, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { assignment, contactSchema, fields, type ContactSchema } from './contact.ts'
 
@@ -46,12 +47,22 @@ export class Table implements TableReader {
   put(row: Row): void { this.#rows.set(row.id, row) }
   remove(id: Row['id']): void { this.#rows.delete(id) }
 }
-export interface BaseReader {
+export interface BaseReader extends HasMargin {
   readonly calculations: ReadonlyMap<Definition['id'], readonly Column[]>
   readonly mappings: ReadonlyMap<string, Mapping>
   readonly bound: (table: string, id: string) => boolean
   readonly forms: ReadonlyMap<Form['id'], Form>; readonly relations: ReadonlyMap<RelationSpec['id'], RelationReader>; readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
 export class Base implements BaseReader {
+  readonly margin: Margin
+  readonly anchorFor = (at: string) => {
+    const [key, row, field, rest] = at.split('/')
+    const id = tableId.safeParse(key), item = recordId.safeParse(row)
+    if (!id.success || !item.success || rest !== undefined) return undefined
+    const table = this.tables.get(id.data)
+    if (!table?.rows.has(item.data) || (field !== undefined && !table.schema.fields.some(f => f.id === field))) return undefined
+    return UserText.safeParse(at).data
+  }
+  readonly addressOf = (at: UserText) => this.anchorFor(at)
   readonly title: string
   readonly #calculations = new Map<Definition['id'], readonly Column[]>()
   get calculations(): ReadonlyMap<Definition['id'], readonly Column[]> { return this.#calculations }
@@ -80,10 +91,18 @@ export class Base implements BaseReader {
   addRelation(relation: Relation): void { this.#relations.set(relation.spec.id, relation) }
   dropRelation(id: RelationSpec['id']): void { this.#relations.delete(id) }
   readonly #tables = new Map<Definition['id'], Table>()
-  constructor(title: string) { this.title = title }
+  constructor(title: string, comments: readonly Comment[] = []) {
+    this.margin = new Margin({ comments, links: [], sources: [] })
+    this.title = title
+  }
   get tables(): ReadonlyMap<Definition['id'], Table> { return this.#tables }
   put(table: Table): void { this.#tables.set(table.definition.id, table) }
   remove(id: Definition['id']): void { this.#tables.delete(id) }
+}
+
+export function hasDiscussion(state: BaseReader, table: string, id: string) {
+  const at = table + '/' + id
+  return state.margin.comments.some(c => c.at === at || c.at.startsWith(at + '/'))
 }
 
 export function validateRow(schema: ContactSchema, row: Row): Refusal<'invalid'> | undefined {

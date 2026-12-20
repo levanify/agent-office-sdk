@@ -21,6 +21,8 @@ function check(state: BoardReader, { frames, edges, insert }: GraphChange) {
     if (insert ? current !== undefined : JSON.stringify(current) !== JSON.stringify(edge)) return stale()
   }
   if (!insert) {
+    const anchors = new Set(state.margin.comments.map(c => c.at.split('/')[0]))
+    if (frames.some(item => anchors.has(item.id))) return stale()
     for (const edge of state.edges.values()) {
       if (!links.has(edge.id) && (nodes.has(edge.from.id) || nodes.has(edge.to.id))) return stale()
     }
