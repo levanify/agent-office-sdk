@@ -4,7 +4,9 @@
 
 ## Calculation
 
-Users choose `COMBIN(number, number_chosen)` from formula suggestions. Agents discover the same arity via workbooks.formulas() or the formulas capabilities page and enter it through setCells. Count unordered selections of k items from n without replacement using C(n,k). Truncate the two inputs toward zero. Require 0 ≤ k ≤ n under the documented Excel constraints. The empty selection counts once, including at n = 0. Request native confirmation of k > n and zero boundaries. See the [Excel reference](https://support.microsoft.com/en-us/excel/functions/combin-function).
+Users choose `COMBIN(number, number_chosen)` from formula suggestions. Agents discover the same arity via workbooks.formulas() or the formulas capabilities page and enter it through setCells. Count unordered selections of k items from n without replacement using C(n,k). See the [Excel reference](https://support.microsoft.com/en-us/excel/functions/combin-function).
+
+Reject negative arguments before truncation. Require k ≤ n after truncation. In particular COMBIN(4,4.7) is 1. Truncate fractional counts toward zero.
 
 Use workbook number coercion for numeric text, logical values and empty cells. Pass through cell errors. Return #VALUE! for invalid arity or unconvertible text and #NUM! for domain errors or overflow. Lift scalar calculations across array and range inputs using the existing broadcast rules. Neither the date system nor the current time affects numeric inputs.
 
@@ -15,3 +17,7 @@ Use workbook number coercion for numeric text, logical values and empty cells. P
 - Export the expression using the existing Excel name mapping and store its calculated value. Reopen the XLSX in a fresh session and edit a precedent there without changing the source.
 - Keep discovery read-only. Use the existing workbook permission, organization, revision, conflict and retry checks. Reject unauthorized edits and keep concurrent workbooks independent. A repeated change ID cannot apply twice.
 - Charge each coefficient step. Use the smaller symmetric index and stop on overflow, bounding work even on enormous inputs. Keep all state local to the calculation. Depend on the typed function registry, editor help, scalar coercion, setCells, XLSX and agent clients. Main owns integrated gates, native Excel fixtures and release decisions.
+
+## Excel for Mac 16.118 correction
+
+Main supplied a saved 288-row synthetic workbook with SHA-256 `839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99`. Its typed results take precedence over the new provisional boundary and single-rounding assumptions. Compare every native count exactly, including intermediate floating-point effects. Keep the independently calculated integer vectors and account explicitly for each difference. Check both a fresh calculation and a fresh XLSX import. Other Excel versions and untested inputs still require independent confirmation.
