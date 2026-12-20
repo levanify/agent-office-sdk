@@ -79,9 +79,10 @@ class Writing {
     switch (s.type) {
       case 'array': { const one = s.items === undefined ? 'any' : this.of(s.items); return /[ |]/.test(one) && !one.startsWith('{') ? `(${one})[]` : `${one}[]` }
       case 'object': return this.fields(s)
-      case 'integer': return `whole number${limits(s)}`
+      case 'integer': return (this.#isAlone ? 'whole number' : 'int') + limits(s)
+      case 'boolean': return this.#isAlone ? 'boolean' : 'bool'
       case 'number': return `number${limits(s)}`
-      case 'string': return s.pattern !== undefined && s.description === undefined ? `string like ${s.pattern}` : 'string'
+      case 'string': return s.pattern !== undefined && s.description === undefined ? `string like ${s.pattern}` : this.#isAlone ? 'string' : 'text'
       case undefined: return 'any'
       default: return s.type
     }
