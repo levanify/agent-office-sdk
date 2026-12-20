@@ -27,7 +27,10 @@ export const fetch = reads({
   }),
   reply: giving({
     id, type, what: word(parts), title: z.string().optional(), revision: z.int(), next,
-    outline: z.array(giving({ place: z.string(), title: z.string(), id: z.string().optional() })).optional(),
+    outline: z.array(giving({
+      place: z.string(), title: z.string(), id: z.string().optional(),
+      depth: z.int().min(1).max(9).optional(), parent: id.optional(),
+    })).optional(),
     cells: z.array(z.array(cell)).optional(),
     objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), runs: z.array(fontRange).optional(), cell: inspectedCell.optional(), numberFormat: z.string().optional() })).optional(),
     range: z.string().optional(),
