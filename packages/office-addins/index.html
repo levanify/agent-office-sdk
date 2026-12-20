@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Office · Chart selection</title>
+  <link rel="stylesheet" href="/pane.css">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+  <main>
+    <header>Agent Office</header>
+    <h1>Chart selection</h1>
+    <p id="support">Waiting for Excel…</p>
+    <p>Select one rectangle in your worksheet. Your data stays in this workbook.</p>
+    <button id="read" disabled>Read selection</button>
+    <section aria-label="Worksheet preview" id="preview"></section>
+    <button id="insert" disabled>Insert column chart</button>
+    <details open>
+      <summary>Local prototypes</summary>
+      <label>Chart preview
+        <select id="kind" disabled>
+          <option value="">Choose a chart</option>
+          <option value="CP04">Pareto</option>
+          <option value="bridge">Bridge</option>
+          <option value="reverse">Reverse bridge</option>
+          <option value="units">Mekko with widths</option>
+          <option value="percent">Percentage Mekko</option>
+          <option value="gantt">Gantt</option>
+        </select>
+      </label>
+      <label hidden>Anchor <input type="number" id="anchor" value="0"></label>
+      <p>Use a header row and unique labels in the first column. For Mekko with widths, put widths second. For Gantt, use start and finish dates. Pareto uses visible rows and columns. Other previews include hidden cells. All previews stay in this pane.</p>
+      <div id="plot" aria-live="polite"></div>
+    </details>
+    <p role="status" id="status"></p>
+  </main>
+  <script type="module" src="/src/editor/hooks/excel-pane.ts"></script>
+</body>
+</html>

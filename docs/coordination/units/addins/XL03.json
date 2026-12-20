@@ -1,0 +1,110 @@
+{
+  "id": "XL03",
+  "specification": "docs/coordination/units/addins/XL03.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/advanced.ts",
+      "digest": "2b184409f4384363c377758768a90de3d978d5227fbdc7cc711dbe94a59e1c6f"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "9ce3d15c5f56167d1288429b4c86a81ffd6a20f0ae77dc692f6c65e6630fd21f"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+    },
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/companions.test.ts",
+      "title": "H02 previews the signed bridge from the active worksheet [cap:XL03]",
+      "digest": "b416f140fa351f810e774d38b40b1263e013e9907394fda77e817b4507d85b04",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/advanced.test.ts",
+      "title": "H02 computes both directions of a mixed segment bridge from selected cells [cap:XL03]",
+      "digest": "1a5e7123cdf8d5f943e44215782700b9e0896dc83602b8e1b1976b8969d3a604",
+      "covers": [
+        "behavior",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/advanced.test.ts",
+      "title": "H02 uses independent widths and total area for two Mekko modes [cap:XL03]",
+      "digest": "1a5e7123cdf8d5f943e44215782700b9e0896dc83602b8e1b1976b8969d3a604",
+      "covers": [
+        "behavior",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/advanced.test.ts",
+      "title": "H03 clips activities and preserves anchored milestones across calendar changes [cap:XL03]",
+      "digest": "1a5e7123cdf8d5f943e44215782700b9e0896dc83602b8e1b1976b8969d3a604",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 4,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Synthetic Excel PC in isolated Chrome. Built pane previews 100 to 110 from three selected rows. Draw Mekko checks weighted mean 8 and areas 30% and 10%. Timeline projection checks clipping."
+  ],
+  "limitations": [
+    "Pane prototypes only. No Office worksheet projection, persistent advanced model, rounding parity, direct editing, interruption recovery, native or performance proof."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Coordinate shared bridge and calendar contracts with charts. Compare persisted grouped marks, native and static representations in Office.",
+  "redProof": {
+    "id": "XL03",
+    "kind": "red",
+    "build": "a8d3da9e9565998af13f1415a1bc730221f31370",
+    "file": "packages/office-addins/src/excel/companions.test.ts",
+    "title": "H02 previews the signed bridge from the active worksheet [cap:XL03]",
+    "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "expected": "expected +0 to be 1",
+    "fixture": "Bridge!A1:C3 with mixed signs in the built Excel pane",
+    "run": "companions-red"
+  },
+  "redHistory": [
+    {
+      "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
+      "assertion": "Expected a chart preview selector after reading the bridge source, found none."
+    }
+  ],
+  "red": {
+    "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
+    "assertion": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "file": "packages/office-addins/src/excel/companions.test.ts",
+    "title": "H02 previews the signed bridge from the active worksheet [cap:XL03]"
+  }
+}

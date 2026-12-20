@@ -81,6 +81,7 @@ export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet', inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
   edits: registered(),
+  checkpoint: book => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
 })

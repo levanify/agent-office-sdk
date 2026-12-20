@@ -113,6 +113,7 @@ export function assess({ specs, claims, files, changed, titles, ran, harness }: 
       if (!registry.has(id) || !links.has(id + key(one))) errors.push(one.file + ' unknown or unlinked capability ' + id)
     }
   }
+  for (const id of registry.keys()) if (id.startsWith('CMD-') && !work.has(id)) errors.push(id + ' missing behavioral claim')
   const open = new Set([...registry.keys()].filter((id) => stages.get(id)?.length !== 0))
   for (const id of open) for (const parent of registry.get(id)?.parents ?? []) open.add(parent)
   for (const id of open) if (work.get(id)?.stage === 'implemented' && children.get(id)?.some((child) => open.has(child))) errors.push(id + ' has unfinished children')

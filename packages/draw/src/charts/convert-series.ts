@@ -37,7 +37,10 @@ function keptFor(kept: readonly Element[], drawn: Drawn): readonly Element[] {
   const { series } = kindRules[drawn], allowed = new Set(orderOf(series)), upright = kept.find((k) => k.name === 'c:errBars' && valueOf(k, 'c:errDir') !== 'x')
   return kept.filter((k) => allowed.has(k.name) && (k.name !== 'c:errBars' || !standsOnce(series, k.name) || k === upright))
 }
-export const lostPieces = (s: Line | Dots, drawn: Drawn): readonly string[] => { const stays = keptFor(s.kept, drawn); return s.kept.filter((k) => losable.has(k.name) && !stays.includes(k)).map((k) => (k.name === 'c:trendline' ? 'a trend line' : 'error bars')) }
+export const lostPieces = (s: Line | Dots, drawn: Drawn): readonly string[] => {
+  const stays = keptFor(s.kept, drawn), lost = s.kept.filter((k) => losable.has(k.name) && !stays.includes(k)).map((k) => (k.name === 'c:trendline' ? 'a trend line' : 'error bars'))
+  return drawn !== 'line' && 'lineBlanks' in s && s.lineBlanks !== undefined ? [...lost, 'the missing-value setting of a line'] : lost
+}
 
 function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): readonly PointStyle[] {
   return points.flatMap((p): readonly PointStyle[] => {
@@ -66,7 +69,7 @@ function dressedFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const look = colour === undefined || isRound(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
   const marker = !rule.marker ? undefined : s.marker ?? (to === 'line' ? noMarker() : withColour(colour, s.number))
   const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
-  return { ...s, look, marker, smooth: rule.smooth && s.smooth, points: pointsFor(s.points, from, to), labels: labelsFor(s.labels, rule), kept: [...seriesKept(to).filter((k) => !kept.some((x) => x.name === k.name)), ...kept] }
+  return { ...s, look, marker, lineBlanks: undefined, smooth: rule.smooth && s.smooth, points: pointsFor(s.points, from, to), labels: labelsFor(s.labels, rule), kept: [...seriesKept(to).filter((k) => !kept.some((x) => x.name === k.name)), ...kept] }
 }
 export const dotMarker = (colour: Element): Element => element('c:marker', {}, [element('c:symbol', { val: 'circle' }), element('c:size', { val: 8 }), element('c:spPr', {}, [filledWith(colour), element('a:ln', {}, [element('a:noFill')])])])
 const withColour = (colour: Element | undefined, number: number): Element => dotMarker(colour ?? fillColour(seriesLook('column', number)) ?? asColourElement({ theme: 'accent1' }))

@@ -1,0 +1,11 @@
+{
+  "id": "BO-26",
+  "kind": "red",
+  "build": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "run": "vitest run packages/board/src/file/frame-precision.test.ts at 80808ccd",
+  "fixture": "E03 allows a parent move alongside an independent child rename [cap:BO-26]",
+  "expected": "expected true to be false // Object.is equality",
+  "actual": "AssertionError: expected true to be false // Object.is equality",
+  "file": "packages/board/src/file/frame-precision.test.ts",
+  "title": "E03 allows a parent move alongside an independent child rename [cap:BO-26]"
+}
