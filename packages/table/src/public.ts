@@ -1,3 +1,4 @@
+import { auditFields, type AuditHistory, type Sequence } from './read/audit-fields.ts'
 import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import { addComment } from './edits/margin/add-comment.ts'
 import { history } from './file/history.ts'
@@ -121,6 +122,7 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
+  auditFields: (input: Sequence, source: () => AuditHistory | undefined) => auditFields(records, input, source),
   history,
   authorize,
   publish: (session: TableSession, ...input: Parameters<TableSession['publish']>) => session.publish(...input),
