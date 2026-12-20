@@ -1,6 +1,6 @@
 {
   "id": "SH-65",
-  "build": "5f2d6804f6a0fe448c0f0d56286ac9481edf00f5",
+  "build": "4875c9a99082660111f9390c907872967d489b55",
   "kind": "native",
   "run": "moved-note",
   "fixture": "moved-note",
@@ -10,5 +10,5 @@
   "expected": "1 matched",
   "actual": "1 matched",
   "path": "docs/coverage/evidence/native/sh-65-cases.json",
-  "digest": "2d91aac9a18730fad9afa722303c4ea8a02a9b83057d69b8a3f2e1711b1845c4"
+  "digest": "d3b4a3107e5f6aadbeb56c205246b02e902986f3370a9267aae7ed456e573c61"
 }
