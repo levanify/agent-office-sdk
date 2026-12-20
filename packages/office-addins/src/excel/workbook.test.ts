@@ -116,3 +116,12 @@ test('L01 leaves a partial binding for explicit repair after a settings failure 
   expect(await bind()).toMatchObject({ refused: 'changed_since' })
   expect([f.bindings.size, f.settings.size]).toEqual([1, 0])
 })
+
+test('S09 prevents redo on a duplicate with matching headers and values [cap:XL02]', async () => {
+  const f = workbook(), pane = await f.connect()
+  const first = accepted(await pane.bind(accepted(await pane.read()), f.source))
+  const inverse = accepted(await pane.detach(first.definition))
+  f.sheet.id = 'duplicate'
+  expect(await pane.bind(accepted(await pane.read()), inverse)).toMatchObject({ refused: 'changed_since' })
+  expect(f.bindings.size).toBe(0)
+})
