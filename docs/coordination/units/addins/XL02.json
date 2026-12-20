@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "27ceba9a0f1d357ae7ded8a2123d56726e0eddbbb1be7ed68ea3c65699463763"
+      "digest": "31f525decc4fa64c1809d2e8bb1d82b06682d291c6abb638951370b900b43425"
     }
   ],
   "tests": [

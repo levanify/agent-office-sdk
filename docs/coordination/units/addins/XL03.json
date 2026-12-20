@@ -9,15 +9,15 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "3ad171e707b06d849b6eb689cd567c2222277a69d1be84f9695850c2f373d9bb"
+      "digest": "d18b0e3a09d2cad37c5e31e0ad639f8d848fe9f3296007e3e61f9ac4ca23418a"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "cf86e93b4422532557c9e0df2909c1a4f7810a63eb19269bc37eb52d82dae8e2"
+      "digest": "86ac88c5882d2f50f47561df3a000129356c3cc21df79233eb6d53155ed35116"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "27ceba9a0f1d357ae7ded8a2123d56726e0eddbbb1be7ed68ea3c65699463763"
+      "digest": "31f525decc4fa64c1809d2e8bb1d82b06682d291c6abb638951370b900b43425"
     },
     {
       "path": "packages/office-addins/index.html",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/pane.css",
-      "digest": "94a0836e8deab16ff0b4d01c63310ce35e5f2cb7a7d19c0e0293d3e19ec33ab1"
+      "digest": "972d41cbd56b8c87cb4c68afc13a4678e11d43af5b068fb869c0b184097965f8"
     }
   ],
   "tests": [

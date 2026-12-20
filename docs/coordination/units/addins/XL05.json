@@ -1,0 +1,80 @@
+{
+  "id": "XL05",
+  "specification": "docs/coordination/units/addins/XL05.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/publication.ts",
+      "digest": "bacdcc699b0eedccd56533914841d8ddf2fe04a62b786d2ca1b630f643fd0d3e"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/publication.ts",
+      "digest": "a5231a48edef879951c4471f9b9c41266c89044412398439abecafb3fa3e75e1"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "86ac88c5882d2f50f47561df3a000129356c3cc21df79233eb6d53155ed35116"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "31f525decc4fa64c1809d2e8bb1d82b06682d291c6abb638951370b900b43425"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "972d41cbd56b8c87cb4c68afc13a4678e11d43af5b068fb869c0b184097965f8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
+      "digest": "543614eb64a445743957361368b0f171719d6f4bfb354e421f9f77fd97e31e79",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "boundary"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Local Chrome preview includes East and 30 with General format. Excludes West, private field and source formula. No publish request."
+  ],
+  "limitations": [
+    "Disconnected local preview only. No authority, verified calculation freshness, remote publish, refresh, revert or installed transport."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Coordinate the live destination lease and conditional group commit with Platform and Charts.",
+  "redProof": {
+    "id": "XL05",
+    "kind": "red",
+    "build": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
+    "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "expected": "expected +0 to be 1",
+    "fixture": "Local Excel Report!A1:C3, disconnected Decks",
+    "run": "development-red"
+  },
+  "redHistory": [
+    {
+      "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+      "assertion": "Expected a publication preview action. Found none."
+    }
+  ],
+  "red": {
+    "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+    "assertion": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]"
+  }
+}
