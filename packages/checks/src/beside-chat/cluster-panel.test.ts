@@ -6,7 +6,7 @@ import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11] [cap:TC10]', async () => {
+async function comparison(align: boolean) {
   const announced = Object.fromEntries(['setCells', 'addChart', 'addSeries', 'setSeries', 'setChartStyle'].map((name) => ['edit spreadsheet ' + name, '2026-12-20']))
   const site = await Site.open({ announced: { announced, able: {} } })
   try {
@@ -34,8 +34,10 @@ it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in
     await overlap.press('Enter')
     await until(xml, expect.stringContaining('<c:overlap val="-25"'), 10)
     const aligned = look.getByRole('checkbox', { name: 'Align outside labels' })
-    await aligned.check()
-    await until(xml, expect.stringContaining('<ao:alignClusterLabels'), 10)
+    if (align) {
+      await aligned.check()
+      await until(xml, expect.stringContaining('<ao:alignClusterLabels'), 10)
+    }
     const panel = page.getByRole('region', { name: 'Series', exact: true })
     const series = panel.getByRole('combobox', { name: 'Series', exact: true }), axis = panel.getByLabel('Measured on')
     expect(await series.getByRole('option').allTextContents()).toEqual(['Revenue', 'Cost', 'Margin'])
@@ -46,19 +48,30 @@ it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in
     await panel.getByLabel('Drawn as').selectOption('line')
     await until(async () => (await xml()).match(/<c:barChart>.*?<\/c:barChart>/s)?.[0].includes('Margin'), false, 10)
     await series.selectOption({ label: 'Margin' })
-    await panel.getByLabel('Missing values on this line').selectOption('joined')
-    await until(xml, expect.stringMatching(/<ao:lineBlanks[^>]*val="joined"/), 10)
+    if (align) {
+      await panel.getByLabel('Missing values on this line').selectOption('joined')
+      await until(xml, expect.stringMatching(/<ao:lineBlanks[^>]*val="joined"/), 10)
+    }
     await axis.selectOption('second')
     await until(async () => (await xml()).match(/<c:valAx>/g)?.length, 2, 10)
     await series.selectOption({ label: 'Average of Margin' })
     expect(await axis.inputValue()).toBe('second')
-    expect(await aligned.isChecked()).toBe(true)
+    expect(await aligned.isChecked()).toBe(align)
     await series.selectOption({ label: 'Margin' })
-    expect(await panel.getByLabel('Missing values on this line').inputValue()).toBe('joined')
+    if (align) expect(await panel.getByLabel('Missing values on this line').inputValue()).toBe('joined')
     const saved = await xml()
-    expect(saved).toContain('<ao:alignClusterLabels')
-    expect(saved).toMatch(/<ao:lineBlanks[^>]*val="joined"/)
+    if (align) expect(saved).toContain('<ao:alignClusterLabels')
+    if (align) expect(saved).toMatch(/<ao:lineBlanks[^>]*val="joined"/)
     expect(saved.match(/<c:lineChart>/g)).toHaveLength(1)
     expect(saved).toMatch(/<c:barChart>.*?<c:gapWidth val="45".*?<c:overlap val="-25".*?<\/c:barChart>/s)
+    return saved
   } finally { await site.close() }
+}
+
+it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11]', async () => {
+  expect(await comparison(false)).not.toContain('<ao:alignClusterLabels')
+}, 90_000)
+
+it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11] [cap:TC10]', async () => {
+  expect(await comparison(true)).toContain('<ao:alignClusterLabels')
 }, 90_000)
