@@ -11,3 +11,7 @@ Use an authenticated provider scoped to a single tenant, principal, instance and
 ## Boundaries
 
 An isolated provider must stage all linked slide and table changes or none, deduplicate by tenant and request, verify live authority at commit and return the matching receipt. Retain the last successful revision for guarded revert. Revert carries IDs and revisions only. Bound work by the XL01 selection and 100 unique destinations. No network, tenant writes, background refresh or external identity inference in the add-in. Use XL02 bindings and the XL05 review policy. Main and platform verify persistent receipts, authenticated SDK, HTTP and MCP, Decks changes and native files separately.
+
+## Confirm the mapping alongside settled cells
+
+Apply the [bound calculation review](EXCEL-RECONCILE.md) on preview and before commit. A changed chart definition invalidates the reviewed source even when all values remain identical. Return a refusal without cells and make no destination call. Retrying the same approval must preserve this result.

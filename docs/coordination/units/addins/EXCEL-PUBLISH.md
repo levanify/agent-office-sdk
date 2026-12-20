@@ -15,3 +15,7 @@ An isolated provider must stage all linked slide and table changes or none, dedu
 ## Authority changes during review
 
 A visible local preview does not guarantee continued write access. If access to one destination is removed between preview and approval, refuse to issue the grant. Recheck after each host read and immediately before any provider call. A revoked or disconnected session cannot become actionable by reconnecting under a previously reviewed request. The agent sees only a bounded refusal. A provider failure never returns private diagnostics or prior worksheet values.
+
+## Confirm the mapping alongside settled cells
+
+Apply the [bound calculation review](EXCEL-RECONCILE.md) on preview and before commit. A changed chart definition invalidates the reviewed source even when all values remain identical. Return a refusal without cells and make no destination call. Retrying the same approval must preserve this result.
