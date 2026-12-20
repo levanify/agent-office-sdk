@@ -72,3 +72,9 @@ Each exact edit name from the CSV column “Current edits or actions” is a pre
 ### Complete execution and capability references
 
 M04 applies to every result in the full run, including legacy cases awaiting expanded mapping. An explicitly failed, skipped, pending or otherwise unexecuted case blocks the development check and the release. A structural audit without a run may show backlog and cannot certify execution. Each expanded reference must be a complete, nonempty `[cap:ID]` token. A valid reference cannot mask a truncated, misspelled or repeated marker in the same title. Validate both discovered and executed titles and use the same parser at the change gate. Multiple distinct capabilities may share one case when each claim links to it.
+
+### Spreadsheet formula discovery
+
+SDK-FORMULAS exposes the installed calculation inventory through `workbooks.formulas()`. HTTP and MCP agents call `fetch` with `what: "capabilities"`, `id: "spreadsheet"` or a permitted workbook ID and `place: "formulas"`. Follow the returned cursor with the same revision and authority. Use an operation ID such as `spreadsheet.formula.DEC2BIN` as the next place to inspect the write schema. Apply the expression with `setCells`. Discovery uses the same edit authority and never writes a cell.
+
+The factory compares formula registrations, specifications and claims. EDITOR-FORMULAS requires an editor entry for each registration. EDITOR-FORMULA-CARET checks selection restoration through the real dialog. A listed name alone cannot certify numerical correctness, native parity or release eligibility.

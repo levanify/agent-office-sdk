@@ -8,7 +8,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | SH-01, SH-02, SH-49, SH-50, SH-51, SH-52, SH-53, SH-54, SH-55, SH-56, SH-61, SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
+| Benchmark and additional | 281 + 125 | SH-01 through SH-30, SH-49 through SH-56, SH-61 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
@@ -18,6 +18,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 | Registered edits | 189 | Spreadsheet 76, document 58 and deck 55. All have named cases. |
 | Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
 | Local SDK sessions and font measurement | 3 | SDK-LOCAL-EVENTS, SDK-LOCAL-BATCH and DRAW-FONT-METRICS track focused corrections separately from their parents. |
+| Formula discovery and entry | 3 | SDK-FORMULAS, EDITOR-FORMULAS and EDITOR-FORMULA-CARET link the catalog, editor and focus restoration. |
 | Other | 78 | 60 work packages, six route contracts, four chat workflows and eight reliability gates. |
 
 ## Reproduction and evidence
@@ -34,7 +35,7 @@ At 2d1793f the workbook engine returned missing values for both Unicode function
 
 The [earlier calculations](README.md) still require the native sample gate and independent confirmation of DATEDIF, XIRR, TREND and CONCAT. Preserve the 251 open finance comparisons and the desktop pivot save and reopen hold. The last original customer exercise with results for 5b2c50f showed 71 Office and 84 owner decisions pending. Do not transfer those results to a different build. No new judgments, expected Office answers, response contracts or performance thresholds changed.
 
-Next link the K1 through K4 SDK and client capabilities. Retain missing red history explicitly. For calculation, check every remaining unregistered identifier and confirm native samples for the new names. Cross-host behavior, supported clients, independent comparisons, coverage of all control variants, service capacity and recovery remain release conditions. The full plan remains in scope.
+Continue the partial K1 through K4 SDK and client review and check SH-31 onward against the full acceptance scenarios. Retain missing red history explicitly. For calculation, check every remaining unregistered identifier and confirm native samples for the new names. Cross-host behavior, supported clients, independent comparisons, coverage of all control variants, service capacity and recovery remain release conditions. The full plan remains in scope.
 
 ## Subsequent local verification
 
@@ -75,4 +76,16 @@ The SH-01 and SH-02 worksheet cases passed. They exercised reference updates, re
 
 An initial SDK and browser review ran all 56 cases successfully but teardown of the embedded chat timed out. The complete rerun passed including teardown at the unchanged limit. The mapped cases cover local sessions, provider discovery, workspace mounting, keyboard behavior and a narrow host. Remote SDK lifecycle, extension registration, localization, assistive technology and mobile work remain open.
 
-The register now has 529 partial mappings with 1,112 case links. Of the 1,434 entries, 905 are unassessed. All are on hold. There are 313 partial formula mappings out of 529. Use the per-ID JSON report for the missing surfaces, evidence and dependencies. Next check the remaining K1 host and service operations, K2 provider negotiation and implementation gaps under each partially mapped product ID. Keep the native sample and owner gates independent.
+At a1a92d2 the register had 529 partial mappings with 1,112 case links. Of the 1,434 entries, 905 are unassessed. All are on hold. There are 313 partial formula mappings out of 529. Use the per-ID JSON report for the missing surfaces, evidence and dependencies. Next check the remaining K1 host and service operations, K2 provider negotiation and implementation gaps under each partially mapped product ID. Keep the native sample and owner gates independent.
+
+## Discovery, editing and spreadsheet review
+
+At a1a92d2 the full development check passed all 6,844 tests in 563 files in 1,024.9 seconds, including the hidden-tab case at its original budget. The earlier 9d788dc build produced eight package archives and the arm64 bundle. Consumer, 70 smoke, 21 restore and five guide checks passed.
+
+The catalog had no public formula listing and the factory could miss unclaimed registrations. The 11-case focused rerun passed after 8a7bb97. It covered all 313 installed names, SDK syntax, HTTP and MCP pages, denial, invalidated cursors, a real formula write, undo and XLSX reopening.
+
+The picker omitted 11 of the 313 installed calculations. After adding help, a browser inserted the arguments before the formula. When focus returned from the modal, the selection moved from 12 to 0. The SUM keyboard case independently reproduced the fault. Restoring the draft selection after focus fixed it. All nine focused tests passed including calculated values 42 for SUM and 12 and 22 for the two CHOOSECOLS results after undo and redo.
+
+The SH-03 through SH-30 review ran 60 cases in five files. The mappings cover parts of each scenario. For example SH-08 has relative fill evidence and still needs the month transition. SH-14 has picture replacement evidence and still needs sorting with attached images. SH-17 has exported indicator and rendering checks and still needs comparison of thresholds. Missing historical failures remain missing.
+
+Two factory cases reproduced incomplete capability references and a legacy skip escaping the development audit. All 26 focused expanded checks passed after the correction. The structural report lists 560 partial mappings with 1,150 case links and 877 unassessed entries. All 1,437 entries remain on hold. The original audit ratings remain unchanged.
