@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/model/publication.ts",
@@ -37,6 +37,18 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L04 blocks group preview and delivery on mid-read mapping changes with equal cells [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "retry",
+        "permissions",
+        "isolation"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/group.test.ts",
       "title": "L04 previews visible roles and refreshes or reverts an approved group exactly once [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH] [cap:EXCEL-REVERT] [cap:HOST-2205] [cap:HOST-2230]",
@@ -66,13 +78,13 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval."
+    "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval. Replacing chart identity without changing cell contents prevented both group preview and dispatch. Approved retries preserved the refusal. Zero provider commits."
   ],
   "limitations": [
     "Local API with injected authority and transaction provider. No external writes, persistent destination history, live Decks targets, HTTP/MCP, native Excel, automatic mode or cloud reader. Durable idempotency and destination authorization depend on platform."
@@ -90,7 +102,7 @@
     "title": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]",
     "actual": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
     "expected": "not_allowed",
-    "fixture": "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval.",
+    "fixture": "Single synthetic Excel binding with a private column, hidden row, formula, two slide charts and one table. In-memory provider simulates a lost response and paused group revert. Destination authorization revoked between preview and approval. Replacing chart identity without changing cell contents prevented both group preview and dispatch. Approved retries preserved the refusal. Zero provider commits.",
     "run": "revert-red"
   },
   "redHistory": [
@@ -101,6 +113,10 @@
     {
       "commit": "30f37ca3728138c215d507bf44ae50597673b938",
       "assertion": "Grant issued after losing destination authority."
+    },
+    {
+      "commit": "493c455bf9cf12bc788ac5150239f296694c9d8b",
+      "assertion": "AssertionError: expected { …(3) } to match object { refused: 'changed_since' }"
     }
   ],
   "red": {

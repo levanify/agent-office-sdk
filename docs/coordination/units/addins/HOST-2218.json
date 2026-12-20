@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/excel/reconcile.ts",

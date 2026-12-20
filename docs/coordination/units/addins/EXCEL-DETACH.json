@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/model/native-chart.ts",
@@ -36,7 +36,7 @@
     {
       "file": "packages/office-addins/src/excel/bound-read.test.ts",
       "title": "L01 leaves a replacement mapping intact when ownership changes during detach [cap:XL02] [cap:EXCEL-DETACH]",
-      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
       "covers": [
         "behavior",
         "sdk",
@@ -49,7 +49,7 @@
     {
       "file": "packages/office-addins/src/excel/bound-read.test.ts",
       "title": "L01 withholds an inverse when a detach leaves or replaces a setting [cap:XL02] [cap:EXCEL-DETACH]",
-      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
       "covers": [
         "behavior",
         "sdk",

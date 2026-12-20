@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
     },
     {
       "path": "packages/office-addins/src/excel/reconcile.ts",
@@ -42,6 +42,18 @@
   ],
   "tests": [
     {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L02 retires the comparison grant when a settled workbook changes mapping mid-read [cap:EXCEL-RECONCILE]",
+      "digest": "31ca82c0f324f6f663f30c951fa2eff4d7cb6ffe63e706429d73a928e836e92b",
+      "covers": [
+        "behavior",
+        "permissions",
+        "concurrency",
+        "regression",
+        "discover"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/excel/reconcile.test.ts",
       "title": "L02 coalesces connected comparisons and detects missed role changes without disclosing data [cap:EXCEL-RECONCILE] [cap:HOST-2207] [cap:HOST-2218] [cap:HOST-2231] [cap:HOST-2232]",
       "digest": "0fa6ba7645603f4bdb5336a6864d83df8b758864f9894304b8d60f4c2833f147",
@@ -56,13 +68,14 @@
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Read-only simulated Excel workbook, three rows, one unmapped field, calculation and connectivity transitions, host reopening"
+    "Read-only simulated Excel workbook, three rows, one unmapped field, calculation and connectivity transitions, host reopening",
+    "Synthetic Excel replaced a mapping during geometry and cell loads while reporting calculation done. Both comparisons withheld stale data, retired discovery and preserved the replacement."
   ],
   "limitations": [
     "Local approval and simulated Excel. Event invalidation uses the public adapter with a supplied session lifetime. No installed pane event UI, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
@@ -87,6 +100,10 @@
     {
       "commit": "d4fb3585c0d9efea7784f12b86d42f44bf42e623",
       "assertion": "A read-only host should support connected comparison."
+    },
+    {
+      "commit": "493c455bf9cf12bc788ac5150239f296694c9d8b",
+      "assertion": "AssertionError: expected { mode: 'manual', …(3) } to match object { refused: 'changed_since' }"
     }
   ],
   "red": {
