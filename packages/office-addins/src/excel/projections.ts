@@ -5,7 +5,7 @@ import { journal, placementOf, projectModel, recovered, type Placement, type Jou
 import type { Selection } from '../model/selection.ts'
 import { identity } from '../model/source.ts'
 import type { ExcelRuntime, Request } from './excel.ts'
-import { tableStorage, readRange } from './range.ts'
+import { rangeRequired, readRange } from './range.ts'
 import { matches, place, properties, stage } from './shapes.ts'
 
 export interface Projections {
@@ -109,7 +109,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       return recovered(restored)
     }),
     project: (preview, request, render) => run(true, async (context) => {
-      if (preview.table) return tableStorage()
+      if (preview.table || preview.definedName !== undefined) return rangeRequired()
       if (!approved(preview)) return conflict()
       const plan = projectModel(request, preview)
       if (isRefusal(plan)) return plan

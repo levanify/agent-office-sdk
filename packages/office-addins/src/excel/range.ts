@@ -3,7 +3,7 @@ import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
-import type { Selection, Value, Cell } from '../model/selection.ts'
+import type { Rectangle, Value, Cell } from '../model/selection.ts'
 import { z } from 'zod'
 
 type Loadable = { readonly load: (fields: string) => void }
@@ -46,7 +46,7 @@ function valueOf(type: string | undefined, raw: unknown): Value | undefined {
   }
 }
 
-export async function readRange(range: SelectedRange, sync: () => Promise<unknown>): Promise<Selection | Refusal> {
+export async function readRange(range: SelectedRange, sync: () => Promise<unknown>): Promise<Rectangle | Refusal> {
   const sheet = range.worksheet
   range.load('address,rowIndex,columnIndex,rowCount,columnCount')
   sheet.load('id,name')
@@ -122,7 +122,7 @@ export async function tableAt(selection: SelectedRange, sync: () => Promise<unkn
     }
     return undefined
   }
-  return { range: match.getRange(), table: { id, name }, verify }
+  return { range: match.getRange(), identity: { table: { id, name } }, verify }
 }
 
-export const tableStorage = () => refuse('unsupported', 'Read the exact range directly for a saved binding or managed worksheet drawing.')
+export const rangeRequired = () => refuse('unsupported', 'Read the exact range directly for a saved binding or managed worksheet drawing.')

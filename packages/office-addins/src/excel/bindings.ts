@@ -3,7 +3,7 @@ import { approvedReads, type HostProvider, type ReadLease } from '../model/read-
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { cloned, definition, identity, mapSource, resolveSource, type Definition, type Mapped, type Source, type Target } from '../model/source.ts'
 import type { Selection } from '../model/selection.ts'
-import { tableStorage, readRange, type SelectedRange } from './range.ts'
+import { rangeRequired, readRange, type SelectedRange } from './range.ts'
 import type { ExcelRuntime, Request } from './excel.ts'
 
 interface Item {
@@ -105,7 +105,7 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
   function bind(preview: Selection, input: Source, prior?: Definition) {
     return run<Mapped>(async (context) => {
       if (!writable()) return denied()
-      if (preview.table) return tableStorage()
+      if (preview.table || preview.definedName !== undefined) return rangeRequired()
       if (!approved(preview)) return changed()
       const saved = resolveSource(input, preview)
       if (isRefusal(saved)) return saved

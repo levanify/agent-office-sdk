@@ -1,3 +1,4 @@
+import { namedRange, type WorkbookNames } from './named.ts'
 import { standalone } from '../model/standalone.ts'
 import { previewWindow } from '../model/preview-window.ts'
 import { pareto } from '../model/pareto.ts'
@@ -15,7 +16,7 @@ import type { OfficeRuntime } from '../model/office.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { excelSources, type Storage, type Sources } from './bindings.ts'
 import type { Selection } from '../model/selection.ts'
-import { readRange, tableAt, tableStorage, type SelectedRange } from './range.ts'
+import { readRange, tableAt, rangeRequired, type SelectedRange } from './range.ts'
 
 export interface Request {
   readonly runtime?: { readonly load: (properties: string) => void; readonly enableEvents: unknown }
@@ -24,12 +25,16 @@ export interface Request {
     readonly calculationMode: unknown
     readonly calculationState: unknown
   }
-  readonly workbook: Storage & { readonly getSelectedRange: () => SelectedRange }
+  readonly workbook: Storage & { readonly names?: WorkbookNames; readonly getSelectedRange: () => SelectedRange }
   readonly sync: () => Promise<unknown>
 }
 export interface ExcelRuntime {
   readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T>
   readonly resume?: (context: unknown, remove: (request: Pick<Request, 'sync'>) => Promise<void>) => Promise<void>
+}
+type Scope = 'selection' | 'table' | { readonly name: string }
+function scopeOf(snapshot: Selection): Scope {
+  return snapshot.table ? 'table' : snapshot.definedName === undefined ? 'selection' : { name: snapshot.definedName }
 }
 interface Chart { readonly name: string; readonly chartType: NativeType }
 const edit = z.discriminatedUnion('operation', [
@@ -50,6 +55,8 @@ export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconcil
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
+  readonly canReadName: boolean
+  readonly readName: (name: string) => Promise<Selection | Refusal>
   readonly canReadTable: boolean
   readonly readTable: () => Promise<Selection | Refusal>
   readonly checkInsert: (preview: Selection, name: string) => Refusal | undefined
@@ -66,18 +73,21 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     let current: { readonly selection: Selection; readonly canCreate: boolean } | undefined
     const approved = (preview: Selection) => current !== undefined && preview === current.selection
     let revision = 0
+    const supports14 = office.context.requirements.isSetSupported('ExcelApi', '1.4')
     const supports19 = office.context.requirements.isSetSupported('ExcelApi', '1.9')
-    const visit = async <T>(wholeTable: boolean, perform: (selection: Selection, range: SelectedRange, context: Request) => Promise<T | Refusal>): Promise<T | Refusal> => {
+    const visit = async <T>(scope: Scope, perform: (selection: Selection, range: SelectedRange, context: Request) => Promise<T | Refusal>): Promise<T | Refusal> => {
       return excel.run(async (context) => {
         if (typeof context.workbook.getSelectedRange !== 'function') return unavailable
-        if (wholeTable && !supports19) return refuse('unsupported', 'Reading a whole table requires ExcelApi 1.9.')
+        if (scope === 'table' && !supports19) return refuse('unsupported', 'Reading a whole table requires ExcelApi 1.9.')
+        if (typeof scope === 'object' && !supports14) return refuse('unsupported', 'Named ranges require ExcelApi 1.4.')
         const selected = context.workbook.getSelectedRange()
-        const target = wholeTable ? await tableAt(selected, () => context.sync()) : undefined
+        const target = scope === 'selection' ? undefined : scope === 'table' ? await tableAt(selected, () => context.sync())
+          : await namedRange(context.workbook.names, selected, scope.name, () => context.sync())
         if (isRefusal(target)) return target
         const range = target?.range ?? selected
         const selection = await readRange(range, target?.verify ?? (() => context.sync()))
         if (isRefusal(selection)) return selection
-        return perform(target ? frozen({ ...selection, table: target.table }) : selection, range, context)
+        return perform(target ? frozen({ ...selection, ...target.identity }) : selection, range, context)
       })
     }
     const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
@@ -103,7 +113,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       const uncertain = refuse('locked', 'Check the worksheet for a new chart before trying again.')
       try {
         if (!allowed()) return denied
-        return await visit<Chart>(preview.table !== undefined, async (selection, range, context) => {
+        return await visit<Chart>(scopeOf(preview), async (selection, range, context) => {
           if (request !== revision || JSON.stringify(selection) !== JSON.stringify(preview)) return stale
           const problem = checkNative(requested, selection)
           if (problem) return problem
@@ -120,11 +130,11 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         return refuse('locked', 'Check the worksheet for a new chart before trying again.')
       }
     }
-    const read = async (wholeTable: boolean) => {
+    const read = async (scope: Scope) => {
       const request = ++revision
       current = undefined
       try {
-        const result = await visit(wholeTable, async (selection, range) => ({ selection, canCreate: typeof range.worksheet.charts?.add === 'function' }))
+        const result = await visit(scope, async (selection, range) => ({ selection, canCreate: typeof range.worksheet.charts?.add === 'function' }))
         if (revision !== request) return refuse('changed_since', 'A newer selection was requested.')
         if (isRefusal(result)) return result
         current = result
@@ -133,8 +143,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         return refuse('invalid', 'Excel could not read the selection. Select one rectangle and try again.')
       }
     }
-    const bindings = office.context.requirements.isSetSupported('ExcelApi', '1.4')
-    const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => bindings || name === 'excel.insertChart')
+    const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => supports14 || name === 'excel.insertChart')
     return {
       standaloneFormats: ['pptx'],
       standalone: (snapshot, input) => approved(snapshot) ? standalone(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
@@ -145,16 +154,18 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         const view = region === undefined ? snapshot : previewWindow(snapshot, region)
         return isRefusal(view) ? view : pareto(view, input)
       },
-      ...excelApproval(() => current?.selection, (snapshot) => visit<Selection>(snapshot.table !== undefined, async (value) => value)),
-      ...excelSources(excel, bindings, writable, approved),
+      ...excelApproval(() => current?.selection, (snapshot) => visit<Selection>(scopeOf(snapshot), async (value) => value)),
+      ...excelSources(excel, supports14, writable, approved),
       ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
       ...managed(excel, supports19, writable, approved),
-      ...reporting(excel, bindings && supports19, writable),
-      ...reconciliation(excel, bindings && supports19),
+      ...reporting(excel, supports14 && supports19, writable),
+      ...reconciliation(excel, supports14 && supports19),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       canReadTable: supports19,
-      read: () => read(false),
-      readTable: () => read(true),
+      canReadName: supports14,
+      read: () => read('selection'),
+      readTable: () => read('table'),
+      readName: (name) => read({ name }),
       checkInsert, insert: insert(writable),
       get editChoices() { return writable() ? [...editChoices] : [] },
       approveEdit(snapshot, provider, input) {
@@ -162,7 +173,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         if (!parsed.success) return refuse('invalid', 'Check the Excel operation and arguments.')
         const action = parsed.data
         if (!approved(snapshot) || !writable() || !editChoices.includes(action.operation)) return refuse('not_allowed', 'Review this selection in an editable workbook.')
-        if (snapshot.table && action.operation !== 'excel.insertChart') return tableStorage()
+        if (scopeOf(snapshot) !== 'selection' && action.operation !== 'excel.insertChart') return rangeRequired()
         if (action.operation === 'excel.insertChart') {
           const problem = checkInsert(snapshot, action.type)
           if (problem) return problem
@@ -172,7 +183,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         return editLease<Result>(provider, action, instance, async (live) => {
           const allowed = () => writable() && live()
           if (action.operation === 'excel.insertChart') return insert(allowed)(snapshot, action.type)
-          const sources = excelSources(excel, bindings, allowed, approved, snapshot)
+          const sources = excelSources(excel, supports14, allowed, approved, snapshot)
           if (action.operation === 'excel.detach') return sources.detach(action.definition)
           const mapped = action.operation === 'excel.relink' ? await sources.copy(snapshot, action.original, action.target)
             : await sources.bind(snapshot, action.source)
