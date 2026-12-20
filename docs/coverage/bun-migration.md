@@ -76,3 +76,7 @@ Build the real chat page in a checkout containing only the Bun lock and configur
 Stage only local SDK archives and declared production dependencies for Linux ARM64 or AMD64 using the pinned Bun runtime, a hoisted install, no lifecycle scripts and explicit glibc selection. Reject invalid targets and a missing image renderer. Preserve offline builds and the file audit. The build must support a separate local verification tag so a trial never replaces a previous package. Use a digest-pinned upstream image and the same executable in the PostgreSQL tools image.
 
 Compose must start its isolated secret initializer with Bun and disable automatic installation and environment-file loading. Keep the existing dropped capabilities, no-new-privileges settings, read-only secrets, non-root user and data permissions. Check the rendered Compose configuration, build locally, inspect runtime identity, exercise real image rendering and verify backup and restore before release. A staging check alone does not qualify a release.
+
+### M04 — deployment source evidence
+
+The expanded coverage check must fingerprint Dockerfiles, Compose files and shell entry points under packaging, including the startup, backup and restore commands. A file omitted from the immutable historical inventory is newly tracked work. Require its current digest and associated claim. Preserve the original baseline and continue excluding generated distribution folders.
