@@ -66,6 +66,17 @@ describe('charts look as they do in Office', () => {
       expect([said.join(' '), (kind === 'line' ? lines : fills).map(pointsIn)], `${kind}, ${what} as ${blanks}`).toEqual([texts, pieces])
     }
   })
+  it('H14 leaves a zero percentage base undefined without hiding ordinary zero values', () => {
+    for (const kind of ['percent_area', 'percent_bar', 'percent_column']) {
+      const chart = made(kind, [6, 4, 0, 2, 8], [labelled]), picture = drawn(chart)
+      expect(picture.texts.map((t) => t.text)).not.toContain('v0')
+      expect(notes(chart)).toContain('zero base')
+      if (kind === 'percent_area') expect(picture.fills.map(pointsIn)).toEqual([4, 4])
+    }
+    const ordinary = made('stacked_area', [6, 4, 0, 2, 8], [labelled])
+    expect(drawn(ordinary).texts.map((t) => t.text)).toContain('v0')
+    expect(notes(ordinary)).not.toContain('zero base')
+  })
   it('H06 starts an automatic axis above zero under columns, as Excel does, when the numbers lie close together', () => {
     const automatic: Steps[number] = [setAxis, { axis: 'values', least: null, shown: true, format: '"y"0' }], ticks = (values: readonly number[]): readonly string[] => drawn(made('column', values, [automatic])).texts.map((t) => t.text).filter((t) => /^-?y/.test(t))
     expect(ticks([90, 95, 100])).not.toContain('y0')
