@@ -4,6 +4,10 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. No
 
 **Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
+## Expanded verification
+
+The [release record](coverage/verification.md) separates the original 241 capabilities, the 406-feature audit and the expanded registry. The new gate checks 1,433 entries including formula identifiers, commands, variants, host work and enterprise obligations. The current evidence is partial. Run `pnpm check` for development checks and `pnpm ready customers --run --all` for the release decision.
+
 ## Expanded build on 20 December
 
 The [expanded scope](coverage/README.md) has a separate [406-feature ledger](coverage/progress.csv). The numbers below describe the earlier 241-capability release exercise. They do not qualify the expanded build.

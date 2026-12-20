@@ -1,0 +1,61 @@
+# Expanded verification record
+
+Customer distribution is on hold. The [standard](standard.md) and [specification index](specifications.json) govern the expanded release. The original [CSV](baseline.csv) remains a static assessment of e70b653. The [implementation diary](progress.csv) and [chart audit](charts.csv) are preserved through a80a2ab. The original 241-capability release process retains its independent human decisions.
+
+## Evidence ledger
+
+Use the ID in [claims](claims.json) to find implementation files, case titles, test files, surfaces, hashes and receipts. The live report in `.local/factory/expanded.json` lists every ID and the missing requirements for that candidate. `pnpm ready customers --all` lists remaining IDs even when the last full run belongs to an earlier build. Lack of a mapping means the work still needs assessment. A partial mapping identifies available behavior and leaves unresolved obligations visible.
+
+| Scope | Inventory | Interpretation |
+| --- | ---: | --- |
+| Benchmark and additional | 281 + 125 | SH-61, SH-55 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
+| Extensions | 36 | Independent obligations under the original product IDs. |
+| Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
+| Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
+| Plot entries | 43 | B01 through B43. Each variant has a separate entry. |
+| Chart tasks and controls | 72 | Includes TC, CP and DC rows, link, refresh and interoperability requirements. |
+| Add-in and companion | 49 | Host workflows, commands, prototypes and XL01 through XL07. |
+| Registered edits | 189 | Spreadsheet 76, document 58 and deck 55. All have named cases. |
+| Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
+| Local SDK notifications and font measurement | 2 | SDK-LOCAL-EVENTS and DRAW-FONT-METRICS track focused corrections separately from their parents. |
+| Other | 78 | 60 work packages, six route contracts, four chat workflows and eight reliability gates. |
+
+## Reproduction and evidence
+
+At 4e13584 the full check passed 6,711 cases in 539 files. The a80a2ab candidate passed rules, types, lint and gap checks. Its full run passed 6,738 of 6,739 cases in 542 files. Chart creation timed out waiting for Quarterly sales. The same test failed again on its own. A local trace showed the access choice applied while the selected address was Sheet1!A1. Selection then changed to Sheet1!Chart 1 and reset the choice. The synthetic model received an ordinary chat request without selection access. At 17be92b a new assertion reproduced the actual cell address. At 49ce043 the browser waits for the chart label and asserts the address and permission before sending. The original timeout and expected answer are unchanged.
+
+The a80a2ab and 5473461 local builds each packed eight packages and an arm64 bundle. The independent consumer passed. The smoke, restore and guide runs passed 70, 21 and five checks respectively. The app returned HTTP 200 on restart. These packaging results do not qualify later builds.
+
+The factory tests cover unknown and duplicate specifications, missing cases, linked test discovery, changed digests, duplicate runtime matches, missing surfaces, lost history, dependency cycles, command registration drift and premature promotion. The original lint examples exposed acceptance of mispositioned prefixes and malformed markers. A single-letter formula fixture caught replacement of the N in N05 while resolving a generated name. All 19 focused factory cases passed. The initial edit comparison found 169 directly named cases. The other 20 now check serialized replay, reopening, undo and a second replay on 20 real command fixtures. All 20 passed.
+
+At 2d1793f the workbook engine returned missing values for both Unicode functions and the SDK and server refused the formulas. At c0051d9 the scalar and workbook checks passed. The first independent fixture used 13 scalar values in a Calc workbook and 13 corresponding text values. Isolated surrogate inputs and zero differ between Calc and the documented Excel results. The server exercise used both directions between HTTP and MCP, a denied write, an unrelated organization, a retry and a stale update. The measured combined batch passed 1,320 tests in 20 files before the 20 additional command cases. At 5473461 the registry held 492 partial mappings and 976 case links.
+
+## Holds and next work
+
+The [earlier calculations](README.md) still require the native sample gate and independent confirmation of DATEDIF, XIRR, TREND and CONCAT. Preserve the 251 open finance comparisons and the desktop pivot save and reopen hold. The last original customer exercise with results for 5b2c50f showed 71 Office and 84 owner decisions pending. Do not transfer those results to a different build. No new judgments, expected Office answers, response contracts or performance thresholds changed.
+
+Next link the K1 through K4 SDK and client capabilities. Retain missing red history explicitly. For calculation, check every remaining unregistered identifier and confirm native samples for the new names. Cross-host behavior, supported clients, independent comparisons, coverage of all control variants, service capacity and recovery remain release conditions. The full plan remains in scope.
+
+## Subsequent local verification
+
+The array extensions first failed all four checks. The server refused FLATTEN and the engine returned no results for clipped or row-major ranges. The earlier lint rule also could not retain the underscore in ARRAY_CONSTRAIN. Files under formulas/extensions use hyphens for underscores and the existing Excel folders still map hyphens to dots. All 455 rule examples passed. The 748-case check exercised formula references, obstruction recovery, mixed arguments, HTTP, MCP, export, re-import and undo. These two functions are extensions. A successful import into this engine does not establish that Excel calculates them.
+
+TIMEVALUE first produced missing values in two calculator cases. The SDK refused the formula. The implementation shares the date parser and keeps clock precision separate from the day serial. All 735 tests in the focused run passed, including reopening, undo and redo.
+
+The R1 through R4 verification batch passed 76 tests in eight files. Twenty direct links cover stale approval, dependency depth, range size, continuation, presentation differences and multi-file review. The historic failure and repair commits are listed in the [run log](README.md). These earlier cases predate the new receipt format, so their first-failure status remains open. Before promoting a review workflow, verify its full cross-client behavior, including retry, revoked access and changed revisions.
+
+The first R1 through R4 batch recorded 499 partial claims with 1,007 case links. At that point 932 entries were unassessed and all 1,431 were on hold. Counts across focused runs overlap. Keep each run separate.
+
+## Retrospective review and release corrections
+
+On 5473461 the full check passed rules, types, lint and known gaps. During font setup a detached table stopped one suite. The run passed 6,775 of 6,784 tests in 549 files and skipped nine. Its expanded check rejected the interrupted run.
+
+Three additional WORK-R4 cases passed on existing behavior. One retry yielded one change with one undo across three files. A revoked grant invalidated a review without committing any file. HTTP and MCP agreed on both other files and the single conflict. These are retrospective cases.
+
+At 5d5672b a workbook subscriber observed revisions 3, 2, 1, a document reported disposal before its edit and a deck delivered 2 before 1. The fix at 3bd17fa queues notifications with the listeners present at commit. All 47 tests in the local session and draft batch passed.
+
+At 1a61ea5 the factory accepted a cached report for another revision and a run with a failed teardown. The fix at e7f5c00 binds reports to the current revision, retires prior evidence on a rerun and replaces the receipt atomically. All 29 focused factory cases passed, including normal failed assertions and a successful run.
+
+At 737bb24 growing WebAssembly memory between font table lookups detached a borrowed view. The fix at af15533 finishes reading each table before asking for the next. All 20 tests in four files passed, including the affected suite and comparisons with three bundled fonts.
+
+The latest register contains 501 partial claims, 1,014 linked cases and 932 unassessed entries. All 1,433 entries are on hold. Each case link names a capability and test, so the link count is not a count of unique tests. The local report lists outstanding IDs individually.
