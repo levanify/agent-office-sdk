@@ -123,7 +123,19 @@ const queryCases: readonly Case[] = [
   ['QUERY(A1:B4,"select A where A = 1",2)', '#VALUE!'],
 ]
 
-const proven = new Set([{ QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const arrayExamples = {
+  ARRAY_CONSTRAIN: [['SUM(ARRAY_CONSTRAIN(A1:C3,2,2))', 33], ['INDEX(ARRAY_CONSTRAIN(A1:C3,2,3),2,3)', 'Bob']],
+  FLATTEN: [['INDEX(FLATTEN(A1:C3),6)', 'Bob'], ['INDEX(FLATTEN(A1:B3,"end"),7)', 'end']],
+} satisfies Readonly<Record<string, readonly Case[]>>
+
+it('N05 clips rows and columns before totals and lookups [cap:FN-ARRAY_CONSTRAIN]', () => {
+  for (const [expression, value] of arrayExamples.ARRAY_CONSTRAIN) expect(resultOfFormula(expression, cells)).toBe(value)
+})
+it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
+  for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
+})
+
+const proven = new Set([arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
