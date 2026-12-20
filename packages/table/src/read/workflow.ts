@@ -15,15 +15,15 @@ type Grant = () => WorkflowAccess | undefined
 interface Job { readonly run: Run; readonly plan: Plan }
 const conflict = () => refuse('changed_since', 'Reconcile the event ID and current effect before retrying')
 
-function resume({ graph, subject, runs }: State, grant: Grant) {
+function resume({ graph, table, subject, runs }: State, grant: Grant) {
   const jobs = new Map<string, Job>()
   const trigger = graph.trigger
-  const key = (id: string, index: number) => [graph.artifact, subject, graph.id, id, String(index)].join('/')
+  const key = (id: string, index: number) => [graph.artifact, table, subject, graph.id, id, String(index)].join('/')
   function allowed() {
     const current = access.safeParse(grant())
     if (!current.success) return denied()
     const scope = current.data
-    if (scope.artifact !== graph.artifact || scope.subject !== subject || !atLeast(scope.role, 'editor')) return denied()
+    if (scope.artifact !== graph.artifact || scope.table !== table || scope.subject !== subject || !atLeast(scope.role, 'editor')) return denied()
     if (trigger.kind === 'webhook' ? !scope.sources.includes(trigger.source) :
       scope.table !== trigger.table || !scope.fields.includes(trigger.field)) return denied()
     if (graph.nodes.some(node => node.kind !== 'branch' && !scope.actions.includes(node.action))) return denied()
@@ -75,7 +75,7 @@ function resume({ graph, subject, runs }: State, grant: Grant) {
   return Object.freeze({
     definition: () => isRefusal(allowed()) ? denied() : graph,
     preview: plan, next,
-    save: () => isRefusal(allowed()) ? denied() : saveWorkflow({ graph, subject, runs: Array.from(jobs.values(), job => job.run) }),
+    save: () => isRefusal(allowed()) ? denied() : saveWorkflow({ graph, table, subject, runs: Array.from(jobs.values(), job => job.run) }),
     receive: (input: z.input<typeof event>) => {
       if (trigger.kind !== 'webhook' || isRefusal(allowed())) return denied()
       const parsed = event.safeParse(input)
@@ -108,7 +108,7 @@ export function workflow(input: Workflow, grant: Grant) {
   const parsed = definition.safeParse(input)
   if (!parsed.success) return invalid()
   const current = access.safeParse(grant())
-  return current.success ? resume({ graph: parsed.data, subject: current.data.subject, runs: [] }, grant) : denied()
+  return current.success ? resume({ graph: parsed.data, table: current.data.table, subject: current.data.subject, runs: [] }, grant) : denied()
 }
 export function openWorkflow(bytes: Uint8Array, grant: Grant) {
   const parsed = readWorkflow(bytes)
