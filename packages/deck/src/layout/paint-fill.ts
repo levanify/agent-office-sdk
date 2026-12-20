@@ -1,6 +1,6 @@
 import { canDraw, naturalSize, layoutText, drawText, linearPaint, patternFill, plainParagraph, radialPaint, rectangle, type Frame, type Instruction, type ParagraphCache, type Tile } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
-import { pictureSize } from '../model/picture-size.ts'
+import { pictureSize } from '@office/draw'
 import type { Fill } from '../model/read-fill.ts'
 
 export interface Painting { readonly deck: Pick<DeckReader, 'media'>; readonly cache: ParagraphCache; readonly note: (text: string) => void; readonly of: string }

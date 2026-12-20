@@ -1,6 +1,8 @@
 import { addAll } from '../model/extremes.ts'
 import { KeptXml, UserText, type CommentId } from '@office/core'
 import { bytesOfText, textOfBytes } from '@office/ooxml'
+import { base64, fromBase64 } from '@office/draw'
+import { PictureBytes } from './step.ts'
 import type { Comment, Link, LinkId, Source, SourceId } from '@office/draw'
 import type { Run } from '../model/axis.ts'
 import { calculatorOf } from '../calculator/calculate.ts'
@@ -184,6 +186,10 @@ export class Recording {
     const was = cells.map(({ row, column }) => { const { value, reads } = calculatorOf(this.book)?.savedAnswer({ sheet, row, column }) ?? {}; return { row, column, ...(value === undefined ? {} : { value: lastingScalar(value) }), ...(reads === undefined ? {} : { reads: UserText.parse(reads) }) } })
     this.book.offer(cells.map(({ row, column, value, reads }) => ({ sheet, row, column, value, reads })))
     this.#back.push({ do: 'results', sheet, cells: was })
+  }
+  readonly picture = (path: UserText, next: Extract<Step, { readonly do: 'picture' }>['to']): void => {
+    const before = this.book.putKept(path, next === undefined ? undefined : fromBase64(next))
+    this.#back.push({ do: 'picture', path, ...before === undefined ? {} : { to: PictureBytes.parse(base64(before)) } })
   }
   readonly kept = (path: UserText, next: KeptXml | undefined): void => {
     const before = this.book.putKept(path, next === undefined ? undefined : bytesOfText(next))

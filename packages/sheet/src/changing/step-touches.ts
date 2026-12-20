@@ -79,7 +79,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'outside': touches.writes(placeFrom('outside'), 'content'); return
     case 'title': touches.writes(placeFrom('title'), 'content'); return
     case 'results': for (const { row, column } of step.cells) touches.uses(placeOfCell(step.sheet, row, column), 'content'); return
-    case 'kept': touches.writes(placeFrom(`kept/${step.path}`), 'content'); return
+    case 'picture': case 'kept': touches.writes(placeFrom(`kept/${step.path}`), 'content'); return
     case 'comments': touches.take(marginTouches(book, { comments: backTo(step.items.filter(({ from, to }) => !same({ ...from, at: '' }, { ...to, at: '' }))) })); for (const { from, to } of step.items) for (const c of [from, to]) if (c !== undefined) touches.uses(placeFrom(c.at), 'existence'); return
     case 'citedLinks': touches.take(marginTouches(book, { links: backTo(step.items) })); return
     case 'went': return

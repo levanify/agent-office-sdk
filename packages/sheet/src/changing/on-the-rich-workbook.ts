@@ -1,3 +1,4 @@
+import { fromBase64 } from '@office/draw'
 import { Address, ArtifactId, OpenArtifact, type Context, type LinkedRange, type Recorded } from '@office/core'
 import { faultsIn, formulaAt, madeFile, opened, reopened, rewritten, valueAt, written, type FileText } from '../file/made-file.ts'
 import { whatLeaves } from '../file/what-leaves.ts'
@@ -24,7 +25,7 @@ export function contextOf(author = 'u_1', first = 'n'): Context {
   const linked = (artifact: string, address: string): LinkedRange | undefined => (artifact === 'a_gone' ? undefined : {
     artifact: ArtifactId.parse(artifact), address: Address.parse(address), old: artifact === 'a_old', rows: [[{ kind: 'number', number: amount(41) }]], shown: [['41.0']], format: '0.0', revision: 2, mark: 'new',
   })
-  return { ids: { next: () => `${first}${++n}` }, author, authorName: 'Ann', isOwner: author === 'u_1', now: '2026-12-19T09:00:00.000Z', upload: () => undefined, linked }
+  return { ids: { next: () => `${first}${++n}` }, author, authorName: 'Ann', isOwner: author === 'u_1', now: '2026-12-19T09:00:00.000Z', upload: (id) => id === 'u_logo' ? fromBase64('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==') : undefined, linked }
 }
 export function done(result: ReturnType<OpenSheet['request']>): Recorded {
   if ('refusal' in result) throw new Error(JSON.stringify(result.refusal))

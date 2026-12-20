@@ -38,6 +38,7 @@ import { setSize } from './edits/look/set-size.ts'
 import { setTextStyle } from './edits/look/set-text-style.ts'
 import { setStyle } from './edits/look/set-style.ts'
 import { deleteShapes } from './edits/drawings/delete-shapes.ts'
+import { addPicture } from './edits/drawings/add-picture.ts'
 import { placeOnSheet } from './edits/drawings/place-on-sheet.ts'
 import { linkTo } from './edits/margin/link-to.ts'
 import { updateLinks } from './edits/margin/update-links.ts'
@@ -69,7 +70,7 @@ const registered = () => [
     confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
-    replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
+    replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet, addPicture,
   ]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const sheet = defineType<WorkbookReader, Workbook>()({

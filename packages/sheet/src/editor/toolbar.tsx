@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { BarGap, Choice, Colours, IconPress, Menu, isApple, usePart, usePartOfFile, useRead, type MenuItem } from '@office/draw/editor'
 import { command, run, type CommandName } from './commands.ts'
 import { recolour, refont, restyle } from './command-edits.ts'
+import { PictureFile } from './drawing-panel.tsx'
 import { shownKeys } from './grid-keys.ts'
 import { itemsOf } from './menu-choices.ts'
 import { fontNames, fontSizes, numberFormats } from './number-formats.data.ts'
@@ -46,6 +47,7 @@ export function Toolbar({ view }: Open): ReactNode {
   const still = frozenRows > 0 || frozenColumns > 0
   return <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
     <History view={view} /><BarGap /><Looks view={view} /><BarGap />
+    <PictureFile view={view} off={!look.canEdit} />
     <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'rowsUp', 'rowsDown', 'columnsLeft', 'columnsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'table', 'link', 'comment', 'fileLink', 'source'])} />
     <Menu says="Formulas" shown="Formulas" items={itemsOf(view, look, ['total', 'functions', 'names', 'line', 'trace', 'checks', 'line', 'goalSeek', 'fixedArray', 'sensitivity', 'calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate'])} />
     <Menu says="Data" shown="Data" items={itemsOf(view, look, ['sortUp', 'sortDown', 'sortMore', 'filter', 'line', 'rules', 'input', 'files', 'protect', 'line', 'groupRows', 'ungroupRows', 'groupColumns', 'ungroupColumns', 'line', 'clear', 'clearFormats', 'clearAll'])} />
