@@ -15,3 +15,5 @@ Reduce the sample range to numeric observations. Include zeros and ignore refere
 - Export the expression using the existing Excel name mapping and store its calculated value. Reopen the XLSX in a fresh session and edit a precedent there without changing the source.
 - Keep discovery read-only. Use the existing workbook permission, organization, revision, conflict and retry checks. Reject unauthorized edits and keep concurrent workbooks independent. A repeated change ID cannot apply twice.
 - Use linear traversal and storage in the number of numeric observations. Keep sparse inputs sparse. Keep all state local to the calculation. Depend on the typed function registry, editor help, sample traversal and normal probabilities, setCells, XLSX and agent clients. Main owns integrated gates, native Excel fixtures and release decisions.
+
+With a supplied sigma, preserve the hypothesis when positive and negative observations cancel. Opposing equal values have a mean of zero. For two such values, sigma one and x one the probability is approximately 0.9213503964748574. Reordering the observations must preserve the answer.
