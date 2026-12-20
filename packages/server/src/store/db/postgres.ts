@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import type { Connected } from './connected.ts'
 
-export function postgres(address: string, task: 'maintenance' | 'verification', max: number, report?: (error: Error) => void): Bun.SQL {
+export function postgres(address: string, task: 'maintenance' | 'verification' | 'app' | 'door' | 'work', max: number, report?: (error: Error) => void): Bun.SQL {
   return new Bun.SQL(address, {
-    adapter: 'postgres', max, connection: { application_name: 'office-' + task },
-    onclose(error) { if (error !== null) report?.(error) },
+    adapter: 'postgres', max, idleTimeout: 10, connectionTimeout: 15, connection: { application_name: 'office-' + task },
+    onclose(error) { if (error !== null && !('code' in error && error.code === 'ERR_POSTGRES_IDLE_TIMEOUT')) report?.(error) },
   })
 }
 
