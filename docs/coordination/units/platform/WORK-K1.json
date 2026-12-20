@@ -5,7 +5,15 @@
   "sources": [
     {
       "path": "packages/react/src/connection/calls.ts",
-      "digest": "f25726fffedea2617928cf82e37351182c87d4c905a4dc89e6df704d96fc7f3e"
+      "digest": "98b462e44d430b06fe2c769b40631d6a9137ff476567be279f5399e3d9e854ca"
+    },
+    {
+      "path": "packages/react/src/connection/wire.ts",
+      "digest": "f213fce6be9413e9e3d85d6c821eec169368cf7e85c83cc74d356ebb4ebffda5"
+    },
+    {
+      "path": "packages/react/src/connection/library.ts",
+      "digest": "3c825026de57b97cd1c62c285ad3c76a3113ea52c5ecfec9b47b35c7a9188023"
     }
   ],
   "tests": [
@@ -67,6 +75,37 @@
         "concurrency",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 P04 abandons the previous file while bytes are pending and imports for the new caller [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "isolation",
+        "concurrency",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 releases stalled action headers and text and binary bodies when disposed [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "boundary",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 closes a pending host import before the byte reader returns [cap:WORK-K1]",
+      "digest": "89958adaf58e419ae732e42313c2b7c5ddd42e24326f447c18cab0bdbb2fc25c",
+      "covers": [
+        "behavior",
+        "import",
+        "boundary"
+      ]
     }
   ],
   "red": {
@@ -77,19 +116,20 @@
     "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "e7377dcbca644916560b7cc2edd4d0e115f8befd",
-    "focused": "3/3 late response cases. Tests  62 passed (62). Browser types and changed file lint passed.",
+    "build": "498cb749fe468bc99be712a905e689e0def9be1a",
+    "focused": "All five interruption cases passed after reproducing the failures on b1c494a9. The related run passed 59 of 59 cases in 16 files. Server and browser types and changed-file lint passed.",
     "integrated": "pending via main"
   },
-  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description.",
+  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description. A deterministic host returned CSV bytes after the caller changed. The old transfer and create no longer run, the current import completes once, and the library records only the current title. Held headers, 401 text, binary data and local reads settle on close before host completion. Late errors do not sign out the new user.",
   "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write.",
   "dependencies": [
     "core action registry",
     "draw Lifetime"
   ],
-  "nextAction": "Verify the packaged workbook lifecycle with main and sheets across browser, React and Node.",
+  "nextAction": "Review the internal caller lifetime with main. Verify the packaged workbook lifecycle across browser, React and Node separately.",
   "requestedSharedEdits": [
-    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh central links and digests for packages/react/src/connection/calls.ts, packages/react/src/connection/wire.ts, packages/react/src/connection/library.ts. Keep earlier red receipts and partial stage."
   ],
   "additionalFailures": [
     {
@@ -98,6 +138,27 @@
       "title": "U08 C08 never starts compatibility negotiation for a previous caller after decoding a late refusal [cap:WORK-K1]",
       "assertion": "AssertionError: expected [ { status: 'fulfilled', …(1) } ] to match object [ { status: 'rejected', …(1) } ]",
       "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/delayed-failure.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 P04 abandons the previous file while bytes are pending and imports for the new caller [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ '/v1/upload', '/v1/upload', …(4) ] to deeply equal [ '/v1/upload', '/v1/upload', …(2) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 releases stalled action headers and text and binary bodies when disposed [cap:WORK-K1]",
+      "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) }, …(2) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d4965d6ba2d2a9e8255b77d507f91d4afaaba8e7",
+      "file": "packages/react/src/connection/pending-import.test.ts",
+      "title": "U08 closes a pending host import before the byte reader returns [cap:WORK-K1]",
+      "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
     }
   ]
 }
