@@ -6,6 +6,10 @@
     {
       "path": "app/src/server/example-agent.ts",
       "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
+    },
+    {
+      "path": "app/src/server/selection-chat.ts",
+      "digest": "d6d250df53a171a677120d80f5050e099f9f77ab4e7feaa2148f8d034f5cb5ac"
     }
   ],
   "tests": [
@@ -41,6 +45,17 @@
         "agent",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+      "title": "U05 edits only the slide title and preserves private speaker notes on PPTX reopen [cap:CHAT-EDIT] [cap:CHAT-INSPECT]",
+      "digest": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
+      "covers": [
+        "behavior",
+        "boundary",
+        "http",
+        "agent"
+      ]
     }
   ],
   "red": {
@@ -51,11 +66,11 @@
     "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "build": "2700de32ff8139219a3b78897af6e0d196539ce9",
     "focused": "passed",
     "integrated": "pending via main"
   },
-  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value.",
+  "artifactEvidence": "Stream withheld stale text after a concurrent cell replacement. No provider call on stale or other-organization selections. One unchanged read preserved the workbook revision. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value. The selected PPTX title changed. Speaker notes, slide body and next slide were excluded from provider input and preserved after export and reopen.",
   "limitations": "Synthetic Responses only. A newer revision is possible after the final read.",
   "dependencies": [
     "WORK-I1",
@@ -63,7 +78,8 @@
   ],
   "nextAction": "Check access revocation during a delayed provider response.",
   "requestedSharedEdits": [
-    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh app/src/server/selection-chat.ts in CHAT-INSPECT and CHAT-EDIT. Preserve earlier receipts."
   ],
   "additionalFailures": [
     {
