@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "4f4f29d96d26423d641c3f2a219d91d4adc8265dabfb14f59e9c69f7d8f9b570"
+      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
     },
     {
       "path": "packages/pdf/src/file/objects.ts",
@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "946357c62189d8451c2ad4ebc9e5b7c1c25269365d83b727a140266f6af3d74a"
+      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
     }
   ],
   "tests": [
@@ -95,7 +95,7 @@
   ],
   "redCommit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { title: 'Part (A) \\ notes', …(2) } ]",
-  "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
   "results": [
     "13/13 focused PDF cases passed, scoped strict TypeScript passed. 23 import-map and 17 known-place lint findings pending package registration.",
     "Poppler 25.07.0 read the saved 2537-byte PDF independently and produced identical PNG files before and after the edit at 72 dpi on both pages.",
@@ -117,61 +117,65 @@
   ],
   "next": "Extend outline import and exercise host-level conflicting edits and named destinations.",
   "regression": {
-    "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
-    "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+    "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-      "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+      "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
       "previous": {
-        "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
-        "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+        "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
         "previous": {
-          "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
-          "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+          "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
           "previous": {
-            "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
-            "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+            "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
             "previous": {
-              "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-              "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+              "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+              "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
               "previous": {
-                "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
-                "updatedFiles": [
-                  {
-                    "file": "packages/pdf/src/file/draft.ts",
-                    "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
+                "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+                "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                "previous": {
+                  "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+                  "updatedFiles": [
+                    {
+                      "file": "packages/pdf/src/file/draft.ts",
+                      "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
+                    },
+                    {
+                      "file": "packages/pdf/src/file/save-pdf.ts",
+                      "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
+                    },
+                    {
+                      "file": "packages/pdf/src/model/outline.ts",
+                      "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
+                    },
+                    {
+                      "file": "packages/pdf/src/public.ts",
+                      "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+                    },
+                    {
+                      "file": "packages/pdf/src/file/open-pdf.test.ts",
+                      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                    },
+                    {
+                      "file": "packages/pdf/src/file/open-pdf.test.ts",
+                      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                    },
+                    {
+                      "file": "packages/pdf/src/file/open-pdf.test.ts",
+                      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                    }
+                  ],
+                  "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+                  "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
+                  "artifacts": {
+                    "PD-05.pdf": "6ef119122c74ae4e41fa50845d351896f6621ec49512f7cb02800098d4aabaf1"
                   },
-                  {
-                    "file": "packages/pdf/src/file/save-pdf.ts",
-                    "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
-                  },
-                  {
-                    "file": "packages/pdf/src/model/outline.ts",
-                    "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
-                  },
-                  {
-                    "file": "packages/pdf/src/public.ts",
-                    "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
-                  },
-                  {
-                    "file": "packages/pdf/src/file/open-pdf.test.ts",
-                    "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-                  },
-                  {
-                    "file": "packages/pdf/src/file/open-pdf.test.ts",
-                    "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-                  },
-                  {
-                    "file": "packages/pdf/src/file/open-pdf.test.ts",
-                    "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-                  }
-                ],
-                "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
-                "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
-                "artifacts": {
-                  "PD-05.pdf": "6ef119122c74ae4e41fa50845d351896f6621ec49512f7cb02800098d4aabaf1"
-                },
-                "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
+                  "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
+                }
               }
             }
           }

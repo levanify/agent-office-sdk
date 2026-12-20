@@ -1,0 +1,207 @@
+{
+  "id": "PD-12-EXT",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-12-EXT.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/text/edit-text.ts",
+      "digest": "a762bfcdc22c2385246cb85beeeb605c57588ffca49a2075090b80e61e3f7ffa"
+    },
+    {
+      "path": "packages/pdf/src/edits/text/replace-text.ts",
+      "digest": "e94c19d9394bf785c7450c757f6602d15ef159aa28fd85647d752c388dc7d53c"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
+    },
+    {
+      "path": "packages/pdf/src/file/imported-runs.ts",
+      "digest": "7009ea969398325631fbb8df073576b715386b6c96700c0dfc82d8db9d163283"
+    },
+    {
+      "path": "packages/pdf/src/file/letters.ts",
+      "digest": "1970a1c9345980036bc257662cbb7ad93efe3341bb15a4974ba08d4f1b8e4174"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2"
+    },
+    {
+      "path": "packages/pdf/src/layout/navigation.ts",
+      "digest": "b1a667d767b6e5b788038fd06044ffa130185328a010feafc75deda8d99a2f11"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
+    },
+    {
+      "path": "packages/pdf/src/layout/thumbnails.ts",
+      "digest": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba"
+    },
+    {
+      "path": "packages/pdf/src/model/glyph.ts",
+      "digest": "b5188105778a2d0c0bef28762704ce43a1ca8e813d30c026fde1475d5ed60f13"
+    },
+    {
+      "path": "packages/pdf/src/model/imported-run.ts",
+      "digest": "c3be2b89af075e34875baf59457309bf9d8221ae63b2d5bb1605316742112044"
+    },
+    {
+      "path": "packages/pdf/src/model/page-space.ts",
+      "digest": "a3762171e3d4e503c144f1377204923f6c2b0f13ade13e15d25fff590ec8b751"
+    },
+    {
+      "path": "packages/pdf/src/model/replacement.ts",
+      "digest": "952ec077ed5a49f0ba81613ee2e55817a285545b41ffbded76718392c919a1c4"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
+    },
+    {
+      "path": "packages/pdf/src/read/search.ts",
+      "digest": "2e083dbb03975c18285f2bbfef1f3ba2bff0a826b0419f868bee0e3090a1337e"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]",
+      "digest": "da321eefaa5755bbbf201d476b05ce0ae7bc49b68465fb00f29c235fa2dfac3b",
+      "covers": [
+        "boundary",
+        "invalid",
+        "sdk",
+        "behavior",
+        "isolation"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 replaces the next imported occurrence and all remaining hits in one reversible PDF change [cap:PD-12] [cap:PD-12-EXT]",
+      "digest": "da321eefaa5755bbbf201d476b05ce0ae7bc49b68465fb00f29c235fa2dfac3b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "undo",
+        "redo",
+        "retry",
+        "isolation",
+        "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 rejects overlapping, missing, altered and stale PDF hits and keeps no-op replacements out of history [cap:PD-12] [cap:PD-12-EXT]",
+      "digest": "da321eefaa5755bbbf201d476b05ce0ae7bc49b68465fb00f29c235fa2dfac3b",
+      "covers": [
+        "boundary",
+        "sdk",
+        "invalid",
+        "concurrency",
+        "undo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        },
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        }
+      ]
+    }
+  ],
+  "redCommit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+  "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
+  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+  "results": [
+    "3 cases failed before and passed after in the four-case replacement run.",
+    "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Located the second occurrence on page one, replaced only it and then applied all three remaining matches across two pages. Refused a final incompatible match, overlapping selections, omitted hits, altered geometry details and a stale revision. A repeated accepted plan returned the same revision. Both undo and redo recovered identical bytes.",
+    "Independent Poppler extraction before, after next and after all retained all five word rectangles. Four selected occurrences became CD. The unrelated BA and the bookmark remained. Preview quads matched original PDF search, including on the separate rotated crop case."
+  ],
+  "limitations": [
+    "Only eligible imported text runs. Whole managed boxes, unsupported streams, characters outside printable ASCII and changed total advance or character count are excluded. Discovery above its budget refuses replacement. At most 256 query characters, 1024 hits and 8192 selected glyphs per operation.",
+    "Preview and retry are scoped to a single editor draft. Immediate retry is supported. Changes after preview or after accepted replacement require a fresh preview. Integrated UI, installed SDK, discovery, HTTP, MCP, native clients, full checks and large benchmarks are pending."
+  ],
+  "dependencies": [
+    "Uses existing public core and drawing APIs. Poppler is only an independent comparison. Main to add replaceText from packages/pdf/src/edits/text/replace-text.ts to the descriptor catalog. Platform owns authorization, transport and preview controls."
+  ],
+  "next": "Integrate the reviewed replacement plan, expose revision-aware group undo and extend eligibility to managed text.",
+  "originalFailures": [
+    {
+      "id": "PD-12-EXT",
+      "commit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]",
+      "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown"
+    },
+    {
+      "id": "PD-12-EXT",
+      "commit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 replaces the next imported occurrence and all remaining hits in one reversible PDF change [cap:PD-12] [cap:PD-12-EXT]",
+      "assertion": "TypeError: draft.previewReplace is not a function"
+    },
+    {
+      "id": "PD-12-EXT",
+      "commit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+      "file": "packages/pdf/src/file/replace-text.test.ts",
+      "title": "L09 rejects overlapping, missing, altered and stale PDF hits and keeps no-op replacements out of history [cap:PD-12] [cap:PD-12-EXT]",
+      "assertion": "TypeError: draft.previewReplace is not a function"
+    }
+  ],
+  "artifactDigests": {
+    "PD-12-all.pdf": "ee731a2e48efb9a45cb5859ac76eea4863a52f52063f67c51f2d70503b52c468",
+    "PD-12-before.pdf": "59a53a8c70f450f47995e1d051d032be831ab0792c8feda762217cb484f4aabd",
+    "PD-12-next.pdf": "9547747d2b908daa21b8eddabd8a8ffaa6bce6acd46311c6ce0ba9c6e46e8c71"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/replace-text.test.ts",
+    "title": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]"
+  },
+  "redProof": {
+    "id": "PD-12-EXT",
+    "commit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+    "file": "packages/pdf/src/file/replace-text.test.ts",
+    "title": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]",
+    "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
+    "run": {
+      "log": ".local/evidence/PD-12-red.log",
+      "digest": "4193b7714027a58a5a92f890767446014c79325dae2925a00f21c5dc97153f27",
+      "started": "23:11:49",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/replace-text.test.ts"
+      ]
+    }
+  }
+}

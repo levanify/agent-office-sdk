@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "4f4f29d96d26423d641c3f2a219d91d4adc8265dabfb14f59e9c69f7d8f9b570"
+      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
     },
     {
       "path": "packages/pdf/src/file/letters.ts",
-      "digest": "520686dc7225522a049c4de75af39129379ea4270007b25b33014344fae8f159"
+      "digest": "1970a1c9345980036bc257662cbb7ad93efe3341bb15a4974ba08d4f1b8e4174"
     },
     {
       "path": "packages/pdf/src/file/story-stream.ts",
@@ -29,11 +29,11 @@
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
-      "digest": "02f33838d58b7a76f0e3ee6bc45c4fdd3934340c6d20fd7dae65b9f0bf9cc5f0"
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
     },
     {
       "path": "packages/pdf/src/layout/thumbnails.ts",
-      "digest": "d3832ba35eb2db3b298a22b8f2d4d5d41ffe128169e5d46a5634ba50e5d44ac9"
+      "digest": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba"
     },
     {
       "path": "packages/pdf/src/model/text-box.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "946357c62189d8451c2ad4ebc9e5b7c1c25269365d83b727a140266f6af3d74a"
+      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
     }
   ],
   "tests": [
@@ -130,7 +130,7 @@
   ],
   "redCommit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
   "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
-  "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
   "results": [
     "Four cases failed before and passed after.",
     "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -222,11 +222,15 @@
     }
   },
   "regression": {
-    "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
-    "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+    "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-      "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+      "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+      "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+        "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+      }
     }
   }
 }
