@@ -1,5 +1,5 @@
 ID,Scope,Feature IDs,Plan line,Implementation,Local evidence,Desktop Office
-TC01,Simple and stacked columns or bars,SL-32 SL-33 SH-55,1058,unassessed,,unverified
+TC01,Simple and stacked columns or bars,SL-32 SL-33 SH-55,1058,partial,draw-chart.test.ts verifies targets on grouped and stacked columns and bars. Editing and native return checks remain partial.,unverified
 TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,partial,362e0ab zero totals leave gaps with warnings. Explicit bases remain open.,unverified
 TC03,Clustered columns or bars,SL-32 SL-33 SH-55,1060,unassessed,,unverified
 TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,partial,"chart-specimens.mjs grouped shapes and source column charts · TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
@@ -17,19 +17,19 @@ TC15,Gantt or project timeline,SL-32 SL-33 SH-55,1072,export experiment,chart-sp
 CP01,Butterfly and tornado,SL-32 SL-33 SH-55,1082,unassessed,,unverified
 CP02,Football field,SL-32 SL-33 SH-55,1083,unassessed,,unverified
 CP03,Candlestick and interval charts,SL-32 SL-33 SH-55,1084,unassessed,,unverified
-CP04,Pareto,SL-32 SL-33 SH-55,1085,unassessed,,unverified
+CP04,Pareto,SL-32 SL-33 SH-55,1085,partial,"pareto.test.ts, linked-pareto.test.ts. Reranking, threshold, keyed formatting, rejection and undo. Office reranking open.",unverified
 CP05,"Target, benchmark and net line",SL-32 SL-33 SH-55,1086,unassessed,,unverified
 CP06,Gauge,SL-32 SL-33 SH-55,1087,unassessed,,unverified
 CP07,Pie of pie and linked breakdown,SL-32 SL-33 SH-55,1088,unassessed,,unverified
 CP08,Concentric doughnuts,SL-32 SL-33 SH-55,1089,unassessed,,unverified
 CP09,"Quadrants, portfolios and shaded regions",SL-32 SL-33 SH-55,1090,unassessed,,unverified
 CP10,Chart with data table,SL-32 SL-33 SH-55,1091,unassessed,,unverified
-Control 1,Selection and layout,SL-32 SL-33 SH-55,1099,unassessed,,unverified
+Control 1,Selection and layout,SL-32 SL-33 SH-55,1099,partial,"draw-chart.test.ts and chart-targets.test.ts. Point selection in Decks and Sheets. Label, scale and multi-selection remain open.",unverified
 Control 2,Scales and comparison,SL-32 SL-33 SH-55,1100,unassessed,,unverified
 Control 3,Labels and legends,SL-32 SL-33 SH-55,1101,unassessed,,unverified
 Control 4,Comparison annotations,SL-32 SL-33 SH-55,1102,unassessed,,unverified
 Control 5,Growth,SL-32 SL-33 SH-55,1103,unassessed,,unverified
-Control 6,Trends and ranges,SL-32 SL-33 SH-55,1104,unassessed,,unverified
+Control 6,Trends and ranges,SL-32 SL-33 SH-55,1104,partial,"e518a08 and chart-analysis.test.ts. Linear trend, fixed and paired error bars. Group, weighted and nonlinear fits remain open.",unverified
 Control 7,Visual style,SL-32 SL-33 SH-55,1105,unassessed,,unverified
 Control 8,Timeline controls,SL-32 SL-33 SH-55,1106,unassessed,,unverified
 Workflow 1,From Sheets,SL-32 SL-33 SH-55,1114,unassessed,,unverified
@@ -57,7 +57,7 @@ Office 4,Static rendition,SL-32 SL-33 SH-55,1148,unassessed,,unverified
 DC01,Inventory and export experiments,SL-32 SL-33 SH-55,1162,partial,chart-specimens.mjs and LibreOffice PDF rendering,unverified
 DC02,First complete linked chart,SL-32 SL-33 SH-55,1163,partial,linked-bubbles.test.ts and deck-through-server.mjs,unverified
 DC03,Persistent bindings,SL-32 SL-33 SH-55,1164,partial,"marks-and-identity.test.ts, linked-bubbles.test.ts, deck-through-server.mjs and chart-refresh.mjs. Stable linked ID column, duplicate names, sort, preview revision, PPTX and undo",unverified
-DC04,Chart model and editing surface,SL-32 SL-33 SH-55,1165,unassessed,,unverified
+DC04,Chart model and editing surface,SL-32 SL-33 SH-55,1165,partial,"chart-targets.ts, chart-facts.test.ts and chart-targets.test.ts. Native point labels and series choice. More roles and annotation anchors remain open.",unverified
 DC05,Finance and annotations,SL-32 SL-33 SH-55,1166,unassessed,,unverified
 DC06,Mekko and analytical plots,SL-32 SL-33 SH-55,1167,unassessed,,unverified
 DC07,Timeline,SL-32 SL-33 SH-55,1168,unassessed,,unverified

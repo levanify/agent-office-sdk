@@ -511,3 +511,15 @@ In Sheets choose Insert, Chart, then Histogram or Pareto. Give one row or column
 Use `combo` for descending frequencies with a cumulative percentage line. Use a number in `snapshotBins` for equal-width bins. The chart is an editable snapshot. Recreate it when the sample changes. A linked external file cannot be used as a snapshot source.
 
 The drawing SDK exposes `distributionOf(values, { bins: [0, 3], median: 'include' })`. It counts finite numbers only. The default quartile policy excludes the median of odd samples from both halves. The include policy uses it in both. Whiskers end at the most extreme observations within 1.5 interquartile ranges of the quartiles.
+
+### Ranked categories in Decks
+
+In a slide, choose Chart, Pareto. Paste a header row followed by one category and one nonnegative amount per row. Use distinct category names. Enter 80 for an optional 80% threshold. To create a chart with the same settings through the agent, use a fraction for the threshold.
+
+```json
+{"edit":"addChart","on":"Slide 1","name":"Issues","kind":"combo","pareto":{"threshold":0.8},"data":{"labels":["A","B","C"],"series":[{"name":"Cases","values":[2,5,3]}]}}
+```
+
+The bars show B, C and A in order. The line reaches 50%, 80% and 100%. Change the input amounts with `setChartData`. For a linked chart replace the data object with a spreadsheet reference such as `{"artifact":"a_1","range":"Sheet1!A1:B4","seriesIn":"columns"}` using the actual spreadsheet ID and permissions. Use `updateLinks` to refresh it. Apply formatting by category name so it follows the category through a change of rank. PowerPoint receives an editable combination chart. Use Agent Office to recalculate ranks after changing the inputs.
+
+Double-click a bar, line point, dot, bubble or slice in Sheets or Decks to open its series and mark controls. The panel shows the selected value. Change the label under One mark or One slice and press Enter to save. On a chart with more than 200 categories type the mark number.

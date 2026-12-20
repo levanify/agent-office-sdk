@@ -476,3 +476,25 @@ The repeated distribution suite passed 52 cases across six files in 48.27 second
 ### Release check · 3635c4d
 
 The customer run passed 6,687 of 6,688 tests across 530 files. N22 failed again in the isolated public workbook check. The Apache POI fixture 54436.xlsx stored 3 in A14, but the new GETPIVOTDATA path classified the result as saved. This is a single-axis native pivot. No expected answers or exceptions were changed. The release record shows 86 proven, one open, 70 awaiting Office and 84 awaiting owner review. The packages at this revision passed 70 smoke, 21 restore and 5 guide cases.
+
+### N22 · SH-49 imported single-axis reports · 2cc0b74 → 5b2c50f
+
+The root cause was the difference between SDK-owned two-axis tables and preserved Excel tables. The latter have no editable pivot model. In the new `checks/src/engines/pivot-values.test.ts` case, all five fresh formulas had no calculated answer. The reader in `sheet/src/file/read-pivots.ts` now recognizes an unambiguous two-column layout from the workbook relationship, field definitions and visible row items. The metadata in `model/sheet-parts.ts` leaves the foreign parts intact. The evaluator in `calculator/pivot-value.ts` checks the report shape, caption, field and visible member and reads the displayed cell. The stored Office cache remains under Excel's control. Other foreign layouts still need Office.
+
+The same public Apache POI and Open XML SDK checks passed. The five new answers were 12, 15, two reference errors and 3 after both SDK and XLSX reopening. The final focused run passed 44 cases across six files in 6.45 seconds. Lint and types passed. The contract review has 278 items and zero breaking changes. No reference answer, timeout or approval file changed.
+
+### CP04 · SL-32, SL-33, SH-55 · Ranked amounts
+
+The original categorical input failed with an unknown Pareto option. Draw now handles ranking in `charts/pareto.ts`, records the definition in `memory.ts` and reads it on reopening. Chart creation, `setChartData` and `linked-charts.ts` use the same ranking. Decks accepts pasted data in the chart dialog. This feature is separate from the binned snapshots in Sheets.
+
+In `pareto.test.ts` the sorted amounts 5, 3 and 2 gave 50%, 80% and 100%. Changing amounts to 6, 2 and 2 moved the formatted category. The browser case checked the editor and native PPTX parts. The server case `linked-pareto.test.ts` exercised HTTP, MCP, refresh, invalid input and undo. The wider run passed 239 tests across 27 files. Contract comparison found zero breaks and 281 changes awaiting review. An Office edit of the embedded workbook does not recompute ranks. Changing the threshold requires recreating the chart. PowerPoint return and desktop validation remain open.
+
+### Customer gate · 5b2c50f
+
+All 6,701 tests in 534 files passed with four workers, including the N22 public workbook check. The release command exited 3. Of 241 capabilities, 86 were proven, 71 still needed desktop Office and 84 needed owner review. No test lines were open. The eight local packages passed 70 smoke, 21 restore and five guide checks. These results precede the changes to ranked categories and chart selection. The separate saved Excel formula comparisons and the expanded feature ledger still apply.
+
+### DC04 · SL-32 and SH-55 · Chart selection
+
+The drawing test found no selection regions. Sheets also chose the first point for a double-click on the second. Draw now exposes point keys, series identities, axis and geometry in `charts/chart-targets.ts` and `draw-chart.ts`. The regions come from the same layout used for bars, lines, areas, dots, bubbles and sectors. The Decks page and pointer and the Sheets drawing cache and pointer resolve local coordinates before opening the shared panel. `chart-facts.ts` reads the full category list. Point 201 was previously lost at the agent preview limit.
+
+The six-file run passed 40 tests. `draw-chart.test.ts` checked painted rectangles, axes, dot overlap and ring centres. `chart-facts.test.ts` verified point 201. In `beside-chat/chart-targets.test.ts`, Chrome located the painted orange bar on each editor canvas. The test double-clicked it and edited its label, then checked the second point of the Cost series in native XLSX and PPTX XML. Local types and lint passed. These cases cover ordinary marks. Labels, scales, multi-selection and native Office editing remain unverified. Next, add keyboard navigation between related marks and visual feedback on both canvases.
