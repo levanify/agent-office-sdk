@@ -1,3 +1,4 @@
+import { databaseFunctions } from './database-functions.ts'
 import { timevalue } from '../formulas/dates/timevalue.ts'
 import { extensions } from './extensions.ts'
 import { finance } from './finance.ts'
@@ -369,8 +370,7 @@ const functions: readonly SheetFunction[] = [
   trimmean,
   ...dispersionFunctions,
   ...lifetimeFunctions,
-  ...countFunctions,
-  ...gammaFunctions,
+  ...databaseFunctions, ...countFunctions, ...gammaFunctions,
   ...normalFunctions,
   ...rankFunctions,
   rsq,
