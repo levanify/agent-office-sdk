@@ -30,9 +30,12 @@ async function start() {
   if (!support || !preview || !status || !(read instanceof HTMLButtonElement) || !(insert instanceof HTMLButtonElement)) return
   const office = await readyOffice()
   if (office && (await office.onReady()).host === 'PowerPoint') return showSlides(office)
-  const excel = z.custom<ExcelRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
+  const excel = z.custom<{ readonly run: ExcelRuntime['run'] & NonNullable<ExcelRuntime['resume']> }>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
   const runtime = excel.safeParse('Excel' in window ? window.Excel : undefined)
-  const pane = await openExcel(office, runtime.success ? runtime.data : undefined)
+  const pane = await openExcel(office, runtime.success ? {
+    run: (perform) => runtime.data.run(perform),
+    resume: (context, remove) => runtime.data.run(context, remove),
+  } : undefined)
   if (isRefusal(pane)) {
     support.textContent = pane.message
     return

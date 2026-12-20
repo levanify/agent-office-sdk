@@ -12,6 +12,9 @@ interface Item {
   readonly delete: () => void
 }
 interface Binding extends Item {
+  readonly onDataChanged?: {
+    readonly add: (handler: () => Promise<void>) => { readonly context: unknown; readonly remove: () => void }
+  }
   readonly type: string
   readonly getRange: () => SelectedRange
 }
@@ -54,7 +57,7 @@ function parseDefinition(value: unknown): Definition | Refusal {
 
 type Slot = { readonly state: 'empty'; readonly key: string } & Required<Storage> | { readonly state: 'bound'; readonly saved: Definition; readonly item: Binding; readonly record: Item }
 
-async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
+export async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
   const { settings, bindings } = context.workbook
   if (!settings || !bindings) return unsupported()
   const key = nameOf(binding)

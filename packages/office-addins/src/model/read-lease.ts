@@ -60,9 +60,10 @@ export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () =>
   return approvedReads(provider, approved)
 }
 
-export function approvedReads<V>(provider: HostProvider, operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>): ReadLease<V> | Refusal {
+export function approvedReads<V>(provider: HostProvider, operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>, requiredInstance?: string): ReadLease<V> | Refusal {
   const permit = access(provider, false)
   if (isRefusal(permit)) return permit
+  if (requiredInstance !== undefined && permit.instance !== requiredInstance) return refuse('not_allowed', 'Select the approved workbook.')
   const { live, revoke } = permit
   const history: Activity[] = []
   return {

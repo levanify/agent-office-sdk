@@ -17,6 +17,7 @@ import type { Selection } from '../model/selection.ts'
 import { readRange, type SelectedRange } from './range.ts'
 
 export interface Request {
+  readonly runtime?: { readonly load: (properties: string) => void; readonly enableEvents: unknown }
   readonly application?: {
     readonly load: (properties: string) => void
     readonly calculationMode: unknown
@@ -25,7 +26,10 @@ export interface Request {
   readonly workbook: Storage & { readonly getSelectedRange: () => SelectedRange }
   readonly sync: () => Promise<unknown>
 }
-export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
+export interface ExcelRuntime {
+  readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T>
+  readonly resume?: (context: unknown, remove: (request: Pick<Request, 'sync'>) => Promise<void>) => Promise<void>
+}
 interface Chart { readonly name: string; readonly chartType: NativeType }
 const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('excel.insertChart'), request: identity, type: registered }),
