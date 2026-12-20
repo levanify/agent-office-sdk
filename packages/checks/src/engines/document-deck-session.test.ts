@@ -59,3 +59,17 @@ it('U01 D01 H03 authors a slide and chart as a batch, renders and imports PPTX, 
   expect(changes).toEqual(['edit', 'undo', 'redo', 'disposed'])
   expect(session.read()).toHaveProperty('refused', 'deleted')
 })
+
+it('U01 D12 saves and reloads timed transitions and undoes slide settings', () => {
+  const host = { context: shelfContext }, show = decks.create('Timed', host)
+  success(show.edit([{ edit: 'addSlide', layout: 'Title Only', title: 'Results', where: 'end' }]))
+  success(show.edit([{ edit: 'setSlide', slide: 'Slide 1', advanceMs: 2500, transition: 'push', transitionSpeed: 'slow' }]))
+  const copy = success(decks.importOffice(success(show.exportOffice()).bytes, 'Timed.pptx', host))
+  expect(JSON.stringify(success(copy.read({ what: 'outline' })))).toContain('advance after 2500 ms, slow push')
+  success(show.undo())
+  expect(JSON.stringify(success(show.read({ what: 'outline' })))).not.toContain('advance after')
+  success(show.redo())
+  expect(JSON.stringify(success(show.read({ what: 'outline' })))).toContain('advance after 2500 ms, slow push')
+  copy.dispose()
+  show.dispose()
+})

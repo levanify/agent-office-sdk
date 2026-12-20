@@ -167,3 +167,26 @@ it('C05 U01 refuses empty actions with the same invalid result as the service an
   expect(session.revision).toBe(0)
   session.dispose()
 })
+
+it('U01 N05 S02 calculates a versioned function over a query spill in Node and recalculates the XLSX copy', () => {
+  const session = workbooks.create('Revenue', host())
+  success(session.edit([{ edit: 'setName', name: 'AO_Sales_Gross_v1', means: '=ROUND(price*units,2)', signature: {
+    package: 'Sales', version: 1, parameters: [{ name: 'price', type: 'number' }, { name: 'units', type: 'number' }], returns: 'number',
+  } }]))
+  success(session.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [['West', 2], ['East', 1], ['West', 1]] },
+    { edit: 'setCells', at: 'Sheet1!D1', values: [['=QUERY(A1:B3,"select A,sum(B) group by A order by sum(B) desc")', null, '=AO_Sales_Gross_v1(7.25,E1)']] },
+  ]))
+  const result = success(session.range('Sheet1!D1:F1'))
+  const expected = [[{ value: 'West' }, { value: 3 }, { value: 21.75 }]]
+  expect(success(result.read()).cells).toMatchObject(expected)
+  const copy = success(workbooks.importOffice(success(session.exportOffice()).bytes, 'Revenue.xlsx', host()))
+  const opened = success(copy.range('Sheet1!D1:F1'))
+  expect(success(opened.read()).cells).toMatchObject(expected)
+  success(success(copy.range('Sheet1!B2')).set([[6]]))
+  expect(success(opened.read()).cells).toMatchObject([[{ value: 'East' }, { value: 6 }, { value: 43.5 }]])
+  success(copy.undo())
+  expect(success(opened.read()).cells).toMatchObject(expected)
+  copy.dispose()
+  session.dispose()
+})
