@@ -1,6 +1,7 @@
 import { lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { objectId } from './spatial-index.ts'
+import type { Connector } from './connector.ts'
 import type { Region } from './viewport.ts'
 
 export const distance = lastingNumber('WorldDistance').refine(n => Math.abs(n) <= 17_592_186_044_416)
@@ -13,9 +14,13 @@ export const frame = record({
 })
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
-export interface BoardReader { readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
+export interface BoardReader { readonly edges: ReadonlyMap<Connector['id'], Connector>; readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
 export class Board implements BoardReader {
   readonly title: string
+  readonly #edges = new Map<Connector['id'], Connector>()
+  get edges(): ReadonlyMap<Connector['id'], Connector> { return this.#edges }
+  connect(edge: Connector): void { this.#edges.set(edge.id, edge) }
+  disconnect(id: Connector['id']): void { this.#edges.delete(id) }
   readonly #frames = new Map<FrameId, Frame>()
   readonly #children = new Map<FrameId, Set<FrameId>>()
   constructor(title: string, frames: readonly Frame[]) {
