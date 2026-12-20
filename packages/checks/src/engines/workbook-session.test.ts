@@ -266,3 +266,27 @@ it('S04 refuses an axis move that would silently change the cells in a range for
   expect(success(success(session.range('Sheet1!D1')).read()).cells).toMatchObject([[{ value: 30 }]])
   session.dispose()
 })
+
+it('S01 T07 finds calculated, displayed and formula matches in sparse ranges after replacement and undo', () => {
+  const session = workbooks.create('Find', host()), place = 'Sheet1!A1:XFD1048576'
+  success(session.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [['West', '=IF(A1="West",0.25,0.5)']] },
+    { edit: 'setStyle', range: 'Sheet1!B1', numberFormat: '0%' },
+    { edit: 'setCells', at: 'Sheet1!B999999', values: [['WEST']] },
+  ]))
+  const hits = (text: string, inside: 'value' | 'shown' | 'formula', matchCase = false) =>
+    success(session.objects(place, { find: { text, inside, matchCase, wholeCell: inside !== 'formula' } })).objects.map((o) => o.place)
+  expect(hits('0.25', 'value')).toEqual(['Sheet1!B1'])
+  expect(hits('25%', 'shown')).toEqual(['Sheet1!B1'])
+  expect(hits('West', 'formula')).toEqual(['Sheet1!B1'])
+  expect(hits('West', 'value', true)).toEqual(['Sheet1!A1'])
+  const matches = hits('West', 'value')
+  expect(matches).toEqual(['Sheet1!A1', 'Sheet1!B999999'])
+  success(session.edit([{ edit: 'replaceText', find: 'West', in: matches, replacement: 'East', matchCase: false, wholeWords: false, formulas: 'leave' }]))
+  expect(hits('25%', 'shown')).toEqual([])
+  expect(hits('50%', 'shown')).toEqual(['Sheet1!B1'])
+  expect(hits('East', 'value')).toEqual(matches)
+  success(session.undo())
+  expect(hits('25%', 'shown')).toEqual(['Sheet1!B1'])
+  session.dispose()
+})

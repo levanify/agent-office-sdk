@@ -14,6 +14,14 @@ it('U01 T16 D12 reads stable cell and text IDs, binds object pages to the revisi
     const create = async (type: string): Promise<string> => idIn(await boss.do('create', { type, title: 'Objects ' + type, in: acme.shared }))
     const id = await create('spreadsheet'), what = 'object', place = 'Sheet1!A2:B3'
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A2', values: [[4, '=A2*3'], [5, '=A3*3']] }])
+    const find = { text: 'A', inside: 'formula' }
+    const filtered = Page.parse(await http.do('fetch', { id, what, place, find, limit: 1 }))
+    expect(filtered.objects.map((o) => o.place)).toEqual(['Sheet1!B2'])
+    expect(filtered.next).toBeTruthy()
+    const more = { id, what, place, find, after: filtered.next }
+    expect(await mcp.do('fetch', more)).toMatchObject({ objects: [{ place: 'Sheet1!B3', cell: { value: 15 } }] })
+    expect(await mcp.send('fetch', { ...more, find: { ...find, text: 'A2' } })).toHaveProperty('refused', 'changed_since')
+    expect(await viewer.do('fetch', { id, what, place, find: { inside: 'value', text: '12' } })).toMatchObject({ objects: [{ place: 'Sheet1!B2' }] })
     const first = await http.do('fetch', { id, what, place, limit: 2 })
     expect(first).toMatchObject({ objects: [{ kind: 'cell', place: 'Sheet1!A2', cell: { value: 4 } }, { kind: 'cell', cell: { value: 12, formula: '=A2*3' } }] })
     const page = Page.parse(first), address = page.objects[0]?.id
@@ -23,6 +31,7 @@ it('U01 T16 D12 reads stable cell and text IDs, binds object pages to the revisi
     expect(await mcp.do('fetch', next)).toMatchObject({ objects: [{ place: 'Sheet1!A3' }, { place: 'Sheet1!B3' }] })
     expect(await http.send('fetch', { ...next, place: 'Sheet1!B2' })).toHaveProperty('refused', 'changed_since')
     await boss.edit(id, [{ edit: 'insertRows', before: 'Sheet1!2', count: 1 }])
+    expect(await http.send('fetch', more)).toHaveProperty('refused', 'changed_since')
     expect(await mcp.send('fetch', next)).toHaveProperty('refused', 'changed_since')
     expect(await mcp.do('fetch', { id, what, place: address })).toMatchObject({ objects: [{ id: address, place: 'Sheet1!A3', cell: { value: 4 } }] })
     const doc = await create('document'), deck = await create('deck')
