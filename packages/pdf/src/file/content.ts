@@ -9,16 +9,13 @@ function concatenate([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Ma
   return [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
 }
 export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) => Instruction | Refusal): readonly Instruction[] | Refusal {
-  if (page.contents === undefined) return []
-  const object = resolve(page.contents)
-  if (isRefusal(object)) return object
-  if (object.stream === undefined) return invalid()
-  if (object.fields.has('/F') || object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
+  const stream = contents(page, resolve)
+  if (isRefusal(stream)) return stream
   const output: Instruction[] = [], operands: number[] = [], stack: State[] = []
   let matrix: Matrix = [1, 0, 0, 1, 0, 0], name: string | undefined
   const paint = (item: Instruction): void => { output.push({ kind: 'group', matrix, inside: [item] }) }
   let colour = '#000000', path = '', count = 0
-  for (const match of latin(object.stream).matchAll(/%[^\r\n]*|[^\s%]+/g)) {
+  for (const match of latin(stream).matchAll(/%[^\r\n]*|[^\s%]+/g)) {
     const token = match[0]
     if (token.startsWith('%')) continue
     if (++count > 100000) return unsupported()
@@ -59,4 +56,13 @@ export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) 
     operands.length = 0
   }
   return name === undefined && stack.length === 0 && path === '' && operands.length === 0 ? output : invalid()
+}
+
+export function contents(page: Sheet, resolve: Resolve): Uint8Array | Refusal {
+  if (page.contents === undefined) return new Uint8Array()
+  const object = resolve(page.contents)
+  if (isRefusal(object)) return object
+  if (object.stream === undefined) return invalid()
+  if (object.fields.has('/F') || object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
+  return object.stream
 }

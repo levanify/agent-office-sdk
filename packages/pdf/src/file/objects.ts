@@ -122,3 +122,9 @@ export function openObjects(input: Uint8Array): { readonly root: string; readonl
   }
   return { root, resolve }
 }
+
+export function dictionary(value: Value | undefined, resolve: Resolve): Dictionary | Refusal {
+  if (typeof value === 'object' && value.kind === 'dictionary') return value.fields
+  const object = resolve(value)
+  return isRefusal(object) ? object : object.fields
+}
