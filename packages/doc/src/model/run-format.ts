@@ -29,6 +29,8 @@ export interface RunFormat {
   readonly language: string | undefined
   readonly box: Line | undefined
 }
+export const textBackground = (look: RunFormat): string | undefined => look.highlight ?? look.fill
+export const scriptOf = (look: RunFormat): 'super' | 'sub' | undefined => look.raised === undefined ? undefined : look.raised === 'superscript' ? 'super' : 'sub'
 export type PartialRun = { readonly [Name in keyof RunFormat]?: RunFormat[Name] }
 type Filling = { -readonly [Name in keyof PartialRun]: PartialRun[Name] }
 

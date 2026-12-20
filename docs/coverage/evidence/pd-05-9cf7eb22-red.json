@@ -1,0 +1,11 @@
+{
+  "id": "PD-05",
+  "kind": "red",
+  "build": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "run": ".local/evidence/preflight-pdf-red.log",
+  "fixture": "L09 imports an escaped literal outline title and preserves it on a page change [cap:PD-05]",
+  "expected": "expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { title: 'Part (A) \\ notes', …(2) } ]",
+  "actual": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { title: 'Part (A) \\ notes', …(2) } ]",
+  "file": "packages/pdf/src/file/literal-outline.test.ts",
+  "title": "L09 imports an escaped literal outline title and preserves it on a page change [cap:PD-05]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-05",
+  "kind": "red",
+  "build": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
+  "run": ".local/evidence/preflight-doc-red.log",
+  "fixture": "W04 closes and reopens equal paragraph borders on opposite sides of a forced page break [cap:DO-05]",
+  "expected": "expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
+  "actual": "AssertionError: expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
+  "file": "packages/doc/src/layout/separate-frames.test.ts",
+  "title": "W04 closes and reopens equal paragraph borders on opposite sides of a forced page break [cap:DO-05]"
+}

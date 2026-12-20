@@ -1,0 +1,11 @@
+{
+  "id": "PD-05",
+  "kind": "red",
+  "build": "0f91bc9b478a772110990c09f933e3fb202ccecd",
+  "run": "pnpm exec vitest run packages/pdf/src/file/interleaved-outline.test.ts --maxWorkers=1",
+  "fixture": "L09 rejects a duplicate free entry covering a live PDF object [cap:PD-05]",
+  "expected": "expected { links: [Function links], …(7) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { links: [Function links], …(7) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/pdf/src/file/interleaved-outline.test.ts",
+  "title": "L09 rejects a duplicate free entry covering a live PDF object [cap:PD-05]"
+}

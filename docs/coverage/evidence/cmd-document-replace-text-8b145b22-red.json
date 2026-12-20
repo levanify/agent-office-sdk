@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-REPLACE-TEXT",
+  "kind": "red",
+  "build": "8b145b22d741b84c42392ab1d9c2cdfb84affbf0",
+  "run": "pnpm exec vitest run packages/doc/src/read/replacement-batch.test.ts --maxWorkers=1",
+  "fixture": "W01 rejects an invalid second replacement without committing the first and reopens a valid retry [cap:CMD-DOCUMENT-REPLACE-TEXT]",
+  "expected": "invalid",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/replacement-batch.test.ts",
+  "title": "W01 rejects an invalid second replacement without committing the first and reopens a valid retry [cap:CMD-DOCUMENT-REPLACE-TEXT]"
+}

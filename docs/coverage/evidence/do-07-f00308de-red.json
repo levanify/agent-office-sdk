@@ -1,0 +1,11 @@
+{
+  "id": "DO-07",
+  "kind": "red",
+  "build": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
+  "run": ".local/evidence/DO-07-cells-red.log",
+  "fixture": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]",
+  "expected": "expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }",
+  "actual": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }",
+  "file": "packages/doc/src/read/count-cells.test.ts",
+  "title": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]"
+}

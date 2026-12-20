@@ -99,6 +99,9 @@ importers:
       '@office/ooxml':
         specifier: workspace:*
         version: link:../ooxml
+      '@office/pdf':
+        specifier: workspace:*
+        version: link:../pdf
       '@office/react':
         specifier: workspace:*
         version: link:../react
@@ -221,6 +224,18 @@ importers:
       fflate:
         specifier: 0.8.4
         version: 0.8.4
+
+  packages/pdf:
+    dependencies:
+      '@office/core':
+        specifier: workspace:*
+        version: link:../core
+      '@office/draw':
+        specifier: workspace:*
+        version: link:../draw
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/react:
     dependencies:

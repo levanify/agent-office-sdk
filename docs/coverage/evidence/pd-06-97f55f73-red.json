@@ -1,0 +1,11 @@
+{
+  "id": "PD-06",
+  "kind": "red",
+  "build": "97f55f73d85a5c9c4e0e57917fe176677d024d13",
+  "run": ".local/evidence/PD-06-red.log",
+  "fixture": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]",
+  "expected": "expected Refused{ refused: 'unsupported', …(3) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/pdf/src/file/open-pdf.test.ts",
+  "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]"
+}

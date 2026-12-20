@@ -1,0 +1,11 @@
+{
+  "id": "DO-48",
+  "kind": "red",
+  "build": "fc1e1df300db83ef882d14edc7a19825d0987e90",
+  "run": ".local/evidence/DO-48-red.log",
+  "fixture": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]",
+  "expected": "expected [ 'Fixed 1', 'Live 1' ] to deeply equal [ 'Fixed ?', 'Live 1' ]",
+  "actual": "AssertionError: expected [ 'Fixed 1', 'Live 1' ] to deeply equal [ 'Fixed ?', 'Live 1' ]",
+  "file": "packages/doc/src/read/locked-page-reference.test.ts",
+  "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]"
+}

@@ -1,0 +1,95 @@
+{
+  "id": "DO-60",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-60.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/model/change-list.ts",
+      "digest": "fad1eb48f5dbf3226a559e18c23d43ee6fd7cf24ee93fe9c143e5e31ab39f283"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/review-words.test.ts",
+      "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]",
+      "digest": "3df34f4f80e840c1ad36f068681b13fcd949731f58b3bfa48d3e5abbb908171f",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "persist",
+        "import",
+        "export",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/review-words.test.ts",
+      "title": "W07 reviews authors independently and reverses the decision without losing another proposal [cap:DO-60]",
+      "digest": "3df34f4f80e840c1ad36f068681b13fcd949731f58b3bfa48d3e5abbb908171f",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "import",
+        "export",
+        "undo",
+        "redo"
+      ]
+    }
+  ],
+  "redCommit": "554163f8d5ac3d83cc493de88915010dbbf0159c",
+  "assertion": "1 failed, 1 passed. Both format titles omitted the words in the affected runs. Independent review decisions already worked.",
+  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "results": [
+    "2/2 focused",
+    "66/66 with readings, editing, what-viewers-get and changes-tracked-in-word",
+    "server types and focused lint passed"
+  ],
+  "artifacts": [
+    "Two authors, four proposals. Outline showed Review and data after DOCX reimport. Viewer had zero proposals.",
+    "Rejecting Kim and accepting Lee left only w:b among tested marks in word/document.xml. Reopened text matched."
+  ],
+  "limitations": [
+    "Run changes only. No new handling for paragraph format changes, moves or complex revisions. Native Word, browser, concurrency, transport and performance pending."
+  ],
+  "dependencies": [
+    "Main to aggregate. Platform to exercise current-revision checks and tenant isolation."
+  ],
+  "next": "Verify interactive reviewer selection and Word return with the integrated build.",
+  "firstBuild": {
+    "build": "06fd4999f6f6c95eb6043b3b56550bf1d8468a53",
+    "sourceDigests": {
+      "packages/doc/src/model/change-list.ts": "fad1eb48f5dbf3226a559e18c23d43ee6fd7cf24ee93fe9c143e5e31ab39f283"
+    },
+    "testDigests": {
+      "packages/doc/src/read/review-words.test.ts": "3df34f4f80e840c1ad36f068681b13fcd949731f58b3bfa48d3e5abbb908171f"
+    }
+  },
+  "regression": {
+    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+  },
+  "redProof": {
+    "id": "DO-60",
+    "commit": "554163f8d5ac3d83cc493de88915010dbbf0159c",
+    "file": "packages/doc/src/read/review-words.test.ts",
+    "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]",
+    "assertion": "AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+    "run": {
+      "log": ".local/evidence/DO-60-red.log",
+      "digest": "9819233dd9175ae405a2a68f6789caaeca71050a89cccacb2a76582bc85b9a71",
+      "started": "16:47:35",
+      "result": "1 failed | 1 passed (2)",
+      "files": [
+        "packages/doc/src/read/review-words.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/review-words.test.ts",
+    "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-18",
+  "kind": "red",
+  "build": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
+  "run": ".local/evidence/DO-18-red.log",
+  "fixture": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]",
+  "expected": "expected [ [ '1', 60, 60 ], …(2) ] to deeply equal [ [ '1', 60, 60 ], …(2) ]",
+  "actual": "AssertionError: expected [ [ '1', 60, 60 ], …(2) ] to deeply equal [ [ '1', 60, 60 ], …(2) ]",
+  "file": "packages/doc/src/layout/facing-pages.test.ts",
+  "title": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]"
+}

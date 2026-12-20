@@ -1,0 +1,123 @@
+{
+  "id": "DO-22",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-22.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/look-reader.ts",
+      "digest": "032a705e4a9b0f63ca7f1c07cfd1625a86cbc0bc6354cf7c1671d913d3baf91e"
+    },
+    {
+      "path": "packages/doc/src/editor/look.ts",
+      "digest": "e0c47bde0ac2cf3eae42f72c8a1379bd65ed1f33b1af76a2c069adbfb49270a9"
+    },
+    {
+      "path": "packages/doc/src/editor/paragraph-panel.tsx",
+      "digest": "4f1855cc236f0c49c833c1239494a2d06d190cedef54c9115c32038ea6879770"
+    },
+    {
+      "path": "packages/doc/src/layout/fill-column.ts",
+      "digest": "e8fd29484870db132454db9ce24a0fb5a5304381bfea322340dad284292a9f14"
+    },
+    {
+      "path": "packages/doc/src/layout/page-parts.ts",
+      "digest": "56215476e02cb713812d8bbd19c50ef388489a681d3cff548fc97908a20cf5a9"
+    },
+    {
+      "path": "packages/doc/src/layout/strips.ts",
+      "digest": "68d35c10db205534979fae9e5959b3bcc0fcb713b237653acf36ca6ac675e06a"
+    },
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+      "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]",
+      "digest": "91b494c9c0c385b81253fad4e3499443f7b86c58d7cb8d895411a05cd317527d",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+      "title": "W04 changes widow control and restores inherited line breaks after undo and DOCX reopen [cap:DO-22]",
+      "digest": "91b494c9c0c385b81253fad4e3499443f7b86c58d7cb8d895411a05cd317527d",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "persist",
+        "import",
+        "export",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    }
+  ],
+  "redCommit": "227fa621f468fea269024ef53a46ff7694c372cb",
+  "assertion": "2 failed. widowControl was unknown in style. Expected a forced split warning on page two, received none.",
+  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "results": [
+    "2/2 focused",
+    "41/41 with pages, editing, doc-edits, raw-edits, stretch-edits",
+    "server and browser types, focused lint passed"
+  ],
+  "artifacts": [
+    "The 84 pt body holds four 20 pt lines. Enabled distribution [3,4], disabled [4,3], inherited [3,4].",
+    "DOCX direct w:widowControl w:val=0 persisted. Oversized group split [3,4,2] with a warning only on page 2."
+  ],
+  "limitations": [
+    "Browser interaction, native Word, performance, invalid input, concurrency and transport pending."
+  ],
+  "dependencies": [
+    "Main to aggregate ParagraphStyleInput and discovery changes. Platform to verify HTTP and MCP."
+  ],
+  "next": "Run the shared checks and compare the layout with Word.",
+  "regression": {
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+  },
+  "firstBuild": {
+    "build": "920e43b9578ada233a9f6930646918428694bd2e",
+    "sourceDigests": {
+      "packages/doc/src/editor/look-reader.ts": "032a705e4a9b0f63ca7f1c07cfd1625a86cbc0bc6354cf7c1671d913d3baf91e",
+      "packages/doc/src/editor/look.ts": "e0c47bde0ac2cf3eae42f72c8a1379bd65ed1f33b1af76a2c069adbfb49270a9",
+      "packages/doc/src/editor/paragraph-panel.tsx": "a48f29af41e6b4411a6fb67d0b5015cab0f192f6c8ce8d63e6e40900aeb363ce",
+      "packages/doc/src/layout/fill-column.ts": "e8fd29484870db132454db9ce24a0fb5a5304381bfea322340dad284292a9f14",
+      "packages/doc/src/layout/page-parts.ts": "56215476e02cb713812d8bbd19c50ef388489a681d3cff548fc97908a20cf5a9",
+      "packages/doc/src/layout/strips.ts": "68d35c10db205534979fae9e5959b3bcc0fcb713b237653acf36ca6ac675e06a",
+      "packages/doc/src/model/style-input.ts": "b1b0d5ef57cdff7e45ab081631f898e7ca7c780eb377430e8d86c2363febefe3"
+    },
+    "testDigests": {
+      "packages/doc/src/layout/paragraph-keeps.test.ts": "91b494c9c0c385b81253fad4e3499443f7b86c58d7cb8d895411a05cd317527d"
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+    "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]"
+  },
+  "redProof": {
+    "id": "DO-22",
+    "commit": "227fa621f468fea269024ef53a46ff7694c372cb",
+    "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+    "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]",
+    "assertion": "AssertionError: expected [ false, false, false ] to deeply equal [ false, true, false ]",
+    "run": {
+      "log": ".local/evidence/DO-22-red.log",
+      "digest": "a736bb9261ce2c54eaf65f957a40f1dcf345adf833fd2be11bf97a85069ca2d0",
+      "started": "16:43:58",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/layout/paragraph-keeps.test.ts"
+      ]
+    }
+  }
+}

@@ -2,7 +2,8 @@ import { element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { colourIn, highlightColour, highlightNames, type Theme } from './theme.ts'
 import { child } from '@office/ooxml'
-import { drop, put, setOrDrop, setting, twips } from './tree.ts'
+import { language } from './proof-language.ts'
+import { drop, put, setOrDrop, setting, twips, wholeOf } from './tree.ts'
 
 export const themeColours = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const
 const inFile: ReadonlyMap<string, string> = new Map([['dark1', 'text1'], ['light1', 'background1'], ['dark2', 'text2'], ['light2', 'background2']])
@@ -22,6 +23,7 @@ export function colourAttributes(theme: Theme, colour: ColourInput, slot: Colour
 export const shading = (theme: Theme, colour: ColourInput): Element => element('w:shd', { 'w:val': 'clear', 'w:color': 'auto', ...colourAttributes(theme, colour, 'fill') })
 
 export const TextStyleInput = z.strictObject({
+  language: z.string().regex(language).nullable().optional().describe('Primary proofing language, such as fr-FR. Use null to inherit it'),
   font: z.string().min(1).max(100).nullable().optional().describe('A font name, or "heading" or "body" for the theme\'s'),
   size: z.number().min(1).max(1638).nullable().optional(), colour: ColourInput.nullable().optional(), bold: z.boolean().nullable().optional(), italic: z.boolean().nullable().optional(),
   underline: z.boolean().nullable().optional(), strike: z.boolean().nullable().optional(), raised: z.enum(['super', 'sub']).nullable().optional(),
@@ -37,6 +39,7 @@ const fontsFor = (font: string): Element => {
 export function withTextStyle(settings: Element, style: TextStyleInput, theme: Theme, of: 'words' | 'named style' = 'words'): Element {
   let next = settings
   const both = (names: readonly string[], value: string | number | boolean | null | undefined): void => { for (const name of names) next = setOrDrop(next, name, value) }
+  if (style.language !== undefined) next = merged(next, 'w:lang', { 'w:val': style.language ?? undefined })
   if (style.font !== undefined) next = style.font === null ? drop(next, 'w:rFonts') : put(next, fontsFor(style.font))
   both(['w:b', 'w:bCs'], style.bold)
   both(['w:i', 'w:iCs'], style.italic)
@@ -76,7 +79,9 @@ export const ParagraphStyleInput = z.strictObject({
   lineSpacing: z.union([z.number().min(0.1).max(10), z.strictObject({ points: z.number().min(1).max(1584) })]).nullable().optional().describe('1.5 for one and a half lines, or a fixed height in points'),
   bullet: BulletInput.nullable().optional(), indent: points.nullable().optional().describe('Where the text begins, in points'), hanging: points.nullable().optional().describe('How far the first line stands before that'),
   firstLine: points.nullable().optional().describe('How far the first line stands after that'), rightToLeft: z.boolean().nullable().optional(),
+  widowControl: z.boolean().nullable().optional().describe('Keep the first two and last two lines together across a page or column break'),
   keepWithNext: z.boolean().nullable().optional(), keepLinesTogether: z.boolean().nullable().optional(), startOnNewPage: z.boolean().nullable().optional(),
+  lineLeft: LineInput.nullable().optional(), lineRight: LineInput.nullable().optional(), lineBetween: LineInput.nullable().optional(),
   fill: ColourInput.nullable().optional(), lineBelow: LineInput.nullable().optional(), lineAbove: LineInput.nullable().optional(),
 })
 export type ParagraphStyleInput = z.infer<typeof ParagraphStyleInput>
@@ -88,11 +93,12 @@ const merged = (settings: Element, name: string, changes: Readonly<Record<string
 const wide = (value: number | null): number | undefined => (value === null ? undefined : twips(value))
 const dashes = { solid: 'single', double: 'double', dotted: 'dotted', dashed: 'dashed' } as const
 export const lineElement = (name: string, line: LineInput, theme: Theme, space?: number): Element =>
-  line === 'none' ? element(name, { 'w:val': 'nil' }) : element(name, { 'w:val': dashes[line.dash ?? 'solid'], 'w:sz': Math.round((line.width ?? 0.5) * 8), 'w:space': space ?? 0, ...(line.colour === undefined ? { 'w:color': 'auto' } : colourAttributes(theme, line.colour, 'border')) })
+  line === 'none' ? element(name, { 'w:val': 'nil', 'w:space': space }) : element(name, { 'w:val': dashes[line.dash ?? 'solid'], 'w:sz': Math.round((line.width ?? 0.5) * 8), 'w:space': space ?? 0, ...(line.colour === undefined ? { 'w:color': 'auto' } : colourAttributes(theme, line.colour, 'border')) })
 
 export function withParagraphStyle(settings: Element, style: ParagraphStyleInput, theme: Theme): Element {
   let next = setOrDrop(settings, 'w:jc', typeof style.align === 'string' ? alignments[style.align] : style.align)
   next = setOrDrop(setOrDrop(setOrDrop(setOrDrop(next, 'w:bidi', style.rightToLeft), 'w:keepNext', style.keepWithNext), 'w:keepLines', style.keepLinesTogether), 'w:pageBreakBefore', style.startOnNewPage)
+  next = setOrDrop(next, 'w:widowControl', style.widowControl)
   if (style.spaceBefore !== undefined) next = merged(next, 'w:spacing', { 'w:before': wide(style.spaceBefore), 'w:beforeLines': undefined, 'w:beforeAutospacing': undefined })
   if (style.spaceAfter !== undefined) next = merged(next, 'w:spacing', { 'w:after': wide(style.spaceAfter), 'w:afterLines': undefined, 'w:afterAutospacing': undefined })
   if (style.lineSpacing !== undefined) {
@@ -100,12 +106,25 @@ export function withParagraphStyle(settings: Element, style: ParagraphStyleInput
     next = merged(next, 'w:spacing', lineSpacing === null ? { 'w:line': undefined, 'w:lineRule': undefined } : typeof lineSpacing === 'number' ? { 'w:line': Math.round(lineSpacing * 240), 'w:lineRule': 'auto' } : { 'w:line': twips(lineSpacing.points), 'w:lineRule': 'exact' })
   }
   if (style.indent !== undefined) next = merged(next, 'w:ind', { 'w:left': wide(style.indent), 'w:leftChars': undefined, 'w:start': undefined, 'w:startChars': undefined })
-  if (style.hanging !== undefined) next = merged(next, 'w:ind', { 'w:hanging': wide(style.hanging), 'w:hangingChars': undefined, 'w:firstLine': undefined, 'w:firstLineChars': undefined })
-  if (style.firstLine !== undefined) next = merged(next, 'w:ind', { 'w:firstLine': wide(style.firstLine), 'w:firstLineChars': undefined, 'w:hanging': undefined, 'w:hangingChars': undefined })
+  if (style.hanging !== undefined || style.firstLine !== undefined) {
+    const hanging = typeof style.firstLine === 'number' ? null : style.hanging
+    const first = typeof hanging === 'number' ? null : style.firstLine
+    next = merged(next, 'w:ind', {
+      ...(hanging === undefined ? {} : { 'w:hanging': wide(hanging), 'w:hangingChars': undefined }),
+      ...(first === undefined ? {} : { 'w:firstLine': wide(first), 'w:firstLineChars': undefined }),
+    })
+  }
   if (style.fill !== undefined) next = style.fill === null ? drop(next, 'w:shd') : put(next, shading(theme, style.fill))
-  for (const [name, line] of [['w:top', style.lineAbove], ['w:bottom', style.lineBelow]] as const) {
+  for (const [name, line] of [
+    ['w:top', style.lineAbove], ['w:left', style.lineLeft], ['w:bottom', style.lineBelow], ['w:right', style.lineRight], ['w:between', style.lineBetween],
+  ] as const) {
     if (line === undefined) continue
-    const before = child(next, 'w:pBdr') ?? element('w:pBdr'), borders = line === null ? drop(before, name) : put(before, lineElement(name, line, theme, 4))
+    const before = child(next, 'w:pBdr') ?? element('w:pBdr')
+    const alias = name === 'w:left' ? 'w:start' : name === 'w:right' ? 'w:end' : undefined
+    const edges = alias === undefined ? before : drop(before, alias)
+    const side = alias === undefined ? undefined : child(before, alias) ?? child(before, name)
+    const space = line === 'none' ? wholeOf(side?.attributes['w:space']) : 4
+    const borders = line === null ? drop(edges, name) : put(edges, lineElement(name, line, theme, space))
     next = borders.children.length === 0 ? drop(next, 'w:pBdr') : put(next, borders)
   }
   return next

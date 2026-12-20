@@ -1,0 +1,11 @@
+{
+  "id": "DO-08",
+  "kind": "red",
+  "build": "9502d451dfc9b604d60569b4d1622a7302cc4e21",
+  "run": ".local/evidence/DO-08-red.log",
+  "fixture": "W01 ties a correction to one selected occurrence and rejects stale acceptance after a later edit [cap:DO-08]",
+  "expected": "expected undefined to match object { proof: { revision: 1, …(1) } }",
+  "actual": "AssertionError: expected undefined to match object { proof: { revision: 1, …(1) } }",
+  "file": "packages/doc/src/read/proofread.test.ts",
+  "title": "W01 ties a correction to one selected occurrence and rejects stale acceptance after a later edit [cap:DO-08]"
+}

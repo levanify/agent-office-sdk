@@ -1,0 +1,11 @@
+{
+  "id": "DO-22",
+  "kind": "red",
+  "build": "227fa621f468fea269024ef53a46ff7694c372cb",
+  "run": ".local/evidence/DO-22-red.log",
+  "fixture": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]",
+  "expected": "expected [ false, false, false ] to deeply equal [ false, true, false ]",
+  "actual": "AssertionError: expected [ false, false, false ] to deeply equal [ false, true, false ]",
+  "file": "packages/doc/src/layout/paragraph-keeps.test.ts",
+  "title": "W04 moves a heading with its text and reports an oversized keep group only on the forced split [cap:DO-22]"
+}
