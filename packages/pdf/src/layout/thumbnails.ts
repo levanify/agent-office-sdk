@@ -2,6 +2,7 @@ import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import type { Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
+import { dimensions } from './navigation.ts'
 import { renderPage, type Rendition } from './render-page.ts'
 
 const Thumbnail = z.strictObject({ page: z.int().positive(), size: z.int().min(1).max(512) })
@@ -20,7 +21,7 @@ export function previews(pages: readonly Sheet[], resolve: Resolve) {
     const key = `${page}/${size}`
     let entry = cache.get(key)
     if (entry === undefined) {
-      const scale = Math.min(16, size / Math.max(sheet.right - sheet.left, sheet.top - sheet.bottom))
+      const { width, height } = dimensions(sheet), scale = Math.min(16, size / Math.max(width, height))
       const preview = renderPage(pages, resolve, { page, scale })
       if (isRefusal(preview)) return preview
       const content = sheet.contents === undefined ? undefined : resolve(sheet.contents)

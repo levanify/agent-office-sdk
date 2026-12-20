@@ -10,15 +10,16 @@ export type Navigation = z.infer<typeof Navigation>
 export interface Viewport { readonly id: string; readonly frame: Frame; readonly matrix: Matrix; readonly inverse: Matrix }
 
 export function dimensions(sheet: Sheet) {
-  const width = sheet.right - sheet.left, height = sheet.top - sheet.bottom
+  const width = (sheet.right - sheet.left) * sheet.unit, height = (sheet.top - sheet.bottom) * sheet.unit
   return sheet.angle % 180 === 0 ? { width, height } : { width: height, height: width }
 }
-export function transform({ angle, left, bottom, right, top }: Sheet, s: number, x: number, y: number): Matrix {
+export function transform({ angle, left, bottom, right, top, unit }: Sheet, scale: number, x: number, y: number): Matrix {
+  const s = scale * unit
   switch (angle) {
-    case 90: return [0, s, s, 0, (-bottom - x) * s, (-left - y) * s]
-    case 180: return [-s, 0, 0, s, (right - x) * s, (-bottom - y) * s]
-    case 270: return [0, -s, -s, 0, (top - x) * s, (right - y) * s]
-    default: return [s, 0, 0, -s, (-left - x) * s, (top - y) * s]
+    case 90: return [0, s, s, 0, (-bottom * unit - x) * scale, (-left * unit - y) * scale]
+    case 180: return [-s, 0, 0, s, (right * unit - x) * scale, (-bottom * unit - y) * scale]
+    case 270: return [0, -s, -s, 0, (top * unit - x) * scale, (right * unit - y) * scale]
+    default: return [s, 0, 0, -s, (-left * unit - x) * scale, (top * unit - y) * scale]
   }
 }
 

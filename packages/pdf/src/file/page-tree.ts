@@ -2,7 +2,7 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { invalid, reference, unsupported, type Resolve, type Value } from './objects.ts'
 
 interface Box { readonly left: number; readonly bottom: number; readonly right: number; readonly top: number }
-export interface Sheet extends Box { readonly annotations: Value | undefined; readonly id: string; readonly angle: number; readonly contents: Value | undefined; readonly resources: Value | undefined }
+export interface Sheet extends Box { readonly unit: number; readonly annotations: Value | undefined; readonly id: string; readonly angle: number; readonly contents: Value | undefined; readonly resources: Value | undefined }
 interface Defaults { readonly media?: Box; readonly crop?: Box; readonly rotation: number; readonly resources: Value | undefined }
 function box(value: Value): Box | Refusal {
   if (typeof value !== 'object' || value.kind !== 'array' || value.items.length !== 4) return invalid()
@@ -38,11 +38,13 @@ export function pageTree(root: string, resolve: Resolve): readonly Sheet[] | Ref
       return fields.get('/Count') === pages.length - before ? undefined : invalid()
     }
     if (fields.get('/Type') !== '/Page' || media === undefined) return invalid()
-    if ((fields.get('/UserUnit') ?? 1) !== 1 || fields.has('/Group')) return unsupported()
+    const unit = fields.get('/UserUnit') ?? 1
+    if (typeof unit !== 'number' || unit <= 0) return invalid()
+    if (unit > 75000 || fields.has('/Group')) return unsupported()
     const clip = crop ?? media
     const left = Math.max(media.left, clip.left), bottom = Math.max(media.bottom, clip.bottom), right = Math.min(media.right, clip.right), top = Math.min(media.top, clip.top)
     if (right <= left || top <= bottom) return invalid()
-    pages.push({ annotations: fields.get('/Annots'), id, left, bottom, right, top, angle: (rotation % 360 + 360) % 360, contents: fields.get('/Contents'), resources })
+    pages.push({ unit, annotations: fields.get('/Annots'), id, left, bottom, right, top, angle: (rotation % 360 + 360) % 360, contents: fields.get('/Contents'), resources })
     return undefined
   }
   return visit(catalog.fields.get('/Pages'), { rotation: 0, resources: undefined }, 0) ?? (pages.length === 0 ? invalid() : pages)
