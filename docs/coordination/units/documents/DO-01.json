@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
+      "digest": "dea07eed26c3216f7ff6ca4b24b7d7d5f72a18cca930652650e94c2f3e59c030"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
   ],
   "redCommit": "aff764050f00a497d0162e2592667a15a55f41b5",
   "assertion": "2 failed and 1 passed. Both targeted object reads lacked runs for A😀+BC. Exported XML had already matched.",
-  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
   "results": [
     "3/3 focused after implementation",
     "129/129 across changing-text, readings, what-viewers-get, two-people, files and document-deck-session",
@@ -68,8 +68,8 @@
   ],
   "next": "Compare native Word reopen and run integrated gates.",
   "regression": {
-    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+    "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
+    "result": "82/82 reader, editing and formatting cases passed after adding scoped statistics. Existing object reads unchanged. Engine, server, browser types and focused lint passed."
   },
   "firstBuild": {
     "build": "443127cc47a236cdd5f42aa68109722011f18322",
