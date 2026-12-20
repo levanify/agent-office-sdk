@@ -125,7 +125,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "cf9c69f978059b6a3bbfd1541b6c043292e985d3a15aa60606082d2510f29315"
+      "digest": "2b0d11f2edbac9d2f6025ff1dc0213b8140855019600e0ef0b92c3c82730aef9"
     },
     {
       "path": "packages/table/src/read/dashboard.ts",
@@ -153,11 +153,19 @@
     },
     {
       "path": "packages/table/src/read/grid.ts",
-      "digest": "cae63687c3e1937fad69b15d3cc533812400189fe76327a55606df1415ed8f23"
+      "digest": "9ee99f95685bfa173d8ff68dcd8a1ffc0604240acbf9a8a9731017dc5fab2cbd"
+    },
+    {
+      "path": "packages/table/src/read/kanban.ts",
+      "digest": "206d8f9d62d14fc4dcc6772a1003713847e6af2c1bd24f9ff62a397229e445d2"
     },
     {
       "path": "packages/table/src/read/resources.ts",
       "digest": "727cd7b6ec16b54ecdf7ce399cae05afefbafcc90471142422300d229810aa6b"
+    },
+    {
+      "path": "packages/table/src/read/view-host.ts",
+      "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
     }
   ],
   "tests": [
@@ -225,7 +233,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected TableSession{} to match object { refused: 'invalid' }",
   "results": {
-    "build": "9713644c9e4cad97af2d4b41cb7e886aaebe200a",
+    "build": "5e9a6aa2c8d3123c85489296484d73cb5170b199",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",

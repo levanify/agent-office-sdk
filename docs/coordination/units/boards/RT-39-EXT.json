@@ -125,7 +125,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "cf9c69f978059b6a3bbfd1541b6c043292e985d3a15aa60606082d2510f29315"
+      "digest": "2b0d11f2edbac9d2f6025ff1dc0213b8140855019600e0ef0b92c3c82730aef9"
     },
     {
       "path": "packages/table/src/read/dashboard.ts",
@@ -133,7 +133,11 @@
     },
     {
       "path": "packages/table/src/read/grid.ts",
-      "digest": "cae63687c3e1937fad69b15d3cc533812400189fe76327a55606df1415ed8f23"
+      "digest": "9ee99f95685bfa173d8ff68dcd8a1ffc0604240acbf9a8a9731017dc5fab2cbd"
+    },
+    {
+      "path": "packages/table/src/read/kanban.ts",
+      "digest": "206d8f9d62d14fc4dcc6772a1003713847e6af2c1bd24f9ff62a397229e445d2"
     },
     {
       "path": "packages/table/src/read/query.ts",
@@ -150,6 +154,10 @@
     {
       "path": "packages/table/src/read/sync.ts",
       "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    },
+    {
+      "path": "packages/table/src/read/view-host.ts",
+      "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
     }
   ],
   "tests": [
@@ -178,7 +186,7 @@
   "redCommit": "4cd5663410feebdf74c0473952ee5037229e9c75",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "9713644c9e4cad97af2d4b41cb7e886aaebe200a",
+    "build": "5e9a6aa2c8d3123c85489296484d73cb5170b199",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
