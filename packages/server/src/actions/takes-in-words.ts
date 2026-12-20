@@ -22,7 +22,7 @@ const Shape: z.ZodType<Shape> = z.lazy(() => z.looseObject({
 }))
 export interface Described { readonly name: string; readonly takes: z.ZodType }
 export interface InWords { readonly takes: ReadonlyMap<string, string>; readonly shared: Readonly<Record<string, string>> }
-const worthAName = 45, farthest = 1_000_000, mostChoices = 30, firstChoices = 14
+const worthAName = 30, farthest = 1_000_000, mostChoices = 30, firstChoices = 14
 const shapeOf = (takes: z.ZodType): Shape => Shape.parse(z.toJSONSchema(takes, { io: 'input', unrepresentable: 'any', reused: 'inline' }))
 const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
   ...Object.entries(s.properties ?? {}), ...[...s.anyOf ?? [], ...s.oneOf ?? [], ...s.prefixItems ?? []].map((x) => ['', x] as const), ...(s.items === undefined ? [] : [['one', s.items] as const]), ...(typeof s.additionalProperties === 'object' ? [['each', s.additionalProperties] as const] : []),
@@ -73,7 +73,7 @@ class Writing {
     const either = s.anyOf ?? s.oneOf
     if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(this.#isAlone ? ' | ' : '|')
     if (s.const !== undefined) return quoted(s.const)
-    if (s.enum !== undefined) return s.enum.length > mostChoices && !this.#isAlone ? `${s.enum.slice(0, firstChoices).map(quoted).join(this.#isAlone ? ' | ' : '|')} | ... /* ${s.enum.length} in all. Ask for this edit alone to see them */` : s.enum.map(quoted).join(this.#isAlone ? ' | ' : '|')
+    if (s.enum !== undefined) return s.enum.length > mostChoices && !this.#isAlone ? `${s.enum.slice(0, firstChoices).map(quoted).join('|')} | ... /* ${s.enum.length} in all. Ask for this edit alone to see them */` : s.enum.map(quoted).join(this.#isAlone ? ' | ' : '|')
     if (s.prefixItems !== undefined) return `[${s.prefixItems.map((x) => this.of(x)).join(', ')}]`
     if (typeof s.type === 'object') return s.type.map((type) => this.#bare({ ...s, type })).join(this.#isAlone ? ' | ' : '|')
     switch (s.type) {
