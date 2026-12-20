@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "app/src/server/example-agent.ts",
-      "digest": "bdf8f1bf36281f8d68eb8a79849771f3fb30a56f194ff01b23e176182bb6b6ce"
+      "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
     }
   ],
   "tests": [
@@ -37,29 +37,68 @@
         "redo",
         "retry"
       ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "digest": "0aff814c5c86f1bf7e63c0970b7432e3f8a2b43e59800af183c1cbcce2bfcd7f",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-save.test.ts",
+      "title": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+      "digest": "caeafc6e96cba860433f8166c7e55a1d6ac2223419335c2e22b7419c91de5d13",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "concurrency",
+        "invalid"
+      ]
     }
   ],
   "red": {
-    "commit": "a07449a4db32b19199355cdc2b3af6b967e992ed",
-    "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
-    "title": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]",
-    "assertion": "AssertionError: expected [ 'request', 'file', 'text' ] to deeply equal [ 'request', 'error' ]",
-    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+    "commit": "d35d1d2ddf6127effa884dc0393881d85f431cb7",
+    "file": "packages/checks/src/beside-chat/selection-save.test.ts",
+    "title": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+    "assertion": "AssertionError: expected [ [ 99, 35 ] ] to deeply equal [ [ 17, 35 ] ]",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-save.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "4aed276016796c8d472081e808c121ad75388b5d",
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
     "focused": "passed",
     "integrated": "pending via main"
   },
-  "artifactEvidence": "Concurrent adjacent write prevented stale proposal. Unchanged selection saved one cell, preserved its neighbor and reopened in XLSX. HTTP and MCP returned the same history and retried undo identity. Undo of undo restored the edit.",
-  "limitations": "Server still accepts unrelated changes between the last lookup and commit under ordinary conflict rules.",
+  "artifactEvidence": "Concurrent adjacent write prevented stale proposal. Unchanged selection saved one cell, preserved its neighbor and reopened in XLSX. HTTP and MCP returned the same history and retried undo identity. Undo of undo restored the edit. An adjacent write interleaved just before HTTP save left the selected value at 17 and preserved the adjacent 35. Only a conflict was shown. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value.",
+  "limitations": "Exact revision applies to main file selections. Live provider and desktop verification are pending.",
   "dependencies": [
     "WORK-I1",
-    "GROUP-U12"
+    "GROUP-U12",
+    "ACTION-EDIT"
   ],
-  "nextAction": "Coordinate an atomic opt-in precondition with main and extend to more existing document and deck selections.",
+  "nextAction": "Extend inspection and revision cases to more document and deck selections.",
   "requestedSharedEdits": [
-    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
-    "Agree on an opt-in strict base revision at commit in core and server. Default edit permits rebasing unrelated writes."
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "a07449a4db32b19199355cdc2b3af6b967e992ed",
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]",
+      "assertion": "AssertionError: expected [ 'request', 'file', 'text' ] to deeply equal [ 'request', 'error' ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "2b10e86109ce29a430ae43d241ad51d7f98473ad",
+      "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "assertion": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1"
+    }
   ]
 }

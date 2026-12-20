@@ -46,7 +46,7 @@
     "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "4aed276016796c8d472081e808c121ad75388b5d",
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
     "focused": "passed",
     "integrated": "pending via main"
   },
