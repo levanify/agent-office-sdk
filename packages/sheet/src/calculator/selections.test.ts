@@ -21,5 +21,7 @@ it('N05 broadcasts selection counts and updates dependent totals [cap:FN-COMBIN]
   expect(book.values('B1', 'C1', 'D1', 'E1', 'F1')).toEqual([6, 4, 10, 20, 110])
   book.type({ A2: 4 })
   expect(book.value('F1')).toBe(80)
-  expect(resultOfFormula('COMBIN(56,27)-7384942649010079')).toBe(1)
+  expect(resultOfFormula('7384942649010080-7384942649010079')).toBe(0)
+  expect(resultOfFormula('COMBIN(56,27)-7384942649010079')).toBe(0)
+  expect(resultOfFormula('(COMBIN(56,27)-7384942649010079)*2')).toBe(2)
 })
