@@ -29,3 +29,21 @@ it('M07 recycles the Bun test process and retains every repeated case in one rep
     await repo.remove()
   }
 }, 60_000)
+
+it('M07 gives each high-memory suite a fresh process and releases it before the next suite', async () => {
+  const repo = await SmallRepository.make()
+  const files = ['heavy-work', 'hostile-files', 'limits', 'slow-patterns', 'stored-things'].map((name) => 'packages/checks/src/access/' + name + '.test.ts')
+  const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'), report = join(repo.folder, 'memory.xml')
+  const source = "import { appendFileSync } from 'node:fs'\nimport { it, expect } from 'vitest'\nappendFileSync('workers', process.pid + '\\n')\nit('M07 sees its process', () => expect(process.pid).toBeGreaterThan(0))\n"
+  try {
+    await repo.put(Object.fromEntries(files.map((file) => [file, source])))
+    const result = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=1', '--report=' + report, ...files], { in: repo.folder })
+    expect(result.code).toBe(0)
+    expect(successfulRun(await readFile(report, 'utf8')).details.map(({ file }) => file)).toEqual(files)
+    const pids = (await readFile(join(repo.folder, 'workers'), 'utf8')).trim().split('\n')
+    expect(pids).toHaveLength(5)
+    expect(new Set(pids).size).toBe(5)
+  } finally {
+    await repo.remove()
+  }
+}, 60_000)
