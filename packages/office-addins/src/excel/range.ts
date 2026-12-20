@@ -48,8 +48,11 @@ function valueOf(type: string | undefined, raw: unknown): Value | undefined {
 
 export async function readRange(range: SelectedRange, sync: () => Promise<unknown>): Promise<Rectangle | Refusal> {
   const sheet = range.worksheet
-  range.load('address,rowIndex,columnIndex,rowCount,columnCount')
-  sheet.load('id,name')
+  const locate = () => {
+    range.load('address,rowIndex,columnIndex,rowCount,columnCount')
+    sheet.load('id,name')
+  }
+  locate()
   const bounds = await sync()
   if (isRefusal(bounds)) return bounds
   const dimensions = z.object({
@@ -59,6 +62,7 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
   const invalid = refuse('invalid', 'Select one complete rectangle in a worksheet.')
   if (!dimensions.success || typeof sheet.id !== 'string' || sheet.id === '' || typeof sheet.name !== 'string' || sheet.name === '') return invalid
   const { rowCount, columnCount, rowIndex, columnIndex, address } = dimensions.data
+  const sheetId = sheet.id, sheetName = sheet.name
   if (rowIndex + rowCount > 1048576 || columnIndex + columnCount > 16384) return invalid
   if (rowCount * columnCount > 10000) return refuse('unsupported', 'Select at most 10,000 cells.')
   if (typeof range.getRow !== 'function' || typeof range.getColumn !== 'function') return refuse('unsupported', 'Excel cannot inspect hidden cells.')
@@ -66,9 +70,14 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
   const columns = Array.from({ length: columnCount }, (_, i) => range.getColumn(i))
   for (const row of rows) row.load('rowHidden')
   for (const column of columns) column.load('columnHidden')
+  locate()
   range.load('values,text,numberFormat,formulas,valueTypes')
   const contents = await sync()
   if (isRefusal(contents)) return contents
+  if (sheet.id !== sheetId || sheet.name !== sheetName || range.address !== address || range.rowIndex !== rowIndex
+    || range.columnIndex !== columnIndex || range.rowCount !== rowCount || range.columnCount !== columnCount) {
+    return refuse('changed_since', 'The worksheet or range changed during the read. Review it again.')
+  }
   const matrix = <T>(item: z.ZodType<T>) => z.array(z.array(item).length(columnCount)).length(rowCount)
   const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()])
   const data = z.object({
@@ -89,7 +98,7 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
     }
     cells.push(result)
   }
-  return frozen({ sheetId: sheet.id, sheetName: sheet.name, address, row: rowIndex, column: columnIndex, dateSystem: 'unknown',
+  return frozen({ sheetId, sheetName, address, row: rowIndex, column: columnIndex, dateSystem: 'unknown',
     fields: fieldsOf(cells), rows: cells, shown: text, hiddenRows: hiddenRows.data, hiddenColumns: hiddenColumns.data })
 }
 
