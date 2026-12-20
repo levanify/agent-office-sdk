@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "725fdb3ca343d34cf5de962ceb5e1028eefb07c5",
+  "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selected-text.test.ts --maxWorkers=1",
+  "fixture": "U03 preserves numbered paragraphs and headings across chat edit, DOCX reopen and undo [cap:CHAT-EDIT]",
+  "expected": "expected [ 'request', 'error' ] to deeply equal [ 'request', 'file', 'text' ]",
+  "actual": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'file', 'text' ]",
+  "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+  "title": "U03 preserves numbered paragraphs and headings across chat edit, DOCX reopen and undo [cap:CHAT-EDIT]"
+}

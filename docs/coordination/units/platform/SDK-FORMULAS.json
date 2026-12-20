@@ -1,0 +1,85 @@
+{
+  "id": "SDK-FORMULAS",
+  "specification": "docs/coordination/units/platform/SDK-FORMULAS.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/sheet/src/read/formula-catalog.ts",
+      "digest": "ddd900ba600bcb1be623a0d136ed66b269c62ab36d3e644b0f46e05821342d7b"
+    },
+    {
+      "path": "packages/sheet/src/sdk/workbook-session.ts",
+      "digest": "f793de37aace30ee08097353d03058d24191dd7ab271e06370509ee5bb611406"
+    },
+    {
+      "path": "packages/server/src/artifacts/open-file.ts",
+      "digest": "678905d7a978872d704e99694e026743aafa5d66483a13202e9ac470284d4974"
+    },
+    {
+      "path": "packages/server/src/artifacts/served-type.ts",
+      "digest": "04c9ab65140208179c07c64107e237875d093983f001e152a9eb295646b72e29"
+    },
+    {
+      "path": "packages/server/src/deploy/spreadsheets.ts",
+      "digest": "c9507bafb24f1563b022782753e894cf4005f1587f1dccb715b132efe243afa6"
+    },
+    {
+      "path": "packages/server/src/actions/edit-listing.ts",
+      "digest": "1be9b43d9978f0152f53c08c58f4a6739afdc2371b01d4a77af45387f389ff8c"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/formula-discovery.test.ts",
+      "title": "U01 N05 exposes installed functions and binding forms without executable values [cap:SDK-FORMULAS]",
+      "digest": "db3bc69dc616027412c6acd59dda5ff5982b0f54cbebb0133c09e790a25edebc",
+      "covers": [
+        "behavior",
+        "discover",
+        "regression",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/formula-discovery.test.ts",
+      "title": "T16 N05 discovers installed formula operations across authorized clients and applies a returned command [cap:SDK-FORMULAS] [cap:WORK-K2]",
+      "digest": "db3bc69dc616027412c6acd59dda5ff5982b0f54cbebb0133c09e790a25edebc",
+      "covers": [
+        "behavior",
+        "discover",
+        "regression",
+        "http",
+        "mcp",
+        "agent",
+        "undo",
+        "export",
+        "import",
+        "persist",
+        "boundary",
+        "concurrency",
+        "permissions",
+        "invalid"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "12b6569a82909f7a43ea599e10df1c8c26f243de",
+    "assertion": "AssertionError: expected WorkbookFactory{} to have property \"formulas\"",
+    "file": "packages/checks/src/server/formula-discovery.test.ts",
+    "title": "U01 N05 exposes installed functions and binding forms without executable values [cap:SDK-FORMULAS]",
+    "historical": true,
+    "receipt": "docs/coverage/evidence/sdk-formulas-red.json"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Public factory catalog matched paged HTTP and MCP inventory. Discovered DEC2BIN converted 17 to 10001. XLSX reopen retained the result, undo cleared it and stale cursors were refused.",
+  "limitations": "Focused retrospective on repository source. No new first failure, installed package comparison, desktop qualification or performance evidence.",
+  "dependencies": [
+    "WORK-K2",
+    "GROUP-U12"
+  ],
+  "nextAction": "Measure inventory paging and extend denied-role coverage across organizations."
+}

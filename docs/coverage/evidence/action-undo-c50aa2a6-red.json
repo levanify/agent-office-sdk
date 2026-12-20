@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-UNDO",
+  "kind": "red",
+  "build": "c50aa2a6bbd41a800a6a90a68166f7196074424b",
+  "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/undo-retry.test.ts --maxWorkers=1",
+  "fixture": "T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]",
+  "expected": "expected false to be true // Object.is equality",
+  "actual": "AssertionError: expected false to be true // Object.is equality",
+  "file": "packages/checks/src/beside-chat/undo-retry.test.ts",
+  "title": "T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]"
+}

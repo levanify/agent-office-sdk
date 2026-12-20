@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "5028afbbc5257cd98fe3decfc9ba49f069be6d09",
+  "run": "node .local/run.mjs exec vitest run packages/checks/src/server/exact-revision.test.ts --maxWorkers=1",
+  "fixture": "T03 refuses unrelated intervening commits only for exact main revisions over HTTP and MCP [cap:ACTION-EDIT]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { refused: 'changed_since' }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { refused: 'changed_since' }",
+  "file": "packages/checks/src/server/exact-revision.test.ts",
+  "title": "T03 refuses unrelated intervening commits only for exact main revisions over HTTP and MCP [cap:ACTION-EDIT]"
+}

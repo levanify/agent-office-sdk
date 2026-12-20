@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { fixturesOf } from './fixtures.ts'
 import type { Ran } from '../release/standing.ts'
 
 const text = z.string().trim().min(1)
@@ -6,7 +7,7 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/)
 const item = z.strictObject({ path: text, digest })
 export const surface = z.enum(['behavior', 'boundary', 'invalid', 'permissions', 'isolation', 'undo', 'redo', 'retry', 'concurrency', 'persist', 'import', 'export', 'sdk', 'http', 'mcp', 'browser', 'editor', 'discover', 'agent', 'performance', 'regression', 'native'])
 type Surface = z.infer<typeof surface>
-const test = z.strictObject({ file: text, title: text, digest, covers: z.array(surface).min(1).readonly() })
+const test = z.strictObject({ file: text, title: text, digest, fixtures: z.array(item).nonempty().readonly().optional(), covers: z.array(surface).min(1).readonly() })
 const proof = z.strictObject({ kind: z.enum(['red', 'integration', 'native', 'performance']), report: item })
 export const record = z.strictObject({
   id: text, stage: z.enum(['partial', 'implemented']), sources: z.array(item).min(1).readonly(),
@@ -20,6 +21,7 @@ export interface Inventory {
   readonly claims: readonly Claim[]
   readonly files: ReadonlyMap<string, string>
   readonly changed: readonly string[]
+  readonly harness?: ReadonlyMap<string, string>
   readonly titles: readonly Title[]
   readonly ran: readonly Ran[] | undefined
 }
@@ -36,7 +38,7 @@ function sourceName(id: string, { file, title }: Title): string {
   if (type !== undefined && title.endsWith('saved ' + type)) return key({ file, title: title.slice(0, -type.length) + '${type}' })
   return key({ file, title: title.replace(/\b\d+\b/, '%i') })
 }
-export function assess({ specs, claims, files, changed, titles, ran }: Inventory) {
+export function assess({ specs, claims, files, changed, titles, ran, harness }: Inventory) {
   const errors: string[] = [], registry = new Map<string, Spec>(), work = new Map<string, Claim>(), children = new Map<string, string[]>()
   for (const spec of specs) {
     if (registry.has(spec.id)) errors.push(spec.id + ' duplicate spec')
@@ -61,6 +63,7 @@ export function assess({ specs, claims, files, changed, titles, ran }: Inventory
     if (one.state !== 'passed') errors.push(one.file + ' ' + one.state + ' ' + one.title)
     runs.set(key(one), [...runs.get(key(one)) ?? [], one])
   }
+  const imports = new Map<string, ReadonlySet<string>>()
   const stages = new Map<string, string[]>()
   for (const claim of claims) {
     const { id, stage, tests, sources, receipts } = claim, spec = registry.get(id)
@@ -75,6 +78,14 @@ export function assess({ specs, claims, files, changed, titles, ran }: Inventory
     for (const source of sources) check(source.path, source.digest)
     for (const one of tests) {
       check(one.file, one.digest)
+      if (one.fixtures !== undefined) {
+        const direct = imports.get(one.file) ?? fixturesOf(one.file, harness?.get(one.file) ?? '')
+        imports.set(one.file, direct)
+        for (const linked of one.fixtures) {
+          if (!direct.has(linked.path) || (changed.includes(linked.path) && (!changed.includes(one.file) || !one.title.includes('[cap:' + id + ']')))) errors.push(id + ' unlinked test fixture ' + linked.path)
+          else check(linked.path, linked.digest)
+        }
+      }
       const label = key(one), result = runs.get(label)
       if ((!names.has(label) && !names.has(sourceName(id, one))) || unique.has(label)) errors.push(id + ' missing or duplicate case ' + label)
       unique.add(label)

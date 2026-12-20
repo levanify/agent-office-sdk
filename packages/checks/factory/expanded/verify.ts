@@ -9,6 +9,7 @@ import { unknownNumbers, type Ran } from '../release/standing.ts'
 import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
+import { ownership } from './owners.ts'
 import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
 
 const told = z.object({ success: z.literal(true), testResults: z.array(z.object({
@@ -39,6 +40,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const [specs, titles, snapshotNow, raw, legacy, gaps] = await Promise.all([
     scopeAt(repository), titlesIn(repository), snapshot(repository), read('coverage/claims.json'), read('capabilities.md'), read('known-gaps.md'),
   ])
+  const assigned = ownership(await read('coordination/owners.json'), linesIn(legacy).map((line) => line.id), specs.map((spec) => spec.id))
   const claims = z.array(record).parse(JSON.parse(raw)), { files, changed } = snapshotNow
   const bySpec = new Map(specs.map((spec) => [spec.id, spec]))
   const templates = new Map<string, string>(), examples: Named[] = []
@@ -53,7 +55,11 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
       if (source.includes(pattern)) examples.push({ file, title })
     }
   }
-  const result = assess({ specs, claims, files, changed, titles: [...titles, ...examples], ran })
+  const harness = new Map<string, string>()
+  for (const claim of claims) for (const { file, fixtures } of claim.tests) {
+    if (fixtures !== undefined && files.has(file) && !harness.has(file)) harness.set(file, await readFile(join(repository, file), 'utf8'))
+  }
+  const result = assess({ specs, claims, files, changed, harness, titles: [...titles, ...examples], ran })
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
   const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
@@ -75,7 +81,7 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
     const phase = result.phases.get(spec.id)
     if (phase === undefined) throw new Error(spec.id + ' missing verification stages')
     return {
-      ...spec, ...phase, missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
+      ...spec, ...phase, ownership: assigned.expanded.get(spec.id), missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
       sources: claim?.sources ?? [], tests: claim?.tests ?? [], receipts: claim?.receipts ?? [],
       release: errors.length > 0 ? 'hold' : phase.release,
     }
