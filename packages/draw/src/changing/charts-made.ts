@@ -1,3 +1,5 @@
+import { withStyle } from '../charts/change-look.ts'
+import { frequencyTable, maximumBins } from '../charts/distribution.ts'
 import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { saveChart, storedChart } from '../charts/chart-files.ts'
@@ -12,23 +14,29 @@ import { PointRef } from './chart-words.ts'
 
 export const ChartName = z.string().min(1).max(200)
 export const ChartMade = z.strictObject({
-  kind: z.enum(chartKinds), data: ChartSource, title: z.string().max(2_000).optional().describe('Say what the chart shows, such as "Revenue doubled in four years"'), name: ChartName.optional(),
-  totals: z.array(PointRef).max(1_000).optional().describe('For a bridge, the bars that are totals. Without it, the first and the last'),
+  snapshotBins: z.union([z.int().min(1).max(maximumBins), z.array(z.number()).min(1).max(maximumBins - 1)]).optional().describe('Static count or upper bounds. Column or Pareto combo.'),
+  kind: z.enum(chartKinds), data: ChartSource, title: z.string().max(2_000).optional().describe('What the chart shows'), name: ChartName.optional(),
+  totals: z.array(PointRef).max(1_000).optional().describe('Bridge totals, default first and last'),
 })
 type Seated = ChartSeat | Refusal<'invalid'>
 type Made = ChartHere | Refusal<ChartReason>
 export function addedChart(file: HasCharts, seat: Seated, input: z.infer<typeof ChartMade>, context: Context): Made {
   if (isRefusal(seat)) return seat
+  if (input.snapshotBins !== undefined && (input.data.artifact !== undefined || input.totals !== undefined)) return refuse('invalid', 'Use a local sample without linked files or bridge totals')
   const gathered = gather(file.charts, context, input.data, seat.at)
   if (isRefusal(gathered)) return gathered
-  const { data } = gathered, totals: number[] = []
+  const data = input.snapshotBins === undefined ? gathered.data : frequencyTable(gathered.data, input.kind, input.snapshotBins)
+  if (isRefusal(data)) return data
+  const totals: number[] = []
   if (data.kind === 'table') for (const wanted of input.totals ?? []) {
     const count = data.series[0]?.values.values.length ?? 0, at = keyNamed(Array.from({ length: count }, (_, i) => i), data.labels, wanted)
     if (isRefusal(at)) return at
     totals.push(at)
   }
   const source = file.kind === 'sheet' ? { kind: 'placed' } as const : { kind: 'table', sheet: 'Sheet1', row: 1, column: 1 } as const
-  const house = file.charts.house(seat.at), chart = newChart({ kind: input.kind, data, title: input.title, source, totals: input.totals === undefined ? undefined : [...new Set(totals)].sort((a, b) => a - b) }, house)
+  const house = file.charts.house(seat.at), base = newChart({ kind: input.kind, data, title: input.title, source, totals: input.totals === undefined ? undefined : [...new Set(totals)].sort((a, b) => a - b) }, house)
+  if (isRefusal(base)) return base
+  const chart = input.snapshotBins !== undefined && input.kind === 'column' ? withStyle(base, { gap: 0 }, house, []) : base
   return isRefusal(chart) ? chart : { seat, chart: storedChart(file.charts.fresh(saveChart(withReadableLabels(chart, undefined, house)))), links: newLinks(gathered.links) }
 }
 export function copiedChart(file: HasCharts, address: string, seatLike: (old: ChartSeat) => Seated, context: Context): Made {

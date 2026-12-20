@@ -77,7 +77,7 @@ export const addPicture = (target: { readonly at: string } | { readonly replace:
 export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeOnSheet', shape, ...to })
 export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
 export type ChartKindName = keyof typeof chartKindNames
-export const addChart = (on: string, kind: ChartKindName, data: unknown, title: string): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }) })
+export const addChart = (on: string, kind: ChartKindName, data: unknown, title: string, snapshotBins?: number | readonly number[]): RawEdit => ({ edit: 'addChart', on, kind, data, ...(snapshotBins === undefined ? {} : { snapshotBins }), ...(title === '' ? {} : { title }) })
 export interface SparkChoices {
   readonly kind: 'line' | 'column' | 'winLoss'
   readonly empty: 'gap' | 'zero' | 'span'

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { chartKindNames, Chosen, Entry, Press, Question, usePart, usePartOfFile } from '@office/draw/editor'
-import { chartKinds } from '@office/draw'
+import { chartKinds, validBins } from '@office/draw'
 import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
@@ -30,10 +30,32 @@ export function LinkDialog({ view }: Open): ReactNode {
   </Question>
 }
 export function ChartDialog({ view }: Open): ReactNode {
-  const [box] = useState(() => (isOneCell(view.state.choice) ? dataBox(view) : boxOfPick(currentPick(view.state.choice)))), [range, setRange] = useState(() => writeBox(box)), [kind, setKind] = useState<ChartKindName>('column'), [title, setTitle] = useState(''), [series, setSeries] = useState<'columns' | 'rows'>(() => (box.toColumn - box.fromColumn >= box.toRow - box.fromRow ? 'rows' : 'columns'))
+  const [box] = useState(() => (isOneCell(view.state.choice) ? dataBox(view) : boxOfPick(currentPick(view.state.choice)))), [range, setRange] = useState(() => writeBox(box)), [kind, setKind] = useState<ChartKindName | 'histogram' | 'pareto'>('column'), [title, setTitle] = useState(''), [series, setSeries] = useState<'columns' | 'rows'>(() => (box.toColumn - box.fromColumn >= box.toRow - box.fromRow ? 'rows' : 'columns'))
   const numbers = usePartOfFile(view.host, () => Array.from({ length: Math.min(200, box.toRow - box.fromRow + 1) }, (_, r) => box.fromRow + r).some((row) => Array.from({ length: Math.min(50, box.toColumn - box.fromColumn + 1) }, (_, c) => box.fromColumn + c).some((column) => typeof shownValue(view.ground.cellAt(row, column)) === 'number')))
-  const go = (): void => { const at = { row: box.fromRow, column: Math.min(view.ground.columns, box.toColumn + 2) }; close(view); if (view.drawings.making([addChart(addressOfBox(view, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column }), kind, { range: withSheet(view, range), seriesIn: series }, title.trim())], 'Add a chart') && view.panel !== 'drawing') view.openPanel('drawing') }
-  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={readSpot(range)?.box === undefined} onPress={go} /></>}>
-    <div className="ao-stack"><Entry says="Cells with the labels and the numbers" value={range} onChange={setRange} /><div className="ao-pair"><Chosen says="Kind" value={kind} options={chartKinds.map((value) => ({ value, says: chartKindNames[value] }))} onChoose={setKind} /><Chosen says="Each series is in" value={series} options={[{ value: 'rows', says: 'A row' }, { value: 'columns', says: 'A column' }]} onChoose={setSeries} /></div><Entry says="Title" value={title} hint="Revenue grew every year" onChange={setTitle} />{numbers ? null : <p className="ao-quiet">There are no numbers in these cells yet</p>}</div>
+  const [bounds, setBounds] = useState(''), [count, setCount] = useState('5')
+  const snapshot = kind === 'histogram' || kind === 'pareto'
+  const bins = bounds.trim() === '' ? Number(count) : bounds.split(',').map((b) => b.trim() === '' ? Number.NaN : Number(b))
+  const area = readSpot(range)?.box
+  const bad = area === undefined || snapshot && (area.fromColumn !== area.toColumn && area.fromRow !== area.toRow || !validBins(bins))
+  const go = (): void => {
+    const row = box.fromRow, column = Math.min(view.ground.columns, box.toColumn + 2)
+    const on = addressOfBox(view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), source = withSheet(view, range)
+    const edit = snapshot ? addChart(on, kind === 'histogram' ? 'column' : 'combo', { series: [{ values: source }] }, title.trim(), bins) : addChart(on, kind, { range: source, seriesIn: series }, title.trim())
+    close(view)
+    if (view.drawings.making([edit], 'Add a chart') && view.panel !== 'drawing') view.openPanel('drawing')
+  }
+  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={bad} onPress={go} /></>}>
+    <div className="ao-stack">
+      <Entry says={snapshot ? 'Sample cells' : 'Cells with the labels and the numbers'} value={range} onChange={setRange} />
+      <Chosen says="Kind" value={kind} options={[...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'histogram', says: 'Histogram' }, { value: 'pareto', says: 'Pareto' }]} onChoose={setKind} />
+      {snapshot ? <>
+        <p className="ao-quiet">Choose one row or column of numbers. The chart saves the counts at this moment. Later changes to the sample do not change it.</p>
+        <Entry says="Upper bounds" value={bounds} onChange={setBounds} hint="Optional, e.g. 0, 10, 25" />
+        {bounds.trim() === '' ? <Entry says="Number of bins" kind="number" value={count} onChange={setCount} /> : <p className="ao-quiet">Each bin includes its upper bound. The last bin counts everything above the final bound.</p>}
+        {bad ? <p role="alert">Use one row or column and 1 to 512 bins or up to 511 increasing upper bounds.</p> : null}
+      </> : <Chosen says="Each series is in" value={series} options={[{ value: 'rows', says: 'A row' }, { value: 'columns', says: 'A column' }]} onChoose={setSeries} />}
+      <Entry says="Title" value={title} hint="Revenue grew every year" onChange={setTitle} />
+      {numbers ? null : <p className="ao-quiet">There are no numbers in these cells yet</p>}
+    </div>
   </Question>
 }
