@@ -9,8 +9,8 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, idIn } from './test-office.ts'
 
 const formulas = ['=EVEN(A1)', '=ODD(A1)', '=CEILING.PRECISE(A1,2)', '=FLOOR.PRECISE(A1,2)', '=ISO.CEILING(A1,2)', '=RADIANS(A1)', '=DEGREES(A1)', '=SQRTPI(A1)'] as const
-const original = [6, 5, 6, 4, 6, expect.closeTo(0.07504915783575616, 13), expect.closeTo(246.37185190625398, 11), expect.closeTo(3.6754385330782107, 13)]
-const updated = [-6, -5, -4, -6, -4, expect.closeTo(-0.07504915783575616, 13), expect.closeTo(-246.37185190625398, 11), '#NUM!']
+const original = [6, 5, 6, 4, 6, expect.closeTo(0.07504915783575616, 13), expect.closeTo(246.37185190625397, 11), expect.closeTo(3.6754385330782107, 13)]
+const updated = [-6, -5, -4, -6, -4, expect.closeTo(-0.07504915783575616, 13), expect.closeTo(-246.37185190625397, 11), '#NUM!']
 function accepted<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw new Error(result.message)
   return result
