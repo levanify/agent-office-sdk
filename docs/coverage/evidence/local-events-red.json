@@ -1,0 +1,11 @@
+{
+  "id": "SDK-LOCAL-EVENTS",
+  "kind": "red",
+  "build": "5d5672bf77a491124007eb3b404469ee5eb53827",
+  "run": "event-red",
+  "fixture": "Workbook observer initiates undo and redo inside the callback",
+  "expected": "expected [ 'redo 3', 'undo 2', 'edit 1' ]",
+  "actual": "AssertionError: expected [ 'redo 3', 'undo 2', 'edit 1' ] to deeply equal [ 'edit 1', 'undo 2', 'redo 3' ]",
+  "file": "packages/checks/src/engines/session-notifications.test.ts",
+  "title": "U01 sends a workbook revision before a nested undo and redo [cap:SDK-LOCAL-EVENTS]"
+}
