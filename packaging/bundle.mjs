@@ -1,16 +1,23 @@
 import { execFile } from 'node:child_process'
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
+import { parseArgs, promisify } from 'node:util'
+import { localTag, version } from './image-tag.mjs'
 
-const run = promisify(execFile), here = fileURLToPath(new URL('.', import.meta.url)), out = join(here, 'dist'), version = '0.1.0', images = [`office-server:${version}`, `office-tools:${version}`, 'postgres:16']
+const { values } = parseArgs({ options: { tag: { type: 'string' } } })
+const tag = localTag(values.tag)
+
+const run = promisify(execFile), here = fileURLToPath(new URL('.', import.meta.url)), out = join(here, 'dist'), images = [`office-server:${tag}`, `office-tools:${tag}`, 'postgres:16']
 const kinds = await Promise.all(images.map(async (image) => (await run('docker', ['image', 'inspect', '--format', '{{.Architecture}}', image])).stdout.trim())), [cpu] = kinds
 if (kinds.some((kind) => kind !== cpu)) throw new Error(`The images are for different computers: ${images.map((image, i) => `${image} for ${kinds[i]}`).join(', ')}. Pull postgres:16 with --platform linux/${cpu}`)
-const name = `office-${version}-${cpu}`, folder = join(out, name), archive = join(out, `${name}.tar.gz`)
+const name = `office-${tag}-${cpu}`, folder = join(out, name), archive = join(out, `${name}.tar.gz`)
 await rm(folder, { recursive: true, force: true })
 await mkdir(join(folder, 'settings'), { recursive: true })
-for (const file of ['compose.yaml', 'start.sh', 'backup.sh', 'restore.sh']) await cp(join(here, 'container', file), join(folder, file))
+const compose = await readFile(join(here, 'container/compose.yaml'), 'utf8')
+const selected = compose.replaceAll('office-server:' + version, images[0]).replaceAll('office-tools:' + version, images[1])
+await writeFile(join(folder, 'compose.yaml'), selected)
+for (const file of ['start.sh', 'backup.sh', 'restore.sh']) await cp(join(here, 'container', file), join(folder, file))
 for (const file of ['try.mjs', 'tried.mjs', 'talk.mjs', 'signing-key.mjs']) await cp(join(here, file), join(folder, 'tools', file))
 await cp(join(here, '../docs/guide'), join(folder, 'guide'), { recursive: true })
 await cp(join(here, '../LICENSE'), join(folder, 'LICENSE'))

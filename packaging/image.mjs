@@ -5,12 +5,12 @@ import { createPublicKey } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
+import { localTag, version } from './image-tag.mjs'
 import { script } from './compile.mjs'
 
 const run = promisify(execFile), out = fileURLToPath(new URL('./dist/', import.meta.url)), from = fileURLToPath(new URL('./container/', import.meta.url)), stage = join(out, 'image')
 const { values } = parseArgs({ options: { tag: { type: 'string' }, platform: { type: 'string', default: `linux/${process.arch === 'x64' ? 'amd64' : process.arch}` }, 'licence-key': { type: 'string' }, offline: { type: 'boolean', default: false }, 'without-pictures': { type: 'boolean', default: false } } })
-const cpu = { 'linux/arm64': 'arm64', 'linux/amd64': 'x64' }[values.platform], names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'], version = '0.1.0', tag = values.tag ?? version, image = `office-server:${tag}`, tools = `office-tools:${tag}`
-if (!/^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$/.test(tag)) throw new Error('Choose a valid local image tag')
+const cpu = { 'linux/arm64': 'arm64', 'linux/amd64': 'x64' }[values.platform], names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'], tag = localTag(values.tag), image = `office-server:${tag}`, tools = `office-tools:${tag}`
 if (cpu === undefined) throw new Error(`There is no image for ${values.platform}. Choose linux/arm64 or linux/amd64`)
 const aloud = async (command, args, cwd) => { const [code] = await once(spawn(command, args, { cwd, stdio: 'inherit' }), 'close'); if (code !== 0) throw new Error(`${command} ${args[0]} did not succeed`) }
 
