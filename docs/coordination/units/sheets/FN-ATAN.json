@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "612761e35345ffdf59c3bfd966707710fa6f3bf51abbd9e20f1aa19ecebe2e79"
+      "digest": "e0c6a9886fe75df672489e2b7803d7afaba0eeacb57531976421b848260a23d4"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "05639792aa0fd9f529700dac983af51f5026cc63a9df689fbafde3cfa1e31d8b"
+      "digest": "ba9d9e142d2290be89c018dfc21831a50ed70306fbbccd04c06826e23599e80d"
     },
     {
       "path": "packages/sheet/src/formulas/maths/atan.ts",
@@ -21,13 +21,13 @@
     },
     {
       "path": "packages/sheet/src/values/complex-number.ts",
-      "digest": "996c7673531ab74b4bf710a4debfa6c062e0b3de1a24bb3f6c2f0cd1e38abfd3"
+      "digest": "e4f07a4ed5264473218fe557cb045deb52f7d705c67c4c4620299b85b516daf3"
     }
   ],
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "ee4d1bc2738f94c70b323a19bc7edcb5199f09d5f2aad75285d75b416a89040c",
+      "digest": "2240aae668d6260094d9933be0883eb67541fdf81511f2cc374aacc21fa0218b",
       "title": "N05 compares ATAN with independent radian values [cap:FN-ATAN]",
       "covers": [
         "behavior",
@@ -94,7 +94,7 @@
     "title": "N05 compares ATAN with independent radian values [cap:FN-ATAN]",
     "assertion": "ATAN(-1): expected null to be -0.785398163397 // Object.is equality"
   },
-  "build": "285256d42e22a5abbc167aa49a8c6b4169b79345",
+  "build": "f2a79087c2122b1fa39d37562771c7ecdd3824a8",
   "results": [
     "Nine selected tests failed before registration and passed after.",
     "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
@@ -124,5 +124,15 @@
     "EDITOR-FORMULAS"
   ],
   "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
-  "implementationBuild": "ebc4cb4477a2ac1f84bc9ad43134535b21a969e7"
+  "implementationBuild": "ebc4cb4477a2ac1f84bc9ad43134535b21a969e7",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  }
 }

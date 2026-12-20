@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "1552857039919b7d2351c0d09539abb30881deb3657ed55b078704a9cdb35bcb"
+      "digest": "e0c6a9886fe75df672489e2b7803d7afaba0eeacb57531976421b848260a23d4"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "2faecaa6e7378b9dfb7f82d9e323f6f233cca889f9a3bc029e047328d0401ff1"
+      "digest": "ba9d9e142d2290be89c018dfc21831a50ed70306fbbccd04c06826e23599e80d"
     },
     {
       "path": "packages/sheet/src/formulas/maths/asinh.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "a12abe8dc28634e0a41951a4beafbe5320794aa4a6b02597f3fed5e58a3b3fee",
+      "digest": "2240aae668d6260094d9933be0883eb67541fdf81511f2cc374aacc21fa0218b",
       "title": "N05 checks ASINH against independent hyperbolic values [cap:FN-ASINH]",
       "covers": [
         "behavior",
@@ -32,7 +32,7 @@
     },
     {
       "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
-      "digest": "c367deb08573ceae3d9a93ab6ef41d68ed64dbb4f1ce5e56bc1ec644718b16e6",
+      "digest": "2d1a2c0edbdaacf57026acae73c749f6e5ce308133d53cd9adeb7c60312c37c1",
       "title": "N05 recalculates hyperbolic results on XLSX reopen [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
       "covers": [
         "behavior",
@@ -47,7 +47,7 @@
     },
     {
       "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
-      "digest": "c367deb08573ceae3d9a93ab6ef41d68ed64dbb4f1ce5e56bc1ec644718b16e6",
+      "digest": "2d1a2c0edbdaacf57026acae73c749f6e5ce308133d53cd9adeb7c60312c37c1",
       "title": "N05 T16 deduplicates concurrent hyperbolic edits in an independent copy [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
       "covers": [
         "behavior",
@@ -90,7 +90,7 @@
     "title": "N05 checks ASINH against independent hyperbolic values [cap:FN-ASINH]",
     "assertion": "ASINH(-30): expected null to be -4.09462222433 // Object.is equality"
   },
-  "build": "ddeb67e9f2aeadba67e4ac7d20a8b032150e6bec",
+  "build": "f2a79087c2122b1fa39d37562771c7ecdd3824a8",
   "results": [
     "14 focused failures before registration then 14 passing cases. All 799 tests passed without a title filter. Server types passed. After replacing Math.LN2 with the core logarithm the 14 selected tests and focused lint passed."
   ],
@@ -116,5 +116,17 @@
     "SDK-FORMULAS",
     "EDITOR-FORMULAS"
   ],
-  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "implementationBuild": "ddeb67e9f2aeadba67e4ac7d20a8b032150e6bec",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  }
 }
