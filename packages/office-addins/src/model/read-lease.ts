@@ -42,7 +42,7 @@ export function access(provider: HostProvider, editing: boolean) {
       && next.now >= initial.now && next.now < expires
     return active
   }
-  return { live, instance: initial.instance, revoke() { active = false } }
+  return { live, instance: initial.instance, selection: initial.selection, revoke() { active = false } }
 }
 
 export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () => Promise<T | Refusal>, operations: ReadonlyMap<string, (source: T) => V | Refusal>): ReadLease<V> | Refusal {

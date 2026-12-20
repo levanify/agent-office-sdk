@@ -83,7 +83,7 @@ export function ownership(runtime: ExcelRuntime, supported: boolean, writable: (
       const change = parsed.data
       const { instance, sheet, id } = change.expected
       const key = 'AgentOffice.title.' + JSON.stringify([sheet, id])
-      return editLease<ChartResult>(provider, change, instance, async (live) => {
+      return editLease<ChartResult>(provider, { ...change, selection: id }, instance, async (live) => {
         const check = () => compatible(change.expected, provider.inspect({ instance, sheet, id })) && writable() && live()
         if (!check()) return unsupported()
         if (busy.has(key)) return uncertain()
