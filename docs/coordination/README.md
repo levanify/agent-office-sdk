@@ -1,5 +1,7 @@
 # Parallel integration
 
+Follow the [integration cycle](cycle.md) at every handoff. Only active workstreams participate in a round.
+
 Main coordinates local development from 4a7d7bcc. The [baseline](baseline.json) identifies the exact inputs. The original CSV matches the supplied 406 rows byte for byte. Plan line 48 points to the checked-in release record. Other differences are trailing whitespace. The separate chart plan's Appendix C and G content is included in the frozen plan. No baseline rating implies live verification.
 
 The [registry](owners.json) assigns exactly one primary and named contributors per ID. M04 requires an exact match against the original capability rows and expanded specification IDs. Refuse omissions, unknown or duplicate IDs, invalid owners and repeated contributors, including self-contribution. Keep the two inventories separate. New scope enters the registry before product work. A contributor cannot mark another owner's item complete.
