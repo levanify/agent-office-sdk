@@ -1,0 +1,20 @@
+# Bun 1.5 qualification
+
+All migration work inherits M04, M07 and the release reliability gates. Work on the dedicated branch from verified local main `3d47d81c67543302c08b29ca29452f164d405720`. Keep the feature workstreams idle until migration and main verification pass. Do not publish packages, deploy, modify existing reference results or sign off owner or native Office decisions.
+
+## Baseline
+
+Both clean development runs used one test worker. Combined verification took 50 minutes 55 seconds and main verification took 54 minutes 49 seconds including setup. Sampled process tree RSS reached approximately 3,207 and 2,964 MiB respectively. Sampling every five seconds includes test browsers, compilation and the coordinator, excludes the database service and can miss short peaks. Measure the same way after migration. Each run passed the same 8,002 cases in 913 files. The [baseline inventory](test-inventory.json) records the relative file, exact enclosing suites and case name in order. Duplicate registrations count separately. The speed suite remains a separate mandatory release step.
+
+## M04 and M07 — BUN-TEST
+
+The operator and the verification agent must be able to enumerate, select and run the same suites from a clean checkout using only Bun. Discover product and app tests, runnable case modules and the separate speed group. Keep the reviewed helper content checks. Validate worker counts, cap expensive runs, use separate globals and module registries for each test file, preserve the 30 second default and all explicit timeouts. Do not load environment files or install missing dependencies while executing tests. Keep temporary files outside the checkout and remove them on success or failure.
+
+Accept only a complete run with a successful process exit and a matching report. Preserve case identity through nested suites, duplicate titles, non-ASCII characters and XML escapes. Reject unknown paths, absent tests, empty suites, inconsistent counts, errors, skipped tests, failed attempts, malformed or truncated data and stale output. Additions cannot replace lost tests. Pass the exact per-case results to the expanded, release and first-failure checks. Never copy host properties or secrets into receipts. Compare case inventories independently of execution order.
+
+## Remaining migration contracts
+
+* BUN-BUILD covers a frozen workspace install, explicit trusted scripts, strict compiler projects, custom lint, native bundling, declarations, archives, compiled distribution and installation from built artifacts. Verify a fresh consumer with no Node or pnpm executable available.
+* BUN-SERVER covers the HTTP and WebSocket lifecycle, authorization and isolation, database transactions and migrations, retries and recovery. Preserve public typed refusals and integrity of stored artifacts. Check the same SDK, HTTP, MCP and browser cases.
+* BUN-WORKER requires an enforced memory ceiling per isolated worker including external allocations, task and startup deadlines, typed exhaustion, queue fairness and recovery after termination. Do not rely on ignored thread resource limits. Verify normal results and over-budget tasks in isolated processes before cutover.
+* BUN-RELEASE covers all existing gates, CI, build and deployment definitions, measured performance, resource cleanup and customer package checks. Keep native Office, reference, licensing and owner holds visible. No dual runtime is required.
