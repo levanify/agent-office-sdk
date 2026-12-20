@@ -2,7 +2,7 @@ import type { NativeObject } from './ownership.ts'
 import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
-import { frozen, refuse, type Refusal } from '@office/core'
+import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { Selection, Value, Cell } from '../model/selection.ts'
 import { z } from 'zod'
 
@@ -50,7 +50,8 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
   const sheet = range.worksheet
   range.load('address,rowIndex,columnIndex,rowCount,columnCount')
   sheet.load('id,name')
-  await sync()
+  const bounds = await sync()
+  if (isRefusal(bounds)) return bounds
   const dimensions = z.object({
     rowCount: z.int().positive(), columnCount: z.int().positive(), rowIndex: z.int().nonnegative(), columnIndex: z.int().nonnegative(),
     address: z.string().min(1),
@@ -66,7 +67,8 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
   for (const row of rows) row.load('rowHidden')
   for (const column of columns) column.load('columnHidden')
   range.load('values,text,numberFormat,formulas,valueTypes')
-  await sync()
+  const contents = await sync()
+  if (isRefusal(contents)) return contents
   const matrix = <T>(item: z.ZodType<T>) => z.array(z.array(item).length(columnCount)).length(rowCount)
   const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()])
   const data = z.object({
@@ -91,16 +93,20 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
     fields: fieldsOf(cells), rows: cells, shown: text, hiddenRows: hiddenRows.data, hiddenColumns: hiddenColumns.data })
 }
 
+const tableText = z.string().min(1).max(255).refine((value) => value === value.trim())
 const table = z.object({
-  id: z.string().trim().min(1).max(255), name: z.string().trim().min(1).max(255), showHeaders: z.boolean(), showTotals: z.boolean(),
+  id: tableText, name: tableText, showHeaders: z.boolean(), showTotals: z.boolean(),
 })
 
 export async function tableAt(selection: SelectedRange, sync: () => Promise<unknown>) {
   const missing = refuse('unsupported', 'Read a plain selection. Whole tables require ExcelApi 1.9.')
   if (typeof selection.getTables !== 'function') return missing
   const tables = selection.getTables(false)
-  tables.load('items/id,items/name,items/showHeaders,items/showTotals')
-  await sync()
+  const load = async () => {
+    tables.load('items/id,items/name,items/showHeaders,items/showTotals')
+    await sync()
+  }
+  await load()
   const match = tables.items[0]
   if (!match || tables.items.length !== 1) return refuse('invalid', 'Select cells in exactly one table.')
   const parsed = table.safeParse(match)
@@ -108,7 +114,15 @@ export async function tableAt(selection: SelectedRange, sync: () => Promise<unkn
   const { id, name, showHeaders, showTotals } = parsed.data
   if (!showHeaders || showTotals) return refuse('unsupported', 'Select a plain range with headers and without the totals row.')
   if (typeof match.getRange !== 'function') return missing
-  return { range: match.getRange(), table: { id, name } }
+  const verify = async () => {
+    await load()
+    const now = table.safeParse(tables.items[0])
+    if (tables.items.length !== 1 || !now.success || now.data.id !== id || now.data.name !== name || !now.data.showHeaders || now.data.showTotals) {
+      return refuse('changed_since', 'The table changed during the read. Review it again.')
+    }
+    return undefined
+  }
+  return { range: match.getRange(), table: { id, name }, verify }
 }
 
 export const tableStorage = () => refuse('unsupported', 'Read the exact range directly for a saved binding or managed worksheet drawing.')

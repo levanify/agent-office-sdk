@@ -75,7 +75,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         const target = wholeTable ? await tableAt(selected, () => context.sync()) : undefined
         if (isRefusal(target)) return target
         const range = target?.range ?? selected
-        const selection = await readRange(range, () => context.sync())
+        const selection = await readRange(range, target?.verify ?? (() => context.sync()))
         if (isRefusal(selection)) return selection
         return perform(target ? frozen({ ...selection, table: target.table }) : selection, range, context)
       })
