@@ -39,3 +39,44 @@ export function binomialInterval(desk: Desk, trials: number, p: number, first: n
 export function binomialProbability(desk: Desk, successes: number, trials: number, p: number, cumulative: boolean) {
   return binomialInterval(desk, trials, p, cumulative ? 0 : successes, successes)
 }
+
+function decimalRatio(value: number) {
+  const [coefficient = '', power] = value.toExponential().split('e')
+  const digits = coefficient.replace('.', '')
+  return { top: BigInt(digits), bottom: BigInt('1' + '0'.repeat(digits.length - 1 - Number(power))) }
+}
+
+function exactThreshold(desk: Desk, n: number, p: number, area: number) {
+  const { top, bottom } = decimalRatio(p), rank = decimalRatio(area)
+  const miss = bottom - top
+  let mass = rank.bottom, remaining = rank.top
+  for (let i = 0; i < n; i++) {
+    desk.spend(1)
+    mass *= miss
+    remaining *= bottom
+  }
+  for (let k = 0; k < n; k++) {
+    desk.spend(1)
+    remaining -= mass
+    if (remaining <= 0n) return k
+    mass = mass * BigInt(n - k) * top / (BigInt(k + 1) * miss)
+  }
+  return n
+}
+
+export function binomialThreshold(desk: Desk, trials: number, p: number, area: number) {
+  const n = Math.trunc(trials)
+  if (trials < 0 || !Number.isSafeInteger(n) || p <= 0 || p >= 1 || area <= 0 || area >= 1) return failures.number
+  if (n <= 64) return exactThreshold(desk, n, p, area)
+  const upper = area > 0.5, target = upper ? complement(area) : area
+  let low = 0, high = n
+  while (low < high) {
+    desk.spend(1)
+    const middle = low + Math.floor((high - low) / 2)
+    const tail = upper ? binomialInterval(desk, n, p, middle + 1, n) : binomialInterval(desk, n, p, 0, middle)
+    if (typeof tail !== 'number') return tail
+    if (upper ? tail <= target : tail >= target) high = middle
+    else low = middle + 1
+  }
+  return low
+}

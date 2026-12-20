@@ -154,6 +154,8 @@ export const functionHelp = {
   CHITEST: ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
   'BETA.INV': ['probability, alpha, beta, [A], [B]', 'Inverse cumulative beta probability on a chosen interval'],
   BETAINV: ['probability, alpha, beta, [A], [B]', 'Inverse cumulative beta probability on a chosen interval'],
+  'BINOM.INV': ['trials, probability_s, alpha', 'First success count whose cumulative probability reaches alpha'],
+  CRITBINOM: ['trials, probability_s, alpha', 'First success count whose cumulative probability reaches alpha'],
   'BINOM.DIST': ['number_s, trials, probability_s, cumulative', 'Binomial probability for exactly or at most the chosen number of successes'],
   BINOMDIST: ['number_s, trials, probability_s, cumulative', 'Binomial probability for exactly or at most the chosen number of successes'],
   'BINOM.DIST.RANGE': ['trials, probability_s, number_s, [number_s2]', 'Probability of an inclusive range of success counts'],
