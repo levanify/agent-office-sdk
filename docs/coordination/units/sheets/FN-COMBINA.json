@@ -207,13 +207,6 @@
     "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
     "assertion": "COMBINA(0,0): expected null to be 1 // Object.is equality"
   },
-  "requestedSharedEdit": {
-    "fixture": {
-      "path": "packages/checks/src/server/native-counts.data.ts",
-      "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
-    },
-    "reason": "The direct import of native-counts.data.ts cannot be recorded in fixturesOf until main supports this module spelling. Keep the exact protected content and importer."
-  },
   "sync": {
     "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
     "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
@@ -234,7 +227,12 @@
       "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
     }
   ],
-  "preflightPending": [
-    "native-counts.data.ts requires factory support"
-  ]
+  "fixtureSync": {
+    "build": "fc0d84697e738e7d0850ebeb94e48c699483e173",
+    "factory": "c154ce951949731125b52caa83b9c996237e5546",
+    "tests": "Rechecked all 288 counts before and after XLSX re-import with the merged workbook rollback logic.",
+    "logs": [
+      ".local/evidence/rollback-regression.log"
+    ]
+  }
 }
