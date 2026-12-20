@@ -80,5 +80,15 @@
   "dependencies": [
     "Main to aggregate ParagraphStyleInput and discovery changes. Platform to verify HTTP and MCP."
   ],
-  "next": "Run the shared checks and compare the layout with Word."
+  "next": "Run the shared checks and compare the layout with Word.",
+  "regression": {
+    "build": "3a08f53e166a792b723c5be8ed4723b39a614152",
+    "updatedFiles": [
+      {
+        "file": "packages/doc/src/model/style-input.ts",
+        "digest": "ae01eb647a10933ef61ca8f05e26013a119552fa03ef520c89b50bec1f2d9e85"
+      }
+    ],
+    "result": "Both paragraph keep cases passed on the indent revision."
+  }
 }

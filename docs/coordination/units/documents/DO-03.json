@@ -1,0 +1,67 @@
+{
+  "id": "DO-03",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-03.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "ae01eb647a10933ef61ca8f05e26013a119552fa03ef520c89b50bec1f2d9e85"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/paragraph-indents.test.ts",
+      "title": "W01 sets a hanging indent while clearing first-line spacing in the same request [cap:DO-03]",
+      "digest": "e00e5069808c50c3283572262ca8448eaf5f695107af34f18b50b2b1be35c3d5",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "regression",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-indents.test.ts",
+      "title": "W01 clears only the named indent while keeping the opposite indent and the next paragraph [cap:DO-03]",
+      "digest": "e00e5069808c50c3283572262ca8448eaf5f695107af34f18b50b2b1be35c3d5",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-indents.test.ts",
+      "title": "W01 refuses invalid indent batches before publishing a new line origin [cap:DO-03]",
+      "digest": "e00e5069808c50c3283572262ca8448eaf5f695107af34f18b50b2b1be35c3d5",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "8e07a0e48a23f64f3b399483621a5161c5f8e5a8",
+  "assertion": "2 failed before. The first line began at x=50 instead of 35 when setting hanging with firstLine null, and 50 instead of 62 when clearing hanging alone. Invalid input case passed.",
+  "build": "3a08f53e166a792b723c5be8ed4723b39a614152",
+  "results": [
+    "3/3 focused, 64/64 across paragraph keeps, decoration paste, font ranges, changing text and pages. Focused lint and server types passed."
+  ],
+  "artifacts": [
+    "Left margin 20 pt with 30 pt indent. The first and following lines moved from [62,50] to [35,50]. Next paragraph stayed at 20. Stale edit refused. Undo and redo restored those origins.",
+    "word/document.xml held left 600 and hanging 300 twips with left alignment and no firstLine. DOCX reimport restored [35,50,20]."
+  ],
+  "limitations": [
+    "LTR plain paragraphs with explicit line breaks only. RTL, inherited list geometry, UI, HTTP, MCP, Word native, performance and full checks pending."
+  ],
+  "dependencies": [
+    "Main to aggregate, review nullable input correction and run native checks. Platform to verify transport and discovery."
+  ],
+  "next": "Verify RTL and numbered-list geometry and compare Word reopen."
+}
