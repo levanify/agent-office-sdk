@@ -6,8 +6,10 @@ import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, idIn } from './test-office.ts'
 
-it('W02 T16 accepts heading depths one through nine and rejects other depths in the response contract [cap:ACTION-FETCH] [cap:DO-16]', () => {
-  const accepts = (depth: number) => actions.fetch.reply.safeParse({ outline: [{ place: 'A', title: 'Heading', depth }] }).success
+it('W02 T16 checks integer depths one through nine in a complete document response [cap:ACTION-FETCH] [cap:DO-16]', () => {
+  const reply = { id: 'doc', type: 'document', what: 'outline', revision: 1, request: 'req', seen: 's', generation: 'g' }
+  expect(actions.fetch.reply.safeParse({ ...reply, outline: [{ place: 'A', title: 'Heading' }] }).success).toBe(true)
+  const accepts = (depth: number) => actions.fetch.reply.safeParse({ ...reply, outline: [{ place: 'A', title: 'Heading', depth }] }).success
   expect([0, 1, 2.5, 9, 10].map(accepts)).toEqual([false, true, false, true, false])
 })
 
