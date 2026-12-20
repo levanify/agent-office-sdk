@@ -1,7 +1,9 @@
 import { exponent, logarithm } from '@office/core'
 import { betaArea, betaCoordinates, inverseBetaLogOdds, logBetaKernel } from './beta-probability.ts'
 import type { Desk } from './desk.ts'
-import { failures } from './value.ts'
+import { sampleSpread } from './sample-spread.ts'
+import { numbersIn } from './samples.ts'
+import { failures, type Value } from './value.ts'
 
 function degrees(value: number) {
   const count = Math.trunc(value)
@@ -31,4 +33,19 @@ export function fQuantile(desk: Desk, area: number, numerator: number, denominat
   const odds = upper ? inverseBetaLogOdds(desk, area, second / 2, first / 2) : inverseBetaLogOdds(desk, area, first / 2, second / 2)
   if (typeof odds !== 'number') return odds
   return exponent(logarithm(second / first) + (upper ? -odds : odds))
+}
+
+export function compareVariances(desk: Desk, first: Value, second: Value) {
+  const left = numbersIn(desk, [first])
+  if ('error' in left) return left
+  const right = numbersIn(desk, [second])
+  if ('error' in right) return right
+  if (left.length < 2 || right.length < 2) return failures.zero
+  const one = sampleSpread(left), two = sampleSpread(right)
+  if (one.squares === 0 || two.squares === 0) return failures.zero
+  const logOdds = 2 * (logarithm(one.scale) - logarithm(two.scale)) + logarithm(one.squares / two.squares)
+  const a = (left.length - 1) / 2, b = (right.length - 1) / 2
+  const { x, y, logX, logY } = betaCoordinates(logOdds)
+  const base = logBetaKernel(a, b, x, y, logX, logY)
+  return betaArea(desk, a, b, x, y, base, 'both')
 }

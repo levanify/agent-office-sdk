@@ -166,6 +166,8 @@ export const functionHelp = {
   'F.INV': ['probability, deg_freedom1, deg_freedom2', 'Variance ratio for a given lower F probability'],
   'F.INV.RT': ['probability, deg_freedom1, deg_freedom2', 'Variance ratio for a given upper F probability'],
   FINV: ['probability, deg_freedom1, deg_freedom2', 'Variance ratio for a given upper F probability'],
+  'F.TEST': ['array1, array2', 'Two-tailed probability for a comparison of two sample variances'],
+  FTEST: ['array1, array2', 'Two-tailed probability for a comparison of two sample variances'],
   'F.DIST': ['x, deg_freedom1, deg_freedom2, cumulative', 'F density or probability up to a variance ratio'],
   'F.DIST.RT': ['x, deg_freedom1, deg_freedom2', 'F probability above a variance ratio'],
   FDIST: ['x, deg_freedom1, deg_freedom2', 'F probability above a variance ratio'],

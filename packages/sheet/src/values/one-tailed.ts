@@ -1,7 +1,8 @@
 import { compensatedSum } from './compensated-sum.ts'
 import type { Desk } from './desk.ts'
 import { normalBelow } from './normal.ts'
-import { numbersIn, sampleCenter, type Numbers } from './samples.ts'
+import { sampleSpread } from './sample-spread.ts'
+import { numbersIn, type Numbers } from './samples.ts'
 import { failures, type Value } from './value.ts'
 
 function* differences(numbers: Numbers, hypothesis: number, divisor: number) {
@@ -28,11 +29,7 @@ export function oneTailedTest(desk: Desk, input: Value, hypothesis: number, sigm
     return normalBelow((distance / sigma) * (divisor / Math.sqrt(n)))
   }
   if (n < 2) return failures.zero
-  const { origin, scale, middle } = sampleCenter(numbers)
-  const squares = compensatedSum(numbers, (x) => {
-    const d = (x - origin) / scale - middle
-    return d * d
-  })
+  const { origin, scale, middle, squares } = sampleSpread(numbers)
   if (squares === 0) return failures.zero
   const delta = hypothesis - origin
   const offset = Number.isFinite(delta) ? delta / scale : hypothesis / scale - origin / scale

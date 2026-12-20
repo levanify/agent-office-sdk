@@ -60,12 +60,13 @@ export function betaDistribution(desk: Desk, observation: number, a: number, b: 
   return betaArea(desk, a, b, x, y, base)
 }
 
-export function betaArea(desk: Desk, a: number, b: number, x: number, y: number, base = logBetaKernel(a, b, x, y)) {
-  if (a === b && x === y) return 0.5
+export function betaArea(desk: Desk, a: number, b: number, x: number, y: number, base = logBetaKernel(a, b, x, y), tails: 'lower' | 'both' = 'lower') {
+  if (a === b && x === y) return tails === 'both' ? 1 : 0.5
   const upper = x * (b + 1) > y * (a + 1)
   const factor = upper ? fraction(desk, b, a, y) : fraction(desk, a, b, x)
   if (typeof factor !== 'number') return factor
   const tail = Math.min(1, exponent(base + logarithm(factor) - logarithm(upper ? b : a)))
+  if (tails === 'both') return 2 * Math.min(tail, 1 - tail)
   return upper ? 1 - tail : tail
 }
 
