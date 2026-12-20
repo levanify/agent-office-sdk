@@ -24,7 +24,7 @@ async function contentsIn(from: string): Promise<string> {
   return print.digest('hex').slice(0, 16)
 }
 async function copyTo(folder: string): Promise<void> {
-  for (const part of [...parts, ...installed]) await cp(join(root, part), join(folder, part), { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE, filter: (path) => !isTest(path) && !/node_modules\/\.vite/.test(path) })
+  for (const part of [...parts, ...installed]) await cp(join(root, part), join(folder, part), { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE, filter: (path) => !isTest(path) && !/node_modules[\\/]\.(?:vite|contract)/.test(path) })
   await symlink(join(root, 'node_modules'), join(folder, 'node_modules'))
 }
 const isInUse = async (folder: string): Promise<boolean> => await unless('ENOENT', async () => { const now = new Date(); await utimes(folder, now, now); return true }) ?? false
