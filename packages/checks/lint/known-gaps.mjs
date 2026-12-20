@@ -14,7 +14,7 @@ export const knownGaps = [
   { name: 'K21 accepts pure engine models and confines Office calls to host adapters', accepted: [
     ...['board', 'table', 'pdf', 'office-addins'].map((name) => ['packages/' + name + '/src/model/point.ts', 'export const origin = 0']),
     ...['excel', 'powerpoint'].map((name) => ['packages/office-addins/src/' + name + '/adapter.ts', "import { id } from '../model/entry.ts'\nexport const origin = id"]),
-    ['packages/office-addins/src/editor/hooks/mount.ts', "import { openExcel } from '../../excel/excel.ts'\nexport const mount = (element: HTMLElement) => element.addEventListener('click', openExcel)"],
+    ['packages/office-addins/src/editor/hooks/mount.ts', "import { openExcel } from '../../excel/excel.ts'\nexport const mount = (element: HTMLElement) => element.replaceChildren(String(openExcel()))"],
     ['packages/office-addins/src/host/range.ts', 'export const range = (id: string) => id.trim()'],
     ['packages/office-addins/src/editor/pane.tsx', 'export const title = (name: string) => name.trim()'],
   ] },

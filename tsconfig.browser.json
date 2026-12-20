@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["es2025", "dom", "dom.iterable"], "jsx": "react-jsx" },
-  "include": ["packages/*/src/editor", "packages/react/src", "app/src/web"],
+  "include": ["packages/*/src/editor", "packages/office-addins/src/host", "packages/office-addins/src/public.ts", "packages/react/src", "app/src/web"],
   "exclude": ["**/*.cases.ts", "**/*.cases.tsx", "**/*.test.ts", "**/*.test.tsx"]
 }
