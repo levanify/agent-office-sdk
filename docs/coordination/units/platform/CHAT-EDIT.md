@@ -23,3 +23,7 @@ Depends on WORK-I1 and GROUP-U12, the server action registry and the relevant wo
 ## Existing files with qualified addresses
 
 Use the selected place as returned by the editor. A bare drawing ID and a qualified worksheet address have different meanings even when the sheet name starts with the drawing prefix. Read only the requested cells or chart. Preserve literal cell edits and title-only chart edits, reject a missing or ambiguous chart and verify that values outside the target stay unchanged. Run via the public chat stream on an authorized workbook with a renamed worksheet. Keep the current fetch budget, revision checks, file identity, permission checks and undo behavior.
+
+## Atomic revision check
+
+Use [ACTION-EDIT](ACTION-EDIT.md) with exactRevision true for selection replacements only. Preserve creation and existing scripted behavior. A person who edits a different cell after provider completion but before the server starts saving must see a reselection request. Never emit the proposed reply or a success card in that case. Keep the original revision, tokens and request. Use the existing bounded recheck for answers without edits. Validate the error code before presenting a conflict and do not relay server content to the provider. Require a fresh user decision after a refusal.
