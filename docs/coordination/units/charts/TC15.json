@@ -34,6 +34,14 @@
     {
       "path": "packages/draw/src/public.ts",
       "digest": "ceb20fccd42e35d49ace73a5e0fb6469a36bf2864b57f7bcbde6aa4e235d7ae7"
+    },
+    {
+      "path": "packages/deck/src/editor/dialogs.tsx",
+      "digest": "614b68db40697fc7f60d660c41038eb7496e945983b409529dd1cb0e0fa1be15"
+    },
+    {
+      "path": "packages/deck/src/editor/timeline-input.tsx",
+      "digest": "9b58a6f27c8fc517de4e740577b1f44f7ea3a8dab40c5ceed00374ba169cc7c8"
     }
   ],
   "tests": [
@@ -103,6 +111,25 @@
         "persist"
       ],
       "digest": "b4dce184f4f4f7f6a9e00debdac6c68e1784774bdacd07cc65edb54c520e30d2"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/timeline.test.ts",
+      "title": "D12 preserves pasted activity dates while moving the timeline window and replots the exported rows over MCP [cap:TC15]",
+      "digest": "b936bb5677b2903f0ee7401ab9e60ace0e3a13157ee64999f7d5b46c19ee76de",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "http",
+        "mcp",
+        "invalid",
+        "export",
+        "import",
+        "undo",
+        "redo",
+        "persist"
+      ],
+      "redCommit": "2e15c4ca31a51ec6c03c2249a0238b8f244a2ec6"
     }
   ],
   "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6",
@@ -112,14 +139,14 @@
   "results": "The five initial cases failed, then passed on the unchanged timeline file. A separate two-author case failed, then passed on the unchanged timeline-authors file. See .local/evidence/TC15-red.log, TC15-green.log, authors-red.log and authors-green.log.",
   "artifactEvidence": "Inserted an anchored timeline spanning a leap day. Inspected localized labels, visible native shapes, overlap and clipping on reopened PPTX files. Replotted a later month and restored the original period using full editor metadata. Clean and lower-role copies omitted the offscreen source. Both replay orders of concurrent groups preserved unique drawing numbers, package validation and reopened identities.",
   "limitations": [
-    "Replotting uses the saved data and a new group. Direct in-place calendar edits, native Office save and print, browser controls, workbook refresh, shading, brackets and fiscal dates remain open.",
-    "Main owns full integration, native checks and benchmarks."
+    "The editor adds a new group. Changing an existing group in place, workbook binding, fiscal dates, shading and brackets remain open. The paste field accepts unquoted, tab- or comma-delimited cells.",
+    "Main owns native PowerPoint save, presentation print evidence, large benchmarks and integrated verification."
   ],
   "dependencies": [
     "Draw calendar plan, D04 shape insertion, D08 shape identity, Decks clean projections and existing role checks.",
     "Main to aggregate partial evidence and run integrated checks."
   ],
-  "nextAction": "Add timeline controls to the Decks chart dialog and preserve the original task draft across date changes.",
+  "nextAction": "Main to refresh addShape discovery. Coordinate a dedicated timeline window edit with the shared edit trials. Continue native calendar controls.",
   "static": [
     "lint: no problems (21 own rules, and Oxlint)",
     "types server: no problems",
@@ -136,5 +163,25 @@
     "passed": 170,
     "failed": 0,
     "log": ".local/evidence/calendar-regression.log"
+  },
+  "dialogVerification": {
+    "redCommit": "2e15c4ca31a51ec6c03c2249a0238b8f244a2ec6",
+    "build": "bcdc42f2b0a35cb89ab762b945fdd8e34635e6a7",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/timeline.test.ts --maxWorkers=1",
+    "assertion": "Project timeline was absent from the chart chooser.",
+    "results": "Failed before implementation and passed on the unchanged test. Logs .local/evidence/calendar-ui-red.log and calendar-ui-green.log.",
+    "static": [
+      "lint: no problems (21 own rules, and Oxlint)",
+      "types server: no problems",
+      "types browser: no problems"
+    ],
+    "artifactEvidence": "Playwright checked a missing anchor, impossible leap date, malformed shape and duplicate ID before moving the window away and back. Retained tasks and anchors through switching chart kinds. Downloaded PPTX showed French February label, dates and full row IDs. Verified undo and redo, then replotted March via MCP without changing February."
+  },
+  "dialogRegression": {
+    "build": "bcdc42f2b0a35cb89ab762b945fdd8e34635e6a7",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/dialog-regression.log"
   }
 }
