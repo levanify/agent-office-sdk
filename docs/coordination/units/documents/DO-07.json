@@ -1,0 +1,164 @@
+{
+  "id": "DO-07",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-07.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/status-line.tsx",
+      "digest": "73937ee23b0fbd66483768d1d0745ef5e66e8e5372a02b8daaaf3d6f4b9fe3ad"
+    },
+    {
+      "path": "packages/doc/src/public.ts",
+      "digest": "0546994b9684213663942ef8be92f1a56b2104a69888f0add5c0720321f3fb78"
+    },
+    {
+      "path": "packages/doc/src/read/read-part.ts",
+      "digest": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+    },
+    {
+      "path": "packages/doc/src/read/statistics.ts",
+      "digest": "acba3dc4dbc98b590bd034d5a5a10f2c93280d06e96e42a9c326d42c3ab54eaa"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/count-cells.test.ts",
+      "title": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]",
+      "digest": "f9119aa34e0e0faab153309dcd83814f4cca4cadaf010b98e0b753f7c9723fb5",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/statistics.test.ts",
+      "title": "W08 counts punctuation, combining marks and a joined emoji in a multilingual selection [cap:DO-07]",
+      "digest": "9017e52c6a940b27b07a8dccba9459868ec7d7e46adb7af5681fd39d30214ddc",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/statistics.test.ts",
+      "title": "W01 includes notes only on request and never counts deleted words or drawing placeholders [cap:DO-07]",
+      "digest": "9017e52c6a940b27b07a8dccba9459868ec7d7e46adb7af5681fd39d30214ddc",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "undo",
+        "redo",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/statistics.test.ts",
+      "title": "W08 refuses offsets splitting a grapheme, invalid addresses and reversed selections [cap:DO-07]",
+      "digest": "9017e52c6a940b27b07a8dccba9459868ec7d7e46adb7af5681fd39d30214ddc",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
+  "assertion": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }. The range ending at table 1 B1 should contain three words and twelve characters.",
+  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "results": [
+    "Four failed before and four passed after on unchanged test files. 82/82 focused cases with prior font and decoration reads. Focused lint, engine, browser and server types passed."
+  ],
+  "artifacts": [
+    "Selected accent, punctuation, Japanese and joined emoji in a DOCX reimport yielded two words, eight graphemes and six non-space graphemes. A selection anchored by stable ID through B1 survived insertion of an earlier paragraph. A separate synthetic Chrome probe mounted StatusLine with a local viewer host and an exported and reopened DOCX. Clicking Selection, Document without notes and Document with notes gave word totals 2, 4, 6 and character totals 8, 12, 23."
+  ],
+  "limitations": [
+    "Public reader and isolated browser control verified. Full editor flow, wider locale comparisons, shared SDK session read schema, HTTP, MCP, discovery, native Office and large document performance pending. Existing notesIn normalizes note leading whitespace and materializes note entries."
+  ],
+  "dependencies": [
+    "Host supplies trusted locale segmenters. Main and platform to expose statistics queries on session and transport boundaries with server-supplied role, locale and revision."
+  ],
+  "next": "Exercise the installed SDK and integrated editor through authorized platform reads.",
+  "redTest": {
+    "file": "packages/doc/src/read/count-cells.test.ts",
+    "title": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]"
+  },
+  "originalRed": {
+    "redCommit": "3183e8453a7c94b4369d858edc547630aaf4f37c",
+    "assertion": "Undefined instead of two words, eight characters and six without spaces. A follow-up test commit made totalRow false explicit, removed a redundant optional chain and added the independent table range assertion. Expected counts are unchanged.",
+    "tests": [
+      {
+        "file": "packages/doc/src/read/statistics.test.ts",
+        "title": "W08 counts punctuation, combining marks and a joined emoji in a multilingual selection [cap:DO-07]",
+        "digest": "656456e1d1e4750fa4b1fd096b64e2e6ab7733d72c03fc9b2e82ef3db65ea8f3",
+        "covers": [
+          "behavior",
+          "boundary",
+          "sdk",
+          "export",
+          "import"
+        ]
+      },
+      {
+        "file": "packages/doc/src/read/statistics.test.ts",
+        "title": "W01 includes notes only on request and never counts deleted words or drawing placeholders [cap:DO-07]",
+        "digest": "656456e1d1e4750fa4b1fd096b64e2e6ab7733d72c03fc9b2e82ef3db65ea8f3",
+        "covers": [
+          "behavior",
+          "permissions",
+          "isolation",
+          "undo",
+          "redo",
+          "sdk"
+        ]
+      },
+      {
+        "file": "packages/doc/src/read/statistics.test.ts",
+        "title": "W08 refuses offsets splitting a grapheme, invalid addresses and reversed selections [cap:DO-07]",
+        "digest": "656456e1d1e4750fa4b1fd096b64e2e6ab7733d72c03fc9b2e82ef3db65ea8f3",
+        "covers": [
+          "invalid",
+          "boundary"
+        ]
+      }
+    ]
+  },
+  "redProof": {
+    "id": "DO-07",
+    "commit": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
+    "file": "packages/doc/src/read/count-cells.test.ts",
+    "title": "W08 counts a stable paragraph range ending inside a table and excludes a trailing note [cap:DO-07]",
+    "assertion": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }",
+    "run": {
+      "log": ".local/evidence/DO-07-cells-red.log",
+      "digest": "f04c28ad61b18ec2e8e9ae4ccf663134de0064926a118dd196db5567863bde71",
+      "started": "18:00:58",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/doc/src/read/statistics.test.ts",
+        "packages/doc/src/read/count-cells.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
+    "sourceDigests": {
+      "packages/doc/src/editor/status-line.tsx": "73937ee23b0fbd66483768d1d0745ef5e66e8e5372a02b8daaaf3d6f4b9fe3ad",
+      "packages/doc/src/public.ts": "0c9b5d949983c5c0c9e0eb1b2c761369b368b1abfe2fa3b9c14eedac807e074f",
+      "packages/doc/src/read/read-part.ts": "dea07eed26c3216f7ff6ca4b24b7d7d5f72a18cca930652650e94c2f3e59c030",
+      "packages/doc/src/read/statistics.ts": "acba3dc4dbc98b590bd034d5a5a10f2c93280d06e96e42a9c326d42c3ab54eaa"
+    },
+    "testDigests": {
+      "packages/doc/src/read/count-cells.test.ts": "f9119aa34e0e0faab153309dcd83814f4cca4cadaf010b98e0b753f7c9723fb5",
+      "packages/doc/src/read/statistics.test.ts": "9017e52c6a940b27b07a8dccba9459868ec7d7e46adb7af5681fd39d30214ddc"
+    }
+  },
+  "regression": {
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+  }
+}

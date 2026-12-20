@@ -8,7 +8,7 @@ import { textIn } from './stretch-edits.ts'
 import { cellsIn, tableAround } from './table-places.ts'
 
 export type { Look }
-const plainParagraph: Readonly<ParagraphLook> = { align: 'left', style: undefined, list: undefined, level: 1, before: 0, after: 0, line: 1, indent: 0, firstLine: 0, rightToLeft: false, keepNext: false, keepLines: false, newPage: false, fill: undefined, heading: undefined }
+const plainParagraph: Readonly<ParagraphLook> = { align: 'left', style: undefined, list: undefined, level: 1, before: 0, after: 0, line: 1, indent: 0, firstLine: 0, rightToLeft: false, widows: true, keepNext: false, keepLines: false, newPage: false, fill: undefined, heading: undefined }
 
 export class LookReader {
   #key: readonly unknown[] = []

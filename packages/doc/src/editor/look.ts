@@ -11,7 +11,7 @@ import type { InTable } from './table-places.ts'
 export interface TextLook { readonly font: string; readonly size: number; readonly bold: boolean; readonly italic: boolean; readonly underline: boolean; readonly strike: boolean; readonly raised: 'super' | 'sub' | undefined; readonly capitals: 'all' | 'small' | undefined; readonly spacing: number; readonly colour: string; readonly highlight: string | undefined; readonly link: string | undefined }
 export interface ParagraphLook {
   readonly align: 'left' | 'centre' | 'right' | 'justified' | 'distributed'; readonly style: string | undefined; readonly list: 'bullet' | 'numbers' | undefined; readonly level: number; readonly before: number; readonly after: number; readonly line: number | { readonly points: number }
-  readonly indent: number; readonly firstLine: number; readonly rightToLeft: boolean; readonly keepNext: boolean; readonly keepLines: boolean; readonly newPage: boolean; readonly fill: string | undefined; readonly heading: number | undefined
+  readonly indent: number; readonly firstLine: number; readonly rightToLeft: boolean; readonly widows: boolean; readonly keepNext: boolean; readonly keepLines: boolean; readonly newPage: boolean; readonly fill: string | undefined; readonly heading: number | undefined
 }
 export interface Look { readonly version: number; readonly block: string; readonly words: string; readonly text: TextLook; readonly paragraph: ParagraphLook; readonly table: InTable | undefined; readonly where: 'body' | 'edge' | 'note'; readonly section: number; readonly picture: string | undefined; readonly chart: boolean; readonly chosen: boolean; readonly canEdit: boolean; readonly canSay: boolean }
 
@@ -36,6 +36,6 @@ export function paragraphLookOf(doc: DocReader, block: string, { format, style }
   const id = readBlockId(block), label = id === undefined ? undefined : doc.label(id)
   return {
     align: alignments[format.align], style: style === undefined ? undefined : styleSays(doc.formatting.sheet.style(style)?.name ?? style), list: label === undefined ? undefined : /[\p{L}\p{N}]/u.test(label.text) && label.level.format !== 'bullet' ? 'numbers' : 'bullet', level: (format.list?.level ?? 0) + 1, before: format.before, after: format.after,
-    line: format.lineRule === 'auto' ? Math.round(format.line * 100) / 100 : { points: format.line }, indent: format.left, firstLine: format.first, rightToLeft: format.rightToLeft, keepNext: format.keepNext, keepLines: format.keepLines, newPage: format.pageBreakBefore, fill: format.fill, heading: format.outline === undefined ? undefined : format.outline + 1,
+    line: format.lineRule === 'auto' ? Math.round(format.line * 100) / 100 : { points: format.line }, indent: format.left, firstLine: format.first, rightToLeft: format.rightToLeft, widows: format.widows, keepNext: format.keepNext, keepLines: format.keepLines, newPage: format.pageBreakBefore, fill: format.fill, heading: format.outline === undefined ? undefined : format.outline + 1,
   }
 }
