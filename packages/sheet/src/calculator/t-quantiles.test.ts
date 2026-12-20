@@ -6,7 +6,7 @@ it('N05 compares T.INV with independent Student t quantile references [cap:FN-T_
   for (const [formula, reference] of tquantileExamples['T.INV']) {
     const actual = resultOfFormula(formula)
     expect(actual, formula).toBeTypeOf('number')
-    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(reference * 1e-12)
+    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(Math.abs(reference) * 1e-12)
   }
 })
 
@@ -14,7 +14,7 @@ it('N05 compares T.INV.2T with independent Student t quantile references [cap:FN
   for (const [formula, reference] of tquantileExamples['T.INV.2T']) {
     const actual = resultOfFormula(formula)
     expect(actual, formula).toBeTypeOf('number')
-    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(reference * 1e-12)
+    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(Math.abs(reference) * 1e-12)
   }
 })
 
@@ -22,7 +22,7 @@ it('N05 compares TINV with independent Student t quantile references [cap:FN-TIN
   for (const [formula, reference] of tquantileExamples['TINV']) {
     const actual = resultOfFormula(formula)
     expect(actual, formula).toBeTypeOf('number')
-    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(reference * 1e-12)
+    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(Math.abs(reference) * 1e-12)
   }
 })
 
@@ -30,7 +30,7 @@ it('N05 compares CONFIDENCE.T with independent Student t quantile references [ca
   for (const [formula, reference] of tquantileExamples['CONFIDENCE.T']) {
     const actual = resultOfFormula(formula)
     expect(actual, formula).toBeTypeOf('number')
-    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(reference * 1e-12)
+    expect(Math.abs(Number(actual) - reference), formula).toBeLessThanOrEqual(Math.abs(reference) * 1e-12)
   }
 })
 
