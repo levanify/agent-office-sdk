@@ -8,7 +8,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | SH-01 through SH-30, SH-49 through SH-56, SH-61 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
+| Benchmark and additional | 281 + 125 | SH-01 through SH-56, SH-61 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
@@ -19,6 +19,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 | Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
 | Local SDK sessions and font measurement | 3 | SDK-LOCAL-EVENTS, SDK-LOCAL-BATCH and DRAW-FONT-METRICS track focused corrections separately from their parents. |
 | Formula discovery and entry | 3 | SDK-FORMULAS, EDITOR-FORMULAS and EDITOR-FORMULA-CARET link the catalog, editor and focus restoration. |
+| Blocked arrays | 1 | XLSX-SPILL-ERROR tracks native value metadata and dimensions under SH-38 and SH-39. |
 | Other | 78 | 60 work packages, six route contracts, four chat workflows and eight reliability gates. |
 
 ## Reproduction and evidence
@@ -35,7 +36,7 @@ At 2d1793f the workbook engine returned missing values for both Unicode function
 
 The [earlier calculations](README.md) still require the native sample gate and independent confirmation of DATEDIF, XIRR, TREND and CONCAT. Preserve the 251 open finance comparisons and the desktop pivot save and reopen hold. The last original customer exercise with results for 5b2c50f showed 71 Office and 84 owner decisions pending. Do not transfer those results to a different build. No new judgments, expected Office answers, response contracts or performance thresholds changed.
 
-Continue the partial K1 through K4 SDK and client review and check SH-31 onward against the full acceptance scenarios. Retain missing red history explicitly. For calculation, check every remaining unregistered identifier and confirm native samples for the new names. Cross-host behavior, supported clients, independent comparisons, coverage of all control variants, service capacity and recovery remain release conditions. The full plan remains in scope.
+Continue the partial K1 through K4 SDK and client review and check SH-57 onward against the full acceptance scenarios. Retain missing red history explicitly. For calculation, check every remaining unregistered identifier and confirm native samples for the new names. Cross-host behavior, supported clients, independent comparisons, coverage of all control variants, service capacity and recovery remain release conditions. The full plan remains in scope.
 
 ## Subsequent local verification
 
@@ -88,4 +89,14 @@ The picker omitted 11 of the 313 installed calculations. After adding help, a br
 
 The SH-03 through SH-30 review ran 60 cases in five files. The mappings cover parts of each scenario. For example SH-08 has relative fill evidence and still needs the month transition. SH-14 has picture replacement evidence and still needs sorting with attached images. SH-17 has exported indicator and rendering checks and still needs comparison of thresholds. Missing historical failures remain missing.
 
-Two factory cases reproduced incomplete capability references and a legacy skip escaping the development audit. All 26 focused expanded checks passed after the correction. The structural report lists 560 partial mappings with 1,150 case links and 877 unassessed entries. All 1,437 entries remain on hold. The original audit ratings remain unchanged.
+Two factory cases reproduced incomplete capability references and a legacy skip escaping the development audit. All 26 focused expanded checks passed after the correction. At b6ee0d1 the structural report listed 560 partial mappings with 1,150 case links and 877 unassessed entries. All 1,437 entries remain on hold. The original audit ratings remain unchanged.
+
+## Spreadsheet calculation and export review
+
+At b6ee0d1 the full run passed 6,852 of 6,853 cases. V11 identified the optional-argument suffix expression in the new formula catalog. Formatting now removes one or two characters according to the declared function argument grammar. The unchanged V11 and both discovery cases passed after the change. The earlier package exercise passed the independent consumer, 70 smoke, 21 restore and five guide checks.
+
+The packaged consumer found a blocked SEQUENCE reopening as #VALUE!. The generic writer had retained the compatibility value but discarded the rich error. N12 reproduced the loss before the fix. Another test changed the requested array height without changing its formula and caught an old row offset of two instead of five. The amended writer preserves both offsets, shares equal records, and retains other metadata. The focused run passed 97 cases. A copy of the saved Excel fixture retained two structures, four rich values and their original metadata paths after appending a blocked array and reopening through the SDK.
+
+Excel 16.118 opened the synthetic spill workbook via macOS and returned the two SEQUENCE formulas and control values 42, 99 and 8. Its automation interface returned missing values at the two error cells. The attempted save did not write the control change to disk. There is no native round-trip approval. Keep the Excel, pivot and owner holds.
+
+The review through SH-48 passed 50 cases in the calculation and transport batch and 656 in the reference batch. The batches overlap. The evidence covers hidden inputs, date rollover, duplicate and missing keys, filtered areas, query grouping, named functions, fixed regions, iteration, tracing and links at the listed case scope. Original tests predate many specifications. No historical red result was inferred. The register has 579 partial mappings, 1,180 links and 859 unassessed entries, with all 1,438 entries on hold.
