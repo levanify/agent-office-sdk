@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/pdf/src/edits/text/set-text-style.ts",
-      "digest": "bae36f384c0c5d08d0f5a4694b1dd18c319fc7504427f2b7897dfea9083aba23"
+      "digest": "dedf7acdcd1f60f04f2f9dd382cd2edc1af381de9d5be6d5622be139546ae8b1"
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3"
+      "digest": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be"
     },
     {
       "path": "packages/pdf/src/file/letters.ts",
@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/pdf/src/file/story-stream.ts",
-      "digest": "2e824c77d6a6b0753ba9517058a732905482e6b63802f2ebae632e80838cc706"
+      "digest": "8f757388c795200689226d1522a85cf2d84fdc1be8fc31c5f76b713fe50036df"
     },
     {
       "path": "packages/pdf/src/file/text-boxes.ts",
-      "digest": "0b6e6738d595485fb88984a9a48536c6f3f609a1639c51d82563cbb571201da5"
+      "digest": "85563c98af80fff8c5eab1e01e07278ec93c5ff3fe12ada3409cd29f16ec22c4"
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
@@ -37,15 +37,15 @@
     },
     {
       "path": "packages/pdf/src/model/text-box.ts",
-      "digest": "e61471020ad84341421d1c96533925e9c4f89bc6dbdaaff243ae528e51f112a5"
+      "digest": "74a4f0523746e49ba0974e03c0ec80b67b399d7853e06cf2bb075266968e093d"
     },
     {
       "path": "packages/pdf/src/model/text-style.ts",
-      "digest": "cae8b9a7b27feca1a3e9c45b5046dff539079848e8876daa001e07e7d2dab3b1"
+      "digest": "b9345ddbbce0a714fdb37014849667e39c774ab63f17d6362e5f847e4286908a"
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
+      "digest": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1"
     }
   ],
   "tests": [
@@ -130,7 +130,7 @@
   ],
   "redCommit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
   "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
-  "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+  "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
   "results": [
     "Four cases failed before and passed after.",
     "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -201,5 +201,28 @@
         "packages/pdf/src/file/text-style.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-box.ts": "d8b8b9360dc3508e4c5d502714001d5375c24e0011f37e988554a9b41c425240",
+      "packages/pdf/src/edits/text/set-text-style.ts": "bae36f384c0c5d08d0f5a4694b1dd18c319fc7504427f2b7897dfea9083aba23",
+      "packages/pdf/src/file/draft.ts": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3",
+      "packages/pdf/src/file/letters.ts": "25fb509903d59446287d1ded2fd25883f399affbb29c85d57c4929e10598d179",
+      "packages/pdf/src/file/story-stream.ts": "2e824c77d6a6b0753ba9517058a732905482e6b63802f2ebae632e80838cc706",
+      "packages/pdf/src/file/text-boxes.ts": "0b6e6738d595485fb88984a9a48536c6f3f609a1639c51d82563cbb571201da5",
+      "packages/pdf/src/layout/render-page.ts": "02f33838d58b7a76f0e3ee6bc45c4fdd3934340c6d20fd7dae65b9f0bf9cc5f0",
+      "packages/pdf/src/layout/thumbnails.ts": "d3832ba35eb2db3b298a22b8f2d4d5d41ffe128169e5d46a5634ba50e5d44ac9",
+      "packages/pdf/src/model/text-box.ts": "e61471020ad84341421d1c96533925e9c4f89bc6dbdaaff243ae528e51f112a5",
+      "packages/pdf/src/model/text-style.ts": "cae8b9a7b27feca1a3e9c45b5046dff539079848e8876daa001e07e7d2dab3b1",
+      "packages/pdf/src/public.ts": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/text-style.test.ts": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956"
+    }
+  },
+  "regression": {
+    "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+    "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

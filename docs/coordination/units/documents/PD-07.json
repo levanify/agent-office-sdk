@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3"
+      "digest": "c3e2b8d4f11afc379abdca483fdbc69eaaa6f8954d34f0d008d1a933898cf2be"
     },
     {
       "path": "packages/pdf/src/file/images.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
+      "digest": "ee8ef0bc3515767c3e2bbd3fc790b7ecbbf0e6ba1ac020b89b16ed4381fc69f1"
     }
   ],
   "tests": [
@@ -162,7 +162,7 @@
   ],
   "redCommit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
-  "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+  "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
   "results": [
     "Four cases failed before and passed after. Two separate malformed draft cases failed before draft validation and passed after.",
     "27/27 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -286,11 +286,15 @@
     }
   },
   "regression": {
-    "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
-    "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+    "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
-      "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
+      "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+      "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+        "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
+      }
     }
   }
 }
