@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { checkTypes } from '../lint/by-type.mjs'
 import { check, rules } from '../lint/rules.mjs'
 import { judgePath } from '../lint/places.mjs'
-import { parse } from '../lint/parse.mjs'
+import { closeParser, parse } from '../lint/parse.mjs'
 import { absoluteImports, scriptFiles } from '../lint/scripts.mjs'
 import { read, root, sourceFiles } from '../lint/source.mjs'
 import { openProject } from '../lint/types.mjs'
@@ -18,14 +18,17 @@ const say = (file, line, rule, message) => { if (excused(file, rule)) return; fo
 const permitted = new Map(exceptions.filter((e) => e.rule === 'import-map' && e.imports !== undefined && e.until >= today).map((e) => [e.file, new Set(e.imports)]))
 const paths = sourceFiles(only), bad = new Map(paths.flatMap((file) => { const problem = judgePath(file); return problem === undefined ? [] : [[file, problem]] }))
 for (const [file, problem] of bad) say(file, 1, 'known-place', problem)
-const types = openProject(root), code = paths.filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')), known = types.sourcesOf(code)
-const files = code.map((file, i) => ({ file, source: known[i] ?? parse(file, read(file)), isTyped: known[i] !== undefined })), reached = types.importsOf(files.filter((f) => f.isTyped))
+const types = await openProject(root), code = paths.filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')), known = await types.sourcesOf(code)
+const files = []
+for (const [i, file] of code.entries()) files.push({ file, source: known[i] ?? await parse(file, read(file)), isTyped: known[i] !== undefined })
+const typed = files.filter((f) => f.isTyped), reached = await types.importsOf(typed)
 const lineOf = (source, at) => source.text.slice(0, at).split('\n').length
 for (const { file, source } of files) for (const hit of check(source, { file, permitted: permitted.get(file), found: (what) => reached.get(`${file} ${what}`) }, rules.filter((r) => !(bad.has(file) && r.id === 'known-place')))) say(file, lineOf(source, hit.at), hit.rule, hit.message)
 const sources = new Map(files.map((f) => [f.file, f.source]))
-for (const hit of checkTypes(files.filter((f) => f.isTyped), types)) say(hit.file, lineOf(sources.get(hit.file), hit.at), hit.rule, hit.message)
-types.close()
-for (const file of scriptFiles(root, only)) for (const line of absoluteImports(file, read(file))) say(file, line, 'import-map', 'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder')
+for (const hit of await checkTypes(typed, types)) say(hit.file, lineOf(sources.get(hit.file), hit.at), hit.rule, hit.message)
+await types.close()
+for (const file of scriptFiles(root, only)) for (const line of await absoluteImports(file, read(file))) say(file, line, 'import-map', 'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder')
+await closeParser()
 const ox = spawnSync('node_modules/.bin/oxlint', ['--type-aware', '--format', 'unix', ...(only.length ? only : ['packages', 'app'])], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })
 if (ox.status !== 0) { found++; console.log((ox.stdout + ox.stderr).trim().replaceAll(`${root}`, '')) }
 console.log(found === 0 ? `lint: no problems (${rules.length} own rules, and Oxlint)` : `lint: ${found} problems`)
