@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "904088b03baa9adb902622b3bbe69808fc0c7aaa104cabbd565b9b5fb8f61f3a"
+      "digest": "a8100d07a72c3868557ee0a52b29a39e36f53ace32e3ce18e1fb6b12eb9f3d74"
     },
     {
       "path": "packages/sheet/src/formulas/maths/tan.ts",
@@ -27,7 +27,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "768f1dc3832642b95af3cdacedff252679ede26a681dd9a1fd1f89714cd34a04",
+      "digest": "492b60aba7d724dff9fa472544f572272c37037d41f2d260eaf87e39c22c28b3",
       "title": "N05 compares TAN at axes and large radian arguments [cap:FN-TAN]",
       "covers": [
         "behavior",
@@ -94,7 +94,7 @@
     "title": "N05 compares TAN at axes and large radian arguments [cap:FN-TAN]",
     "assertion": "TAN(-134217727): expected null to be -3.25845642564 // Object.is equality"
   },
-  "build": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
+  "build": "dcf41280a161580fc55bcc2097b820c5da1eeecb",
   "results": [
     "10 new cases failed before registration while both existing client harness checks passed. All 12 passed after implementation."
   ],
