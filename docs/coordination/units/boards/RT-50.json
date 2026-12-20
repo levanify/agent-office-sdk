@@ -71,7 +71,7 @@
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
   "assertion": "AssertionError: expected undefined to be 'records' // Object.is equality",
   "results": {
-    "build": "3b515afa36d6caa92f3972ebf92ca2b0eceabec1",
+    "build": "09c0c0403b166f4efc7665a9961c9e6447896a24",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

@@ -4,6 +4,14 @@
   "specification": "docs/coordination/units/boards/BO-26.md",
   "sources": [
     {
+      "path": "packages/board/src/edits/connectors/connect-frames.ts",
+      "digest": "9bb55876521aa9fdb5fd2094f5aa5495d24d0d2440d544f841265b0b3475472a"
+    },
+    {
+      "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
+      "digest": "a758d7f5a56fc8749f82f36ab0cbf73c9b4afd65544202a948c58172df24b382"
+    },
+    {
       "path": "packages/board/src/edits/frames/add-frame.ts",
       "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
     },
@@ -24,24 +32,36 @@
       "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
     },
     {
+      "path": "packages/board/src/edits/undo/restore-connector.ts",
+      "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
+    },
+    {
       "path": "packages/board/src/edits/undo/restore-frame.ts",
       "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+      "digest": "3e76968682f24b81b3f155ce88c84d01d441d2e467e1a23ae7fc372196ff4333"
     },
     {
       "path": "packages/board/src/layout/interaction.ts",
       "digest": "e84d21976057b3a57e60acacdd9d6e83d84728f45ab931e373d8ab91123653b6"
     },
     {
+      "path": "packages/board/src/layout/routes.ts",
+      "digest": "31e67f7175f85b4689cb78c42d544ac7740e0ab943c9a9dad9a73f6f57f7400b"
+    },
+    {
+      "path": "packages/board/src/model/connector.ts",
+      "digest": "b6fafe203481deeb63c723b52a3fb3d277060f6c7a83bad3504b64d683cc7724"
+    },
+    {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
+      "digest": "5d84ef2bbf023469cc7c45625be824801c0866dd80c9c572f30a057da9ee1f17"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "cfb01e171e5c75288d1327316caf8a97a86c3da5f9448a3153f7c255288e691c"
+      "digest": "5dd0fa50b1293c4545f7d40834a1e534a8f0532c1956cd003b240f3e48489760"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -53,7 +73,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "0e229c66e02143613c91b00cd88041c58992e15f6325d8cf329505c6f9eaa466"
+      "digest": "b3151db6bd713ad832e92ef7707c784d71bef09b5ea836d3e05e402e3517ef02"
     }
   ],
   "tests": [
@@ -98,7 +118,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected true to be false // Object.is equality",
   "results": {
-    "build": "3b515afa36d6caa92f3972ebf92ca2b0eceabec1",
+    "build": "09c0c0403b166f4efc7665a9961c9e6447896a24",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",
@@ -111,7 +131,7 @@
     "oxlint": "passed"
   },
   "artifactEvidence": "Synthetic nested frames, core session replay, in-memory here and people messages. Version 1 snapshot checked independently of camera.",
-  "limitations": "Frames only. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
+  "limitations": "Frame and arrow subset. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
   "dependencies": [
     "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
