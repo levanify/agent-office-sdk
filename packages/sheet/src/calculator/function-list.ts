@@ -51,6 +51,10 @@ import { transpose } from '../formulas/lookup/transpose.ts'
 import { vlookup } from '../formulas/lookup/vlookup.ts'
 import { combin } from '../formulas/maths/combin.ts'
 import { combina } from '../formulas/maths/combina.ts'
+import { fact } from '../formulas/maths/fact.ts'
+import { factdouble } from '../formulas/maths/factdouble.ts'
+import { permut } from '../formulas/statistics/permut.ts'
+import { permutationa } from '../formulas/statistics/permutationa.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -250,6 +254,10 @@ const functions: readonly SheetFunction[] = [
   vlookup,
   combin,
   combina,
+  fact,
+  factdouble,
+  permut,
+  permutationa,
   abs,
   mround,
   round,

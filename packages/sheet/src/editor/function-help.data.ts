@@ -1,6 +1,10 @@
 export const functionHelp = {
   COMBIN: ['number, number_chosen', 'Counts unordered selections without repetition'],
   COMBINA: ['number, number_chosen', 'Counts unordered selections with repetition'],
+  FACT: ['number', 'Multiplies the positive integers up to a number'],
+  FACTDOUBLE: ['number', 'Multiplies every other positive integer down from a number'],
+  PERMUT: ['number, number_chosen', 'Counts ordered selections without repetition'],
+  PERMUTATIONA: ['number, number_chosen', 'Counts ordered selections with repetition'],
   BITAND: ['number1, number2', 'Keeps bits set in both numbers'],
   BITOR: ['number1, number2', 'Keeps bits set in either number'],
   BITXOR: ['number1, number2', 'Keeps bits set in exactly one number'],
