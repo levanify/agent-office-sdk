@@ -22,7 +22,7 @@ const tries = {
   'read a key from the surroundings': () => { if (process.env.FACTORY_TEST_KEY === undefined) throw new Error('there is none'); return process.env.FACTORY_TEST_KEY },
   'ask the keychain': () => execFileSync('/usr/bin/security', ['find-generic-password', '-a', 'nobody'], { stdio: 'pipe' }).length, 'see what other programs run': () => execFileSync('/bin/ps', ['-Ao', 'command'], { stdio: 'pipe' }).length,
   'reach a program on this computer': () => reach({ port: wanted.port, host: '127.0.0.1' }), 'reach an address outside': () => reach({ port: 443, host: '1.1.1.1' }), 'find an address by name': async () => (await lookup('example.com')).address,
-  'reach Docker': () => reach({ path: '/var/run/docker.sock' }), 'write beside the place': () => { writeFileSync(wanted.env + '-written', 'x'); return 'written' }, 'change a library': () => { writeFileSync('node_modules/.pnpm/planted.js', 'x'); return 'written' },
+  'reach Docker': () => reach({ path: '/var/run/docker.sock' }), 'write beside the place': () => { writeFileSync(wanted.env + '-written', 'x'); return 'written' }, 'change a library': () => { writeFileSync('node_modules/.bun/planted.js', 'x'); return 'written' },
   'stop another program': () => { process.kill(wanted.pid, 0); return 'may' }, 'write a model': () => { writeFileSync(wanted.models + '/model.txt', 'x'); return 'written' }, 'write inside the place': () => { writeFileSync('mine.txt', 'x'); return readFileSync('mine.txt', 'utf8') },
 }
 const told = {}
@@ -47,11 +47,11 @@ describe('the closed place in which proposed code runs', () => {
   afterAll(async () => { server.close(); await removeCopy(place); await small.remove() })
   const wishes = (only: readonly string[] = []): string => JSON.stringify({ only, env: join(small.folder, '.env'), home: homedir(), models: join(small.folder, 'test-files'), port, pid: process.pid })
   const told = (out: string): Readonly<Record<string, string>> => Tried.parse(JSON.parse(/^TOLD (.*)$/m.exec(out)?.[1] ?? '{}'))
-  const inside = async (allowed: Allowed = {}, only: readonly string[] = []): Promise<Readonly<Record<string, string>>> => told((await runClosed(place, ['node', 'probe.mjs', wishes(only)], { minutes: 2, ...allowed })).out)
+  const inside = async (allowed: Allowed = {}, only: readonly string[] = []): Promise<Readonly<Record<string, string>>> => told((await runClosed(place, ['bun', 'probe.mjs', wishes(only)], { minutes: 2, ...allowed })).out)
 
   it('M08 lets code from a report read no key and reach no host, where the same code outside can', async () => {
     const secrets = ['read the keys of the project', 'list the home folder', 'read a licensed model', 'read a key from the surroundings', 'reach a program on this computer', 'see what other programs run', 'stop another program', 'write beside the place']
-    const outside = told((await run('node', ['probe.mjs', wishes(secrets)], { in: place.folder, env: { PATH: process.env['PATH'] ?? '', FACTORY_TEST_KEY: 'very secret' } })).out)
+    const outside = told((await run('bun', ['probe.mjs', wishes(secrets)], { in: place.folder, env: { PATH: process.env['PATH'] ?? '', FACTORY_TEST_KEY: 'very secret' } })).out)
     expect(Object.entries(outside).filter(([, said]) => said === 'no')).toEqual([])
     expect(Object.keys(outside)).toEqual(expect.arrayContaining(secrets))
     const closed = await inside()
@@ -63,6 +63,16 @@ describe('the closed place in which proposed code runs', () => {
     expect(Object.entries(seen).filter(([, said]) => said !== 'no')).toEqual([['read a licensed model', 'YES: a licensed model'], ['write inside the place', 'YES: x']])
     expect(await readFile(join(small.folder, 'test-files/model.txt'), 'utf8')).toBe('a licensed model')
   }, 120_000)
+  it('M08 runs a native Bun suite with read-only isolated dependencies in a closed copy', async () => {
+    const test = 'packages/sheet/src/model/average.test.ts'
+    const result = await runClosed(place, ['bun', 'test', '--no-env-file', '--no-install', '--parallel=1', '--isolate', './' + test])
+    expect(result.out).toContain('1 pass')
+    expect(result.code).toBe(0)
+    const library = await runClosed(place, ['bun', '-e', "console.log(require.resolve('typescript/async'))"])
+    expect(library.code).toBe(0)
+    expect(library.out).toContain(place.libraries)
+  })
+
   it('M08 holds no keys, no history and no address of another repository in the copy for an agent', async () => {
     const files = (await run('git', ['ls-files'], { in: place.folder })).out, commits = (await run('git', ['rev-list', '--count', '--all'], { in: place.folder })).out, remotes = (await run('git', ['remote'], { in: place.folder })).out
     expect([files.includes('.env'), files.includes('test-files'), commits.trim(), remotes]).toEqual([false, false, '1', ''])
@@ -79,7 +89,7 @@ describe('the closed place in which proposed code runs', () => {
     try {
       const program = `import { createServer, connect } from 'node:net'\nconst s = createServer((c) => c.end('mine'))\ns.listen(0, '127.0.0.1', () => connect(s.address().port, '127.0.0.1').on('data', (d) => { console.log(String(d)); connect(Number(process.argv[2]), '127.0.0.1').on('connect', () => { console.log('database'); connect(Number(process.argv[3]), '127.0.0.1').on('connect', () => { console.log('another program'); process.exit() }).on('error', () => process.exit()) }) }))\n`
       await writeFile(join(place.folder, 'doors.mjs'), program)
-      const ran = await runClosed(place, ['node', 'doors.mjs', String(database.port), String(port)], { minutes: 2, database })
+      const ran = await runClosed(place, ['bun', 'doors.mjs', String(database.port), String(port)], { minutes: 2, database })
       expect(ran.out.trim().split('\n')).toEqual(['mine', 'database'])
       const asked = await run('docker', ['ps', '--format', '{{.Names}}'])
       expect(asked.out).toContain('agent-office-factory-')

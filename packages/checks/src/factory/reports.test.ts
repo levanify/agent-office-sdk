@@ -71,9 +71,9 @@ describe('the copy that an agent gets', () => {
     expect((await must('git', ['ls-files'], { in: place.folder })).split('\n').filter((path) => path.includes('factory/drill'))).toEqual([])
   })
   it('M08 runs code for the agent in the closed place, and only there', async () => {
-    const [, command = ''] = /^(node \S+closed\.ts) node/m.exec(await readFile(join(place.folder, 'given/steps.md'), 'utf8')) ?? [], [program = '', ...args] = command.split(' ')
-    expect(await must(program, [...args, 'node', '-e', 'console.log(process.env.CLOSED)'], { in: place.folder })).toContain('yes')
-    expect((await run(program, [...args, 'node', '-e', 'console.log(1)'], { in: small.folder })).code).toBe(2)
+    const [, command = ''] = /^(bun \S+closed\.ts) bun/m.exec(await readFile(join(place.folder, 'given/steps.md'), 'utf8')) ?? [], [program = '', ...args] = command.split(' ')
+    expect(await must(program, [...args, 'bun', '-e', 'console.log(process.env.CLOSED)'], { in: place.folder })).toContain('yes')
+    expect((await run(program, [...args, 'bun', '-e', 'console.log(1)'], { in: small.folder })).code).toBe(2)
   })
   it('M02 leaves what it was given out of the change', async () => {
     await writeFile(join(place.folder, 'given/more.txt'), 'notes')
