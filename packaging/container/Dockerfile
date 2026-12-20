@@ -1,4 +1,4 @@
-FROM node:22-slim
+FROM node:25-slim
 ENV NODE_ENV=production OFFICE_HOST=0.0.0.0 OFFICE_PORT=4100 OFFICE_FILES=/data/files OFFICE_RECORD=/record
 WORKDIR /app
 COPY package.json THIRD-PARTY-LICENCES.txt ./
