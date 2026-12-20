@@ -77,6 +77,29 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S04 previews duplicate row IDs in both APIs and removes only the matching row from the editor', async () => {
+    const id = await model('Orders'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const place = 'Sheet1!D4:F7', duplicates = { keys: ['D', 'E'] }, ask = { id, what: 'object', place, duplicates }
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!D4', values: [['Item', 'Units', 'Name'], ['Tea', 2, 'Lee'], ['TEA', 2, 'Mae'], ['Tea', 4, 'Ben']] }])
+    const preview = await mcp.do('fetch', ask)
+    expect(preview).toMatchObject({ objects: [{ kind: 'duplicate', place: 'Sheet1!6:6', text: 'Sheet1!5:5' }] })
+    const result = z.object({ objects: z.array(z.object({ id: z.string().min(1) })) }).parse(preview)
+    expect(await http.do('fetch', ask)).toMatchObject(result)
+    const { page, context } = await opens(boss, id)
+    try {
+      await toCell(page, 'D4')
+      await page.getByRole('button', { name: 'Data', exact: true }).click({ timeout: 5000 })
+      await page.getByRole('menuitem', { name: 'Remove duplicates' }).click({ timeout: 5000 })
+      const apply = page.getByRole('button', { name: 'Delete duplicate rows' })
+      expect(await apply.isDisabled({ timeout: 5000 })).toBe(true)
+      await page.getByRole('textbox', { name: /Key columns/ }).fill('D,E')
+      await apply.click({ timeout: 5000 })
+      await until(() => cellsOf(http, id, 'Sheet1!F5:F6'), [['Lee'], ['Ben']], 10)
+      await mcp.edit(id, [{ edit: 'deleteRows', rows: 'Sheet1!D4:F6', duplicates: { keys: ['D'], keep: 'last' } }])
+      await until(() => cellsOf(http, id, 'Sheet1!F5'), [['Ben']], 10)
+    } finally { await context.close() }
+  })
+
   it('S01 checks a split collision over HTTP and MCP and writes to an empty destination', async () => {
     const id = await model('Contacts'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const place = 'Sheet1!D4', split = { delimiter: ',' }, ask = { what: 'object', id, place, split }

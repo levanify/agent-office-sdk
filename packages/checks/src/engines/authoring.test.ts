@@ -216,3 +216,36 @@ it('S01 previews quoted fields, protects occupied cells and reopens formula-like
   expect(book.edit([{ ...change, overwrite: true }])).toHaveProperty('refused', 'invalid')
   for (const file of [book, copy]) file.dispose()
 })
+
+it('S04 previews typed duplicate keys with stable row identities and preserves references across undo', () => {
+  const book = workbooks.create('Codes', author()), rows = 'Sheet1!A1:C8'
+  const duplicates = { keys: ['A', 'B'] }, change = { edit: 'deleteRows', rows, duplicates } as const
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [
+    ['Key', 'Code', 'Owner'], ['X', 1, 'First'], ['X', '1', 'Text'], ['x', 1, 'Other'],
+    ['Y', null, 'Blank'], ['Y', null, 'Repeat'], ['Key', 'Code', 'Header twin'], ['Z', true, 'Last'],
+  ] }, { edit: 'setCells', at: 'Sheet1!F1', values: [['=C8']] }]))
+  const order = () => read(book, 'Sheet1!C1:C8').map(([c]) => c?.value)
+  const before = order(), last = done(book.objects('Sheet1!C8')).objects[0]?.id
+  const preview = done(book.objects(rows, { duplicates }))
+  expect(preview.objects).toMatchObject([{ kind: 'duplicate', place: 'Sheet1!4:4', text: 'Sheet1!2:2' }, { kind: 'duplicate', place: 'Sheet1!6:6', text: 'Sheet1!5:5' }])
+  expect(preview.objects[0]?.id).not.toBe(preview.objects[1]?.id)
+  expect(order()).toEqual(before)
+  done(book.edit([change]))
+  expect(order().slice(0, 6)).toEqual(['Owner', 'First', 'Text', 'Blank', 'Header twin', 'Last'])
+  expect(done(book.objects('Sheet1!C6')).objects[0]?.id).toEqual(last)
+  expect(read(book, 'Sheet1!F1')[0]?.[0]).toMatchObject({ formula: '=C6', value: 'Last' })
+  const copy = reopened(book)
+  expect(read(copy, 'Sheet1!C6')[0]?.[0]?.value).toBe('Last')
+  expect(done(book.objects('Sheet1!A1:C6', { duplicates })).objects).toEqual([])
+  done(book.undo())
+  expect(order()).toEqual(before)
+  expect(read(book, 'Sheet1!F1')[0]?.[0]).toMatchObject({ formula: '=C8', value: 'Last' })
+  expect(done(book.objects(rows, { duplicates })).objects).toEqual(preview.objects)
+  done(book.edit([{ ...change, duplicates: { ...duplicates, keep: 'last', matchCase: true } }]))
+  expect(order().slice(0, 7)).toEqual(['Owner', 'First', 'Text', 'Other', 'Repeat', 'Header twin', 'Last'])
+  done(book.undo())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!D4', values: [['Protected neighbour']] }]))
+  expect(book.edit([change])).toHaveProperty('refused', 'invalid')
+  expect(book.edit([{ ...change, duplicates: { keys: ['D'] } }])).toHaveProperty('refused', 'invalid')
+  for (const file of [book, copy]) file.dispose()
+})
