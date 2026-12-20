@@ -2,7 +2,7 @@ import { largest } from '../model/extremes.ts'
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, canonicalXml, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
-import { calculatorOf, startCalculating } from '../calculator/calculate.ts'
+import { calculatorOf } from '../calculator/calculate.ts'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -23,7 +23,6 @@ import { contentTypes } from './part-kinds.data.ts'
 import type { View } from './places.ts'
 import { spillingMarks } from './read-cells.ts'
 import { keptParts, originalFile, readPackage, type Opened } from './read-workbook.ts'
-import { sameFormula } from './same-cells.ts'
 import { SharedTexts } from './shared-texts.ts'
 import { headingNames, tableMeaning } from './tables.ts'
 import { threadsOn } from './threaded-comments.ts'
@@ -69,7 +68,6 @@ class WorkbookWriter {
   readonly #chartsBefore: ReadonlyMap<string, Drawing>
   #dynamic: { readonly mark: number; readonly tree: Element; readonly added: boolean } | undefined
   #errors: SpillErrors | undefined
-  #openingValues: ReadonlyMap<Cell, number> | undefined
   #formulasMoved = false
   constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
     const { file } = base, textsPath = file.one(file.workbook, 'sharedStrings')
@@ -225,26 +223,10 @@ class WorkbookWriter {
     if (next !== tree) this.#out.write(part, writeXml(next))
   }
   #stale(at: Plotted, onlyVisible: boolean): boolean {
-    const sheet = this.#now.sheetNamed(at.sheet), original = this.#base.book.sheetNamed(at.sheet)
-    if (sheet === undefined) return false
-    if (!this.#own || original === undefined) return true
+    if (this.#now.sheetNamed(at.sheet) === undefined) return false
+    if (!this.#own) return true
     const now = this.#cellsIn(this.#now, at, true, onlyVisible), before = this.#cellsIn(this.#base.book, at, false, onlyVisible)
-    return now.length !== before.length || now.some((cell, i) => {
-      const old = before[i], value = shownValue(cell), saved = shownValue(old)
-      if (sameScalar(value, saved)) return false
-      if (typeof value !== 'number' || typeof saved !== 'number' || cell?.result?.state !== 'calculated' || cell.formula === undefined || old?.formula === undefined) return true
-      if (sheet.id !== original.id || !sameFormula(cell.formula, old.formula, { book: this.#now, sheet }, { book: this.#base.book, sheet: original })) return true
-      this.#openingValues ??= this.#calculatedOnOpen()
-      return this.#openingValues.get(old) !== value
-    })
-  }
-  #calculatedOnOpen(): ReadonlyMap<Cell, number> {
-    const { book, file } = this.#base, copy = readPackage(file.parts, { title: book.title, zone: book.calculation.zone }), values = new Map<Cell, number>()
-    for (const { sheet, row, column, calculated } of startCalculating(copy.book).differences()) {
-      const cell = book.sheet(sheet)?.cell(row, column)
-      if (cell !== undefined && typeof calculated === 'number') values.set(cell, calculated)
-    }
-    return values
+    return now.length !== before.length || now.some((c, i) => { const b = before[i]; return !sameScalar(c === undefined ? null : shownValue(c), b === undefined ? null : shownValue(b)) })
   }
   #cellsIn(book: WorkbookReader, { box, sheet: name }: Plotted, leaving: boolean, onlyVisible: boolean): readonly (Cell | undefined)[] {
     const sheet = book.sheetNamed(name), chosen = onlyVisible && (box.fromRow < box.toRow || box.fromColumn < box.toColumn), found: (Cell | undefined)[] = []
