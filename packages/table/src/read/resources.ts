@@ -14,7 +14,7 @@ export interface ResourceProvider {
 }
 type Table = (key: string) => TableReader | Refusal
 interface Selection { readonly table: string; readonly record: string; readonly field: string; readonly display: string | null }
-interface FileData { readonly id: string; readonly name: string; readonly bytes: Uint8Array }
+export interface FileData { readonly id: string; readonly name: string; readonly bytes: Uint8Array }
 const denied = () => refuse('not_allowed', 'Choose an accessible record and a permitted resource')
 
 function person(provider: ResourceProvider | undefined, target: Target) {
@@ -55,7 +55,7 @@ function assigned(table: TableReader, row: string, field: string, kind: 'person'
   return spec?.kind === kind && cell !== undefined ? referenceIds(kind, cell.display) : undefined
 }
 
-interface Card { readonly id: string; readonly cells: readonly ContactValue[]; readonly cover: FileData | undefined }
+export interface Card { readonly id: string; readonly cells: readonly ContactValue[]; readonly cover: FileData | undefined }
 const columns = z.array(fieldId).min(1).readonly()
 const rows = z.array(recordId).max(500).readonly()
 

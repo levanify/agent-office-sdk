@@ -2,7 +2,7 @@ import { isRefusal, refuse } from '@office/core'
 import { query } from './query.ts'
 import type { ViewChange, ViewHost } from './view-host.ts'
 
-interface Lane { readonly id: string | null; readonly label: string; readonly ids: readonly string[] }
+export interface Lane { readonly id: string | null; readonly label: string; readonly ids: readonly string[] }
 const invalid = () => refuse('invalid', 'Choose a single choice group, decimal rank field and valid drop position')
 const denied = () => refuse('not_allowed', 'Choose an accessible card and fields')
 

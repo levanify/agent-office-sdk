@@ -6,7 +6,7 @@ import { latin, reference, type ObjectBody, type Resolve } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 import type { TextPages } from './text-boxes.ts'
 
-interface Run extends SourceRun {
+export interface Run extends SourceRun {
   readonly number: number
   readonly prefix: string
   readonly lengths: readonly number[]

@@ -13,7 +13,7 @@ const question = record({
 export const formVersion = lastingNumber('FormVersion').refine(n => Number.isSafeInteger(n) && n > 0)
 export const form = record({ id: formId, version: formVersion, table: tableId, label: tableLabel, questions: listOf(question) })
 export type Form = z.output<typeof form>
-interface Visible { readonly field: z.output<typeof fieldId>; readonly required: boolean }
+export interface Visible { readonly field: z.output<typeof fieldId>; readonly required: boolean }
 const answers = listOf(assignment)
 const invalid = () => refuse('invalid', 'Use unique visible fields, include required answers and apply conditions only to previous questions')
 

@@ -62,10 +62,10 @@ function collect(state: BoardReader, ids: readonly FrameId[]) {
 export function arrange(state: BoardReader, input: z.output<typeof selection>) {
   const keys = z.array(objectId).safeParse(input.ids)
   if (!keys.success) return invalid()
-  const selection = collect(state, keys.data)
-  if (isRefusal(selection)) return selection
+  const selected = collect(state, keys.data)
+  if (isRefusal(selected)) return selected
   const { axis, mode } = input
-  const groups = selection.groups.map(({ root, bounds }) => {
+  const groups = selected.groups.map(({ root, bounds }) => {
     const start = axis === 'x' ? bounds.left : bounds.top, end = axis === 'x' ? bounds.right : bounds.bottom
     return { root, start, end, size: end - start }
   })
@@ -83,11 +83,11 @@ export function arrange(state: BoardReader, input: z.output<typeof selection>) {
     shifts.set(root.id, shift)
     cursor += size + gap
   }
-  const moves = selection.groups.map(({ root }) => {
+  const moves = selected.groups.map(({ root }) => {
     const before = { x: root.x, y: root.y }
     return { id: root.id, before, after: { ...before, [axis]: root[axis] + (shifts.get(root.id) ?? 0) } }
   })
-  const result = arrangement.safeParse({ kind: 'arrange', moves, members: selection.members })
+  const result = arrangement.safeParse({ kind: 'arrange', moves, members: selected.members })
   return result.success ? result.data : invalid()
 }
 

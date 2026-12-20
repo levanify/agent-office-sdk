@@ -2,8 +2,8 @@ import { isRefusal, refuse } from '@office/core'
 import { dropAt, interval, invalidDates, successors, timeline, type Dependency, type Interval, type Span } from '../model/intervals.ts'
 import type { ViewHost } from './view-host.ts'
 
-interface Baseline { readonly revision: number }
-interface Plan extends Baseline { readonly changes: readonly Span[] }
+export interface Baseline { readonly revision: number }
+export interface Plan extends Baseline { readonly changes: readonly Span[] }
 const denied = () => refuse('not_allowed', 'Choose visible scheduled records and dates')
 const stale = () => refuse('changed_since', 'Refresh the schedule preview')
 

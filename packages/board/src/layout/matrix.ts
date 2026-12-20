@@ -1,5 +1,5 @@
-import { isRefusal, record, refuse } from '@office/core'
-import { addedChart, chartFiles, ChartMade, ChartSeat, ChartShelf, drawChart, openChart, plainTheme, shelfContext, type FontBook } from '@office/draw'
+import { isRefusal, record, refuse, type Refusal } from '@office/core'
+import { addedChart, chartFiles, ChartMade, ChartSeat, ChartShelf, drawChart, openChart, plainTheme, shelfContext, type Chart, type DrawnChart, type FontBook } from '@office/draw'
 import { z } from 'zod'
 import { ancestry, origin, type BoardReader } from '../model/frame.ts'
 import { objectId } from '../model/spatial-index.ts'
@@ -50,7 +50,9 @@ export function range(state: BoardReader | undefined, id: string, first: z.input
 }
 
 interface Session { readonly reader: BoardReader | undefined; readonly revision: number }
-export function chart(session: Session, revision: number, id: string, camera: Viewport, fonts: FontBook) {
+interface Rectangle { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+export interface BoardChart { readonly world: Rectangle; readonly pixels: Rectangle; readonly chart: Chart; readonly drawing: DrawnChart }
+export function chart(session: Session, revision: number, id: string, camera: Viewport, fonts: FontBook): BoardChart | Refusal {
   if (revision !== session.revision) return refuse('changed_since', 'Refresh the chart at the current board revision')
   const result = locate(session.reader, id)
   if (isRefusal(result)) return result

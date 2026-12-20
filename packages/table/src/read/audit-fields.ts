@@ -19,7 +19,7 @@ export interface AuditHistory {
   readonly changes: readonly Change[]
 }
 type Stamp = Pick<Change, 'by' | 'byName' | 'via' | 'at' | 'revision'>
-interface Entry {
+export interface Entry {
   readonly id: Row['id']
   readonly number: number
   readonly display: string
