@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "74a17dedbd6754b3ade1032d25edefb78253bb9d6007da9342aef328bd53847a"
+      "digest": "d95193c67c1dbe4bb687d19bcd525c3aec9db7062918ec5f6703d2e8e37de50e"
     },
     {
       "path": "packages/office-addins/src/model/publication.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "62db2a1581dbfe20713f07cb68598b9680af14f61c650b827213939ce10428aa"
+      "digest": "2447eb996408e4743b2dc59b107ce967700c427a40d4b1eac472f191acbe62d3"
     },
     {
       "path": "packages/office-addins/src/public.ts",

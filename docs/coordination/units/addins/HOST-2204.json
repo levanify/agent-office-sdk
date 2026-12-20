@@ -9,19 +9,19 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "362195c3d69d103468c207cef9358b99999d3f589b5de6077239e78f15ec716f"
+      "digest": "b3a02d555893c2b2e40ee6ed54495521b4fcf966488beeccd9e7ece52df3a061"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+      "digest": "aa36300c593691c7a061ea71d4397c268e348a9af8dfe7d411f44d2222d83e6d"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "62db2a1581dbfe20713f07cb68598b9680af14f61c650b827213939ce10428aa"
+      "digest": "2447eb996408e4743b2dc59b107ce967700c427a40d4b1eac472f191acbe62d3"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "767551e78f0617adbc801eea8e2078c3d734f830e71fb5d80351f943dbfe6842"
+      "digest": "91baa54de4d2a3efc80a41a96a247ee528b994e5a1b76c45be5af0d6fab51d29"
     },
     {
       "path": "packages/office-addins/src/model/preview-window.ts",
@@ -41,7 +41,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "9fef4e7b7a8f48b52925e55c83f85e39dd437fc8c139e3aeec24e92c1146b49a"
+      "digest": "40905c8fd97470826b72dd94582e3b8b4b3eada80480ad8a69f318b2a9bc7979"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -92,7 +92,7 @@
     "Built pane in isolated Chromium and public adapter. Cropped the first column from a 4 by 6 read-only synthetic range, transposed it, preserved formula formatting, removed hidden roles from Pareto, changed the measure, cleared the invalid plot and reset the range."
   ],
   "limitations": [
-    "Preview only. No native Office or installed transport evidence. Date epoch is explicitly unknown."
+    "No native Office or installed transport evidence. Date epoch is explicitly unknown."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",

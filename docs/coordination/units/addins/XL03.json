@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "9fef4e7b7a8f48b52925e55c83f85e39dd437fc8c139e3aeec24e92c1146b49a"
+      "digest": "40905c8fd97470826b72dd94582e3b8b4b3eada80480ad8a69f318b2a9bc7979"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "767551e78f0617adbc801eea8e2078c3d734f830e71fb5d80351f943dbfe6842"
+      "digest": "91baa54de4d2a3efc80a41a96a247ee528b994e5a1b76c45be5af0d6fab51d29"
     },
     {
       "path": "packages/office-addins/src/public.ts",

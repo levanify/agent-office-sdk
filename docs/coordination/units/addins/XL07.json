@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "767551e78f0617adbc801eea8e2078c3d734f830e71fb5d80351f943dbfe6842"
+      "digest": "91baa54de4d2a3efc80a41a96a247ee528b994e5a1b76c45be5af0d6fab51d29"
     }
   ],
   "tests": [
