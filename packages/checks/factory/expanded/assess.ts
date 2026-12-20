@@ -24,6 +24,11 @@ export interface Inventory {
   readonly ran: readonly Ran[] | undefined
 }
 const key = ({ file, title }: Title): string => JSON.stringify([file, title])
+export function referencesIn(title: string): readonly string[] | undefined {
+  const ids = [...title.matchAll(/\[cap:([A-Z0-9_-]+)\]/g)].map(([, id = '']) => id)
+  if (ids.length !== [...title.matchAll(/\[cap\b/gi)].length || new Set(ids).size !== ids.length) return undefined
+  return ids
+}
 function sourceName(id: string, { file, title }: Title): string {
   const formula = /^N05 works out ([A-Z0-9.]+) /.exec(title)?.[1]
   if (formula !== undefined && id === 'FN-' + formula.replaceAll('.', '_')) return key({ file, title: title.replace('works out ' + formula + ' ', 'works out ${name} ') })
@@ -52,7 +57,10 @@ export function assess({ specs, claims, files, changed, titles, ran }: Inventory
   }
   for (const id of registry.keys()) visit(id)
   const missing = new Set(changed), names = new Set(titles.map(key)), runs = new Map<string, Ran[]>(), links = new Set<string>()
-  for (const one of ran ?? []) runs.set(key(one), [...runs.get(key(one)) ?? [], one])
+  for (const one of ran ?? []) {
+    if (one.state !== 'passed') errors.push(one.file + ' ' + one.state + ' ' + one.title)
+    runs.set(key(one), [...runs.get(key(one)) ?? [], one])
+  }
   const stages = new Map<string, string[]>()
   for (const claim of claims) {
     const { id, stage, tests, sources, receipts } = claim, spec = registry.get(id)
@@ -88,7 +96,9 @@ export function assess({ specs, claims, files, changed, titles, ran }: Inventory
   }
   for (const path of missing) errors.push(path + ' needs an expanded specification and linked test')
   for (const one of [...titles, ...ran ?? []]) {
-    for (const [, id = ''] of one.title.matchAll(/\[cap:([^\]]*)\]/g)) {
+    const ids = referencesIn(one.title)
+    if (ids === undefined) { errors.push(one.file + ' malformed capability reference in ' + one.title); continue }
+    for (const id of ids) {
       if (!registry.has(id) || !links.has(id + key(one))) errors.push(one.file + ' unknown or unlinked capability ' + id)
     }
   }

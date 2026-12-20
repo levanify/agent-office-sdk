@@ -6,7 +6,7 @@ import { workbooks } from '@office/sheet'
 import { titlesIn } from '../release/all-tests.ts'
 import { linesIn } from '../release/plan.ts'
 import { unknownNumbers, type Ran } from '../release/standing.ts'
-import { assess, record } from './assess.ts'
+import { assess, record, referencesIn } from './assess.ts'
 import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
 import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
@@ -86,7 +86,8 @@ export function changeErrors(known: ReadonlySet<string>, before: readonly Named[
   const added = after.filter((one) => !names.has(JSON.stringify([one.file, one.title])))
   if (added.length === 0) return ['Add a new behavioral test with an expanded capability ID']
   return added.flatMap(({ file, title }) => {
-    const ids = [...title.matchAll(/\[cap:([^\]]+)\]/g)].map(([, id = '']) => id)
+    const ids = referencesIn(title)
+    if (ids === undefined) return [file + ' malformed capability reference in ' + title]
     if (ids.length === 0) return [file + ' needs [cap:ID] for ' + title]
     return ids.filter((id) => !known.has(id)).map((id) => file + ' unknown capability ' + id)
   })
