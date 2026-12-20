@@ -10,7 +10,7 @@ const serial = process.env.OFFICE_CHECK_SERIAL === '1'
 const steps = [['rules', 'packages/checks/run/rules.mjs'], ['types', 'packages/checks/run/types.mjs'], ['lint', 'packages/checks/run/lint.mjs'], ['known gaps', 'packages/checks/run/capabilities.mjs'], ['tests', 'packages/checks/factory/runtime/tests.ts', '--report=' + report, ...(serial ? ['--workers=1'] : [])]]
 const started = performance.now()
 const run = ([name, ...args]) => new Promise((done) => {
-  const child = spawn(process.execPath, args, { cwd: root })
+  const child = spawn(process.execPath, ['--no-env-file', '--no-install', ...args], { cwd: root })
   let out = ''
   child.stdout.on('data', (part) => { out += part })
   child.stderr.on('data', (part) => { out += part })
