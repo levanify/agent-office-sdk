@@ -77,6 +77,29 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S25 pastes both columns together and identifies each failed row before saving', async () => {
+    const id = await model('Limits'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const at = 'Sheet1!D4', place = 'Sheet1!D4:E5', values = [[2, 6], [1, 4]]
+    await mcp.edit(id, [{ edit: 'setCells', at, values }, { edit: 'setInputRule', range: 'Sheet1!E4:E5', rule: { allow: 'formula', formula: '=E4>D4' } }])
+    const { page, context } = await opens(boss, id)
+    const paste = async (text: string): Promise<void> => {
+      await toCell(page, 'D4')
+      await page.evaluate((data) => {
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', data)
+        document.activeElement?.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+      }, text)
+    }
+    try {
+      await paste('8\t7\n4\t3')
+      await page.getByText(/Sheet1!E4.*Sheet1!E5/).first().waitFor({ timeout: 8000 })
+      expect(await cellsOf(http, id, place)).toEqual(values)
+      await page.keyboard.press('Escape')
+      await paste('3\t4\n7\t8')
+      await until(() => cellsOf(http, id, place), [[3, 4], [7, 8]], 10)
+    } finally { await context.close() }
+  })
+
   it('S04 previews duplicate row IDs in both APIs and removes only the matching row from the editor', async () => {
     const id = await model('Orders'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const place = 'Sheet1!D4:F7', duplicates = { keys: ['D', 'E'] }, ask = { id, what: 'object', place, duplicates }

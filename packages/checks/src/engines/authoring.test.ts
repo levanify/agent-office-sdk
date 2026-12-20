@@ -249,3 +249,29 @@ it('S04 previews typed duplicate keys with stable row identities and preserves r
   expect(book.edit([{ ...change, duplicates: { keys: ['D'] } }])).toHaveProperty('refused', 'invalid')
   for (const file of [book, copy]) file.dispose()
 })
+
+it('S25 previews the whole paste under custom rules and refuses every bad address without touching formulas', () => {
+  const book = workbooks.create('Checks', author()), at = 'Sheet1!A2', range = 'Sheet1!A2:B4'
+  done(book.edit([{ edit: 'setCells', at, values: [[5, 6, '=A2+B2'], [2, 9, '=A3+B3'], [1, 8, '=A4+B4']] }]))
+  done(book.edit([
+    { edit: 'setInputRule', range: 'Sheet1!B2:B4', rule: { allow: 'formula', formula: '=B2>A2' }, blankAllowed: false },
+    { edit: 'setInputRule', range: 'Sheet1!A2:A4', rule: { allow: 'wholeNumber', is: 'between', value: 0, and: 12 } },
+  ]))
+  const before = read(book, 'Sheet1!A2:C4')
+  const paste = { edit: 'setCells', at, validate: true } as const
+  const wrong = book.edit([{ ...paste, values: [[9, 8], [-1, 1], [4, 3]] }])
+  expect(wrong).toHaveProperty('refused', 'invalid')
+  expect(isRefusal(wrong) && wrong.message).toMatch(/Sheet1!B2.*Sheet1!A3.*Sheet1!B4/)
+  expect(read(book, 'Sheet1!A2:C4')).toEqual(before)
+  done(book.edit([{ ...paste, values: [[1, 2], [6, 7], [7, 8]] }]))
+  expect(read(book, 'Sheet1!C2:C4').map(([x]) => x?.value)).toEqual([3, 13, 15])
+  done(book.undo())
+  expect(read(book, 'Sheet1!A2:C4')).toEqual(before)
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!G2', values: [[9, 8], [-1, 1], [4, 3]] }]))
+  const copied = book.edit([{ edit: 'copyCells', from: 'Sheet1!G2:H4', to: at, what: 'values', validate: true }])
+  expect(isRefusal(copied) && copied.message).toMatch(/Sheet1!B2.*Sheet1!A3.*Sheet1!B4/)
+  expect(read(book, 'Sheet1!A2:C4')).toEqual(before)
+  expect(book.edit([{ ...paste, values: [[1, null]] }])).toHaveProperty('refused', 'invalid')
+  expect(read(book, range)[0]?.[1]?.value).toBe(6)
+  book.dispose()
+})
