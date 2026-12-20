@@ -33,3 +33,7 @@ The contracts for FN-UNICHAR and FN-UNICODE use the [Excel UNICHAR rules](https:
 The FN-FLATTEN contract uses the [Sheets ordering and blank rules](https://support.google.com/docs/answer/10307761?hl=en-GB). FN-ARRAY_CONSTRAIN follows the [Sheets clipping operation](https://support.google.com/docs/answer/3267036?hl=en). Invalid count and capacity refusals follow the local array policy. Test the two extensions against literal reference matrices and exported formula text. Native desktop Excel evaluation remains outside the verified results.
 
 FN-TIMEVALUE follows [Excel clock text conversion](https://support.microsoft.com/en-us/excel/functions/timevalue-function). The independent examples use elapsed seconds divided by the number of seconds in a day. The shared parser defines the supported input grammar. Test locale-dependent behavior separately before claiming native compatibility.
+
+## Saved release runs
+
+M04 binds results to the exact clean revision. A requested rerun invalidates the previous receipt before execution. Reject a receipt whose embedded revision disagrees with its filename. A runner or teardown failure invalidates even a report with green assertions. Keep the failed report available for diagnosis. Never count such a run as release evidence. Keep normal assertion failures visible as failures. Test with a temporary repository and an actual Vitest teardown error.
