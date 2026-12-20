@@ -24,6 +24,10 @@
       "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
     },
     {
+      "path": "packages/table/src/edits/records/rename-option.ts",
+      "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
+    },
+    {
       "path": "packages/table/src/edits/records/set-field.ts",
       "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
     },
@@ -37,7 +41,7 @@
     },
     {
       "path": "packages/table/src/edits/sync/sync-record.ts",
-      "digest": "e3bc2ee623152ccb78b1462d8fbc65bd146e5ea2706eb0b05bc4d307e01f73a8"
+      "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
     },
     {
       "path": "packages/table/src/edits/undo/restore-links.ts",
@@ -53,7 +57,7 @@
     },
     {
       "path": "packages/table/src/file/csv.ts",
-      "digest": "1abe55cfdf3601e821550c5eaf9363e772d31430e76d266792c331076d25100d"
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
@@ -61,7 +65,7 @@
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "a3ea6ac5577f0d28e6c59ddcb6ea99ea9e4a1628a7e0c759848785627d96572a"
+      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
     },
     {
       "path": "packages/table/src/model/form.ts",
@@ -73,11 +77,11 @@
     },
     {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "3012c714b018ed138ed819071a53de3fc10be65ef16f250979da7c9286ee6f38"
+      "digest": "d9fae8232ade6c37b0fb53f0baac554b3fe6d4578b6806b0dd2e98223247189e"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "3c321172144bb92b2c849fa0bd26dd7d9af69212d49e2dbe3a39587abf83868c"
+      "digest": "e06473bd94689ddfa309d0e4090dfa4510be3f2dd683e1c0cbbfdf48940dcfda"
     },
     {
       "path": "packages/table/src/model/relation.ts",
@@ -85,7 +89,7 @@
     },
     {
       "path": "packages/table/src/model/scalar.ts",
-      "digest": "a5ece835a89ae782e3229df4cd994edf278c75bcc0d587a98d626f3c72bafdde"
+      "digest": "818ff5b29571f2b15fb2050cc42ed1b5adaced395fdea29e5462ba65ea2c317f"
     },
     {
       "path": "packages/table/src/model/sync.ts",
@@ -93,7 +97,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "ec7d9e71afe1464d86813b05f1880a58d23352a93d0a1000efa014488a33a73c"
+      "digest": "46150f93d79b6bc6e11958fdd1d560664cfd6e2bd901364f1d8bee57f50fd84f"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -105,7 +109,7 @@
     },
     {
       "path": "packages/table/src/read/related.ts",
-      "digest": "cb67651a6ecf3a1b19714f804460c73c448acabc5388664f27e5a5daa66656e0"
+      "digest": "ed508614158d62d82a53818b55006a17e1d894a29233d14db358ceb9f581dc98"
     },
     {
       "path": "packages/table/src/read/sync.ts",
@@ -156,22 +160,23 @@
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "6558ffc135a1fdbbd2f588cd71eac9b09c728fed",
+    "build": "aba4f3e376a95290468b6d7a62aeb2d517e42323",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
-      "large benchmarks"
+      "large benchmarks",
+      "Repeat package lint after main corrections land"
     ],
-    "structural": "clean via shared preview",
-    "oxlint": "passed"
+    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
+    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
   },
   "artifactEvidence": "Saved version 1 synthetic contact and scalar records, exact decimal ordering, grouped elapsed seconds, core replay and literal UTF-8 CSV.",
   "limitations": "Engine and local sessions only. No wire cursor, camera scanner, provider, native exchange, durable views or server access proof. CSV contains unmodified display text.",
   "dependencies": [
-    "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Main to verify table lockfile and aggregate partial evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],

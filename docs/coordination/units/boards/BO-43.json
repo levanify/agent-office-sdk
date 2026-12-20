@@ -36,6 +36,10 @@
       "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
     },
     {
+      "path": "packages/board/src/edits/frames/resize-lane.ts",
+      "digest": "cbe830b710b1b0eda18d358ebf25b9ea4b9519e9acb28d756f3acafeba78f7e3"
+    },
+    {
       "path": "packages/board/src/edits/frames/stack-frame.ts",
       "digest": "1310c2c815ead8cac45e4f37287cd9b959ee3b6746d08390c11b659b7cb36750"
     },
@@ -61,7 +65,7 @@
     },
     {
       "path": "packages/board/src/layout/interaction.ts",
-      "digest": "d6b5505b9f91745e9124b8b5dee65340bab22e3e937276c0e389af83d7ecbebf"
+      "digest": "f138e37317cd54666ea62aa12ed9f2b020c7634a4e9d732794cea24560610e8c"
     },
     {
       "path": "packages/board/src/layout/presentation.ts",
@@ -85,11 +89,15 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "228d5a3bdfbce38f5d69c3733ef138a09f22f71aabc4a68dbba4877a45b5f141"
+      "digest": "06ee8e0cb25666264fe9eb622e3526f3d72e68699eba33a251297bf674a118bd"
     },
     {
       "path": "packages/board/src/model/frame.ts",
       "digest": "6543ceae20278f5d52e7a0a9bbec67fdefeb0eca4963dc0075359dcc22767ce4"
+    },
+    {
+      "path": "packages/board/src/model/lane.ts",
+      "digest": "5823b09170a2ebc3c13f9cf19b7dfc2c4887d74289a724248468a71e070981e1"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -105,7 +113,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "e742cb43ffa771591d526dff50c637fdd185ce4eb5c13483371082f020e04b10"
+      "digest": "30d8fa6605cc5457c383baba9e8a0289455934a222d5df627af06249501c9995"
     }
   ],
   "tests": [
@@ -170,22 +178,23 @@
   "redCommit": "2fd36a3e74a5d49e54f697bf905f4e7a60306b09",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "6558ffc135a1fdbbd2f588cd71eac9b09c728fed",
+    "build": "aba4f3e376a95290468b6d7a62aeb2d517e42323",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
-      "large benchmarks"
+      "large benchmarks",
+      "Repeat package lint after main corrections land"
     ],
-    "structural": "clean via shared preview",
-    "oxlint": "passed"
+    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
+    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
   },
   "artifactEvidence": "Synthetic nested frames, core session replay, in-memory here and people messages. Version 1 snapshot checked independently of camera.",
   "limitations": "Frame and arrow subset. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
   "dependencies": [
-    "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Main to verify board lockfile and aggregate partial evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
