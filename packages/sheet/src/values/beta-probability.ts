@@ -11,7 +11,7 @@ function logBeta(small: number, large: number) {
     + stirlingCorrection(large) - stirlingCorrection(large + small)
 }
 
-function kernel(a: number, b: number, x: number, y: number, logX: number, logY: number) {
+export function logBetaKernel(a: number, b: number, x: number, y: number, logX = x > 0.5 ? logOnePlus(-y) : logarithm(x), logY = y > 0.5 ? logOnePlus(-x) : logarithm(y)) {
   const small = Math.min(a, b), large = Math.max(a, b)
   if (small < 12) return a * logX + b * logY - logBeta(small, large)
   const center = (logarithm(small) - logOnePlus(small / large)) / 2 - 0.9189385332046728
@@ -55,12 +55,12 @@ export function betaDistribution(desk: Desk, observation: number, a: number, b: 
   const x = left / width, y = right / width
   const logX = x === 0 ? logarithm(left) - logarithm(width) : x > 0.5 ? logOnePlus(-y) : logarithm(x)
   const logY = y === 0 ? logarithm(right) - logarithm(width) : y > 0.5 ? logOnePlus(-x) : logarithm(y)
-  const base = kernel(a, b, x, y, logX, logY)
+  const base = logBetaKernel(a, b, x, y, logX, logY)
   if (!cumulative) return exponent(base - logX - logY - logarithm(width)) / divisor
-  return probability(desk, a, b, x, y, base)
+  return betaArea(desk, a, b, x, y, base)
 }
 
-function probability(desk: Desk, a: number, b: number, x: number, y: number, base: number) {
+export function betaArea(desk: Desk, a: number, b: number, x: number, y: number, base = logBetaKernel(a, b, x, y)) {
   if (a === b && x === y) return 0.5
   const upper = x * (b + 1) > y * (a + 1)
   const factor = upper ? fraction(desk, b, a, y) : fraction(desk, a, b, x)
@@ -95,7 +95,7 @@ export function betaQuantile(desk: Desk, area: number, alpha: number, beta: numb
     const middle = (low + high) / 2
     if (middle === low || middle === high) break
     const { x, y, logX, logY } = coordinates(middle)
-    const found = probability(desk, a, b, x, y, kernel(a, b, x, y, logX, logY))
+    const found = betaArea(desk, a, b, x, y, logBetaKernel(a, b, x, y, logX, logY))
     if (typeof found !== 'number') return found
     if (found === target) return onInterval(upper ? -middle : middle, start, end)
     if (found < target) low = middle
