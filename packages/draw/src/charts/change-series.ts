@@ -102,9 +102,15 @@ const moved = <S extends Line | Dots>(list: readonly S[], number: number, to: nu
   const own = list.find((s) => s.number === number), free = list.filter((s) => s !== own && !fixed.has(s.number)), rest = list.filter((s) => fixed.has(s.number))
   return own === undefined ? list : [...free.slice(0, to - 1), own, ...free.slice(to - 1), ...rest]
 }
-export function withSeriesAt(chart: Chart, number: number, to: number, source: Source): Chart | Refusal<Wrong> {
+export function withSeriesAt(chart: Chart, move: 'reverse' | { readonly number: number; readonly to: number }, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, derived = derivedNumbers(spec), held = readsPosition(spec)
   if (held !== undefined) return refuse('unknown_content', `This chart has ${held}. They are tied to the position of the series, so remove them first`)
+  if (move === 'reverse') {
+    if (plot.kind !== 'axes' || plot.groups.length !== 1 || plot.groups[0].kind !== 'area' || plot.groups[0].stack === 'none' || plot.groups[0].series.length < 2 || derived.size > 0) return refuse('not_that_kind', 'Choose a stacked area chart with at least two layers')
+    const group = plot.groups[0], series = some(group.series.toReversed())
+    return series === undefined ? refuse('no_numbers', 'A chart needs at least one series') : settled({ ...spec, source, plot: { ...plot, groups: [{ ...group, series }] } })
+  }
+  const { number, to } = move
   if (derived.has(number)) return refuse('not_that_kind', 'That series belongs to the finance chart, and keeps its place')
   const placed = (): Plot | undefined => {
     switch (plot.kind) {
