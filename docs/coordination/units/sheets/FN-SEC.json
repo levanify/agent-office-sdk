@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "44cb103b77ef2db9c5fdfd955841121d891ba69f16cdf90f3139d63131245d02"
+      "digest": "f45b6b35e05266922feb9445d7e657dc18d5f189dae1217bb40962160e072086"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "a8100d07a72c3868557ee0a52b29a39e36f53ace32e3ce18e1fb6b12eb9f3d74"
+      "digest": "1189af69b0cc465811b63bf781036c39da95d47e43ad853eecc5d3c71e9bbfed"
     },
     {
       "path": "packages/sheet/src/formulas/maths/sec.ts",
@@ -27,7 +27,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "492b60aba7d724dff9fa472544f572272c37037d41f2d260eaf87e39c22c28b3",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
       "title": "N05 compares SEC at axes and large radian arguments [cap:FN-SEC]",
       "covers": [
         "behavior",
@@ -94,7 +94,7 @@
     "title": "N05 compares SEC at axes and large radian arguments [cap:FN-SEC]",
     "assertion": "SEC(-134217727): expected null to be -3.40845100856 // Object.is equality"
   },
-  "build": "dcf41280a161580fc55bcc2097b820c5da1eeecb",
+  "build": "64b838670c97126f1ef207a00d208ed8f342f8b3",
   "results": [
     "10 new cases failed before registration while both existing client harness checks passed. All 12 passed after implementation."
   ],

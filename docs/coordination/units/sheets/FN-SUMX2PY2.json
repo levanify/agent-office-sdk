@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "a8100d07a72c3868557ee0a52b29a39e36f53ace32e3ce18e1fb6b12eb9f3d74"
+      "digest": "1189af69b0cc465811b63bf781036c39da95d47e43ad853eecc5d3c71e9bbfed"
     },
     {
       "path": "packages/sheet/src/formulas/maths/sumx2py2.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "492b60aba7d724dff9fa472544f572272c37037d41f2d260eaf87e39c22c28b3",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
       "title": "N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]",
       "covers": [
         "behavior",
@@ -90,7 +90,7 @@
     "title": "N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]",
     "assertion": "SUMX2PY2({0},{0}): expected null to be +0 // Object.is equality"
   },
-  "build": "dcf41280a161580fc55bcc2097b820c5da1eeecb",
+  "build": "64b838670c97126f1ef207a00d208ed8f342f8b3",
   "results": [
     "Seven expected failures before registration. Seven passed on the same focused command. Reran after using the scanned side directly."
   ],
