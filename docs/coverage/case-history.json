@@ -1227,5 +1227,8 @@
 {"id": "DO-18", "file": "packages/doc/src/layout/facing-pages.test.ts", "title": "W05 refuses a section-local mirror switch or impossible margins atomically [cap:DO-18]", "covers": ["behavior", "invalid", "boundary"]},
 {"id": "TC03", "file": "packages/draw/src/charts/draw-chart.test.ts", "title": "H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]", "covers": ["behavior", "persist"]},
 {"id": "TC03", "file": "packages/checks/src/charts/charts-on-slides.test.ts", "title": "H09 preserves cluster settings in native PPTX parts through undo redo and retry [cap:TC03]", "covers": ["behavior", "persist", "invalid", "undo", "redo", "retry", "export", "import"]},
-{"id": "TC03", "file": "packages/draw/src/editor/chart-panel/chart-facts.test.ts", "title": "H07 offers both spacing controls when Office omits default spacing [cap:TC03]", "covers": ["behavior", "editor"]}
+{"id": "TC03", "file": "packages/draw/src/editor/chart-panel/chart-facts.test.ts", "title": "H07 offers both spacing controls when Office omits default spacing [cap:TC03]", "covers": ["behavior", "editor"]},
+{"id": "TC03", "file": "packages/checks/src/charts/charts-on-slides.test.ts", "title": "H01 keeps standard cluster reads compact and reports deviations until reset [cap:TC03]", "covers": ["behavior", "regression", "persist"]},
+{"id": "TC01", "file": "packages/checks/src/charts/bar-orientation.test.ts", "title": "H05 keeps spacing and signed series when rotating or reselecting columns and bars [cap:TC01]", "covers": ["behavior", "persist", "undo", "retry", "import", "export"]},
+{"id": "TC01", "file": "packages/checks/src/charts/bar-orientation.test.ts", "title": "H09 preserves native omissions on rotation and changes overlap only when stacking changes [cap:TC01]", "covers": ["behavior", "import", "export"]}
 ]
