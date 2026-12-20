@@ -12,7 +12,7 @@ function worksheet() {
   const rows: (string | number)[][] = [['Step', 'Price', 'Volume'], ['A', 30, -5], ['B', -15, 0]]
   const drawings = new Map<string, ReturnType<typeof shape>>()
   let sequence = 0
-  const fault = { reveal: false, swap: false, expose: true }
+  const fault = { reveal: false, swap: false, expose: true, broken: '', retire: '' }
   const groups = new Map<string, { readonly id: string; readonly type: string }[]>()
   let loads = 0
   function shape(type: string) {
@@ -29,6 +29,9 @@ function worksheet() {
       },
       set(properties: object) {
         if (fault.reveal && 'visible' in properties && properties.visible === true) throw new Error('Lost reveal')
+        if (fault.retire !== '' && 'visible' in properties && properties.visible === true) {
+          groups.get(fault.retire)?.push({ id: 'foreign', type: 'GeometricShape' })
+        }
         Object.assign(this, properties)
       },
       delete() { drawings.delete(id) },
@@ -52,6 +55,11 @@ function worksheet() {
       const group = add('Group')
       const members = ids.map((id) => ({ id, type: 'GeometricShape' }))
       if (fault.swap) members[0] = { id: 'foreign', type: 'GeometricShape' }
+      if (fault.broken === 'member' && items[0] && members[0]) {
+        Object.assign(items[0], { id: 42 })
+        Object.assign(members[0], { id: 42 })
+      }
+      if (fault.broken === 'group') Object.assign(group, { id: 42 })
       groups.set(group.id, members)
       return group
     },
@@ -89,7 +97,7 @@ function worksheet() {
     if (!result) throw new Error('Missing group')
     return result
   }
-  return { open, drawings, user, fault, request, image, members, loads: () => loads }
+  return { open, drawings, user, fault, request, image, members, saved, loads: () => loads }
 }
 
 test('H02 reopens a reordered shape group and refuses replaced or missing members before writing [cap:HOST-2215]', async () => {
@@ -148,4 +156,31 @@ test('H09 protects an edited staged group while recovering the prior drawing [ca
   children.pop()
   expect(await reopened.restore('growth', 'second')).toEqual(first)
   expect([...f.drawings.keys()]).toEqual([f.user.id, first.object])
+})
+
+test('H02 rejects non-string IDs shared by the created and enumerated marks before revealing a group [cap:HOST-2215]', async () => {
+  for (const broken of ['member', 'group']) {
+    const f = worksheet(), pane = await f.open()
+    f.fault.broken = broken
+    expect(await pane.project(accepted(await pane.read()), f.request, f.image)).toMatchObject({ refused: 'locked' })
+    expect([...f.drawings.values()].filter((item) => item.visible)).toEqual([f.user])
+    expect([...f.saved.values()].join('')).not.toContain('"staged"')
+    expect(await (await f.open()).stored('growth')).toMatchObject({ refused: 'deleted' })
+  }
+})
+
+test('H09 retains a prior group changed by a user during reveal and resumes retirement after repair [cap:HOST-2215] [cap:HOST-2228]', async () => {
+  const f = worksheet(), pane = await f.open()
+  const first = accepted(await pane.project(accepted(await pane.read()), f.request, f.image))
+  f.fault.retire = first.object
+  const next = { ...f.request, expected: 1, request: 'second' }
+  expect(await pane.project(accepted(await pane.read()), next, f.image)).toMatchObject({ refused: 'changed_since' })
+  expect(f.drawings.get(first.object)?.visible).toBe(true)
+  const reopened = await f.open()
+  const latest = accepted(await reopened.stored('growth'))
+  expect(latest).toMatchObject({ revision: 2, interrupted: true, membership: 'verified' })
+  expect(await reopened.restore('growth', 'second')).toMatchObject({ refused: 'changed_since' })
+  f.members(first.object).pop()
+  expect(await reopened.restore('growth', 'second')).toMatchObject({ ...latest, interrupted: false })
+  expect([...f.drawings.keys()]).toEqual([f.user.id, latest.object])
 })
