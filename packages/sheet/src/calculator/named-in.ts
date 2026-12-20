@@ -17,3 +17,4 @@ export function namedIn(book: Naming, { name, sheet }: SaidName, home: SheetId, 
   const on = sheet === undefined ? home : sheetMeant(book, sheet.first)?.id, lower = name.toLowerCase()
   return on === undefined ? 'no such sheet' : look(lower, on) ?? look(lower, undefined)
 }
+export const versionedFunction = (name: string): boolean => /^AO_[A-Z][A-Z0-9]{0,23}_[A-Z][A-Z0-9]{0,23}_V[1-9][0-9]{0,5}$/i.test(name)

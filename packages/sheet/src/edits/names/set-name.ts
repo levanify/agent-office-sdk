@@ -1,3 +1,5 @@
+import { versionedFunction } from '../../calculator/named-in.ts'
+import { registeredFormula, signatureOf } from '../../changing/registered-formula.ts'
 import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
 import { storeFormula } from '../../calculator/formula-text.ts'
@@ -26,11 +28,17 @@ function withName(book: WorkbookReader, { name, sheet, means, note }: Named): re
 }
 
 export const setName = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setName', version: 1, role: 'editor', says: 'Give cells, a number or a formula a name, or change what a name means',
-  input: z.strictObject({ name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
+  name: 'setName', version: 1, role: 'editor', says: 'Give cells, a number or a formula a name, or register a typed workbook function',
+  input: z.strictObject({ signature: signatureOf.optional(), name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
   stored: record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
-  resolve: (book, { name, means, sheet, note }, { later }) => {
+  resolve: (book, { name, means: source, sheet, note, signature }, { later }) => {
+    if (signature !== undefined) {
+      if (sheet !== undefined) return refuse('invalid', 'Register a function for the entire workbook')
+      if (book.names.some((n) => n.name.toLowerCase() === name.toLowerCase())) return refuse('name_taken', 'That function version exists. Use another version')
+    } else if (versionedFunction(name)) return refuse('bad_name', 'Supply the signature to register a versioned workbook function')
+    const means = signature === undefined ? source : registeredFormula(name, source, signature)
+    if (isRefusal(means)) return means
     const id = sheet === undefined ? undefined : sheetSaid(book, sheet), address = !means.startsWith('='), home = isRefusal(id) ? undefined : id ?? book.sheets[0]?.id
     if (isRefusal(id)) return id
     if (home === undefined) return refuse('invalid', 'This workbook has no sheet')

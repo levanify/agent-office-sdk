@@ -1,4 +1,4 @@
-import { namedIn } from './named-in.ts'
+import { namedIn, versionedFunction } from './named-in.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -19,7 +19,7 @@ function inName(home: Home, { name, sheet }: Extract<Tree, { readonly kind: 'nam
   const found = namedIn(home.book, { name, sheet }, home.sheet)
   if (sheet?.book !== undefined) { home.take({ kind: 'other workbook', name: `[${sheet.book}]` }); return }
   if (found === undefined || found === 'no such sheet' || home.deep > deepestNames) {
-    if (called || !tableCalled(home.book, name)) home.take({ kind: called ? 'unknown function' : 'unknown name', name })
+    if (called || !tableCalled(home.book, name)) home.take({ kind: called && !versionedFunction(name) ? 'unknown function' : 'unknown name', name })
   } else callsIn(loadFormula(found.means), { ...home, sheet: found.sheet ?? home.sheet, deep: home.deep + 1 })
 }
 const tableCalled = (book: WorkbookReader, name: string): boolean => book.sheets.some((s) => s.parts.tables.some((t) => t.name.toLowerCase() === name.toLowerCase()))

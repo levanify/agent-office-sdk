@@ -1,3 +1,4 @@
+import { versionedFunction } from './named-in.ts'
 import type { NonEmpty } from '@office/core'
 import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
@@ -95,7 +96,7 @@ class Compiler {
     const inputs = trees.map((t) => this.run(t, scope)), word = scope.words.includes(lower)
     return (frame) => {
       const what = word ? wordIn(frame.words, lower) : place.named(name, undefined)
-      return what instanceof Lambda ? this.#applied(what, inputs, frame) : what === undefined ? place.onlyExcelKnows() : failed(what) ? what : failures.reference
+      return what instanceof Lambda ? this.#applied(what, inputs, frame) : what === undefined ? versionedFunction(name) ? failures.name : place.onlyExcelKnows() : failed(what) ? what : failures.reference
     }
   }
   #applied(what: Value, inputs: readonly Run[], frame: Frame): Value {
