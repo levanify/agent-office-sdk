@@ -150,6 +150,8 @@ export const functionHelp = {
   UNICHAR: ['number', 'The character at a Unicode code point, for example UNICHAR(8364) gives €'],
   UNICODE: ['text', 'The first Unicode code point, for example UNICODE("€") gives 8364'],
   CHAR: ['number', 'The character with this number'],
+  'CHISQ.TEST': ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
+  CHITEST: ['actual_range, expected_range', 'Chi-square probability for observed and expected counts'],
   'CHISQ.DIST': ['x, deg_freedom, cumulative', 'Chi-square cumulative probability or density'],
   'CHISQ.DIST.RT': ['x, deg_freedom', 'Chi-square probability above x'],
   'GAMMA.INV': ['probability, alpha, beta', 'Gamma quantile at the cumulative probability'],
