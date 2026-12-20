@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+      "digest": "e01de15a232a9bbc580535829a5b199d5ec418de171a5f4785eeed0db169bb01"
     }
   ],
   "tests": [
@@ -79,7 +79,7 @@
   ],
   "redCommit": "9502d451dfc9b604d60569b4d1622a7302cc4e21",
   "assertion": "AssertionError: expected undefined to match object { proof: { revision: 1, …(1) } }. Primary spelling range unavailable. The separate style request refused language.",
-  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
   "results": [
     "4/4 passed after all four failed before implementation.",
     "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -129,7 +129,7 @@
     }
   },
   "regression": {
-    "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
-    "result": "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+    "result": "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

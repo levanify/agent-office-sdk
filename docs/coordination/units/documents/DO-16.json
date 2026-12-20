@@ -1,0 +1,104 @@
+{
+  "id": "DO-16",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-16.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/model/headings.ts",
+      "digest": "f648b6dfa7d2bcccfda3149968d0ebbad65ad994963bf9f9d319048fea1a7855"
+    },
+    {
+      "path": "packages/doc/src/read/outline.ts",
+      "digest": "fb2c05efd07baea20b482e382248b987fee734a009423b4a5d8bae83e5f18f5c"
+    },
+    {
+      "path": "packages/doc/src/read/search-entries.ts",
+      "digest": "552e9b749e6be1078452b5814c707c1d2c14c9d2f6b49b51cbcfdf4ad371f7e2"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/outline-identity.test.ts",
+      "title": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]",
+      "digest": "c6fc542d6df73607cdc9631b6a6c66a9059a4639cf016e0bffbd28aac2c0a111",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "undo",
+        "redo",
+        "persist",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/outline-identity.test.ts",
+      "title": "W02 opens each address-like heading at its own paragraph and leaves ordinary paths readable [cap:DO-16]",
+      "digest": "c6fc542d6df73607cdc9631b6a6c66a9059a4639cf016e0bffbd28aac2c0a111",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
+  "assertion": "AssertionError: expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "Both failed in the original focused run. Both passed in the ten-case rerun.",
+    "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "A viewer reading just the fourth heading received the correct parent despite skipped depths and duplicate titles. Permanent IDs resolved headings containing path delimiters, numbered addresses, change references and link addresses. Reorder and undo preserved identity and DOCX reimport reconstructed the hierarchy."
+  ],
+  "limitations": [
+    "Structured navigation and address selection in the document engine. Keyboard stepping, integrated viewport and remote session routing remain pending.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Connect editor navigation and folds to the same parent identity.",
+  "originalFailures": [
+    {
+      "id": "DO-16",
+      "commit": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
+      "file": "packages/doc/src/read/outline-identity.test.ts",
+      "title": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]",
+      "assertion": "AssertionError: expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]"
+    },
+    {
+      "id": "DO-16",
+      "commit": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
+      "file": "packages/doc/src/read/outline-identity.test.ts",
+      "title": "W02 opens each address-like heading at its own paragraph and leaves ordinary paths readable [cap:DO-16]",
+      "assertion": "AssertionError: expected 'Revenue > Expenses' to be 'k_00000003' // Object.is equality"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/read/outline-identity.test.ts",
+    "title": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]"
+  },
+  "redProof": {
+    "id": "DO-16",
+    "commit": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
+    "file": "packages/doc/src/read/outline-identity.test.ts",
+    "title": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]",
+    "assertion": "AssertionError: expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]",
+    "run": {
+      "log": ".local/evidence/D1-edits-red.log",
+      "digest": "07462c47cd17af61f82c58d355e758f417642cd2fb4068ec48778a45d4c1d5a4",
+      "started": "20:43:03",
+      "result": "8 failed | 2 passed (10)",
+      "files": [
+        "packages/doc/src/editor/task-state.test.ts",
+        "packages/doc/src/read/contents-destinations.test.ts",
+        "packages/doc/src/read/heading-inheritance.test.ts",
+        "packages/doc/src/layout/list-continuation.test.ts",
+        "packages/doc/src/read/outline-identity.test.ts"
+      ]
+    }
+  }
+}

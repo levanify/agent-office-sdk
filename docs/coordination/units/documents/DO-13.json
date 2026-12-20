@@ -1,0 +1,108 @@
+{
+  "id": "DO-13",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-13.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/blocks/set-list.ts",
+      "digest": "f16934b3ee9e3218d8993470c6b2f864bf4fc33f39523336443c3ba57e276288"
+    },
+    {
+      "path": "packages/doc/src/model/list-task.ts",
+      "digest": "e3e0e6befa0eaae9dee292def913593c25d7ab7c28d2b0d8e52c1f750ac9634e"
+    },
+    {
+      "path": "packages/doc/src/read/read-part.ts",
+      "digest": "e01de15a232a9bbc580535829a5b199d5ec418de171a5f4785eeed0db169bb01"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/editor/task-state.test.ts",
+      "title": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]",
+      "digest": "72d30134c6eee5ccd8ae0e13f9347e2d8e4c1036a04aafdb2b950fab85f29318",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "retry",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/task-state.test.ts",
+      "title": "W08 keeps the fallback and checkbox in agreement through DOCX import and refuses a locked checkbox [cap:DO-13]",
+      "digest": "72d30134c6eee5ccd8ae0e13f9347e2d8e4c1036a04aafdb2b950fab85f29318",
+      "covers": [
+        "behavior",
+        "editor",
+        "sdk",
+        "boundary",
+        "invalid",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "a31d77a961c0ca9f4fa20e3831616cb4384a31b5",
+  "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "Both failed in the original focused run. Both passed in the ten-case rerun.",
+    "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Two equally named child items retained separate checked values after reordering their parent. The imported checkbox carried the Word 2010 namespace, matching state and fallback. A locked control, plain paragraph and multiple targets refused the entire edit. Copied HTML retained the unchecked character."
+  ],
+  "limitations": [
+    "One existing body list paragraph at a time. Only leading list-task controls with the supported symbols are editable. The public object exposes a checked state and label. Editor keyboard controls, assistive technology, native toggling and arbitrary third-party controls remain open.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Check keyboard, accessible state and control activation in native and integrated editors.",
+  "originalFailures": [
+    {
+      "id": "DO-13",
+      "commit": "a31d77a961c0ca9f4fa20e3831616cb4384a31b5",
+      "file": "packages/doc/src/editor/task-state.test.ts",
+      "title": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]",
+      "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }"
+    },
+    {
+      "id": "DO-13",
+      "commit": "a31d77a961c0ca9f4fa20e3831616cb4384a31b5",
+      "file": "packages/doc/src/editor/task-state.test.ts",
+      "title": "W08 keeps the fallback and checkbox in agreement through DOCX import and refuses a locked checkbox [cap:DO-13]",
+      "assertion": "Error: \"checked\" is not known"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/editor/task-state.test.ts",
+    "title": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]"
+  },
+  "redProof": {
+    "id": "DO-13",
+    "commit": "a31d77a961c0ca9f4fa20e3831616cb4384a31b5",
+    "file": "packages/doc/src/editor/task-state.test.ts",
+    "title": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]",
+    "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+    "run": {
+      "log": ".local/evidence/D1-edits-red.log",
+      "digest": "07462c47cd17af61f82c58d355e758f417642cd2fb4068ec48778a45d4c1d5a4",
+      "started": "20:43:03",
+      "result": "8 failed | 2 passed (10)",
+      "files": [
+        "packages/doc/src/editor/task-state.test.ts",
+        "packages/doc/src/read/contents-destinations.test.ts",
+        "packages/doc/src/read/heading-inheritance.test.ts",
+        "packages/doc/src/layout/list-continuation.test.ts",
+        "packages/doc/src/read/outline-identity.test.ts"
+      ]
+    }
+  }
+}
