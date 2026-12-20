@@ -1,3 +1,9 @@
+import { oddfprice } from '../formulas/finance/oddfprice.ts'
+import { oddfyield } from '../formulas/finance/oddfyield.ts'
+import { oddlprice } from '../formulas/finance/oddlprice.ts'
+import { oddlyield } from '../formulas/finance/oddlyield.ts'
+import { amorlinc } from '../formulas/finance/amorlinc.ts'
+import { amordegrc } from '../formulas/finance/amordegrc.ts'
 import { rate } from '../formulas/finance/rate.ts'
 import { accrint } from '../formulas/finance/accrint.ts'
 import { coupdaybs } from '../formulas/finance/coupdaybs.ts'
@@ -98,4 +104,10 @@ export const finance = [
   yielddisc,
   pricemat,
   yieldmat,
+  oddfprice,
+  oddfyield,
+  oddlprice,
+  oddlyield,
+  amorlinc,
+  amordegrc,
 ] as const

@@ -1,4 +1,10 @@
 export const functionHelp = {
+  ODDFPRICE: ['settlement, maturity, issue, first, rate, yieldRate, redemption, frequency, [basis]', 'Price of a bond with an irregular first coupon'],
+  ODDFYIELD: ['settlement, maturity, issue, first, rate, price, redemption, frequency, [basis]', 'Yield of a bond with an irregular first coupon'],
+  ODDLPRICE: ['settlement, maturity, last, rate, yieldRate, redemption, frequency, [basis]', 'Price of a bond with an irregular last coupon'],
+  ODDLYIELD: ['settlement, maturity, last, rate, price, redemption, frequency, [basis]', 'Yield of a bond with an irregular last coupon'],
+  AMORLINC: ['cost, purchased, first, salvage, period, rate, [basis]', 'Straight-line depreciation with a prorated first period'],
+  AMORDEGRC: ['cost, purchased, first, salvage, period, rate, [basis]', 'Declining-balance depreciation with a prorated first period'],
   DOLLARDE: ['price, fraction', 'Convert a quoted price to decimal units'],
   DOLLARFR: ['price, fraction', 'Convert a quoted price to fractional units'],
   ISPMT: ['rate, period, periods, present', 'Interest for a zero-based period with equal principal payments'],

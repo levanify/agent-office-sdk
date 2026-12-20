@@ -8,5 +8,6 @@ export function fractionalPrice(value: number, fraction: number, to: 'decimal' |
   let scale = 1
   while (scale < divisor) scale *= 10
   const whole = Math.trunc(value), part = value - whole
-  return orNumberError(whole + part * (to === 'decimal' ? scale / divisor : divisor / scale))
+  const numerator = Number((part * (to === 'decimal' ? scale : divisor)).toPrecision(15))
+  return orNumberError(whole + numerator / (to === 'decimal' ? divisor : scale))
 }
