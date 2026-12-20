@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises'
+import { loadFonts } from '@office/draw'
+import { fontFolder } from '../access/office-with-real-files.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { unpackFiles } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
@@ -274,4 +277,82 @@ it('S25 previews the whole paste under custom rules and refuses every bad addres
   expect(book.edit([{ ...paste, values: [[1, null]] }])).toHaveProperty('refused', 'invalid')
   expect(read(book, range)[0]?.[1]?.value).toBe(6)
   book.dispose()
+})
+
+it('S11 S13 grows a filtered table, preserves its stripes and updates structured references after renaming', () => {
+  const book = workbooks.create('Orders', author()), range = 'Sheet1!A1:C3'
+  done(book.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [['Item', 'Qty', 'Cost'], ['Tea', 3], ['Rice', 5]] },
+    { edit: 'setTable', range, name: 'Orders', bandedRows: true, style: 'TableStyleMedium2' },
+  ]))
+  done(book.edit([
+    { edit: 'setCells', at: 'Sheet1!C2', values: [['=[@Qty]*2'], ['=[@Qty]*2']] },
+    { edit: 'setCells', at: 'Sheet1!F1', values: [['=SUM(Orders[Qty])']] },
+    { edit: 'setFilter', range: 'Orders', columns: [{ column: 'Qty', conditions: [{ is: 'greaterThan', value: 3 }] }] },
+  ]))
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A4', values: [['Apple', 7]] }]))
+  const table = (file: Book) => part(file, 'xl/tables/table1.xml')
+  expect(table(book)).toContain('ref="A1:C4"')
+  expect(table(book)).toContain('showRowStripes="1"')
+  expect(table(book)).toContain('customFilter')
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!B1', values: [['Units']] }]))
+  const copy = reopened(book)
+  for (const file of [book, copy]) {
+    expect(table(file)).toContain('name="Units"')
+    expect(read(file, 'Sheet1!F1')[0]?.[0]).toMatchObject({ value: 15, formula: '=SUM(Orders[Units])' })
+    expect(read(file, 'Sheet1!C2:C3').map(([c]) => c?.value)).toEqual([6, 10])
+    expect(read(file, 'Sheet1!C2')[0]?.[0]?.formula).toContain('Units')
+  }
+  done(book.undo())
+  expect(read(book, 'Sheet1!F1')[0]?.[0]?.formula).toBe('=SUM(Orders[Qty])')
+  done(book.undo())
+  expect(read(book, 'Sheet1!F1')[0]?.[0]?.value).toBe(8)
+  for (const file of [book, copy]) file.dispose()
+})
+
+it('S12 S13 orders ties, intersects dates with text choices, clears both and normalises spaces', () => {
+  const book = workbooks.create('Prices', author()), range = 'Sheet1!A1:C5'
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [
+    ['Team', 'Date', 'Owner'], ['Tea', 45003, 'Lucy'], ['Bee', 45004, 'Dave'], ['Tea', 45002, 'Fran'], ['Tea', 45001, 'Lee'],
+  ] }, { edit: 'setCells', at: 'Sheet1!F1', values: [['=TRIM("  A  B  —  003!  ")']] }]))
+  done(book.edit([{ edit: 'setStyle', range: 'Sheet1!B2:B5', numberFormat: 'yyyy-mm-dd' }, { edit: 'sort', range, by: [{ column: 'Team' }, { column: 'Date' }] }]))
+  expect(read(book, 'Sheet1!C2:C5').map(([v]) => v?.value)).toEqual(['Dave', 'Lee', 'Fran', 'Lucy'])
+  done(book.edit([{ edit: 'setFilter', range, columns: [{ column: 'Team', values: ['Tea'] }, { column: 'Date', conditions: [{ is: 'greaterThanOrEqual', value: 45002 }] }] }]))
+  const hidden = (b: Book) => [...part(b).matchAll(/<row [^>]*r="(\d+)"[^>]*hidden="1"/g)].map((m) => Number(m[1]))
+  const copy = reopened(book)
+  for (const file of [book, copy]) {
+    expect(hidden(file)).toEqual([2, 3])
+    expect(read(file, 'Sheet1!F1')[0]?.[0]?.value).toBe('A B — 003!')
+    done(file.edit([{ edit: 'setFilter', range, columns: null }]))
+    expect(hidden(file)).toEqual([])
+    file.dispose()
+  }
+})
+
+it('S14 stops at the first matching style and preserves bars, icons and gradients across reopen', async () => {
+  const book = workbooks.create('Scales', author()), range = 'Sheet1!A1:A4'
+  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)))
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[-8, -8, -8, -8], [0, 0, 0, 0], [24, 24, 24, 24], [null, null, null, null]] }]))
+  done(book.edit([
+    { edit: 'setConditionalFormats', range, rules: [
+      { when: 'value', is: 'lessThan', value: 0, stop: true, look: { fill: '#AC1357' } },
+      { when: 'formula', formula: '=A1<0', look: { fill: '#CEAC02' } },
+    ] },
+    { edit: 'setConditionalFormats', range: 'Sheet1!B1:B4', rules: [{ when: 'bar', colour: '#0022FF' }] },
+    { edit: 'setConditionalFormats', range: 'Sheet1!C1:C4', rules: [{ when: 'icons', icons: '3Flags' }] },
+    { edit: 'setConditionalFormats', range: 'Sheet1!D1:D4', rules: [{ when: 'colourScale', stops: [{ at: 'min', colour: '#00DD33' }, { at: 'max', colour: '#CA39BB' }] }] },
+  ]))
+  const painting = (file: Book) => JSON.stringify(done(done(file.range('Sheet1!A1:D4')).pages(fonts)).page(0)).toLowerCase()
+  const copy = reopened(book)
+  for (const file of [book, copy]) {
+    const page = painting(file)
+    expect(page).toContain('ac1357')
+    expect(page).not.toContain('ceac02')
+    for (const element of ['dataBar', 'iconSet', 'colorScale', 'stopIfTrue="1"']) expect(part(file)).toContain(element)
+  }
+  done(copy.edit([{ edit: 'setConditionalFormats', range, rules: [{ when: 'formula', formula: '=A1<0', look: { fill: '#CEAC02' } }] }]))
+  expect(painting(copy)).toContain('ceac02')
+  done(copy.undo())
+  expect(painting(copy)).toContain('ac1357')
+  for (const file of [book, copy]) file.dispose()
 })
