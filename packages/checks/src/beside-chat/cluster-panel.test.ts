@@ -17,7 +17,7 @@ it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in
       return file.text(file.paths.find((p) => /^xl\/charts\/chart\d+\.xml$/.test(p)) ?? '') ?? ''
     }
     const values = [['Region', 'Revenue', 'Cost', 'Margin'], ['East', 1000, 900, 0.1], ['West', 2000, 1400, 0.3]]
-    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values }, { edit: 'addChart', on: 'Sheet1!E2', kind: 'column', data: { range: 'Sheet1!A1:D3' } }])
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values }, { edit: 'addChart', on: 'Sheet1!E2', kind: 'column', data: { range: 'Sheet1!A1:D3', seriesIn: 'columns' } }])
     const { page } = await site.as(boss, `/files/${id}`)
     const grid = await page.getByRole('grid').boundingBox()
     if (grid === null) throw new Error('No grid')
@@ -35,6 +35,7 @@ it('H14 S22 H06 edits spacing and moves a margin comparison to a second scale in
     await until(xml, expect.stringContaining('<c:overlap val="-25"'), 10)
     const panel = page.getByRole('region', { name: 'Series', exact: true })
     const series = panel.getByRole('combobox', { name: 'Series', exact: true }), axis = panel.getByLabel('Measured on')
+    expect(await series.getByRole('option').allTextContents()).toEqual(['Revenue', 'Cost', 'Margin'])
     await series.selectOption({ label: 'Margin' })
     await panel.getByRole('button', { name: 'Add its average' }).click()
     await until(xml, expect.stringContaining('Average of Margin'), 10)
