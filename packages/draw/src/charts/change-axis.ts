@@ -48,7 +48,7 @@ function changedAxis(axis: Axis, change: AxisChange, upright: boolean, house: Ho
   const unit = change.unit === undefined ? axis.unit : change.unit === null ? undefined : { size: change.unit, label: axis.unit?.label }
   return {
     ...axis, kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept, words, log, least: limit(change.least, axis.least), most: limit(change.most, axis.most), every: given(change.every, axis.every), minorEvery: given(change.minorEvery, axis.minorEvery),
-    format: change.format === undefined ? axis.format : change.format === null ? { code: axis.format?.code ?? 'General', linked: true } : { code: change.format, linked: false },
+    format: change.format === undefined ? axis.format : change.format === null ? { code: 'General', linked: true } : { code: change.format, linked: false },
     title: titleWith(axis.title, change.title, (text) => axisTitle(text, size, upright), retitled), hidden: change.shown === undefined ? axis.hidden : !change.shown, labels: change.labels ?? axis.labels, backwards: change.backwards ?? axis.backwards,
     unit: unit === undefined || change.unitShown === undefined ? unit : { ...unit, label: change.unitShown ? element('c:dispUnitsLbl') : undefined }, crosses: change.crosses ?? axis.crosses, grid: gridFor(change.gridlines, axis.grid), minorGrid: gridFor(change.minorGridlines, axis.minorGrid), marks: change.marks ?? axis.marks,
   }

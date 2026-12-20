@@ -4,7 +4,7 @@ import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { plainChartKinds } from '../../charts/change-kind.ts'
 import { openChart } from '../../charts/chart-files.ts'
-import { barSpacing } from '../../charts/chart-scales.ts'
+import { barSpacing, percentageBase } from '../../charts/chart-scales.ts'
 import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, LineBlanks, Rows } from '../../charts/chart-spec.ts'
 import { clustered, type Chart } from '../../charts/chart.ts'
@@ -34,6 +34,7 @@ export interface ChartFacts {
   readonly slicePin?: { readonly series: number; readonly point: number; readonly endAt: number }
   readonly bubbleSize?: BubbleSizing['bubbleSize']
   readonly bubbleScale?: number
+  readonly percentageBase?: number | undefined
   readonly alignClusterLabels?: boolean
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
@@ -112,6 +113,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   return {
+    percentageBase: percentageBase(plot),
     ...(plot.kind === 'axes' && plot.groups.some(clustered) ? { alignClusterLabels: spec.alignClusterLabels ?? false } : {}),
     ...(pin === undefined ? {} : { slicePin: { series: shownSeries(spec).findIndex((s) => s.number === pin.series) + 1, point: row(pin.key), endAt: pin.endAt } }),
     ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),

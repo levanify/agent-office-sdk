@@ -2,7 +2,7 @@ import { analysisOf } from './series-analysis.ts'
 import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import type { Chart } from './chart.ts'
-import { barSpacing } from './chart-scales.ts'
+import { barSpacing, percentageBase } from './chart-scales.ts'
 import { clustered, drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { clusterSpacing } from './defaults.ts'
@@ -27,6 +27,8 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
     if (fit === 'linear' || errors) notes.push([nameOf(series, index), ...(fit === 'linear' ? ['linear fit'] : []), ...(errors ? ['error bars ' + amounts] : [])].join(' · '))
   }
   if (plot.kind === 'axes') {
+    const base = percentageBase(plot)
+    if (base !== undefined) notes.push(`100% on the value axis represents ${base}`)
     if (spec.alignClusterLabels === true && plot.groups.some(clustered)) notes.push('Outside labels align by cluster · Office positions them individually')
     for (const group of plot.groups) {
       if (!clustered(group)) continue

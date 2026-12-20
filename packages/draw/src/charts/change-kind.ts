@@ -31,7 +31,7 @@ const turnedTitle = (axis: Axis, up: boolean): Axis['title'] => {
   if (title === undefined || rich === undefined) return title
   return { ...title, rich: { ...rich, children: rich.children.map((c) => (typeof c === 'string' || c.name !== 'a:bodyPr' ? c : element('a:bodyPr', { ...c.attributes, rot: up ? -5_400_000 : 0, vert: 'horz' }, c.children.filter((x) => typeof x !== 'string')))) } }
 }
-const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | undefined): Axes => (percent === was ? axes : { x: axes.x, y: { ...axes.y, least: undefined, most: undefined, every: undefined, format: percent ? { code: '0%', linked: false } : { code: format ?? 'General', linked: true } } })
+const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | undefined): Axes => (percent === was ? axes : { x: axes.x, y: { ...axes.y, least: undefined, most: undefined, every: undefined, minorEvery: undefined, unit: undefined, format: percent ? { code: '0%', linked: false } : { code: format ?? 'General', linked: true } } })
 
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, to = onAxes[change.kind]
