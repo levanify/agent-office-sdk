@@ -1,4 +1,4 @@
-import { averageWeighted } from '../formulas/extensions/average-weighted.ts'
+import { averageWeighted } from '../formulas/statistics/average-weighted.ts'
 import { imcoth } from '../formulas/extensions/imcoth.ts'
 import { imlog } from '../formulas/extensions/imlog.ts'
 import { imtanh } from '../formulas/extensions/imtanh.ts'
