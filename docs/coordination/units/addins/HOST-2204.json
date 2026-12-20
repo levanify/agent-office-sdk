@@ -41,7 +41,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "e517124dbe2965d5f394065604fe40d32957120cb852b9ceba1a37b7471e8054"
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
     },
     {
       "path": "packages/office-addins/src/public.ts",

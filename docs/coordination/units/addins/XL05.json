@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/pane.css",
-      "digest": "8fb2dca7c594059c76aae148ca88d089d8f94b3c5e38bf4cb76d69ce1fe4244c"
+      "digest": "3c772d529c8a10de381fa0dc981d09a82dff8601ecda8e4fe99e0084ce89bb7c"
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",

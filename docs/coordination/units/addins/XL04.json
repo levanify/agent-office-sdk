@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/office-addins/pane.css",
-      "digest": "8fb2dca7c594059c76aae148ca88d089d8f94b3c5e38bf4cb76d69ce1fe4244c"
+      "digest": "3c772d529c8a10de381fa0dc981d09a82dff8601ecda8e4fe99e0084ce89bb7c"
     },
     {
       "path": "packages/office-addins/src/model/advanced.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "e517124dbe2965d5f394065604fe40d32957120cb852b9ceba1a37b7471e8054"
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/chart-zoom.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "26ae532dabaaab213e47281895801d2a5929bd5ffbaee7daf29ae0df5be0fa94"
+      "digest": "0f339447c8eded0ac10c8c3e17b5254a72c340e18f9613731fa63568b4063e6c"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
@@ -71,7 +71,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 follows reordered series and drops deleted mark history on bridge and percentage Mekko refresh [cap:XL04]",
-      "digest": "ea61e3a879638be88539c4a7d858317185569dfc7c32056fb39033979f658f0f",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
       "covers": [
         "behavior",
         "browser",
@@ -84,7 +84,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 keeps tasks and weighted segments through edits but separates different width and date roles [cap:XL04]",
-      "digest": "ea61e3a879638be88539c4a7d858317185569dfc7c32056fb39033979f658f0f",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
       "covers": [
         "behavior",
         "browser",
@@ -95,7 +95,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 clears a bridge override on ambiguous or replaced source keys [cap:XL04]",
-      "digest": "ea61e3a879638be88539c4a7d858317185569dfc7c32056fb39033979f658f0f",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
       "covers": [
         "behavior",
         "browser",
@@ -107,7 +107,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 keeps the form aligned with undo and reset before a one-field change [cap:XL04]",
-      "digest": "ea61e3a879638be88539c4a7d858317185569dfc7c32056fb39033979f658f0f",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
       "covers": [
         "behavior",
         "browser",
@@ -121,12 +121,25 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 zooms a narrow pane by keyboard and keeps scroll and edits through redraw and fit [cap:XL04]",
-      "digest": "ea61e3a879638be88539c4a7d858317185569dfc7c32056fb39033979f658f0f",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
       "covers": [
         "behavior",
         "browser",
         "editor",
         "undo",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
+      "title": "H07 keeps one active mark through inspector edits and returns keyboard focus on Escape [cap:XL04]",
+      "digest": "3dbe31dc7440dd514af38c83bb97aa40073e40e74ea031a1224bb2743f0a783b",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
         "regression"
       ]
     },
@@ -145,12 +158,13 @@
     }
   ],
   "results": {
-    "passed": 8,
+    "passed": 9,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "One selected mark retained its outline through label replacement, undo and redo. The inspector showed the original mark and value. Escape discarded the draft and returned keyboard focus.",
     "320-pixel built Chromium pane with synthetic Excel measured chart and mark sizing at 150 and 400 percent. Keyboard selection panned the chart, style redraw retained scroll and fitting preserved undo. Pareto overlay stayed present. Inspected 320 × 660 screenshots with zero horizontal pane overflow.",
     "A colour-only change after undo kept the original mark label, cleared the rejected colour warning and retired redo.",
     "Bridge, reverse, percentage Mekko, weighted Mekko and Gantt followed a reordered East mark in the built pane. Reintroduced or ambiguous keys and changed roles had no stale styles or history.",
@@ -178,6 +192,10 @@
     "run": "strict-red"
   },
   "redHistory": [
+    {
+      "commit": "3b064e55eb93f8056e46085932b51577e1754825",
+      "assertion": "AssertionError: expected +0 to be 1 for the active mark in the inspector."
+    },
     {
       "commit": "eb03b99658c8d422c61414a73a95f13819b43c60",
       "assertion": "AssertionError: expected +0 to be 1 for the missing chart zoom group."
