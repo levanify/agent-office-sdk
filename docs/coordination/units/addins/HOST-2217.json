@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "aa36300c593691c7a061ea71d4397c268e348a9af8dfe7d411f44d2222d83e6d"
+      "digest": "e1c1915a6a19bc4032521c30bc8d13833d9dce725e2c33f9d4f5273305449ac9"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "2447eb996408e4743b2dc59b107ce967700c427a40d4b1eac472f191acbe62d3"
+      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
@@ -47,6 +47,17 @@
       "digest": "83e06f28479c2e80b08ca5f8e931c5f77570bb31b41db9e9b30b45d42c219aee",
       "covers": [
         "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/table-identity.test.ts",
+      "title": "L01 rejects replacement during Excel table value loading without an extra sync [cap:HOST-2217]",
+      "digest": "5625f9ac71867da6bf59257fa2ea0e5631f0d04cfbdf4def762b6a598e17fff0",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "invalid",
         "regression"
       ]
     },
@@ -84,13 +95,14 @@
     }
   ],
   "results": {
-    "passed": 4,
+    "passed": 5,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Simulated Excel with a hidden formula, repeated calendar serials, quoted day literal and percentages. Released host matrix before asserting immutable results.",
+    "Table replacement during value loading refused without another sync or any chart write. Rejected a padded table ID.",
     "Vite-built Chromium pane and synthetic Excel. An explicit whole-table read grew from four to five rows after a rename, retained hidden state and formula, refused identical data under another table ID and inserted one line chart using the verified range in the simulator."
   ],
   "limitations": [
@@ -117,6 +129,10 @@
     {
       "commit": "aa84812085a81f71e86c2ae6ae75916e3a60f540",
       "assertion": "Missing immutable field interpretation on read-only Excel selection."
+    },
+    {
+      "commit": "4387372a3cf4b44a179505e4045e40af9bde3ed5",
+      "assertion": "AssertionError: the read returned the first table ID after the host replaced it during the values batch."
     },
     {
       "commit": "1a007fcfc58b71ed12e6235b5dd13d52d343d7f2",

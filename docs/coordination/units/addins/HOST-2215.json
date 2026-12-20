@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "aa36300c593691c7a061ea71d4397c268e348a9af8dfe7d411f44d2222d83e6d"
+      "digest": "e1c1915a6a19bc4032521c30bc8d13833d9dce725e2c33f9d4f5273305449ac9"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "2447eb996408e4743b2dc59b107ce967700c427a40d4b1eac472f191acbe62d3"
+      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",

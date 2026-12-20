@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "2447eb996408e4743b2dc59b107ce967700c427a40d4b1eac472f191acbe62d3"
+      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
     },
     {
       "path": "packages/office-addins/src/model/pareto.ts",
