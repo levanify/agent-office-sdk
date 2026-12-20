@@ -1,3 +1,4 @@
+import { matrixExamples } from './matrix-examples.data.ts'
 import { seriesExamples } from './series-examples.data.ts'
 import { pairedExamples } from './paired-examples.data.ts'
 import { integerExamples } from './integer-examples.data.ts'
@@ -230,4 +231,12 @@ it('N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-
 
 it('N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]', () => {
   for (const [formula, answer] of seriesExamples.SERIESSUM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MDETERM with independent matrix results [cap:FN-MDETERM]', () => {
+  for (const [formula, answer] of matrixExamples.MDETERM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MUNIT with independent matrix results [cap:FN-MUNIT]', () => {
+  for (const [formula, answer] of matrixExamples.MUNIT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
