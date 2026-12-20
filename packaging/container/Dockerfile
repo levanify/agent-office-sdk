@@ -1,5 +1,5 @@
 FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
-ENV NODE_ENV=production OFFICE_HOST=0.0.0.0 OFFICE_PORT=4100 OFFICE_FILES=/data/files OFFICE_RECORD=/record
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin NODE_ENV=production OFFICE_HOST=0.0.0.0 OFFICE_PORT=4100 OFFICE_FILES=/data/files OFFICE_RECORD=/record
 WORKDIR /app
 COPY package.json THIRD-PARTY-LICENCES.txt ./
 COPY node_modules ./node_modules
