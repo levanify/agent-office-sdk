@@ -52,10 +52,11 @@ it('H16 leaves unanchored openings missing and accepts a literal zero as an anch
 
 it('H09 exports a reverse formula path before a numeric opening is cleared in Excel [cap:TC05]', () => {
   const work = chartIn.sheet({ kind: 'bridge', data: { labels: 'Sheet1!A2:A4', series: [{ name: 'Steps', values: 'Sheet1!B2:B4' }] } })
-  const pack = work.pack(), sheets = pack.paths.filter((p) => /^xl\/worksheets\/sheet\d+\.xml$/.test(p)).map((p) => pack.text(p) ?? '')
-  const helper = sheets.find((text) => text.includes('Total?')) ?? ''
-  expect(helper).toContain('Increase below zero')
-  expect.soft(helper.includes('Back from total')).toBe(true)
+  const pack = work.pack(), helper = pack.text('xl/worksheets/sheet2.xml') ?? ''
+  const headings = helper + (pack.text('xl/sharedStrings.xml') ?? '')
+  expect(headings).toContain('Total?')
+  expect(headings).toContain('Increase below zero')
+  expect.soft(headings.includes('Back from total')).toBe(true)
   expect.soft(/ISNUMBER\([A-Z]+\d+\),[A-Z]+\d+-N\([A-Z]+\d+\)/.test(helper)).toBe(true)
   const opened = work.again()
   expect(opened.says().rows[0]).toEqual(['a', '10', 'yes'])
