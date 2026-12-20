@@ -27,9 +27,24 @@ export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | 'gap' | 'join
   if (y === undefined && missing !== 'zero') return missing
   return x === undefined ? 'gap' : { x, y: y ?? 0 }
 }
+export function zeroBase(group: Group, row: number): boolean {
+  if (group.stack !== 'percent') return false
+  let observed = false
+  for (const series of group.series) {
+    const n = numberAt(series.values, row)
+    if (n === undefined) continue
+    if (n !== 0) return false
+    observed = true
+  }
+  return observed
+}
 export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | 'gap' | 'joined')[]> {
   const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | 'gap' | 'joined')[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
+    if (zeroBase(group, i)) {
+      for (const points of out.values()) points.push('gap')
+      continue
+    }
     const most = group.stack === 'percent' ? group.series.reduce((top, s) => Math.max(top, Math.abs(numberAt(s.values, i) ?? 0)), 0) : 1, unit = most === 0 ? 1 : most
     const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0) / unit, 0) : 1
     let up = 0, down = 0

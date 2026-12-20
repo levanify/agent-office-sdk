@@ -1,5 +1,5 @@
 import type { Axis, ChartSpec, Dots, Group, Line } from './chart-spec.ts'
-import { blanksOf, dotAt, isPercent, missingIn, valueExtent, type Missing } from './chart-scales.ts'
+import { blanksOf, dotAt, isPercent, missingIn, valueExtent, zeroBase, type Missing } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
 import { extentOf, numberScale, type Extent } from './scale.ts'
 
@@ -45,12 +45,22 @@ type Outcome = Missing | 'zero without a label'
 const shownAs: Readonly<Record<Outcome, string>> = { gap: 'a gap', joined: 'a line across the gap', zero: 'zero', 'zero without a label': 'zero, without a label' }
 export function missingNotes(spec: ChartSpec, list: readonly (Line | Dots)[]): readonly string[] {
   const { plot } = spec, blanks = blanksOf(spec), homes = new Map<number, Group>(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.map((s): readonly [number, Group] => [s.number, g])) : []), blank = new Map<Outcome, number>(), failed = new Map<Outcome, number>()
-  for (const s of list) for (const v of ('keys' in s ? s.y : s.values).values) {
+  const gaps = new Map<Group, Set<number>>()
+  if (plot.kind === 'axes') for (const group of plot.groups) {
+    if (group.stack !== 'percent') continue
+    const rows = new Set<number>()
+    for (let row = 0; row < plot.rows.keys.length; row++) if (zeroBase(group, row)) rows.add(row)
+    if (rows.size > 0) gaps.set(group, rows)
+  }
+  for (const s of list) for (const [i, v] of ('keys' in s ? s.y : s.values).values.entries()) {
     if (typeof v === 'number') continue
-    const home = homes.get(s.number), kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
+    const home = homes.get(s.number)
+    if (home !== undefined && gaps.get(home)?.has(i) === true) continue
+    const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
     counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
   }
   return [
+    ...[...gaps.values()].map((rows) => `A zero base makes percentages undefined at ${rows.size} ${rows.size === 1 ? 'category' : 'categories'}. The chart leaves a gap`),
     ...[...blank].map(([as, n]) => `${n} ${n === 1 ? 'number is' : 'numbers are'} missing, and shown as ${shownAs[as]}`),
     ...[...failed].map(([as, n]) => `${n} ${n === 1 ? 'value is an error' : 'values are errors'}, shown as ${shownAs[as]}`),
   ]
