@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/deck/src/editor/dialogs.tsx",
-      "digest": "de19474bb2d614368b994ce45dbbf69de879e3e6ded23690a76886a61d794693"
+      "digest": "2b8b53d8d5d5ee1d15d74194f4af1d9240a1849d76da6074b210bbd896d9f73a"
     },
     {
       "path": "packages/deck/src/editor/mekko-input.ts",
-      "digest": "2c30ef6f02fdc470aac667374543dad87b3b857c16da613f11b10bb0b4a55074"
+      "digest": "e178f00bacba952590f68a5694009653e0cdf64ed135ad21cd4e55bcb381c0b7"
     },
     {
       "path": "packages/deck/src/edits/shapes/add-mekko.ts",
@@ -86,5 +86,12 @@
     "passed": 66,
     "failed": 0,
     "log": ".local/evidence/widths-regression.log"
+  },
+  "orderingRegression": {
+    "build": "2c61727c4213f028a9f20c31ed44b3a7aa9a845d",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts --maxWorkers=1",
+    "passed": 67,
+    "failed": 0,
+    "log": ".local/evidence/ordering-regression.log"
   }
 }
