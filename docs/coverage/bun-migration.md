@@ -192,3 +192,15 @@ The server must retain PostgreSQL's constraint identifier together with SQLSTATE
 ### Native SQL constraint replay
 
 The serial check at 529bcb27 passed types, lint, rule examples and the original capability checks. It stopped after 343 files, with 2,578 passing tests and two failures. Its partial report cannot qualify a release. Both failures lost PostgreSQL constraint identifiers during error translation. The focused HTTP case at 80e032c0 observed 500 instead of 400. Retaining the identifier alongside SQLSTATE restored the existing domain refusals for bad folder names and duplicates. The real HTTP and direct action test, original input validation, five-browser coordination and folder suites passed 37 tests across four files in 102 seconds.
+
+### SQL, listener and server verification at 5d2053f4
+
+The isolated frozen install and serial Bun 1.5.0 development check passed all six stages. The 33 groups reported 8,054 passes across 940 files. All 8,002 original cases and all 8,040 from the first Bun run were present, including duplicate counts. Elapsed time was 47 minutes 23 seconds and peak process-tree RSS sampled every five seconds was 3,357 MiB. The original main check was 54 minutes 49 seconds and 2,964 MiB. These single observations include different test counts and exclude the database.
+
+An independent consumer imported all 12 archives without Node or pnpm. The workbook, DOM, React, document and deck examples passed. The Linux ARM64 images ran as UID 1000, rendered PNG and produced a 4,348-byte spreadsheet in a restricted file worker. The 417 MiB test bundle passed all 21 deployment and restore checks. Its SHA-256 was a1fc0c79ed75630e02c658711ff6246e1f64a087846d74d378960191eda8fe7c. Temporary Compose projects and volumes were removed. Release remains on hold. The 1,492 entries have zero structural errors and none is release qualified.
+
+### V01 and WORK-H4 — compiled Linux server
+
+Compile the production entry, settings and startup code into an executable with the pinned Bun build on the image's target architecture. Keep the installed SDK, migrations, public licence key, app assets, fonts, native libraries and file workers relative to the staged installation. The executable must run from an unrelated directory without reading a local environment file, bunfig or tsconfig. Resolve its external packages from the build's installed modules. Never copy private settings, tests, source fixtures or credentials into the image. Preserve the existing non-root user, secure worker environment, HTTP, liveness, shutdown, backup and restore contracts.
+
+Exercise an actual native executable, use a real isolated worker to begin a spreadsheet with no runtime in PATH, and check the executable and worker do not read the caller's environment file. A missing entry or unresolved dependency must stop the build. Run this check in CI. Verify the compiled image and repeat the offline restore independently before cutover. A hosted CI pass and AMD64 verification require separate evidence.
