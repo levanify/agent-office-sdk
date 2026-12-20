@@ -16,7 +16,7 @@ it('L09 identifies imported adjacent PDF strings by stream identity and rewrites
   const bytes = importSample(), pdf = done(openPdf(bytes))
   expect(pdf.edit('viewer', shelfContext())).toHaveProperty('refused', 'not_allowed')
   const draft = done(pdf.edit('editor', shelfContext())), other = done(pdf.edit('editor', shelfContext()))
-  expect(draft.editableText?.()).toEqual([{ runId: request.runId, page: 1, text: 'BEFORE', font: 'Courier', size: 10 }])
+  expect(draft.editableText()).toEqual([{ runId: request.runId, page: 1, text: 'BEFORE', font: 'Courier', size: 10 }])
   expect(draft.editText(request)).toBe(1)
   expect(draft.editText(request)).toBe(1)
   expect(draft.editText({ ...request, replacement: 'OTHER!' })).toHaveProperty('refused', 'changed_since')
