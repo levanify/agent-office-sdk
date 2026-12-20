@@ -1,23 +1,7 @@
 import { frozen, refuse, type Refusal } from '@office/core'
-import type { ShownCell } from '@office/draw'
-import type { ValueAt } from '@office/sheet'
+import type { Selection, Value, Cell } from '../model/selection.ts'
 import { z } from 'zod'
 
-export interface Selection {
-  readonly sheetId: string
-  readonly sheetName: string
-  readonly address: string
-  readonly row: number
-  readonly column: number
-  readonly dateSystem: 'unknown'
-  readonly rows: readonly (readonly Cell[])[]
-  readonly shown: ValueAt['shown']
-  readonly hiddenRows: readonly boolean[]
-  readonly hiddenColumns: readonly boolean[]
-}
-type Value = { readonly kind: 'number'; readonly value: number } | { readonly kind: 'boolean'; readonly value: boolean }
-  | { readonly kind: 'empty'; readonly value: null } | { readonly kind: 'text' | 'error'; readonly value: string }
-type Cell = Value & Pick<ShownCell, 'formula' | 'format'> & { readonly text: string }
 type Loadable = { load(fields: string): void }
 export interface SelectedRange extends Loadable {
   readonly worksheet: Loadable & {

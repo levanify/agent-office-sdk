@@ -1,6 +1,6 @@
 import { isRefusal } from '@office/core'
 import { openExcel, type ExcelRuntime, type OfficeRuntime } from '../../excel/excel.ts'
-import type { Selection } from '../../excel/range.ts'
+import type { Selection } from '../../model/selection.ts'
 
 declare const Office: OfficeRuntime | undefined
 declare const Excel: ExcelRuntime | undefined

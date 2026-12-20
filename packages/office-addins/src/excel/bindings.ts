@@ -1,0 +1,141 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { cloned, definition, identity, mapSource, resolveSource, type Definition, type Mapped, type Source, type Target } from '../model/source.ts'
+import type { Selection } from '../model/selection.ts'
+import { readRange, type SelectedRange } from './range.ts'
+import type { ExcelRuntime, Request } from './excel.ts'
+
+interface Item {
+  readonly isNullObject: boolean
+  load(properties: string): void
+  delete(): void
+}
+interface Binding extends Item {
+  readonly type: string
+  getRange(): SelectedRange
+}
+export interface Storage {
+  readonly settings?: {
+    getItemOrNullObject(key: string): Item & { readonly value: unknown }
+    add(key: string, value: string): void
+  }
+  readonly bindings?: {
+    getItemOrNullObject(id: string): Binding
+    add(range: SelectedRange, type: 'Range', id: string): void
+  }
+}
+export interface Sources {
+  readonly canBind: boolean
+  bind(preview: Selection, input: Source): Promise<Mapped | Refusal>
+  copy(preview: Selection, original: Definition, target: Target): Promise<Mapped | Refusal>
+  reopen(instance: string, binding: string): Promise<Mapped | Refusal>
+  detach(expected: Definition): Promise<Source | Refusal>
+}
+
+const changed = () => refuse('changed_since', 'Review the workbook, source mapping and binding before continuing.')
+const denied = () => refuse('not_allowed', 'This workbook is read-only.')
+const unsupported = () => refuse('unsupported', 'Source bindings require ExcelApi 1.4 and workbook settings.')
+const unavailable = () => refuse('locked', 'Check the binding and settings in Excel before retrying.')
+const nameOf = (binding: string) => 'AgentOffice.' + binding
+
+function parseDefinition(value: unknown): Definition | Refusal {
+  if (typeof value === 'string' && value.length <= 32768) {
+    try {
+      const parsed = definition.safeParse(JSON.parse(value))
+      if (parsed.success) return parsed.data
+    } catch {
+      return refuse('invalid', 'The saved mapping is unreadable.')
+    }
+  }
+  return refuse('unsupported', 'Leave this mapping intact and check the add-in version.')
+}
+
+type Slot = { state: 'empty'; key: string } & Required<Storage> | { state: 'bound'; saved: Definition; item: Binding; record: Item }
+
+async function resolve(context: Request, binding: string): Promise<Slot | Refusal> {
+  const { settings, bindings } = context.workbook
+  if (!settings || !bindings) return unsupported()
+  const key = nameOf(binding)
+  const item = bindings.getItemOrNullObject(key), record = settings.getItemOrNullObject(key)
+  item.load('type')
+  record.load('value')
+  await context.sync()
+  if (record.isNullObject && item.isNullObject) return { state: 'empty', settings, bindings, key }
+  if (record.isNullObject) return changed()
+  if (item.isNullObject) return refuse('deleted', 'The source binding was removed. Remap it to continue.')
+  const saved = parseDefinition(record.value)
+  if (isRefusal(saved)) return saved
+  if (saved.binding !== binding || item.type !== 'Range') return changed()
+  return { state: 'bound', saved, item, record }
+}
+
+export function excelSources(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean): Sources {
+  async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
+    if (!supported) return unsupported()
+    try {
+      return await runtime.run(action)
+    } catch {
+      return unavailable()
+    }
+  }
+  function bind(preview: Selection, input: Source) {
+    return run<Mapped>(async (context) => {
+      if (!writable()) return denied()
+      if (!approved(preview)) return changed()
+      const saved = resolveSource(input, preview)
+      if (isRefusal(saved)) return saved
+      const mapped = mapSource(saved, preview)
+      if (isRefusal(mapped)) return mapped
+      const encoded = JSON.stringify(saved)
+      if (encoded.length > 32768) return refuse('unsupported', 'Choose fewer columns for this mapping.')
+      const slot = await resolve(context, saved.binding)
+      if (isRefusal(slot)) return slot
+      if (slot.state === 'bound' && JSON.stringify(slot.saved) !== encoded) return changed()
+      const range = slot.state === 'bound' ? slot.item.getRange() : context.workbook.getSelectedRange()
+      const fresh = await readRange(range, () => context.sync())
+      if (isRefusal(fresh)) return fresh
+      if (!approved(preview) || JSON.stringify(fresh) !== JSON.stringify(preview)) return changed()
+      if (slot.state === 'bound') return mapped
+      if (!writable()) return denied()
+      slot.bindings.add(range, 'Range', slot.key)
+      await context.sync()
+      if (!writable()) return denied()
+      slot.settings.add(slot.key, encoded)
+      await context.sync()
+      return mapped
+    })
+  }
+  return {
+    canBind: supported, bind,
+    async copy(preview, original, target) {
+      const copy = cloned(original, target)
+      return isRefusal(copy) ? copy : bind(preview, copy)
+    },
+    reopen(instance, binding) {
+      return run<Mapped>(async (context) => {
+        if (!identity.safeParse(instance).success || !identity.safeParse(binding).success) return refuse('invalid', 'Check the workbook and binding IDs.')
+        const slot = await resolve(context, binding)
+        if (isRefusal(slot)) return slot
+        if (slot.state === 'empty') return refuse('deleted', 'No saved source.')
+        if (slot.saved.instance !== instance) return changed()
+        const fresh = await readRange(slot.item.getRange(), () => context.sync())
+        return isRefusal(fresh) ? fresh : mapSource(slot.saved, fresh)
+      })
+    },
+    detach(expected) {
+      return run<Source>(async (context) => {
+        if (!writable()) return denied()
+        const parsed = definition.safeParse(expected)
+        if (!parsed.success) return refuse('invalid', 'Check the expected mapping.')
+        const slot = await resolve(context, parsed.data.binding)
+        if (isRefusal(slot)) return slot
+        if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.data)) return changed()
+        if (!writable()) return denied()
+        slot.item.delete()
+        slot.record.delete()
+        await context.sync()
+        const { instance, chart, binding, key, values } = slot.saved
+        return { instance, chart, binding, key, values }
+      })
+    },
+  }
+}
