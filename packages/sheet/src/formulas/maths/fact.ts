@@ -3,8 +3,5 @@ import { descendingProduct } from '../../values/descending-product.ts'
 
 export const fact = defineFunction({
   name: 'FACT', takes: ['number'], errors: 'passed',
-  calculate: (desk, number) => {
-    const n = Math.trunc(number)
-    return descendingProduct(desk, n, n, 1)
-  },
+  calculate: (desk, number) => descendingProduct(desk, number, 1),
 })

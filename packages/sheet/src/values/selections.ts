@@ -2,16 +2,17 @@ import type { Desk } from './desk.ts'
 import { failures } from './value.ts'
 
 export function selections(desk: Desk, number: number, chosen: number, repetition: 'with' | 'without') {
-  const n = BigInt(Math.trunc(number)), k = BigInt(Math.trunc(chosen))
-  if (n < k || k < 0n) return failures.number
-  if (k === 0n) return 1
-  const remaining = repetition === 'with' ? n - 1n : n - k
-  const steps = remaining < k ? remaining : k, base = remaining + k - steps
-  let count = 1n
-  for (let i = 1n; i <= steps; i++) {
+  const n = Math.trunc(number), k = Math.trunc(chosen)
+  if (repetition === 'with' && n === 0 && k === 0) return 1
+  const remaining = repetition === 'with' ? n - 1 : n - k
+  if (number < 0 || chosen < 0 || remaining < 0) return failures.number
+  const steps = Math.min(remaining, k), base = Math.max(remaining, k)
+  if (steps === 0) return 1
+  let count = 1
+  for (let i = 1; i < steps; i++) {
     desk.spend(1)
-    count = count * (base + i) / i
-    if (!Number.isFinite(Number(count))) return failures.number
+    count *= (base + i) / (i + 1)
+    if (!Number.isFinite(count)) return failures.number
   }
-  return Number(count)
+  return count * (base + steps)
 }

@@ -1,15 +1,13 @@
 import type { Desk } from './desk.ts'
 import { failures } from './value.ts'
 
-export function descendingProduct(desk: Desk, start: number, count: number, step: 0 | 1 | 2) {
-  if (start < 0 || count < 0) return failures.number
-  if (start === 1 || count === 0) return 1
-  let factor = BigInt(start), product = 1n
-  for (let i = 0; i < count; i++) {
+export function descendingProduct(desk: Desk, number: number, step: 1 | 2) {
+  if (number < 1 - step) return failures.number
+  let product = 1
+  for (let factor = Math.trunc(number); factor > 1; factor -= step) {
     desk.spend(1)
     product *= factor
-    if (!Number.isFinite(Number(product))) return failures.number
-    factor -= BigInt(step)
+    if (!Number.isFinite(product)) return failures.number
   }
-  return Number(product)
+  return product
 }
