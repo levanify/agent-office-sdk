@@ -1,0 +1,11 @@
+{
+  "id": "FN-TAN",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares TAN at axes and large radian arguments [cap:FN-TAN]",
+  "expected": "TAN(-134217727): expected null to be -3.25845642564 // Object.is equality",
+  "actual": "AssertionError: TAN(-134217727): expected null to be -3.25845642564 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares TAN at axes and large radian arguments [cap:FN-TAN]"
+}

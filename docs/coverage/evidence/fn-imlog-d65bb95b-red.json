@@ -1,0 +1,11 @@
+{
+  "id": "FN-IMLOG",
+  "kind": "red",
+  "build": "d65bb95bc899ce569378324aaa57caa504f7803a",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/complex-extensions.test.ts packages/checks/src/server/complex-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 takes a principal complex logarithm in a real base [cap:FN-IMLOG]",
+  "expected": "IMLOG(\"1\",2): expected null to be type of 'string'",
+  "actual": "AssertionError: IMLOG(\"1\",2): expected null to be type of 'string'",
+  "file": "packages/sheet/src/calculator/complex-extensions.test.ts",
+  "title": "N05 takes a principal complex logarithm in a real base [cap:FN-IMLOG]"
+}

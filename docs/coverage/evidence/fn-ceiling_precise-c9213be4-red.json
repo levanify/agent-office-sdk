@@ -1,0 +1,11 @@
+{
+  "id": "FN-CEILING_PRECISE",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares CEILING.PRECISE against independent numeric examples [cap:FN-CEILING_PRECISE]",
+  "expected": "CEILING.PRECISE(-4.3): expected null to be -4 // Object.is equality",
+  "actual": "AssertionError: CEILING.PRECISE(-4.3): expected null to be -4 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares CEILING.PRECISE against independent numeric examples [cap:FN-CEILING_PRECISE]"
+}

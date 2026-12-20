@@ -1,7 +1,7 @@
 {
   "id": "FN-PDURATION",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "finance",
   "expected": "60 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-pduration-cases.json",
-  "digest": "6ee03151e1e2281791b8a2f74a20affe110dfa610ddbcf6be53589c13841576f"
+  "digest": "1a6bf96a82b3361e43123c665363f7315a147ddbd353dfd22f2a6702a856a599"
 }

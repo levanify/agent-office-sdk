@@ -1,0 +1,14 @@
+{
+  "id": "FN-FACTDOUBLE",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "counts",
+  "expected": "25 matched",
+  "actual": "25 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-factdouble-cases.json",
+  "digest": "06010403dc63b8b36656ad4636a8298844a50923232855db21c7899cf17978ed"
+}

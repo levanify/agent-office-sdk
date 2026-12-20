@@ -1,4 +1,4 @@
-{"id":"FN-BIN2HEX","build":"a188fe4b1550988e521817975f088de3b1d83129",
+{"id":"FN-BIN2HEX","build":"deb1e4e789397335598e617a88eb268bf3548ece",
 "rows":[
 {"fixture":"radix","input":"79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c","saved":"549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615","at":"C17","operation":"BIN2HEX(\"0\")","expected":"0","actual":"0"},
 {"fixture":"radix","input":"79f9a62eb08efb3b5969ca685d53f82143fa08d328a38303ddea3ca8031cb63c","saved":"549ed37e5f401f19c425d5056f5dfa4caec2b3ed5083688ecaeea6cf3e9d0615","at":"C18","operation":"BIN2HEX(\"1\")","expected":"1","actual":"1"},

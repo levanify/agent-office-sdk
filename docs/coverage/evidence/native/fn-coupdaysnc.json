@@ -1,7 +1,7 @@
 {
   "id": "FN-COUPDAYSNC",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "finance",
   "expected": "60 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/fn-coupdaysnc-cases.json",
-  "digest": "3c2ea62f092a3fb92fdaf67d93cd60bc2c6a6ceb2345d01219949efda2bccef3"
+  "digest": "5a1b2f22e98bc7b1d3f4b641787c1ceae2b92a3f0e2e8056e5d408899753cd55"
 }

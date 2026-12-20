@@ -1,0 +1,11 @@
+{
+  "id": "FN-COMBIN",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 checks COMBIN against independent integer counts [cap:FN-COMBIN]",
+  "expected": "COMBIN(0,0): expected null to be 1 // Object.is equality",
+  "actual": "AssertionError: COMBIN(0,0): expected null to be 1 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 checks COMBIN against independent integer counts [cap:FN-COMBIN]"
+}

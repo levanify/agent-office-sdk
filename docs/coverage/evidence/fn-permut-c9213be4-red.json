@@ -1,0 +1,11 @@
+{
+  "id": "FN-PERMUT",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 checks PERMUT against independent integer products [cap:FN-PERMUT]",
+  "expected": "PERMUT(1,0): expected null to be 1 // Object.is equality",
+  "actual": "AssertionError: PERMUT(1,0): expected null to be 1 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 checks PERMUT against independent integer products [cap:FN-PERMUT]"
+}
