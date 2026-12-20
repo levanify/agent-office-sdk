@@ -19,3 +19,7 @@ Use the signed-in person's agent via the existing Office actions. Access checks 
 Creation is bounded to three files. Selection turns allow 200 items and 24,000 characters, no continuation, and at most one additional bounded read to check freshness after inference. Reject missing, ambiguous or stale selections without a write. Preserve the server's conflict checks during commit. Atomic rejection of unrelated intervening writes after the final read requires agreement with main on an edit precondition. Durable history belongs to Office. Reopen through public reads and compare exports separately from native desktop verification.
 
 Depends on WORK-I1 and GROUP-U12, the server action registry and the relevant workbook, document and deck providers.
+
+## Existing files with qualified addresses
+
+Use the selected place as returned by the editor. A bare drawing ID and a qualified worksheet address have different meanings even when the sheet name starts with the drawing prefix. Read only the requested cells or chart. Preserve literal cell edits and title-only chart edits, reject a missing or ambiguous chart and verify that values outside the target stay unchanged. Run via the public chat stream on an authorized workbook with a renamed worksheet. Keep the current fetch budget, revision checks, file identity, permission checks and undo behavior.
