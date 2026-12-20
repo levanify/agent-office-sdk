@@ -14,7 +14,7 @@ const fields = [
   { id: 'f_1', label: 'Reply', kind: 'flag', required: true },
   { id: 'f_2', label: 'Email', kind: 'email', required: false },
   { id: 'f_3', label: 'Private', kind: 'text', required: false },
-] satisfies Extract<TableEdit, { edit: 'createTable' }>['fields']
+] satisfies Extract<TableEdit, { readonly edit: 'createTable' }>['fields']
 const reply = { field: 'f_1', required: true }
 const contact = { field: 'f_2', required: true, when: { field: 'f_1', equals: 'true' } }
 const revision = { edit: 'reviseForm', form: 'm_2', version: 1, label: 'Contact', questions: [reply, contact] } satisfies TableEdit
