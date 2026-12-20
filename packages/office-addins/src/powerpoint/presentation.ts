@@ -76,6 +76,30 @@ async function resolve(context: Request) {
   return { slide, shapes: shapes.items, snapshot: parsed.data }
 }
 
+async function boundShape(context: Request, expected: Bound, operation: 'repair' | 'refresh') {
+  const key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
+  if (!bindings) return missing()
+  const matches = (snapshot: Selected) => snapshot.slide === expected.slide && snapshot.shapes.length === 1
+    && snapshot.shapes[0]?.id === expected.shape && snapshot.shapes[0].type === 'GeometricShape'
+  const count = () => bindings.items.filter((entry) => entry.id === key).length
+  bindings.load('items/id')
+  const current = await resolve(context)
+  if (isRefusal(current)) return current
+  const found = count()
+  if (found === 0 && operation === 'refresh') return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
+  if (found !== 1 || !matches(current.snapshot)) return changed()
+  const shape = bindings.getItem(key).getShape()
+  const parent = typeof shape.getParentSlide === 'function' ? shape.getParentSlide() : undefined
+  if (!parent && shape !== current.shapes[0]) return refuse('unsupported', 'PowerPoint cannot verify the slide for this binding.')
+  parent?.load('id')
+  shape.load('id,type')
+  bindings.load('items/id')
+  const latest = await resolve(context)
+  if (count() !== 1 || isRefusal(latest) || !matches(latest.snapshot) || (parent && parent.id !== expected.slide)) return changed()
+  if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
+  return shape
+}
+
 export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPointRuntime): Promise<Companion | Refusal> {
   const unsupported = refuse('unsupported', 'Open in PowerPoint with PowerPointApi 1.5 or later.')
   if (!office || !runtime || typeof runtime.run !== 'function') return unsupported
@@ -128,32 +152,20 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!shape || current.shapes.length !== 1 || shape.type !== 'GeometricShape') return refuse('invalid', 'Select a single geometric shape for an image fill.')
         if (JSON.stringify(current.snapshot) !== JSON.stringify(snapshot) || bindings.items.some((entry) => entry.id === 'AgentOffice.' + id)) return changed()
         if (!allowed()) return denied()
+        const expected = frozen({ slide: current.slide.id, shape: shape.id, binding: id })
         bindings.add(shape, 'Shape', 'AgentOffice.' + id)
-        await context.sync()
-        return frozen({ slide: current.slide.id, shape: shape.id, binding: id })
+        const confirmed = await boundShape(context, expected, 'repair')
+        if (!allowed()) return denied()
+        return isRefusal(confirmed) ? confirmed : expected
       }),
       refresh: (target, image) => run<Bound>(async (context) => {
         if (!supportsBindings || !context.presentation.bindings) return missing()
         if (!allowed()) return denied()
         const parsed = link.safeParse(target)
         if (!parsed.success || !intactPng(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
-        const expected = parsed.data, key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
-        bindings.load('items/id')
-        const current = await resolve(context)
-        if (isRefusal(current)) return current
-        const count = bindings.items.filter((entry) => entry.id === key).length
-        if (count === 0) return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
-        const matches = (snapshot: Selected) => snapshot.slide === expected.slide && snapshot.shapes.length === 1
-          && snapshot.shapes[0]?.id === expected.shape && snapshot.shapes[0].type === 'GeometricShape'
-        if (count !== 1 || !matches(current.snapshot)) return changed()
-        const shape = bindings.getItem(key).getShape()
-        const parent = typeof shape.getParentSlide === 'function' ? shape.getParentSlide() : undefined
-        if (!parent && shape !== current.shapes[0]) return refuse('unsupported', 'PowerPoint cannot verify the slide for this binding.')
-        parent?.load('id')
-        shape.load('id,type')
-        const latest = await resolve(context)
-        if (isRefusal(latest) || !matches(latest.snapshot) || (parent && parent.id !== expected.slide)) return changed()
-        if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
+        const expected = parsed.data
+        const shape = await boundShape(context, expected, 'refresh')
+        if (isRefusal(shape)) return shape
         if (typeof shape.fill !== 'object' || typeof shape.fill.setImage !== 'function') return missing()
         if (!allowed()) return denied()
         shape.fill.setImage(image)
