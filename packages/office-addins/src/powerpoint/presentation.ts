@@ -11,6 +11,7 @@ interface Shape {
   readonly name: string
   readonly type: string
   readonly load: (fields?: string) => void
+  readonly getParentSlide?: () => { readonly id: unknown; readonly load: (fields: string) => void }
   readonly fill: { readonly setImage: (data: string) => void }
 }
 interface Collection<T> {
@@ -137,11 +138,18 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         bindings.load('items/id')
         const current = await resolve(context)
         if (isRefusal(current)) return current
-        if (!bindings.items.some((entry) => entry.id === key)) return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
-        if (current.slide.id !== expected.slide || current.shapes.length !== 1 || current.shapes[0]?.id !== expected.shape) return changed()
+        const count = bindings.items.filter((entry) => entry.id === key).length
+        if (count === 0) return refuse('deleted', 'The shape binding is missing. Bind a replacement explicitly.')
+        const matches = (snapshot: Selected) => snapshot.slide === expected.slide && snapshot.shapes.length === 1
+          && snapshot.shapes[0]?.id === expected.shape && snapshot.shapes[0].type === 'GeometricShape'
+        if (count !== 1 || !matches(current.snapshot)) return changed()
         const shape = bindings.getItem(key).getShape()
+        const parent = typeof shape.getParentSlide === 'function' ? shape.getParentSlide() : undefined
+        if (!parent && shape !== current.shapes[0]) return refuse('unsupported', 'PowerPoint cannot verify the slide for this binding.')
+        parent?.load('id')
         shape.load('id,type')
-        await context.sync()
+        const latest = await resolve(context)
+        if (isRefusal(latest) || !matches(latest.snapshot) || (parent && parent.id !== expected.slide)) return changed()
         if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
         if (typeof shape.fill !== 'object' || typeof shape.fill.setImage !== 'function') return missing()
         if (!allowed()) return denied()
