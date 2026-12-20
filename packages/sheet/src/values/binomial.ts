@@ -5,10 +5,14 @@ import { logOnePlus } from './hyperbolic.ts'
 import { complement } from './probability-complement.ts'
 import { failures } from './value.ts'
 
+export function logBinomialMass(n: number, k: number, p: number, q: number) {
+  if (k === 0) return n * (p < 0.5 ? logOnePlus(-p) : logarithm(q))
+  if (k === n) return n * (q < 0.5 ? logOnePlus(-q) : logarithm(p))
+  return logBetaKernel(k, n - k, p, q) + logarithm(n / k / (n - k))
+}
+
 function mass(n: number, k: number, p: number, q: number) {
-  if (k === 0) return exponent(n * (p < 0.5 ? logOnePlus(-p) : logarithm(q)))
-  if (k === n) return exponent(n * (q < 0.5 ? logOnePlus(-q) : logarithm(p)))
-  return exponent(logBetaKernel(k, n - k, p, q) + logarithm(n / k / (n - k)))
+  return exponent(logBinomialMass(n, k, p, q))
 }
 
 export function binomialInterval(desk: Desk, trials: number, p: number, first: number, last = first) {
