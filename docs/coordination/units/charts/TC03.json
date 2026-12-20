@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "d34891f6b5d4c65aaaa0a821838cfaf7b372d14582bddd0f8744672a598edcbc"
+      "digest": "107b8534836b8af08db4a1d74cf78111c367f682fd72c36021e194f4e14c51ba"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
-      "digest": "bbfb0c43fc60a38bf347ca0aae00c780f451e7526f756b5400d7ce49582ff5bd"
+      "digest": "4d6d1098d8719d67cef7d59913cc76fda7207ac5460c327a84246aedbfbb65fa"
     },
     {
       "path": "packages/draw/src/charts/defaults.ts",
@@ -25,7 +25,19 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "fe69fe6510d06f5b023c5047e58b6d8681d84d8ae216e9f4da2c77880ac9863f"
+      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
+    },
+    {
+      "path": "packages/draw/src/charts/find-in-chart.ts",
+      "digest": "8a3b8c293afe4a7be5e7579777e054d711f7db68b9e62229958076a8f20be1db"
+    },
+    {
+      "path": "packages/draw/src/charts/formats-of-values.ts",
+      "digest": "a66321dca9629ee00994bbdb562b2115e2f65359ee6a0676e6b48d0966eaacaa"
+    },
+    {
+      "path": "packages/draw/src/charts/new-data.ts",
+      "digest": "d398a264a05dfbe9243d2c892d7955ec35019b04b8c54a8ac4d3a009b73a6685"
     }
   ],
   "tests": [
@@ -71,6 +83,94 @@
         "editor"
       ],
       "digest": "afa9edf63015b8afe9b824a739316c8aa762beb141a464cbda2692ed0dc5afcf"
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H07 expands sparse year headings for inspecting and selecting repeated quarters [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "invalid",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H16 keeps a mark with the complete category path when year groups swap [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H14 keeps a hidden cluster series out of zero targets and restores the marked row [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "regression",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H07 repeats headings only when a leaf name needs disambiguation [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "invalid",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/engines/cluster-session.test.ts",
+      "title": "H07 changes clustered spacing in the Decks SDK and rejects a partial style batch [cap:TC03]",
+      "covers": [
+        "behavior",
+        "sdk",
+        "invalid",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "05e8b9f403b9c4aa702acc0c812ef1007c6d3584ec139101e81c1188595e7c74"
+    },
+    {
+      "file": "packages/checks/src/server/linked-clusters.test.ts",
+      "title": "H16 discovers linked cluster controls and follows a marked ID through a source sort over HTTP and MCP [cap:BINDING-1] [cap:TC03]",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "discover",
+        "permissions",
+        "invalid",
+        "concurrency",
+        "undo",
+        "export",
+        "persist"
+      ],
+      "digest": "ecf0ce6b807d449cb9a649db55fdbe22da41db420d4a70fe1152141d4df91e86"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/cluster-panel.test.ts",
+      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11]",
+      "digest": "b31a4a928ee4610e4f1c44759d8fbadedb2560adc129ab5e78b36dcad98c6e95",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "persist",
+        "export",
+        "invalid"
+      ]
     }
   ],
   "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
@@ -80,14 +180,14 @@
   "results": "3 failed and 41 passed before, 44 passed after. Focused lint and engine, browser, server types passed. Logs in .local/evidence/TC03-{red3,green,lint,engine,browser,server}.log",
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
   "limitations": [
-    "No independent Office, browser, SDK, transport, performance or integrated gate result",
-    "Repeated levels, comparison labels and hidden series remain open"
+    "Native Office, performance and integrated checks pending. Browser spacing edits covered in Sheets only.",
+    "Comparison label alignment, deeper hierarchy layout and cross-file visibility remain open."
   ],
   "dependencies": [
     "Main runs pnpm check, Office comparison and large benchmarks",
     "Sheets, addins and Documents consume shared controls and notes"
   ],
-  "nextAction": "Verify native Edit Data and comparison labels. Aggregate the four cases and source digests.",
+  "nextAction": "Aggregate cases and digests. Verify Decks spacing controls and native Office Edit Data.",
   "additionalFailure": {
     "redCommit": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
     "assertion": "Extra spacing note on the untouched SDK preset in Sheet and Deck reads.",
@@ -96,9 +196,82 @@
   },
   "regression": "Original H01 sheet outline unchanged. Both compact cases failed before the correction and passed afterwards. See .local/evidence/compact-green.log and .local/evidence/rotation-green.log.",
   "regressionRun": {
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/documents/charts-in-documents.test.ts --maxWorkers=1",
-    "passed": 100,
+    "build": "24f599b1985246b3a6ad8d53afcda4aa7394ef02",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 160,
     "failed": 0,
-    "log": ".local/evidence/rotation-green.log"
+    "log": ".local/evidence/clusters-all-green.log"
+  },
+  "categoryEvidence": {
+    "redCommit": "b46324021531110539c45ef058e3ce8ab6165f5e",
+    "assertion": "Both repeated Q2 values lacked their year and the manual label and color disappeared on reorder.",
+    "results": "2 failed and 1 passed before. All 3 passed after. Hidden series coverage was already passing.",
+    "artifact": "PPTX sparse headings preserved after reorder and undo. XLSX hidden series produced no targets. Visible zero remained in the chart read. The label returned on unhide.",
+    "logs": [
+      ".local/evidence/levels-corrected-red.log",
+      ".local/evidence/levels-green.log",
+      ".local/evidence/levels-static.log"
+    ]
+  },
+  "captionEvidence": {
+    "redCommit": "cde98ad96a8be0f45caba5892ae21ea41cf4080b",
+    "assertion": "Unique Q3 printed with an extra year after deleting the source label columns.",
+    "results": "2 failed then 12 passed in the same two files.",
+    "logs": [
+      ".local/evidence/leaf-red.log",
+      ".local/evidence/leaf-green.log",
+      ".local/evidence/final-static.log"
+    ],
+    "static": "The first server type pass caught a widened SDK test edit name. Narrowed to the registered literal and reran branch lint and server types successfully."
+  },
+  "hostEvidence": {
+    "build": "7756f525d83b992ebcb5988620cfd762517f7b32",
+    "verification": "Retrospective checks on implemented edits. Both cases passed on the first runtime run.",
+    "run": {
+      "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts --maxWorkers=1",
+      "log": ".local/evidence/hosts-focused.log",
+      "passed": 2,
+      "failed": 0
+    },
+    "artifact": "Discovered permission and schema through HTTP and MCP. Viewer edit and stale source revision refused. Sorted linked rows, refreshed, and verified the manual label index moved 0 to 1 then back to 0 on undo in downloaded PPTX. Gap 55% and overlap -15% survived.",
+    "sdk": "Rejected a partially invalid batch without changes. Undo matched the saved session. Redo and Office import retained the requested 45% gap and -20% overlap.",
+    "supplementaryBrowser": {
+      "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/chart-targets.test.ts --maxWorkers=1",
+      "log": ".local/evidence/picking-regression.log",
+      "passed": 2,
+      "failed": 0
+    },
+    "browserScope": "Existing untagged bar selection and saved point label edits in Decks and Sheets."
+  },
+  "browserEvidence": {
+    "build": "191b39ad6df4dea816b3975499bb83d6e2dc1059",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/cluster-panel.test.ts --maxWorkers=1",
+    "run": ".local/evidence/panel-columns.log",
+    "passed": 1,
+    "failed": 0,
+    "scope": "Retrospective Sheets Playwright case. Initial wide table inferred row series. Declared seriesIn columns and asserted the three headers before editing.",
+    "artifact": "501 reverted to 80. XLSX contained gap 45 and overlap -25 after adding the average and moving Margin to the second axis. The panel confirmed the same axis for Average of Margin. The workbook contained two value axes and one line group.",
+    "static": ".local/evidence/panel-static.log"
+  },
+  "scatterRegression": {
+    "build": "e4e64d14f3553eaebee81a8b8d492d34937734b8",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/scatter-regression.log"
+  },
+  "ringRegression": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
   }
 }

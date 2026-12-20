@@ -9,7 +9,7 @@ import type { ChartSeat, HasCharts } from '../charts/has-charts.ts'
 import { withReadableLabels } from '../charts/label-colours.ts'
 import { chartKinds, newChart } from '../charts/new-chart.ts'
 import { Link, LinkId } from '../model/margin.ts'
-import { ChartSource, gather } from './chart-source.ts'
+import { WholeChartSource, gather } from './chart-source.ts'
 import { linksOf, newLinks, type ChartHere, type ChartReason } from './chart-step.ts'
 import { PointRef } from './chart-words.ts'
 
@@ -17,13 +17,14 @@ export const ChartName = z.string().min(1).max(200)
 export const ChartMade = z.strictObject({
   pareto: z.strictObject({ threshold: z.number().positive().max(1).optional() }).optional(),
   snapshotBins: z.union([z.int().min(1).max(maximumBins), z.array(z.number()).min(1).max(maximumBins - 1)]).optional().describe('Static count or upper bounds. Column or Pareto combo.'),
-  kind: z.enum(chartKinds), data: ChartSource, title: z.string().max(2_000).optional().describe('What the chart shows'), name: ChartName.optional(),
+  kind: z.enum(chartKinds), data: WholeChartSource, title: z.string().max(2_000).optional().describe('What the chart shows'), name: ChartName.optional(),
   totals: z.array(PointRef).max(1_000).optional().describe('Bridge totals, default first and last'),
 })
 type Seated = ChartSeat | Refusal<'invalid'>
 type Made = ChartHere | Refusal<ChartReason>
 export function addedChart(file: HasCharts, seat: Seated, input: z.infer<typeof ChartMade>, context: Context): Made {
   if (isRefusal(seat)) return seat
+  if (input.pareto !== undefined && input.data.ids !== undefined) return refuse('invalid', 'Pareto uses distinct category names instead of IDs')
   if (input.pareto !== undefined && (input.snapshotBins !== undefined || input.kind !== 'combo' || input.totals !== undefined)) return refuse('invalid', 'Use a combo with one category series for Pareto')
   if (input.snapshotBins !== undefined && (input.data.artifact !== undefined || input.totals !== undefined)) return refuse('invalid', 'Use a local sample without linked files or bridge totals')
   const gathered = gather(file.charts, context, input.data, seat.at)
