@@ -42,7 +42,10 @@ it('T13 T23 reports only renderers installed on this host and preserves the engi
       const view = await http.do('fetch', { id, what: 'view' })
       expect(view).toHaveProperty('view.drawing')
       expect(await mcp.do('fetch', { id, what: 'view', since: numberIn(view) })).not.toHaveProperty('view')
-      expect(idIn(await http.do('fetch', { id, what: 'picture' }), 'picture')).toMatch(/^iVBOR/)
+      const picture = { id, what: 'picture' }
+      if (type === 'spreadsheet') expect(await http.send('fetch', picture)).toHaveProperty('refused', 'invalid')
+      const target = type === 'spreadsheet' ? { ...picture, place: 'Sheet1!A1:B3' } : picture
+      expect(idIn(await http.do('fetch', target), 'picture')).toMatch(/^iVBOR/)
     }
   } finally { await office.close(); await place.drop() }
 }, 120_000)
