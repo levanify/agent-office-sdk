@@ -243,6 +243,8 @@ export const functionHelp = {
   MINUTE: ['serial_number', 'The minute of a time'],
   MINVERSE: ['array', 'The inverse of a matrix'],
   MIRR: ['values, finance_rate, reinvest_rate', 'The return with separate rates for paying and reinvesting'],
+  MDETERM: ['array', 'Returns the determinant of a square matrix'],
+  MUNIT: ['dimension', 'Creates a square identity matrix'],
   MMULT: ['array1, array2', 'Multiplies two matrices'],
   MOD: ['number, divisor', 'What is left after dividing'],
   MODE: ['number1, [number2], ...', 'The number that comes up most often'],

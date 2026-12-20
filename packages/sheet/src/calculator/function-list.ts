@@ -185,6 +185,8 @@ import { take } from '../formulas/lookup/take.ts'
 import { drop } from '../formulas/lookup/drop.ts'
 import { tocol } from '../formulas/lookup/tocol.ts'
 import { torow } from '../formulas/lookup/torow.ts'
+import { mdeterm } from '../formulas/lookup/mdeterm.ts'
+import { munit } from '../formulas/lookup/munit.ts'
 import { mmult } from '../formulas/lookup/mmult.ts'
 import { minverse } from '../formulas/lookup/minverse.ts'
 import { subtotal } from '../formulas/lookup/subtotal.ts'
@@ -383,7 +385,7 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, arrayConstrain, flatten, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, arrayConstrain, flatten, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
