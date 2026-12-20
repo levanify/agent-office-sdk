@@ -6,7 +6,7 @@ it('N05 checks integer aggregate boundaries [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MU
     const result = (args: string) => resultOfFormula(name + '(' + args + ')')
     expect(result('')).toBe('#VALUE!')
     expect(result(Array(255).fill(0).join(','))).toBe(result('0'))
-    expect(result(Array(256).fill(0).join(','))).toBe('#VALUE!')
+    expect(() => result(Array(256).fill(0).join(','))).toThrow('Excel allows 255 inputs in a function')
     expect(result('"4",TRUE')).toBe(result('4,1'))
     expect(result('2,FALSE')).toBe(result('2,0'))
     expect(result('0,1/0')).toBe('#DIV/0!')
@@ -16,6 +16,7 @@ it('N05 checks integer aggregate boundaries [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MU
   expect(resultOfFormula('GCD(2^53,1)')).toBe('#NUM!')
   expect(resultOfFormula('LCM(2^51,5,0)')).toBe(0)
   expect(resultOfFormula('LCM(2^51,5)')).toBe('#NUM!')
+  expect(resultOfFormula('MULTINOMIAL(1,1E200)')).toBe(1E200)
   expect(resultOfFormula('MULTINOMIAL(1E200,1E200)')).toBe('#NUM!')
 })
 
