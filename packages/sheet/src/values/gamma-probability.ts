@@ -6,6 +6,7 @@ import { failures } from './value.ts'
 
 const iterationLimit = 100_000
 const largeShape = 100_000_000
+const leastNormal = 2.2250738585072014e-308
 
 function distance(shape: number, x: number, logX: number): number {
   const offset = (x - shape) / shape
@@ -72,7 +73,7 @@ export function gammaDistribution(desk: Desk, observation: number, shape: number
   }
   const x = observation / scale
   if (!Number.isFinite(x)) return cumulative ? 1 : 0
-  const logX = x === 0 ? logarithm(observation) - logarithm(scale) : logarithm(x)
+  const logX = x < leastNormal ? logarithm(observation) - logarithm(scale) : logarithm(x)
   return cumulative ? probability(desk, shape, x, logX, true) : exponent(logKernel(shape, x, logX) - logarithm(observation))
 }
 
