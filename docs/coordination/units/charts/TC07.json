@@ -1,0 +1,90 @@
+{
+  "id": "TC07",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC07.md",
+  "sources": [
+    {
+      "path": "packages/deck/src/editor/dialogs.tsx",
+      "digest": "de19474bb2d614368b994ce45dbbf69de879e3e6ded23690a76886a61d794693"
+    },
+    {
+      "path": "packages/deck/src/editor/mekko-input.ts",
+      "digest": "2c30ef6f02fdc470aac667374543dad87b3b857c16da613f11b10bb0b4a55074"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/add-mekko.ts",
+      "digest": "65eee70adc7524dc1703b6244051039568cc9c9d61e1f7a0116c97e07cff2103"
+    },
+    {
+      "path": "packages/draw/src/charts/mekko.ts",
+      "digest": "fea80bfb1a7b6e3f5ae1c88ce3508e90111357a3748e61bd3e23a96409d96929"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/marimekko.test.ts",
+      "title": "D04 joins all native Marimekko edges exactly after reopening thirds in both orientations [cap:TC07]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "undo"
+      ],
+      "digest": "b5ac1db021bf8be5cca98fb5384034a6892a5e26b95fe6b9f50172ec39ea71c6"
+    },
+    {
+      "file": "packages/checks/src/charts/marimekko.test.ts",
+      "title": "D04 refuses mixed Marimekko width bases before insertion and accepts an explicit retry [cap:TC07]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "export",
+        "import"
+      ],
+      "digest": "b5ac1db021bf8be5cca98fb5384034a6892a5e26b95fe6b9f50172ec39ea71c6"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/marimekko.test.ts",
+      "title": "D12 pastes independent Marimekko weights without losing the totals draft or adding a series [cap:TC07]",
+      "covers": [
+        "behavior",
+        "editor",
+        "invalid",
+        "export",
+        "persist"
+      ],
+      "digest": "ea8f45ec4d1fc5c461005aab5cd891897417afa160772221f7ca06688e7dc644"
+    }
+  ],
+  "redCommit": "62ddc876f5b4c2649b5731d0f42831874471e772",
+  "assertion": "Native thirds disagreed by one EMU in both orientations. Mixed bases were accepted. The dialog offered no choice of width basis.",
+  "build": "d02811e6d042171ee9d56636b63675ce951bccc5",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts --maxWorkers=1",
+  "results": "Three cases failed before implementation and passed on both the initial and final product runs. See .local/evidence/TC07-fixture-red.log, TC07-green.log and TC07-final.log.",
+  "artifactEvidence": "Read the saved native shape transforms and compared every interior edge of a three by three layout along a row and column. Confirmed the neighboring chart remained after undo. Verified 50/50 weights with 75% first segment. Browser authoring produced 75/25 widths in a real PPTX. MCP inserted a second group using 40/60 totals without changing the first.",
+  "limitations": [
+    "Editable shape snapshots only. No live binding or native PowerPoint Edit Data. Mixed percentage bases are now rejected as ambiguous.",
+    "Desktop Office validation, integrated pnpm check and large benchmarks remain with Main."
+  ],
+  "dependencies": [
+    "Shared Draw geometry, Deck addMekko, native shape construction and the editor. Uses the existing command and discovery surface."
+  ],
+  "nextAction": "Main to aggregate and run native and combined checks. Continue with authoring order and grouping.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems",
+    "types browser: no problems"
+  ],
+  "initialRed": {
+    "commit": "d84cb2557555c68a49ae549941546923b3d7b155",
+    "results": "Three failures including a fixture with an assumed slide path. Corrected to the actual slide before the product change."
+  },
+  "widthsRegression": {
+    "build": "d02811e6d042171ee9d56636b63675ce951bccc5",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+    "passed": 66,
+    "failed": 0,
+    "log": ".local/evidence/widths-regression.log"
+  }
+}
