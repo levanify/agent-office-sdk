@@ -23,3 +23,9 @@ Depends on WORK-I1 and GROUP-U12, the server action registry and the relevant wo
 ## Existing files with qualified addresses
 
 Use the selected place as returned by the editor. A bare drawing ID and a qualified worksheet address have different meanings even when the sheet name starts with the drawing prefix. Read only the requested cells or chart. Preserve literal cell edits and title-only chart edits, reject a missing or ambiguous chart and verify that values outside the target stay unchanged. Run via the public chat stream on an authorized workbook with a renamed worksheet. Keep the current fetch budget, revision checks, file identity, permission checks and undo behavior.
+
+## Fixed references and revoked access
+
+An explicit A1 selection on a quoted or unquoted sheet may fix either axis of either endpoint with a dollar sign. Follow the workbook reader for these cells, including mixed-case, mixed and reversed endpoints. Send only the bounded returned rectangle in reading order. Keep chart selection separate and leave formula text, addresses, nearby content and history out of the provider input. Verify with a real workbook containing a quoted sheet name and adjacent data.
+
+During a delayed provider response the owner may remove sharing. Recheck the caller before releasing any answer. Suppress both provider text and cards when access is lost. A subsequent denied turn must never call the provider. Check the unchanged file as the owner. Use the current sharing approval flow and per-action checks, existing two reads, and deterministic local Responses. No new permission state, public schema or cache.
