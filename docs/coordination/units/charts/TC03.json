@@ -1,0 +1,73 @@
+{
+  "id": "TC03",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC03.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/chart-says.ts",
+      "digest": "770b955213aac53bf3fe558d359bc50fbe117c9d7dca8c8406869cab0cc5c1f4"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-scales.ts",
+      "digest": "bbfb0c43fc60a38bf347ca0aae00c780f451e7526f756b5400d7ce49582ff5bd"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-bars.ts",
+      "digest": "b75e8e86f9af26a5e784addc398879acabdeb1fc0fc794ba371a6660784b9965"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "fe69fe6510d06f5b023c5047e58b6d8681d84d8ae216e9f4da2c77880ac9863f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/draw/src/charts/draw-chart.test.ts",
+      "title": "H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]",
+      "covers": [
+        "behavior",
+        "persist"
+      ],
+      "digest": "30fe09cb4862d76ad9085a8628a0ed96912a188be9422e7c0633352bde2ae7dc"
+    },
+    {
+      "file": "packages/checks/src/charts/charts-on-slides.test.ts",
+      "title": "H09 preserves cluster settings in native PPTX parts through undo redo and retry [cap:TC03]",
+      "covers": [
+        "behavior",
+        "persist",
+        "invalid",
+        "undo",
+        "redo",
+        "retry",
+        "export",
+        "import"
+      ],
+      "digest": "f7ac3cb7e1752c62e672f51b0bdc8e6c4af01c61df9e05ee82443bb192303658"
+    },
+    {
+      "file": "packages/draw/src/editor/chart-panel/chart-facts.test.ts",
+      "title": "H07 offers both spacing controls when Office omits default spacing [cap:TC03]",
+      "covers": [
+        "behavior",
+        "editor"
+      ],
+      "digest": "afa9edf63015b8afe9b824a739316c8aa762beb141a464cbda2692ed0dc5afcf"
+    }
+  ],
+  "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
+  "assertion": "Missing cluster notes after reopen. Imported implicit gap and overlap both undefined instead of 150 and 0.",
+  "build": "12b6af2d4633016db8f71adc0f7c4a298bce4ef4",
+  "command": "node .local/run.mjs exec vitest run packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
+  "results": "3 failed and 41 passed before, 44 passed after. Focused lint and engine, browser, server types passed. Logs in .local/evidence/TC03-{red3,green,lint,engine,browser,server}.log",
+  "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
+  "limitations": [
+    "No independent Office, browser, SDK, transport, performance or integrated gate result",
+    "Repeated levels, comparison labels and hidden series remain open"
+  ],
+  "dependencies": [
+    "Main runs pnpm check, Office comparison and large benchmarks",
+    "Sheets, addins and Documents consume shared controls and notes"
+  ],
+  "nextAction": "Verify native Edit Data and comparison labels. Aggregate the three cases and source digests."
+}
