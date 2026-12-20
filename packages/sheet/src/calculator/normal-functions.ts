@@ -1,3 +1,11 @@
+import { fisher } from '../formulas/statistics/fisher.ts'
+import { fisherinv } from '../formulas/statistics/fisherinv.ts'
+import { lognormDist } from '../formulas/statistics/lognorm-dist.ts'
+import { lognormdist } from '../formulas/statistics/lognormdist.ts'
+import { lognormInv } from '../formulas/statistics/lognorm-inv.ts'
+import { loginv } from '../formulas/statistics/loginv.ts'
+import { confidenceNorm } from '../formulas/statistics/confidence-norm.ts'
+import { confidence } from '../formulas/statistics/confidence.ts'
 import { normDist } from '../formulas/statistics/norm-dist.ts'
 import { normInv } from '../formulas/statistics/norm-inv.ts'
 import { normSDist } from '../formulas/statistics/norm-s-dist.ts'
@@ -22,4 +30,12 @@ export const normalFunctions = [
   normdist,
   norminv,
   normsinv,
+  fisher,
+  fisherinv,
+  lognormDist,
+  lognormdist,
+  lognormInv,
+  loginv,
+  confidenceNorm,
+  confidence,
 ] as const

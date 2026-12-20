@@ -60,3 +60,20 @@ export function normalQuantile(below: number, mean: number, deviation: number) {
   return Number.isFinite(distance) ? mean + distance : deviation * (z + mean / deviation)
 }
 export const normalArea = (z: number): number => errorThrough(z / rootOfTwo) / 2
+
+export function lognormalAt(x: number, mean: number, deviation: number, cumulative: boolean) {
+  if (x <= 0 || deviation <= 0) return failures.number
+  const logX = logarithm(x), z = (logX - mean) / deviation
+  return cumulative ? normalBelow(z) : exponent(-z * z / 2 - logX - logarithm(deviation) - logarithm(rootOfTwoPi))
+}
+
+export function lognormalQuantile(below: number, mean: number, deviation: number) {
+  const quantile = normalQuantile(below, mean, deviation)
+  return typeof quantile === 'number' ? exponent(quantile) : quantile
+}
+
+export function normalConfidence(alpha: number, deviation: number, size: number) {
+  const count = Math.trunc(size)
+  if (alpha <= 0 || alpha >= 1 || deviation <= 0 || count < 1) return failures.number
+  return -normalPoint(alpha / 2) * (deviation / Math.sqrt(count))
+}
