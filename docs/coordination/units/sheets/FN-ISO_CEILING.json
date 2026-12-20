@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "085fe75da0ec9f074453f322a0d0452c3436bd1bc1ce08793e64e6cfbe323ca5"
+      "digest": "904088b03baa9adb902622b3bbe69808fc0c7aaa104cabbd565b9b5fb8f61f3a"
     },
     {
       "path": "packages/sheet/src/formulas/maths/iso-ceiling.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "7d2ef5686f98fb48c202206e4ccfef521513fd58fa419d71b81c31f1a0d6b7ac",
+      "digest": "768f1dc3832642b95af3cdacedff252679ede26a681dd9a1fd1f89714cd34a04",
       "title": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]",
       "covers": [
         "behavior",
@@ -86,7 +86,7 @@
     "title": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]",
     "assertion": "ISO.CEILING(-4.3): expected null to be -4 // Object.is equality"
   },
-  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "build": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
   "results": [
     "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully.",
     "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",

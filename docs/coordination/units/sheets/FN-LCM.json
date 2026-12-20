@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/sheet/src/calculator/math-aggregates.ts",
-      "digest": "bf10d42f61e8dd685394f41ce4ab31af1c6b03cbf6a1d20efa4120df5ecec71e"
+      "digest": "a676e39a477c6642fd88e2695bdd80d889b0b9c40b322e44fc9cc6ccbf0d00c8"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "085fe75da0ec9f074453f322a0d0452c3436bd1bc1ce08793e64e6cfbe323ca5"
+      "digest": "904088b03baa9adb902622b3bbe69808fc0c7aaa104cabbd565b9b5fb8f61f3a"
     },
     {
       "path": "packages/sheet/src/formulas/maths/lcm.ts",
@@ -27,7 +27,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "7d2ef5686f98fb48c202206e4ccfef521513fd58fa419d71b81c31f1a0d6b7ac",
+      "digest": "768f1dc3832642b95af3cdacedff252679ede26a681dd9a1fd1f89714cd34a04",
       "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
       "covers": [
         "behavior",
@@ -94,7 +94,7 @@
     "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
     "assertion": "LCM(0): expected null to be +0 // Object.is equality"
   },
-  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "build": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
   "results": [
     "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
   ],

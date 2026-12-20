@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "085fe75da0ec9f074453f322a0d0452c3436bd1bc1ce08793e64e6cfbe323ca5"
+      "digest": "904088b03baa9adb902622b3bbe69808fc0c7aaa104cabbd565b9b5fb8f61f3a"
     },
     {
       "path": "packages/sheet/src/formulas/maths/combina.ts",
@@ -23,7 +23,7 @@
   "tests": [
     {
       "file": "packages/sheet/src/calculator/every-function.test.ts",
-      "digest": "7d2ef5686f98fb48c202206e4ccfef521513fd58fa419d71b81c31f1a0d6b7ac",
+      "digest": "768f1dc3832642b95af3cdacedff252679ede26a681dd9a1fd1f89714cd34a04",
       "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
       "covers": [
         "behavior",
@@ -124,7 +124,7 @@
     "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
     "assertion": "COMBINA(0,0): expected null to be 1 // Object.is equality"
   },
-  "build": "311bf4acc9b5a0b706d8ae6fc4ae8f75953226b4",
+  "build": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
   "results": [
     "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
     "Engine types and focused lint passed.",

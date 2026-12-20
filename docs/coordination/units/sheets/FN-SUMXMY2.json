@@ -1,0 +1,127 @@
+{
+  "id": "FN-SUMXMY2",
+  "specification": "docs/coordination/units/sheets/FN-SUMXMY2.md",
+  "specificationDigest": "05e807ffa7f9b941d3828bd188162023e2ed6a485cc30a4e57e34e4a7e3c94c3",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/math-aggregates.ts",
+      "digest": "a676e39a477c6642fd88e2695bdd80d889b0b9c40b322e44fc9cc6ccbf0d00c8"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "904088b03baa9adb902622b3bbe69808fc0c7aaa104cabbd565b9b5fb8f61f3a"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/sumxmy2.ts",
+      "digest": "94e69e93f9f71808e072c3341ed22ddf0014523557c1ccad5e1b5cff9cf54975"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "fdabc8ae63c56e2118565e63ecbb1176a5de085303a6fe6ac4a7d5d088c707b3"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "768f1dc3832642b95af3cdacedff252679ede26a681dd9a1fd1f89714cd34a04",
+      "title": "N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-SUMXMY2]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/paired-round-trip.test.ts",
+      "digest": "0040bf6af0ed56fb52f412f68e5acdc8a8d9f16a96435c82b25ca1245685c62d",
+      "title": "N05 recalculates paired results on XLSX reopen [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/paired-round-trip.test.ts",
+      "digest": "0040bf6af0ed56fb52f412f68e5acdc8a8d9f16a96435c82b25ca1245685c62d",
+      "title": "N05 T16 deduplicates concurrent paired edits in an independent copy [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/paired-sums.test.ts",
+      "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1",
+      "title": "N05 checks paired sum boundaries [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/paired-sums.test.ts",
+      "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1",
+      "title": "N05 updates paired sums without shifting unmatched positions [cap:FN-SUMX2MY2] [cap:FN-SUMX2PY2] [cap:FN-SUMXMY2]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "04fcf9b38f3a64fb2732a5f952d8fd661960cafa",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-SUMXMY2]",
+    "assertion": "SUMXMY2({0},{0}): expected null to be +0 // Object.is equality"
+  },
+  "build": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
+  "results": [
+    "Seven expected failures before registration. Seven passed on the same focused command. Reran after using the scanned side directly."
+  ],
+  "artifacts": [
+    "Python independent sums of squares and differences over 18 cases per function at 12 significant digits. Whole column pairs are updated across blanks, logical and text entries, numeric zero, a division error and recovery.",
+    "The SDK exports the three expressions and reopens [15,17,9]. Changing the input yields [3,5,1]. Undo and redo restore each state. HTTP and MCP discovery check permissions, a concurrent retry applies once and the original workbook stays independent."
+  ],
+  "logs": [
+    ".local/evidence/paired-red.log",
+    ".local/evidence/paired-green.log"
+  ],
+  "limitations": [
+    "Native type handling, shape handling, very large inputs and dedicated browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "vectorTable": "packages/sheet/src/calculator/paired-examples.data.ts",
+  "implementationBuild": "5dfe2a4241b46b86feadd1544eb363ba98c919d8",
+  "latestRegression": {
+    "tests": 814,
+    "logs": [
+      ".local/evidence/paired-regression.log",
+      ".local/evidence/paired-lint.log",
+      ".local/evidence/paired-types.log"
+    ]
+  }
+}
