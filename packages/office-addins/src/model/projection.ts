@@ -20,10 +20,18 @@ const placement = location.extend({ sheet: z.string().min(1) }).readonly()
 const candidate = z.strictObject({ object: z.string().min(1), model: placement }).readonly()
 export type Placement = z.infer<typeof candidate>
 export const journal = z.strictObject({
-  version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(),
-}).refine(({ current, pending, staged }) => staged === undefined || staged.model.request === pending && staged.object !== current?.object).readonly()
+  version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(), retiring: candidate.optional(),
+}).refine(({ current, pending, staged, retiring }) => {
+  if (retiring) return !staged && current !== null && pending === current.model.request && retiring.object !== current.object && retiring.model.request !== pending
+  return staged === undefined || staged.model.request === pending && staged.object !== current?.object
+}).readonly()
 export type Journal = z.infer<typeof journal>
 export type Model = z.infer<typeof model>
+export function placementOf(object: string, model: Model): Placement {
+  const { chart, sheet, strategy, bounds, request } = model
+  return { object, model: { chart, sheet, strategy, bounds, request } }
+}
+
 export interface Projection {
   readonly object: string
   readonly revision: number
