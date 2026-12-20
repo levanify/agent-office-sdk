@@ -38,7 +38,7 @@ export function publication(life: Lifetime, parent: HTMLElement) {
     section.hidden = !snapshot
     if (!snapshot || snapshot.hiddenRows[0]) return
     for (const [i, cell] of (snapshot.rows[0] ?? []).entries()) {
-      if (snapshot.hiddenColumns[i] || cell.kind !== 'text' || !cell.value.trim()) continue
+      if (snapshot.hiddenColumns[i] || cell.kind !== 'text' || cell.value.trim() === '') continue
       const label = document.createElement('label'), box = document.createElement('input')
       box.type = 'checkbox'
       box.value = String(i)

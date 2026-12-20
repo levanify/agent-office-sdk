@@ -43,7 +43,7 @@ export function previews(life: Lifetime) {
   const draw = () => {
     const bridge = kind.value === 'bridge' || kind.value === 'reverse'
     if (anchor.parentElement) anchor.parentElement.hidden = !bridge
-    if (!kind.value || !data.length) {
+    if (kind.value === '' || data.length === 0) {
       panel.show(undefined)
       output.replaceChildren()
       return
