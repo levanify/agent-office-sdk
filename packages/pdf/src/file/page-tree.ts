@@ -5,8 +5,8 @@ interface Box { readonly left: number; readonly bottom: number; readonly right: 
 export interface Sheet extends Box { readonly id: string; readonly angle: number; readonly contents: Value | undefined; readonly resources: Value | undefined }
 interface Defaults { readonly media?: Box; readonly crop?: Box; readonly rotation: number; readonly resources: Value | undefined }
 function box(value: Value): Box | Refusal {
-  if (!Array.isArray(value) || value.length !== 4) return invalid()
-  const [left, bottom, right, top] = value
+  if (typeof value !== 'object' || value.kind !== 'array' || value.items.length !== 4) return invalid()
+  const [left, bottom, right, top] = value.items
   if (typeof left !== 'number' || typeof right !== 'number' || typeof top !== 'number' || typeof bottom !== 'number' || right <= left || top <= bottom || Math.max(Math.abs(left), Math.abs(right), Math.abs(top), Math.abs(bottom)) > 1000000) return invalid()
   return { left, bottom, right, top }
 }
@@ -15,8 +15,9 @@ export function pageTree(root: string, resolve: Resolve): readonly Sheet[] | Ref
   if (isRefusal(catalog)) return catalog
   if (catalog.fields.get('/Type') !== '/Catalog') return invalid()
   const pages: Sheet[] = [], seen = new Set<string>()
-  function visit(id: Value | undefined, inherited: Defaults, depth: number): Refusal | undefined {
-    if (!reference(id) || seen.has(id) || depth > 64 || seen.size >= 10000) return refuse('invalid', 'Invalid or excessive PDF page tree')
+  function visit(value: Value | undefined, inherited: Defaults, depth: number): Refusal | undefined {
+    const id = reference(value)
+    if (id === undefined || seen.has(id) || depth > 64 || seen.size >= 10000) return refuse('invalid', 'Invalid or excessive PDF page tree')
     seen.add(id)
     const node = resolve(id)
     if (isRefusal(node)) return node
@@ -28,9 +29,9 @@ export function pageTree(root: string, resolve: Resolve): readonly Sheet[] | Ref
     if (typeof rotation !== 'number' || !Number.isSafeInteger(rotation) || rotation % 90 !== 0) return invalid()
     if (fields.get('/Type') === '/Pages') {
       const kids = fields.get('/Kids'), before = pages.length
-      if (!Array.isArray(kids)) return invalid()
+      if (typeof kids !== 'object' || kids.kind !== 'array') return invalid()
       const defaults = { rotation, resources, ...(media === undefined ? {} : { media }), ...(crop === undefined ? {} : { crop }) }
-      for (const kid of kids) {
+      for (const kid of kids.items) {
         const failure = visit(kid, defaults, depth + 1)
         if (failure !== undefined) return failure
       }

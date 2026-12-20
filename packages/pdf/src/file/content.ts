@@ -1,21 +1,36 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
-import { rectangle, type Instruction } from '@office/draw'
+import { rectangle, type Instruction, type Matrix } from '@office/draw'
 import { invalid, latin, unsupported, type Resolve } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 
 const channel = (value: number): string => Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, '0').toUpperCase()
-export function commands(page: Sheet, resolve: Resolve): readonly Instruction[] | Refusal {
+interface State { readonly matrix: Matrix; readonly colour: string }
+function concatenate([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix {
+  return [a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f]
+}
+export function commands(page: Sheet, resolve: Resolve, imageOf: (name: string) => Instruction | Refusal): readonly Instruction[] | Refusal {
   if (page.contents === undefined) return []
   const object = resolve(page.contents)
   if (isRefusal(object)) return object
   if (object.stream === undefined) return invalid()
-  if (object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
-  const output: Instruction[] = [], operands: number[] = []
+  if (object.fields.has('/F') || object.fields.has('/Filter') || object.stream.length > 1024 * 1024) return unsupported()
+  const output: Instruction[] = [], operands: number[] = [], stack: State[] = []
+  let matrix: Matrix = [1, 0, 0, 1, 0, 0], name: string | undefined
+  const paint = (item: Instruction): void => { output.push({ kind: 'group', matrix, inside: [item] }) }
   let colour = '#000000', path = '', count = 0
   for (const match of latin(object.stream).matchAll(/%[^\r\n]*|[^\s%]+/g)) {
     const token = match[0]
     if (token.startsWith('%')) continue
     if (++count > 100000) return unsupported()
+    if (name !== undefined) {
+      if (token !== 'Do') return unsupported()
+      const image = imageOf(name)
+      if (isRefusal(image)) return image
+      paint(image)
+      name = undefined
+      continue
+    }
+    if (/^\/[\w.-]+$/.test(token) && operands.length === 0 && path === '') { name = token; continue }
     if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(token)) {
       const n = Number(token)
       if (Math.abs(n) > 1000000 || operands.length === 6) return invalid()
@@ -23,16 +38,25 @@ export function commands(page: Sheet, resolve: Resolve): readonly Instruction[] 
       continue
     }
     const [a = 0, b = 0, c = 0, d = 0] = operands
-    if (token === 'rg' && operands.length === 3) colour = '#' + operands.map(channel).join('')
+    if (token === 'q' && operands.length === 0 && path === '' && stack.length < 64) stack.push({ matrix, colour })
+    else if (token === 'Q' && operands.length === 0 && path === '') {
+      const saved = stack.pop()
+      if (saved === undefined) return invalid()
+      matrix = saved.matrix
+      colour = saved.colour
+    } else if (token === 'cm' && operands.length === 6 && path === '') {
+      matrix = concatenate(matrix, [a, b, c, d, operands[4] ?? 0, operands[5] ?? 0])
+      if (matrix.some((value) => Math.abs(value) > 1000000)) return unsupported()
+    } else if (token === 'rg' && operands.length === 3) colour = '#' + operands.map(channel).join('')
     else if (token === 'g' && operands.length === 1) colour = '#' + channel(a).repeat(3)
     else if (token === 're' && operands.length === 4) path += rectangle(a, b, c, d)
     else if ((token === 'm' || token === 'l') && operands.length === 2) path += `${token.toUpperCase()}${a} ${b}`
     else if (token === 'h' && operands.length === 0) path += 'Z'
     else if ((token === 'f' || token === 'f*') && operands.length === 0 && path !== '') {
-      output.push({ kind: 'path', path, fill: { kind: 'solid', colour }, evenOdd: token === 'f*' })
+      paint({ kind: 'path', path, fill: { kind: 'solid', colour }, evenOdd: token === 'f*' })
       path = ''
     } else return refuse('unsupported', 'This page uses unsupported PDF drawing commands')
     operands.length = 0
   }
-  return path === '' && operands.length === 0 ? output : invalid()
+  return name === undefined && stack.length === 0 && path === '' && operands.length === 0 ? output : invalid()
 }
