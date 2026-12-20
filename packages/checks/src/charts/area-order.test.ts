@@ -54,7 +54,8 @@ it('H09 reverses worksheet references by identity even when layer names repeat [
   const again = work.again()
   expect(again.says().columns).toEqual(['Label', 'Same', 'Same'])
   expect(again.says().rows[0]).toEqual(['a', '16', '72'])
-  expect(writeXml(again.files().xml, false)).toContain('$B$2:$B$4')
+  const pack = again.pack()
+  expect(pack.text(pack.paths.find((p) => /^xl\/charts\/chart\d+\.xml$/.test(p)) ?? '')).toContain('$B$2:$B$4')
 })
 
 it('H04 refuses unsupported reversals without changing a series named all [cap:TC08]', () => {
@@ -64,7 +65,7 @@ it('H04 refuses unsupported reversals without changing a series named all [cap:T
   expect(work.ask('moveSeries', { series: 1, to: 'reverse' })).toHaveProperty('refused', 'invalid')
   expect(work.says()).toEqual(before)
   for (const kind of ['area', 'combo', 'stacked_bar']) expect(chartIn.deck({ kind }).ask('moveSeries', reverse)).toHaveProperty('refused', 'not_that_kind')
-  work.run('addSeries', { name: 'More', values: [1, 2, 3] })
+  work.run('addSeries', { data: { series: [{ name: 'More', values: [1, 2, 3] }] } })
   work.run('moveSeries', { series: 'all', to: 2 })
   expect(work.says().columns.at(-1)).toBe('all')
 })

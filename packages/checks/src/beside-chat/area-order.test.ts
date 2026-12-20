@@ -22,7 +22,7 @@ it('H04 reverses all layers while keeping the edited series selected in Sheets [
     const grid = await page.getByRole('grid').boundingBox()
     if (grid === null) throw new Error('No grid')
     await page.mouse.dblclick(grid.x + 34 + 4 * 64 + 40, grid.y + 120)
-    const panel = page.getByRole('region', { name: 'Series', exact: true }), selection = panel.getByLabel('Series', { exact: true })
+    const panel = page.getByRole('region', { name: 'Series', exact: true }), selection = panel.getByRole('combobox', { name: 'Series', exact: true })
     await selection.selectOption({ label: 'A' }, { timeout: 8000 })
     const button = panel.getByRole('button', { name: 'Reverse layers', exact: true })
     expect(await button.count()).toBe(1)
