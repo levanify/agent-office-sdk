@@ -27,7 +27,7 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
     if (fit === 'linear' || errors) notes.push([nameOf(series, index), ...(fit === 'linear' ? ['linear fit'] : []), ...(errors ? ['error bars ' + amounts] : [])].join(' · '))
   }
   if (plot.kind === 'axes') {
-    const base = percentageBase(plot)
+    const base = percentageBase(plot)?.target
     if (base !== undefined) notes.push(`100% on the value axis represents ${base}`)
     if (spec.alignClusterLabels === true && plot.groups.some(clustered)) notes.push('Outside labels align by cluster · Office positions them individually')
     for (const group of plot.groups) {

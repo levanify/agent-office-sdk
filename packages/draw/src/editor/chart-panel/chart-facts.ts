@@ -35,7 +35,7 @@ export interface ChartFacts {
   readonly slicePin?: { readonly series: number; readonly point: number; readonly endAt: number }
   readonly bubbleSize?: BubbleSizing['bubbleSize']
   readonly bubbleScale?: number
-  readonly percentageBase?: number | undefined
+  readonly percentageBase?: ReturnType<typeof percentageBase>
   readonly alignClusterLabels?: boolean
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
