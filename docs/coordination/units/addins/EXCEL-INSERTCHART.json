@@ -17,11 +17,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
+      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "d95193c67c1dbe4bb687d19bcd525c3aec9db7062918ec5f6703d2e8e37de50e"
+      "digest": "ca7095380b0657a59deb928b4b817f7a0f3d2e6ef4ec43721eec89bc7bf0b6d2"
     },
     {
       "path": "packages/office-addins/src/model/native-chart.ts",

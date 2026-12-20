@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
+      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
     }
   ],
   "tests": [

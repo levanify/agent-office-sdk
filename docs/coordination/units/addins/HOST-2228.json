@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "e7066300df11c684937d04d8cd2f5b389378a2f93df2c4a0845651de849e025b"
+      "digest": "13b444cc5c73c7714a3c30090aa19fb6d0352361d8675b6c53614724deb72ead"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
@@ -13,11 +13,11 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "e1c1915a6a19bc4032521c30bc8d13833d9dce725e2c33f9d4f5273305449ac9"
+      "digest": "46e0b652b282cce8d769710595b44f49e04e7821272a7b82a287bc07e45e275f"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
+      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",

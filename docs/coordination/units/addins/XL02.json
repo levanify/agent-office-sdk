@@ -9,19 +9,19 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "b3a02d555893c2b2e40ee6ed54495521b4fcf966488beeccd9e7ece52df3a061"
+      "digest": "c7f749ba4f2e3080b0ae82ff9032f43e42dc166c7c340ff072ce59f7972e6dce"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "d95193c67c1dbe4bb687d19bcd525c3aec9db7062918ec5f6703d2e8e37de50e"
+      "digest": "ca7095380b0657a59deb928b4b817f7a0f3d2e6ef4ec43721eec89bc7bf0b6d2"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
+      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "e1c1915a6a19bc4032521c30bc8d13833d9dce725e2c33f9d4f5273305449ac9"
+      "digest": "46e0b652b282cce8d769710595b44f49e04e7821272a7b82a287bc07e45e275f"
     },
     {
       "path": "packages/office-addins/src/public.ts",

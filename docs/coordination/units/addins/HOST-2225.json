@@ -9,19 +9,19 @@
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
-      "digest": "b3a02d555893c2b2e40ee6ed54495521b4fcf966488beeccd9e7ece52df3a061"
+      "digest": "c7f749ba4f2e3080b0ae82ff9032f43e42dc166c7c340ff072ce59f7972e6dce"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "e1c1915a6a19bc4032521c30bc8d13833d9dce725e2c33f9d4f5273305449ac9"
+      "digest": "46e0b652b282cce8d769710595b44f49e04e7821272a7b82a287bc07e45e275f"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "5a776cf648874d16c2d023cb5164badaa11a19f07bfe267988b930693dfae838"
+      "digest": "88ef9f2ce55311641fbef10514c784490998df984f248e94ab95cee7257286f9"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "91baa54de4d2a3efc80a41a96a247ee528b994e5a1b76c45be5af0d6fab51d29"
+      "digest": "99740c923ad8a15ec3b32ff48610902b9b9e39b27f89c5c3ec38c02ffa1f5816"
     }
   ],
   "tests": [

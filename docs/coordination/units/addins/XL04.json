@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "40905c8fd97470826b72dd94582e3b8b4b3eada80480ad8a69f318b2a9bc7979"
+      "digest": "064a1935df6e90315f990daf9138d0c8f30d2009b0cc8da8cec73ce7948c8bed"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "91baa54de4d2a3efc80a41a96a247ee528b994e5a1b76c45be5af0d6fab51d29"
+      "digest": "99740c923ad8a15ec3b32ff48610902b9b9e39b27f89c5c3ec38c02ffa1f5816"
     }
   ],
   "tests": [
