@@ -64,3 +64,7 @@ Each signed conversion uses the documented input and output width of its own for
 - [DECIMAL](https://support.microsoft.com/en-us/excel/functions/decimal-function)
 
 Use the Excel compatibility prefix on BASE and DECIMAL in XLSX. The independent run on 215 valid inputs used a new LibreOffice profile. Invalid widths, boundary errors and text coercion require separate native testing.
+
+## Command dependencies in the original audit
+
+Each exact edit name from the CSV column “Current edits or actions” is a prerequisite for that product feature when an edit of the same name exists in the corresponding spreadsheet, document or deck registry. The [command parent map](command-parents.json) freezes those links, keyed by command ID. Generate the map by splitting that column at the middle dot, trimming each name, then matching the registered operation for that file type. Keep every match when an edit serves several features. Store new obligations alongside this floor in the specification parents. Do not infer equivalence for prose, combined descriptions, absent providers or non-edit actions. A prerequisite records work required for release. It supplies no evidence for the parent acceptance scenario.
