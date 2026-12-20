@@ -18,3 +18,7 @@ K12 and K21 require board, table and pdf to be pure artifact engines at the same
 Store each workstream's specification and machine-readable evidence under its own units directory. Keep red commits in the branch history. Main reviews individual units and merges verified commits without squashing, regenerates shared registries and history, then reruns affected surfaces. Preserve previously pinned evidence unless the same behavior is freshly demonstrated. Synchronize a clean branch only with its owner's knowledge. Never move a checked-out branch under an active editor.
 
 The local session map, database assignments and latest detailed logs stay in ignored coordination directories. Each checkout has separate dependencies, credentials, scratch, caches and generated output. Use one focused worker per checkout. Serialize full checks, measurements and native application operations. The integrated SHA must match its test, package and release reports. Keep incomplete work on hold.
+
+## Shared workstation
+
+Use `OFFICE_CHECK_SERIAL=1 pnpm check` where simultaneous compilers, lint and tests would compete with other worktrees. The same flag serializes all three type projects and restricts the test runner to one worker. Failures remain fatal. Keep the per-worktree database and temp directory settings. The [dashboard](dashboard.md) distinguishes local submissions and central integration.
