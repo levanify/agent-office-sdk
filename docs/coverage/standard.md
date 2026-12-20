@@ -37,3 +37,9 @@ FN-TIMEVALUE follows [Excel clock text conversion](https://support.microsoft.com
 ## Saved release runs
 
 M04 binds results to the exact clean revision. A requested rerun invalidates the previous receipt before execution. Reject a receipt whose embedded revision disagrees with its filename. A runner or teardown failure invalidates even a report with green assertions. Keep the failed report available for diagnosis. Never count such a run as release evidence. Keep normal assertion failures visible as failures. Test with a temporary repository and an actual Vitest teardown error.
+
+## Reading the verification stages
+
+Track specification, implementation, automated cases, first failure, integration, native interoperability, measured performance and eligibility independently for each ID. Report partial automated coverage even when every linked test passes, if a required surface lacks a case. Record each missing surface by name. A missing run, a failed or skipped case and a capability with no linked behavior have distinct states. An open descendant must remain visible on each ancestor. A valid receipt by itself cannot qualify a release. The original customer, owner and native gates still apply.
+
+A failed full run must replace a prior local success report. Save the failure status even if Vitest could not write a usable report. Never label the affected build ready. The JSON status file contains the capability IDs, file and case links, available receipt paths and outstanding work. It contains no private inputs.
