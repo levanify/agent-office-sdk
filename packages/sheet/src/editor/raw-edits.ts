@@ -76,3 +76,12 @@ export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeO
 export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
 export type ChartKindName = keyof typeof chartKindNames
 export const addChart = (on: string, kind: ChartKindName, data: unknown, title: string): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }) })
+export interface SparkChoices {
+  readonly kind: 'line' | 'column' | 'winLoss'
+  readonly empty: 'gap' | 'zero' | 'span'
+  readonly markers: boolean
+  readonly shared: boolean
+  readonly colour: string
+  readonly axis: boolean
+}
+export const setSparkline = (target: string, source: string | null, options: SparkChoices): RawEdit => ({ edit: 'setSparkline', target, source, ...options })

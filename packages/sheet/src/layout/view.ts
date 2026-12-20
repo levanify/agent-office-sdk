@@ -4,7 +4,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { drawCells, type Shown } from './draw-cells.ts'
 import { drawDrawings } from './drawings.ts'
 import type { SheetMetrics } from './sheet-metrics.ts'
-import { drawSparkline } from './sparklines.ts'
+import { drawSparklines } from './sparklines.ts'
 
 export interface SheetWindow { readonly left: number; readonly top: number; readonly width: number; readonly height: number }
 export interface Pane extends Shown { readonly frame: Frame; readonly across: number; readonly down: number }
@@ -28,9 +28,10 @@ export function paneNotes(metrics: SheetMetrics, shown: Shown): readonly string[
 export function paneInstructions(metrics: SheetMetrics, shown: Shown, { gridLines }: { readonly gridLines: string | undefined }): readonly Instruction[] {
   const { book, sheet, looks } = metrics, { grid, fills, borders, texts } = drawCells(metrics, shown), seen = seenBy(metrics, shown), first = shown.rows[0], last = shown.rows.at(-1), from = shown.columns[0], to = shown.columns.at(-1)
   if (seen === undefined || first === undefined || last === undefined || from === undefined || to === undefined) return []
+  const drawSparkline = drawSparklines(book, sheet, looks)
   const lines = sheet.parts.sparklines.flatMap((line) => {
     const box = boxIn(sheet, line.at)
-    return box === undefined || box.fromRow > last || box.toRow < first || box.fromColumn > to || box.toColumn < from ? [] : drawSparkline(line, metrics.frameOf(metrics.merges.at(box.fromRow, box.fromColumn) ?? box), book, sheet, looks)
+    return box === undefined || box.fromRow > last || box.toRow < first || box.fromColumn > to || box.toColumn < from ? [] : drawSparkline(line, metrics.frameOf(metrics.merges.at(box.fromRow, box.fromColumn) ?? box))
   })
   const grey: readonly Instruction[] = gridLines === undefined || grid === '' ? [] : [{ kind: 'path', path: grid, fill: { kind: 'solid', colour: gridLines } }]
   return [...grey, ...fills, ...borders, ...lines, ...texts, ...drawDrawings(metrics, seen).instructions]

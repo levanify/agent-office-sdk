@@ -29,6 +29,7 @@ import { setConditionalFormats } from './edits/data/set-conditional-formats.ts'
 import { setFilter } from './edits/data/set-filter.ts'
 import { setInputRule } from './edits/data/set-input-rule.ts'
 import { setOutsideLinks } from './edits/data/set-outside-links.ts'
+import { setSparkline } from './edits/data/set-sparkline.ts'
 import { setScenario } from './edits/data/set-scenario.ts'
 import { setSensitivityTable } from './edits/data/set-sensitivity-table.ts'
 import { sort } from './edits/data/sort.ts'
@@ -69,7 +70,7 @@ import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
-    confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, splitText, replaceText, setHyperlink, setNote, setReferences,
+    confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSparkline, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, splitText, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet, addPicture, addShape,

@@ -5,7 +5,7 @@ import { quotedSheet } from '../model/address.ts'
 import { duplicateRows } from '../model/duplicate-rows.ts'
 import { placeOfCell, placeOfRows } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { cellAt, cellReply } from './cell-reply.ts'
+import { cellAt, cellReply, inspectCell } from './cell-reply.ts'
 import type { ContentAsk } from './content.ts'
 import { Marks } from './marks.ts'
 import { cellName, filledBox, notThere, spotAt } from './places.ts'
@@ -110,7 +110,7 @@ export function objectsOf(book: WorkbookReader, { place, after, limit, find, spl
   for (const index of indices()) {
     const row = box.fromRow + Math.floor(index / width), column = box.fromColumn + index % width, r = sheet.rows.keyAt(row), c = sheet.columns.keyAt(column)
     if (r === undefined || c === undefined) return refuse('deleted', 'The cell is outside the sheet')
-    const at = { sheet, row, column }, cell = cellAt(at), reply = cellReply(book, at, cell)
+    const at = { sheet, row, column }, cell = cellAt(at), reply = inspectCell(book, at, cell)
     if (find !== undefined && !matches(reply, find)) continue
     if (objects.length === limit) return { objects, marks, next: String(index) }
     const id = placeOfCell(sheet.id, r, c), mark = making.of(id)

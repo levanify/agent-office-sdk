@@ -1,7 +1,7 @@
 import { boxIn } from '../model/boxes.ts'
 import type { CellReply } from '@office/core'
 import { formatNumber } from '@office/draw'
-import { writeFormula } from '../calculator/formula-text.ts'
+import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
@@ -34,4 +34,10 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
   if (cell === undefined || cell.formula === undefined && cell.spilledFrom === undefined && cell.typed === null) return { state: 'empty' }
   const formula = formulaText(book, spot, cell), reply: CellReply = formula === undefined && cell.spilledFrom === undefined ? { state: 'typed', ...said(cell.typed) } : resultReply(cell.result), value = shownValue(cell), shown = typeof value === 'number' ? shownText(book, cell) : undefined, plain = typeof value === 'number' ? String(value) : undefined
   return { ...reply, ...cell.rich === undefined ? {} : { runs: [...cell.rich] }, ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }), ...(formula === undefined ? {} : { formula }) }
+}
+
+export function inspectCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
+  const value = cellReply(book, spot, cell)
+  const line = spot.sheet.parts.sparklines.find((s) => spot.sheet.rows.positionOf(s.at.fromRow) === spot.row && spot.sheet.columns.positionOf(s.at.fromColumn) === spot.column)
+  return line === undefined ? value : { ...value, sparkline: { kind: line.kind === 'stacked' ? 'winLoss' : line.kind, shared: line.group !== undefined, empty: line.empty ?? 'gap', markers: line.markers, axis: line.axis, source: writeFormula(loadFormula(line.source), { book, ...spot }) } }
 }

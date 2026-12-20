@@ -1,3 +1,4 @@
+import { SparklineDialog } from './sparkline-dialog.tsx'
 import { PersonalDialog } from './personal-dialog.tsx'
 import { isRefusal } from '@office/core'
 import { duplicateRows } from '../model/duplicate-rows.ts'
@@ -125,6 +126,7 @@ function SizeDialog({ view }: Open): ReactNode {
 function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode {
   switch (name) {
     case 'duplicates': return <DuplicateDialog view={view} />
+    case 'sparklines': return <SparklineDialog view={view} />
     case 'personal': return <PersonalDialog view={view} />
     case 'splitText': return <SplitDialog view={view} />
     case 'sort': return <SortDialog view={view} />

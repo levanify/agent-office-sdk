@@ -101,6 +101,7 @@ export const commands = {
   sortUp: { says: 'Sort from small to large', needs: 'sort', icon: 'sort', run: (v: SheetView) => { sortBy(v, 'up') } },
   sortDown: { says: 'Sort from large to small', needs: 'sort', run: (v: SheetView) => { sortBy(v, 'down') } },
   duplicates: { says: 'Remove duplicates', needs: 'deleteRows', run: (v: SheetView) => { v.openDialog('duplicates') } },
+  sparklines: { says: 'Sparklines', needs: 'setSparkline', run: (v: SheetView) => { v.openDialog('sparklines') } },
   personal: { says: 'Personal filters', looksOnly: true, run: (v: SheetView) => { v.openDialog('personal') } },
   splitText: { says: 'Split text into columns', needs: 'splitText', run: (v: SheetView) => { v.openDialog('splitText') } },
   sortMore: { says: 'Sort by several columns', needs: 'sort', run: (v: SheetView) => { v.openDialog('sort') } },

@@ -1,0 +1,71 @@
+import { defineEdit, isRefusal, listOf, record, refuse } from '@office/core'
+import { z } from 'zod'
+import { storeFormula } from '../../calculator/formula-text.ts'
+import { hereOf, within } from '../../changing/edit-parts.ts'
+import { RangeAddress } from '../../changing/inputs.ts'
+import { seedFrom } from '../../changing/new-keys.ts'
+import { saysNo } from '../../changing/refusing.ts'
+import { formulaFrom, locate } from '../../changing/where.ts'
+import { whyProtected } from '../../changing/writing.ts'
+import { quotedSheet, writeBox } from '../../model/address.ts'
+import { areaIn, boxIn, crosses } from '../../model/boxes.ts'
+import { Area } from '../../model/cell.ts'
+import { SheetId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import { placeOfArea } from '../../model/place.ts'
+import { Sparkline } from '../../model/sheet-parts.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const setSparkline = defineEdit<WorkbookReader, Workbook>()({
+  name: 'setSparkline', version: 1, role: 'editor', says: 'Bind inline trends to rows or columns. Null source removes them',
+  input: z.strictObject({
+    target: RangeAddress, source: RangeAddress.nullable(), kind: z.enum(['line', 'column', 'winLoss']).optional(),
+    empty: z.enum(['zero', 'gap', 'span']).optional(), shared: z.boolean().optional(), markers: z.boolean().optional(),
+    axis: z.boolean().optional(), colour: z.string().regex(/^#[a-fA-F0-9]{6}$/).optional(),
+  }),
+  stored: record({ sheet: SheetId, area: Area, lines: listOf(Sparkline), data: record({ sheet: SheetId, area: Area }).optional() }),
+  refuses: ['deleted', 'not_allowed'],
+  resolve: (book, { target, source, kind = 'line', empty = 'gap', shared, colour, markers = false, axis = false }, { ids }) => {
+    const to = locate(book, target)
+    if (isRefusal(to)) return to
+    const { box, area } = to, sheet = to.sheet.id
+    if (source === null) return { sheet, area, lines: [] }
+    const from = locate(book, source)
+    if (isRefusal(from)) return from
+    if (from.sheet.id === sheet && crosses(from.box, box)) return refuse('invalid', 'Keep the data and its inline trends separate')
+    const rows = box.toRow - box.fromRow + 1, columns = box.toColumn - box.fromColumn + 1
+    const height = from.box.toRow - from.box.fromRow + 1, width = from.box.toColumn - from.box.fromColumn + 1
+    const across = columns === 1 && rows === height, down = rows === 1 && columns === width
+    if (!across && !down) return refuse('invalid', 'Give one target cell per source row or one per source column')
+    if (rows * columns > 500 || (across ? width : height) > 5_000 || height * width > 100_000) return refuse('invalid', 'Use at most 500 trends, 5,000 values per trend and 100,000 cells in total')
+    if (kind !== 'line' && (markers || empty === 'span')) return refuse('invalid', 'Only line trends have markers or join points across gaps')
+    const group = shared === true ? 'group-' + seedFrom(ids) : undefined
+    const lines: Sparkline[] = []
+    for (let i = 0; i < rows * columns; i++) {
+      const r = box.fromRow + (across ? i : 0), c = box.fromColumn + (across ? 0 : i)
+      const at = areaIn(to.sheet, { fromRow: r, toRow: r, fromColumn: c, toColumn: c })
+      if (at === undefined) return refuse('deleted', 'The destination is gone')
+      const part = across ? { ...from.box, fromRow: from.box.fromRow + i, toRow: from.box.fromRow + i } : { ...from.box, fromColumn: from.box.fromColumn + i, toColumn: from.box.fromColumn + i }
+      const formula = formulaFrom(book, '=' + quotedSheet(from.sheet.name) + '!' + writeBox(part), { sheet, row: at.fromRow, column: at.fromColumn })
+      if (isRefusal(formula)) return formula
+      lines.push(Sparkline.parse({ at, source: storeFormula(formula), kind: kind === 'winLoss' ? 'stacked' : kind, markers, axis,
+        ...empty === 'gap' ? {} : { empty }, ...group === undefined ? {} : { group }, ...colour === undefined ? {} : { colour: { rgb: colour.toUpperCase() } } }))
+    }
+    return { sheet, area, lines, data: { sheet: from.sheet.id, area: from.area } }
+  },
+  check: (book, { sheet, area }) => within(hereOf(book, sheet, area), 'The sparkline cells', (here) => saysNo(whyProtected(here.sheet, 'formatCells', 'changing inline trends'))),
+  touches: (_book, { sheet, area, data }) => [
+    { writes: placeOfArea(sheet, area), what: 'format' },
+    ...data === undefined ? [] : [{ uses: placeOfArea(data.sheet, data.area), what: 'existence' as const }],
+  ],
+  apply: (book, { sheet, area, lines }) => undoable(book, (to) => {
+    const on = to.sheet(sheet), box = boxIn(on, area)
+    const keep = on.parts.sparklines.filter((line) => {
+      const at = boxIn(on, line.at)
+      return box === undefined || at === undefined || !crosses(box, at)
+    })
+    to.part(sheet, 'sparklines', [...keep, ...lines])
+  }),
+  example: { target: 'Revenue!H8', source: 'Revenue!B8:E8', kind: 'line' },
+})

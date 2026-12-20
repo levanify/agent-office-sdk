@@ -57,7 +57,7 @@ export type Anchor = z.infer<typeof Anchor>
 export const isLoose = ({ to, follows }: { readonly to?: unknown; readonly follows: Anchor['follows'] }): boolean => to === undefined && follows === 'nothing'
 export const Drawing = record({ id: DrawingId, anchor: Anchor, kind: z.enum(['picture', 'chart', 'kept']), name: UserText, about: UserText.optional(), part: UserText.optional(), chart: KeptXml.optional(), overlay: KeptXml.optional(), kept: KeptXml.optional() })
 export type Drawing = z.infer<typeof Drawing>
-export const Sparkline = record({ kind: z.enum(['line', 'column', 'stacked']), at: Area, source: StoredFormula, colour: Colour.optional(), negative: Colour.optional(), markers: z.boolean(), axis: z.boolean(), least: Amount.optional(), most: Amount.optional() })
+export const Sparkline = record({ group: UserText.optional(), empty: z.enum(['zero', 'span']).optional(), kind: z.enum(['line', 'column', 'stacked']), at: Area, source: StoredFormula, colour: Colour.optional(), negative: Colour.optional(), markers: z.boolean(), axis: z.boolean(), least: Amount.optional(), most: Amount.optional() })
 export type Sparkline = z.infer<typeof Sparkline>
 export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), filtered: z.boolean().optional(), level: Amount, folded: z.boolean(), style: Amount.optional() })
 export type LineSize = z.infer<typeof LineSize>

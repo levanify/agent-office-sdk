@@ -42,6 +42,7 @@ export const answered = giving({ status, revision: z.int().optional(), approvalU
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
+  sparkline: giving({ kind: word(['line', 'column', 'winLoss']), source: z.string(), shared: z.boolean(), empty: word(['gap', 'zero', 'span']), markers: z.boolean(), axis: z.boolean() }).optional(),
   checkbox: giving({ checked: z.string(), unchecked: z.string(), on: z.boolean() }).optional(),
   runs: z.array(giving({ text: z.string(), font: giving({
     name: z.string().optional(), size: z.number().optional(), bold: z.boolean().optional(), italic: z.boolean().optional(), strike: z.boolean().optional(),
@@ -54,7 +55,7 @@ export const cell = giving({
   asOf: z.string().optional(),
   error: z.string().optional(),
   formula: z.string().optional(),
-}).meta(forms('state', { empty: [], typed: ['value/error', 'runs?'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?', 'checkbox?']))
+}).meta(forms('state', { empty: [], typed: ['value/error', 'runs?'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?']))
 const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
 const filterColour = z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
 export const FilterAsk = z.strictObject({
