@@ -1,41 +1,71 @@
 # Agent Office SDK
 
-Spreadsheets, slide decks and documents that people and agents edit together, next to a chat or in an app of their own. They open and save as Excel, PowerPoint and Word files.
+[![CI](https://github.com/levanify/agent-office-sdk/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/levanify/agent-office-sdk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- Every change has a name on it, whether a person or an agent made it. A change to the content of a file can be undone.
-- A number in a deck or a document can be linked to a cell in a model. When the model changes, the number is marked, and one click updates it.
-- Each number can be traced back to its source.
-- An agent can work in a draft. A person decides where two edits disagree, or hands that to the agent.
-- Agents get 13 actions over MCP or HTTP, with the rights of the person they work for.
-- Each organisation has its own users, files and history, kept apart in the database.
+Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks and documents to a React app. People and AI agents can work on the same files, review changes and undo edits. Run the included app locally, embed the workspace beside a chat, or connect an agent over MCP or HTTP.
 
-It runs on one computer today. Nothing is online.
+> [!IMPORTANT]
+> **Developer preview.** Use sample files and keep originals. Customer distribution is on hold while Office compatibility, formula accuracy and performance checks remain open. See [current limitations](docs/status.md) and [release criteria](RELEASING.md).
 
-## Start it
+## Run the app locally
 
-You need Node 22.23 or newer, pnpm 10 and Docker.
+Install Node.js 22.23 or newer, pnpm 10 (the workspace pins 10.11.1) and Docker with Compose v2. Start Docker first. The editor works without a model API key.
 
-```bash
-pnpm install
-```
-
-```bash
+```sh
+git clone https://github.com/levanify/agent-office-sdk.git
+cd agent-office-sdk
+pnpm install --frozen-lockfile
 pnpm --filter @office/app build
-```
-
-```bash
 pnpm start
 ```
 
-The last command prints a link. Open it and make the first account.
+The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time link printed in the terminal** to create an account and organisation. Keep the link private. On later visits, open [localhost:4100](http://localhost:4100).
 
-## Where to go next
+### Try a calculation
 
-| You want to | Read |
+1. Choose **New → Spreadsheet**, enter a name and click **Create**.
+2. Enter `120` in A1, `80` in A2 and `=SUM(A1:A2)` in A3. The result should be **200**.
+3. Change A2 to `90`. A3 should show **210**. Use **Undo** to return to **200**.
+4. Choose **Download → Excel file** to save an XLSX copy. Try **New → Upload files** to open an existing file.
+
+Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `pnpm start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 pnpm start`. The database needs port 55432 and only one local checkout can run it at a time.
+
+## Use the SDK
+
+| Goal | Starting point |
 | --- | --- |
-| Run it yourself, also as a container | [docs/guide/run-it.md](docs/guide/run-it.md) |
-| Put the workspace into your own app | [docs/guide/put-it-in-your-app.md](docs/guide/put-it-in-your-app.md) |
-| Connect Claude or another agent | [docs/guide/agents.md](docs/guide/agents.md) |
-| Know what works, and what does not yet | [docs/status.md](docs/status.md) |
-| Understand the design | [docs/README.md](docs/README.md) |
-| Change the code, as an agent or a person | [AGENTS.md](AGENTS.md) |
+| Embed the workspace in React | [Build a host app with sign-in and a spreadsheet](docs/guide/put-it-in-your-app.md) |
+| Edit a workbook from TypeScript | [Workbook sessions, ranges and undo](packages/sheet/README.md) |
+| Connect Claude or another agent | [MCP setup and HTTP examples](docs/guide/agents.md) |
+| Run a container, back up data or restore a server | [Operator guide](docs/guide/run-it.md) |
+
+The SDK packages are built locally. After building the app, run `node packaging/packages.mjs` to create eight npm-compatible archives in `packaging/dist/archives/`. The [host app guide](docs/guide/put-it-in-your-app.md) shows how to install them together.
+
+### Explore the API
+
+With the server running, inspect the available actions and edit examples without creating a key.
+
+```sh
+curl -fsS http://localhost:4100/v1/description
+```
+
+For authenticated calls, open **Settings → Agents and apps** and create a read-only key to start. Keep it in a secret store. The MCP endpoint is `http://localhost:4100/mcp`. HTTP clients send JSON to `POST /v1/<action>`. Both use the same permissions and history. See the [worked example](docs/guide/agents.md) to create, edit and download a file.
+
+## Develop and contribute
+
+The [app](app) uses the [React workspace](packages/react) and [server](packages/server). The [spreadsheet](packages/sheet), [deck](packages/deck) and [document](packages/doc) engines share [edit and undo rules](packages/core), [drawing](packages/draw) and [Office file handling](packages/ooxml).
+
+```sh
+pnpm check:types
+pnpm check:lint
+pnpm exec vitest run packages/core
+```
+
+See [Contributing](CONTRIBUTING.md) for the full `pnpm check` environment and pull request process. The [documentation index](docs/README.md) covers architecture and design decisions. Historical reports use the [original revision IDs](docs/coverage/revisions.csv).
+
+[Get help](SUPPORT.md) · [Report a security issue privately](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+
+## License
+
+Project code is available under the [MIT License](LICENSE). Bundled [fonts](packages/draw/fonts/LICENCES.txt) and third-party libraries retain their own licenses. The packaging command generates `THIRD-PARTY-LICENCES.txt`.

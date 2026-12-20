@@ -2,7 +2,7 @@
 
 Start here, whether you are a person or an agent.
 
-**Status, 20 December 2026.** The first version is packaged and tested locally. Customer release is on hold. Nothing is online. [status.md](status.md) says what works, how far it is proven and what does not work yet. GPT-6.3 and Gemini 4 Neon reviewed the plan in seven rounds, and GPT-6.3 also reviewed the code. [What they found and what changed](research/reviews.md).
+**Status, 20 December 2026.** The first version is packaged and tested locally. Customer release is on hold. The source is public. There is no hosted service. [status.md](status.md) says what works, how far it is proven and what does not work yet. GPT-6.3 and Gemini 4 Neon reviewed the plan in seven rounds, and GPT-6.3 also reviewed the code. [What they found and what changed](research/reviews.md).
 
 ## What it is
 

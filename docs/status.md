@@ -1,6 +1,6 @@
 # What exists, and how far it is proven
 
-Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Nothing was pushed, deployed or published to a registry.
+Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. These local results predate publication. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
 
 **Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
