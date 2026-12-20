@@ -1,0 +1,105 @@
+import { nativeCharts, nativeType } from '../../model/native-chart.ts'
+import { publication } from './publication.ts'
+import { showSlides } from './slides.ts'
+import { previews } from './plot.ts'
+import { isRefusal } from '@office/core'
+import { Lifetime } from '@office/draw/editor'
+import { z } from 'zod'
+import { readyOffice } from './office.ts'
+import { openExcel, type ExcelRuntime } from '../../excel/excel.ts'
+import type { Selection } from '../../model/selection.ts'
+
+function tableOf(snapshot: Selection) {
+  const table = document.createElement('table')
+  table.createCaption().textContent = snapshot.address
+  for (const [r, row] of snapshot.rows.slice(0, 10).entries()) {
+    const line = table.insertRow()
+    for (const [c, cell] of row.slice(0, 6).entries()) {
+      const target = line.insertCell()
+      target.textContent = cell.text
+      target.title = [cell.kind, cell.value, cell.formula, cell.format].join(' · ')
+      target.dataset['hidden'] = String(snapshot.hiddenRows[r] || snapshot.hiddenColumns[c])
+    }
+  }
+  return table
+}
+
+async function start() {
+  const support = document.getElementById('support'), preview = document.getElementById('preview'), status = document.getElementById('status')
+  const read = document.getElementById('read'), insert = document.getElementById('insert')
+  if (!support || !preview || !status || !(read instanceof HTMLButtonElement) || !(insert instanceof HTMLButtonElement)) return
+  const office = await readyOffice()
+  if (office && (await office.onReady()).host === 'PowerPoint') return showSlides(office)
+  const excel = z.custom<ExcelRuntime>((value) => typeof value === 'object' && value !== null && 'run' in value && typeof value.run === 'function')
+  const runtime = excel.safeParse('Excel' in window ? window.Excel : undefined)
+  const pane = await openExcel(office, runtime.success ? runtime.data : undefined)
+  if (isRefusal(pane)) {
+    support.textContent = pane.message
+    return
+  }
+  support.textContent = ['Excel', pane.platform, 'ExcelApi 1.2', pane.writable ? 'Local' : 'Read only'].join(' · ')
+  read.disabled = false
+  const lifetime = new Lifetime()
+  lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
+  const plot = previews(lifetime), parent = document.querySelector('main')
+  if (!parent) return
+  const publish = publication(lifetime, parent)
+  const native = document.createElement('select')
+  native.setAttribute('aria-label', 'Worksheet chart type')
+  for (const [type, choice] of Object.entries(nativeCharts)) native.add(new Option(choice.title, type))
+  insert.before(native)
+  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', () => {
+    const type = nativeType(native.value)
+    if (type) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
+  })
+  let reviewed: Selection | undefined
+  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', async () => {
+    reviewed = undefined
+    read.disabled = true
+    insert.disabled = true
+    plot()
+    publish()
+    preview.replaceChildren()
+    status.textContent = 'Reading selection…'
+    const result = await pane.read()
+    if (!lifetime.open) return
+    read.disabled = false
+    if (isRefusal(result)) {
+      status.textContent = result.message
+      return
+    }
+    plot(result)
+    publish(result)
+    const summary = document.createElement('details'), heading = document.createElement('summary')
+    heading.textContent = 'Field hints · first row as headers'
+    summary.append(heading)
+    for (const [index, field] of result.fields.slice(0, 50).entries()) {
+      const line = document.createElement('p')
+      const label = field.heading ?? 'Column ' + String(index + 1) + ' needs a unique header'
+      line.textContent = [label, field.unit, field.possibleKey ? 'possible key' : '', field.formulas ? String(field.formulas) + ' formulas' : '', result.hiddenColumns[index] ? 'hidden' : ''].filter(Boolean).join(' · ')
+      summary.append(line)
+    }
+    if (result.fields.length > 50) summary.append('Showing the first 50 fields.')
+    preview.replaceChildren(tableOf(result), summary)
+    status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
+    insert.disabled = !pane.writable
+    reviewed = result
+  })
+  lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', async () => {
+    if (!reviewed) return
+    const result = reviewed
+    reviewed = undefined
+    read.disabled = true
+    insert.disabled = true
+    status.textContent = 'Checking selection…'
+    const chart = await pane.insert(result, nativeType(native.value))
+    if (!lifetime.open) return
+    status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
+    read.disabled = false
+  })
+}
+
+void start().catch(() => {
+  const support = document.getElementById('support')
+  if (support) support.textContent = 'Excel is unavailable. Reopen this pane in Excel.'
+})

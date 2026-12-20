@@ -1,0 +1,76 @@
+{
+  "id": "POWERPOINT-REFRESH",
+  "specification": "docs/coordination/units/addins/POWERPOINT-REFRESH.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "383db8dd827506c2c98b52752cf5728506bbdeeb46f8852b7a5c86837e40b250"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+    },
+    {
+      "path": "packages/office-addins/src/powerpoint/presentation.ts",
+      "digest": "b7a8c7546605e1bb5f1bdce18885e086c227c6f65d9da6810e46eec41102256d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+      "digest": "08d9438aa0a24a2b8a91e2dd07ead908255b4679398e78e99ce89db061401ec9",
+      "covers": [
+        "behavior",
+        "discover",
+        "permissions",
+        "retry"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Slide 256 shape 42 with synthetic PowerPoint image and bindings"
+  ],
+  "limitations": [
+    "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",
+  "redProof": {
+    "id": "POWERPOINT-REFRESH",
+    "kind": "red",
+    "build": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+    "actual": "AssertionError: expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
+    "expected": "Promise{",
+    "fixture": "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
+    "run": "commands-red"
+  },
+  "redHistory": [
+    {
+      "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+      "assertion": "Missing one-use edit choices."
+    }
+  ],
+  "red": {
+    "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+    "assertion": "AssertionError: expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
+  }
+}

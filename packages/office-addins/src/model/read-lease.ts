@@ -1,0 +1,81 @@
+import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import { z } from 'zod'
+
+const id = z.string().min(1).max(255).refine((text) => text.trim() === text)
+const scope = z.object({
+  tenant: id, principal: id, instance: id, selection: id, revision: z.int().nonnegative(),
+  editor: z.boolean().optional(), connected: z.literal(true), permitted: z.literal(true), now: z.int().nonnegative(),
+})
+export interface HostProvider {
+  readonly current: () => unknown
+  readonly expires: number
+}
+interface Activity { readonly operation: string; readonly outcome: string }
+export interface ReadLease<T> {
+  readonly discover: () => readonly string[]
+  readonly invoke: (operation: string) => Promise<T | Refusal>
+  readonly revoke: () => void
+  readonly activity: () => readonly Activity[]
+}
+
+function authority(provider: HostProvider) {
+  try {
+    const parsed = scope.safeParse(provider.current())
+    return parsed.success ? parsed.data : undefined
+  } catch {
+    return undefined
+  }
+}
+const unavailable = () => refuse('host_unavailable', 'Connect and approve the selection again.')
+
+export function access(provider: HostProvider, editing: boolean) {
+  const initial = authority(provider)
+  if (!initial || !Number.isSafeInteger(provider.expires) || initial.now >= provider.expires) return unavailable()
+  const expires = provider.expires
+  let active = true
+  if (editing && !initial.editor) return unavailable()
+  const live = () => {
+    if (!active) return false
+    const next = authority(provider)
+    active = next !== undefined && (!editing || next.editor === true) && next.tenant === initial.tenant && next.principal === initial.principal
+      && next.instance === initial.instance && next.selection === initial.selection && next.revision === initial.revision
+      && next.now >= initial.now && next.now < expires
+    return active
+  }
+  return { live, instance: initial.instance, revoke() { active = false } }
+}
+
+export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () => Promise<T | Refusal>, operations: ReadonlyMap<string, (source: T) => V | Refusal>): ReadLease<V> | Refusal {
+  const approved = new Map<string, (instance: string) => Promise<V | Refusal>>()
+  for (const [operation, project] of operations) {
+    approved.set(operation, async () => {
+      const result = await read()
+      if (isRefusal(result)) return unavailable()
+      return JSON.stringify(snapshot) === JSON.stringify(result) ? project(result) : refuse('changed_since', 'Review the updated selection.')
+    })
+  }
+  return approvedReads(provider, approved)
+}
+
+export function approvedReads<V>(provider: HostProvider, operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>): ReadLease<V> | Refusal {
+  const permit = access(provider, false)
+  if (isRefusal(permit)) return permit
+  const { live, revoke } = permit
+  const history: Activity[] = []
+  return {
+    discover: () => live() ? [...operations.keys()] : [],
+    revoke,
+    activity: () => frozen([...history]),
+    async invoke(operation) {
+      if (!live()) return unavailable()
+      const project = operations.get(operation)
+      if (!project) return refuse('not_allowed', 'This operation was not approved.')
+      const output = await project(permit.instance).catch(unavailable)
+      if (!live()) return unavailable()
+      if (isRefusal(output)) revoke()
+      if (history.length === 100) history.shift()
+      history.push({ operation, outcome: isRefusal(output) ? output.refused : 'read' })
+      return output
+    },
+  }
+}

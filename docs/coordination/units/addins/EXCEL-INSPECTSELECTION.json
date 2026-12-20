@@ -1,0 +1,85 @@
+{
+  "id": "EXCEL-INSPECTSELECTION",
+  "specification": "docs/coordination/units/addins/EXCEL-INSPECTSELECTION.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/approval.ts",
+      "digest": "48f13266f151741a8960cc780360b5bb0cf7a5e02d161fe35a7a1e00a2968709"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/model/lease.test.ts",
+      "title": "U05 scopes Excel discovery and inspection to the approved revision [cap:EXCEL-INSPECTSELECTION]",
+      "digest": "ccb01875208053547236541a8b5d1e3ba0714ccaa1dc4f3ab594a3ca3955ffb8",
+      "covers": [
+        "behavior",
+        "discover",
+        "permissions",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/lease.test.ts",
+      "title": "P03 discards the result of an Excel read revoked during sync [cap:EXCEL-INSPECTSELECTION]",
+      "digest": "ccb01875208053547236541a8b5d1e3ba0714ccaa1dc4f3ab594a3ca3955ffb8",
+      "covers": [
+        "permissions",
+        "concurrency"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Ephemeral synthetic authorized host. No external caller, persisted credentials or native Office profile."
+  ],
+  "limitations": [
+    "Local typed API only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Use the typed lease from the authenticated host session and verify actions through both platform transports.",
+  "redProof": {
+    "id": "EXCEL-INSPECTSELECTION",
+    "kind": "red",
+    "build": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+    "file": "packages/office-addins/src/model/lease.test.ts",
+    "title": "U05 scopes Excel discovery and inspection to the approved revision [cap:EXCEL-INSPECTSELECTION]",
+    "actual": "AssertionError: expected { canBind: true, …(8) } to match object { readChoices: [ …(2) ] }",
+    "expected": "readChoices: [",
+    "fixture": "Scoped synthetic host read",
+    "run": "lease-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+      "assertion": "No read discovery or scoped approval."
+    }
+  ],
+  "red": {
+    "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+    "assertion": "AssertionError: expected { canBind: true, …(8) } to match object { readChoices: [ …(2) ] }",
+    "file": "packages/office-addins/src/model/lease.test.ts",
+    "title": "U05 scopes Excel discovery and inspection to the approved revision [cap:EXCEL-INSPECTSELECTION]"
+  }
+}
