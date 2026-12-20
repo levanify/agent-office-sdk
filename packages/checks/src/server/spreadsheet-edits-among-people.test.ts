@@ -7,7 +7,7 @@ const beside: Beside = {
   fitsBesideTyping: new Set(['addShape', 'addPicture', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
   fitsWhereItsPlaceWas: new Set(['copyChart']),
   hasNothingToTypeIn: new Set(['rename', 'insertRows', 'insertColumns', 'setSize', 'setHidden', 'setGroup', 'setTextStyle', 'setSparkline', 'setStyle', 'setConditionalFormats', 'setInputRule', 'setPageSetup', 'setSheetView', 'resolveComment', 'setAxis', 'setChartStyle', 'placeOnSheet']),
-  hasNoTarget: new Set(['rename', 'replaceText', 'setOutsideLinks', 'setCalculation', 'recalculate', 'addSheet', 'deleteName', 'updateLinks', 'confirmResults']),
+  hasNoTarget: new Set(['rename', 'replaceText', 'setOutsideLinks', 'setCalculation', 'recalculate', 'protectWorkbook', 'addSheet', 'deleteName', 'updateLinks', 'confirmResults']),
 }
 describe('every edit of a spreadsheet, with other people in the file', () => {
   let people: People, every: EveryEdit

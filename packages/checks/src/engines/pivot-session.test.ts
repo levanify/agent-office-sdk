@@ -346,3 +346,17 @@ it('S11 S13 resizes a chart across changing pivot series and categories without 
   book.dispose()
   again.dispose()
 })
+
+it('S18 S11 refuses all linked outputs when a second sheet disallows pivot changes', () => {
+  const { book } = budget()
+  const at = 'Sheet1!F1', change = { edit: 'setPivot' as const, at: pivot.at, filter: { field: 'Region', members: ['West'] } }
+  value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
+  value(book.edit([{ edit: 'protectSheet', sheet: 'Sheet1', on: true, editable: 'Sheet1!F1:M12' }]))
+  const before = value(book.pivots()), revision = book.revision
+  expect(book.edit([change])).toHaveProperty('refused', 'not_allowed')
+  expect(value(book.pivots())).toEqual(before)
+  expect(book.revision).toBe(revision)
+  value(book.edit([{ edit: 'protectSheet', sheet: 'Sheet1', on: true, allowed: ['pivotTables'] }]))
+  value(book.edit([change]))
+  expect(value(book.pivots()).find((item) => item.at === at)?.filter).toEqual(change.filter)
+})

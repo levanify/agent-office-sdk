@@ -42,6 +42,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'setPageSetup', proves: 'S16', inputs: [{ sheet: 'Revenue', printArea: ['Revenue!A1:C12'], direction: 'landscape', margins: { left: 36 }, footer: { centre: 'Confidential' } }] },
   { edit: 'setCalculation', proves: 'N10', inputs: [{ loops: true, loopCount: 50 }, { zone: 'Asia/Singapore' }] },
   { edit: 'recalculate', proves: 'N25', inputs: [{ random: true }] },
+  { edit: 'protectWorkbook', proves: 'S18', inputs: [{ on: true, allowed: ['move'] }] },
   { edit: 'protectSheet', proves: 'S18', inputs: [{ sheet: 'Revenue', on: true, allowed: ['sort'] }, { sheet: 'Input', on: false }] },
   { edit: 'addSheet', proves: 'S09', inputs: [{ name: 'Extra', position: 2 }] },
   { edit: 'renameSheet', proves: 'S09', inputs: [{ sheet: 'Revenue', name: 'Sales 2026' }] },
