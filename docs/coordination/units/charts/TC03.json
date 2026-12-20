@@ -125,6 +125,39 @@
         "invalid",
         "persist"
       ]
+    },
+    {
+      "file": "packages/checks/src/engines/cluster-session.test.ts",
+      "title": "H07 changes clustered spacing in the Decks SDK and rejects a partial style batch [cap:TC03]",
+      "covers": [
+        "behavior",
+        "sdk",
+        "invalid",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "05e8b9f403b9c4aa702acc0c812ef1007c6d3584ec139101e81c1188595e7c74"
+    },
+    {
+      "file": "packages/checks/src/server/linked-clusters.test.ts",
+      "title": "H16 discovers linked cluster controls and follows a marked ID through a source sort over HTTP and MCP [cap:BINDING-1] [cap:TC03]",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "discover",
+        "permissions",
+        "invalid",
+        "concurrency",
+        "undo",
+        "export",
+        "persist"
+      ],
+      "digest": "ecf0ce6b807d449cb9a649db55fdbe22da41db420d4a70fe1152141d4df91e86"
     }
   ],
   "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
@@ -134,14 +167,14 @@
   "results": "3 failed and 41 passed before, 44 passed after. Focused lint and engine, browser, server types passed. Logs in .local/evidence/TC03-{red3,green,lint,engine,browser,server}.log",
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
   "limitations": [
-    "No independent Office, browser, SDK, transport, performance or integrated gate result",
+    "Browser checks cover mark selection and labels only. Native Office, performance and integrated checks pending.",
     "Comparison label alignment, deeper hierarchy layout and cross-file visibility remain open."
   ],
   "dependencies": [
     "Main runs pnpm check, Office comparison and large benchmarks",
     "Sheets, addins and Documents consume shared controls and notes"
   ],
-  "nextAction": "Aggregate cases and digests. Verify host integration and native Office Edit Data.",
+  "nextAction": "Aggregate cases and digests. Verify spacing controls in browser and native Office Edit Data.",
   "additionalFailure": {
     "redCommit": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
     "assertion": "Extra spacing note on the untouched SDK preset in Sheet and Deck reads.",
@@ -174,7 +207,27 @@
     "logs": [
       ".local/evidence/leaf-red.log",
       ".local/evidence/leaf-green.log",
-      ".local/evidence/leaf-static.log"
-    ]
+      ".local/evidence/final-static.log"
+    ],
+    "static": "The first server type pass caught a widened SDK test edit name. Narrowed to the registered literal and reran branch lint and server types successfully."
+  },
+  "hostEvidence": {
+    "build": "7756f525d83b992ebcb5988620cfd762517f7b32",
+    "verification": "Retrospective checks on implemented edits. Both cases passed on the first runtime run.",
+    "run": {
+      "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts --maxWorkers=1",
+      "log": ".local/evidence/hosts-focused.log",
+      "passed": 2,
+      "failed": 0
+    },
+    "artifact": "Discovered permission and schema through HTTP and MCP. Viewer edit and stale source revision refused. Sorted linked rows, refreshed, and verified the manual label index moved 0 to 1 then back to 0 on undo in downloaded PPTX. Gap 55% and overlap -15% survived.",
+    "sdk": "Rejected a partially invalid batch without changes. Undo matched the saved session. Redo and Office import retained the requested 45% gap and -20% overlap.",
+    "supplementaryBrowser": {
+      "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/chart-targets.test.ts --maxWorkers=1",
+      "log": ".local/evidence/picking-regression.log",
+      "passed": 2,
+      "failed": 0
+    },
+    "browserScope": "Existing untagged bar selection and saved point label edits in Decks and Sheets."
   }
 }

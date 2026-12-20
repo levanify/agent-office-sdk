@@ -57,6 +57,24 @@
         "invalid"
       ],
       "digest": "f13a730d27400f4d22d1c72992a6730cf81e30228f50c6b60902687963c2581c"
+    },
+    {
+      "file": "packages/checks/src/server/linked-clusters.test.ts",
+      "title": "H16 discovers linked cluster controls and follows a marked ID through a source sort over HTTP and MCP [cap:BINDING-1] [cap:TC03]",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "discover",
+        "permissions",
+        "invalid",
+        "concurrency",
+        "undo",
+        "export",
+        "persist"
+      ],
+      "digest": "ecf0ce6b807d449cb9a649db55fdbe22da41db420d4a70fe1152141d4df91e86"
     }
   ],
   "redCommit": "ba513204f07eff6ac50148cd2d20baec951901f6",
@@ -66,14 +84,14 @@
   "results": "Public refusal cases failed 3/28 before and passed 28/28 after. Decks exposes invalid with a missing-value message. Initial internal-code expectation corrected and rerun on the unchanged product. Logs in .local/evidence/BINDING-1-typed-{red,green}.log.",
   "artifactEvidence": "Synthetic deck, linked ranges, repeated captions, zero and missing cells. Reopened PPTX retained point fill and manual label on the new row. Rotation, retry, replacement, undo and XY conversion exercised.",
   "limitations": [
-    "Explicit IDs only. No automatic sheet key mapping, visibility propagation, cross-file preview, native Office verification, browser, transport, SDK or large benchmark evidence.",
+    "Explicit IDs only. No automatic sheet key mapping, visibility propagation, cross-file preview, native Office verification, browser or large benchmark evidence for linked edits.",
     "Reopen checks the mark. The test does not reconnect an exported local XLSX to the original source."
   ],
   "dependencies": [
     "Main owns LinkedRange, server authority and discovery snapshots",
     "Sheets owns provider identities. Addins and Documents can use the whole chart data schema."
   ],
-  "nextAction": "Main to aggregate, verify the new optional data.ids discovery field and schedule integrated and native checks. Sheets to provide structural keys and visibility.",
+  "nextAction": "Main to aggregate and schedule integrated and native checks. Sheets to provide structural keys and visibility.",
   "initialRedCommit": "84bf1a20b633ef1d84dd2edc452636b8bbeed3ec",
   "regression": [
     " Test Files  6 passed (6)",
@@ -84,5 +102,16 @@
   "static": [
     "lint: no problems (21 own rules, and Oxlint)",
     "types server: no problems"
-  ]
+  ],
+  "hostEvidence": {
+    "build": "7756f525d83b992ebcb5988620cfd762517f7b32",
+    "verification": "Retrospective checks on implemented edits. Both cases passed on the first runtime run.",
+    "run": {
+      "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts --maxWorkers=1",
+      "log": ".local/evidence/hosts-focused.log",
+      "passed": 2,
+      "failed": 0
+    },
+    "artifact": "Discovered permission and schema through HTTP and MCP. Viewer edit and stale source revision refused. Sorted linked rows, refreshed, and verified the manual label index moved 0 to 1 then back to 0 on undo in downloaded PPTX. Gap 55% and overlap -15% survived."
+  }
 }
