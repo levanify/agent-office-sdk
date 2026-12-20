@@ -18,6 +18,14 @@
     {
       "path": "packages/server/src/artifacts/keeper.ts",
       "digest": "5008e99ffc54139f7ca1e38f2c52c26055c2026898f8da8cc46c19d076170e01"
+    },
+    {
+      "path": "packages/server/src/actions/fetch.ts",
+      "digest": "149f8c96c3f9f8b4119d74a93a0a012fed442d1995171431cd5f2fa0983da8fa"
+    },
+    {
+      "path": "packages/server/src/deploy/create-server.ts",
+      "digest": "a22dd8c054cc94b14f91cf6a045705dbcbca86f03fbf3e96371b14091d8a6787"
     }
   ],
   "tests": [
@@ -70,6 +78,48 @@
         "regression",
         "invalid"
       ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "discover",
+        "http",
+        "mcp",
+        "agent",
+        "permissions",
+        "isolation",
+        "persist",
+        "invalid",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T23 refuses a matching view poll when the engine lacks a view even with a painter [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 L01 rolls back the entire document batch when its workbook provider is unavailable [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "http",
+        "mcp",
+        "agent",
+        "persist",
+        "undo",
+        "export",
+        "regression"
+      ]
     }
   ],
   "red": {
@@ -80,8 +130,8 @@
     "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "aa028a702077d4ad7682ec647669f5339babc2bb",
-    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed.",
+    "build": "4ef60fbfe7ac98dcd0a0e80f34c7e1519affda8e",
+    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed. Host rendering 3/3 then 38/38 in seven files plus 15/15 in five linked trace and note files. Types and lint passed.",
     "integrated": "pending via main",
     "logs": [
       "k2-installed-red",
@@ -94,19 +144,26 @@
       "k2-missing-reg",
       "k2-missing-reg-verified",
       "k2-missing-types",
-      "k2-missing-lint"
+      "k2-missing-lint",
+      "k2-host-red",
+      "k2-host-green",
+      "k2-host-reg",
+      "k2-host-types",
+      "k2-host-lint",
+      "k2-affected"
     ]
   },
-  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23.",
-  "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification.",
+  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23. All three kinds reported no pages or view without a local painter and rendered real views and PNGs when restored. A blank sheet refused an unqualified picture and rendered an explicit range. A provider without a view refused the matching poll. With no spreadsheet provider the attempted linked document batch committed neither paragraph. Restoration showed Total 36 and undo restored the initial text.",
+  "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification. Custom workshops declare their capabilities through the supplied types. No runtime probe of native drawing support.",
   "dependencies": [
     "core fileKinds, actions and fileFormats",
     "server provider registry",
     "main for new kind, storage and compatibility decisions"
   ],
-  "nextAction": "Align server discovery with available renderers and verify conditional view reads.",
+  "nextAction": "Coordinate future engine adapters and replay support before registration.",
   "requestedSharedEdits": [
-    "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main."
+    "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main.",
+    "Refresh WORK-R2 fetch.ts and SH-65 tools.data.ts after review. Existing linked tests passed. Review Keeper refusal and replay path. No storage or authorization rule changes."
   ],
   "additionalFailures": [
     {
@@ -115,6 +172,14 @@
       "title": "T13 T06 T21 protects a stored workbook during a provider outage and replays its committed edit once [cap:WORK-K2]",
       "assertion": "AssertionError: expected Refused{ refused: 'server', …(3) } to have property \"refused\" with value 'unsupported'",
       "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/provider-recovery.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "dcde6af54184910d3c1d26b785c4d8c15e75bd19",
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]",
+      "assertion": "AssertionError: expected { id: 'spreadsheet', …(9) } to match object { capabilities: { …(5) }, …(1) }",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/host-rendering.test.ts --maxWorkers=1"
     }
-  ]
+  ],
+  "fixtureCorrection": "The unregistered renderer fixture at e7e8c2af1bb26cc1867972a977e72c41074e6049 assumed a blank workbook had a printable page. Before the product commit the replacement at dcde6af54184910d3c1d26b785c4d8c15e75bd19 added a blank refusal assertion and used a named range for the PNG. Both original discovery and poll failures were reproduced. Use dcde6af5 for the unchanged first failure."
 }
