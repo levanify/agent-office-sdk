@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { board } from '@office/board'
+import { pdf } from '@office/pdf'
 import { records } from '@office/table'
 import { actions } from '@office/core'
 import { deck } from '@office/deck'
@@ -18,7 +19,7 @@ export function commands() {
     acceptance: 'Call ' + operation + ' through the three public clients. Validate the returned artifact, audit trail, denied role and stale revision against the declared result.',
     parents: ['WORK-K1'], lines: [2118, 2189],
   }))
-  const registered = [sheet, doc, deck, board, records].flatMap((type) => type.edits.map((edit) => ({
+  const registered = [sheet, doc, deck, board, records, pdf].flatMap((type) => type.edits.map((edit) => ({
     id: 'CMD-' + type.name.toUpperCase() + '-' + commandKey(edit.name),
     operation: type.name + '.edit.' + edit.name, family: 'Command', purpose: edit.says,
     inputs: edit.role + ' v' + String(edit.version) + ' ' + JSON.stringify(edit.example) + ' under schema ' + shape(edit.input),
