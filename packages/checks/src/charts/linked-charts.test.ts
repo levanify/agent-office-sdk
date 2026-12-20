@@ -73,6 +73,19 @@ const series = { artifact, labels: 'Sheet1!A2:A4', series: [{ name: '=Sheet1!B1'
 
 describe.each(files)('charts linked to a spreadsheet in $name', ({ open, place, chart }) => {
   const add = (file: Shown, kind: string, data: object): void => { file.run('addChart', { ...place, kind, name: 'Growth', title: 'Growth', data }) }
+  it('H03 H16 solves a blank opening total back from an anchor and refreshes it without writing to the source', () => {
+    const from = source(), file = open(from.linked)
+    from.run('setCells', { at: 'Sheet1!A2', values: [['Opening', null], ['Sales', 30], ['Returns', -5], ['Cost', -15], ['End', 110]] })
+    add(file, 'bridge', { artifact, labels: 'Sheet1!A2:A6', series: [{ name: 'Step', values: 'Sheet1!B2:B6' }] })
+    const before = file.says(chart)
+    expect(before.rows[0]).toEqual(['Opening', '100', 'yes'])
+    expect(before.notes.join(' ')).toContain('calculated')
+    from.set('B6', 120)
+    const undo = file.run('updateLinks', { links: 'all' })
+    expect(file.says(chart).rows[0]).toEqual(['Opening', '110', 'yes'])
+    undo()
+    expect(file.says(chart)).toEqual(before)
+  })
   it('H03 takes new numbers, labels and names from the source, keeps the look, and can be undone', () => {
     const from = source(), file = open(from.linked)
     add(file, 'column', series)
