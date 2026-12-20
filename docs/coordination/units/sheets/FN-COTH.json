@@ -1,0 +1,124 @@
+{
+  "id": "FN-COTH",
+  "specification": "docs/coordination/units/sheets/FN-COTH.md",
+  "specificationDigest": "b6c6d1a53880177a7b595f5d588b7c7a39f669135d1448e2de6f5175ff109360",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "1552857039919b7d2351c0d09539abb30881deb3657ed55b078704a9cdb35bcb"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "2faecaa6e7378b9dfb7f82d9e323f6f233cca889f9a3bc029e047328d0401ff1"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/coth.ts",
+      "digest": "9f4a74ea627945f4148355737ba6ca693832ae9e4d7ab2cff3b8823e0880b7a9"
+    },
+    {
+      "path": "packages/sheet/src/values/complex-number.ts",
+      "digest": "a654a9247a512ba10e8d8e2aaf0e64876011dcdb0ef3fbc15f2c12b7db0a1f83"
+    },
+    {
+      "path": "packages/sheet/src/values/hyperbolic.ts",
+      "digest": "ba69161ed4a71b2883c90318a034563ca52c36384b06e00e7c03aa4ced9c6b69"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "a12abe8dc28634e0a41951a4beafbe5320794aa4a6b02597f3fed5e58a3b3fee",
+      "title": "N05 checks COTH against independent hyperbolic values [cap:FN-COTH]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
+      "digest": "c367deb08573ceae3d9a93ab6ef41d68ed64dbb4f1ce5e56bc1ec644718b16e6",
+      "title": "N05 recalculates hyperbolic results on XLSX reopen [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
+      "digest": "c367deb08573ceae3d9a93ab6ef41d68ed64dbb4f1ce5e56bc1ec644718b16e6",
+      "title": "N05 T16 deduplicates concurrent hyperbolic edits in an independent copy [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0",
+      "title": "N05 handles hyperbolic input boundaries and errors [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0",
+      "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks COTH against independent hyperbolic values [cap:FN-COTH]",
+    "assertion": "COTH(-30): expected null to be -1 // Object.is equality"
+  },
+  "build": "ddeb67e9f2aeadba67e4ac7d20a8b032150e6bec",
+  "results": [
+    "14 focused failures before registration then 14 passing cases. All 799 tests passed without a title filter. Server types passed. After replacing Math.LN2 with the core logarithm the 14 selected tests and focused lint passed."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/hyperbolic-examples.data.ts uses Python math functions or their reciprocals at 12 significant digits, including small and near-boundary inputs.",
+    "Synthetic SDK workbook checks the ten formulas rounded to eight decimal places. It inspects XLSX prefixes, reopens and changes a precedent from 0.5 to 0.25. Undo and redo preserve both sets of answers. Authorized HTTP and MCP callers race the same change on a separate import. A single undo restores the copy."
+  ],
+  "logs": [
+    ".local/evidence/hyper-red.log",
+    ".local/evidence/hyper-green.log",
+    ".local/evidence/hyper-regression.log",
+    ".local/evidence/hyper-types.log",
+    ".local/evidence/hyper-final.log",
+    ".local/evidence/hyper-lint-final.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion or performance measurements. Confirm reciprocal limits, singularities and numerical differences against native Excel before qualification.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers."
+}
