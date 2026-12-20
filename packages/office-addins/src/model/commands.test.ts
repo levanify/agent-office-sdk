@@ -46,7 +46,7 @@ async function excel() {
 
 test('H01 deduplicates the approved Excel insertion and rejects permission loss before write [cap:EXCEL-INSERTCHART]', async () => {
   const f = await excel()
-  expect(f.pane).toMatchObject({ editChoices: expect.arrayContaining(['excel.insertChart']) })
+  expect(f.pane.editChoices).toEqual(expect.arrayContaining(['excel.insertChart']))
   const action = { operation: 'excel.insertChart', request: 'one', type: 'Line' }
   const approved = accepted(f.pane.approveEdit(f.selection, f.provider, action))
   action.type = 'Pie'
@@ -64,7 +64,7 @@ test('H01 deduplicates the approved Excel insertion and rejects permission loss 
 
 test('L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]', async () => {
   const f = await excel()
-  expect(f.pane).toMatchObject({ editChoices: expect.arrayContaining(['excel.bindRange', 'excel.detach']) })
+  expect(f.pane.editChoices).toEqual(expect.arrayContaining(['excel.bindRange', 'excel.detach']))
   const source = { instance: 'file', chart: 'chart', binding: 'lines', key: 'Item', values: ['Revenue'] }
   const action = { operation: 'excel.bindRange', request: 'one', source }
   const approved = accepted(f.pane.approveEdit(f.selection, f.provider, action))
@@ -94,7 +94,7 @@ test('L07 scopes PowerPoint selection, repair and image refresh to individual ap
   }
   const runtime: PowerPointRuntime = { run: async (action) => action({ presentation, sync: async () => {} }) }
   const pane = accepted(await openPowerPoint(f.office, runtime)), selected = accepted(await pane.inspect())
-  expect(pane).toMatchObject({ editChoices: expect.arrayContaining(['powerpoint.select', 'powerpoint.repair', 'powerpoint.refresh']) })
+  expect(pane.editChoices).toEqual(expect.arrayContaining(['powerpoint.select', 'powerpoint.repair', 'powerpoint.refresh']))
   const image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
   for (const action of [
     { operation: 'powerpoint.select', request: 'one' },
@@ -111,4 +111,49 @@ test('L07 scopes PowerPoint selection, repair and image refresh to individual ap
     expect(await run()).toMatchObject({ refused: 'host_unavailable' })
   }
   expect(edited).toEqual(['select', 'repair', 'refresh'])
+})
+
+test('U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]', async () => {
+  const f = await excel()
+  f.provider.expires = 10
+  const source = { instance: 'file', chart: 'chart', binding: 'lines', key: 'Item', values: ['Revenue'] }
+  const grants = [
+    accepted(f.pane.approveRead(f.selection, f.provider, { inspect: true, columns: [0, 1] })),
+    accepted(f.pane.approveEdit(f.selection, f.provider, { operation: 'excel.insertChart', request: 'one', type: 'Line' })),
+    accepted(f.pane.approveEdit(f.selection, f.provider, { operation: 'excel.bindRange', request: 'one', source })),
+    accepted(f.pane.approveEdit(f.selection, f.provider, { operation: 'excel.detach', request: 'one', definition: { ...source, sheet: 'tab', schema: 1, revision: 1 } })),
+  ]
+  f.current.now = 8
+  const discover = () => grants.flatMap((item) => item.discover())
+  expect(discover()).toEqual(['excel.inspectSelection', 'excel.previewPublish', 'excel.insertChart', 'excel.bindRange', 'excel.detach'])
+  f.current.now = 5
+  expect(discover()).toEqual([])
+  f.current.now = 9
+  expect(discover()).toEqual([])
+  expect(f.writes).toEqual([])
+})
+
+test('U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]', async () => {
+  const f = grant('PowerPoint')
+  f.provider.expires = 10
+  const shape = { id: '42', type: 'GeometricShape', name: 'Net', load() {}, fill: { setImage() {} } }
+  const presentation = {
+    getSelectedSlides: () => ({ load() {}, items: [{ id: '256', setSelectedShapes() {} }] }),
+    getSelectedShapes: () => ({ load() {}, items: [shape] }),
+  }
+  const runtime: PowerPointRuntime = { run: async (action) => action({ presentation, sync: async () => {} }) }
+  const pane = accepted(await openPowerPoint(f.office, runtime)), selected = accepted(await pane.inspect())
+  const grants = [
+    accepted(pane.approveRead(selected, f.provider)),
+    accepted(pane.approveEdit(selected, f.provider, { operation: 'powerpoint.select', request: 'one' })),
+    accepted(pane.approveEdit(selected, f.provider, { operation: 'powerpoint.repair', request: 'two', binding: 'fresh' })),
+    accepted(pane.approveEdit(selected, f.provider, { operation: 'powerpoint.refresh', request: 'three', binding: 'fresh', image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' })),
+  ]
+  f.current.now = 8
+  const discover = () => grants.flatMap((item) => item.discover())
+  expect(discover()).toEqual(['powerpoint.inspect', 'powerpoint.select', 'powerpoint.repair', 'powerpoint.refresh'])
+  f.current.now = 5
+  expect(discover()).toEqual([])
+  f.current.now = 9
+  expect(discover()).toEqual([])
 })

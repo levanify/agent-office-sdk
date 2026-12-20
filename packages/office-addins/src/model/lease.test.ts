@@ -61,7 +61,7 @@ test('P03 discards the result of an Excel read revoked during sync [cap:EXCEL-IN
 
 test('P04 keeps formula and unrelated fields out of a preview grant [cap:EXCEL-PREVIEWPUBLISH]', async () => {
   const f = await excel()
-  expect(f.pane).toMatchObject({ readChoices: expect.arrayContaining(['excel.previewPublish']) })
+  expect(f.pane.readChoices).toEqual(expect.arrayContaining(['excel.previewPublish']))
   const columns = [0, 1]
   const lease = accepted(f.pane.approveRead(f.selected, f.provider, { inspect: false, columns }))
   columns.push(2)
