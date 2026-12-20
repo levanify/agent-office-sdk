@@ -21,19 +21,23 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "f77f14c68643569ed7529aa2d409ec9c0b23344ce579a39247275df59f23189a"
+      "digest": "16cc668863d988ec55574153ecbd37e6bf28ed495c6cf6fcfb3bb9ca2e4eecf7"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "05434af7f638462041099f2aa529ed1e2311a34da703a13f61bf4dfe7869cfe4"
+      "digest": "f60b88c460d0fde24b53f3c7e711ce8ffffb23c66d48c87d3e19b8ac828bc663"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "b37f3788aa148dbe1855824b18ef595c3d2a8544829743ecbdc5401358ef3095"
+      "digest": "cdce489fb06524c72126a20dfdac0fc528342ea914001c649c5d4e67af90dcd1"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "15c3b8513d83e09da0822ee452700b2968c7507aba1052c30abadb7120e5d949"
+      "digest": "1889dcd5a15c01f13db6ad246a14f58a7d25793cda6c34cfdd1f181713e74b12"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/office.ts",
+      "digest": "fb2ca174163b140833fea78caf6b0c87ff9389695ad3c2e3f4516bd92944f2e2"
     }
   ],
   "tests": [
@@ -86,20 +90,10 @@
       ]
     }
   ],
-  "red": [
-    {
-      "commit": "a736e6fe83b49c2d26b7bfa65e9694b6ff583c53",
-      "assertion": "Expected excel.xml among discoverable manifest files, received node_modules and src."
-    },
-    {
-      "commit": "7adedcb13a935bec1c70b023f81863ddb18060f3",
-      "assertion": "Expected changed_since after a newer preview, received the old selection."
-    }
-  ],
   "results": {
     "passed": 5,
     "failed": 0,
-    "command": "node .local/run.mjs exec vitest run packages/office-addins/src/excel/pane.test.ts packages/office-addins/src/excel/selection.test.ts --maxWorkers=1",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
@@ -114,5 +108,32 @@
     "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Run isolated Mac and Windows Office probes and save/reopen from trusted development HTTPS. Verify native change handling and web separately."
+  "next": "Run isolated Mac and Windows Office probes and save/reopen from trusted development HTTPS. Verify native change handling and web separately.",
+  "redProof": {
+    "id": "XL01",
+    "kind": "red",
+    "build": "7adedcb13a935bec1c70b023f81863ddb18060f3",
+    "file": "packages/office-addins/src/excel/selection.test.ts",
+    "title": "H03 refuses an older preview that finishes after a newer request [cap:XL01]",
+    "actual": "AssertionError: expected { sheetId: 'stable', …(9) } to match object { refused: 'changed_since' }",
+    "expected": "refused: 'changed_since'",
+    "fixture": "Synthetic Excel runtime completing the first read last",
+    "run": "XL01-race-red"
+  },
+  "redHistory": [
+    {
+      "commit": "a736e6fe83b49c2d26b7bfa65e9694b6ff583c53",
+      "assertion": "Expected excel.xml among discoverable manifest files, received node_modules and src."
+    },
+    {
+      "commit": "7adedcb13a935bec1c70b023f81863ddb18060f3",
+      "assertion": "Expected changed_since after a newer preview, received the old selection."
+    }
+  ],
+  "red": {
+    "commit": "7adedcb13a935bec1c70b023f81863ddb18060f3",
+    "assertion": "AssertionError: expected { sheetId: 'stable', …(9) } to match object { refused: 'changed_since' }",
+    "file": "packages/office-addins/src/excel/selection.test.ts",
+    "title": "H03 refuses an older preview that finishes after a newer request [cap:XL01]"
+  }
 }

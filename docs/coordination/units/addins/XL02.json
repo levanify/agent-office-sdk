@@ -1,0 +1,134 @@
+{
+  "id": "XL02",
+  "specification": "docs/coordination/units/addins/XL02.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/source.ts",
+      "digest": "d3a30cc673b3005942ba9a61082860a56adba57a08edd967fe69e5055b0905ef"
+    },
+    {
+      "path": "packages/office-addins/src/model/selection.ts",
+      "digest": "d4de117df5e07c6f8f463cc9aad07b87e805b130cdda165ff3b9329c5b74d9bc"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "4c2ff28065232f5dfe746c55d616b5d5c6a0fce552035c62ae00ce37795ee9f3"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "f60b88c460d0fde24b53f3c7e711ce8ffffb23c66d48c87d3e19b8ac828bc663"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "cdce489fb06524c72126a20dfdac0fc528342ea914001c649c5d4e67af90dcd1"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "16cc668863d988ec55574153ecbd37e6bf28ed495c6cf6fcfb3bb9ca2e4eecf7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "L02 follows renamed and growing sources by binding across reopen [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "behavior",
+        "persist",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "S09 requires fresh identity for Save As and duplicated sheets [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "isolation",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "L01 rejects ambiguous keys, header drift and competing definitions without overwriting [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "invalid",
+        "retry",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "L01 restores the same mapping on redo and refuses stale undo [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "undo",
+        "redo",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "L01 leaves a partial binding for explicit repair after a settings failure [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/workbook.test.ts",
+      "title": "S09 prevents redo on a duplicate with matching headers and values [cap:XL02]",
+      "digest": "490d5bd5039bf8137f5717e5963eb0c9a2eaf317baf87c32bd507250be155902",
+      "covers": [
+        "redo",
+        "isolation"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 6,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Serialized mapping stored separately from synthetic host range. New pane sees Results!A1:B4 after growth and reordered headers. Binding deletion preserves the definition."
+  ],
+  "limitations": [
+    "Range binding simulation only. Host provider must supply verified workbook instance and fresh chart IDs. No native Save As, structured table auto-growth, complete chart definition, transport, UI or native undo proof.",
+    "Excel settings and bindings are separate operations. An orphan requires explicit repair. No distributed transaction."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify in isolated native Office. Integrate identity and authorized routing through platform.",
+  "redProof": {
+    "id": "XL02",
+    "kind": "red",
+    "build": "ac499ac4263928bbed9be01992200a300640b1cc",
+    "file": "packages/office-addins/src/excel/workbook.test.ts",
+    "title": "S09 prevents redo on a duplicate with matching headers and values [cap:XL02]",
+    "actual": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }",
+    "expected": "refused: 'changed_since'",
+    "fixture": "Synthetic duplicate sheet after detach with identical headers and values",
+    "run": "XL02-redo-red"
+  },
+  "redHistory": [
+    {
+      "commit": "7fc6335d5fbc7b97d889b8da66aa9c4828fbabe4",
+      "assertion": "Expected canBind true on ExcelApi 1.4. Capability absent and pane.bind unavailable."
+    },
+    {
+      "commit": "ac499ac4263928bbed9be01992200a300640b1cc",
+      "assertion": "Expected changed_since on redo against a copied sheet, received mapped duplicate."
+    }
+  ],
+  "red": {
+    "commit": "ac499ac4263928bbed9be01992200a300640b1cc",
+    "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }",
+    "file": "packages/office-addins/src/excel/workbook.test.ts",
+    "title": "S09 prevents redo on a duplicate with matching headers and values [cap:XL02]"
+  }
+}
