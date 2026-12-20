@@ -21,8 +21,11 @@ export function missingCases(expected: Inventory, actual: Inventory): readonly (
   return lost
 }
 
+export async function baseline(repository: string): Promise<Inventory> {
+  return inventory.parse(JSON.parse(await original(repository, 'test-inventory.json')))
+}
+
 export async function requireBaseline(repository: string, actual: Inventory): Promise<void> {
-  const expected = inventory.parse(JSON.parse(await original(repository, 'test-inventory.json')))
-  const missing = missingCases(expected, actual)
+  const missing = missingCases(await baseline(repository), actual)
   if (missing.length > 0) throw new Error(String(missing.length) + ' verified cases missing, starting with ' + JSON.stringify(missing[0]))
 }

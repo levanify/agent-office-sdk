@@ -1,47 +1,69 @@
-import { elementsOf, readXml, type Element } from '@office/ooxml'
+import { elementsOf, readXml, textOf, type Element } from '@office/ooxml'
 import type { Ran } from '../release/standing.ts'
+import type { Inventory } from './inventory.ts'
 
+export class InvalidRun extends Error {}
 const source = /^(?:packages\/[\w-]+\/src|app\/src)\/(?:[\w-]+\/)*[\w.-]+\.(?:test|cases)\.tsx?$/
+export interface TestResult extends Ran { readonly suite?: readonly string[] | undefined; readonly failure?: string }
 
-function counts(node: Element, total: number): void {
+function counts(node: Element, results: readonly TestResult[]): void {
   const { tests, failures, errors, skipped } = node.attributes
-  if (total === 0 || tests !== String(total) || failures !== '0' || skipped !== '0' || (errors ?? '0') !== '0') {
-    throw new Error('Incomplete or unsuccessful test report')
+  const failed = results.filter((test) => test.state === 'failed').length
+  if (results.length === 0 || tests !== String(results.length) || failures !== String(failed) || skipped !== '0' || (errors ?? '0') !== '0') {
+    throw new InvalidRun('Incomplete or inconsistent test report')
   }
 }
 
-function cases(suite: Element, file: string, path: readonly string[]): readonly (readonly string[])[] {
-  const names: (readonly string[])[] = []
+function cases(suite: Element, file: string, path: readonly string[]): readonly TestResult[] {
+  const results: TestResult[] = []
   for (const child of elementsOf(suite)) {
     if (child.name === 'properties' && elementsOf(child).every((one) => one.name === 'property' && elementsOf(one).length === 0)) continue
     const name = child.attributes['name']
-    if (name === undefined || name === '' || child.attributes['file'] !== file) throw new Error('Unidentified test in ' + file)
-    if (child.name === 'testsuite') names.push(...cases(child, file, [...path, name]))
-    else if (child.name === 'testcase' && elementsOf(child).length === 0) {
-      names.push([...path, name])
-    } else throw new Error('Unexpected test result in ' + file)
+    if (name === undefined || name === '' || child.attributes['file'] !== file) throw new InvalidRun('Unidentified test in ' + file)
+    if (child.name === 'testsuite') results.push(...cases(child, file, [...path, name]))
+    else if (child.name === 'testcase') {
+      const elements = elementsOf(child), [failure] = elements
+      const identity = { file, title: name, ...(path.length === 0 ? {} : { suite: path }) }
+      if (elements.length === 0) results.push({ ...identity, state: 'passed' })
+      else if (elements.length === 1 && failure?.name === 'failure' && failure.attributes['type'] === 'AssertionError' && elementsOf(failure).length === 0) {
+        results.push({ ...identity, state: 'failed', failure: textOf(failure) })
+      } else throw new InvalidRun('Unexpected test result in ' + file)
+    } else throw new InvalidRun('Unexpected test entry in ' + file)
   }
-  counts(suite, names.length)
+  counts(suite, results)
+  return results
+}
+
+export function inventoryOf(results: readonly TestResult[]): Inventory {
+  const names: Record<string, string[][]> = {}
+  for (const { file, suite, title } of results) {
+    if (!source.test(file)) throw new InvalidRun('Unexpected file in test inventory')
+    const paths = names[file] ?? []
+    paths.push([...suite ?? [], title])
+    names[file] = paths
+  }
   return names
 }
 
-export function successfulRun(raw: string) {
+export function nativeResults(raw: string) {
   const root = readXml(raw)
-  if (root.name !== 'testsuites') throw new Error('Expected a native test report')
-  const tests: Ran[] = [], inventory: Record<string, readonly (readonly string[])[]> = {}
+  if (root.name !== 'testsuites') throw new InvalidRun('Expected a native test report')
+  const details: TestResult[] = [], seen = new Set<string>()
   for (const suite of elementsOf(root)) {
     const file = suite.attributes['file']
-    if (suite.name !== 'testsuite' || file === undefined || !source.test(file) || suite.attributes['name'] !== file || Object.hasOwn(inventory, file)) {
-      throw new Error('Unexpected or duplicate test file')
+    if (suite.name !== 'testsuite' || file === undefined || !source.test(file) || suite.attributes['name'] !== file || seen.has(file)) {
+      throw new InvalidRun('Unexpected or duplicate test file')
     }
-    const names = cases(suite, file, [])
-    inventory[file] = names
-    for (const path of names) {
-      const title = path.at(-1)
-      if (title === undefined) throw new Error('Expected a case title')
-      tests.push({ file, title, state: 'passed' })
-    }
+    seen.add(file)
+    details.push(...cases(suite, file, []))
   }
-  counts(root, tests.length)
-  return { tests, inventory }
+  counts(root, details)
+  const tests = details.map(({ file, title, state }) => ({ file, title, state }))
+  return { tests, details, inventory: inventoryOf(details) }
+}
+
+export function successfulRun(raw: string) {
+  const result = nativeResults(raw)
+  if (result.tests.some((one) => one.state !== 'passed')) throw new InvalidRun('The test run failed')
+  return result
 }
