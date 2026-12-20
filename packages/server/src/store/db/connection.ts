@@ -2,7 +2,7 @@ import type { Connected } from './connected.ts'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
 import { queries } from './postgres.ts'
-import { postgres } from './open-pool.ts'
+import { Sessions } from './open-pool.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
@@ -62,9 +62,9 @@ function transaction(client: Connected): Transaction {
 }
 
 export class Database {
-  readonly #app: Bun.SQL
-  readonly #door: Bun.SQL
-  readonly #work: Bun.SQL
+  readonly #app: Sessions
+  readonly #door: Sessions
+  readonly #work: Sessions
   readonly #report: (error: unknown) => void
   readonly #line: FairLine
   readonly #outside: OutsideList | undefined
@@ -75,9 +75,9 @@ export class Database {
     this.#line = new FairLine(shares)
     this.#report = report
     const lost = (error: Error): void => { if (!this.#closed) report(error) }
-    this.#app = postgres(at.app, 'app', shares.all, lost)
-    this.#door = postgres(at.door, 'door', 4, lost)
-    this.#work = postgres(at.work, 'work', 3, lost)
+    this.#app = new Sessions(at.app, 'app', shares.all, lost)
+    this.#door = new Sessions(at.door, 'door', 4, lost)
+    this.#work = new Sessions(at.work, 'work', 3, lost)
   }
   as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter', key, run) }
   withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter_with', key, run) }
@@ -125,9 +125,9 @@ export class Database {
     this.#holders.set(key, { organisation, person, requests: requests ?? undefined })
     for (const oldest of this.#holders.keys()) { if (this.#holders.size <= mostHolders) break; this.#holders.delete(oldest) }
   }
-  async #within<T>(pool: Bun.SQL, run: (client: Connected) => Promise<T>): Promise<T> {
-    const reserved = await pool.reserve({ signal: AbortSignal.timeout(15_000) }).catch((error: unknown) => { throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error }) })
-    const client = queries(reserved), report = this.#report
+  async #within<T>(pool: Sessions, run: (client: Connected) => Promise<T>): Promise<T> {
+    const reserved = await pool.reserve().catch((error: unknown) => { throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error }) })
+    const client = queries(reserved.client), report = this.#report
     let broken = false, ending = false
     try {
       await client.query('begin')
@@ -141,7 +141,7 @@ export class Database {
       await client.query('rollback').catch((second: unknown) => { broken = true; report(second) })
       throw error
     } finally {
-      await (broken ? reserved.close() : reserved.release()).catch(report)
+      await reserved.release(broken).catch(report)
     }
   }
 }
