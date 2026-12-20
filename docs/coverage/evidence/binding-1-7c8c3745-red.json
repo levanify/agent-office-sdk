@@ -1,0 +1,11 @@
+{
+  "id": "BINDING-1",
+  "kind": "red",
+  "build": "7c8c3745cc6dfc5eff3ac2e0c22426d5614544e5",
+  "run": "xy-red.log",
+  "fixture": "H16 follows linked XY identities through group and row replacement, undo and retry [cap:BINDING-1]",
+  "expected": "expected [ '0 colour label' ] to deeply equal [ '1 colour label' ]",
+  "actual": "AssertionError: expected [ '0 colour label' ] to deeply equal [ '1 colour label' ]",
+  "file": "packages/checks/src/charts/marks-and-identity.test.ts",
+  "title": "H16 follows linked XY identities through group and row replacement, undo and retry [cap:BINDING-1]"
+}

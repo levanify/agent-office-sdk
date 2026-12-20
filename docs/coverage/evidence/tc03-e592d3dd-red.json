@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
+  "run": "TC03-red.log",
+  "fixture": "H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]",
+  "expected": "expected [ …(6) ] to have a length of 4 but got 6",
+  "actual": "AssertionError: expected [ …(6) ] to have a length of 4 but got 6",
+  "file": "packages/draw/src/charts/draw-chart.test.ts",
+  "title": "H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]"
+}
