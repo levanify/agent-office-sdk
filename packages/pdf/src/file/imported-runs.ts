@@ -18,6 +18,8 @@ function readRun(sheet: Sheet, resolve: Resolve, page: number, stream: string, b
   if (isRefusal(face) || size === 0 || face.font.get('/Type') !== '/Font') return undefined
   const name = face.font.get('/BaseFont')
   if ((name !== '/Courier' && name !== '/Helvetica') || face.descriptor.get('/FontName') !== name) return undefined
+  const flags = face.descriptor.get('/Flags'), symbolic = 4, nonsymbolic = 32
+  if (flags !== undefined && (typeof flags !== 'number' || !Number.isInteger(flags) || flags < 0 || flags > 0xffffffff || (flags & (symbolic | nonsymbolic)) !== nonsymbolic)) return undefined
   if (['/FontFile', '/FontFile2', '/FontFile3', '/CharSet'].some((key) => face.descriptor.has(key))) return undefined
   const widths = new Map<number, number>()
   for (const [index, advance] of face.widths.entries()) {
