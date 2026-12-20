@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "0697d3b2019cb826bc8c280b4bc5c2ebf6c3825ddbb7728278a220fbbfb208c5"
+      "digest": "58c06728839029952ec1fa2c522cc40b9ae13be12c7c0ac9327af81238df93a2"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/gamma.ts",
@@ -117,7 +117,7 @@
     "digest": "c0e382e8e2fd7e9888bf39be3cd2462c75290ffe4324093cd2d9e55ba6ab1743",
     "log": ".local/evidence/gamma-red.log"
   },
-  "build": "60e354d735f46be98aff70b0185d93adda6582a9",
+  "build": "10319f7303b474ecf96bab443849dae5f29ce050",
   "results": [
     "Seven failures at f482bf1b and seven passes on the same command after implementation.",
     "858 focused tests passed. Scoped lint and server types passed.",

@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "0697d3b2019cb826bc8c280b4bc5c2ebf6c3825ddbb7728278a220fbbfb208c5"
+      "digest": "58c06728839029952ec1fa2c522cc40b9ae13be12c7c0ac9327af81238df93a2"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/skew.ts",
@@ -17,11 +17,15 @@
     },
     {
       "path": "packages/sheet/src/values/moments.ts",
-      "digest": "c6a3ccd77de638e282d3e4c32d1b7243eb4f043796af6ca6b3a7b65aba4d06e8"
+      "digest": "6134c0ce1584217335c94d5511390550157aa3ff76de7f9fe86530536dc78d09"
     },
     {
       "path": "packages/sheet/src/calculator/moments-examples.data.ts",
       "digest": "11c9523235c796230e6b6cd3d60b4063a4a20fce6aec48243fa1ba1777832454"
+    },
+    {
+      "path": "packages/sheet/src/values/compensated-sum.ts",
+      "digest": "0c1289f8683130a3a6957bb29f1506dd932f467d29f00b487b952011ce99499e"
     }
   ],
   "tests": [
@@ -119,7 +123,7 @@
     "digest": "87c081dbc22cebb8f6fd5a5bae7fe373e93edd6008940eaa1b22d1fae6ca4b6a",
     "log": ".local/evidence/moments-red.log"
   },
-  "build": "60e354d735f46be98aff70b0185d93adda6582a9",
+  "build": "10319f7303b474ecf96bab443849dae5f29ce050",
   "results": [
     "Seven failures at 66b3f381 and one additional failure at d239eccf. The same commands passed all seven and one respectively.",
     "859 focused tests passed. Scoped lint and server types passed."

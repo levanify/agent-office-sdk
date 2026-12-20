@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "0697d3b2019cb826bc8c280b4bc5c2ebf6c3825ddbb7728278a220fbbfb208c5"
+      "digest": "58c06728839029952ec1fa2c522cc40b9ae13be12c7c0ac9327af81238df93a2"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/poisson-dist.ts",
@@ -123,7 +123,7 @@
     "digest": "2e341b1301eb31bcc1b4529b8ab351d589f6a4921b2398c2f32c98ef94303469",
     "log": ".local/evidence/arrival-red.log"
   },
-  "build": "60e354d735f46be98aff70b0185d93adda6582a9",
+  "build": "10319f7303b474ecf96bab443849dae5f29ce050",
   "results": [
     "Eight initial failures at e1f62064 and eight passes on the same command after implementation.",
     "857 focused tests passed. Scoped lint and server types passed.",
