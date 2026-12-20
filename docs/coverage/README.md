@@ -233,4 +233,18 @@ The same saved Mac Excel workbook now matched 15,752 of 15,756 answers. Calculat
 
 The sheet formula registry, help and values modules now support CONVERT and ten complex-number functions. Formula and server tests first failed 12 cases, then passed all 64 including recalculation through HTTP and MCP and a fresh XLSX import. The separate engineering.mjs reference workbook contains 299 calls. LibreOffice matched 216, the harness classified 62 as known differences and 21 others differed. These involve incompatible units, force constants, zero phase, mixed suffixes and signed zero. Verify against Excel before claiming parity. See the Microsoft [unit list](https://support.microsoft.com/en-us/excel/functions/convert-function) and [complex input rules](https://support.microsoft.com/en-us/excel/functions/complex-function).
 
-Next run the full checks, rebuild the packages, extend F3 with complex logarithms, powers and roots, and bind a presenter session to explicit host consent. Preserve the customer release hold.
+### Local packaging · 5bf906e → 8a30c0e
+
+Eight archives and the Linux ARM64 image built. Browser and Node consumers, 70 smoke, 21 restore and five guide checks passed. The full suite passed 6,485 of 6,487. The idle sheet test still used the old fixture loader and the collaboration test matched two presentation buttons. After updating both callers all 12 tests in those files passed. That build predates the work below.
+
+### F3 complex · SH-43 · 9706853 → 1391cf2
+
+The engineering formulas, calculator and help now include powers, roots, logarithms and trigonometry. The calculator and server engineering tests went from 17 failures to 80 passes including a new XLSX import. Across 1,344 comparisons with Python cmath the maximum scaled difference was 4.89e-15, within 1e-12. The enlarged function-calls/engineering.mjs workbook has 747 calls. LibreOffice matched 386, classified 116 as known differences and returned 224 unknown names among the remaining 245 differences. Mac and Windows Excel still need to run this workbook. Angles beyond a million radians fall back.
+
+### T4 remote · SL-46–49 · 553fbdf → 0919ba0
+
+The core presentation contract, server session and fetch actions, deck presenter and draw audience hooks support opt-in control for the presenter's own connected agents. The presenter confirms the observed slide. A single pending command, sequence checks and a 30-second lease limit replay and stale updates. The state is process-local. Restarts lose the session and control needs routing to the same process. Control is separate from local chat. No notes or marks are added to the deck by the show.
+
+The 221-test regression included roles, expiry, concurrent commands and formulas. After adding pen, erase and laser, the receipt test exposed saved coordinates. Only a live read now returns the points. All 74 service, SDK and contract tests passed. D12 in deck-editor-panels.mjs exercised local pen and laser. In deck-through-server.mjs two signed-in Chrome clients verified opt-in, slide confirmation, laser position, withdrawal and unchanged history. The compatibility check compared the published 13 actions with zero breaks and 218 changes needing review. The installed deck exposes a fourteenth action, session.
+
+Next implement SL-50 auto-advance, interruption, resume and loop. Recheck release and preserve the Office and owner holds.

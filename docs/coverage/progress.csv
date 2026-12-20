@@ -41,7 +41,7 @@ SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial
 SH-40,Generated matrices,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 seeded matrices,Verify native Excel recalculation and measure large matrix limits
 SH-41,Fixed array regions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 fixed arrays,Measure large fixed ranges and verify legacy formulas in desktop Excel and permission changes during editing
 SH-42,Cash flows and returns,F2,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F2 coupon dates,Verify further schedules and IRR error inputs against native Excel and keep XIRR residual checks
-SH-43,Units and complex numbers,F3,Missing,partial,unassessed,unassessed,partial,partial,partial,partial,F3 engineering,Compare the 299 probes in Excel and extend the complex families and extremes
+SH-43,Units and complex numbers,F3,Missing,partial,unassessed,unassessed,partial,partial,partial,partial,F3 engineering · F3 complex,Verify 747 probes in Excel and test extreme inputs
 SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
@@ -200,10 +200,10 @@ SL-42,Audio,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,un
 SL-43,Video,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-44,Trimming and cues,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-45,Narration capture,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-46,Audience view,T4,Implemented,partial,partial,partial,unassessed,unassessed,unassessed,unassessed,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
-SL-47,Speaker notes,T4,Implemented,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
-SL-48,Presenter controls,T4,Missing,partial,partial,partial,unassessed,unassessed,unassessed,unassessed,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
-SL-49,Pointer and ink,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-46,Audience view,T4,Implemented,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects T4 remote,Verify host interruption and multi-process coordination
+SL-47,Speaker notes,T4,Implemented,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects T4 remote,Verify host interruption and multi-process coordination
+SL-48,Presenter controls,T4,Missing,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects T4 remote,Verify host interruption and multi-process coordination
+SL-49,Pointer and ink,T4,Missing,partial,partial,partial,unassessed,unassessed,partial,partial,T4 remote,"Explicit save of selected ink, per-slide retention and touch input tests"
 SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
