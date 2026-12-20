@@ -42,5 +42,13 @@ it('S11 places pivot fields by keyboard and drag, moves the output and shares it
     expect(await cellsOf(http, id, 'Sheet1!O9')).toEqual([[30]])
     await http.edit(id, [{ edit: 'setPivot', at: 'Sheet1!L5', moveTo: 'Sheet1!H6' }])
     expect(await cellsOf(mcp, id, 'Sheet1!K10')).toEqual([[30]])
+    await panel.getByRole('combobox', { name: 'Pivot source' }).selectOption('range')
+    await panel.getByRole('textbox', { name: 'Source range' }).fill('A1:C3')
+    const create = panel.getByRole('group', { name: 'New pivot' })
+    await create.getByRole('textbox', { name: 'Top left cell' }).fill('P3')
+    await create.getByRole('button', { name: 'Create pivot' }).click()
+    await until(() => cellsOf(http, id, 'Sheet1!S7'), [[30]], 10)
+    await mcp.edit(id, [{ edit: 'setPivot', at: 'Sheet1!P3', aggregate: 'average' }])
+    expect(await cellsOf(http, id, 'Sheet1!S7')).toEqual([[15]])
   } finally { await site.close() }
 }, 90_000)
