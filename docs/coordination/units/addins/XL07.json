@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/vite.config.mjs",
-      "digest": "2b52241c0fcc436941f7eea1cb4fcf160da3a8e7bdb7e4539ecb4b7cb494f3ee"
+      "digest": "d817b3fbba34427ad0c71140bf428453006541396e8de926fa750a571e058214"
     },
     {
       "path": "packages/office-addins/package.json",
