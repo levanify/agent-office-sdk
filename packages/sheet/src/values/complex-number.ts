@@ -1,3 +1,4 @@
+import { scaledHyperbolic } from './hyperbolic.ts'
 import { angle } from './angle.ts'
 import { digits15, exponent, logarithm, power } from '@office/core'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
@@ -148,9 +149,8 @@ export function transformed(desk: Desk, value: Scalar, op: Transform, by = 1): S
     }
   }
   const hyperbolic = op === 'sinh' || op === 'cosh' || op === 'sech' || op === 'csch'
-  const [c, s] = circle(desk, hyperbolic ? y : x), t = hyperbolic ? x : y, decay = exponent(-Math.abs(t))
-  const ch = (1 + decay * decay) / 2
-  const sh = Math.abs(t) < 0.001 ? t * (1 + t * t * (1 / 6 + t * t / 120)) * decay : Math.sign(t) * (1 - decay * decay) / 2
+  const [c, s] = circle(desk, hyperbolic ? y : x)
+  const { sh, ch, decay } = scaledHyperbolic(hyperbolic ? x : y)
   const sine: Pair = hyperbolic ? [c * sh, s * ch] : [s * ch, c * sh]
   const cosine: Pair = [c * ch, (hyperbolic ? 1 : -1) * s * sh]
   switch (op) {
