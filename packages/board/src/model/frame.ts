@@ -10,7 +10,7 @@ export const label = lastingText('FrameLabel', 32767)
 export const position = record({ parent: objectId.nullable(), x: distance, y: distance })
 export const frame = record({
   id: objectId, parent: objectId.nullable(), x: distance, y: distance,
-  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(),
+  width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(),
 })
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']

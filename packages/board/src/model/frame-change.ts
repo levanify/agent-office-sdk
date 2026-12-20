@@ -7,8 +7,9 @@ export const create = record({ kind: z.literal('create'), item: frame })
 export const relocate = record({ kind: z.literal('position'), id: objectId, before: position, after: position })
 export const rename = record({ kind: z.literal('label'), id: objectId, before: label, after: label })
 export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.boolean(), after: z.boolean() })
+export const visibility = record({ kind: z.literal('hidden'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
-export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack])
+export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility])
 export type Change = z.output<typeof change>
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
@@ -45,6 +46,9 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'hidden':
+      if ((item.hidden ?? false) !== edit.before) return stale()
+      break
     case 'locked':
     case 'label':
       if (item[edit.kind] !== edit.before) return stale()
@@ -96,6 +100,11 @@ export function applyFrame(state: Board, edit: Change): Change {
   if (item === undefined) throw new Error('Missing checked frame')
   if (edit.kind === 'stack') {
     state.restack(item.parent, edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
+  if (edit.kind === 'hidden') {
+    const { hidden: _hidden, ...rest } = item
+    state.put(frame.parse(edit.after ? { ...rest, hidden: true } : rest))
     return { ...edit, before: edit.after, after: edit.before }
   }
   const patch = edit.kind === 'position' ? edit.after : { [edit.kind]: edit.after }

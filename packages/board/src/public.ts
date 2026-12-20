@@ -1,3 +1,6 @@
+import { hideFrame } from './edits/frames/hide-frame.ts'
+export { present } from './layout/presentation.ts'
+export { vote, timer } from './model/facilitation.ts'
 import { copyBoard, templateLibrary } from './file/templates.ts'
 import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
@@ -16,7 +19,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [restoreFrame, restoreConnector],
