@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "73e4bac6b3b002932af6eda5d9410ad8ae7a61304a00601b04e2e65151e2660d"
+      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
@@ -29,6 +29,42 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L02 rejects mappings changed during the bounds or contents batch on reopen and bind retry [cap:XL02]",
+      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "persist",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 leaves a replacement mapping intact when ownership changes during detach [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "isolation",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 withholds an inverse when a detach leaves or replaces a setting [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "retry"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/reservation.test.ts",
       "title": "L01 refuses a missing or redirected reservation and permission loss before saving [cap:XL02]",
@@ -121,12 +157,13 @@
     }
   ],
   "results": {
-    "passed": 9,
+    "passed": 12,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Changing ownership at geometry or values blocked stale reads and undo. No inverse for retained settings or a replacement at acknowledgement. A new pane still saw the independent chart.",
     "Rechecked the reserved binding and its target, blocked redirected and missing reservations or permission loss, preserved another writer and withheld success for a lost or replaced setting. One successful bind was replayed without another write and reopened in a fresh pane.",
     "Serialized mapping stored separately from synthetic host range. New pane sees Results!A1:B4 after growth and reordered headers. Binding deletion preserves the definition."
   ],
@@ -151,6 +188,10 @@
     "run": "XL02-redo-red"
   },
   "redHistory": [
+    {
+      "commit": "a4feb291dd1c4431af5ed9f1b48aee35be7c3d97",
+      "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }"
+    },
     {
       "commit": "761c6fdcdd7f9182d49bfb1879e9a4bbb0ba6e25",
       "assertion": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }"

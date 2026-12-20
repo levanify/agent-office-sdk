@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "73e4bac6b3b002932af6eda5d9410ad8ae7a61304a00601b04e2e65151e2660d"
+      "digest": "c993bf9b0f29b82b81ffe35e0c11c447da900e3a99f10d58866e880677fe056e"
     },
     {
       "path": "packages/office-addins/src/model/native-chart.ts",
@@ -33,6 +33,31 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 leaves a replacement mapping intact when ownership changes during detach [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "isolation",
+        "concurrency",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/bound-read.test.ts",
+      "title": "L01 withholds an inverse when a detach leaves or replaces a setting [cap:XL02] [cap:EXCEL-DETACH]",
+      "digest": "f45c825fcae52117d4600cb5de733c5884f2fa2bdaaafa1141d51e07907e4f15",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "retry"
+      ]
+    },
     {
       "file": "packages/office-addins/src/model/commands.test.ts",
       "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
@@ -57,13 +82,14 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Excel local command for EXCEL-DETACH",
+    "A change in either range batch blocked removal. The command withheld undo for partial deletion or concurrent replacement and replayed the refusal without deleting the replacement.",
     "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
   ],
   "limitations": [
@@ -89,6 +115,10 @@
     {
       "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
       "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "a4feb291dd1c4431af5ed9f1b48aee35be7c3d97",
+      "assertion": "AssertionError: expected { instance: 'original', …(5) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
