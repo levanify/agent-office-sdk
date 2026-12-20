@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "0e32e31437bed1df3d05393fbcc3f9fb3c436166",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-news.test.ts",
+  "fixture": "packages/checks/src/server/bun-news.test.ts",
+  "expected": "Received length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0",
+  "file": "packages/checks/src/server/bun-news.test.ts",
+  "title": "P03 reconnects the work listener and still closes a viewer on another server within a second [cap:WORK-H4]"
+}

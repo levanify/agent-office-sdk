@@ -1,4 +1,5 @@
-import { databaseError, postgres, queries } from './postgres.ts'
+import { databaseError, queries } from './postgres.ts'
+import { postgres } from './open-pool.ts'
 
 interface Answer { readonly rows: readonly unknown[]; readonly rowCount: number | null }
 export interface Connected { readonly query: (text: string | { readonly text: string; readonly values: readonly unknown[] }) => Promise<Answer> }

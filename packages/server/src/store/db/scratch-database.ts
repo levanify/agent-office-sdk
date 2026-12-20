@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import { migrate } from './migrate.ts'
-import { postgres, queries } from './postgres.ts'
+import { queries } from './postgres.ts'
+import { postgres } from './open-pool.ts'
 
 const Row = z.record(z.string(), z.unknown())
 export interface ScratchDatabase {

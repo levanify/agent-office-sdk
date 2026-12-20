@@ -1,10 +1,6 @@
-import { Pool, type PoolClient } from 'pg'
-
-type Options = ConstructorParameters<typeof Pool>[0]
-const heardOnItsConnection = (): void => undefined
-export function openPool(options: Options, lost: (error: Error, client: PoolClient) => void): Pool {
-  const pool = new Pool(options)
-  pool.on('connect', (client) => { client.on('error', (error) => { lost(error, client) }) })
-  pool.on('error', heardOnItsConnection)
-  return pool
+export function postgres(address: string, task: 'maintenance' | 'verification' | 'app' | 'door' | 'work' | 'news', max: number, report?: (error: Error) => void): Bun.SQL {
+  return new Bun.SQL(address, {
+    adapter: 'postgres', max, idleTimeout: 10, connectionTimeout: task === 'news' ? 5 : 15, connection: { application_name: 'office-' + task },
+    onclose(error) { if (error !== null && !('code' in error && error.code === 'ERR_POSTGRES_IDLE_TIMEOUT')) report?.(error) },
+  })
 }

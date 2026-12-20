@@ -1,59 +1,78 @@
-import type { Pool, PoolClient } from 'pg'
-import { openPool } from './open-pool.ts'
+import { freshId } from './fresh.ts'
+import { postgres } from './open-pool.ts'
 
 interface Heard { readonly changed: (organisation: string) => void; readonly fileSaved: (file: string) => void; readonly hearsAgain: () => void; readonly report: (error: unknown) => void }
-type Hearing = { readonly state: 'deaf' } | { readonly state: 'hearing'; readonly client: PoolClient; readonly knownAt: number }
+interface Probe { readonly id: string; readonly sent: number }
+interface Feed { readonly pool: Bun.SQL; readonly channel: string }
 const patience = 2_500, untilGivenUp = 10_000
 
 export class AccessNews {
-  readonly #pool: Pool
+  readonly #address: string
   readonly #heard: Heard
-  #hearing: Hearing = { state: 'deaf' }
-  #work: Promise<void> | undefined
+  #feed: Feed | undefined
+  #knownAt: number | undefined
+  #pending: Probe | undefined
+  #lost = false
   #isClosed = false
   constructor(address: string, heard: Heard) {
     this.#heard = heard
-    this.#pool = openPool({ connectionString: address, max: 1, connectionTimeoutMillis: 5_000, query_timeout: untilGivenUp }, (error, client) => { this.#lost(client); if (this.#work === undefined) heard.report(error) })
+    this.#address = address
   }
-  isDeaf(): boolean { return this.#hearing.state !== 'hearing' || performance.now() - this.#hearing.knownAt > patience }
-  listen(): Promise<void> {
-    if (this.#isClosed || this.#work !== undefined) return Promise.resolve()
-    return this.#work = (this.#hearing.state === 'hearing' ? this.#ask(this.#hearing.client) : this.#connect()).finally(() => { this.#work = undefined })
-  }
-  async #ask(client: PoolClient): Promise<void> {
-    const knownAt = performance.now()
+  isDeaf(): boolean { return this.#lost || this.#knownAt === undefined || performance.now() - this.#knownAt > patience }
+  async listen(): Promise<void> {
+    if (this.#isClosed) return
+    if (this.#lost || (this.#pending !== undefined && performance.now() - this.#pending.sent >= untilGivenUp)) {
+      await this.#stop()
+      throw new Error('The database notification connection was interrupted')
+    }
+    if (this.#pending !== undefined) return
+    const probe = { id: freshId('pulse'), sent: performance.now() }
+    const feed = this.#feed ?? this.#start()
+    this.#pending = probe
     try {
-      await client.query('select 1')
-      if (this.#isWith(client)) this.#hearing = { state: 'hearing', client, knownAt }
+      if (this.#knownAt === undefined) await this.#subscribe(feed)
+      if (this.#feed === feed) await feed.pool.notify(feed.channel, probe.id)
     } catch (error) {
-      this.#lost(client)
+      if (this.#feed === feed) await this.#stop()
       throw error
     }
   }
-  async close(): Promise<void> {
-    this.#isClosed = true
-    await this.#work?.catch(this.#heard.report)
-    if (this.#hearing.state === 'hearing') this.#lost(this.#hearing.client)
-    await this.#pool.end()
+  #start(): Feed {
+    const pool = postgres(this.#address, 'news', 1, (error) => {
+      if (this.#feed?.pool === pool) { this.#lost = true; this.#heard.report(error) }
+    })
+    return this.#feed = { pool, channel: freshId('office_news') }
   }
-  async #connect(): Promise<void> {
-    let client: PoolClient | undefined
-    try {
-      client = await this.#pool.connect()
-      const its = client, knownAt = performance.now()
-      its.on('notification', ({ channel, payload }) => { if (payload !== undefined) (channel === 'office_files' ? this.#heard.fileSaved : this.#heard.changed)(payload) })
-      await its.query('listen office_access; listen office_files')
-      this.#hearing = { state: 'hearing', client: its, knownAt }
-    } catch (error) {
-      client?.release(true)
-      throw error
+  async #subscribe(feed: Feed): Promise<void> {
+    const { report } = this.#heard
+    const listen = async (channel: string, receive: (message: string) => void): Promise<void> => {
+      let listening = false
+      await feed.pool.listen(channel, (message) => {
+        if (this.#feed !== feed || this.#lost) return
+        try { receive(message) } catch (error) { this.#lost = true; report(error) }
+      }, () => {
+        if (listening && this.#feed === feed) this.#lost = true
+        listening = true
+      })
     }
-    this.#heard.hearsAgain()
+    await Promise.all([
+      listen('office_access', this.#heard.changed),
+      listen('office_files', this.#heard.fileSaved),
+      listen(feed.channel, (message) => {
+        if (this.#pending?.id !== message) return
+        if (this.isDeaf()) this.#heard.hearsAgain()
+        this.#knownAt = this.#pending.sent
+        this.#pending = undefined
+      }),
+    ])
   }
-  #isWith(client: PoolClient): boolean { return this.#hearing.state === 'hearing' && this.#hearing.client === client }
-  #lost(client: PoolClient): void {
-    if (!this.#isWith(client)) return
-    this.#hearing = { state: 'deaf' }
-    client.release(true)
+  async #stop(): Promise<void> {
+    const feed = this.#feed
+    this.#feed = undefined
+    this.#knownAt = undefined
+    this.#pending = undefined
+    this.#lost = false
+    await feed?.pool.close({ timeout: 0 })
   }
+  close(): Promise<void> { this.#isClosed = true; return this.#stop() }
 }
