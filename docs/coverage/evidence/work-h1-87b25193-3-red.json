@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "87b2519355943cf102688263ba1ad0b11190639b",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/access/bounded-worker.test.ts",
+  "fixture": "packages/checks/src/access/bounded-worker.ts",
+  "expected": "+ 7",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- ObjectContaining \n- {\n-   \"refused\": \"too_large\",\n- }\n+ 7\n\n- Expected  - 4\n+ Received  + 1",
+  "file": "packages/checks/src/access/bounded-worker.test.ts",
+  "title": "V11 refuses a startup allocation that already exceeds the memory budget [cap:WORK-H1]"
+}
