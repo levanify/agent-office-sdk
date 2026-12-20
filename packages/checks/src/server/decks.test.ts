@@ -1,3 +1,4 @@
+import { unpackFiles } from '@office/ooxml'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { readFile } from 'node:fs/promises'
@@ -83,6 +84,33 @@ describe('a deck on the real server', () => {
     const png = await bytesAt(await mcp.do('download', { ...request, format: 'png', width: 1920 }))
     expect(new DataView(png.buffer, png.byteOffset).getUint32(16)).toBe(1920)
     for (const change of [{ width: -1 }, { width: 20000 }, { format: 'pdf' }]) {
+      expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
+    }
+  })
+  it('R01 prints visible slides, compact handouts and private speaker pages over HTTP and MCP', async () => {
+    const id = await pitch(acme.boss, 'Print'), auth = await agentOf(acme.boss)
+    const http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
+    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Last' }, { edit: 'setSlide', slide: 'Slide 2', hidden: true }, { edit: 'setNotes', slide: 'Slide 1', text: 'Private notes' }])
+    const pdf = { id, format: 'pdf' }
+    const count = async (who: Caller, slides: object) => new TextDecoder().decode(await bytesAt(await who.do('download', { ...pdf, slides }))).match(/\/Type\s*\/Page\b/g)?.length
+    expect(await count(http, { layout: 'slides' })).toBe(2)
+    expect(await count(mcp, { layout: 'handouts2' })).toBe(1)
+    expect(await count(http, { layout: 'handouts2', includeHidden: true })).toBe(2)
+    expect(await count(mcp, { layout: 'notes', numbers: [3, 1] })).toBe(2)
+    const spectator = await joins(office, acme, 'audience', 'viewer')
+    expect(await overMcp(await agentOf(spectator), origin).send('download', { ...pdf, slides: { layout: 'notes' } })).toHaveProperty('refused', 'not_allowed')
+    for (const slides of [{ numbers: [2] }, { numbers: [4] }, { numbers: [1, 1] }]) {
+      expect(await http.send('download', { ...pdf, slides })).toHaveProperty('refused', 'invalid')
+    }
+  })
+  it('R01 downloads a batch in slide order with a chosen background and size', async () => {
+    const id = await pitch(acme.boss, 'Images'), mcp = overMcp(await agentOf(acme.boss), origin)
+    const request = { id, format: 'png', width: 480 }
+    const slides = { numbers: [2, 1], background: '#174664' }
+    const files = unpackFiles(await bytesAt(await mcp.do('download', { ...request, slides })))
+    expect([...files.keys()]).toEqual(['slide-2.png', 'slide-1.png'])
+    for (const bytes of files.values()) expect(Array.from(bytes.subarray(16, 24))).toEqual([0, 0, 1, 224, 0, 0, 1, 14])
+    for (const change of [{ place: 'Slide 1', slides }, { format: 'office', slides }, { slides: { layout: 'handouts4' } }]) {
       expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
     }
   })

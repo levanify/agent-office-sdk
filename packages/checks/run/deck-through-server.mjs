@@ -42,9 +42,9 @@ try {
   await scenario('R01 slide image exports', async () => {
     await one.locator('.ao-slide-keys').focus()
     await one.keyboard.press('Home')
-    for (const [format, width] of [['JPEG', 960], ['PNG', 1920]]) {
+    const download = async (name) => {
       await one.getByRole('button', { name: 'Download', exact: true }).click()
-      const choice = one.getByRole('menuitem', { name: 'This slide as ' + format + ' · ' + width + ' px', exact: true })
+      const choice = one.getByRole('menuitem', { name, exact: true })
       await choice.waitFor({ timeout: 5000 })
       const exported = one.waitForEvent('download', { timeout: 18000 })
       const warning = one.getByRole('button', { name: 'Download it anyway' })
@@ -53,11 +53,19 @@ try {
       const saved = await exported
       const source = await saved.createReadStream(), bytes = []
       for await (const chunk of source) bytes.push(chunk)
+      return { name: saved.suggestedFilename(), data: Buffer.concat(bytes) }
+    }
+    for (const [format, width] of [['JPEG', 960], ['PNG', 1920]]) {
+      const saved = await download('This slide as ' + format + ' · ' + width + ' px')
       const size = await one.evaluate(async (text) => {
         const raw = Uint8Array.from(atob(text), (v) => v.charCodeAt(0)), image = await createImageBitmap(new Blob([raw]))
         return [image.width, image.height]
-      }, Buffer.concat(bytes).toString('base64'))
-      test(saved.suggestedFilename().endsWith('.' + format.toLowerCase()) && size[0] === width && size[1] > 0, format + ' actual pixels ' + size.join(' by '))
+      }, saved.data.toString('base64'))
+      test(saved.name.endsWith('.' + format.toLowerCase()) && size[0] === width && size[1] > 0, format + ' actual pixels ' + size.join(' by '))
+    }
+    for (const name of ['Handouts · 4 per page', 'Speaker notes as PDF', 'Visible slides as JPEG · ZIP']) {
+      const saved = await download(name), zipped = name.endsWith('ZIP')
+      test(saved.name.endsWith(zipped ? '.zip' : '.pdf') && saved.data.subarray(0, 2).toString() === (zipped ? 'PK' : '%P'), name)
     }
   })
   await scenario('D12 consented remote show', async () => {
