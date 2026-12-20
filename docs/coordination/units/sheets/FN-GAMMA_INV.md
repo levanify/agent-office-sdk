@@ -11,6 +11,7 @@ Use workbook number coercion for numeric text, logical values and empty cells. P
 ## Acceptance and boundaries
 
 - At shape 1 and scale 2 the median is twice ln(2). Verify independent inverses of finite sums, endpoint handling and extreme tails. Confirm the provisional unbounded endpoint error with native Excel. Check at least twelve independent samples, including invalid input, rounding and limits. Native comparisons stay separate.
+- When the supplied probability round trips through the 15-digit decimal input grid, preserve that exact decimal complement near one. For values between grid points computed by another formula, keep the binary complement. Compare both cases separately in native Excel.
 - Preserve existing registrations. Show argument hints, track referenced cells, recalculate downstream values on edit and replay the original results on undo and redo.
 - Export the expression using the existing Excel name mapping and store its calculated value. Reopen the XLSX in a fresh session and edit a precedent there without changing the source.
 - Keep discovery read-only. Use the existing workbook permission, organization, revision, conflict and retry checks. Reject unauthorized edits and keep concurrent workbooks independent. A repeated change ID cannot apply twice.
