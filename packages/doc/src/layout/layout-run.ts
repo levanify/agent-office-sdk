@@ -132,10 +132,10 @@ export class LayoutRun {
     const sections = this.#sections
     return paginate({
       doc: this.doc, memory: this.#memory,
-      stripsFor: (section, width) => {
+      stripsFor: (section, width, varying) => {
         const { ends } = this.#notes, work = this.#work(this.doc.main, gridOf(section.properties))
         const blocks = this.#blocks.slice(section.from, section.to), hidden = this.#hidden
-        return new StripSource(hidden === undefined ? blocks : blocks.filter((b) => !hidden.has(b)), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))))
+        return new StripSource(hidden === undefined ? blocks : blocks.filter((b) => !hidden.has(b)), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))), varying)
       },
       edges: (section, shape, first, number) => {
         const page = { first, number, label: { page: String(number), section: String(section.number), sectionPages: this.#count, pages: this.#count } }, head = this.#edge(section, 'header', shape, page), foot = this.#edge(section, 'footer', shape, page)?.height ?? 0

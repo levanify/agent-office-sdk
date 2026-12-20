@@ -6,7 +6,7 @@ import { Making } from '../../model/making.ts'
 import { mirroredMargins, pageShape } from '../../model/measures.ts'
 import { sectionAt, sectionStep } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
-import { put, setOrDrop, setting, twips } from '../../model/tree.ts'
+import { isOn, put, setOrDrop, setting, twips } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 const papers: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([['A3', [16_838, 23_811]], ['A4', [11_906, 16_838]], ['A5', [8_391, 11_906]], ['Letter', [12_240, 15_840]], ['Legal', [12_240, 20_160]]])
@@ -43,6 +43,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
     }
     const all = one === undefined ? doc.sections : [one]
     for (const s of all) {
+      const cols = child(s.properties, 'w:cols')
+      if (input.between !== undefined && input.columns === undefined && child(cols, 'w:col') !== undefined && !isOn(cols?.attributes['w:equalWidth'] ?? '1')) return refuse('invalid', 'Set a column count to replace fixed widths with equally spaced columns')
       const shape = pageShape(change(s.properties)), wide = shape.width - shape.left - shape.right, tall = shape.height - Math.abs(shape.top) - Math.abs(shape.bottom)
       const required = shape.columns.reduce((sum, c, i) => sum + c.width + (i + 1 === shape.columns.length ? 0 : c.after), 0)
       if (twips(required) > twips(wide)) return refuse('invalid', `The columns in section ${s.number} do not fit between the margins`)
