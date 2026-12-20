@@ -24,7 +24,7 @@ export interface ContactSchema {
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
 const calendarDay = z.string().date()
-function normalize(spec: Exclude<Field, { kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
+function normalize(spec: Exclude<Field, { readonly kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
   switch (spec.kind) {
     case 'date': return calendarDay.safeParse(display).success ? display : undefined
     case 'flag': return display === 'true' ? true : display === 'false' ? false : undefined
