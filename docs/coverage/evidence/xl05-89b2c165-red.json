@@ -1,0 +1,11 @@
+{
+  "id": "XL05",
+  "kind": "red",
+  "build": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+  "run": "development-red",
+  "fixture": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
+  "expected": "expected +0 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+  "file": "packages/office-addins/src/excel/development.test.ts",
+  "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]"
+}

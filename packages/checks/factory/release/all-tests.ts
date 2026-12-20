@@ -9,7 +9,7 @@ import type { Ran } from './standing.ts'
 
 const Kept = z.strictObject({ commit: z.string(), tests: z.array(z.strictObject({ file: z.string(), title: z.string(), state: z.enum(['passed', 'failed', 'did not run']) })).readonly() }).readonly()
 const Told = z.object({ success: z.boolean(), testResults: z.array(z.object({ name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })) })) })
-const inNames = /(?:\bit(?:\.\w+)?|\))\(\s*['"`]((?:[A-Z]\d{2} )+(?=[A-Za-z$])[^'"`\n]*)/g
+const inNames = /(?:\b(?:it|test)(?:\.\w+)?|\))\(\s*['"`]((?:[A-Z]\d{2} )+(?=[A-Za-z$])[^'"`\n]*)/g
 
 export async function titlesIn(repository: string): Promise<readonly { readonly file: string; readonly title: string }[]> {
   const files = globSync('{packages,app,plugin,packaging}/**/*.{test,cases}.{ts,tsx}', { cwd: repository, exclude: (name) => name.includes('node_modules') })

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-RECORDS-DELETE-RECORD",
+  "kind": "red",
+  "build": "b5244fc461fd4bcea3d4c4f6bb7be61c3f118895",
+  "run": "pnpm exec vitest run packages/checks/src/engines/write-policy.test.ts --maxWorkers=1",
+  "fixture": "U01 enforces host policy on removing a record [cap:CMD-RECORDS-DELETE-RECORD]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'not_allowed', …(1) }",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'not_allowed', …(1) }",
+  "file": "packages/checks/src/engines/write-policy.test.ts",
+  "title": "U01 enforces host policy on removing a record [cap:CMD-RECORDS-DELETE-RECORD]"
+}

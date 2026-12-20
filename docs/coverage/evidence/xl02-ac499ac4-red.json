@@ -1,0 +1,11 @@
+{
+  "id": "XL02",
+  "kind": "red",
+  "build": "ac499ac4263928bbed9be01992200a300640b1cc",
+  "run": "XL02-redo-red",
+  "fixture": "S09 prevents redo on a duplicate with matching headers and values [cap:XL02]",
+  "expected": "expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }",
+  "actual": "AssertionError: expected { definition: { …(8) }, …(4) } to match object { refused: 'changed_since' }",
+  "file": "packages/office-addins/src/excel/workbook.test.ts",
+  "title": "S09 prevents redo on a duplicate with matching headers and values [cap:XL02]"
+}

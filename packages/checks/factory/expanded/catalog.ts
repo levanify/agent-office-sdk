@@ -7,11 +7,11 @@ import { surface } from './assess.ts'
 
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(Object.entries({
-  'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
+  'command-parents.json': '9a22e8a2a879031a96a757ccfb20efa0da7774f513c0aa046a811e0bba5e0986',
   'native-history.json': 'fa1d77bbd5ead1ca9ed313667db50707025d0acddd77e6d02fb91965cd8e7f86',
-  'case-history.json': '9ea9bad6b8042bc5bcfd154070e097ce1124a7faabdd0ada77aca535e5032735',
+  'case-history.json': '69ed5cdb6b22d00d1f8439e689c678a621508e4c4381a131c61cc86cda39f6ca',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': 'c4986298090b21804b33dd8ab9ad6134442ee078743b010b385f2e03784ebc1f',
+  'specifications.json': '927673381cd25b7b752417d2bcbdd63d2260f564c2a0799c215d89c2de961d45',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',

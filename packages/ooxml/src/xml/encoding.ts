@@ -1,6 +1,12 @@
 import { gunzipSync, strFromU8, strToU8, unzipSync, unzlibSync, zipSync, zlibSync } from 'fflate'
 
 export const bytesOfText = (text: string): Uint8Array => strToU8(text)
+export function strictUtf8(bytes: Uint8Array): string | undefined {
+  const text = strFromU8(bytes)
+  if (!text.includes('�')) return text
+  const encoded = bytesOfText(text)
+  return bytes.length === encoded.length && bytes.every((byte, index) => byte === encoded[index]) ? text : undefined
+}
 export function textOfBytes(bytes: Uint8Array): string {
   const little = bytes[0] === 0xff && bytes[1] === 0xfe
   if (!little && !(bytes[0] === 0xfe && bytes[1] === 0xff)) return strFromU8(bytes)

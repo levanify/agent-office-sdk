@@ -1,0 +1,11 @@
+{
+  "id": "XL01",
+  "kind": "red",
+  "build": "7adedcb13a935bec1c70b023f81863ddb18060f3",
+  "run": "XL01-race-red",
+  "fixture": "H03 refuses an older preview that finishes after a newer request [cap:XL01]",
+  "expected": "expected { sheetId: 'stable', …(9) } to match object { refused: 'changed_since' }",
+  "actual": "AssertionError: expected { sheetId: 'stable', …(9) } to match object { refused: 'changed_since' }",
+  "file": "packages/office-addins/src/excel/selection.test.ts",
+  "title": "H03 refuses an older preview that finishes after a newer request [cap:XL01]"
+}

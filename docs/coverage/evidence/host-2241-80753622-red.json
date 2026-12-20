@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2241",
+  "kind": "red",
+  "build": "8075362292f242fbfac01134a66e44be484f97d1",
+  "run": "native-red",
+  "fixture": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]",
+  "expected": "expected { name: 'Object 1', …(1) } to match object { chartType: 'XYScatter' }",
+  "actual": "AssertionError: expected { name: 'Object 1', …(1) } to match object { chartType: 'XYScatter' }",
+  "file": "packages/office-addins/src/excel/native.test.ts",
+  "title": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]"
+}
