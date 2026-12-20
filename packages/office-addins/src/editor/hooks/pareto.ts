@@ -1,5 +1,5 @@
 import type { ParetoPlan } from '../../model/pareto.ts'
-import type { Selection } from '../../model/selection.ts'
+import type { ChartView } from '../../model/preview-window.ts'
 import type { Lifetime } from '@office/draw/editor'
 import type { Plot } from '../../model/advanced.ts'
 
@@ -12,6 +12,7 @@ export function controls(life: Lifetime, anchor: HTMLInputElement, draw: () => v
   threshold.step = 'any'
   const add = (caption: string, input: HTMLSelectElement | HTMLInputElement) => {
     const label = document.createElement('label')
+    input.setAttribute('aria-label', caption)
     label.append(caption, input)
     box.append(label)
     life.listen<HTMLElementEventMap, 'input'>(input, 'input', draw)
@@ -24,7 +25,7 @@ export function controls(life: Lifetime, anchor: HTMLInputElement, draw: () => v
   let prior: { readonly category: string; readonly measure: string; readonly threshold: string } | undefined
   return {
     show(enabled: boolean) { box.hidden = !enabled },
-    fields(selection: Selection | undefined, sameSource: boolean) {
+    fields(selection: ChartView | undefined, sameSource: boolean) {
       if (!selection && category.length > 0) prior = { category: category.value, measure: measure.value, threshold: threshold.value }
       category.replaceChildren()
       measure.replaceChildren()

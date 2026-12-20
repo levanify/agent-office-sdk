@@ -1,4 +1,5 @@
 import { standalone } from '../model/standalone.ts'
+import { previewWindow } from '../model/preview-window.ts'
 import { pareto } from '../model/pareto.ts'
 import { reporting, type Reporting } from './group.ts'
 import { ownership, type Ownership } from './ownership.ts'
@@ -42,7 +43,8 @@ export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconcil
   readonly standaloneFormats: readonly string[]
   readonly standalone: typeof standalone
   readonly recipes: readonly string[]
-  readonly compose: typeof pareto
+  readonly previewWindow: typeof previewWindow
+  readonly compose: (snapshot: Selection, input: unknown, region?: unknown) => ReturnType<typeof pareto>
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
@@ -104,7 +106,12 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       standaloneFormats: ['pptx'],
       standalone: (snapshot, input) => approved(snapshot) ? standalone(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
       recipes: ['CP04'],
-      compose: (snapshot, input) => approved(snapshot) ? pareto(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
+      previewWindow: (snapshot, region) => approved(snapshot) ? previewWindow(snapshot, region) : refuse('changed_since', 'Read the selection again.'),
+      compose(snapshot, input, region) {
+        if (!approved(snapshot)) return refuse('changed_since', 'Read the selection again.')
+        const view = region === undefined ? snapshot : previewWindow(snapshot, region)
+        return isRefusal(view) ? view : pareto(view, input)
+      },
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, bindings, writable, approved),
       ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),

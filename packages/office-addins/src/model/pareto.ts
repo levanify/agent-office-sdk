@@ -1,7 +1,7 @@
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { rankedCategories } from '@office/draw'
 import { z } from 'zod'
-import type { Selection } from './selection.ts'
+import type { ChartView } from './preview-window.ts'
 
 const heading = z.string().min(1).max(255)
 const recipe = z.strictObject({
@@ -20,7 +20,7 @@ export interface ParetoPlan {
   readonly points: readonly RankedPoint[]
 }
 
-export function pareto(snapshot: Selection, input: unknown): ParetoPlan | Refusal {
+export function pareto(snapshot: ChartView, input: unknown): ParetoPlan | Refusal {
   if (typeof input === 'string' && input.length > 4096) return refuse('invalid', 'Choose a smaller saved recipe.')
   let parsed
   try {
