@@ -43,6 +43,8 @@ export const functionHelp = {
   SERIESSUM: ['x, n, m, coefficients', 'Adds powers with a coefficient for each term'],
   ROMAN: ['number, [form]', 'Writes a number as a Roman numeral'],
   ARABIC: ['text', 'Reads a Roman numeral as a number'],
+  DELTA: ['number1, [number2]', 'Returns 1 for equal numbers and 0 otherwise. The second number defaults to zero.'],
+  GESTEP: ['number, [step]', 'Returns 1 at or above the threshold and 0 below it. The threshold defaults to zero.'],
   BITAND: ['number1, number2', 'Keeps bits set in both numbers'],
   BITOR: ['number1, number2', 'Keeps bits set in either number'],
   BITXOR: ['number1, number2', 'Keeps bits set in exactly one number'],

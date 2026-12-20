@@ -1,3 +1,5 @@
+import { delta } from '../formulas/engineering/delta.ts'
+import { gestep } from '../formulas/engineering/gestep.ts'
 import { bitand } from '../formulas/engineering/bitand.ts'
 import { bitor } from '../formulas/engineering/bitor.ts'
 import { bitxor } from '../formulas/engineering/bitxor.ts'
@@ -46,6 +48,6 @@ import { imsub } from '../formulas/engineering/imsub.ts'
 import { imdiv } from '../formulas/engineering/imdiv.ts'
 
 export const engineering = [
-  bitand, bitor, bitxor, bitlshift, bitrshift,
+  delta, gestep, bitand, bitor, bitxor, bitlshift, bitrshift,
   bin2oct, bin2hex, bin2dec, oct2bin, oct2hex, oct2dec, hex2bin, hex2oct, hex2dec, dec2bin, dec2oct, dec2hex, base, decimal,
   convert, complex, imabs, imaginary, imreal, imargument, imconjugate, imsum, improduct, imsub, imdiv, imsqrt, imln, imlog10, imlog2, impower, imexp, imsin, imcos, imsinh, imcosh, imtan, imcot, imsec, imcsc, imsech, imcsch] as const
