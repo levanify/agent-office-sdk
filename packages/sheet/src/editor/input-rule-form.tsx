@@ -14,6 +14,10 @@ const hints = { wholeNumber: '1 or =B1', number: '0.5 or =B1', date: '31 Dec 202
 function Limits({ draft, onChange }: { readonly draft: InputDraft; readonly onChange: (to: Partial<InputDraft>) => void }): ReactNode {
   const { allow } = draft
   if (allow === 'anything') return <p className="ao-quiet">Write the help below. It shows next to the cell when somebody chooses it</p>
+  if (allow === 'checkbox') return <div className="ao-pair">
+    <label className="ao-field">Checked<input className="ao-input" value={draft.checked ?? 'Yes'} onChange={(event) => { onChange({ checked: event.currentTarget.value }) }} /></label>
+    <label className="ao-field">Unchecked<input className="ao-input" value={draft.unchecked ?? 'No'} onChange={(event) => { onChange({ unchecked: event.currentTarget.value }) }} /></label>
+  </div>
   if (allow === 'list') return <><label className="ao-field">Choices, or the cells that hold them<textarea className="ao-input" rows={3} value={draft.choices} placeholder="Yes, No, Maybe" onChange={(event) => { onChange({ choices: event.currentTarget.value }) }} /></label><Tick says="Show an arrow with the choices" on={draft.dropdown} onTurn={(dropdown) => { onChange({ dropdown }) }} /></>
   if (allow === 'formula') return <><Entry says="Formula" value={draft.formula} hint="=COUNTIF($A$2:$A$50,A2)=1" onChange={(formula) => { onChange({ formula }) }} /><p className="ao-quiet">Write it for the first cell. A value is taken when it is true</p></>
   const two = twoLimits(draft.compare)

@@ -2,6 +2,9 @@ import type { MouseEvent, ReactNode } from 'react'
 import { BarGap, Choice, Colours, IconPress, Menu, isApple, usePart, usePartOfFile, useRead, type MenuItem } from '@office/draw/editor'
 import { command, run, type CommandName } from './commands.ts'
 import { recolour, refont, restyle } from './command-edits.ts'
+import { cellReply } from '../read/cell-reply.ts'
+import { setCells } from './raw-edits.ts'
+import { oneCell } from './states/choosing.ts'
 import { PictureFile, Shapes } from './drawing-panel.tsx'
 import { shownKeys } from './grid-keys.ts'
 import { itemsOf } from './menu-choices.ts'
@@ -9,6 +12,18 @@ import { fontNames, fontSizes, numberFormats } from './number-formats.data.ts'
 import type { SheetView } from './sheet-view.ts'
 
 interface Open { readonly view: SheetView }
+function Checkbox({ view }: Open): ReactNode {
+  const look = usePart(view.followers, 'state', () => view.look)
+  const active = look.choice.active
+  const cell = useRead(view.host, ({ reader }) => cellReply(reader, { sheet: view.sheet, ...active }))
+  const box = cell.checkbox
+  if (box === undefined) return null
+  const toggle = (): void => {
+    const at = view.addressOf(oneCell(active).picks[0])
+    view.edit([setCells(at, [[{ kind: 'text', text: box.on ? box.unchecked : box.checked }]])], 'Toggle checkbox')
+  }
+  return <label className="ao-field"><input type="checkbox" checked={box.on} disabled={!look.canEdit || cell.state !== 'typed' && cell.state !== 'empty'} onChange={toggle} />{box.on ? box.checked : box.unchecked}</label>
+}
 function Do({ view, name }: Open & { readonly name: CommandName }): ReactNode {
   const on = usePart(view.followers, 'state', () => command(name).on?.(view.look.style)), may = usePart(view.followers, 'state', () => view.canEdit), { says, icon, looksOnly } = command(name), keys = shownKeys(name, isApple())
   return <IconPress says={keys === undefined ? says : `${says} (${keys})`} icon={icon ?? 'more'} {...(on === undefined ? {} : { on })} off={looksOnly !== true && !may} onPress={() => { run(view, name) }} />
@@ -46,7 +61,7 @@ export function Toolbar({ view }: Open): ReactNode {
   const show = (says: string, on: boolean, change: Readonly<Record<string, boolean>>): MenuItem => ({ says, on, off: !look.canEdit, onPress: () => { view.edit([{ edit: 'setSheetView', sheet: look.sheetName, ...change }], says) } })
   const still = frozenRows > 0 || frozenColumns > 0
   return <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
-    <History view={view} /><BarGap /><Looks view={view} /><BarGap />
+    <Checkbox view={view} /><History view={view} /><BarGap /><Looks view={view} /><BarGap />
     <Shapes view={view} off={!look.canEdit} />
     <PictureFile view={view} off={!look.canEdit} />
     <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'rowsUp', 'rowsDown', 'columnsLeft', 'columnsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'table', 'link', 'comment', 'fileLink', 'source'])} />

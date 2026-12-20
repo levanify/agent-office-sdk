@@ -1,4 +1,4 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, UserText, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -13,6 +13,7 @@ import type { Located } from './where.ts'
 const Title = z.string().max(32).optional()
 const limited = { is: z.enum(comparisons), value: Limit, and: Limit.optional() } as const
 export const Allowed = z.discriminatedUnion('allow', [
+  z.strictObject({ allow: z.literal('checkbox'), checked: z.string().trim().min(1).max(253), unchecked: z.string().trim().min(1).max(253) }),
   z.strictObject({ allow: z.literal('list'), from: z.union([z.array(z.string().min(1)).min(1), z.string().min(1)]).describe('The choices themselves, such as ["Yes","No"], or the cells with them, such as Lists!A2:A9, or a name, or a formula that starts with ='), dropdown: z.boolean().optional().describe('Say false for no arrow in the cell') }),
   z.strictObject({ allow: z.enum(['wholeNumber', 'number', 'date', 'time', 'textLength']), ...limited }),
   z.strictObject({ allow: z.literal('formula'), formula: z.string().min(2).describe('Must be true for the first cell of the range, such as =COUNTIF($A$2:$A$50,A2)=1') }),
@@ -22,7 +23,7 @@ export type Allowed = z.infer<typeof Allowed>
 export const Help = z.strictObject({ title: Title, text: z.string().max(255) }).describe('Shown next to a cell that is chosen')
 export const WhenWrong = z.strictObject({ do: z.enum(['stop', 'warn', 'mention', 'nothing']), title: Title, text: z.string().max(255).optional() }).describe('Stop a wrong input, warn about it, only mention it, or do nothing. And what to say then')
 type Wrong = Refusal<'invalid' | 'deleted'>
-export type RuleParts = Pick<InputRule, 'kind' | 'compare' | 'dropdown'> & { readonly first?: StoredFormula; readonly second?: StoredFormula }
+export type RuleParts = Pick<InputRule, 'kind' | 'compare' | 'dropdown'> & { readonly checkbox?: InputRule['checkbox']; readonly first?: StoredFormula; readonly second?: StoredFormula }
 const kinds = { wholeNumber: 'whole', number: 'decimal', date: 'date', time: 'time', textLength: 'textLength' } as const
 
 function choices(book: WorkbookReader, at: Located, from: string | readonly string[]): StoredFormula | Wrong {
@@ -38,6 +39,12 @@ function fixedText(address: string): string {
 export function rulePartsFrom(book: WorkbookReader, at: Located, rule: Allowed): RuleParts | Wrong {
   const plain = { compare: 'between', dropdown: true } as const
   switch (rule.allow) {
+    case 'checkbox': {
+      const { checked, unchecked } = rule
+      if (checked.toLowerCase() === unchecked.toLowerCase() || /[\r\n]/.test(checked + unchecked)) return refuse('invalid', 'Choose two distinct single-line values for this checkbox')
+      const first = choices(book, at, [checked, unchecked])
+      return isRefusal(first) ? first : { ...plain, kind: 'list', first, checkbox: { checked: UserText.parse(checked), unchecked: UserText.parse(unchecked) } }
+    }
     case 'anything': return { ...plain, kind: 'none' }
     case 'formula': { const first = ruleFormula(book, at, rule.formula.startsWith('=') ? rule.formula : `=${rule.formula}`); return isRefusal(first) ? first : { ...plain, kind: 'custom', first } }
     case 'list': { const first = choices(book, at, rule.from); return isRefusal(first) ? first : { kind: 'list', compare: 'between', dropdown: rule.dropdown !== false, first } }

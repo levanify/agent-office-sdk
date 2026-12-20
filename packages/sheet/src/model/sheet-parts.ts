@@ -9,6 +9,7 @@ export type DrawingId = z.infer<typeof DrawingId>
 
 export const CellLink = record({ area: Area, to: UserText, inside: z.boolean(), tip: UserText.optional() })
 export const InputRule = record({
+  checkbox: record({ checked: UserText, unchecked: UserText }).optional(),
   id: RuleId, areas: listOf(Area), kind: z.enum(['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
   compare: z.enum(['between', 'notBetween', 'equal', 'notEqual', 'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual']),
   first: StoredFormula.optional(), second: StoredFormula.optional(), blankAllowed: z.boolean(), dropdown: z.boolean(),

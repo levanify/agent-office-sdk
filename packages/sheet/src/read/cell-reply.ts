@@ -1,3 +1,4 @@
+import { boxIn } from '../model/boxes.ts'
 import type { CellReply } from '@office/core'
 import { formatNumber } from '@office/draw'
 import { writeFormula } from '../calculator/formula-text.ts'
@@ -22,6 +23,14 @@ function resultReply(result: Result | undefined): CellReply {
   }
 }
 export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot)): CellReply {
+  const reply = valueOfCell(book, spot, cell)
+  for (const rule of spot.sheet.parts.inputRules) if (rule.checkbox !== undefined && rule.areas.some((area) => {
+    const box = boxIn(spot.sheet, area)
+    return box !== undefined && spot.row >= box.fromRow && spot.row <= box.toRow && spot.column >= box.fromColumn && spot.column <= box.toColumn
+  })) return { ...reply, checkbox: { ...rule.checkbox, on: typeof reply.value === 'string' && reply.value.toLowerCase() === rule.checkbox.checked.toLowerCase() } }
+  return reply
+}
+function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
   if (cell === undefined || cell.formula === undefined && cell.spilledFrom === undefined && cell.typed === null) return { state: 'empty' }
   const formula = formulaText(book, spot, cell), reply: CellReply = formula === undefined && cell.spilledFrom === undefined ? { state: 'typed', ...said(cell.typed) } : resultReply(cell.result), value = shownValue(cell), shown = typeof value === 'number' ? shownText(book, cell) : undefined, plain = typeof value === 'number' ? String(value) : undefined
   return { ...reply, ...cell.rich === undefined ? {} : { runs: [...cell.rich] }, ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }), ...(formula === undefined ? {} : { formula }) }

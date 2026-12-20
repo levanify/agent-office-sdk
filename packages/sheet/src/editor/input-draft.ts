@@ -4,9 +4,11 @@ import { formulaSaid, limitSaid, shownFormula, shownLimit, type RuleGround, type
 import { twoLimits } from './format-draft.ts'
 import type { Reading } from '../changing/typed-text.ts'
 
-export type Allow = 'list' | 'wholeNumber' | 'number' | 'date' | 'time' | 'textLength' | 'formula' | 'anything'
+export type Allow = 'checkbox' | 'list' | 'wholeNumber' | 'number' | 'date' | 'time' | 'textLength' | 'formula' | 'anything'
 export type WhenWrongDo = 'stop' | 'warn' | 'mention' | 'nothing'
 export interface InputDraft {
+  readonly checked?: string
+  readonly unchecked?: string
   readonly allow: Allow
   readonly choices: string
   readonly dropdown: boolean
@@ -27,7 +29,7 @@ const acts: Readonly<Record<InputRule['strict'], WhenWrongDo>> = { stop: 'stop',
 export function inputDraftOf(ground: RuleGround, rule: InputRule): InputDraft {
   const format = rule.kind === 'date' ? 'd mmm yyyy' : rule.kind === 'time' ? 'h:mm' : 'General', choices = rule.kind === 'list' ? shownLimit(ground, rule.first) : ''
   return {
-    allow: allows[rule.kind], choices: choices.startsWith('=') ? choices.slice(1) : choices, dropdown: rule.dropdown, compare: rule.compare, value: rule.kind === 'list' || rule.kind === 'custom' ? '' : shownLimit(ground, rule.first, format), and: shownLimit(ground, rule.second, format),
+    ...rule.checkbox, allow: rule.checkbox === undefined ? allows[rule.kind] : 'checkbox', choices: choices.startsWith('=') ? choices.slice(1) : choices, dropdown: rule.dropdown, compare: rule.compare, value: rule.kind === 'list' || rule.kind === 'custom' ? '' : shownLimit(ground, rule.first, format), and: shownLimit(ground, rule.second, format),
     formula: rule.kind === 'custom' ? shownFormula(ground, rule.first) : '', blankAllowed: rule.blankAllowed, helpTitle: rule.promptTitle ?? '', helpText: rule.promptText ?? '', wrongDo: rule.silent === true ? 'nothing' : acts[rule.strict], wrongTitle: rule.errorTitle ?? '', wrongText: rule.errorText ?? '',
   }
 }
@@ -40,6 +42,7 @@ function choicesSaid(text: string, names: ReadonlySet<string>): Said<string | re
 function allowedSaid(draft: InputDraft, reading: Reading, names: ReadonlySet<string>): Said<Readonly<Record<string, unknown>>> {
   const { allow } = draft
   if (allow === 'anything') return { ok: { allow } }
+  if (allow === 'checkbox') return { ok: { allow, checked: draft.checked ?? 'Yes', unchecked: draft.unchecked ?? 'No' } }
   if (allow === 'list') { const said = choicesSaid(draft.choices, names); return 'wrong' in said ? said : { ok: { allow, from: said.ok, dropdown: draft.dropdown } } }
   if (allow === 'formula') { const said = formulaSaid(draft.formula); return 'wrong' in said ? said : { ok: { allow, formula: said.ok } } }
   const first = limitSaid(draft.value, reading, true), second = twoLimits(draft.compare) ? limitSaid(draft.and, reading, true) : undefined
