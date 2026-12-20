@@ -55,6 +55,14 @@ import { fact } from '../formulas/maths/fact.ts'
 import { factdouble } from '../formulas/maths/factdouble.ts'
 import { permut } from '../formulas/statistics/permut.ts'
 import { permutationa } from '../formulas/statistics/permutationa.ts'
+import { even } from '../formulas/maths/even.ts'
+import { odd } from '../formulas/maths/odd.ts'
+import { ceilingPrecise } from '../formulas/maths/ceiling-precise.ts'
+import { isoCeiling } from '../formulas/maths/iso-ceiling.ts'
+import { floorPrecise } from '../formulas/maths/floor-precise.ts'
+import { radians } from '../formulas/maths/radians.ts'
+import { degrees } from '../formulas/maths/degrees.ts'
+import { sqrtpi } from '../formulas/maths/sqrtpi.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -258,6 +266,14 @@ const functions: readonly SheetFunction[] = [
   factdouble,
   permut,
   permutationa,
+  even,
+  odd,
+  ceilingPrecise,
+  isoCeiling,
+  floorPrecise,
+  radians,
+  degrees,
+  sqrtpi,
   abs,
   mround,
   round,
