@@ -1,3 +1,5 @@
+import { arraytotext } from '../formulas/text/arraytotext.ts'
+import { valuetotext } from '../formulas/text/valuetotext.ts'
 import { informationFunctions } from './information-functions.ts'
 import { databaseFunctions } from './database-functions.ts'
 import { timevalue } from '../formulas/dates/timevalue.ts'
@@ -378,7 +380,7 @@ const functions: readonly SheetFunction[] = [
   and, or, xor, ifs, switch_, ifna, true_, false_,
   areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, ...extensions, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
-  text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
+  arraytotext, valuetotext, text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   ...informationFunctions,
 ]
 export const functionNamed = (name: string): SheetFunction | undefined => functions.find((f) => f.name === name)
