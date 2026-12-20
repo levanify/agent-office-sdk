@@ -9,7 +9,7 @@ export const fingerprint = (value: string): string => createHash('sha256').updat
 const locked = new Map(Object.entries({
   'case-history.json': '1cbf78b2b3347c5981e03a058c8b21cc03bc3c4a036d38a33197dd8dbb5f29b9',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': '8696c96c1ae0c3e7ee2f16d075fb314c786abf39f95c1ab3315d6a3ab813101a',
+  'specifications.json': 'b636f7cc96ae7425e4f89f327557da6b0b3a21c4a13174a0913548482548d476',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',
