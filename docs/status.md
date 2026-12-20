@@ -1,12 +1,14 @@
 # What exists, and how far it is proven
 
-Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. These local results predate publication. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
+Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
 
 **Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
 ## Expanded verification
 
-The [release record](coverage/verification.md) separates the original 241 capabilities, the 406-feature audit and the expanded registry. The new gate checks 1,438 entries including formula identifiers, commands, variants, host work and enterprise obligations. The current evidence is partial. Run `pnpm check` for development checks and `pnpm ready customers --run --all` for the release decision.
+The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. At local revision `7d884261` the factory checked 1,447 registered items with zero structural errors. There are 669 partial claims, including 73 roadmap IDs, and 778 unassessed items. All are on hold. The expanded release needs complete workflows and independent evidence for each applicable surface.
+
+The earlier full run at `8f3b81ed` passed 6,908 of 6,910 tests. Both failing server checks passed on focused rerun after the corrections. A full integrated rerun remains necessary. Earlier package and Office results are historical.
 
 At a1a92d2 the full development check passed 6,844 tests across 563 files. Later changes add formula discovery and editor coverage, reject skipped legacy cases, and trace 58 of 406 product rows to partial behavioral evidence. The [verification record](coverage/verification.md) describes what was exercised. The release decision still requires fresh results on the candidate revision.
 
