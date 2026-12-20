@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
 import type { HostProvider } from '../model/read-lease.ts'
-import { source, definition, identity, type Definition, type Source } from '../model/source.ts'
+import { source, target, definition, identity, type Definition, type Source } from '../model/source.ts'
 import { managed, type Projections } from './projections.ts'
 import { checkNative, registered, nativeType, type NativeType } from '../model/native-chart.ts'
 import { excelApproval, type ExcelApproval } from './approval.ts'
@@ -20,6 +20,7 @@ interface Chart { readonly name: string; readonly chartType: NativeType }
 const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('excel.insertChart'), request: identity, type: registered }),
   z.strictObject({ operation: z.literal('excel.bindRange'), request: identity, source }),
+  z.strictObject({ operation: z.literal('excel.relink'), request: identity, original: definition, target }),
   z.strictObject({ operation: z.literal('excel.detach'), request: identity, definition }),
 ])
 type Result = Chart | Definition | Source
@@ -104,16 +105,17 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         if (!parsed.success) return refuse('invalid', 'Check the Excel operation and arguments.')
         const action = parsed.data
         if (!approved(snapshot) || !writable() || !editChoices.includes(action.operation)) return refuse('not_allowed', 'Review this selection in an editable workbook.')
-        const instance = action.operation === 'excel.insertChart' ? undefined : action.operation === 'excel.bindRange' ? action.source.instance : action.definition.instance
+        const instance = action.operation === 'excel.insertChart' ? undefined : action.operation === 'excel.bindRange' ? action.source.instance
+          : action.operation === 'excel.relink' ? action.target.instance : action.definition.instance
         return editLease<Result>(provider, action, instance, async (live) => {
           const allowed = () => writable() && live()
           if (action.operation === 'excel.insertChart') return insert(allowed)(snapshot, action.type)
           const sources = excelSources(excel, bindings, allowed, approved, snapshot)
           if (action.operation === 'excel.detach') return sources.detach(action.definition)
-          const mapped = await sources.bind(snapshot, action.source)
+          const mapped = action.operation === 'excel.relink' ? await sources.copy(snapshot, action.original, action.target)
+            : await sources.bind(snapshot, action.source)
           return isRefusal(mapped) ? mapped : mapped.definition
         })
-
       },
     }
   } catch {

@@ -4,7 +4,7 @@ import type { Selection } from './selection.ts'
 
 export const identity = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/)
 const field = z.string().min(1).max(255).refine((name) => name.trim().length > 0)
-const target = z.strictObject({ instance: identity, chart: identity, binding: identity })
+export const target = z.strictObject({ instance: identity, chart: identity, binding: identity })
 export const source = target.extend({ key: field, values: z.array(field).min(1).max(255).readonly() })
 export const definition = source.extend({ schema: z.literal(1), revision: z.literal(1), sheet: z.string().min(1).max(255) }).readonly()
 export type Definition = z.infer<typeof definition>
@@ -19,10 +19,10 @@ export interface Mapped {
   readonly valueColumns: readonly number[]
 }
 
-export function cloned(original: Definition, copy: Target): Source | Refusal {
+export function cloned(original: Definition, copy: Target): { readonly prior: Definition; readonly source: Source } | Refusal {
   const before = definition.safeParse(original), next = target.safeParse(copy)
   if (!before.success || !next.success || original.chart === copy.chart || original.binding === copy.binding) return refuse('invalid', 'Choose new chart and binding IDs for the copy.')
-  return { ...next.data, key: before.data.key, values: before.data.values }
+  return { prior: before.data, source: { ...next.data, key: before.data.key, values: before.data.values } }
 }
 
 export function resolveSource(input: Source, snapshot: Selection): Definition | Refusal {

@@ -46,6 +46,18 @@ export function access(provider: HostProvider, editing: boolean) {
 }
 
 export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () => Promise<T | Refusal>, operations: ReadonlyMap<string, (source: T) => V | Refusal>): ReadLease<V> | Refusal {
+  const approved = new Map<string, (instance: string) => Promise<V | Refusal>>()
+  for (const [operation, project] of operations) {
+    approved.set(operation, async () => {
+      const result = await read()
+      if (isRefusal(result)) return unavailable()
+      return JSON.stringify(snapshot) === JSON.stringify(result) ? project(result) : refuse('changed_since', 'Review the updated selection.')
+    })
+  }
+  return approvedReads(provider, approved)
+}
+
+export function approvedReads<V>(provider: HostProvider, operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>): ReadLease<V> | Refusal {
   const permit = access(provider, false)
   if (isRefusal(permit)) return permit
   const { live, revoke } = permit
@@ -58,10 +70,8 @@ export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () =>
       if (!live()) return unavailable()
       const project = operations.get(operation)
       if (!project) return refuse('not_allowed', 'This operation was not approved.')
-      const result = await read().catch(unavailable)
+      const output = await project(permit.instance).catch(unavailable)
       if (!live()) return unavailable()
-      const output = isRefusal(result) ? unavailable()
-        : JSON.stringify(snapshot) === JSON.stringify(result) ? project(result) : refuse('changed_since', 'Review the updated selection.')
       if (isRefusal(output)) revoke()
       if (history.length === 100) history.shift()
       history.push({ operation, outcome: isRefusal(output) ? output.refused : 'read' })

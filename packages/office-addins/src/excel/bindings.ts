@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { cloned, definition, identity, mapSource, resolveSource, type Definition, type Mapped, type Source, type Target } from '../model/source.ts'
 import type { Selection } from '../model/selection.ts'
@@ -24,6 +26,7 @@ export interface Storage {
   }
 }
 export interface Sources {
+  readonly approveBindings: (provider: HostProvider, ids: unknown) => ReadLease<readonly Definition[]> | Refusal
   readonly canBind: boolean
   readonly bind: (preview: Selection, input: Source) => Promise<Mapped | Refusal>
   readonly copy: (preview: Selection, original: Definition, target: Target) => Promise<Mapped | Refusal>
@@ -31,6 +34,7 @@ export interface Sources {
   readonly detach: (expected: Definition) => Promise<Source | Refusal>
 }
 
+const page = z.array(identity).min(1).max(100).refine((ids) => new Set(ids).size === ids.length)
 const changed = () => refuse('changed_since', 'Review the workbook, source mapping and binding before continuing.')
 const denied = () => refuse('not_allowed', 'This workbook is read-only.')
 const unsupported = () => refuse('unsupported', 'Source bindings require ExcelApi 1.4 and workbook settings.')
@@ -77,7 +81,7 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
       return unavailable()
     }
   }
-  function bind(preview: Selection, input: Source) {
+  function bind(preview: Selection, input: Source, prior?: Definition) {
     return run<Mapped>(async (context) => {
       if (!writable()) return denied()
       if (!approved(preview)) return changed()
@@ -87,6 +91,10 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
       if (isRefusal(mapped)) return mapped
       const encoded = JSON.stringify(saved)
       if (encoded.length > 32768) return refuse('unsupported', 'Choose fewer columns for this mapping.')
+      if (prior) {
+        const previous = await resolve(context, prior.binding)
+        if (isRefusal(previous) || previous.state !== 'bound' || JSON.stringify(previous.saved) !== JSON.stringify(prior)) return changed()
+      }
       const slot = await resolve(context, saved.binding)
       if (isRefusal(slot)) return slot
       if (slot.state === 'bound' && JSON.stringify(slot.saved) !== encoded) return changed()
@@ -106,9 +114,33 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
   }
   return {
     canBind: supported, bind,
+    approveBindings(provider, ids) {
+      if (!supported) return unsupported()
+      const parsed = page.safeParse(ids)
+      if (!parsed.success) return refuse('invalid', 'Approve up to 100 distinct binding IDs.')
+      const list = (instance: string) => run<readonly Definition[]>(async (context) => {
+        const { settings, bindings } = context.workbook
+        if (!settings || !bindings) return unsupported()
+        const slots = parsed.data.map((id) => {
+          const record = settings.getItemOrNullObject(nameOf(id)), item = bindings.getItemOrNullObject(nameOf(id))
+          record.load('value')
+          item.load('type')
+          return { id, item, record }
+        })
+        await context.sync()
+        const matches: Definition[] = []
+        for (const { id, item, record } of slots) {
+          if (record.isNullObject || item.isNullObject || item.type !== 'Range') continue
+          const saved = parseDefinition(record.value)
+          if (!isRefusal(saved) && saved.instance === instance && saved.binding === id) matches.push(saved)
+        }
+        return matches
+      })
+      return approvedReads(provider, new Map([['excel.listBindings', list]]))
+    },
     async copy(preview, original, target) {
       const copy = cloned(original, target)
-      return isRefusal(copy) ? copy : bind(preview, copy)
+      return isRefusal(copy) ? copy : bind(preview, copy.source, copy.prior)
     },
     reopen(instance, binding) {
       return run<Mapped>(async (context) => {
