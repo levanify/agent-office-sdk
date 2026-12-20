@@ -35,9 +35,29 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(live.filter((one) => one.family === 'Lifecycle')).toHaveLength(14)
   const edits = live.filter((one) => one.family === 'Command')
   expect(edits.filter(one => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
-  expect(edits.filter((one) => !one.operation.startsWith('pdf.'))).toHaveLength(198)
+  const additions = [
+    'board.edit.arrangeFrames', 'board.edit.bindSheet', 'board.edit.setCalendar',
+    'board.edit.addBranch', 'board.edit.moveBranch', 'board.edit.addComment',
+    'board.edit.replyToComment', 'board.edit.editComment', 'board.edit.resolveComment',
+    'board.edit.deleteComment', 'board.edit.bindRecords', 'board.edit.setInkPoint',
+    'board.edit.drawStroke', 'board.edit.resizePicture', 'board.edit.insertPicture',
+    'board.edit.plotBoardTable', 'board.edit.resizeBoardRow', 'board.edit.setBoardCell',
+    'board.edit.setBoardTable', 'board.edit.insertDiagram', 'board.edit.importDiagram',
+    'board.edit.importFlow', 'board.edit.resizeLane', 'board.edit.styleFrame',
+    'board.edit.hideFrame', 'board.edit.stackFrame', 'board.edit.connectFrames',
+    'board.edit.reconnectFrames', 'records.edit.addComment', 'records.edit.replyToComment',
+    'records.edit.editComment', 'records.edit.resolveComment', 'records.edit.deleteComment',
+    'records.edit.moveRecord', 'records.edit.collapseRecord', 'records.edit.renameOption',
+    'records.edit.syncRecord', 'records.edit.createForm', 'records.edit.reviseForm',
+    'records.edit.submitForm', 'records.edit.createRelation', 'records.edit.setLinks',
+    'records.edit.setCalculations',
+  ]
+  const original = edits.filter(one => !additions.includes(one.operation))
+  expect(original).toHaveLength(200)
+  expect(original.filter((one) => !one.operation.startsWith('pdf.'))).toHaveLength(198)
+  expect(edits.filter(one => additions.includes(one.operation)).map(one => one.operation).sort()).toEqual(additions.sort())
   expect(edits.filter((one) => one.operation.startsWith('pdf.')).map((one) => one.operation).sort()).toEqual(['pdf.edit.setBookmarks', 'pdf.edit.setLinkTarget'])
-  expect(edits).toHaveLength(200)
+  expect(edits).toHaveLength(243)
   expect(drift(live, live)).toEqual([])
   expect(drift(live, live.slice(1)).join(' ')).toContain('missing')
   expect(drift(live.slice(1), live).join(' ')).toContain('removed')

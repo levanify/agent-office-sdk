@@ -10,6 +10,15 @@ import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, number
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ place: z.string(), text: z.string(), kind: z.string() })
 const run = (text: string, look = ''): string => `<w:r>${look}<w:t xml:space="preserve">${text}</w:t></w:r>`
+function tracePayload(reply: Readonly<Record<string, unknown>>) {
+  return JSON.stringify(reply)
+}
+it('P05 detects hidden trace values in payload fields even with matching transport identifiers [cap:ACTION-FETCH]', () => {
+  const envelope = { request: 'work88', seen: 'token88', generation: 'g88' }
+  expect(tracePayload({ ...envelope, sources: ['Seen 77'] })).not.toContain('88')
+  expect(tracePayload({ ...envelope, sources: [{ value: 88 }] })).toContain('88')
+  expect(tracePayload({ ...envelope, extra: 'Unseen 88' })).toContain('88')
+})
 describe('a document on the real server', () => {
   let place: Place, office: Office, acme: Company
   beforeAll(async () => {
@@ -170,7 +179,7 @@ describe('a document on the real server', () => {
     await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Seen', 77], ['Unseen', 88]] }])
     const id = await opened('Traced', `<w:p>${run('Seen is ')}</w:p><w:p>${run('Unseen is ', gone)}</w:p>`), reader = await joins(office, acme, 'rea', 'viewer')
     good(await send(acme.boss, id, await acme.boss.read(id), [{ edit: 'linkTo', at: 'paragraph 1', part: { from: 8, to: 8 }, artifact: source, address: 'Sheet1!B1' }, { edit: 'linkTo', at: 'paragraph 2', part: { from: 10, to: 10 }, artifact: source, address: 'Sheet1!B2' }]))
-    const trace = async (who: Caller): Promise<readonly boolean[]> => { const said = JSON.stringify(await who.do('fetch', { id, what: 'trace' })); return [said.includes('Sheet1!B1'), said.includes('Sheet1!B2'), said.includes('88')] }
+    const trace = async (who: Caller): Promise<readonly boolean[]> => { const said = tracePayload(await who.do('fetch', { id, what: 'trace' })); return [said.includes('Sheet1!B1'), said.includes('Sheet1!B2'), said.includes('88')] }
     expect(await trace(acme.boss)).toEqual([true, true, true])
     expect(await trace(reader)).toEqual([true, false, false])
   })
