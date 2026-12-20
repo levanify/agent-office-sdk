@@ -1,0 +1,53 @@
+{
+  "id": "ACTION-UNDO",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/ACTION-UNDO.md",
+  "sources": [
+    {
+      "path": "packages/react/src/in-chat/session/file-calls.ts",
+      "digest": "c459e6993a13772dd64befb093bf737ba10b7d69f33f5543f36aaa6518b3f105"
+    },
+    {
+      "path": "packages/react/src/in-chat/session/sending.ts",
+      "digest": "2085442708be201523e13d87eaf61bca6dc67c64a22d302663773d59d4a35b61"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/beside-chat/undo-retry.test.ts",
+      "title": "T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]",
+      "digest": "089daaf8fe25ef2a007145f8cc364d24147d2f87bd9d859b748a47adf3d3354e",
+      "covers": [
+        "behavior",
+        "agent",
+        "browser",
+        "editor",
+        "mcp",
+        "retry",
+        "undo",
+        "persist"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "c50aa2a6bbd41a800a6a90a68166f7196074424b",
+    "file": "packages/checks/src/beside-chat/undo-retry.test.ts",
+    "title": "T21 retries the identical undo after the MCP host loses its result [cap:ACTION-UNDO]",
+    "assertion": "AssertionError: expected false to be true // Object.is equality",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/undo-retry.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Embedded browser dropped the MCP undo result after commit, refreshed the workbook and retried identical arguments. One undo restored the original cell and history had three entries including setup.",
+  "limitations": "One live MCP session. Retry state does not survive page reload.",
+  "dependencies": [
+    "WORK-K1"
+  ],
+  "nextAction": "Extend coverage to a refused retry and access changes.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ]
+}

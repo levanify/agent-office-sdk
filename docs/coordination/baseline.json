@@ -1,0 +1,25 @@
+{
+  "revision": "4a7d7bcc2eba4851a5abef32dff72b49c044decf",
+  "inputs": {
+    "AGENTS.md": "134220e958b7e73fdd8001132540354d4e18fede31f59b4eb6837de21fb51e6e",
+    "docs/specs.md": "c4a3bbd18112f2abc439b732c92a0cb40a6cf5135f8afeb848e882618ec1a106",
+    "docs/capabilities.md": "a468e4c19a510253ebd9d2dd1fad0f2c637d64b23d0dab148d83253f1f30ff5b",
+    "docs/build-units.md": "3d1bea4be92cb27a6e6c4d04da837a4567c064cf6387d80a61c197fdf0d3ae24",
+    "docs/factory.md": "cd58b37f85ee81530704dc83cc3ca866282364c55b6e19070b7cbeaa26116644",
+    "docs/contracts.md": "07f360e501a10b4bbad8b042cf0194ba63a5e70422b36d8ec4f388a628f4c9e0",
+    "docs/status.md": "62d742cc643c233429ddea4beb58e9bdd85e5ce7ad4877976bed5f5be304b809",
+    "docs/known-gaps.md": "c3c04142dae967d680d292c79dc1c99a8766d66506e095c07fe33929331b4b54",
+    "docs/coverage/standard.md": "d9ae1c24f0894a8522e0f732195357347c45331936eb15c3eb9eaeabca929363",
+    "docs/coverage/expanded-plan.md": "d0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a",
+    "docs/coverage/specifications.json": "dd0d815ef63bb7415c8944e6cda87de5e8c35d0bd8e717a624c320a2c8d0a2d8",
+    "docs/coverage/claims.json": "3bf705508ca1abb278a5746cc92e53c539f2c3757bb7a667ef38852ea73c24a1",
+    "docs/coverage/verification.md": "00861be4073bc63ab469a6c6be404680bc692adec18a91f21e2a128cdd36edfa",
+    "docs/coverage/baseline.csv": "8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5",
+    "docs/coverage/progress.csv": "25e2da972bb32f5ef8348f7d3c59e9f07bf611b80f0e9333094288f9d4a3e79b",
+    "docs/coverage/charts.csv": "1d46bc036ecf700b1c7c98fea65c3cc102f4aaa25ce27beac993679638d2d9a7",
+    "docs/coverage/native-history.json": "fa1d77bbd5ead1ca9ed313667db50707025d0acddd77e6d02fb91965cd8e7f86",
+    "docs/coverage/case-history.json": "58e61c47b163c836fdf50d549d9acd0d838a7b2b4a19d58ac9a9df4c6d91fcf5",
+    "Agent-Office-Univer-implementation-plan.md": "d688bdc8d4ec945f4c26dade8dd3104d8a1f07262751da4f4352f5876a486728",
+    "Agent-Office-Decks-think-cell-charts.md": "d934fa4beb52b4733149e8684f319b89c11d61e54dde691eaab0d7b3d3d0a922"
+  }
+}

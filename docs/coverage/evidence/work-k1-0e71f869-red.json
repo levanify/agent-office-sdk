@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "0e71f86980a02c28ac305a0d21d9fc7eb1cfdf30",
+  "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1",
+  "fixture": "U08 settles the pending remote action when the client closes during backoff [cap:WORK-K1]",
+  "expected": "expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
+  "actual": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
+  "file": "packages/react/src/connection/call-lifetime.test.ts",
+  "title": "U08 settles the pending remote action when the client closes during backoff [cap:WORK-K1]"
+}

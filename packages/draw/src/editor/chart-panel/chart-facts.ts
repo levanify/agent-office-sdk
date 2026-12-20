@@ -3,6 +3,7 @@ import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { plainChartKinds } from '../../charts/change-kind.ts'
 import { openChart } from '../../charts/chart-files.ts'
+import { barSpacing } from '../../charts/chart-scales.ts'
 import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, Rows } from '../../charts/chart-spec.ts'
 import type { Chart } from '../../charts/chart.ts'
@@ -101,15 +102,16 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   if (opened === undefined) return undefined
   if (opened.kind === 'kept') return { ...nothing, why: opened.why }
   const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), names = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => plot.rows.labels.kind === 'none' ? String(i + 1) : labelTextsOf(plot.rows.labels, i, spec.from1904)), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
+  const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }
   return {
-    editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.gap : undefined,
+    editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: spacing?.gap,
     series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number), count = 'keys' in s ? s.keys.length : plot.kind === 'dots' ? 0 : plot.rows.keys.length
       const canFit = finance === undefined && (plot.kind === 'dots' ? !plot.sized : plot.kind === 'axes' && plot.groups.some((g) => g.stack === 'none' && g.series.some((line) => line.number === s.number)))
       const dots = 'keys' in s ? { dots: s.keys.map((_, index) => s.labels?.cells?.texts[index] ?? `(${said(s.x.values[index])}, ${said(s.y.values[index])})`) } : {}
       return { ...dots, analysis: analysisOf(s.kept, count), canFit, count, name: nameOf(s, i), kind, axis: on, smooth: s.smooth, ...labelLook(s.labels), ...lineLook(s, kind === 'line' || plot.kind === 'dots'), derived: derived.has(s.number), cells: cellsOf(s, cellsSaid) } }),
     axes: plot.kind === 'axes' || plot.kind === 'dots' ? { labels: axisFacts(plot.first.x), values: axisFacts(plot.first.y), ...(plot.kind === 'axes' && plot.second !== undefined ? { second_values: axisFacts(plot.second.y) } : {}) } : {},
     grid: gridOfChart(chart), totals: finance?.kind === 'bridge' ? finance.totals.map(row) : [], growth: finance?.kind === 'growth' ? { series: shownSeries(spec).findIndex((s) => s.number === finance.series) + 1, from: row(finance.fromRow), to: row(finance.toRow), periods: finance.periods } : undefined,
-    labelCells: rows?.labels.from === undefined ? undefined : cellsSaid(rows.labels.from), hole: plot.kind === 'rings' ? plot.hole : undefined, turned: plot.kind === 'rings' || plot.kind === 'pie' ? plot.turned : undefined, overlap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.overlap : undefined, points: names, linked: file.margin.links.some((l) => l.at === at || l.at.startsWith(`${at}/`)),
+    labelCells: rows?.labels.from === undefined ? undefined : cellsSaid(rows.labels.from), hole: plot.kind === 'rings' ? plot.hole : undefined, turned: plot.kind === 'rings' || plot.kind === 'pie' ? plot.turned : undefined, overlap: spacing?.overlap, points: names, linked: file.margin.links.some((l) => l.at === at || l.at.startsWith(`${at}/`)),
   }
 }

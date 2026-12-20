@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-INSPECT",
+  "kind": "red",
+  "build": "2b10e86109ce29a430ae43d241ad51d7f98473ad",
+  "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1",
+  "fixture": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+  "expected": "expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "actual": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+  "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]"
+}

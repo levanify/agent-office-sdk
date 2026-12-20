@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "red",
+  "build": "8a8cc6321ef849057ba6bcbcef751906fe09b09e",
+  "run": "section-red",
+  "fixture": "Enable global mirrored margins on a new document before testing rollback",
+  "expected": "refused: 'invalid'",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to not have property \"refused\"",
+  "file": "packages/checks/src/engines/section-settings.test.ts",
+  "title": "W05 keeps document-wide margins atomic through SDK history and DOCX export [cap:CMD-DOCUMENT-SET-SECTION]"
+}

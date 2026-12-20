@@ -1,0 +1,56 @@
+{
+  "id": "TC01",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC01.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/change-kind.ts",
+      "digest": "6e478137348210601b77ba783a88f7f596cf801067baeaa986632ab5969622cf"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/bar-orientation.test.ts",
+      "title": "H05 keeps spacing and signed series when rotating or reselecting columns and bars [cap:TC01]",
+      "covers": [
+        "behavior",
+        "persist",
+        "undo",
+        "retry",
+        "import",
+        "export"
+      ],
+      "digest": "1fcfface8447df436669468f675ec79491d5d91bad24bee88b43808818abe360"
+    },
+    {
+      "file": "packages/checks/src/charts/bar-orientation.test.ts",
+      "title": "H09 preserves native omissions on rotation and changes overlap only when stacking changes [cap:TC01]",
+      "covers": [
+        "behavior",
+        "import",
+        "export"
+      ],
+      "digest": "1fcfface8447df436669468f675ec79491d5d91bad24bee88b43808818abe360"
+    }
+  ],
+  "redCommit": "a0ecc3cfb7db264df07ca3f0420ad068f373dee4",
+  "assertion": "Rotating replaced gap 23 with 50 or 80. Reselecting reset overlap -40 to 0 or -5. Omitted native settings became explicit.",
+  "build": "4bbbe5ff3b486d1a1714533a337b3e8e7aa3deb5",
+  "command": "node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts --maxWorkers=1",
+  "results": "2 failed before, 2 passed after. Focused lint and server types passed. Logs in .local/evidence/TC01-{red,green,static}.log",
+  "artifactEvidence": "PPTX import after orientation change preserved negative and positive values, series numbers and settings for one and two series. Stacking changed overlap to 100 while keeping gap 15.",
+  "limitations": [
+    "No independent native, SDK, transport, editor or benchmark result",
+    "Sorting, segment aggregation, totals, refresh and actual redo still open"
+  ],
+  "dependencies": [
+    "Main runs integrated gates, native Office and benchmarks"
+  ],
+  "nextAction": "Integrate and run native round trips and remaining TC01 workflows",
+  "regressionRun": {
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/documents/charts-in-documents.test.ts --maxWorkers=1",
+    "passed": 100,
+    "failed": 0,
+    "log": ".local/evidence/rotation-green.log"
+  }
+}

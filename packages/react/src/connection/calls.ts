@@ -58,7 +58,10 @@ export class Calls {
     return this.read(await this.#fitting(action, input, connection), reply)
   }
   async send(asked: Asked): Promise<Answered> {
-    const identity = this.#identity, still = (): void => { if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile') }
+    const identity = this.#identity, still = (): void => {
+      if (!this.#life.open) throw new Failure('closed', 'This client has closed')
+      if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile')
+    }
     const ask = async (): Promise<Answered> => { still(); const answer = await this.#door.ask(asked); still(); return answer }
     const answer = await this.#checked(await this.#tried(ask))
     return { ...answer, text: async () => { const text = await answer.text(); still(); return text }, bytes: async () => { const bytes = await answer.bytes(); still(); return bytes } }
@@ -71,7 +74,7 @@ export class Calls {
         return undefined
       })
       if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return answer
-      await new Promise<void>((go) => { this.#life.after(pause, go) })
+      await new Promise<void>((go) => { this.#life.after(pause, this.#life.until(go)) })
     }
     return ask()
   }
