@@ -9,13 +9,13 @@ function done<T>(value: T | Refusal): T {
   return value
 }
 const stream = (body: string, attrs = ''): string => `<< /Length ${body.length} ${attrs} >>\nstream\n${body}\nendstream`
-function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid', rotation = 90): Uint8Array {
+function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid', rotation = 90, first = '0 0 1 rg 10 20 30 40 re f', resources = '<< >>'): Uint8Array {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count 2 /Kids [${kids}] /MediaBox [0 0 200 100] >>`,
     '<< /Type /Page /Parent 2 0 R /Contents 6 0 R /Resources << /XObject << /Scan 7 0 R >> >> >>',
-    `<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate ${rotation} /Resources << >> /Contents 5 0 R >>`,
-    stream('0 0 1 rg 10 20 30 40 re f'),
+    `<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate ${rotation} /Resources ${resources} /Contents 5 0 R >>`,
+    stream(first),
     stream(second),
     stream(image, '/Type /XObject /Subtype /Image /Filter /DCTDecode /Width 12 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8'),
   ]
@@ -127,4 +127,24 @@ it('L09 refuses invalid navigation before changing the current view [cap:PD-03]'
   expect(pdf.navigate({ page: 0, zoom: 1 })).toHaveProperty('refused', 'invalid')
   expect(pdf.navigate({ page: 1, zoom: 1, position: { x: 1, y: 50 }, anchor: { x: 5, y: 5 } })).toHaveProperty('refused', 'invalid')
   expect(done(pdf.navigate({ page: 1, zoom: 1 }))).toEqual(first)
+})
+const face = '<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /FirstChar 65 /LastChar 68 /Widths [600 500 400 700] /FontDescriptor << /Type /FontDescriptor /FontName /Helvetica /Ascent 800 /Descent -200 >> >> >> >>'
+const lettering = 'BT /F1 10 Tf 40 40 Td (AB) Tj (CD) Tj 0 20 Td (ABCD) Tj ET'
+const searchable = (first = lettering, fonts = face) => done(openPdf(fixture('', undefined, undefined, undefined, 90, first, fonts)))
+it('L09 finds a word across PDF runs with rotated per-glyph bounds in stable order [cap:PD-04]', () => {
+  const pdf = searchable(), matches = done(pdf.search({ query: 'bc' }))
+  expect(matches).toHaveLength(2)
+  expect(matches[0]).toEqual({ page: 1, id: '4 0 R', text: 'BC', quads: [[28, 36, 28, 41, 18, 41, 18, 36], [28, 41, 28, 45, 18, 45, 18, 41]] })
+  expect(matches[1]?.quads[0]).toEqual([48, 36, 48, 41, 38, 41, 38, 36])
+  expect(done(pdf.search({ query: 'BC', first: 1, last: 1, caseSensitive: true }))).toEqual(matches)
+  expect(done(pdf.search({ query: 'bc', caseSensitive: true }))).toEqual([])
+  expect(done(pdf.search({ query: 'DA' }))).toEqual([])
+  expect(done(pdf.search({ query: 'BC', first: 2 }))).toEqual([])
+  expect(done(searchable('BT /F1 10 Tf 40 40 Td (AA) Tj ET').search({ query: 'BC' }))).toEqual([])
+})
+it('L09 refuses malformed search ranges and unsupported font mapping without guessing positions [cap:PD-04]', () => {
+  const pdf = searchable()
+  for (const request of [{ query: '' }, { query: 'A', first: 2, last: 1 }, { query: 'A', last: 3 }, { query: 'A', first: 0 }]) expect(pdf.search(request)).toHaveProperty('refused', 'invalid')
+  expect(searchable(lettering, face.replace('/WinAnsiEncoding', '/Custom')).search({ query: 'AB' })).toHaveProperty('refused', 'unsupported')
+  expect(searchable('BT /F1 10 Tf 40 40 Td (AZ) Tj ET').search({ query: 'A' })).toHaveProperty('refused', 'unsupported')
 })
