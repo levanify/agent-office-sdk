@@ -1,3 +1,4 @@
+import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
 import { isRefusal, LocalSession, refuse, type CellFind, type FilterView, type DuplicateKeys, type SplitFields, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
@@ -50,6 +51,16 @@ export class WorkbookSession<Edit extends RawEdit> {
   }
   pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
     return this.#session.reader === undefined ? closed() : rowsBehind(this.#session.reader, this.revision, address, page)
+  }
+  namedFunctions(): readonly NamedFunction[] | Refusal {
+    const book = this.#session.reader
+    return book === undefined ? closed() : namedFunctions(book)
+  }
+  readonly importFunction = (source: WorkbookSession<Edit>, name: string, options: FunctionImport = {}): WorkbookEvent | Refusal => {
+    const from = source.#session.reader, into = this.#session.reader
+    if (from === undefined || into === undefined) return closed()
+    const edit = functionToImport(from, into, name, options)
+    return isRefusal(edit) ? edit : this.#session.applyBatch([edit])
   }
   scenarios(): readonly ScenarioInfo[] | Refusal {
     if (this.#session.reader === undefined) return closed()

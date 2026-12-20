@@ -13,15 +13,17 @@ const most = 300
 function NameForm({ view, initialName, onDone }: Open & { readonly initialName: DefinedName | undefined; readonly onDone: () => void }): ReactNode {
   const edit = useEditAsOpened(view)
   const sheetName = usePart(view.followers, 'state', () => view.sheet.name), [text, setText] = useState(initialName?.name ?? ''), [means, setMeans] = useState(() => (initialName === undefined ? `=${fixedAddressOf(view.sheet, currentPick(view.state.choice))}` : `=${writeFormula(loadFormula(initialName.means), { book: view.book, sheet: view.sheet }).replace(/^=/, '')}`)), [own, setOwn] = useState(false)
+  const collision = useRead(view.host, ({ reader }) => initialName === undefined && reader.names.some((entry) => entry.sheet === (own ? view.sheet.id : undefined) && entry.name.toLowerCase() === text.trim().toLowerCase()))
   const save = (): void => {
     const scope = initialName === undefined ? (own ? { sheet: sheetName } : {}) : scopeOf(view, initialName)
-    if (edit([setName(text.trim(), means.trim(), scope)], initialName === undefined ? `Name cells ${text}` : `Change the name ${text}`)) onDone()
+    if (edit([setName(text.trim(), means.trim(), initialName === undefined ? { ...scope, onConflict: 'refuse' } : scope)], initialName === undefined ? `Name cells ${text}` : `Change the name ${text}`)) onDone()
   }
   return <Part title={initialName === undefined ? 'New name' : `Change ${initialName.name}`}>
     {initialName === undefined ? <Entry says="Name" value={text} hint="Growth" onChange={setText} /> : <p>{initialName.name}</p>}
+    {collision ? <p role="status">That name is in use. Choose another name or change the existing definition.</p> : null}
     <Entry says="Cells or formula" value={means} onChange={setMeans} />
     {initialName === undefined ? <Tick says={`Only on ${sheetName}`} on={own} onTurn={setOwn} /> : null}
-    <div className="ao-panel-buttons"><Press says="Cancel" look="plain" onPress={onDone} /><Press says={initialName === undefined ? 'Add' : 'Save'} look="main" off={text.trim() === '' || means.trim() === ''} onPress={save} /></div>
+    <div className="ao-panel-buttons"><Press says="Cancel" look="plain" onPress={onDone} /><Press says={initialName === undefined ? 'Add' : 'Save'} look="main" off={collision || text.trim() === '' || means.trim() === ''} onPress={save} /></div>
   </Part>
 }
 export function NamesPanel({ view }: Open): ReactNode {

@@ -1,3 +1,4 @@
+export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
 import { defineType, type EditCommand } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
 import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'

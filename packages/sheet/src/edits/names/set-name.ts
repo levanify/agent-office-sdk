@@ -29,10 +29,10 @@ function withName(book: WorkbookReader, { name, sheet, means, note }: Named): re
 
 export const setName = defineEdit<WorkbookReader, Workbook>()({
   name: 'setName', version: 1, role: 'editor', says: 'Give cells, a number or a formula a name, or register a typed workbook function',
-  input: z.strictObject({ signature: signatureOf.optional(), name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
-  stored: record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
+  input: z.strictObject({ onConflict: z.enum(['refuse', 'replace']).optional(), signature: signatureOf.optional(), name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
+  stored: record({ createOnly: z.literal(true).optional(), name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
-  resolve: (book, { name, means: source, sheet, note, signature }, { later }) => {
+  resolve: (book, { name, means: source, sheet, note, signature, onConflict }, { later }) => {
     if (signature !== undefined) {
       if (sheet !== undefined) return refuse('invalid', 'Register a function for the entire workbook')
       if (book.names.some((n) => n.name.toLowerCase() === name.toLowerCase())) return refuse('name_taken', 'That function version exists. Use another version')
@@ -47,9 +47,10 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(formula)) return formula
     if (wrong !== undefined) return wrong
     const parts = formula.parts.map((p) => (typeof p === 'string' ? p : { ...p, sheet: p.sheet ?? home, ...(address ? { fixed: { fromRow: true, toRow: true, fromColumn: true, toColumn: true } } : {}) }))
-    return { name: words(name), means: storeFormula({ ...formula, parts }), ...(id === undefined ? {} : { sheet: id }), ...(note === undefined ? {} : { note: words(note) }) }
+    return { ...(onConflict === 'refuse' ? { createOnly: true as const } : {}), name: words(name), means: storeFormula({ ...formula, parts }), ...(id === undefined ? {} : { sheet: id }), ...(note === undefined ? {} : { note: words(note) }) }
   },
-  check: (book, { name, sheet }) => {
+  check: (book, { name, sheet, createOnly }) => {
+    if (createOnly === true && findName(book, name, sheet) !== undefined) return refuse('name_taken', 'Choose a different name or explicitly replace this definition')
     if (sheet !== undefined && book.sheet(sheet) === undefined) return missing('That sheet')
     const bad = whyBadName(name)
     return bad !== undefined ? saysNo(bad) : tableNames(book).some((t) => t.toLowerCase() === name.toLowerCase()) ? refuse('name_taken', `There is a table called ${name} already. Choose another name`) : undefined
