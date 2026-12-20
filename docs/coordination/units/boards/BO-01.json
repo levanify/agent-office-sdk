@@ -1,0 +1,83 @@
+{
+  "id": "BO-01",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/BO-01.md",
+  "sources": [
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "6c73cd4675f886f1922d21e7d995a284a9681288d514df13cb70d25a47b9682d"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "2bf2ec1d3837621157345e5249642c74e1413efc56ccb791673991025f036994"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "1d78cd460b1f11d0f5d1e6402a629f8715b9b4eb6e00e7f5b4ef7f20c6759c5b"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/board/src/model/viewport.test.ts",
+      "title": "R01 keeps distant geometry fixed through anchored zoom and pan [cap:BO-01]",
+      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "covers": [
+        "behavior"
+      ]
+    },
+    {
+      "file": "packages/board/src/model/viewport.test.ts",
+      "title": "A09 refuses nonfinite and degenerate camera operations [cap:BO-01]",
+      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/board/src/model/viewport.test.ts",
+      "title": "T01 returns only intersecting world bounds in paint order across distant tiles [cap:BO-01]",
+      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "covers": [
+        "behavior",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/board/src/model/viewport.test.ts",
+      "title": "A09 rejects pixel data that would silently coerce to a number [cap:BO-01]",
+      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "043b3ad678206b6c296be7e993399ecd779bacba",
+  "assertion": "Expected invalid refusal, pan accepted a string distance",
+  "additionalFailures": [
+    {
+      "commit": "b3cdc43b0c704fc13d63843ed9b75ca91024f40c",
+      "failure": "Missing public entry point before implementation, assertions not reached"
+    }
+  ],
+  "results": {
+    "build": "9e067bf89374cb96212d003682df0eb27ba48781",
+    "passed": 4,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ]
+  },
+  "artifactEvidence": "4096 synthetic bounding boxes compared to a linear scan at three centers",
+  "limitations": "Engine only. No provider, browser or transport verification.",
+  "dependencies": [
+    "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Wire saved frame bounds to editor gestures"
+}

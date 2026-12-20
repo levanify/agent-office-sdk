@@ -1,0 +1,70 @@
+{
+  "id": "RT-01",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-01.md",
+  "sources": [
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "db7520c7e00d3a4059dc960ab0b3dc938d11521cad3629dd68aad8427b3b2853"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "e3366b91c186282e9fb776b75259fd76ec49a2605ae468541fc3061290001d98"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/model/contact.test.ts",
+      "title": "F09 preserves contact display and separates typed values from text [cap:RT-01]",
+      "digest": "adb2f1a0133364c4ff8731e865050aea3248fc640f5e2c23708ebb9732d0d1c2",
+      "covers": [
+        "behavior"
+      ]
+    },
+    {
+      "file": "packages/table/src/model/contact.test.ts",
+      "title": "A09 refuses ambiguous schema and malformed contact assignments atomically [cap:RT-01]",
+      "digest": "adb2f1a0133364c4ff8731e865050aea3248fc640f5e2c23708ebb9732d0d1c2",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/table/src/model/contact.test.ts",
+      "title": "A09 refuses missing URL hosts and unbalanced phone groups [cap:RT-01]",
+      "digest": "adb2f1a0133364c4ff8731e865050aea3248fc640f5e2c23708ebb9732d0d1c2",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "043b3ad678206b6c296be7e993399ecd779bacba",
+  "assertion": "Expected invalid refusal, row accepted an unbalanced telephone group",
+  "additionalFailures": [
+    {
+      "commit": "8da875497acf5fd1824efa1f8120b174360dbf8d",
+      "failure": "Missing public entry point before implementation, assertions not reached"
+    }
+  ],
+  "results": {
+    "build": "9e067bf89374cb96212d003682df0eb27ba48781",
+    "passed": 3,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ]
+  },
+  "artifactEvidence": "Synthetic mixed row, null and empty text and malformed assignments",
+  "limitations": "Engine only. No provider, browser or transport verification.",
+  "dependencies": [
+    "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Persist schema and record writes through core"
+}
