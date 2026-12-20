@@ -69,23 +69,23 @@
   ],
   "next": "Measure memory and latency on the full corpus after integration.",
   "regression": {
-    "build": "bd2cc472ac2cbb00167c3d30eebac53586eca8ae",
+    "build": "9c68918ada8f522cb154c180e7e0d466999a9679",
     "updatedFiles": [
       {
         "file": "packages/pdf/src/public.ts",
-        "digest": "0f9508378518723aa9f4fa2ef967cecf29f320cefc54a1742a633b1620054c56"
+        "digest": "114643862fd712b74012d70238c05ed97f99257e82cc4b729bebf12802f5aab3"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+        "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc"
       }
     ],
     "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."

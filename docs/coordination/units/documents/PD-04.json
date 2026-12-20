@@ -1,0 +1,75 @@
+{
+  "id": "PD-04",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-04.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/file/content.ts",
+      "digest": "242c08f43aa9a07a274956e5182e83c9a84d7e2ed9cdc756842637a757447b46"
+    },
+    {
+      "path": "packages/pdf/src/file/images.ts",
+      "digest": "07592daba2e81991826c7f2fd10dcbb966e55a59909eba307822bfd11cdbca72"
+    },
+    {
+      "path": "packages/pdf/src/file/letters.ts",
+      "digest": "1e7434289a56528c9fd4c88e0e0578d2319c06353425fc85827959e0dfae853a"
+    },
+    {
+      "path": "packages/pdf/src/file/objects.ts",
+      "digest": "755c6f63a20ebea28eef8e5d5da44cff1d71c879a433ec803f8aa648a85e4464"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "114643862fd712b74012d70238c05ed97f99257e82cc4b729bebf12802f5aab3"
+    },
+    {
+      "path": "packages/pdf/src/read/search.ts",
+      "digest": "00625b8b5351c6445df5089d59cf2a3b2cfb2c87491ce48ab5c1f3068e2c889f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 finds a word across PDF runs with rotated per-glyph bounds in stable order [cap:PD-04]",
+      "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "boundary",
+        "regression",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses malformed search ranges and unsupported font mapping without guessing positions [cap:PD-04]",
+      "digest": "3e158b7e7e420eab9fe757304d4ecbb351dc3e8c24a6a5f2e6eaebc6a5b1f5dc",
+      "covers": [
+        "behavior",
+        "sdk",
+        "boundary",
+        "invalid"
+      ]
+    }
+  ],
+  "redCommit": "ba7427b8a85a92c300e495a5b5f552482833cbeb",
+  "assertion": "2 failed because the opened PDF had no search method. 8 existing reader cases passed.",
+  "build": "9c68918ada8f522cb154c180e7e0d466999a9679",
+  "results": [
+    "10/10 PDF cases passed",
+    "Scoped TypeScript passed. 17 import-map and 11 known-place lint findings pending central package registration."
+  ],
+  "artifacts": [
+    "Two-page classic PDF with a 90 degree crop and adjacent (AB) and (CD) text operators returned two BC matches in order. First B quad [28,36,28,41,18,41,18,36], second [48,36,48,41,38,41,38,36].",
+    "Case sensitive lower-case query and second-page query returned zero matches. Custom encoding and missing glyph widths refused."
+  ],
+  "limitations": [
+    "Per-request indexing of plain horizontal ASCII Type 1 WinAnsi runs with explicit widths and descriptor metrics only. No mixed text/graphics, compressed or complex scripts, text painting, OCR, selection UI or browser proof.",
+    "Full checks, native comparison, permission and transport checks, performance pending."
+  ],
+  "dependencies": [
+    "Main to register PDF package and aggregate evidence. Platform to register search and enforce authorization at host boundary."
+  ],
+  "next": "Exercise actual host search and selection once registered. Extend text mapping and painting together."
+}
