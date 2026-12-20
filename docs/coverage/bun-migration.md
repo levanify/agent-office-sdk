@@ -124,3 +124,7 @@ Remaining work includes native server and database integration, per-worker enfor
 ### M07 — isolate high-memory cases
 
 Replaying the 32-file access group with one-second process-tree sampling passed 239 cases and reached 3,811 MiB during the large-file cases. Running that suite alone passed all nine and reached 2,422 MiB. A second peak of 3,373 MiB occurred in the slow-pattern suite. Start these two files in individual processes, each with one worker, with no concurrent test group. Preserve caller-selected files, sorted order, timeouts, report checks and the 32-file cap. Verify distinct process IDs before, during and after the isolated cases, failure propagation and the same 239-case inventory. Measure with the same one-second sampler.
+
+The initial process isolation replay retained exactly 239 cases in 32 files. At one-second intervals, sampled time above 2 GiB fell from about 37 seconds to one. The sampled peak increased from 3,811 to 4,090 MiB. Two isolated repeats at roughly 100 ms intervals recorded peaks of 4,005 and 3,870 MiB. The initial isolated reading of 2,422 MiB was an underestimate. Preserve the separate processes to avoid overlap and retained memory. The short peak remains a performance hold. Do not reduce the test data or thresholds.
+
+Worker budgets must be integers from one through six, including when only one file is requested. Reject invalid values before reducing concurrency to the number of files in a group.
