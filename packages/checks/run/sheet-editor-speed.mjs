@@ -46,8 +46,11 @@ async function rest() {
     await page.run("openFixture('small')"); await pause(1_000)
     await page.run('{ globalThis.drawn = 0; const pen = CanvasRenderingContext2D.prototype, { fillRect } = pen; pen.fillRect = function (...box) { globalThis.drawn++; return fillRect.apply(this, box) } }')
     const work = async () => { const now = async () => (await page.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value, before = await now(), drawn = await page.run('globalThis.drawn'); await pause(4_000); return { ms: (await now() - before) * 250, drawn: await page.run('globalThis.drawn') - drawn } }
-    const press = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }) }, says = ({ ms, drawn }) => `${ms.toFixed(1)} ms of work in a second, ${drawn} things drawn`
-    await press(500, 400); await pause(600); const chosen = await work(); test(chosen.ms < 5 && chosen.drawn === 0, `A chosen cell: ${says(chosen)}`)
+    const says = ({ ms, drawn }) => `${ms.toFixed(1)} ms of work in a second, ${drawn} things drawn`
+    await page.run(`document.querySelector('input[aria-label="Go to a cell or a name"]').focus()`)
+    await page.send('Input.insertText', { text: 'E13' })
+    for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await pause(600); const chosen = await work(); test(await page.run("document.activeElement.getAttribute('aria-label')") === 'Cell E13' && chosen.ms < 5 && chosen.drawn === 0, `A chosen cell: ${says(chosen)}`)
     await page.run(`globalThis.host.others([{ id: 'u_ben', name: 'Ben', colour: '#b45309', connection: 'c_2', place: globalThis.host.lastHere }])`); await pause(3_600); const company = await work(); test(company.ms < 5 && company.drawn === 0, `Somebody else is here and does nothing: ${says(company)}`)
     await page.send('Input.insertText', { text: '7' }); await pause(600); const caret = await work(); test(await page.run("document.activeElement.value") === '7' && caret.ms < 5 && caret.drawn === 0, `A caret that blinks in a cell: ${says(caret)}`)
     for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
