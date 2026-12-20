@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
+      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/covar.ts",
@@ -113,7 +113,7 @@
     "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
     "log": ".local/evidence/bivariate-red.log"
   },
-  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
+  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
   "results": [
     "15 failures at ce6d42ae and 15 passes with the same command after implementation.",
     "884 focused tests passed. Scoped lint and server types passed."

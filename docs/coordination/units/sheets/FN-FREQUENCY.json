@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
+      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/frequency.ts",
@@ -118,7 +118,7 @@
     "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
     "log": ".local/evidence/modes-red.log"
   },
-  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
+  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
   "results": [
     "Ten failures at 4b44b001 and ten passes on the same command after implementation.",
     "874 focused tests passed. Scoped lint and server types passed."

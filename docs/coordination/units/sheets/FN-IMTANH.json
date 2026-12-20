@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
+      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
     },
     {
       "path": "packages/sheet/src/formulas/extensions/imtanh.ts",
@@ -109,7 +109,7 @@
     "digest": "f71c995d38bd23d2773d09e100aba4bd28a5e20243275acaed1b00da2e5d2760",
     "log": ".local/evidence/complex-red.log"
   },
-  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
+  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
   "results": [
     "Seven failures at the dedicated test commit. All seven passed on the same command after implementation."
   ],

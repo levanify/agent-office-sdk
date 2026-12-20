@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
+      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
     },
     {
       "path": "packages/sheet/src/formulas/maths/arabic.ts",
@@ -109,7 +109,7 @@
     "log": ".local/evidence/roman-red.log",
     "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878"
   },
-  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
+  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
   "results": [
     "Six failures at the dedicated test commit. All six passed on the same command after implementation."
   ],

@@ -1,0 +1,170 @@
+{
+  "id": "FN-BETADIST",
+  "specification": "docs/coordination/units/sheets/FN-BETADIST.md",
+  "specificationDigest": "8712f0a10fafc41ceab3bb6d101d6441d454529669b636a582d4335efede5ee0",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "ae836ac86b50719de5c1b29108a10a1b27c731f170db1b7fd2f98845d3cde3b4"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "e1515cb3c4911655f0f4375ea618e87586f4490c491b2af55699ec4c3a35e526"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/betadist.ts",
+      "digest": "615add991891d5d501595432eb9b59f2490d7b13e2bebd004783f99f8bd6e26f"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "2791a71bc9bc313e10c03c3ca25eaa2ef4f2ebdcaef951f94b2b2b6555217985"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma-probability.ts",
+      "digest": "0a033a960d63b329f500db4f444542035fb48424d71e9b18257c04062f24984a"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma.ts",
+      "digest": "ef73620d79d1f6156d993bd322c38ff451a35271bf1b267509af5df8a3b89b9e"
+    },
+    {
+      "path": "packages/sheet/src/calculator/beta-examples.data.ts",
+      "digest": "963ee56be4950eaf0531aa70ca0782af2966cc27961d108e5aa26037defd8ada"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/beta-round-trip.test.ts",
+      "digest": "fb670a949f48920c68df586e01143c92663f7ad0653aa006925823e8364f204a",
+      "title": "N05 reopens beta densities and probabilities from a separate XLSX copy [cap:FN-BETA_DIST] [cap:FN-BETADIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/beta-round-trip.test.ts",
+      "digest": "fb670a949f48920c68df586e01143c92663f7ad0653aa006925823e8364f204a",
+      "title": "N05 T16 deduplicates concurrent beta distribution edits across clients [cap:FN-BETA_DIST] [cap:FN-BETADIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+      "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
+      "title": "N05 compares BETADIST with finite binomial sums and analytic beta references [cap:FN-BETADIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+      "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
+      "title": "N05 checks beta curve boundaries and custom intervals [cap:FN-BETA_DIST] [cap:FN-BETADIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+      "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
+      "title": "N12 recalculates beta curves across endpoints and invalid bounds [cap:FN-BETA_DIST] [cap:FN-BETADIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "953bc78ecc4cfab8f867a95afb7906b91d528174",
+    "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+    "title": "N05 compares BETADIST with finite binomial sums and analytic beta references [cap:FN-BETADIST]",
+    "assertion": "AssertionError: BETADIST(0.5,2,3): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-curves.test.ts packages/checks/src/server/beta-round-trip.test.ts --maxWorkers=1",
+    "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
+    "log": ".local/evidence/beta-red.log"
+  },
+  "build": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7",
+  "results": [
+    "Six failures at 953bc78e. All six passed on the same command after implementation.",
+    "873 focused tests passed. Scoped lint and server types passed.",
+    "All six cases passed again after sharing the near-center logarithmic series with the gamma family."
+  ],
+  "artifacts": [
+    "21 observations per spelling with both cumulative and density results for the modern function. Integer shapes use exact rational binomial sums, symmetric values and factorial ratios. Half-shapes use the arcsine and square root identities. The continued fraction is independent of those references.",
+    "Workbook XML keeps the legacy name and prefixes the modern function. A separate copy recalculates on edits, undo and redo. HTTP and MCP check capability permissions and concurrent retries on the imported copy."
+  ],
+  "logs": [
+    ".local/evidence/beta-red.log",
+    ".local/evidence/beta-green.log",
+    ".local/evidence/beta-regression.log",
+    ".local/evidence/beta-lint.log",
+    ".local/evidence/beta-types.log",
+    ".local/evidence/beta-data.py",
+    ".local/evidence/beta-final.log"
+  ],
+  "limitations": [
+    "Native comparisons pending at density singularities, extreme bounds and large shapes. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "953bc78ecc4cfab8f867a95afb7906b91d528174",
+      "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+      "title": "N05 compares BETADIST with finite binomial sums and analytic beta references [cap:FN-BETADIST]",
+      "assertion": "AssertionError: BETADIST(0.5,2,3): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-curves.test.ts packages/checks/src/server/beta-round-trip.test.ts --maxWorkers=1",
+      "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
+      "log": ".local/evidence/beta-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 873,
+    "logs": [
+      ".local/evidence/beta-regression.log",
+      ".local/evidence/beta-lint.log",
+      ".local/evidence/beta-types.log"
+    ]
+  },
+  "implementationBuild": "7020912f5c2a5b9d1c8f5ff6f1e549d14e85b5c7"
+}
