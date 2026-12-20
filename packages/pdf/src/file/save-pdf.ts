@@ -1,4 +1,5 @@
 import { isRefusal, type Refusal } from '@office/core'
+import { importedRuns } from './imported-runs.ts'
 import { textObjects, type TextPages } from './text-boxes.ts'
 import type { Stories } from '../model/text-box.ts'
 import type { Layer } from '../model/layers.ts'
@@ -11,18 +12,19 @@ import type { Sheet } from './page-tree.ts'
 
 const ascii = (text: string): Uint8Array => Uint8Array.from(text, (c) => c.charCodeAt(0))
 
-function retained(value: Value, limit: number, reserved: ReadonlySet<string>): boolean {
+function retained(value: Value, limit: number, reserved: ReadonlySet<string>, seen: (id: string) => void): boolean {
   if (typeof value === 'object') {
     const items = value.kind === 'array' ? value.items : [...value.fields.values()]
-    return items.every((item) => retained(item, limit, reserved))
+    return items.every((item) => retained(item, limit, reserved, seen))
   }
   const id = reference(value)
   if (id === undefined) return true
+  seen(id)
   const n = Number.parseInt(id, 10)
   return !reserved.has(id) && n > 0 && n <= limit && id === `${n} 0 R`
 }
 
-export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, pages: readonly Sheet[], text: TextPages): readonly Uint8Array[] | Refusal {
+export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, pages: readonly Sheet[], text: TextPages) {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const limit = file.count - removed.size
@@ -34,7 +36,8 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     if (page !== undefined && stream !== undefined && text.stories.has(id)) owners.set(page.id, stream)
   }
   const reserved = new Set(owners.values())
-  const bodies: Uint8Array[] = []
+  const bodies: Uint8Array[] = [], references = new Map<string, number>()
+  const seen = (id: string): void => { references.set(id, (references.get(id) ?? 0) + 1) }
   let remaining = file.bytes.length
   for (let i = 1; i <= limit; i++) {
     const ref = `${i} 0 R`, object = file.resolve(ref)
@@ -45,11 +48,11 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     for (const [key, value] of object.fields) {
       if (ref === file.root && key === '/Outlines') continue
       if (key === '/Contents' && owners.get(ref) === value) continue
-      if (!retained(value, limit, reserved)) return unsupported()
+      if (!retained(value, limit, reserved, seen)) return unsupported()
     }
     bodies.push(raw)
   }
-  return bodies
+  return { bodies, ...importedRuns(pages, file.resolve, text, references) }
 }
 
 export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[], text: TextPages, stories: Stories): Uint8Array | Refusal {

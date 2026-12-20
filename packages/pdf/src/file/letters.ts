@@ -1,14 +1,14 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { commands } from './content.ts'
 import { pageImages } from './images.ts'
-import { dictionary, invalid, unsupported, type Resolve, type Value } from './objects.ts'
+import { dictionary, invalid, unsupported, type Dictionary, type Resolve, type Value } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 
 export interface Glyph { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number }
 interface Line { readonly text: string; readonly glyphs: readonly Glyph[] }
-interface Metrics { readonly widths: readonly Value[]; readonly first: number; readonly ascent: number; readonly descent: number }
+interface Metrics { readonly font: Dictionary; readonly descriptor: Dictionary; readonly widths: readonly Value[]; readonly first: number; readonly ascent: number; readonly descent: number }
 
-function metrics(sheet: Sheet, resolve: Resolve, name: string): Metrics | Refusal {
+export function metrics(sheet: Sheet, resolve: Resolve, name: string): Metrics | Refusal {
   const resources = dictionary(sheet.resources, resolve)
   if (isRefusal(resources)) return resources
   const fonts = dictionary(resources.get('/Font'), resolve)
@@ -22,7 +22,7 @@ function metrics(sheet: Sheet, resolve: Resolve, name: string): Metrics | Refusa
   if (isRefusal(descriptor)) return descriptor
   const ascent = descriptor.get('/Ascent'), descent = descriptor.get('/Descent')
   if (typeof ascent !== 'number' || typeof descent !== 'number' || ascent <= 0 || ascent > 10000 || descent > 0 || descent < -10000) return unsupported()
-  return { widths: widths.items, first, ascent, descent }
+  return { font, descriptor, widths: widths.items, first, ascent, descent }
 }
 
 export function letters(sheet: Sheet, resolve: Resolve, body: string, budget: number): readonly Line[] | Refusal {

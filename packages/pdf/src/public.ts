@@ -1,5 +1,6 @@
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
+import type { EditText, ImportedRun } from './model/imported-run.ts'
 import type { SetTextStyle } from './model/text-style.ts'
 import { textBoxes, type TextBox, type SetTextBounds, type SetTextBox } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
@@ -17,7 +18,7 @@ import { renderPage, type PageRequest, type Rendition } from './layout/render-pa
 import { previews, type Thumbnail } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type { SetTextBounds, SetTextStyle, TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
+export type { EditText, ImportedRun, SetTextBounds, SetTextStyle, TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 export interface PdfReader {
   readonly textBoxes: () => readonly TextBox[]
   readonly layers: () => readonly Layer[]

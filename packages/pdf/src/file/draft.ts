@@ -1,4 +1,7 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { editText } from '../edits/text/edit-text.ts'
+import { editableText, EditText, RunUpdate, type RunId, type Literal, type ImportedRun, type RunWriter } from '../model/imported-run.ts'
+import { replaceStreams } from './imported-runs.ts'
 import { setTextBounds } from '../edits/text/set-text-bounds.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
 import { SetTextStyle } from '../model/text-style.ts'
@@ -20,8 +23,11 @@ import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
-type Writer = TextWriter & LayerWriter & LinkWriter & OutlineWriter
+type Writer = RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
 export interface PdfDraft {
+  readonly editableText: () => readonly ImportedRun[]
+  readonly editableTextLimited: boolean
+  readonly editText: (request: EditText) => number | Refusal
   readonly textBoxes: () => readonly TextBox[]
   readonly setTextBounds: (request: SetTextBounds) => number | Refusal
   readonly setTextStyle: (request: SetTextStyle) => number | Refusal
@@ -45,8 +51,9 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   }
   const data = readOutline(file, pages)
   if (isRefusal(data)) return data
-  const bodies = baseObjects(file, data.objects, pages, text)
-  if (isRefusal(bodies)) return bodies
+  const source = baseObjects(file, data.objects, pages, text)
+  if (isRefusal(source)) return source
+  const { bodies, runs, limited } = source, changes = new Map<RunId, Literal>()
   const { targets, slots } = text, stories = new Map(text.stories)
   const initial = Outline.parse(data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })))
   let outline = initial, revision = 0
@@ -56,7 +63,11 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   const state: Writer = {
     get layers() { return layers },
     changeLayer: (update) => { layers = updated(layers, update) },
-    targets, links, slots, stories,
+    targets, links, slots, stories, runs, changes,
+    rewrite: ({ runId, after }) => {
+      if (runs.get(runId)?.text === after) changes.delete(runId)
+      else changes.set(runId, after)
+    },
     changeBox: ({ id, after }) => {
       if (after === null) stories.delete(id)
       else stories.set(id, after)
@@ -88,7 +99,7 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   function travel(redo: boolean): number | Refusal {
     const from = redo ? future : past, to = redo ? past : future, step = from.at(-1)
     if (step === undefined) return refuse('invalid', 'There is no such change')
-    const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox].find((candidate) => candidate.name === step.edit)
+    const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox, editText].find((candidate) => candidate.name === step.edit)
     if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
     const prepared = edit.confirm(state, step.recorded)
     if (isRefusal(prepared)) return prepared
@@ -99,6 +110,17 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     return ++revision
   }
   return {
+    editableText: () => editableText(state),
+    editableTextLimited: limited,
+    editText: (request) => {
+      const parsed = EditText.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a run, text range, replacement and revision')
+      const { revision: base, ...change } = parsed.data
+      const ready = editText.prepare(state, change, context)
+      if (isRefusal(ready)) return ready
+      const { before, after } = RunUpdate.parse(ready.recorded)
+      return apply(ready, base, before === after)
+    },
     textBoxes: () => textBoxes(state),
     setTextBounds: (request) => {
       const parsed = SetTextBounds.safeParse(request)
@@ -156,7 +178,8 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
         return layer !== undefined && item.id === layer.id && matches(item, layer)
       })
       const unchanged = stories.size === text.stories.size && [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
-      return unchanged && original && same(initial, outline) && changed.length === 0 ? file.bytes.slice() : savePdf(file, pages, bodies, bookmarks(), changed, groups, layers, text, stories)
+      if (unchanged && original && same(initial, outline) && changed.length === 0 && changes.size === 0) return file.bytes.slice()
+      return savePdf(file, pages, replaceStreams(bodies, runs, changes), bookmarks(), changed, groups, layers, text, stories)
     },
   }
 }
