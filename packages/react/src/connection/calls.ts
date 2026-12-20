@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { actions, refuse, type ActionName } from '@office/core'
-import type { Lifetime } from '@office/draw/editor'
+import { Lifetime } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
@@ -36,16 +36,21 @@ export class Calls {
   readonly #life: Lifetime
   readonly #signedOut: (why: string | undefined) => void
   #generation: string | undefined
-  #identity = 0
+  #identity = new Lifetime()
   #server: Promise<Described | undefined> | undefined
   constructor(door: Door, life: Lifetime, signedOut: (why: string | undefined) => void) {
     this.#door = door
     this.#life = life
+    life.until(() => { this.#identity.close() })
     this.#signedOut = signedOut
   }
   get generation(): string | undefined { return this.#generation }
   heardGeneration(generation: string): void { this.#generation = generation }
-  forgetPerson(): void { this.#identity++; this.#server = undefined }
+  forgetPerson(): void {
+    this.#identity.close()
+    this.#identity = new Lifetime()
+    this.#server = undefined
+  }
   readonly freshChangeId = (): string => `${this.#generation ?? 'g1'}-${freshId()}`
 
   async act<Name extends ActionName>(name: Name, input: InputOf<Name>, connection?: string): Promise<ReplyOf<Name>> {
@@ -57,17 +62,34 @@ export class Calls {
     if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
     return this.read(await this.#fitting(action, input, connection), reply)
   }
-  #still(identity: number): void {
-    if (!this.#life.open) throw new Failure('closed', 'This client has closed')
-    if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile')
+  #ended(): Failure {
+    return this.#life.open ? new Failure('someone_else', 'Somebody else signed in on this page meanwhile') : new Failure('closed', 'This client has closed')
+  }
+  #still(identity: Lifetime): void {
+    if (!this.#life.open || !identity.open) throw this.#ended()
+  }
+  caller() {
+    const identity = this.#identity, check = () => { this.#still(identity) }
+    const wait = async <T>(start: () => Promise<T>): Promise<T> => {
+      check()
+      const { promise, resolve, reject } = Promise.withResolvers<T>()
+      const release = identity.until(() => { if (!identity.open) reject(this.#ended()) })
+      try {
+        void start().then(resolve, reject)
+        const result = await promise
+        check()
+        return result
+      } finally { release() }
+    }
+    return { check, wait }
   }
   async send(asked: Asked): Promise<Answered> {
-    const identity = this.#identity, still = () => { this.#still(identity) }
-    const ask = async (): Promise<Answered> => { still(); const answer = await this.#door.ask(asked); still(); return answer }
-    const answer = await this.#checked(await this.#tried(ask), identity)
-    return { ...answer, text: async () => { const text = await answer.text(); still(); return text }, bytes: async () => { const bytes = await answer.bytes(); still(); return bytes } }
+    const identity = this.#identity, { check, wait } = this.caller()
+    const answer = await this.#tried(() => wait(() => this.#door.ask(asked)), identity)
+    check()
+    return this.#checked({ ...answer, text: () => wait(() => answer.text()), bytes: () => wait(() => answer.bytes()) }, identity)
   }
-  async #tried(ask: () => Promise<Answered>): Promise<Answered> {
+  async #tried(ask: () => Promise<Answered>, identity: Lifetime): Promise<Answered> {
     for (const pause of pauses) {
       const answer = await ask().catch((error: unknown) => {
         const failure = failureFrom(error)
@@ -75,7 +97,7 @@ export class Calls {
         return undefined
       })
       if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return answer
-      await new Promise<void>((go) => { this.#life.after(pause, this.#life.until(go)) })
+      await new Promise<void>((go) => { identity.after(pause, identity.until(go)) })
     }
     return ask()
   }
@@ -97,14 +119,14 @@ export class Calls {
       return ask(fits)
     }
   }
-  async #described(identity: number): Promise<Described | undefined> {
+  async #described(identity: Lifetime): Promise<Described | undefined> {
     try { return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described) } catch (error) {
       if (!(error instanceof Failure)) throw error
       if (identity === this.#identity) this.#server = undefined
       return undefined
     }
   }
-  async #checked(answer: Answered, identity: number): Promise<Answered> {
+  async #checked(answer: Answered, identity: Lifetime): Promise<Answered> {
     if (answer.status >= 200 && answer.status < 300) return answer
     const text = await answer.text()
     this.#still(identity)

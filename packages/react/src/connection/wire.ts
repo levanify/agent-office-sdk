@@ -29,8 +29,14 @@ export class Wire {
   readonly edits = async (id: string): Promise<ReadonlySet<string>> => new Set((await this.calls.act('fetch', { id, what: 'edits' })).edits?.map(({ name }) => name))
   readonly font = async (file: string): Promise<Uint8Array> => (await this.calls.send({ method: 'GET', path: `/fonts/${encodeURIComponent(file)}` })).bytes()
   readonly sendFile = async (file: Chosen, into?: string): Promise<string> => {
+    const { check, wait } = this.calls.caller()
     const { uploadId, url, arrived } = await this.calls.act('upload', { name: file.name, size: file.size, ...(into === undefined ? {} : { in: into }) })
-    if (!arrived && url !== undefined) await (await this.calls.send({ method: 'PUT', path: url, body: await file.bytes(), type: 'application/octet-stream' })).bytes()
+    if (!arrived && url !== undefined) {
+      const body = await wait(() => file.bytes())
+      check()
+      await (await this.calls.send({ method: 'PUT', path: url, body, type: 'application/octet-stream' })).bytes()
+    }
+    check()
     return uploadId
   }
 }
