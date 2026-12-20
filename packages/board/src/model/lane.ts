@@ -30,6 +30,7 @@ function resized(first: Frame, second: Frame, edit: Divider) {
 export function checkLane(state: BoardReader, edit: Divider) {
   const first = state.frames.get(edit.id), second = state.frames.get(edit.other)
   if (first === undefined || second === undefined) return refuse('deleted', 'Choose existing lanes')
+  if (first.artwork !== undefined || second.artwork !== undefined) return invalidLane()
   const parents = ancestry(state, first.parent)
   if (isRefusal(parents)) return parents
   if (first.locked || second.locked || parents.some(p => p.locked)) return refuse('locked', 'Unlock the lanes and pool before resizing')

@@ -1,3 +1,4 @@
+import { segments } from './media.ts'
 import { isRefusal, record, refuse } from '@office/core'
 import { layoutText, plainParagraph, shapePath, type FontBook } from '@office/draw'
 import { bytesOfText, element, writeXml, type Element } from '@office/ooxml'
@@ -29,6 +30,16 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
       width: paint.right - paint.left, height: paint.bottom - paint.top,
     })
     definitions.push(element('clipPath', { id: item.id }, [clip]))
+    const art = item.artwork
+    if (art !== undefined) {
+      const rendered = art.kind === 'picture' ? [element('image', {
+        href: 'data:' + art.type + ';base64,' + art.data, width: item.width, height: item.height,
+      })] : segments(art.samples, art.width, art.colour).map(part => element('path', {
+        d: part.path, fill: 'none', stroke: part.stroke.colour, 'stroke-width': part.stroke.width, 'stroke-linecap': 'round',
+      }))
+      contents.push(element('g', { transform: translated(item.x - x, item.y - y), 'clip-path': 'url(#' + item.id + ')' }, rendered))
+      continue
+    }
     const paths = shape.paths.map(outline => element('path', { d: outline.path, fill, stroke: '#44566c' }))
     const font = { family: 'Arial', bold, italic }
     const paragraphs = item.label.split(/\r\n?|\n/).map(text => plainParagraph([{ font, colour, size, text }], { align: 'center' }))

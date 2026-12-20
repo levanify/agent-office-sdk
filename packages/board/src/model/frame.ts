@@ -1,3 +1,4 @@
+import { artwork, fits } from './media.ts'
 import { matrix } from './matrix.ts'
 import { binding } from './binding.ts'
 import { compatible, entity } from './semantic.ts'
@@ -15,7 +16,8 @@ export const position = record({ parent: objectId.nullable(), x: distance, y: di
 export const frame = record({
   id: objectId, parent: objectId.nullable(), x: distance, y: distance,
   width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(), style: style.optional(), entity: entity.optional(), binding: binding.optional(), matrix: matrix.optional(),
-})
+  artwork: artwork.optional(),
+}).refine(f => fits(f.artwork, f.width, f.height))
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
 export interface BoardReader { readonly edges: ReadonlyMap<Connector['id'], Connector>; readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }

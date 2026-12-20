@@ -1,10 +1,11 @@
+import { artwork, fits } from './media.ts'
 import { matrix, type Matrix } from './matrix.ts'
 import { binding } from './binding.ts'
 import { divider, applyLane, checkLane, laneTouches } from './lane.ts'
 import { style } from './style.ts'
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ancestry, frame, siblings, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
+import { ancestry, extent, frame, siblings, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
 import { objectId } from './spatial-index.ts'
 
 export const create = record({ kind: z.literal('create'), item: frame })
@@ -16,7 +17,10 @@ export const stack = record({ kind: z.literal('stack'), id: objectId, before: li
 export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
 export const rebind = record({ kind: z.literal('binding'), id: objectId, before: binding.nullable(), after: binding.nullable() })
 export const replaceTable = record({ kind: z.literal('matrix'), id: objectId, before: matrix.nullable(), after: matrix.nullable() })
-export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
+const dimensions = record({ width: extent, height: extent })
+export const resize = record({ kind: z.literal('size'), id: objectId, before: dimensions, after: dimensions })
+export const redraw = record({ kind: z.literal('artwork'), id: objectId, before: artwork, after: artwork })
+export const change = z.discriminatedUnion('kind', [resize, redraw, divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
 export type Change = z.output<typeof change>
 export function tableChange(state: BoardReader, id: string, transform: (before: Matrix | undefined) => z.input<typeof matrix> | undefined) {
   const key = objectId.safeParse(id)
@@ -65,6 +69,21 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'size': {
+      if (item.width !== edit.before.width || item.height !== edit.before.height) return stale()
+      const offset = origin(chain)
+      if (item.artwork?.kind !== 'picture' || !fits(item.artwork, edit.after.width, edit.after.height) ||
+        subtreeSize(state, { ...item, ...edit.after }, offset.x + item.x, offset.y + item.y) === undefined) {
+        return refuse('invalid', 'Use a representable size with the original picture proportions')
+      }
+      break
+    }
+    case 'artwork':
+      if (edit.before.kind !== 'ink' || edit.after.kind !== 'ink' || !fits(edit.after, item.width, item.height)) {
+        return refuse('invalid', 'Keep a nonempty stroke inside its bounds')
+      }
+      if (JSON.stringify(item.artwork) !== JSON.stringify(edit.before)) return stale()
+      break
     case 'matrix':
     case 'binding':
     case 'style':
@@ -93,6 +112,7 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
   if (edit.kind === 'divider') return laneTouches(state, edit)
   if ('item' in edit) return [{ writes: placeFrom(edit.item.id), what: 'existence' }]
   const touches: Touch[] = []
+  if (edit.kind === 'size') touches.push({ uses: placeFrom(edit.id + '/position'), what: 'content' })
   if (edit.kind === 'stack') {
     for (const key of edit.before) touches.push({ writes: placeFrom(key + '/stack'), what: 'content' }, { uses: placeFrom(key + '/parent'), what: 'content' })
   }
@@ -101,7 +121,7 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
     let id = start
     while (id !== undefined && id !== null && !parents.has(id)) {
       parents.add(id)
-      const dependency = edit.kind === 'position' ? '/position' : '/parent'
+      const dependency = edit.kind === 'position' || edit.kind === 'size' ? '/position' : '/parent'
       touches.push({ uses: placeFrom(id + dependency), what: 'content' }, { uses: placeFrom(id + '/locked'), what: 'content' })
       id = state.frames.get(id)?.parent
     }
@@ -138,7 +158,7 @@ export function applyFrame(state: Board, edit: Change): Change {
     state.put(frame.parse(edit.after ? { ...rest, hidden: true } : rest))
     return { ...edit, before: edit.after, after: edit.before }
   }
-  const patch = edit.kind === 'position' ? edit.after : { [edit.kind]: edit.after }
+  const patch = edit.kind === 'position' || edit.kind === 'size' ? edit.after : { [edit.kind]: edit.after }
   state.put(Object.freeze({ ...item, ...patch }))
   return change.parse({ ...edit, before: edit.after, after: edit.before })
 }
