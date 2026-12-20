@@ -37,7 +37,7 @@
     },
     {
       "path": "packages/table/src/edits/records/set-field.ts",
-      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+      "digest": "ccc1319f48badf9dd3a156aa428ea5a1baeb56a9d08469bc772bf0173d92cec3"
     },
     {
       "path": "packages/table/src/edits/relations/create-relation.ts",
@@ -73,11 +73,11 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "7fa7ca0d41e465f1a1d3ffe1ea85b24b5888dfec5169170f0e0383e118c904fe"
+      "digest": "8155e2ce523b8f74fbf29d8466d820f7277be1b7626d1280e44f7fbd5870c5e1"
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
+      "digest": "b3983432278f930d42d95503999ad1fc50a0973fbb86f6316018ef13169f26d9"
     },
     {
       "path": "packages/table/src/model/form.ts",
@@ -105,7 +105,7 @@
     },
     {
       "path": "packages/table/src/model/scalar.ts",
-      "digest": "818ff5b29571f2b15fb2050cc42ed1b5adaced395fdea29e5462ba65ea2c317f"
+      "digest": "3f2aba387ab14aed332ed1aa3ae07d9a064a15af1d932e016589591268e54be6"
     },
     {
       "path": "packages/table/src/model/sync.ts",
@@ -150,18 +150,17 @@
   "redCommit": "e992af8a4dcfa248fdd7e138ec5d7c612962e753",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
+    "build": "191b00dd6c0b751bfbc93f528e6c30b6351a9579",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
-      "large benchmarks",
-      "Repeat package lint after main corrections land"
+      "large benchmarks"
     ],
-    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
-    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
+    "structural": "passed focused package lint",
+    "oxlint": "passed type-aware"
   },
   "artifactEvidence": "Fresh grant callback over a two-table saved base. Tested revocation, role rejection, filtered lookup, totals and selected-column CSV.",
   "limitations": "The caller must be bound by an authorized host to one session. No HTTP, browser, tenant service, history or MCP checks.",

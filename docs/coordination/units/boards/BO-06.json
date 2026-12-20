@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "7e1523547a30dab6e9fe8ac0aaebce7356842dd39ae93f6c332f170a8376b743"
+      "digest": "9bb98f9be4fdd695bc9e667a3d4769d637dbd0da46b2dc9a05b82e4f1d29d042"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+      "digest": "9feae9d7b48d1360385ab86c5eef9d3475d43fded5bf614c603d0d47eddf618b"
     },
     {
       "path": "packages/board/src/public.ts",
@@ -176,25 +176,25 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
+    "build": "191b00dd6c0b751bfbc93f528e6c30b6351a9579",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
-      "large benchmarks",
-      "Repeat package lint after main corrections land"
+      "large benchmarks"
     ],
-    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
-    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
+    "structural": "passed focused package lint",
+    "oxlint": "passed type-aware"
   },
   "artifactEvidence": "Synthetic nested frames, core session replay, in-memory here and people messages. Version 1 snapshot checked independently of camera.",
   "limitations": "Frame and arrow subset. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
   "dependencies": [
     "Main to verify board lockfile and aggregate partial evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
-    "Neutral sheet and chart projections for interop"
+    "Neutral sheet and chart projections for interop",
+    "Main to register @office/draw workspace:* in board lockfile importer"
   ],
   "next": "Wire local interaction to authorized board hosts and connect shape drawing and routing.",
   "red": [
