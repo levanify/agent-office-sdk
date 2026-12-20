@@ -1,6 +1,10 @@
 import { openPdf } from '../public.ts'
 
 export function physicalPage(unit: number, text = false, literal = false, link = false) {
+  return openPdf(pageBytes(unit, text, literal, link))
+}
+
+export function pageBytes(unit: number, text: boolean, literal: boolean, link: boolean) {
   const body = text ? 'BT /F1 10 Tf 30 40 Td (A) Tj (B) Tj ET' : '1 0 0 rg 10 20 20 10 re f'
   const font = '<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /FirstChar 65 /LastChar 66 /Widths [600 500] /FontDescriptor << /Type /FontDescriptor /FontName /Helvetica /Ascent 800 /Descent -200 >> >> >> >>'
   const objects = [
@@ -19,5 +23,5 @@ export function physicalPage(unit: number, text = false, literal = false, link =
   }
   const size = objects.length + 1
   pdf += `xref\n0 ${size}\n${offsets}trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${pdf.length}\n%%EOF\n`
-  return openPdf(Uint8Array.from(pdf, (c) => c.charCodeAt(0)))
+  return Uint8Array.from(pdf, (c) => c.charCodeAt(0))
 }
