@@ -6,7 +6,7 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. No
 
 ## Expanded verification
 
-The [release record](coverage/verification.md) separates the original 241 capabilities, the 406-feature audit and the expanded registry. The new gate checks 1,433 entries including formula identifiers, commands, variants, host work and enterprise obligations. The current evidence is partial. Run `pnpm check` for development checks and `pnpm ready customers --run --all` for the release decision.
+The [release record](coverage/verification.md) separates the original 241 capabilities, the 406-feature audit and the expanded registry. The new gate checks 1,434 entries including formula identifiers, commands, variants, host work and enterprise obligations. The current evidence is partial. Run `pnpm check` for development checks and `pnpm ready customers --run --all` for the release decision.
 
 ## Expanded build on 20 December
 

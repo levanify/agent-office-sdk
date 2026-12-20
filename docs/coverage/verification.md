@@ -8,7 +8,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | SH-61, SH-55 and SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
+| Benchmark and additional | 281 + 125 | SH-01, SH-02, SH-49, SH-50, SH-51, SH-52, SH-53, SH-54, SH-55, SH-56, SH-61, SL-32 have direct partial case links. Review other rows against the diary and the current implementation. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
@@ -17,7 +17,7 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 | Add-in and companion | 49 | Host workflows, commands, prototypes and XL01 through XL07. |
 | Registered edits | 189 | Spreadsheet 76, document 58 and deck 55. All have named cases. |
 | Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
-| Local SDK notifications and font measurement | 2 | SDK-LOCAL-EVENTS and DRAW-FONT-METRICS track focused corrections separately from their parents. |
+| Local SDK sessions and font measurement | 3 | SDK-LOCAL-EVENTS, SDK-LOCAL-BATCH and DRAW-FONT-METRICS track focused corrections separately from their parents. |
 | Other | 78 | 60 work packages, six route contracts, four chat workflows and eight reliability gates. |
 
 ## Reproduction and evidence
@@ -58,4 +58,21 @@ At 1a61ea5 the factory accepted a cached report for another revision and a run w
 
 At 737bb24 growing WebAssembly memory between font table lookups detached a borrowed view. The fix at af15533 finishes reading each table before asking for the next. All 20 tests in four files passed, including the affected suite and comparisons with three bundled fonts.
 
-The latest register contains 501 partial claims, 1,014 linked cases and 932 unassessed entries. All 1,433 entries are on hold. Each case link names a capability and test, so the link count is not a count of unique tests. The local report lists outstanding IDs individually.
+The register at 8ff8c5a contained 501 partial claims, 1,014 linked cases and 932 unassessed entries. All 1,433 entries are on hold. Each case link names a capability and test, so the link count is not a count of unique tests. The local report lists outstanding IDs individually.
+
+
+## Local SDK and formula verification
+
+On da80872 the full check passed rules, types, lint and gap checks. It passed 6,804 of 6,805 cases. The hidden-tab case recorded 788.7 ms of work per second with zero draws. All seven checks passed in the separate rerun with 0.9 ms per second and no hidden draws. The original limit remains below 5 ms. The isolated run cannot establish the cause of the spike. The local Apple silicon package passed its consumer run, 70 smoke checks, 21 restore checks and five guide checks.
+
+The service refused 1,001 edits while the local SDK committed them. The SDK now checks the same batch schema. Hosts can use editAt to require the revision they inspected. The focused 27-case run included 1,000 accepted edits, one undo, a stale retry, an invalid member, redo after refusal, disposal, reopening and both agent transports.
+
+All 14 engineering conversions failed on missing results and the SDK and server refused the new formulas. A synthetic workbook evaluated in LibreOffice matched 215 of 215 expected values after using the Office compatibility prefix on BASE and DECIMAL. The 753 focused tests included each signed format, invalid digits, output widths, error propagation, XLSX reopening, undo, redo and retries between HTTP and MCP. Native Excel and browser qualification are outstanding.
+
+The factory now separates passing linked tests from complete coverage and reports the missing stages and children of each ID. It rejected an unsuccessful report after a valid structural audit. The 32 focused factory cases passed. The command map attaches 123 registered edits to 114 product features through 191 dependencies. These associations cannot award a passing result to the parent.
+
+The SH-01 and SH-02 worksheet cases passed. They exercised reference updates, retained handles, removal, reopening and undo. All 45 tests in the pivot batch passed, including independent regrouping after seeded changes, shared caches, drill-through, linked filtering, date buckets and agent operations. Eighteen cases were linked to seven feature IDs. The desktop Excel validation hold remains.
+
+An initial SDK and browser review ran all 56 cases successfully but teardown of the embedded chat timed out. The complete rerun passed including teardown at the unchanged limit. The mapped cases cover local sessions, provider discovery, workspace mounting, keyboard behavior and a narrow host. Remote SDK lifecycle, extension registration, localization, assistive technology and mobile work remain open.
+
+The register now has 529 partial mappings with 1,112 case links. Of the 1,434 entries, 905 are unassessed. All are on hold. There are 313 partial formula mappings out of 529. Use the per-ID JSON report for the missing surfaces, evidence and dependencies. Next check the remaining K1 host and service operations, K2 provider negotiation and implementation gaps under each partially mapped product ID. Keep the native sample and owner gates independent.
