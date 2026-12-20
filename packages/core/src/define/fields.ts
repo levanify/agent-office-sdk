@@ -54,6 +54,11 @@ export const cell = giving({
   error: z.string().optional(),
   formula: z.string().optional(),
 }).meta(forms('state', { empty: [], typed: ['value/error', 'runs?'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?']))
+export const cellFind = taking({
+  text: z.string().min(1).max(10_000), inside: z.enum(['value', 'shown', 'formula']),
+  matchCase: z.boolean().optional(), wholeCell: z.boolean().optional(),
+})
+export type CellFind = z.infer<typeof cellFind>
 export type CellReply = z.infer<typeof cell>
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
