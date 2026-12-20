@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "46e0b652b282cce8d769710595b44f49e04e7821272a7b82a287bc07e45e275f"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",

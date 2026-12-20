@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "46e0b652b282cce8d769710595b44f49e04e7821272a7b82a287bc07e45e275f"
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
@@ -41,6 +41,28 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/geometry.test.ts",
+      "title": "H03 refuses an address, dimension or sheet change while fetching values in the second batch [cap:XL01]",
+      "digest": "c4645fd21bf67d4df190585b713b308409609248ff86cc4fc3686f4338be95e5",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "boundary",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/geometry.test.ts",
+      "title": "H01 blocks chart creation after an equal-sized range moves and accepts a new review [cap:XL01]",
+      "digest": "c4645fd21bf67d4df190585b713b308409609248ff86cc4fc3686f4338be95e5",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "retry",
+        "regression"
+      ]
+    },
     {
       "file": "packages/office-addins/src/excel/pane.test.ts",
       "title": "H01 opens the Excel manifest and inserts a chart from a local preview [cap:XL01]",
@@ -103,12 +125,13 @@
     }
   ],
   "results": {
-    "passed": 6,
+    "passed": 8,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "Confirmed address, dimensions, row, column, worksheet ID and name in the same two range batches. An equal-sized move blocked creation until a new review. Synthetic host applies only requested fields.",
     "Closing the Excel pane during validation prevented the delayed native chart request in an isolated synthetic browser session.",
     "Vite production build opened from manifest URL via intercepted Chrome requests. Synthetic Mac host returned Sales!A1:B2, $42 and Chart 7. No external requests.",
     "XML well-formedness via xmllint. Focused strict TypeScript and Oxlint passed."
@@ -134,6 +157,10 @@
     "run": "XL01-race-red"
   },
   "redHistory": [
+    {
+      "commit": "b184f630af117b687c53c37eaa26093dcd8e5fbe",
+      "assertion": "AssertionError: expected { name: 'Chart', …(1) } to match object { refused: 'changed_since' }"
+    },
     {
       "commit": "1b882335ebeb05f678686f60f674d809d1f70664",
       "assertion": "AssertionError: expected no writes on pane closure. Received ColumnClustered."
