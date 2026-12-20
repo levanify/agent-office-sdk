@@ -93,5 +93,39 @@
   "dependencies": [
     "Main to register layer, workspace dependencies, new edits and aggregate proof. Platform to bind role and revisions to authenticated sessions."
   ],
-  "next": "Extend outline import and exercise host-level conflicting edits and named destinations."
+  "next": "Extend outline import and exercise host-level conflicting edits and named destinations.",
+  "regression": {
+    "build": "4e3971c734639e5a95b35d50aa391f79337ff70a",
+    "updatedFiles": [
+      {
+        "file": "packages/pdf/src/file/draft.ts",
+        "digest": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b"
+      },
+      {
+        "file": "packages/pdf/src/file/save-pdf.ts",
+        "digest": "95a654ac59c42b7c1921ba179d885fbd635d6379b17762545d898674185a87a1"
+      },
+      {
+        "file": "packages/pdf/src/model/outline.ts",
+        "digest": "9128395a87dd43e49b6fb05b27ffe1273e1bba09ae60807ccb6367849e1a9d03"
+      },
+      {
+        "file": "packages/pdf/src/public.ts",
+        "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+      }
+    ],
+    "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
+  }
 }

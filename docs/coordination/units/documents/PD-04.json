@@ -73,7 +73,7 @@
   ],
   "next": "Exercise actual host search and selection once registered. Extend text mapping and painting together.",
   "regression": {
-    "build": "ae652665f26e049f6b27fc9913b1613a81bc92e2",
+    "build": "4e3971c734639e5a95b35d50aa391f79337ff70a",
     "updatedFiles": [
       {
         "file": "packages/pdf/src/file/objects.ts",
@@ -81,15 +81,15 @@
       },
       {
         "file": "packages/pdf/src/public.ts",
-        "digest": "d68fc9fe1a966ceb1e616953f31765dde27cc2e5ddf3d7f92e0fd62f1287e9b8"
+        "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
+        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
       },
       {
         "file": "packages/pdf/src/file/open-pdf.test.ts",
-        "digest": "cabaa21626d9470bc78902743ed331f40dcd198dc09859202e7e030afad22fdc"
+        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
       }
     ],
     "result": "All PDF reader cases passed on this revision. Original first failure and original digests retained."
