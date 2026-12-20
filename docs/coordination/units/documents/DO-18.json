@@ -1,0 +1,80 @@
+{
+  "id": "DO-18",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-18.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/page-panel.tsx",
+      "digest": "84c1e18e11fd107c0d0a2d2ec9bf7ab21229f6baffb6e31089ece3c8dfe3e843"
+    },
+    {
+      "path": "packages/doc/src/edits/sections/set-section.ts",
+      "digest": "49eb56975080da6798ec57603cee8adad47df6b286d6b5583c87f22602fc79e6"
+    },
+    {
+      "path": "packages/doc/src/layout/paginate.ts",
+      "digest": "c0f5c8c648a9b9f1e3223a4bd781014603b960f1575ffd765bfaa821b3f14a98"
+    },
+    {
+      "path": "packages/doc/src/model/measures.ts",
+      "digest": "ce225d30f53281f224fbbc65275df3606975749625d8b25fd664849e6b98448a"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/facing-pages.test.ts",
+      "title": "W05 places imported mirrored margins by physical page across a numbering restart [cap:DO-18]",
+      "digest": "a237899f1822cf66e66b92fe68c5d67321077a2d7bb14d4fe30f35255962f557",
+      "covers": [
+        "behavior",
+        "regression",
+        "import",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/facing-pages.test.ts",
+      "title": "W05 keeps section distances independent through mirror, undo, redo and DOCX reopen [cap:DO-18]",
+      "digest": "a237899f1822cf66e66b92fe68c5d67321077a2d7bb14d4fe30f35255962f557",
+      "covers": [
+        "behavior",
+        "sdk",
+        "persist",
+        "import",
+        "export",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/facing-pages.test.ts",
+      "title": "W05 refuses a section-local mirror switch or impossible margins atomically [cap:DO-18]",
+      "digest": "a237899f1822cf66e66b92fe68c5d67321077a2d7bb14d4fe30f35255962f557",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
+  "assertion": "2 failed, 1 passed. Imported second page body and header x=90 instead of 30. The SDK refused unknown mirror.",
+  "build": "b3583c4c8b10a7b7790fe5787d496f34efd1c132",
+  "results": [
+    "3/3 focused",
+    "32/32 with pages and editing",
+    "server and browser types, focused lint passed"
+  ],
+  "artifacts": [
+    "DOCX word/settings.xml one w:mirrorMargins, second w:pgMar left=1800 right=600 twips",
+    "Physical body and header origins 60,30,90 pt across displayed labels 1,1,2. Explicit off restored 60,90,90."
+  ],
+  "limitations": [
+    "Word parity for numbering restarts and gutter variants unverified. Browser interaction, performance, transport, concurrency and full check pending."
+  ],
+  "dependencies": [
+    "Main to aggregate changed setSection digest and contract. Platform to verify discovery and transport permissions."
+  ],
+  "next": "Compare the facing-page fixture with native Word and run integrated gates."
+}
