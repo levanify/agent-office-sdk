@@ -18,6 +18,7 @@ export const setList = defineEdit<DocReader, Doc>()({
     continues: At.optional().describe('A paragraph of the list that these should go on with'), restartAt: z.int().min(0).max(32_767).optional().describe('The first of these gets this number, and the rest of its list follows'),
   }),
   resolve: (doc, input, context) => {
+    if (input.list !== undefined && input.continues !== undefined) return refuse('invalid', 'Choose an existing list to continue or a new list, not both')
     const making = new Making(doc, context), found: Element[] = [], { formatting } = doc
     for (const address of input.paragraphs) { const p = paragraphAt(doc, address); if (isRefusal(p)) return p; found.push(p.element) }
     const other = input.continues === undefined ? undefined : paragraphAt(doc, input.continues)
