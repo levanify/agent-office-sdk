@@ -1,0 +1,102 @@
+{
+  "id": "BO-34",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/BO-34.md",
+  "sources": [
+    {
+      "path": "packages/board/src/edits/frames/add-frame.ts",
+      "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/lock-frame.ts",
+      "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/move-frame.ts",
+      "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
+    },
+    {
+      "path": "packages/board/src/edits/frames/rename-frame.ts",
+      "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
+    },
+    {
+      "path": "packages/board/src/edits/frames/reparent-frame.ts",
+      "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+    },
+    {
+      "path": "packages/board/src/layout/interaction.ts",
+      "digest": "e84d21976057b3a57e60acacdd9d6e83d84728f45ab931e373d8ab91123653b6"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "cfb01e171e5c75288d1327316caf8a97a86c3da5f9448a3153f7c255288e691c"
+    },
+    {
+      "path": "packages/board/src/model/spatial-index.ts",
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
+    },
+    {
+      "path": "packages/board/src/model/viewport.ts",
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
+    },
+    {
+      "path": "packages/board/src/public.ts",
+      "digest": "0e229c66e02143613c91b00cd88041c58992e15f6325d8cf329505c6f9eaa466"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/board/src/layout/interaction.test.ts",
+      "title": "R01 follows core presence until local pan and projects the remote pointer locally [cap:BO-26] [cap:BO-34]",
+      "digest": "4db0600d0c393969284235e63399ee8b26ecacb7c83c4c34740f6c9eef1428f9",
+      "covers": [
+        "behavior",
+        "editor"
+      ]
+    }
+  ],
+  "redCommit": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "3b515afa36d6caa92f3972ebf92ca2b0eceabec1",
+    "passed": 1,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
+  },
+  "artifactEvidence": "Synthetic nested frames, core session replay, in-memory here and people messages. Version 1 snapshot checked independently of camera.",
+  "limitations": "Frames only. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
+  "dependencies": [
+    "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Wire local interaction to authorized board hosts and connect shape drawing and routing.",
+  "red": [
+    {
+      "commit": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
+      "file": "packages/board/src/layout/interaction.test.ts",
+      "title": "R01 follows core presence until local pan and projects the remote pointer locally [cap:BO-26] [cap:BO-34]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "4db0600d0c393969284235e63399ee8b26ecacb7c83c4c34740f6c9eef1428f9"
+    }
+  ]
+}

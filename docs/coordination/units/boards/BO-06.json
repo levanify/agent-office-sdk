@@ -32,6 +32,10 @@
       "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
     },
     {
+      "path": "packages/board/src/layout/interaction.ts",
+      "digest": "e84d21976057b3a57e60acacdd9d6e83d84728f45ab931e373d8ab91123653b6"
+    },
+    {
       "path": "packages/board/src/model/frame-change.ts",
       "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
     },
@@ -49,7 +53,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "f96687eef8052434b3d1f749c10715d919518cbdbd3f4ebed928e0c21b382b20"
+      "digest": "0e229c66e02143613c91b00cd88041c58992e15f6325d8cf329505c6f9eaa466"
     }
   ],
   "tests": [
@@ -84,7 +88,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected LocalSession{ notes: [], \u2026(2) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "build": "3b515afa36d6caa92f3972ebf92ca2b0eceabec1",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
@@ -96,14 +100,14 @@
     "structural": "clean via shared preview",
     "oxlint": "passed"
   },
-  "artifactEvidence": "Version 1 UTF-8 board with nested frame references. Exercised save, edit, undo, replay and independent reopen in focused suite.",
-  "limitations": "Frames only. Host permission checks, live service, transient pointers, browser, native conversion and transport not verified.",
+  "artifactEvidence": "Synthetic nested frames, core session replay, in-memory here and people messages. Version 1 snapshot checked independently of camera.",
+  "limitations": "Frames only. No browser event binding, live transport, host permission proof or native conversion. Session trail limited to 64 samples per connection.",
   "dependencies": [
     "Main to add board to layers, engine tsconfig and lockfile and aggregate evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
-  "next": "Connect views and gestures to core sessions",
+  "next": "Wire local interaction to authorized board hosts and connect shape drawing and routing.",
   "red": [
     {
       "commit": "80808ccdee87708041d22f60bbc6a634ca0344f4",

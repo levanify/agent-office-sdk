@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "209a58ce02ffb6ae6bcdc55a69aed6f97cd78d839fb35ddb561ff74c70a09b91"
+      "digest": "dc04c1e8db7f4bcd13424b3e372157d9e345db258edd2088873bc04e8f3c56d4"
     },
     {
       "path": "packages/table/src/model/record-change.ts",
@@ -44,8 +44,16 @@
       "digest": "3efbc9a4659fb12c945e06c08dde83d10c7910f187f526b28707c3564343a3ed"
     },
     {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "a5ece835a89ae782e3229df4cd994edf278c75bcc0d587a98d626f3c72bafdde"
+    },
+    {
       "path": "packages/table/src/public.ts",
-      "digest": "d6434dd9b756b086614ffb4613aa96e3fd83536837013845c042446b4dba7d59"
+      "digest": "c72857d4ddf18ac8357383daf2af5c855238e89900b0d9deacee350f4344dae8"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "6936e875ba69ed58ea4feb4bba2e0c8df8b0ff9589d6665280bd0754d00946f3"
     }
   ],
   "tests": [
@@ -109,7 +117,7 @@
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "build": "3b515afa36d6caa92f3972ebf92ca2b0eceabec1",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",
@@ -121,14 +129,14 @@
     "structural": "clean via shared preview",
     "oxlint": "passed"
   },
-  "artifactEvidence": "Synthetic version 1 contact base, two independent core sessions, exact UTF-8 CSV with multiline quoted text.",
-  "limitations": "Contact records only. Authorized projection supplied by host. Local cursors are not wire tokens. CSV is literal text, with no spreadsheet-specific formula handling. Transport and native spreadsheet checks pending.",
+  "artifactEvidence": "Saved version 1 synthetic contact and scalar records, exact decimal ordering, grouped elapsed seconds, core replay and literal UTF-8 CSV.",
+  "limitations": "Engine and local sessions only. No wire cursor, camera scanner, provider, native exchange, durable views or server access proof. CSV contains unmodified display text.",
   "dependencies": [
     "Main to add table to layers, engine tsconfig and lockfile and aggregate evidence",
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
-  "next": "Integrate with platform and expand field types and views",
+  "next": "Persist view definitions, extend field types and integrate with platform.",
   "red": [
     {
       "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
