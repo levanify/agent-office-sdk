@@ -4,6 +4,17 @@ const change = { 'packages/server/src/store/change.ts': "export const changes = 
 const caught = (body, ...before) => [model, [...before, `export const f = (go: () => void): unknown => { try { go() } catch (e) { ${body} } return 1 }`].join('\n')]
 
 export const knownGaps = [
+  { name: 'K12 keeps new artifact engines independent of every peer', rule: 'import-map', refused: [
+    ['packages/board/src/model/point.ts', "import { sheet } from '@office/sheet'\nexport const field = sheet"],
+    ['packages/table/src/model/record.ts', "import { board } from '@office/board'\nexport const view = board"],
+    ['packages/pdf/src/model/page.ts', "import { doc } from '@office/doc'\nexport const page = doc"],
+    ['packages/office-addins/src/model/selection.ts', "import { sheet } from '@office/sheet/src/public.ts'\nexport const source = sheet"],
+  ] },
+  { name: 'K21 accepts pure engine models and confines Office calls to host adapters', accepted: [
+    ...['board', 'table', 'pdf', 'office-addins'].map((name) => ['packages/' + name + '/src/model/point.ts', 'export const origin = 0']),
+    ['packages/office-addins/src/host/range.ts', 'export const range = (id: string) => id.trim()'],
+    ['packages/office-addins/src/editor/pane.tsx', 'export const title = (name: string) => name.trim()'],
+  ] },
   { name: 'K06 refuses one price list for every file, whatever its type is called', rule: 'no-shared-state', refused: [
     ...at(model, "const prices: ReadonlyMap<string, Record<string, number>> = new Map([['a', {}]])\nexport const f = () => prices", "type Price = { [name: string]: number }\nconst prices: ReadonlyMap<string, Price> = new Map([['a', {}]])\nexport const f = () => prices",
       "const prices: Readonly<Record<string, { total: number }>> = { a: { total: 1 } }\nexport const f = () => prices", "const bytes: ReadonlyMap<string, Uint8Array> = new Map()\nexport const f = () => bytes", "const days: readonly Date[] = []\nexport const f = () => days"),
