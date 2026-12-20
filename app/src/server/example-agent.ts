@@ -12,7 +12,6 @@ export type Asked = z.infer<typeof Asked>
 export type Say = (line: Readonly<Record<string, unknown>> & { readonly kind: 'text' | 'file' | 'request' }) => void
 export interface AgentDoor { readonly office: string; readonly key: string; readonly generation: string }
 
-const staleSelection = 'The file changed. Select the current version and try again.'
 const budget: readonly (readonly (string | number)[])[] = [['Budget', '2026', '2027'], ['Revenue', 1200, 1350], ['Costs', -800, -870], ['Profit', '=B2+B3', '=C2+C3']]
 export class ExampleAgent {
   readonly #door: AgentDoor
@@ -34,14 +33,11 @@ export class ExampleAgent {
     const drawing = place.startsWith('g_') || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/![A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/i.test(place))
     const look = await this.#do('fetch', { id: file, what: drawing ? 'outline' : 'content', place, limit: 200 })
     if (drawing && (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (place.startsWith('g_') && look.outline[0]?.id !== place))) throw new ChatFailure('Select one spreadsheet chart.')
-    if (look.revision !== revision || look.seen === undefined) throw new ChatFailure(staleSelection)
+    if (look.revision !== revision || look.seen === undefined) throw new ChatFailure('The file changed. Select the current version and try again.')
     const items = selectedItems(look)
     signal.throwIfAborted()
     const { reply, edits } = await answerAbout(respond, text, mode, items, signal)
     signal.throwIfAborted()
-    const current = await this.#do('fetch', { id: file, what: 'capabilities', limit: 1 })
-    signal.throwIfAborted()
-    if (current.revision !== revision) throw new ChatFailure(staleSelection)
     if (edits.length > 0) {
       await this.#change(file, [look], revision, edits)
       this.#say({ kind: 'file', id: file, type: look.type, title: look.title ?? 'Edited file', place, did: edits.length === 1 ? 'Changed one item' : `Changed ${edits.length} items` })
