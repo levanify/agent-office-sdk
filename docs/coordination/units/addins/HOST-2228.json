@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "8f363e5121d1aa8ff46af61b23a9db9b5d57fc8693f38b78ce004ba5409c4353"
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
-      "digest": "6309601a3112a9a432031fa0e9224948653a501138defa1bb233de9053e6f7db"
+      "digest": "70c6149d1b920ebebbe181fb7246373e8929d9b31b2d0bf8d02c664690740a1f"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
-      "digest": "5f67cd7d65e59a9798287797977961c86387a74b32de762a43873a80579e1cfd"
+      "digest": "6966a159054eb2111ad7b1be95ee76946ac75b00d8d4b4e862acd60c1688d8ac"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -120,12 +120,23 @@
     {
       "file": "packages/office-addins/src/excel/membership.test.ts",
       "title": "H09 protects an edited staged group while recovering the prior drawing [cap:HOST-2215] [cap:HOST-2228]",
-      "digest": "a19e0604a575cfca9a05cb7b7cd42b316628678d20fe007361fbd98a792376af",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
       "covers": [
         "behavior",
         "persist",
         "retry",
         "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 retains a prior group changed by a user during reveal and resumes retirement after repair [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "concurrency"
       ]
     },
     {
@@ -151,7 +162,7 @@
     }
   ],
   "results": {
-    "passed": 11,
+    "passed": 12,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
@@ -160,6 +171,7 @@
     "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
     "Contested staging stayed hidden. A replaced journal blocked both final commit and restore receipts. The known visible prior drawing survived recovery.",
     "A competing reservation blocked initial staging. The original drawing survived journal replacement at reveal and a hidden staging candidate survived removal of its reservation. Mode downgrade blocked mutation and another chart stayed independent. Simulated read and write remain separate operations without atomicity across coauthors.",
+    "Observed a prior group changed during reveal. The replacement remained visible while cleanup was refused. Removing the foreign mark allowed retirement to finish.",
     "Fresh pane refused to delete a hidden staged group containing a foreign member. Recovery succeeded after the original identities were restored. Legacy outer-shape adapters cannot inspect membership."
   ],
   "limitations": [

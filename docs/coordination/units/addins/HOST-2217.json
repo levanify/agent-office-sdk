@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "8f363e5121d1aa8ff46af61b23a9db9b5d57fc8693f38b78ce004ba5409c4353"
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
