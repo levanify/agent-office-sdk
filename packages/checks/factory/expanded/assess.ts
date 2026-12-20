@@ -95,5 +95,18 @@ export function assess({ specs, claims, files, changed, titles, ran }: Inventory
   const open = new Set([...registry.keys()].filter((id) => stages.get(id)?.length !== 0))
   for (const id of open) for (const parent of registry.get(id)?.parents ?? []) open.add(parent)
   for (const id of open) if (work.get(id)?.stage === 'implemented' && children.get(id)?.some((child) => open.has(child))) errors.push(id + ' has unfinished children')
-  return { errors: [...new Set(errors)], open: [...open], stages, ready: errors.length === 0 && open.size === 0 && registry.size > 0 && ran !== undefined }
+  const phases = new Map(specs.map(({ id, required }) => {
+    const claim = work.get(id), missing = stages.get(id) ?? []
+    const uncovered = required.filter((name) => claim === undefined || missing.includes(name))
+    const cases = claim === undefined ? 'unassessed' : ran === undefined ? 'not run' : missing.includes('test failed') ? 'failed' : 'passed'
+    const automated = cases === 'passed' ? uncovered.length === 0 ? 'passed' : 'partial' : cases
+    const proof = (kind: Claim['receipts'][number]['kind']) => claim?.receipts.some((receipt) => receipt.kind === kind) === true ? 'recorded' : 'missing'
+    const childrenOnHold = (children.get(id) ?? []).filter((child) => open.has(child))
+    return [id, {
+      specification: 'registered', implementation: claim?.stage ?? 'unassessed', automated, cases, uncovered, childrenOnHold,
+      firstFailure: proof('red'), integration: proof('integration'), native: required.includes('native') ? proof('native') : 'not applicable',
+      performance: proof('performance'), release: open.has(id) || errors.length > 0 ? 'hold' : 'ready',
+    }] as const
+  }))
+  return { errors: [...new Set(errors)], open: [...open], stages, phases, ready: errors.length === 0 && open.size === 0 && registry.size > 0 && ran !== undefined }
 }

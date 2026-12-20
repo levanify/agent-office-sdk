@@ -64,7 +64,13 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const byId = new Map(claims.map((one) => [one.id, one]))
   const ledger = specs.map((spec) => {
     const claim = byId.get(spec.id)
-    return { ...spec, implementation: claim?.stage ?? 'unassessed', missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required], release: result.open.includes(spec.id) || errors.length > 0 ? 'hold' : 'ready' }
+    const phase = result.phases.get(spec.id)
+    if (phase === undefined) throw new Error(spec.id + ' missing verification stages')
+    return {
+      ...spec, ...phase, missing: result.stages.get(spec.id) ?? ['implementation', ...spec.required],
+      sources: claim?.sources ?? [], tests: claim?.tests ?? [], receipts: claim?.receipts ?? [],
+      release: errors.length > 0 ? 'hold' : phase.release,
+    }
   })
   return { errors, open: result.open, ledger, ready: result.ready && errors.length === 0 }
 }
