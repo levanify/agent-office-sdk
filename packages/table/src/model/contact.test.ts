@@ -36,3 +36,11 @@ test('A09 refuses ambiguous schema and malformed contact assignments atomically 
     expect(schema.row(inputs)).toMatchObject({ refused: 'invalid' })
   }
 })
+
+test('A09 refuses missing URL hosts and unbalanced phone groups [cap:RT-01]', async () => {
+  const { contactSchema } = await import('../public.ts')
+  const schema = contactSchema(fields)
+  if (isRefusal(schema)) throw new Error(schema.message)
+  expect(schema.row([email, { field: 'f_2', display: '+44 (20 7946 0000' }])).toMatchObject({ refused: 'invalid' })
+  expect(schema.row([email, { field: 'f_3', display: 'https:///example.org' }])).toMatchObject({ refused: 'invalid' })
+})
