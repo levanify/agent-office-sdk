@@ -15,3 +15,11 @@ Closing during backoff must settle the pending promise and cancel the timer. A c
 ## Authority, persistence and compatibility
 
 The host session owns the transport. Do not persist tokens or retry state. Never imply an in-flight write was rolled back. Keep the existing retry count, delays, older-server negotiation and public types. Remove disposal callbacks when a wait ends. No new database, product engine or wire schema. The broader [K1 lifecycle](../../../coverage/expanded-plan.md#k1--typed-operations-and-lifecycle) and package consumer checks remain separate.
+
+## Delayed failure bodies and server descriptions
+
+The response headers, body and any compatibility retry belong to the same caller and open client. A delayed failure may complete after sign-out or disposal. Do not sign out a replacement user, deliver a stale message, fetch discovery on their behalf or retry a previous request in their session. An active 401 still ends the current session once. A current invalid response may still trigger older-server discovery and a compatible retry with unchanged intent.
+
+Use a deterministic remote transport that releases text independently of the headers. While a 401 body is held, forget the caller or close the client. Expect someone_else or closed respectively and no sign-out callback. On a delayed invalid response, require the same protection before a compatibility lookup. Also change caller during a pending description, request a new description and complete the old one last. Require independent results, one description per identity and no loss of the current cache entry. Preserve the original failure when discovery is unavailable for the same person. A late failure must never affect the new user's request count.
+
+The host owns identity changes and the lifetime. Keep the existing refusal vocabulary, generation checks, action validator, authorization, server descriptions and transport retry budget. Store only a per-client identity marker with pending work. No durable session state, token storage, timers, probing or background requests. No assertion of network cancellation. Dependencies are the existing draw Lifetime, HTTP Door and C08 compatibility negotiation. Main reviews transport isolation and package checks.
