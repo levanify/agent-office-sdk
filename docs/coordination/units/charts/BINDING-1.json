@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/draw/src/changing/linked-charts.ts",
-      "digest": "9de7995215a3b88efe7c299573794a1153a695a36ac920200ce248490063b21e"
+      "digest": "4cc50bde671c48485ace3a2c537875c1ee411dedac4d9e6ab0d917f43614b439"
     },
     {
       "path": "packages/draw/src/changing/links-after.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/draw/src/edits/chart/set-chart-data.ts",
-      "digest": "406363817ad7873b6e1e7c5c0d5fc080ab144448a97699bad25eeda9807d375c"
+      "digest": "c05e1d5cc38a2e22f96a6810f43710f50793a0e7905912022a90cc194e1458fd"
     }
   ],
   "tests": [
@@ -37,7 +37,7 @@
         "import",
         "export"
       ],
-      "digest": "f13a730d27400f4d22d1c72992a6730cf81e30228f50c6b60902687963c2581c"
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5"
     },
     {
       "file": "packages/checks/src/charts/marks-and-identity.test.ts",
@@ -47,7 +47,7 @@
         "invalid",
         "boundary"
       ],
-      "digest": "f13a730d27400f4d22d1c72992a6730cf81e30228f50c6b60902687963c2581c"
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5"
     },
     {
       "file": "packages/checks/src/charts/marks-and-identity.test.ts",
@@ -56,7 +56,7 @@
         "behavior",
         "invalid"
       ],
-      "digest": "f13a730d27400f4d22d1c72992a6730cf81e30228f50c6b60902687963c2581c"
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5"
     },
     {
       "file": "packages/checks/src/server/linked-clusters.test.ts",
@@ -75,6 +75,43 @@
         "persist"
       ],
       "digest": "ecf0ce6b807d449cb9a649db55fdbe22da41db420d4a70fe1152141d4df91e86"
+    },
+    {
+      "file": "packages/checks/src/charts/marks-and-identity.test.ts",
+      "title": "H16 follows linked XY identities through group and row replacement, undo and retry [cap:BINDING-1]",
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "retry",
+        "persist",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/marks-and-identity.test.ts",
+      "title": "H03 retires bubble marks on replacement of an ID range or file with coincident names and IDs [cap:BINDING-1]",
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5",
+      "covers": [
+        "behavior",
+        "invalid",
+        "isolation",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/marks-and-identity.test.ts",
+      "title": "H03 compares gaps by bubble ID for X, Y and size when the source order changes [cap:BINDING-1]",
+      "digest": "d87a5d1f0015d8390113ea67882cb864aa966cd6aa2191e7e4b0e6dad79382b5",
+      "covers": [
+        "behavior",
+        "invalid",
+        "persist",
+        "import",
+        "export"
+      ]
     }
   ],
   "redCommit": "ba513204f07eff6ac50148cd2d20baec951901f6",
@@ -113,5 +150,25 @@
       "failed": 0
     },
     "artifact": "Discovered permission and schema through HTTP and MCP. Viewer edit and stale source revision refused. Sorted linked rows, refreshed, and verified the manual label index moved 0 to 1 then back to 0 on undo in downloaded PPTX. Gap 55% and overlap -15% survived."
+  },
+  "xyEvidence": {
+    "build": "f3044c6c328cfebd7e0a64974deb00bd7cb9b47d",
+    "redCommit": "7c8c3745cc6dfc5eff3ac2e0c22426d5614544e5",
+    "assertion": "Row reorder left the keyed mark on index 0 instead of 1. A coincident ID in another range or file wrongly inherited a mark. A missing value on the same physical row for a different ID wrongly passed refresh.",
+    "results": "3 failed and 28 passed initially. 31 passed after. Lint and server types passed.",
+    "artifact": "Two scatter groups reused IDs n and s in different ranges. Each mark followed its own row through reversal of series order and row replacement, undo, retry and refresh in reopened PPTX. Bubble X, Y and size loss checked against retained IDs including zero. Duplicate key and replacement isolation verified.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marks-and-identity.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/xy-red.log",
+      ".local/evidence/xy-green.log",
+      ".local/evidence/xy-static.log"
+    ]
+  },
+  "linkedRegression": {
+    "build": "f3044c6c328cfebd7e0a64974deb00bd7cb9b47d",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts --maxWorkers=1",
+    "passed": 182,
+    "failed": 0,
+    "log": ".local/evidence/sync-xy.log"
   }
 }
