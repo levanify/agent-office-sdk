@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { assess, type Claim, type Inventory } from '../../factory/expanded/assess.ts'
+
+const file = 'packages/sheet/src/calculate.test.ts', path = 'packages/sheet/src/calculate.ts', title = 'N07 calculates a return [cap:SH-42]', digest = 'a'.repeat(64)
+const spec = { id: 'SH-42', parents: [], required: ['behavior', 'sdk', 'http', 'mcp'] } as const
+const test = { file, title, digest, covers: ['behavior'] } as const
+const claim: Claim = { id: spec.id, stage: 'partial', sources: [{ path, digest }], tests: [test], receipts: [] }
+const fixture: Inventory = { specs: [spec], claims: [claim], files: new Map([[file, digest], [path, digest]]), changed: [path, file], titles: [{ file, title }], ran: [{ file, title, state: 'passed' }] }
+const audit = (patch: Partial<Inventory>) => assess({ ...fixture, ...patch })
+const problems = (patch: Partial<Inventory>): string => audit(patch).errors.join(' ')
+
+describe('expanded release proof', () => {
+  it('M04 allows an explicit backlog through development and keeps it out of a release', () => {
+    const result = audit({ claims: [], changed: [], titles: [] , ran: [] })
+    expect(result.errors).toEqual([])
+    expect(result.open).toEqual(['SH-42'])
+    expect(audit({}).open).toEqual(['SH-42'])
+  })
+  it('M04 refuses an unknown capability in a passing test, a missing parent and duplicate specs', () => {
+    expect(problems({ specs: [] })).toContain('SH-42')
+    expect(problems({ specs: [{ ...spec, parents: ['ABSENT'] }] })).toContain('ABSENT')
+    expect(problems({ specs: [spec, spec] })).toContain('duplicate')
+    expect(problems({ titles: [{ file, title: 'N07 computes [cap:UNKNOWN]' }] })).toContain('UNKNOWN')
+  })
+  it('M04 refuses unlinked changes, empty implementations and stale or missing tests', () => {
+    expect(problems({ claims: [] })).toContain(path)
+    expect(problems({ claims: [{ ...claim, tests: [] }] })).toContain('behavior')
+    expect(problems({ titles: [] })).toContain(file)
+    expect(problems({ files: new Map([[file, digest], [path, 'changed']]) })).toContain(path)
+    expect(problems({ files: new Map([[file, 'changed'], [path, digest]]) })).toContain(file)
+  })
+  it('M04 requires evidence on each transport and a genuine first failure', () => {
+    const result = problems({ claims: [{ ...claim, stage: 'implemented' }] })
+    for (const name of ['sdk', 'http', 'mcp', 'red']) expect(result).toContain(name)
+  })
+  it('M04 rejects a skipped, failed, ambiguous or undiscovered linked test even in partial work', () => {
+    for (const state of ['failed', 'did not run'] as const) expect(problems({ ran: [{ file, title, state }] })).toContain(title)
+    expect(problems({ ran: [] })).toContain(title)
+    expect(problems({ ran: [...fixture.ran ?? [], ...fixture.ran ?? []] })).toContain(title)
+  })
+  it('M04 never promotes an incomplete descendant or a cycle', () => {
+    const child = { ...spec, id: 'FN-IRR', parents: ['SH-42'] }
+    expect(audit({ specs: [spec, child] }).open).toEqual(['SH-42', 'FN-IRR'])
+    expect(problems({ specs: [{ ...spec, parents: ['FN-IRR'] }, child] })).toContain('cycle')
+  })
+})
+
+it('M04 resolves named formula cases only against the corresponding function and exact runtime title', () => {
+  const template = 'N05 works out ${name} in a file as LibreOffice does'
+  const actual = template.replace('${name}', 'ODDFPRICE')
+  const id = 'FN-ODDFPRICE'
+  const input = { specs: [{ ...spec, id }], claims: [{ ...claim, id, tests: [{ ...test, title: actual }] }], titles: [{ file, title: template }], ran: [{ file, title: actual, state: 'passed' }] } as const
+  expect(problems(input)).toBe('')
+  const short = template.replace('${name}', 'N')
+  expect(problems({ ...input, specs: [{ ...spec, id: 'FN-N' }], claims: [{ ...claim, id: 'FN-N', tests: [{ ...test, title: short }] }], ran: [{ file, title: short, state: 'passed' }] })).toBe('')
+  expect(problems({ ...input, claims: [{ ...claim, id, tests: [{ ...test, title: actual.replace('ODDFPRICE', 'ODDFYIELD') }] }] })).toContain(file)
+})

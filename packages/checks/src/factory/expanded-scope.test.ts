@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest'
+import { scopeAt, specification } from '../../factory/expanded/catalog.ts'
+import { ourRepository } from './small-repository.ts'
+
+describe('expanded product inventory', () => {
+  it('M04 keeps the original audit, extra goals, shared groups and partial extensions independently discoverable', async () => {
+    const specs = await scopeAt(ourRepository)
+    const count = (family: string): number => specs.filter((one) => one.family === family).length
+    expect(count('Benchmark')).toBe(281)
+    expect(count('Additional')).toBe(125)
+    expect(count('Extension')).toBe(36)
+    expect(count('Shared')).toBe(15)
+    expect(count('Formula')).toBe(529)
+    expect(count('Plot')).toBe(43)
+    expect(count('Chart')).toBe(72)
+    expect(new Set(specs.map((one) => one.id)).size).toBe(specs.length)
+    const byId = new Map(specs.map((one) => [one.id, one]))
+    for (const id of ['SH-42', 'FN-ODDFPRICE', 'FN-QUERY', 'TC01', 'CP10', 'DC10', 'XL07', 'CHAT-EDIT', 'WORK-H5']) {
+      expect(byId.get(id)?.required).toEqual(expect.arrayContaining(['sdk', 'http', 'mcp', 'isolation', 'agent']))
+    }
+    expect(byId.get('FN-ODDFPRICE')?.parents).toContain('SH-42')
+    expect(byId.get('TC01')?.parents).toContain('SL-32')
+    expect(byId.get('B43')?.parents).toContain('GROUP-U01')
+    expect(byId.get('SH-42')?.required).toContain('native')
+  })
+  it('M04 refuses a blank contract, invented route or self-certified completion', async () => {
+    const [first] = await scopeAt(ourRepository)
+    for (const patch of [{ inputs: ' ' }, { route: 'unknown' }, { acceptance: '' }, { ready: true }]) expect(specification.safeParse({ ...first, ...patch }).success).toBe(false)
+  })
+})
+
+it('M04 discovers every registered edit and action and refuses missing or stale command contracts', async () => {
+  const { commands, drift } = await import('../../factory/expanded/commands.ts')
+  const live = commands()
+  expect(live.filter((one) => one.family === 'Lifecycle')).toHaveLength(14)
+  expect(live.filter((one) => one.family === 'Command')).toHaveLength(189)
+  expect(drift(live, live)).toEqual([])
+  expect(drift(live, live.slice(1)).join(' ')).toContain('missing')
+  expect(drift(live.slice(1), live).join(' ')).toContain('removed')
+  expect(drift(live, live.map((one) => ({ ...one, outputs: 'anything' }))).join(' ')).toContain('changed')
+})
