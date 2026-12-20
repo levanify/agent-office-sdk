@@ -40,7 +40,15 @@ export async function savedParts(who: Caller, id: string): Promise<ReadonlyMap<s
 const byChance: readonly RegExp[] = [/(?<=slide-|chart-|notes-|master-|layout-|theme-|workbook-|rIdChart|footer|header|_Toc)[A-Za-z0-9]{20,22}(?:-\d+)?/g, /\b(?<=(?:id|spid|shapeId|idx)=")\d{5,10}(?=")/g, /(?<=\[")\d{5,10}(?=",")/g, /\br(?=[a-z]*\d)[0-9a-z]{5,16}(?=")/g, /(?<=")[0-9A-F]{8}(?=")/g, /(?<=val=")\d{8,10}(?=")/g]
 const unnamed = (text: string): string => byChance.reduce((all, pattern) => all.replace(pattern, 'x'), text)
 const listed = (path: string, text: string): string => (/\.rels$|^\[Content_Types\]/.test(path) ? text.replace(/ Id="[^"]*"/g, '').split(/(?=<(?:Relationship|Override|Default) |<\/)/).toSorted().join('') : path === 'customXml/item1.xml' ? text.replace(/\b[a-z]_[A-Za-z0-9]{20,}/g, 'x').split(/[{}[\],]+/).toSorted().join(' ') : text)
-export const withoutChance = ([path, text]: readonly [string, string]): string => `${unnamed(path)} ${listed(path, unnamed(text))}`
+export function withoutChance([path, text]: readonly [string, string]): string {
+  const ids = new Map<string, number>()
+  const stable = text.replace(/(<a16:(?:rowId|colId)\b[^>]*\bval=")(\d{1,10})(?=")/g, (_match, start: string, value: string) => {
+    const index = ids.get(value) ?? ids.size + 1
+    ids.set(value, index)
+    return start + 'table-' + index
+  })
+  return `${unnamed(path)} ${listed(path, unnamed(stable))}`
+}
 export async function stateOf(who: Caller, id: string, type: string): Promise<unknown> {
   const outline = await who.do('fetch', { id, what: 'outline' })
   return { title: idIn(outline, 'title'), outline: outline['outline'], lines: await linesOf(who, id, type), remarks: await remarksOf(who, id), sources: await sourcesOf(who, id), saved: [...await savedParts(who, id)].map(withoutChance).toSorted() }
