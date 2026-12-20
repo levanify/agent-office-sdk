@@ -102,3 +102,21 @@ A normal invocation of the workspace check and each subprocess it starts must ig
 The server and maintenance images must resolve Bun 1.5.0 for a non-root user. Neither node nor pnpm may resolve on the default executable path, including a Bun executable under another name. Require explicit Bun invocation. Keep the tools image tied to the selected server image, including the default deployment version. Verify inside a read-only container with no network and no added capabilities. Require a valid PNG and a worker-created spreadsheet before qualifying the images.
 
 The first ARM64 trial built both images and passed the 7,430-file audit. The command check exited 1 because the upstream image provided `/usr/local/bun-node-fallback-bin/node`. In an independent disposable container the kernel reported a 134,217,728-byte memory limit and killed the over-budget process with exit 137. That probe covers only the container. Per-worker enforcement remains open.
+
+## First combined Bun check on 21 December 2026
+
+At clean revision `2259c299b0dd610778dbb27b4cacbcff60ead72d`, the frozen offline install and serial `bun run check` passed all six stages including strict types, 21 repository rules plus Oxlint, and the expanded audit. All 8,040 tests in 931 files passed in 30 groups. The complete baseline multiset is present and 38 additional tests passed. All 1,492 registered rows remain on hold. A successful development check does not qualify the migration or a customer release.
+
+| Serial run | Wall time including setup | Peak sampled process tree RSS |
+| --- | ---: | ---: |
+| Integrated baseline | 50m 55s | 3,207 MiB |
+| Verified main | 54m 49s | 2,964 MiB |
+| First combined Bun check | 42m 11s | 3,671 MiB |
+
+The five-second sampler recorded 501 readings. The peak occurred at 04:19:12 during the group containing the access and heavy calculation cases. The process tree then consisted of Bun and the coordinator. The host reported elevated memory pressure. Keep the heavy tests serialized while investigating. This single run includes different tests and cache conditions. Repeat the comparison after the remaining changes.
+
+The local full log SHA-256 is `1ee9c40c360fa7b3dbc797dbd03addd871ec50b6ff00b91d19a3b11d6fe54b2d`. The expanded report SHA-256 is `f557b95d6c7c9f784226348021a7d898276f962c48c5d552e0aa9617c941a2fd`. Earlier mixed-revision trials are excluded. Replay `19ac7afb` reproduces the three operator command failures with the final test sources before the fixes.
+
+On ARM64, the local images built with the product sources at `940226f0` ran Bun 1.5.0 as uid 1000 with neither node nor pnpm on the executable path. Both rendered a PNG. A server worker returned a 4,348-byte spreadsheet snapshot. The separate bundle SHA-256 was `2c19045cb553559564b2b0a416ffbc5c60abb3e5867790797d86cd6acd145e9a`. All 21 disposable restore checks passed, including revocation, permanent deletion, reopening three file types, renewed editing and rejection of a damaged backup. Both Compose projects and their volumes were removed.
+
+Remaining work includes native server and database integration, per-worker enforcement, compiled distribution, final performance and release comparison, and repeating the full checks before and after promotion. No hosted CI, native Office sign-off, publication or deployment is implied.
