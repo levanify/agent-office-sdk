@@ -63,3 +63,29 @@ it('M04 requires the exact numeric variant of a parameterized trace test to exec
   expect(problems(input)).toBe('')
   expect(problems({ ...input, ran: [{ file, title: sample.replace('61', '60'), state: 'passed' }] })).toContain(sample)
 })
+
+it('M04 refuses skipped and failed legacy results without requiring historical work to claim completion', () => {
+  const old = { file, title: 'N07 original check' }
+  const titles = [...fixture.titles, old]
+  for (const state of ['did not run', 'failed'] as const) {
+    expect(problems({ titles, ran: [...fixture.ran ?? [], { ...old, state }] })).toContain(old.title)
+  }
+  expect(audit({ titles, ran: [...fixture.ran ?? [], { ...old, state: 'passed' }] }).errors).toEqual([])
+  expect(audit({ titles, ran: undefined }).errors).toEqual([])
+})
+
+it('M04 rejects a broken second reference in discovered and executed titles even with a matching claim', async () => {
+  const { changeErrors } = await import('../../factory/expanded/verify.ts')
+  const known = new Set([spec.id])
+  for (const suffix of ['[cap:UNKNOWN', '[cap:]', '[CAP:SH-42]', '[cap:SH-42]', '[cap SH-42]']) {
+    const one = { ...test, title: title + ' ' + suffix }
+    const claims = [{ ...claim, tests: [one] }]
+    expect(problems({ claims, titles: [one], ran: undefined }), suffix).toContain('malformed')
+    expect(problems({ claims, titles: [one], ran: [{ ...one, state: 'passed' }] }), suffix).toContain('malformed')
+    expect(changeErrors(known, [], [one]).join(' '), suffix).toContain('malformed')
+  }
+  const other = { ...spec, id: 'SH-43' }
+  const one = { ...test, title: title + ' [cap:SH-43]' }
+  const claims = [spec, other].map(({ id }) => ({ ...claim, id, tests: [one] }))
+  expect(audit({ claims, specs: [spec, other], titles: [one], ran: [{ ...one, state: 'passed' }] }).errors).toEqual([])
+})
