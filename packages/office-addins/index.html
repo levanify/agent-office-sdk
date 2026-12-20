@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Office · Chart selection</title>
+  <link rel="stylesheet" href="/pane.css">
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+  <main>
+    <header>Agent Office</header>
+    <h1>Chart selection</h1>
+    <p id="support">Waiting for Excel…</p>
+    <p>Select one rectangle in your worksheet. Your data stays in this workbook.</p>
+    <button id="read" disabled>Read selection</button>
+    <section aria-label="Worksheet preview" id="preview"></section>
+    <button id="insert" disabled>Insert column chart</button>
+    <p role="status" id="status"></p>
+  </main>
+  <script type="module" src="/src/editor/hooks/excel-pane.ts"></script>
+</body>
+</html>
