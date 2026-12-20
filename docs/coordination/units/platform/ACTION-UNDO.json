@@ -10,6 +10,10 @@
     {
       "path": "packages/react/src/in-chat/session/sending.ts",
       "digest": "2085442708be201523e13d87eaf61bca6dc67c64a22d302663773d59d4a35b61"
+    },
+    {
+      "path": "packages/react/src/connection/connection.ts",
+      "digest": "cd9c81e0ae7979300f98f2897898ecf8f297d3c410e34735909f1dc1577d85af"
     }
   ],
   "tests": [
@@ -27,6 +31,30 @@
         "undo",
         "persist"
       ]
+    },
+    {
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "digest": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
+      "covers": [
+        "behavior",
+        "sdk",
+        "isolation",
+        "undo",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "P04 isolates a late approval callback from the next caller and keeps active undo outcomes [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "digest": "79fea398bd4da1162cda4bafa86c53904348e2f4b82675a590b31c3743dfe152",
+      "covers": [
+        "behavior",
+        "sdk",
+        "isolation",
+        "undo",
+        "concurrency"
+      ]
     }
   ],
   "red": {
@@ -37,17 +65,36 @@
     "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/undo-retry.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "9d845272b44515501e512a81e926fc86bd833206",
-    "focused": "passed",
-    "integrated": "pending via main"
+    "build": "6c9638f6595bb64d615e50e8d4dd3e5f19afd2b3",
+    "focused": "Both pending approval tests passed unchanged. All 33 related browser and SDK cases passed. Strict browser and server types and changed-file lint passed.",
+    "integrated": "pending via main",
+    "priorBuild": "9d845272b44515501e512a81e926fc86bd833206",
+    "priorFocused": "passed"
   },
-  "artifactEvidence": "Embedded browser dropped the MCP undo result after commit, refreshed the workbook and retried identical arguments. One undo restored the original cell and history had three entries including setup.",
-  "limitations": "One live MCP session. Retry state does not survive page reload.",
+  "artifactEvidence": "Embedded browser dropped the MCP undo result after commit, refreshed the workbook and retried identical arguments. One undo restored the original cell and history had three entries including setup. Office.takeBack settled an outstanding question as left on explicit sign-out and person replacement. A late dialog callback did not post a success or remove the new question. Active approval, leave and review retained their outcomes. Browser regressions exercised approval for several files, partial creation recovery and review after a concurrent change.",
+  "limitations": "One live MCP session. Retry state does not survive page reload. Caller replacement was deterministic with an injected transport. Dismissing the local wait cannot retract any submitted server decision.",
   "dependencies": [
     "WORK-K1"
   ],
   "nextAction": "Extend coverage to a refused retry and access changes.",
   "requestedSharedEdits": [
-    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh packages/react/src/connection/connection.ts for WORK-K1 and ACTION-UNDO. No public or server approval-policy changes."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "ce8fabc7553f0e1d83aef355a74e03603c56a0eb",
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "assertion": "AssertionError: expected 'pending' to be 'left' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/undo-lifetime.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "ce8fabc7553f0e1d83aef355a74e03603c56a0eb",
+      "file": "packages/react/src/connection/undo-lifetime.test.ts",
+      "title": "P04 isolates a late approval callback from the next caller and keeps active undo outcomes [cap:WORK-K1] [cap:ACTION-UNDO]",
+      "assertion": "AssertionError: expected [ { id: 1, …(1) } ] to deeply equal []",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/react/src/connection/undo-lifetime.test.ts --maxWorkers=1"
+    }
   ]
 }
