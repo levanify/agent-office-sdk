@@ -33,7 +33,7 @@ SH-31,Basic totals,F1,Implemented,partial,unassessed,unassessed,unassessed,unass
 SH-32,Conditions and dates,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1 F1 spill metadata,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-34,Dynamic arrays,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
-SH-35,Query expressions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-35,Query expressions,F4,Missing,partial,partial,partial,partial,partial,partial,partial,F4 QUERY,"Test native fallback, linked ranges, empty cells and additional clauses"
 SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests F1 spill metadata,"Run Excel reference workbook, test structural edits and browser recovery"
@@ -46,7 +46,7 @@ SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassess
 SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
 SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-48,Registered functions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-48,Registered functions,F4,Missing,partial,partial,partial,partial,partial,partial,partial,F4 registration,"Provider approval policy, arrays and native lambda compatibility"
 SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1 S4,"Verify Excel-saved reimport, bounded input ranges, incremental invalidation and keyboard field movement"
 SH-50,Date buckets and drill,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 X1,"Preserve native grouped dates and subtotal ordering, test Excel refresh and reimport"
 SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add parent hierarchy measures, native export and broader subtotal comparisons"
@@ -186,13 +186,13 @@ SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03,"Verify multi-series grouping, point layouts, native editing and source rename"
-SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
+SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05,"Verify multi-series grouping, point layouts, native editing and source rename"
+SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03 TC04–05,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
 SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-36,Links,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-37,Navigation triggers,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-38,Transitions,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-38,Transitions,T4,Missing,partial,partial,partial,partial,partial,partial,partial,T4 timings,Verify transition speeds in PowerPoint and extend imported effects
 SL-39,Object motion,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-40,Morph,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-41,Triggered paths,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -204,7 +204,7 @@ SL-46,Audience view,T4,Implemented,partial,partial,partial,unassessed,unassessed
 SL-47,Speaker notes,T4,Implemented,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects T4 remote,Verify host interruption and multi-process coordination
 SL-48,Presenter controls,T4,Missing,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects T4 remote,Verify host interruption and multi-process coordination
 SL-49,Pointer and ink,T4,Missing,partial,partial,partial,unassessed,unassessed,partial,partial,T4 remote,"Explicit save of selected ink, per-slide retention and touch input tests"
-SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-50,Timed playback,T4,Missing,partial,partial,partial,partial,partial,partial,partial,T4 timings,"Loop ranges, stored show settings and live timing edits"
 SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-53,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -218,7 +218,7 @@ SL-60,VBA and controls,X1,Missing,unassessed,unassessed,unassessed,unassessed,un
 SL-61,Print layouts,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-62,Notes and handout masters,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-63,Direct PDF,T4,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
-SL-64,Still images,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-64,Still images,T4,Partially implemented,partial,partial,partial,unassessed,partial,partial,partial,T4 images,"Batch images, custom background and native visual comparisons"
 SL-65,Movie render,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-66,Alt text and reading sequence,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 BO-01,Infinite workspace,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,K2 negative only,Implement provider. Verify full lifecycle including permissions and export before enabling creation

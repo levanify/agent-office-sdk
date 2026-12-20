@@ -8,7 +8,7 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. No
 
 The [expanded scope](coverage/README.md) has a separate [406-feature ledger](coverage/progress.csv). The numbers below describe the earlier 241-capability release exercise. They do not qualify the expanded build.
 
-At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs covered selected-file chat reads and edits, a local typed workbook SDK, pivot summaries and a three-file reporting workflow. A native Excel refresh changed a synthetic total from 35 to 46. An Excel-saved file still needs to be reopened and compared. At 5bf906e the packages passed local consumer, smoke and restore checks. Later work added engineering formulas and consented presenter controls with transient laser and ink. See the [run record](coverage/README.md) for build-specific results. Keep the Office and owner holds in place.
+At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs covered selected-file chat reads and edits, a local typed workbook SDK, pivot summaries and a three-file reporting workflow. A native Excel refresh changed a synthetic total from 35 to 46. An Excel-saved file still needs to be reopened and compared. At 07e4520 the packages passed local consumer, smoke and restore checks. That candidate includes engineering formulas and consented presenter controls with transient laser and ink. Subsequent work added timed playback, transitions, QUERY and typed workbook functions. See the [run record](coverage/README.md) for build-specific results. Keep the Office and owner holds in place.
 
 ## What you can do with it today
 

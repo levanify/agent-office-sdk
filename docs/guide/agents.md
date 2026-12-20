@@ -58,6 +58,7 @@ A chat app without MCP Apps gets the same answer as text, with a link. One that 
 | `open` | Shows a file, or a draft of it, to the person |
 | `upload`, `restore`, `merge`, `share`, `delete` | What they say |
 | `decide` | Suggests a choice in a review, or makes it if a person has handed the review over |
+| `session` | Lets a presenter share control of a live deck with their connected agents |
 
 `GET /v1/description` describes all of them, and each edit with an example. The list of tools that MCP gives describes the same actions, but only the most common edits. For the others, over both doors, `fetch` with `"what": "edits"` lists the edits of one file. Name some in `place`, and you get what each takes, written like a TypeScript type, with an example. An example is one whole edit, as it stands in `edits`. Put the places and IDs of your file into it. Definitions that several edits use stand once, in `shared`.
 
@@ -253,3 +254,81 @@ Use `book.pivots()` to inspect the reports and `book.pivotRows('Sheet1!I4')` for
 After changing the underlying table, refresh with `{ edit: 'setPivot', at: 'Sheet1!F1' }`. Clear the selection with `filter: null`. Clear the calculation with `expression: null`. Detach the chart with `chart: null` before replacing its data. Detach the count summary with `filtersFrom: null` at K1 before deleting the summary at F1. If expanding a report would cover other data, the whole edit stops.
 
 Keep an editable SDK snapshot with `book.save()`. Excel export supports a narrower set of pivots. Inspect `nativeProblem` for each report. For a static copy, `book.exportOffice('numbers')` exports the results without live pivots.
+
+## Query a sheet and use a workbook function
+
+In the editor, open **Names** and choose **Register function**. Enter the package `Sales`, function `Gross`, version `1`, parameters `price number, units number`, return type `Number` and expression `=ROUND(price*units,2)`. Try `=AO_Sales_Gross_v1(7.25,3)` in a cell. It should return 21.75.
+
+To do this programmatically, send the following edit to a workbook with no previous registration. Use a new version for changes. Existing calls stay on their original version. A deleted version gives `#NAME?` until restored. Wrong input types give `#VALUE!`.
+
+```json
+{
+  "edit": "setName",
+  "name": "AO_Sales_Gross_v1",
+  "means": "=ROUND(price*units,2)",
+  "signature": {
+    "package": "Sales",
+    "version": 1,
+    "parameters": [
+      { "name": "price", "type": "number" },
+      { "name": "units", "type": "number" }
+    ],
+    "returns": "number"
+  }
+}
+```
+
+Workbook functions can read only their scalar parameters. Give each parameter and the result a type of `number`, `text` or `boolean`. Use up to eight parameters and an expression of up to 512 characters and 128 tokens. You can use arithmetic, comparisons, ABS, ROUND, ROUNDUP, ROUNDDOWN, MIN, MAX, SUM, IF, AND, OR, NOT, LEN, LOWER, UPPER and TRIM. No external code runs.
+
+Put West, East and West in A1–A3, and 2, 1 and 1 in B1–B3. In D1 enter the following formula and leave the two columns under D and E clear.
+
+```
+=QUERY(A1:B3,"select A,sum(B) group by A order by sum(B) desc")
+```
+
+The first result is West with 3. In F1 enter `=AO_Sales_Gross_v1(7.25,E1)`. Change B2 to 6 and the top result becomes East with 6. F1 changes to 43.5.
+
+Use A or Col1 for the first column in the input range. Give a third argument of 1 to use the first row as headers. You can filter with WHERE and AND, group with GROUP BY, sort the selected columns with ORDER BY, and restrict the output with LIMIT. SUM, MIN, MAX and AVG use numeric inputs. COUNT counts nonblank values. An empty selection gives `#N/A`. QUERY is an extension. Send a numbers-only copy if the recipient needs the results in another spreadsheet application without this function.
+
+## Present a timed deck
+
+In the slide panel set **Advance after seconds** and choose a transition and speed. Use **Presenter view** and **Play timings**. Pause and resume retain the remaining time. Manually moving to another slide stops playback. A slide without a duration waits for you. **Loop visible slides** returns from the last visible slide to the first. The audience follows its reduced motion setting. Close and reopen the presentation after editing timings.
+
+To set these properties through the SDK, HTTP or MCP, use a deck edit and inspect the updated outline.
+
+```json
+{"edit":"setSlide","slide":"Slide 1","advanceMs":2500,"transition":"push","transitionSpeed":"slow"}
+```
+
+Use `advanceMs: null` to return to manual advance. The timings and transitions are saved in PPTX. Loop and pause are local to the show.
+
+### Control from another client
+
+The presenter must allow control in the web editor. A write-enabled agent of that same person with editor access can then use `fetch` with the deck ID and `what: "presentation"`. Use the returned session and sequence for a single command. For example, replace the identifiers and sequence below with current values.
+
+```json
+{
+  "id": "deck_id",
+  "changeId": "unique_command_id",
+  "command": {
+    "action": "send",
+    "session": "show_id",
+    "sequence": 1,
+    "control": { "action": "play" }
+  }
+}
+```
+
+Send that request to `session`. A waiting receipt means the command was queued. Read the presentation again for confirmation. Retry the same command with its original change ID. If the sequence has changed, inspect the current screen before choosing the next action. Other controls include pause, loop, next, previous, jump, black, show, laser, ink, erase and exit. Pointer coordinates run from zero to one within the slide. The audience receives no speaker notes. Marks disappear when you leave a slide.
+
+The server stores the active show in one process. Route both clients to the same process. The presenter can stop agent control at any time. If the host disappears, its authorization expires after 30 seconds without a report.
+
+## Export a slide image
+
+Select a slide, open **Download**, then choose JPEG or PNG at 960 or 1,920 pixels wide. For other sizes use the download action. The service keeps the slide proportions. Width is in pixels from 64 to 7,680. Large pages can require a smaller width.
+
+```json
+{"id":"deck_id","format":"jpeg","place":"Slide 2","width":1920}
+```
+
+Check the response for rendering warnings before sharing the image.

@@ -247,4 +247,36 @@ The core presentation contract, server session and fetch actions, deck presenter
 
 The 221-test regression included roles, expiry, concurrent commands and formulas. After adding pen, erase and laser, the receipt test exposed saved coordinates. Only a live read now returns the points. All 74 service, SDK and contract tests passed. D12 in deck-editor-panels.mjs exercised local pen and laser. In deck-through-server.mjs two signed-in Chrome clients verified opt-in, slide confirmation, laser position, withdrawal and unchanged history. The compatibility check compared the published 13 actions with zero breaks and 218 changes needing review. The installed deck exposes a fourteenth action, session.
 
-Next implement SL-50 auto-advance, interruption, resume and loop. Recheck release and preserve the Office and owner holds.
+### Local packaging · 07e4520
+
+The full check reported 2 failed | 6505 passed (6507) tests and 2 failed | 510 passed (512) files. Eight archives and a Linux ARM64 image containing 7,090 files built. Browser and Node consumers, 70 smoke tests, 21 restore tests and five guide checks passed. The licensing inventory counted 126 libraries. The build predates the following changes.
+
+### T4 timings · SL-38 and SL-50 · 5276ec6 → 86e7316
+
+The deck transition model, setSlide, slide panel, outline, presenter and presentation contract support native advance times, three speeds, fade, push and wipe. Playback is opt-in. Play stops at the end or an untimed slide. Loop wraps to the first visible slide. Navigation cancels the alarm. A pause keeps the remaining delay. Controls are live and timing is taken at show start. No saved loop range yet.
+
+Two tests first rejected play and setSlide. The 81-test run passed for presenter, remote, saved-again, presentation-control and compatibility. Chrome deck-editor-panels D06 and D12 confirmed motion suppression, a 1,000 ms animation with motion enabled, pause past deadline, resume and manual interruption. The Node SDK reopened a generated PPTX, and undo and redo changed the outline. No PowerPoint round trip yet.
+
+### F4 QUERY · SH-35 · ce06d56 → 9b7aee1
+
+The lookup function, table-query evaluator, registry and editor help implement SELECT, typed filters joined by AND, GROUP BY, ORDER BY and LIMIT. One optional header row, A or Col1 relative references, SUM, COUNT, AVG, MIN and MAX are supported. The expression is restricted to 4,096 characters and 512 tokens. This is an extension. Use a numbers-only copy for recipients without QUERY. Full XLSX copies reopened in this SDK.
+
+The calculator and service initially rejected QUERY. Four SQLite differences showed that COUNT ignored text. It now counts non-null inputs. The 701-test run included 20 SQLite cases in query-cases.data.ts, every-function, enough-answers and sheet-query across HTTP and MCP. The reference used SQLite SELECT with FROM deals inserted before WHERE on the same six rows. The Excel thresholds are unchanged for Excel functions. The sheet-editor query scenario observed a rank change and undo. Ten engine runs over 100,000 rows and 100 groups matched an independent sum in 11–19 ms each, excluding import, UI and transport.
+
+### F4 registration · SH-48 · 13ef626 → 879ad5d
+
+Use Names → Register function or setName with signature. The workbook stores a typed LAMBDA under AO_Package_Function_v1. Only parameters, constants, comparisons, arithmetic and a short allowlist of deterministic calls are allowed. The body is limited to 512 characters, 128 tokens and eight scalar inputs. Registration requires workbook edit access. It does not provide central provider approval, network access, code loading or array signatures.
+
+The initial service test refused signature. After registration, deleting the version first produced a missing state. It now returns #NAME? and undo restores the number. A 215-test regression covered the service, names, calculator and contract. Two Chrome runs of sheet-editor register showed 21.75 for 7.25 times 3. All 12 typed workbook and document/deck session tests passed, including an imported XLSX in which reranking a QUERY changed the function result to 43.5. Compatibility reported zero breaks and 220 changes for review.
+
+### TC04–05 · SL-32 and SL-33 · e9c8f88
+
+Four tests first showed missing opening totals across document, slide and sheet charts. The bridge solver now reconstructs 100 from +30, −5, −15 and a closing 110. These are separate changes. Refreshing the link with a closing 120 updated the opening to 110 and undo restored it. Chart reads explain computed totals and report contradictory inputs. In the chart panel the totals option describes the blank-cell rule.
+
+A stronger test of the XLSX itself caught a zero opening still in the chart cache after the read result was correct. The generated data sheet now solves in reverse from the next numeric total. After this correction all 209 chart tests in 19 files passed. A subsequent replay check required preserving the original warnings and recognizing the opening column when reloading older sheets. After that change the 92 focused chart tests passed. The XLSX case checked the cached 95, the untouched blank input, the forward calculation, missing anchors and reopening. Multi-segment steps, split flows, editable connectors, horizontal transitions and native Office trials remain open.
+
+### T4 images · SL-64 · 6a43b0c
+
+The download action, picture painter, workbench and React menu offer individual slide JPEG and PNG exports. Tests first rejected JPEG and returned 600 pixels for a requested 1,200. The corrected renderer passed both sizes for each format. The access, service, rendering and contract regression passed 116 tests. Chrome deck-through-server R01 downloaded and decoded a JPEG at 960 × 540 and PNG at 1,920 × 1,080. This does not verify identical appearance in Office. The original React download interface and existing setFinanceParts replay were preserved after four compatibility failures. The comparison now reports zero breaks and 220 changes for review.
+
+Next verify the expanded candidate and add batch image output, then continue chart work. Preserve all release holds.

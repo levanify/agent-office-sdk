@@ -2,8 +2,8 @@ ID,Scope,Feature IDs,Plan line,Implementation,Local evidence,Desktop Office
 TC01,Simple and stacked columns or bars,SL-32 SL-33 SH-55,1058,unassessed,,unverified
 TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,unassessed,,unverified
 TC03,Clustered columns or bars,SL-32 SL-33 SH-55,1060,unassessed,,unverified
-TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
-TC05,Build-down waterfall,SL-32 SL-33 SH-55,1062,unassessed,,unverified
+TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,partial,"chart-specimens.mjs grouped shapes and source column charts · TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
+TC05,Build-down waterfall,SL-32 SL-33 SH-55,1062,partial,"TC04–05 e9c8f88 auto totals, refresh and XLSX chart cache",unverified
 TC06,Mekko with units,SL-32 SL-33 SH-55,1063,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
 TC07,Percentage Mekko or Marimekko,SL-32 SL-33 SH-55,1064,unassessed,,unverified
 TC08,Stacked area,SL-32 SL-33 SH-55,1065,unassessed,,unverified
