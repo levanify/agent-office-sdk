@@ -12,6 +12,7 @@ import { setSeries } from '../edits/chart/set-series.ts'
 import { loadFonts, type FontBook } from '../fonts/font-book.ts'
 import type { Instruction } from '../model/drawing.ts'
 import { openChart } from './chart-files.ts'
+import { blanksOf, stackOf } from './chart-scales.ts'
 import { chartSays } from './chart-says.ts'
 import type { Chart } from './chart.ts'
 import { drawChart } from './draw-chart.ts'
@@ -23,8 +24,8 @@ interface Edit { readonly prepare: typeof setAxis.prepare }
 type Steps = readonly (readonly [Edit, object])[]
 const failing = 987_654
 const asError = (e: Element): Element => ({ ...e, children: e.name === 'c:v' && e.children[0] === String(failing) ? ['#N/A'] : e.children.map((c) => (typeof c === 'string' ? c : asError(c))) })
-function made(kind: string, values: readonly (number | null)[], steps: Steps = []): Chart {
-  const shelf = new ChartShelf('deck'), data = { labels: values.map((_, i) => `L${i + 1}`), series: [{ name: 'One', values }] }
+function made(kind: string, values: readonly (number | null)[], steps: Steps = [], second?: readonly (number | null)[]): Chart {
+  const shelf = new ChartShelf('deck'), data = { labels: values.map((_, i) => `L${i + 1}`), series: [{ name: 'One', values }, ...second === undefined ? [] : [{ name: 'Two', values: second }]] }
   for (const [edit, input] of [[addChart, { on: 'page', kind, data }], ...steps] as const) {
     const ready = edit.prepare(shelf, shelf.names[0] === undefined ? input : { chart: shelf.names[0], ...input }, shelfContext())
     if (isRefusal(ready)) throw new Error(ready.message)
@@ -76,6 +77,27 @@ describe('charts look as they do in Office', () => {
     const ordinary = made('stacked_area', [6, 4, 0, 2, 8], [labelled])
     expect(drawn(ordinary).texts.map((t) => t.text)).toContain('v0')
     expect(notes(ordinary)).not.toContain('zero base')
+  })
+  it('H14 keeps whole-stack gaps and interpolates only interior blanks before normalizing', () => {
+    const values = [10, 0, null, 40, null], other = [10, 10, 20, 30, 10]
+    const show = (kind: string, areaBlanks: string) => made(kind, values, [labelled, [setChartStyle, { areaBlanks }]], other)
+    const stacks = ({ spec }: Chart) => {
+      if (spec.plot.kind !== 'axes') throw new Error('Expected a chart with axes')
+      const group = spec.plot.groups[0], data = stackOf(group, 5, blanksOf(spec))
+      return group.series.map((line) => data.get(line.number))
+    }
+    const omitted = show('stacked_area', 'gap')
+    for (const layer of stacks(omitted)) expect(layer?.[2]).toBe('gap')
+    const filled = show('stacked_area', 'interpolate'), [low, high] = stacks(filled)
+    expect(low?.[1]).toEqual({ from: 0, to: 0 })
+    expect(low?.[2]).toEqual({ from: 0, to: 20 })
+    expect(high?.[2]).toEqual({ from: 20, to: 40 })
+    expect(high?.[4]).toBe('gap')
+    expect(notes(filled)).toContain('interpolated')
+    const [base, second] = stacks(show('percent_area', 'interpolate'))
+    expect(base?.[2]).toEqual({ from: 0, to: 0.5 })
+    expect(second?.[2]).toEqual({ from: 0.5, to: 1 })
+    expect(stacks(show('stacked_area', 'office'))[0]?.[2]).toEqual({ from: 0, to: 0 })
   })
   it('H06 starts an automatic axis above zero under columns, as Excel does, when the numbers lie close together', () => {
     const automatic: Steps[number] = [setAxis, { axis: 'values', least: null, shown: true, format: '"y"0' }], ticks = (values: readonly number[]): readonly string[] => drawn(made('column', values, [automatic])).texts.map((t) => t.text).filter((t) => /^-?y/.test(t))

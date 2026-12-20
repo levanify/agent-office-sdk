@@ -87,6 +87,26 @@ describe('a deck on the real server', () => {
       expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
     }
   })
+  it('H14 keeps interpolation on a linked percentage chart through refresh, export and undo', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Area source', in: acme.shared })), id = await pitch(acme.boss, 'Areas')
+    const auth = await agentOf(acme.boss), http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
+    await http.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Period', 'North', 'South'], ['A', 10, 5], ['B', null, 10], ['C', 30, 20]] }])
+    await http.edit(id, [{ edit: 'addChart', on: 'Slide 2', kind: 'percent_area', name: 'Mix', data: { artifact: source, range: 'Sheet1!A1:C4' } }])
+    const chart = 'Slide 2/Mix', read = async () => JSON.stringify(await mcp.do('fetch', { id, what: 'content', place: chart }))
+    const style = await mcp.edit(id, [{ edit: 'setChartStyle', chart, areaBlanks: 'interpolate' }])
+    expect(await read()).toContain('interpolated')
+    await http.do('undo', { of: [idIn(style, 'change')] })
+    expect(await read()).not.toContain('interpolated')
+    await http.edit(id, [{ edit: 'setChartStyle', chart, areaBlanks: 'interpolate' }])
+    await http.edit(source, [{ edit: 'setCells', at: 'Sheet1!B4', values: [[42]] }])
+    await mcp.edit(id, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await read()).toContain('interpolated')
+    expect(await read()).toContain('42')
+    const files = unpackFiles(await bytesAt(await mcp.do('download', { id, format: 'office' })))
+    const chartXml = [...files].find(([path]) => path.startsWith('ppt/charts/') && path.endsWith('.xml'))?.[1]
+    expect(new TextDecoder().decode(chartXml)).toContain('ao:areaBlanks')
+    expect(await http.do('download', { id, format: 'pdf' })).toHaveProperty('status', 'ready')
+  })
   it('D04 exports a proportional Mekko as grouped, individually editable native shapes', async () => {
     const id = await pitch(acme.boss, 'Sales mix'), auth = await agentOf(acme.boss)
     const http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
