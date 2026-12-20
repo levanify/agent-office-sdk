@@ -15,3 +15,25 @@ it('M07 runs the workspace test command with just the pinned Bun executable and 
   expect(result.code).toBe(0)
   expect(result.out.split('\n')).toContain('packages/checks/src/factory/runtime-workspace.test.ts')
 })
+
+it('M01 replays the printed short failure using only the installed Bun executable', async () => {
+  const options = { in: ourRepository, env: { PATH: dirname(process.execPath), TMPDIR: process.env['TMPDIR'] } }
+  const first = await run(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/run/long.mjs', 'planted-fault', '--seed', '5', '--chains', '1'], options)
+  expect(first.code).toBe(1)
+  const replay = /Play them with: bun (.+)/.exec(first.out)?.[1]
+  expect(replay).toMatch(/^--no-env-file --no-install packages\/checks\/run\/long\.mjs planted-fault --seed 5 --length \d+ --only \d+,\d+,\d+$/)
+  if (replay === undefined) throw new Error('Missing replay command')
+  const second = await run(process.execPath, replay.split(' '), options)
+  expect(second.code).toBe(1)
+  expect(second.out).toContain('planted-fault, seed 5: Three large numbers')
+  expect(second.out).toContain('1 chains with 3 steps from seed 5 to 5, 1 wrong')
+}, 240_000)
+
+it('M07 prints commands for the workspace scripts when a factory command needs arguments', async () => {
+  for (const command of ['repair', 'gate', 'ready', 'second-look', 'drill']) {
+    const result = await run(process.execPath, ['--no-install', '--no-env-file', 'run', command], { in: ourRepository, env: { PATH: dirname(process.execPath) } })
+    expect(result.code).toBe(2)
+    expect(result.out).toContain('bun run ' + command + ' ')
+    expect(result.out).not.toContain('pnpm ')
+  }
+})
