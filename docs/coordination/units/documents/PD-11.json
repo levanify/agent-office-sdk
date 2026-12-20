@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
+      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
     },
     {
       "path": "packages/pdf/src/file/imported-runs.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
+      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
     }
   ],
   "tests": [
@@ -159,7 +159,7 @@
   ],
   "redCommit": "7472308770c9921377b8b003843051d04917e1d0",
   "assertion": "AssertionError: expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []",
-  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
   "results": [
     "Four original cases failed before and passed after. An independent symbolic font case failed before and passed after rejecting incompatible flags.",
     "47/47 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -277,7 +277,11 @@
     }
   },
   "regression": {
-    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
-    "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+      "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
+    }
   }
 }

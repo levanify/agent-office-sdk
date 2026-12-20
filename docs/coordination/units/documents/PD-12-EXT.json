@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
+      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
     },
     {
       "path": "packages/pdf/src/file/imported-runs.ts",
@@ -57,7 +57,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
+      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
     },
     {
       "path": "packages/pdf/src/read/search.ts",
@@ -139,7 +139,7 @@
   ],
   "redCommit": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
   "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
-  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
   "results": [
     "3 cases failed before and passed after in the four-case replacement run.",
     "51/51 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -203,5 +203,32 @@
         "packages/pdf/src/file/replace-text.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/edit-text.ts": "a762bfcdc22c2385246cb85beeeb605c57588ffca49a2075090b80e61e3f7ffa",
+      "packages/pdf/src/edits/text/replace-text.ts": "e94c19d9394bf785c7450c757f6602d15ef159aa28fd85647d752c388dc7d53c",
+      "packages/pdf/src/file/draft.ts": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb",
+      "packages/pdf/src/file/imported-runs.ts": "7009ea969398325631fbb8df073576b715386b6c96700c0dfc82d8db9d163283",
+      "packages/pdf/src/file/letters.ts": "1970a1c9345980036bc257662cbb7ad93efe3341bb15a4974ba08d4f1b8e4174",
+      "packages/pdf/src/file/page-tree.ts": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2",
+      "packages/pdf/src/layout/navigation.ts": "b1a667d767b6e5b788038fd06044ffa130185328a010feafc75deda8d99a2f11",
+      "packages/pdf/src/layout/render-page.ts": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6",
+      "packages/pdf/src/layout/thumbnails.ts": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba",
+      "packages/pdf/src/model/glyph.ts": "b5188105778a2d0c0bef28762704ce43a1ca8e813d30c026fde1475d5ed60f13",
+      "packages/pdf/src/model/imported-run.ts": "c3be2b89af075e34875baf59457309bf9d8221ae63b2d5bb1605316742112044",
+      "packages/pdf/src/model/page-space.ts": "a3762171e3d4e503c144f1377204923f6c2b0f13ade13e15d25fff590ec8b751",
+      "packages/pdf/src/model/replacement.ts": "952ec077ed5a49f0ba81613ee2e55817a285545b41ffbded76718392c919a1c4",
+      "packages/pdf/src/public.ts": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60",
+      "packages/pdf/src/read/search.ts": "2e083dbb03975c18285f2bbfef1f3ba2bff0a826b0419f868bee0e3090a1337e"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/replace-text.test.ts": "da321eefaa5755bbbf201d476b05ce0ae7bc49b68465fb00f29c235fa2dfac3b"
+    }
+  },
+  "regression": {
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

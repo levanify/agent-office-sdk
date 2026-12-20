@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
+      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
     },
     {
       "path": "packages/pdf/src/read/search.ts",
@@ -79,7 +79,7 @@
   ],
   "redCommit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { id: '3 0 R', page: 1, …(2) } ]",
-  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
   "results": [
     "10/10 PDF cases passed",
     "Scoped TypeScript passed. 17 import-map and 11 known-place lint findings pending central package registration.",
@@ -101,48 +101,52 @@
   ],
   "next": "Exercise actual host search and selection once registered. Extend text mapping and painting together.",
   "regression": {
-    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
-    "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
-      "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+      "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
       "previous": {
-        "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-        "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+        "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
         "previous": {
-          "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
-          "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+          "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
           "previous": {
-            "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
-            "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+            "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
             "previous": {
-              "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
-              "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
+              "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+              "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
               "previous": {
-                "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-                "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+                "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
                 "previous": {
-                  "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
-                  "updatedFiles": [
-                    {
-                      "file": "packages/pdf/src/file/objects.ts",
-                      "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
-                    },
-                    {
-                      "file": "packages/pdf/src/public.ts",
-                      "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
-                    },
-                    {
-                      "file": "packages/pdf/src/file/open-pdf.test.ts",
-                      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-                    },
-                    {
-                      "file": "packages/pdf/src/file/open-pdf.test.ts",
-                      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
-                    }
-                  ],
-                  "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
-                  "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7"
+                  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+                  "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                  "previous": {
+                    "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+                    "updatedFiles": [
+                      {
+                        "file": "packages/pdf/src/file/objects.ts",
+                        "digest": "564bfdf67955af8a28561ff9575c0695218a86d65acb412d3248ab112a5e1c49"
+                      },
+                      {
+                        "file": "packages/pdf/src/public.ts",
+                        "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+                      },
+                      {
+                        "file": "packages/pdf/src/file/open-pdf.test.ts",
+                        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                      },
+                      {
+                        "file": "packages/pdf/src/file/open-pdf.test.ts",
+                        "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                      }
+                    ],
+                    "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+                    "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7"
+                  }
                 }
               }
             }

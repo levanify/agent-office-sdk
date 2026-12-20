@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "ea7324459cb9bd2b463dcdf894fe9e31890d092f9c9b34432c2ebeb22b4b27cb"
+      "digest": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256"
     },
     {
       "path": "packages/pdf/src/file/letters.ts",
@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "bb03d182c0f3df515a3e0df4ea5453b2f2cd7a9bb9a02427928143e6229d8e60"
+      "digest": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
     }
   ],
   "tests": [
@@ -130,7 +130,7 @@
   ],
   "redCommit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
   "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
-  "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+  "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
   "results": [
     "Four cases failed before and passed after.",
     "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -222,14 +222,18 @@
     }
   },
   "regression": {
-    "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
-    "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
     "previous": {
-      "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
-      "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+      "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
       "previous": {
-        "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
-        "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+        "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+        "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+          "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+        }
       }
     }
   }
