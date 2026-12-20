@@ -29,7 +29,7 @@ for (const hit of await checkTypes(typed, types)) say(hit.file, lineOf(sources.g
 await types.close()
 for (const file of scriptFiles(root, only)) for (const line of await absoluteImports(file, read(file))) say(file, line, 'import-map', 'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder')
 await closeParser()
-const ox = spawnSync('node_modules/.bin/oxlint', ['--type-aware', '--format', 'unix', ...(only.length ? only : ['packages', 'app'])], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })
+const ox = spawnSync(process.execPath, ['--bun', '--no-env-file', '--no-install', 'run', 'oxlint', '--type-aware', '--format', 'unix', ...(only.length ? only : ['packages', 'app'])], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })
 if (ox.status !== 0) { found++; console.log((ox.stdout + ox.stderr).trim().replaceAll(`${root}`, '')) }
 console.log(found === 0 ? `lint: no problems (${rules.length} own rules, and Oxlint)` : `lint: ${found} problems`)
 process.exitCode = found ? 1 : 0
