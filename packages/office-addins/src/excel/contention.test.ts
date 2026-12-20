@@ -58,6 +58,7 @@ function shared() {
       }),
       add(name: string, text: string) {
         settings.set(name, text)
+        if (state.replace === 'recovery') settings.set(name, other)
         const newest = drawings.get(String(count))
         if (!newest) return
         if (state.replace === 'staging' && !newest.visible || state.replace === 'completion' && newest.visible) settings.set(name, other)
@@ -129,4 +130,17 @@ test('H09 withholds a completion receipt when the saved journal was replaced [ca
   expect(await pane.project(accepted(await pane.read()), f.request, png)).toMatchObject({ refused: 'changed_since' })
   expect(f.settings.get(key)).toBe(other)
   expect(await (await f.open()).stored('growth')).toMatchObject({ refused: 'deleted' })
+})
+
+test('H09 withholds a recovery receipt if the final settings write no longer matches [cap:HOST-2228]', async () => {
+  const f = shared(), pane = await f.open()
+  const first = accepted(await pane.project(accepted(await pane.read()), f.request, png))
+  f.state.reveal = 'interrupt'
+  const next = { ...f.request, expected: 1, request: 'second' }
+  expect(await pane.project(accepted(await pane.read()), next, png)).toMatchObject({ refused: 'locked' })
+  f.state.replace = 'recovery'
+  expect(await (await f.open()).restore('growth', 'second')).toMatchObject({ refused: 'changed_since' })
+  expect(f.drawings.size).toBe(1)
+  expect(f.drawings.get(first.object)?.visible).toBe(true)
+  expect(f.settings.get(key)).toBe(other)
 })
