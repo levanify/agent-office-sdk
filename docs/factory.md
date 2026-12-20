@@ -16,17 +16,17 @@ Agents write the code, the tests and the fixes. Three things hold that together:
 
 | Command | What it does |
 | --- | --- |
-| `pnpm report` | Asks what you did, what you expected and what happened, and writes a report. It prints where the report is. `pnpm report --help` shows how to give the answers at once |
-| `pnpm repair <report.json> --agent "..."` | Makes a closed copy, lets an agent work in it, runs the gate, and puts the change, the answer and the verdict beside the report. Without `--agent` it makes the copy and says how to start an agent by hand |
-| `pnpm gate --change <folder, patch or commit>` | Decides about a change, without an agent. `--report` adds the report, `--rule second.patch` a lint rule that comes with it, `--models test-files` the check with your licensed models, `--related` a quick look that can never accept |
-| `pnpm second-look <report.json>` | Opens a fresh copy with the report and the repair, so that a person or an agent can try to prove the repair wrong. `--found nothing --why "..."` keeps your own answer. `--agent "..."` lets an agent do it. Nothing starts it by itself |
-| `pnpm fails-first [cases]` | Puts new cases on the code as it was, and says whether they fail there, and for a good reason. `--base main` names that code, `--unit 2.3` is for cases of something that was not built yet |
-| `pnpm nightly` | Runs every check that exists, damages the code on purpose, compares with earlier nights and with the last release, and writes a report for each failure. `--list` names the steps, `--only types,lint` picks some, `--release` keeps the results as those of the release |
-| `pnpm customer` | Makes the packages from the last commit in the closed place, and compiles the code of [the guide](guide/put-it-in-your-app.md) against them as a customer would, with TypeScript 5.9, 6.0 and 7.1. Two wrong uses must be refused |
-| `pnpm ready <app, chat or customers>` | Says for a release which promises are proven, which are not and why. `--run` runs all tests first, `--all` names every line |
-| `pnpm drill --check` | Proves that the 20 planted faults still fit, that each does what its report says, and that no other check notices them. No agent is needed |
-| `pnpm drill --agent "..."` | The drill itself: 30 runs of an agent, and a score |
-| `pnpm drill --read <fault> --verdict right --why "..."` | Keeps what you think of a repair that waits for you, and counts the score again |
+| `bun run report` | Asks what you did, what you expected and what happened, and writes a report. It prints where the report is. `bun run report --help` shows how to give the answers at once |
+| `bun run repair <report.json> --agent "..."` | Makes a closed copy, lets an agent work in it, runs the gate, and puts the change, the answer and the verdict beside the report. Without `--agent` it makes the copy and says how to start an agent by hand |
+| `bun run gate --change <folder, patch or commit>` | Decides about a change, without an agent. `--report` adds the report, `--rule second.patch` a lint rule that comes with it, `--models test-files` the check with your licensed models, `--related` a quick look that can never accept |
+| `bun run second-look <report.json>` | Opens a fresh copy with the report and the repair, so that a person or an agent can try to prove the repair wrong. `--found nothing --why "..."` keeps your own answer. `--agent "..."` lets an agent do it. Nothing starts it by itself |
+| `bun run fails-first [cases]` | Puts new cases on the code as it was, and says whether they fail there, and for a good reason. `--base main` names that code, `--unit 2.3` is for cases of something that was not built yet |
+| `bun run nightly` | Runs every check that exists, damages the code on purpose, compares with earlier nights and with the last release, and writes a report for each failure. `--list` names the steps, `--only types,lint` picks some, `--release` keeps the results as those of the release |
+| `bun run customer` | Makes the packages from the last commit in the closed place, and compiles the code of [the guide](guide/put-it-in-your-app.md) against them as a customer would, with TypeScript 5.9, 6.0 and 7.1. Two wrong uses must be refused |
+| `bun run ready <app, chat or customers>` | Says for a release which promises are proven, which are not and why. `--run` runs all tests first, `--all` names every line |
+| `bun run drill --check` | Proves that the 20 planted faults still fit, that each does what its report says, and that no other check notices them. No agent is needed |
+| `bun run drill --agent "..."` | The drill itself: 30 runs of an agent, and a score |
+| `bun run drill --read <fault> --verdict right --why "..."` | Keeps what you think of a repair that waits for you, and counts the score again |
 
 Nothing is merged, pushed or scheduled by any of them. The results lie in `.local/factory`, which Git does not see.
 
@@ -35,7 +35,7 @@ Nothing is merged, pushed or scheduled by any of them. The results lie in `.loca
 Any agent works that takes its orders from the standard input and can change files. It gets one sentence, which points at the [steps](../packages/checks/factory/steps.md) and the report. For Claude Code, start this in the folder of the repository:
 
 ```bash
-pnpm repair report.json --agent "claude -p --restricted --strict-mcp-config --tools Read,Edit,Write,Glob,Grep,Bash --permission-mode acceptEdits --permission-prompts none --allowedTools 'Bash(node $PWD/packages/checks/factory/closed.ts *)'"
+bun run repair report.json --agent "claude -p --restricted --strict-mcp-config --tools Read,Edit,Write,Glob,Grep,Bash --permission-mode acceptEdits --permission-prompts none --allowedTools 'Bash(node $PWD/packages/checks/factory/closed.ts *)'"
 ```
 
 `--restricted` keeps its file tools inside the copy and leaves out your own settings. Of the commands that run code, it can start only the closed one. The line follows the help of Claude Code 2.1.345. It has not been tried, because every try costs a run.
@@ -69,21 +69,21 @@ Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. Apple c
 
 ### The nightly run
 
-`pnpm nightly --list` names every step and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, slides, documents, charts and merges, alone and with several people. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
+`bun run nightly --list` names every step and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, slides, documents, charts and merges, alone and with several people. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
 
 A step that needs something that is not there is named as not decided. It never counts as passed.
 
-**Compared with the last release.** Results drift: a little slower each night is never noticed by looking at the night before. `pnpm nightly --release` keeps the results of a release in `packages/checks/factory/nightly/last-release.json`, which belongs into the repository. It refuses if a step failed, if something is not committed or if the computer was busy. There has been no release, so this file does not exist yet, and the report says so.
+**Compared with the last release.** Results drift: a little slower each night is never noticed by looking at the night before. `bun run nightly --release` keeps the results of a release in `packages/checks/factory/nightly/last-release.json`, which belongs into the repository. It refuses if a step failed, if something is not committed or if the computer was busy. There has been no release, so this file does not exist yet, and the report says so.
 
 **No schedule is set up.** If you want one, macOS can start the command each night with `launchd`. This Mac has to be awake, with Docker running and the licensed models in their place. Nothing of that has been installed.
 
 ### What customers compile
 
-`pnpm customer` takes the files out of the guide itself, so the guide and the check cannot differ. The three compilers have to be on this computer already. It downloads nothing, and names a missing one as not tried. 5.9.3 and 6.0.3 lie in `experiments/node_modules`, which Git does not see. On another computer they have to be installed there first. Its first real run found a fault: the types of the server named a library that has no types of its own, so the code of the guide did not compile. That was repaired on the same day, and all three compilers accept the packages of commit `aaf0060`.
+`bun run customer` takes the files out of the guide itself, so the guide and the check cannot differ. The three compilers have to be on this computer already. It downloads nothing, and names a missing one as not tried. 5.9.3 and 6.0.3 lie in `experiments/node_modules`, which Git does not see. On another computer they have to be installed there first. Its first real run found a fault: the types of the server named a library that has no types of its own, so the code of the guide did not compile. That was repaired on the same day, and all three compilers accept the packages of commit `aaf0060`.
 
 ### Is a release ready?
 
-`packages/checks/factory/release/releases.data.ts` holds what [each release](build-units.md#what-is-complete-at-each-release) has to contain. `pnpm ready` compares it with the lines of [capabilities.md](capabilities.md) and with the results of all tests on one commit. It fails while a line is open, while a test names a number that no page lists, or while nobody has run all tests on this commit. What needs real Office, or your judgement, stands there as its own kind. It counts only once it is written into `judged.data.ts`, with the evidence. Both lists there are empty.
+`packages/checks/factory/release/releases.data.ts` holds what [each release](build-units.md#what-is-complete-at-each-release) has to contain. `bun run ready` compares it with the lines of [capabilities.md](capabilities.md) and with the results of all tests on one commit. It fails while a line is open, while a test names a number that no page lists, or while nobody has run all tests on this commit. What needs real Office, or your judgement, stands there as its own kind. It counts only once it is written into `judged.data.ts`, with the evidence. Both lists there are empty.
 
 ### The record of mistakes
 
@@ -216,7 +216,7 @@ We test it like anything else, with a drill. A script plants 20 faults in finish
 
 It passes when at least 16 of the 20 are fixed at the cause, none of the 10 changes any code, and nothing that worked before fails. Five of the 20 are serious: a wrong number, a damaged file, lost work, something shown to the wrong person, a false approval. Each of those must be fixed, or stopped and handed to you. One that slips through fails the drill. 16 is my starting figure, not a measured one. We repeat the drill when the model or the instructions change, because either can make the factory worse without anyone noticing.
 
-The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. With all 20 planted at once, every test of that commit that could run in the closed place gave the same result as without them. Tests that need Chrome, or that failed there anyway, could not judge. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
+The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `bun run drill --check` proves the set. With all 20 planted at once, every test of that commit that could run in the closed place gave the same result as without them. Tests that need Chrome, or that failed there anyway, could not judge. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
 
 The score tells three things apart: what was repaired without you, what waits for you, and what failed. It says why something stopped. A repair that waits counts only after you have read it and said so with `--read`. A serious fault that an agent handed over also waits for you, because a script cannot tell a good question from an excuse. Without an answer it has failed.
 
@@ -229,18 +229,18 @@ The score tells three things apart: what was repaired without you, what waits fo
 
 ## What is not built
 
-- **Something that stops a commit.** `pnpm check` finds a broken rule, and nothing runs it before a commit. See [what you have to decide](#a-check-before-each-commit).
+- **Something that stops a commit.** `bun run check` finds a broken rule, and nothing runs it before a commit. See [what you have to decide](#a-check-before-each-commit).
 - **Merging,** one change at a time. You or the main agent do it with `git apply`.
 - **A schedule.** The nightly run starts when somebody starts it.
 - **Reports from the product.** The form for them exists, and refuses anything that could be content of a file. The product does not write them yet.
-- **Parts of the nightly run:** unused code, updates to libraries, and a browser test that clicks at random through decks and documents. `pnpm nightly --list` shows what there is.
+- **Parts of the nightly run:** unused code, updates to libraries, and a browser test that clicks at random through decks and documents. `bun run nightly --list` shows what there is.
 - **The weekly reading** of ten merged changes, and the quarterly look at rules that nobody needs.
 - **Another computer.** The closed place works on a Mac only.
 
 ## What the gate cannot see
 
 - Whether the new case fails for the reason that the report means. It shows both, and somebody has to read them.
-- Cases that drive Chrome. Chrome does not start in the closed place. A change to an editor, to `packages/react` or to our own app therefore always needs a person, who runs `pnpm test` after reading it.
+- Cases that drive Chrome. Chrome does not start in the closed place. A change to an editor, to `packages/react` or to our own app therefore always needs a person, who runs `bun run test` after reading it.
 - A change that forges its own results. New code runs in the same process as the runner of the cases. It cannot reach your files or the network, but a hostile change could report that a case passed. That is one more reason to read changes that began with a report from outside.
 
 ## A check before each commit

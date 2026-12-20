@@ -28,7 +28,7 @@ The service is one container. It needs three things around it, and all three are
 
 ## Stage 1: everything on this Mac
 
-- `pnpm start` starts the database, storage, sign-in, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `pnpm drive` does the same with invented files, and removes everything at the end.
+- `bun run start` starts the database, storage, sign-in, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `bun run drive` does the same with invented files, and removes everything at the end.
 - No account is needed. The server has its own sign-in, and Postgres runs in Docker. Supabase's local version turned out not to be needed.
 - Units 0.1 to 5.1 need nothing else. Only connecting Claude or ChatGPT needs a public address.
 
@@ -143,7 +143,7 @@ A restore opens first for us alone. A script goes through the list, reports ever
 ```
 
 - `agentWork` is for one organisation and one day, `agentWorkOfAllTrials` for all trials together and one day, and `requests` for one minute. `null` means without a limit, except for `agentWorkOfAllTrials`.
-- The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json pnpm start`.
+- The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json bun run start`.
 - **An account is made only after the person opens the link in the letter.** The link works once, for one day. So nobody can take the address of somebody else. The page says the same whether an address has an account or not, and only the letter tells. One address gets at most one letter in ten minutes.
 - Not tried yet: a real service for letters. Not built yet: payment. Without a payment company, a trial that has ended can be read and downloaded, and nothing is deleted.
 

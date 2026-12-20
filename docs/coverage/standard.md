@@ -16,13 +16,13 @@ Release requires an unchanged committed tree, successful full execution of the n
 
 The frozen [plan](expanded-plan.md) retains the audit line numbers. The [specifications](specifications.json) reference those lines and inherit a route policy, user and agent obligations, failure semantics, compatibility and performance requirements from the catalog. Baseline application code and earlier test files are fingerprinted at a80a2ab. The initial formula list comes from functionNames at e70b653. Compare dots with underscores only for catalog IDs. Never infer that a parser accepts an alias from the comparison.
 
-Run `node packages/checks/factory/expanded.ts` for a structural audit. The full check uses the actual Vitest JSON report and refuses absent or ambiguous cases. Its local report is `.local/factory/expanded.json`. Consult the missing requirements per ID, including any child rows. The [claims](claims.json) hold partial mappings and the [previous cases](case-history.json) prevent a disappearing mapping from becoming backlog again. The older CSV files remain historical records. Confirmed status comes from the gate on the current build.
+Run `bun --no-env-file --no-install packages/checks/factory/expanded.ts` for a structural audit. The full check uses the Bun JUnit report from all isolated groups and refuses absent or ambiguous cases. Each full run compares file, suite path, title and multiplicity against the protected 8,002-case inventory from `3d47d81c`. Speed suites run separately. Its local report is `.local/factory/expanded.json`. Consult the missing requirements per ID, including any child rows. The [claims](claims.json) hold partial mappings and the [previous cases](case-history.json) prevent a disappearing mapping from becoming backlog again. The older CSV files remain historical records. Confirmed status comes from the gate on the current build.
 
 1. Register the precise behavior and parent IDs in a separate specification change. Keep a protected input digest for review. Do not change the original CSV or prior expected answers.
 2. Write an observable failing test with the existing prefix and a bracketed marker such as `N05 converts a scalar [cap:FN-UNICHAR]`. Commit the red test alone. Save the assertion, expected reason, test title, file and commit. A new product change needs a linked case and evidence of a pre-implementation failure.
 3. Implement through public boundaries. Record source and test SHA-256 digests and only the surfaces exercised. Use a separate SDK case from transport tests. Keep native proof distinct from an internal round trip. A partial claim with missing coverage remains open. Before upgrading to implemented, supply all required cases.
 4. Place comparison records and outputs under `docs/coverage/evidence/`. Use synthetic fixtures. The proof schema requires a build, run, fixture, expected and actual result. Integration, performance and native comparisons also identify the client, scope, provider and content-addressed result. Historical coverage cannot stand in for first-failure receipts.
-5. Run `pnpm check` and the appropriate `pnpm ready` command with `--run` on the committed tree. Only the release command can combine current runs with the preexisting Office and owner gates. A structural pass cannot clear a release hold.
+5. Run `bun run check` and the appropriate `bun run ready` command with `--run` on the committed tree. Only the release command can combine current runs with the preexisting Office and owner gates. A structural pass cannot clear a release hold.
 
 ## Unicode reference
 
@@ -36,13 +36,13 @@ FN-TIMEVALUE follows [Excel clock text conversion](https://support.microsoft.com
 
 ## Saved release runs
 
-M04 binds results to the exact clean revision. A requested rerun invalidates the previous receipt before execution. Reject a receipt whose embedded revision disagrees with its filename. A runner or teardown failure invalidates even a report with green assertions. Keep the failed report available for diagnosis. Never count such a run as release evidence. Keep normal assertion failures visible as failures. Test with a temporary repository and an actual Vitest teardown error.
+M04 binds results to the exact clean revision. A requested rerun invalidates the previous receipt before execution. Reject a receipt whose embedded revision disagrees with its filename. A runner or teardown failure invalidates even a report with green assertions. Keep the failed report available for diagnosis. Never count such a run as release evidence. Keep normal assertion failures visible as failures. Test with a temporary repository and an actual Bun test teardown error.
 
 ## Reading the verification stages
 
 Track specification, implementation, automated cases, first failure, integration, native interoperability, measured performance and eligibility independently for each ID. Report partial automated coverage even when every linked test passes, if a required surface lacks a case. Record each missing surface by name. A missing run, a failed or skipped case and a capability with no linked behavior have distinct states. An open descendant must remain visible on each ancestor. A valid receipt by itself cannot qualify a release. The original customer, owner and native gates still apply.
 
-A failed full run must replace a prior local success report. Save the failure status even if Vitest could not write a usable report. Never label the affected build ready. The JSON status file contains the capability IDs, file and case links, available receipt paths and outstanding work. It contains no private inputs.
+A failed full run must replace a prior local success report. Save the failure status even if Bun could not write a usable report. Never label the affected build ready. The JSON status file contains the capability IDs, file and case links, available receipt paths and outstanding work. It contains no private inputs.
 
 ## Number conversion contracts
 

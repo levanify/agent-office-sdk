@@ -4,12 +4,14 @@ Agents write and maintain this code. The structure, the types and the checks sto
 
 ## Start
 
+Use Bun 1.5.0. Run focused suites with `bun run test packages/core` or the path to the relevant test. Use the repository runner for discovery, isolation, concurrency limits and verification of the full test inventory. Set `OFFICE_CHECK_SERIAL=1` on memory-constrained hosts.
+
 ```bash
-pnpm install
-pnpm check
+bun install --frozen-lockfile
+bun run check
 ```
 
-`pnpm check` runs the types, our own lint rules, Oxlint and the tests. Run it after every change. `node packages/checks/run/types.mjs engine` and `node packages/checks/run/lint.mjs packages/sheet/src/file` check one part.
+`bun run check` runs the types, our own lint rules, Oxlint and the tests. Run it after every change. `bun --no-env-file --no-install packages/checks/run/types.mjs engine` and `bun --no-env-file --no-install packages/checks/run/lint.mjs packages/sheet/src/file` check one part.
 
 ## Where things go
 
@@ -49,7 +51,7 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 
 1. Write the test that fails.
 2. Fix the cause where it first goes wrong.
-3. Run `pnpm check`.
+3. Run `bun run check`.
 4. If the same kind of mistake happened before, make it impossible: structure first, then types, then a lint rule, then a test.
 
 ## More
@@ -58,4 +60,4 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 
 ## Expanded capabilities
 
-Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `pnpm check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.
+Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `bun run check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.

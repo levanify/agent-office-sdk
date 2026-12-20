@@ -10,14 +10,14 @@ Agent Office SDK is a TypeScript toolkit for adding spreadsheets, slide decks an
 
 ## Run the app locally
 
-Install Node.js 22.23 or newer, pnpm 10 (the workspace pins 10.11.1) and Docker with Compose v2. Start Docker first. The editor works without a model API key.
+Install Bun 1.5.0 and Docker with Compose v2. Start Docker first. The editor works without a model API key.
 
 ```sh
 git clone https://github.com/levanify/agent-office-sdk.git
 cd agent-office-sdk
-pnpm install --frozen-lockfile
-pnpm --filter @office/app build
-pnpm start
+bun install --frozen-lockfile
+bun --bun run --filter @office/app build
+bun run start
 ```
 
 The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time link printed in the terminal** to create an account and organisation. Keep the link private. On later visits, open [localhost:4100](http://localhost:4100).
@@ -29,7 +29,7 @@ The server starts PostgreSQL 16 in Docker. On first launch, **open the one-time 
 3. Change A2 to `90`. A3 should show **210**. Use **Undo** to return to **200**.
 4. Choose **Download → Excel file** to save an XLSX copy. Try **New → Upload files** to open an existing file.
 
-Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `pnpm start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 pnpm start`. The database needs port 55432 and only one local checkout can run it at a time.
+Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL while keeping its data. Restart with `bun run start`. Keep the ignored `.local/` directory and Docker volume together. If port 4100 is busy, use `PORT=4200 bun run start`. The database needs port 55432 and only one local checkout can run it at a time.
 
 ## Use the SDK
 
@@ -40,7 +40,7 @@ Press Ctrl+C to stop the server. Run `docker compose stop` to stop PostgreSQL wh
 | Connect Claude or another agent | [MCP setup and HTTP examples](docs/guide/agents.md) |
 | Run a container, back up data or restore a server | [Operator guide](docs/guide/run-it.md) |
 
-The SDK packages are built locally. After building the app, run `node packaging/packages.mjs` to create eight npm-compatible archives in `packaging/dist/archives/`. The [host app guide](docs/guide/put-it-in-your-app.md) shows how to install them together.
+The SDK packages are built locally. After building the app, run `bun --no-env-file --no-install packaging/packages.mjs` to create twelve local package archives in `packaging/dist/archives/`. The [host app guide](docs/guide/put-it-in-your-app.md) shows how to install them together.
 
 ### Explore the API
 
@@ -57,12 +57,12 @@ For authenticated calls, open **Settings → Agents and apps** and create a read
 The [app](app) uses the [React workspace](packages/react) and [server](packages/server). The [spreadsheet](packages/sheet), [deck](packages/deck) and [document](packages/doc) engines share [edit and undo rules](packages/core), [drawing](packages/draw) and [Office file handling](packages/ooxml).
 
 ```sh
-pnpm check:types
-pnpm check:lint
-pnpm exec vitest run packages/core
+bun run check:types
+bun run check:lint
+bun run test packages/core
 ```
 
-See [Contributing](CONTRIBUTING.md) for the full `pnpm check` environment and pull request process. The [documentation index](docs/README.md) covers architecture and design decisions. Historical reports use the [original revision IDs](docs/coverage/revisions.csv).
+See [Contributing](CONTRIBUTING.md) for the full `bun run check` environment and pull request process. The [documentation index](docs/README.md) covers architecture and design decisions. Historical reports use the [original revision IDs](docs/coverage/revisions.csv).
 
 [Get help](SUPPORT.md) · [Report a security issue privately](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 

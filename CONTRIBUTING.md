@@ -12,15 +12,15 @@ Start with the [local setup](README.md#run-the-app-locally). For a small fix, in
 
 ## Verification
 
-Use the workspace versions in [package.json](package.json). Start with the affected package, then run the broader checks.
+Use Bun 1.5.0 and the workspace versions in [package.json](package.json). Start with the affected package, then run the broader checks.
 
 | Command | Scope |
 | --- | --- |
-| `pnpm exec vitest run packages/core` | Example focused suite. Substitute the affected package or test path. |
-| `pnpm check:types` and `pnpm check:lint` | TypeScript, repository rules and Oxlint |
-| `node packages/checks/factory/expanded.ts` | Validate coverage records and commit references. Requires full Git history. |
-| `pnpm --filter @office/app build` then `node packaging/packages.mjs` | Browser build and all eight SDK archives |
-| `pnpm check` | Full development checks, including browser and database integration |
+| `bun run test packages/core` | Example focused suite. Substitute the affected package or test path. The script applies repository discovery and per-file isolation. |
+| `bun run check:types` and `bun run check:lint` | TypeScript, repository rules and Oxlint |
+| `bun --no-env-file --no-install packages/checks/factory/expanded.ts` | Validate coverage records and commit references. Requires full Git history. |
+| `bun --bun run --filter @office/app build` then `bun --no-env-file --no-install packaging/packages.mjs` | Browser build and all twelve SDK archives |
+| `bun run check` | Full development checks, including browser and database integration. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |
 
 [CI](.github/workflows/ci.yml) runs the portable checks, package and app tests, archive tests, a build and a local server smoke test on Linux. The full development suite uses macOS tools including sandbox-exec, Chrome, LibreOffice, Poppler and Docker. Run it on a compatible machine before merging product changes. Record any missing tools or failed cases explicitly. Maintainers handle checks that require private inputs.
 

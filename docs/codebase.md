@@ -445,7 +445,7 @@ poteto's team made most of their app much faster. The [same slide](https://ai.en
 | Everything in the browser: frames, keys, layouts, memory, work while idle, downloads, requests | [The front end's limits](front-end.md#performance-checks-in-every-build). Most have been tried already |
 | A slow decline that stays inside every limit | Compared with the main branch on each change, and with the last release every night |
 | Memory with the largest model open, resizing the window | Set when unit 1.7 passes |
-| Time for `pnpm check` | One minute |
+| Time for `bun run check` | One minute |
 
 A limit can be lowered by anyone. Only you can raise one.
 
@@ -453,7 +453,7 @@ A limit can be lowered by anyone. Only you can raise one.
 
 Agents need to use the product as a person does, or "it works" means only "it compiles".
 
-- **One command drives the app.** `pnpm drive` starts it with sample files on a free port, and then clicks, types, takes a picture or prints what is on the screen. An agent never writes its own script for this.
+- **One command drives the app.** `bun run drive` starts it with sample files on a free port, and then clicks, types, takes a picture or prints what is on the screen. An agent never writes its own script for this.
 - **A map of every feature.** Each thing a person can do has a short file: how to reach it, the steps to try it, and what shows that it worked. The steps are run by a script every night. So the map cannot go out of date without a failure.
 - **Proof comes with each change:** the case that failed before and passes now, and a picture or recording if something on the screen changed.
 - **Random use.** Every night [Bombadil](https://github.com/antithesishq/bombadil), an open source tool, clicks and types at random in the real editors. It looks for broken promises: typed text is never lost, what is on the screen is what is saved, undo always goes back, and the keyboard never ends up nowhere.
@@ -475,11 +475,11 @@ We have no history of our own yet, so we studied someone else's. Of Univer's las
 
 | Command | Does | When |
 | --- | --- | --- |
-| `pnpm check` | Formatting, types, lint and tests for what changed. Target: under a minute | After every edit |
-| `pnpm check:files` | The four checks against the real Office files | Before anything that touches an engine reaches the main branch |
-| `pnpm drive` | Starts the app with sample files, and uses it | To see a change working |
-| `pnpm speed` | Runs the front end's checks beside the main branch, and names what got slower | When something in an editor, the layout or the calculator changes |
-| `pnpm contract` | Says what a change does to customers | When an action, an edit, a live message or a component changes |
+| `bun run check` | Formatting, types, lint and tests for what changed. Target: under a minute | After every edit |
+| `bun run check:files` | The four checks against the real Office files | Before anything that touches an engine reaches the main branch |
+| `bun run drive` | Starts the app with sample files, and uses it | To see a change working |
+| `bun run speed` | Runs the front end's checks beside the main branch, and names what got slower | When something in an editor, the layout or the calculator changes |
+| `bun run contract` | Says what a change does to customers | When an action, an edit, a live message or a component changes |
 
 Errors say what to do next, for example: `sheet cannot import from deck. Move the shared code to draw, or pass it in.`
 
