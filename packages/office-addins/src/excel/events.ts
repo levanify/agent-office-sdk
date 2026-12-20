@@ -1,3 +1,4 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { ReadLease } from '../model/read-lease.ts'
 import type { Definition } from '../model/source.ts'
@@ -17,14 +18,16 @@ export interface Connected extends ReadLease<Comparison> {
 const unavailable = () => refuse('host_unavailable', 'Connect and approve the binding again.')
 const unsupported = () => refuse('unsupported', 'Use manual review. Binding events are unavailable.')
 
-export function connected(excel: ExcelRuntime, saved: Definition, lease: ReadLease<Comparison>): Connected {
+export function connected(log: ApprovalLog, excel: ExcelRuntime, saved: Definition, lease: ReadLease<Comparison>): Connected {
   let registration: Outcome | undefined
   let remove: (() => Promise<void>) | undefined
+  let unsubscribe: (() => void) | undefined
   let detach: (() => void) | undefined
   let closing: Outcome | undefined
   const closed = () => closing !== undefined
   const release = async () => {
     await registration
+    unsubscribe?.()
     detach?.()
     try {
       await remove?.()
@@ -83,6 +86,7 @@ export function connected(excel: ExcelRuntime, saved: Definition, lease: ReadLea
     async watch(session, notify) {
       if (discover().length === 0) return unavailable()
       if (registration) return refuse('locked', 'This binding already has a subscription request.')
+      unsubscribe = log.onRevoke(revoke)
       detach = session.until(revoke)
       if (closed()) return unavailable()
       let ready = false, dirty = false

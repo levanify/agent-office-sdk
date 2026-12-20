@@ -1,3 +1,4 @@
+import { approvalLog, type AgentControls } from '../model/activity.ts'
 import { namedRange, type WorkbookNames } from './named.ts'
 import { standalone } from '../model/standalone.ts'
 import { previewWindow } from '../model/preview-window.ts'
@@ -45,6 +46,7 @@ const edit = z.discriminatedUnion('operation', [
 ])
 type Result = Chart | Definition | Source
 export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation, Ownership, Reporting {
+  readonly agent: AgentControls
   readonly standaloneFormats: readonly string[]
   readonly standalone: typeof standalone
   readonly recipes: readonly string[]
@@ -70,6 +72,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     const { host, platform } = await office.onReady()
     if (host !== 'Excel' || !office.context.requirements.isSetSupported('ExcelApi', '1.2')) return unavailable
     const writable = () => office.context.document.mode === 'readWrite'
+    const log = approvalLog()
     let current: { readonly selection: Selection; readonly canCreate: boolean } | undefined
     const approved = (preview: Selection) => current !== undefined && preview === current.selection
     let revision = 0
@@ -145,6 +148,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     }
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => supports14 || name === 'excel.insertChart')
     return {
+      agent: log.controls,
       standaloneFormats: ['pptx'],
       standalone: (snapshot, input) => approved(snapshot) ? standalone(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
       recipes: ['CP04'],
@@ -154,12 +158,12 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         const view = region === undefined ? snapshot : previewWindow(snapshot, region)
         return isRefusal(view) ? view : pareto(view, input)
       },
-      ...excelApproval(() => current?.selection, (snapshot) => visit<Selection>(scopeOf(snapshot), async (value) => value)),
-      ...excelSources(excel, supports14, writable, approved),
-      ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
+      ...excelApproval(log, () => current?.selection, (snapshot) => visit<Selection>(scopeOf(snapshot), async (value) => value)),
+      ...excelSources(log, excel, supports14, writable, approved),
+      ...ownership(log, excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
       ...managed(excel, supports19, writable, approved),
-      ...reporting(excel, supports14 && supports19, writable),
-      ...reconciliation(excel, supports14 && supports19),
+      ...reporting(log, excel, supports14 && supports19, writable),
+      ...reconciliation(log, excel, supports14 && supports19),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       canReadTable: supports19,
       canReadName: supports14,
@@ -180,10 +184,10 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         }
         const instance = action.operation === 'excel.insertChart' ? undefined : action.operation === 'excel.bindRange' ? action.source.instance
           : action.operation === 'excel.relink' ? action.target.instance : action.definition.instance
-        return editLease<Result>(provider, action, instance, async (live) => {
+        return editLease<Result>(log, provider, action, instance, async (live) => {
           const allowed = () => writable() && live()
           if (action.operation === 'excel.insertChart') return insert(allowed)(snapshot, action.type)
-          const sources = excelSources(excel, supports14, allowed, approved, snapshot)
+          const sources = excelSources(log, excel, supports14, allowed, approved, snapshot)
           if (action.operation === 'excel.detach') return sources.detach(action.definition)
           const mapped = action.operation === 'excel.relink' ? await sources.copy(snapshot, action.original, action.target)
             : await sources.bind(snapshot, action.source)

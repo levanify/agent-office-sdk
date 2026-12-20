@@ -1,3 +1,4 @@
+import { agentPanel } from './activity.ts'
 import { base64 } from '@office/draw'
 import { isRefusal } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
@@ -49,6 +50,7 @@ export async function showSlides(office: OfficeRuntime) {
     result.textContent = isRefusal(last) ? last.message : 'Slide ' + last.slide + ' · ' + last.shapes.map((item) => item.name + ' (' + item.id + ', ' + item.type + ')').join(', ')
   }
   life.listen<HTMLElementEventMap, 'click'>(inspect, 'click', () => { void review().catch(report) })
+  agentPanel(life, main, pane.agent)
   if (!pane.supportsBindings) return
   const name = document.createElement('input'), file = document.createElement('input')
   const description = document.createElement('p')

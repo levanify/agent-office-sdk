@@ -1,3 +1,4 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { access, type HostProvider } from '../model/read-lease.ts'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
@@ -34,7 +35,7 @@ async function prepare(runtime: ExcelRuntime, intent: GroupIntent, sourceRevisio
   return isRefusal(data) ? data : frozen({ ...intent, sourceRevision, data })
 }
 
-export function reporting(runtime: ExcelRuntime, supported: boolean, writable: () => boolean): Reporting {
+export function reporting(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean, writable: () => boolean): Reporting {
   return {
     get groupChoices() { return supported && writable() ? transaction.options.map((option) => option.shape.operation.value) : [] },
     async reviewGroup(provider, input) {
@@ -42,7 +43,7 @@ export function reporting(runtime: ExcelRuntime, supported: boolean, writable: (
       const parsed = transaction.safeParse(input)
       if (!parsed.success) return refuse('invalid', 'Check group destinations, source and expected revision.')
       const intent = frozen(parsed.data)
-      const permit = access(provider, true)
+      const permit = access(log, provider, true)
       if (isRefusal(permit)) return permit
       if (permit.tenant !== intent.tenant || permit.instance !== intent.source.instance || permit.selection !== intent.source.binding) return denied()
       const allowed = () => writable() && permit.live() && provider.allows(intent) === true
@@ -52,7 +53,7 @@ export function reporting(runtime: ExcelRuntime, supported: boolean, writable: (
         if (!allowed()) return denied()
         if (isRefusal(preview)) return preview
         let grant: EditLease<GroupReceipt> | Refusal | undefined
-        const create = () => editLease<GroupReceipt>(provider, { ...intent, selection: intent.source.binding }, permit.instance, async (live) => {
+        const create = () => editLease<GroupReceipt>(log, provider, { ...intent, selection: intent.source.binding }, permit.instance, async (live) => {
           const authorized = () => live() && allowed()
           if (!authorized()) return denied()
           const current = await prepare(runtime, intent, permit.revision)

@@ -1,3 +1,4 @@
+import { agentPanel } from './activity.ts'
 import { nativeCharts, nativeType } from '../../model/native-chart.ts'
 import { publication } from './publication.ts'
 import { showSlides } from './slides.ts'
@@ -58,6 +59,7 @@ async function start() {
   const plot = previews(lifetime, pane), parent = document.querySelector('main')
   if (!parent) return
   lifetime.until(() => parent.replaceChildren('Reopen the add-in to review a new selection.'))
+  agentPanel(lifetime, parent, pane.agent)
   const publish = publication(lifetime, parent)
   const native = document.createElement('select')
   native.setAttribute('aria-label', 'Worksheet chart type')

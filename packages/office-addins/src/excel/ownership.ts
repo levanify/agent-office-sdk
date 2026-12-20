@@ -1,3 +1,4 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
 import { action, compatible, conflict, planTitle, type Change, type ChartResult, type ChartTarget } from '../model/ownership.ts'
@@ -72,7 +73,7 @@ async function apply(context: Request, change: Change, key: string, check: () =>
   return saved.isNullObject || saved.value !== encoded ? uncertain() : plan
 }
 
-export function ownership(runtime: ExcelRuntime, supported: boolean, writable: () => boolean): Ownership {
+export function ownership(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean, writable: () => boolean): Ownership {
   const busy = new Set<string>()
   return {
     get chartChoices() { return supported && writable() ? action.options.map((operation) => operation.shape.operation.value) : [] },
@@ -84,7 +85,7 @@ export function ownership(runtime: ExcelRuntime, supported: boolean, writable: (
       const change = parsed.data
       const { instance, sheet, id } = change.expected
       const key = 'AgentOffice.title.' + JSON.stringify([sheet, id])
-      return editLease<ChartResult>(provider, { ...change, selection: id }, instance, async (live) => {
+      return editLease<ChartResult>(log, provider, { ...change, selection: id }, instance, async (live) => {
         const check = () => compatible(change.expected, provider.inspect({ instance, sheet, id })) && writable() && live()
         if (!check()) return unsupported()
         if (busy.has(key)) return uncertain()

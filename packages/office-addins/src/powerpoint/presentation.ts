@@ -1,3 +1,4 @@
+import { approvalLog, type AgentControls } from '../model/activity.ts'
 import { intactPng } from '../model/png.ts'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
 import { duringReview, readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
@@ -47,6 +48,7 @@ const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().refine(intactPng) }),
 ])
 export interface Companion {
+  readonly agent: AgentControls
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selected, provider: HostProvider, input: unknown) => EditLease<Selected | Bound> | Refusal
   readonly readChoices: readonly string[]
@@ -90,6 +92,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         return refuse('locked', 'Check the presentation before retrying.')
       }
     }
+    const log = approvalLog()
     const operation = 'powerpoint.inspect'
     let reviewed: Selected | undefined
     let revision = 0
@@ -160,6 +163,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
     })
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => supportsBindings || name === 'powerpoint.select')
     return {
+      agent: log.controls,
       platform: platform ?? 'Unknown platform', supportsBindings, readChoices: [operation],
       async inspect() {
         const request = ++revision
@@ -171,7 +175,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       },
       approveRead(snapshot, provider) {
         if (!reviewed || reviewed !== snapshot) return changed()
-        return readLease(duringReview(provider, () => reviewed === snapshot), snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
+        return readLease(log, duringReview(provider, () => reviewed === snapshot), snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
       },
       ...actions(writable),
       get editChoices() { return writable() ? [...editChoices] : [] },
@@ -180,7 +184,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!parsed.success) return refuse('invalid', 'Check the PowerPoint operation and arguments.')
         const action = parsed.data
         if (!reviewed || reviewed !== snapshot || !writable() || !editChoices.includes(action.operation)) return denied()
-        return editLease<Selected | Bound>(duringReview(provider, () => reviewed === snapshot), action, undefined, async (live) => {
+        return editLease<Selected | Bound>(log, duringReview(provider, () => reviewed === snapshot), action, undefined, async (live) => {
           const host = actions(() => writable() && live())
           if (action.operation === 'powerpoint.select') return host.select(snapshot)
           if (action.operation === 'powerpoint.repair') return host.bind(snapshot, action.binding)

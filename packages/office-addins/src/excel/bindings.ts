@@ -1,3 +1,4 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { z } from 'zod'
 import { approvedReads, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -93,7 +94,7 @@ export async function settled(context: Request, saved: Definition): Promise<Mapp
   return isRefusal(fresh) ? fresh : mapSource(saved, fresh)
 }
 
-export function excelSources(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
+export function excelSources(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
   async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
     if (!supported) return unsupported()
     try {
@@ -158,7 +159,7 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
         }
         return matches
       })
-      return approvedReads(provider, new Map([['excel.listBindings', list]]))
+      return approvedReads(log, provider, new Map([['excel.listBindings', list]]))
     },
     async copy(preview, original, target) {
       const copy = cloned(original, target)

@@ -1,3 +1,4 @@
+import type { ApprovalLog } from '../model/activity.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { approvedReads, type HostProvider } from '../model/read-lease.ts'
 import { definition, type Mapped } from '../model/source.ts'
@@ -26,7 +27,7 @@ function roles({ snapshot, keyColumn, valueColumns }: Mapped) {
   })
 }
 
-export function reconciliation(runtime: ExcelRuntime, supported: boolean): Reconciliation {
+export function reconciliation(log: ApprovalLog, runtime: ExcelRuntime, supported: boolean): Reconciliation {
   return {
     canReconcile: supported,
     approveReconcile(provider, source) {
@@ -52,8 +53,8 @@ export function reconciliation(runtime: ExcelRuntime, supported: boolean): Recon
         pending ??= compare().finally(() => { pending = undefined })
         return pending
       }
-      const lease = approvedReads(provider, new Map([['excel.reconcile', read]]), saved.instance)
-      return isRefusal(lease) ? lease : connected(runtime, saved, lease)
+      const lease = approvedReads(log, provider, new Map([['excel.reconcile', read]]), saved.instance)
+      return isRefusal(lease) ? lease : connected(log, runtime, saved, lease)
     },
   }
 }
