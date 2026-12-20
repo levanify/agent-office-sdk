@@ -7,7 +7,7 @@ import { fixturesOf } from '../../factory/expanded/fixtures.ts'
 import { ourRepository } from './small-repository.ts'
 
 it('M04 collects every suite and runs pure case builders through a direct suite import', async () => {
-  const output = await must(process.execPath, ['node_modules/vitest/vitest.mjs', 'list', '--filesOnly'], { in: ourRepository })
+  const output = await must(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/factory/runtime/tests.ts', '--list'], { in: ourRepository })
   const listed = new Set(output.trim().split(/\r?\n/))
   const paths = globSync(['packages/*/src/**/*.{test,cases}.{ts,tsx}', 'app/src/**/*.test.{ts,tsx}'], { cwd: ourRepository })
   const expected = paths.filter(path => !path.startsWith('packages/checks/src/speed/'))

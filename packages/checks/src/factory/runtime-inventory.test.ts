@@ -29,3 +29,13 @@ it('M04 compares the full ordered suite path and preserves required duplicate co
   expect(missingCases(expected, { [file]: [['extra'], ['two', title], ['one', title], ['one', title]] })).toEqual([])
   expect(missingCases(expected, {})).toHaveLength(3)
 })
+
+it('M04 records real assertion failures without accepting them as a clean run or accepting a broken loader', async () => {
+  const { nativeResults } = await import('../../factory/runtime/junit.ts')
+  const failure = entry.replace('/>', '><failure type="AssertionError">AssertionError: expected 2</failure></testcase>')
+  const xml = suite(2, entry + failure).replaceAll('failures="0"', 'failures="1"')
+  expect(nativeResults(xml).tests).toEqual([{ file, title, state: 'passed' }, { file, title, state: 'failed' }])
+  expect(() => readRun(ourRepository, xml)).toThrow()
+  expect(() => nativeResults(xml.replace('AssertionError', 'SyntaxError'))).toThrow()
+  expect(() => nativeResults(xml.replace('failures="1"', 'failures="0"'))).toThrow()
+})

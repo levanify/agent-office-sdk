@@ -10,8 +10,8 @@ const args = process.argv.slice(2)
 const name = process.argv[1].split('/').at(-1)
 const job = name === 'tsc' ? args[1] : name
 appendFileSync('steps', 'start ' + job + '\\n')
-if (job === 'vitest.mjs') {
-  const path = args.find(a => a.startsWith('--outputFile.json=')).split('=')[1]
+if (job === 'tests.ts') {
+  const path = args.find(a => a.startsWith('--report=')).split('=')[1]
   writeFileSync(path, '{}')
   writeFileSync('args', args.join(' '))
 }
@@ -30,16 +30,16 @@ it('M07 bounds compiler and test concurrency while collecting every failure and 
       else await writeFile(dest, probe)
     }
     for (const file of ['check', 'types', 'lint', 'rules', 'capabilities']) await install(scripts + file + '.mjs')
-    for (const file of ['node_modules/typescript/bin/tsc', 'node_modules/vitest/vitest.mjs', 'packages/checks/factory/expanded.ts']) await install(file)
+    for (const file of ['node_modules/typescript/bin/tsc', 'packages/checks/factory/runtime/tests.ts', 'packages/checks/factory/expanded.ts']) await install(file)
     await writeFile(join(root, 'node_modules/typescript/package.json'), '{"type":"module"}')
     const result = await run(process.execPath, [scripts + 'check.mjs'], { in: root, env: { OFFICE_CHECK_SERIAL: '1' } })
     const read = (name: string): Promise<string> => readFile(join(root, name), 'utf8')
     expect(result.code).toBe(1)
     expect(result.out).toContain('types: FAILED')
     expect(result.out).toContain('expanded: passed')
-    const steps = ['rules.mjs', 'tsconfig.engine.json', 'tsconfig.browser.json', 'tsconfig.server.json', 'lint.mjs', 'capabilities.mjs', 'vitest.mjs', 'expanded.ts']
+    const steps = ['rules.mjs', 'tsconfig.engine.json', 'tsconfig.browser.json', 'tsconfig.server.json', 'lint.mjs', 'capabilities.mjs', 'tests.ts', 'expanded.ts']
     expect((await read('steps')).trim().split('\n')).toEqual(steps.flatMap((job) => ['start ' + job, 'end ' + job]))
-    expect(await read('args')).toContain('--maxWorkers=1')
+    expect(await read('args')).toContain('--workers=1')
     const report = await read('report')
     expect(report).not.toBe('missing')
     await expect(readFile(report)).rejects.toMatchObject({ code: 'ENOENT' })
