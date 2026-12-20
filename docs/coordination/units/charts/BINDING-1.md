@@ -20,3 +20,9 @@ Reorder duplicate captions with unique IDs, then refresh and reopen. The highlig
 Refresh manually by default. Recheck binding version and source revisions before one undoable change per reporting group. Deduplicate retries. Reject conflicting changes and preserve independent edits. Revert restores the previous snapshot and pauses automatic updates. Read only once per source revision and index keys in linear time. Refresh never writes upstream. Apply host redaction to cached values, history, exports, thumbnails and source names. Never use an inaccessible cache. Native Office verifies the editable local copy separately.
 
 This is the integration contract. Provider extensions, authorization and group transactions require main. Sheet key and visibility propagation require Sheets. The existing feed fields alone do not certify those obligations.
+
+## Explicit category IDs
+
+For addChart and setChartData, allow data.ids alongside artifact, labels, optional outerLabels and series. Each role is a linked row or column of equal length from the same revision. Use one chart-wide ids feed with no series numbers, distinct from a point feed owned by one XY series. Store source IDs only in authorized link metadata. Never put them into displayed data or the embedded worksheet. This path works before automatic provider keys are available.
+
+At refresh and same-source replacement, index prior source IDs against the saved chart row keys. Allocate fresh keys for additions and retire deletions. Check missing values against the matching prior ID. Keep a true zero distinct from a blank after a reorder. Replacing the source file cannot transfer marks just because an ID or caption coincides. Reject unsupported transformations, duplicate IDs, blank IDs, mixed literals and mismatched lengths. Use setChartData to replace the mapping as a whole. A request for one series cannot install a second category mapping.
