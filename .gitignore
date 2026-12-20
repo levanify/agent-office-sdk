@@ -15,3 +15,14 @@ dist/
 .local/
 *.tsbuildinfo
 dist-chat/
+
+# Local sign-in, signing keys and backups
+*.pem
+*.p12
+*.pfx
+*.key
+office-key.json
+settings/sign-in.json
+settings/licence.txt
+backups/
+*.sealed
