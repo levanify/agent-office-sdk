@@ -20,6 +20,10 @@
       "digest": "78c4bf2cc8ccb04ea65e4ba47540c19df21cf86b3c017a7d077afbbc791677df"
     },
     {
+      "path": "packages/board/src/edits/frames/draw-stroke.ts",
+      "digest": "8a24cd34778c49e59caddc1b5326db3c012d45e37df2dbf85fcc19541f08f24f"
+    },
+    {
       "path": "packages/board/src/edits/frames/hide-frame.ts",
       "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
     },
@@ -34,6 +38,10 @@
     {
       "path": "packages/board/src/edits/frames/insert-diagram.ts",
       "digest": "89586562db27c4d81fa591955bf292f17b22caae084258d10c6dceb84449c557"
+    },
+    {
+      "path": "packages/board/src/edits/frames/insert-picture.ts",
+      "digest": "626d0a9b9538489b9be954d99626156c5757537eb2c04b2f442b2c2baec815e1"
     },
     {
       "path": "packages/board/src/edits/frames/lock-frame.ts",
@@ -64,12 +72,20 @@
       "digest": "cbe830b710b1b0eda18d358ebf25b9ea4b9519e9acb28d756f3acafeba78f7e3"
     },
     {
+      "path": "packages/board/src/edits/frames/resize-picture.ts",
+      "digest": "7a01c695a4d44976b5c010918a18639ee6002df18737b957d089035ebdb1b1bf"
+    },
+    {
       "path": "packages/board/src/edits/frames/set-board-cell.ts",
       "digest": "c89a792c3265ea519d3c037ceeb1937ae60275d842d38abb6df5e4e0cc2347c5"
     },
     {
       "path": "packages/board/src/edits/frames/set-board-table.ts",
       "digest": "e7a2067271ca0474c2592f5e9f83472df47accf480e6e7c1a8ecfaca58c8a40a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-ink-point.ts",
+      "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
     },
     {
       "path": "packages/board/src/edits/frames/stack-frame.ts",
@@ -108,6 +124,10 @@
       "digest": "7d48a306859c5aeb31e382ba9aadfa4aaaf0b27614344fbd8784211f1bca379d"
     },
     {
+      "path": "packages/board/src/layout/media.ts",
+      "digest": "48aeb87f88be5db91a44f35bdc4df8fb329e5346a5ad6ba9c7794097950dd39d"
+    },
+    {
       "path": "packages/board/src/layout/presentation.ts",
       "digest": "3eee468917709f17f3228452ea90896ecbc8ed7de34d8dc831893a7467ce6dda"
     },
@@ -117,7 +137,7 @@
     },
     {
       "path": "packages/board/src/layout/vector.ts",
-      "digest": "236b9a04bd6fea809786ad31ab88e2ebe753a21b5fc81d94a2db3ce65c5d6c18"
+      "digest": "ee31aeb88a059353be848b2cd4f7484c51d48be1d74f4c7202110ca1c64d27dc"
     },
     {
       "path": "packages/board/src/model/binding.ts",
@@ -141,19 +161,23 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "b21705398cee7a240943cfca9a310228ff57f068d1c422a3aab0f16b419dc38b"
+      "digest": "f465077c58e7bbaf15d219f73a3a6419a006924834f085304ac6d4f863d09e1b"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "7e6d77ae7fd04a0ac6c12878d24f3465f2b7ea5277f75300a5d943b1e5725274"
+      "digest": "431ba7ecce416b786578028846595c69821230c50fb66aab1ea7b4a79eb83246"
     },
     {
       "path": "packages/board/src/model/lane.ts",
-      "digest": "5823b09170a2ebc3c13f9cf19b7dfc2c4887d74289a724248468a71e070981e1"
+      "digest": "52beb1168f92f9f4e2ff57f6cf1f7487d81d695db9b27c4ba318768c73355a01"
     },
     {
       "path": "packages/board/src/model/matrix.ts",
       "digest": "7af43082ebf51e17fdb900e01a6132c0607dc8073c8a4071c06953e756632bf9"
+    },
+    {
+      "path": "packages/board/src/model/media.ts",
+      "digest": "34c7e261c7a6633139932445801dbe064b2fb9abb216a7c6ce8eebf0c350020e"
     },
     {
       "path": "packages/board/src/model/semantic.ts",
@@ -173,7 +197,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "cae90dbf3f28f2700cf3ee25d9b77399512dbf674c9f5a6738260a2552350112"
+      "digest": "2049e4a5816975e24eb1b32e8398c05e7fa42fc1f91c9e9980d51d630d3fe58b"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -213,7 +237,7 @@
   "redCommit": "66c8da7682ba2caa9c85c3c8c4eac8c40b7060e3",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "146821c2dc44bf710f444ad15b7cb404684c6dd8",
+    "build": "dbf01799e15110e08d28ec5168b99c53d98d339c",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
