@@ -108,6 +108,10 @@
       "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
     },
     {
+      "path": "packages/board/src/file/offline.ts",
+      "digest": "9df072053a32ee478b37cf57a4a2a89f7c25ab4606c5c70fb13e226161f5afb5"
+    },
+    {
       "path": "packages/board/src/file/snapshot.ts",
       "digest": "9bb98f9be4fdd695bc9e667a3d4769d637dbd0da46b2dc9a05b82e4f1d29d042"
     },
@@ -197,7 +201,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "2049e4a5816975e24eb1b32e8398c05e7fa42fc1f91c9e9980d51d630d3fe58b"
+      "digest": "ba4df97face530768c6f4925d39aefc76c5546e12b9fc2168a88a4726bf09987"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -237,7 +241,7 @@
   "redCommit": "ef7411ed35e2928bec65a8f8ac2ed1b402117e54",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "bb0ebda92d98f3b9b172e0d9aa91412491e275e4",
+    "build": "1303dfee0eefc2d2c67921ab8c9851a7f603ff4c",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

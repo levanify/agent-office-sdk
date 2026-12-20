@@ -265,7 +265,7 @@
   "redCommit": "043b3ad678206b6c296be7e993399ecd779bacba",
   "assertion": "AssertionError: expected [ { field: 'f_1', \u2026(3) }, \u2026(3) ] to match object { refused: 'invalid' }",
   "results": {
-    "build": "bb0ebda92d98f3b9b172e0d9aa91412491e275e4",
+    "build": "1303dfee0eefc2d2c67921ab8c9851a7f603ff4c",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",

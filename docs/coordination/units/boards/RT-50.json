@@ -236,7 +236,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 1, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "bb0ebda92d98f3b9b172e0d9aa91412491e275e4",
+    "build": "1303dfee0eefc2d2c67921ab8c9851a7f603ff4c",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

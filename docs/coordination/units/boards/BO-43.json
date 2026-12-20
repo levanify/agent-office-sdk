@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "2049e4a5816975e24eb1b32e8398c05e7fa42fc1f91c9e9980d51d630d3fe58b"
+      "digest": "ba4df97face530768c6f4925d39aefc76c5546e12b9fc2168a88a4726bf09987"
     },
     {
       "path": "packages/board/src/edits/connectors/connect-frames.ts",
@@ -180,6 +180,10 @@
       "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
     },
     {
+      "path": "packages/board/src/file/offline.ts",
+      "digest": "9df072053a32ee478b37cf57a4a2a89f7c25ab4606c5c70fb13e226161f5afb5"
+    },
+    {
       "path": "packages/board/src/layout/matrix.ts",
       "digest": "7d48a306859c5aeb31e382ba9aadfa4aaaf0b27614344fbd8784211f1bca379d"
     },
@@ -266,7 +270,7 @@
   "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "bb0ebda92d98f3b9b172e0d9aa91412491e275e4",
+    "build": "1303dfee0eefc2d2c67921ab8c9851a7f603ff4c",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",
