@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "1615d71248386045ea56910e6a7e973cb5de627809e601ec49dc3c51a1e99854"
+      "digest": "32e0bfbf836a81f3330065150a6e8f1f41f59aa9c41b071dc0b2d6f6f5ce7530"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
+      "digest": "524340e45fbf47a70d274241df031991c3c0502989519b53c96ab75e889eab75"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/betadist.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/sheet/src/values/beta-probability.ts",
-      "digest": "a7d2894b981686683dd5cf4aab606d54bf87421d5433242f058573563e1d6758"
+      "digest": "8d8df7f1ef799fca8c5e32888c29386fb67c5a467bf28f836abe3a278418e78e"
     },
     {
       "path": "packages/sheet/src/values/gamma-probability.ts",
@@ -117,7 +117,7 @@
     "digest": "124e1ecb05aae7954b123738a0a325afd8370a64f60df7bd19887a12b629940d",
     "log": ".local/evidence/beta-red.log"
   },
-  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
+  "build": "65034e03d56be17677db9dc23a53029bd2c41552",
   "results": [
     "Six failures at 953bc78e. All six passed on the same command after implementation.",
     "873 focused tests passed. Scoped lint and server types passed.",

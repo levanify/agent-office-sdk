@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "1615d71248386045ea56910e6a7e973cb5de627809e601ec49dc3c51a1e99854"
+      "digest": "32e0bfbf836a81f3330065150a6e8f1f41f59aa9c41b071dc0b2d6f6f5ce7530"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
+      "digest": "524340e45fbf47a70d274241df031991c3c0502989519b53c96ab75e889eab75"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/gamma-inv.ts",
@@ -133,7 +133,7 @@
     "digest": "87c5943a45440b68822d7e9fbccdb211a107615aa162a5aa6a301e4e64a1eeef",
     "log": ".local/evidence/quantile-red.log"
   },
-  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
+  "build": "65034e03d56be17677db9dc23a53029bd2c41552",
   "results": [
     "Nine initial failures at 7aa5b4b1. Seven passed at 1048b612. Both upper chi-square names missed the original tolerance at probability 0.99999. All nine passed after correcting the complement without changing references or thresholds.",
     "Two decimal complement cases failed at 46f6089f. The computed probability case passed. All three passed on correction.",

@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/gamma-functions.ts",
-      "digest": "1615d71248386045ea56910e6a7e973cb5de627809e601ec49dc3c51a1e99854"
+      "digest": "32e0bfbf836a81f3330065150a6e8f1f41f59aa9c41b071dc0b2d6f6f5ce7530"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "7b9a5863efd90410a77026811f1bfc1619c52e9d30c66082b03a09380fc44e9b"
+      "digest": "524340e45fbf47a70d274241df031991c3c0502989519b53c96ab75e889eab75"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/chisq-test.ts",
@@ -109,7 +109,7 @@
     "assertion": "Error: We cannot calculate CHISQ.TEST yet, so a formula with it is not written. Use other functions, or type the number",
     "log": ".local/evidence/fit-red.log"
   },
-  "build": "be684c4ead578fa0e70c1c4e7b5ae4daf2d0faa7",
+  "build": "65034e03d56be17677db9dc23a53029bd2c41552",
   "results": [
     "Six failures at a0dd962a and six passes on the same command at c45fe2e6. 853 focused passes. Lint then rejected an untyped matcher in the N02 recalculation case. At 71dbf6e6, the same six and 853 cases passed after using direct assertions with unchanged reference values and precision. Scoped lint and server types passed."
   ],
