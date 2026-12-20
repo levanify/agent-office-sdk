@@ -149,11 +149,15 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "c16eb26d54410d100735c3107adb81a11c479c84939cf2d0470d752b3523a84b"
+      "digest": "5b56c27837588f29da61fe7be0823225ed9988cce50ae2d330f87aa3f0bf5f7f"
     },
     {
       "path": "packages/table/src/read/access.ts",
       "digest": "a3dc9267a1f11add62a571d3034791be0d41d726c14c9278e29b2e0b7fbdf516"
+    },
+    {
+      "path": "packages/table/src/read/audit-fields.ts",
+      "digest": "bc3e2be9db6123ae85af94c1e97674e67e4d076c81839244461ba3bb7874f7e7"
     },
     {
       "path": "packages/table/src/read/calculations.ts",
@@ -232,7 +236,7 @@
   "redCommit": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to match object { revision: 1 }",
   "results": {
-    "build": "ddad9d9f0e0f440307031e81556bb320a561405c",
+    "build": "6f8ad989a9de72e1bd027c6e22c5049ba848b444",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",

@@ -45,7 +45,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "c16eb26d54410d100735c3107adb81a11c479c84939cf2d0470d752b3523a84b"
+      "digest": "5b56c27837588f29da61fe7be0823225ed9988cce50ae2d330f87aa3f0bf5f7f"
     },
     {
       "path": "packages/table/src/edits/forms/create-form.ts",
@@ -172,6 +172,10 @@
       "digest": "ebb7e5635d7510289acd4b8630e83a6ad2ea3db0e6ec2d2c0997c8dacbeaac4c"
     },
     {
+      "path": "packages/table/src/read/audit-fields.ts",
+      "digest": "bc3e2be9db6123ae85af94c1e97674e67e4d076c81839244461ba3bb7874f7e7"
+    },
+    {
       "path": "packages/table/src/read/calculations.ts",
       "digest": "80a61a0e4ba42158daee40bca2f163198b3a210a27d872ddb3bab34f71bae9ed"
     },
@@ -234,7 +238,7 @@
   "redCommit": "a6826d9a99c6a04a2d0653d25c329e40a450c3f9",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "ddad9d9f0e0f440307031e81556bb320a561405c",
+    "build": "6f8ad989a9de72e1bd027c6e22c5049ba848b444",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
