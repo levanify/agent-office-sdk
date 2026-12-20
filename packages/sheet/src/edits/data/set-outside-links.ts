@@ -22,7 +22,10 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
   name: 'setOutsideLinks', version: 1, role: 'editor', says: 'Decide about another workbook that formulas here use. Left alone, its numbers stay as they were saved. Point the cells to a file here instead, or turn the formulas into values',
   input: z.strictObject({
     workbook: z.string().min(1).max(300).describe('Its name, such as Budget.xlsx, or its number in formulas, such as 1 for [1]'),
-    become: z.union([z.literal('values'), z.strictObject({ artifact: z.string().min(1).max(200).describe('The ID of the file here that takes its place') })]),
+    become: z.union([z.literal('values'), z.strictObject({
+      artifact: z.string().min(1).max(200),
+      rangeMap: z.array(z.strictObject({ from: z.string().min(1).max(256), to: z.string().min(1).max(256) })).min(1).max(200).optional(),
+    })]),
     oldIsFine: OldIsFine, linksMayGo: LinksMayGo,
   }),
   stored: record({ outside: OutsideBook, values: listOf(record({ sheet: SheetId, writes: Writes })), links: listOf(Link), oldIsFine: z.boolean(), linksMayGo: MayGo }),
@@ -30,7 +33,7 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
   resolve: (book, { workbook, become, oldIsFine = false, linksMayGo = false }, context) => {
     const outside = outsideNamed(book, workbook)
     if (isRefusal(outside)) return outside
-    const readers = readersOf(book, outside), links = become === 'values' ? [] : linksInstead(context, readers, become.artifact, oldIsFine)
+    const readers = readersOf(book, outside), links = become === 'values' ? [] : linksInstead(context, readers, become.artifact, oldIsFine, become.rangeMap)
     if (isRefusal(links)) return links
     if (readers.length === 0) return refuse('nothing_to_change', `No cell uses ${outside.name} any more`)
     const kept = new BecameValues(book), values = become === 'values' ? book.sheets.flatMap((sheet) => {

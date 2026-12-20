@@ -3,7 +3,8 @@ import { linkFrom, newLink, type Link } from '@office/draw'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { Unreadable, type Token } from '../calculator/formula-tokens.ts'
 import { tokensOf } from '../calculator/formula-tree.ts'
-import { quotedSheet } from '../model/address.ts'
+import { contains, crosses } from '../model/boxes.ts'
+import { columnLetters, quotedSheet, readSpot, type Box } from '../model/address.ts'
 import type { Cell, Formula, StoredFormula } from '../model/cell.ts'
 
 import { areaName } from '../model/place.ts'
@@ -54,11 +55,35 @@ function onlyCell(formula: Formula): string | undefined {
   const [first, ...rest] = tokensIn(formula).filter((t) => t.kind !== 'space'), [only, ...more] = first?.kind === 'mark' && first.text === '+' ? rest : [first, ...rest]
   return only?.kind !== 'spot' || more.length > 0 || only.sheet?.book === undefined || only.sheet.last !== undefined || !/^\$?[A-Za-z]{1,3}\$?\d+$/.test(only.text) ? undefined : `${quotedSheet(only.sheet.first)}!${only.text.replaceAll('$', '').toUpperCase()}`
 }
-export function linksInstead(context: Pick<Context, 'ids' | 'linked' | 'author'>, readers: readonly Reader[], artifact: string, oldIsFine: boolean): readonly Link[] | Refusal<'mixed' | 'missing_number' | 'unconfirmed' | 'invalid'> {
+interface Region { readonly sheet: string; readonly box: Box }
+interface Redirect { readonly from: Region; readonly to: Region }
+function region(text: string): Region | undefined {
+  const source = readSpot(text)
+  return source?.whole === 'cells' && source.sheet !== undefined && source.box !== undefined ? { sheet: source.sheet, box: source.box } : undefined
+}
+function redirected(address: string, redirects: readonly Redirect[]): string | undefined {
+  if (redirects.length === 0) return address
+  const cell = region(address)
+  if (cell === undefined) return undefined
+  const match = redirects.find(({ from }) => from.sheet.toLowerCase() === cell.sheet.toLowerCase() && contains(from.box, cell.box))
+  if (match === undefined) return undefined
+  const { from, to } = match
+  return quotedSheet(to.sheet) + '!' + columnLetters(to.box.fromColumn + cell.box.fromColumn - from.box.fromColumn) + String(to.box.fromRow + cell.box.fromRow - from.box.fromRow)
+}
+export function linksInstead(context: Pick<Context, 'ids' | 'linked' | 'author'>, readers: readonly Reader[], artifact: string, oldIsFine: boolean, rangeMap: readonly { readonly from: string; readonly to: string }[] = []): readonly Link[] | Refusal<'mixed' | 'missing_number' | 'unconfirmed' | 'invalid'> {
+  const redirects: Redirect[] = []
+  for (const mapping of rangeMap) {
+    const from = region(mapping.from), to = region(mapping.to)
+    if (from === undefined || to === undefined || from.box.toRow - from.box.fromRow !== to.box.toRow - to.box.fromRow || from.box.toColumn - from.box.fromColumn !== to.box.toColumn - to.box.fromColumn) return refuse('invalid', 'Map two equal-sized rectangles including sheet names')
+    if (redirects.some((r) => r.from.sheet.toLowerCase() === from.sheet.toLowerCase() && crosses(r.from.box, from.box))) return refuse('invalid', 'Source rectangles must not overlap')
+    redirects.push({ from, to })
+  }
   const links: Link[] = []
   for (const { sheet, row, column, formula } of readers) {
-    const address = onlyCell(formula)
-    if (address === undefined) return refuse('mixed', `${spotName(sheet, { row, column })} calculates with the other workbook, and a link holds only a number. Put the number in a cell of its own, such as =[1]Model!C12, and let this formula use that cell. Or turn these formulas into values`)
+    const direct = onlyCell(formula)
+    if (direct === undefined) return refuse('mixed', `${spotName(sheet, { row, column })} calculates with the other workbook, and a link holds only a number. Put the number in a cell of its own, such as =[1]Model!C12, and let this formula use that cell. Or turn these formulas into values`)
+    const address = redirected(direct, redirects)
+    if (address === undefined) return refuse('invalid', 'Include ' + direct + ' in the range map')
     const link = linkFrom(context, { id: newLink(context.ids), at: UserText.parse(areaName(sheet.id, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, 'cells')), artifact, address, oldIsFine })
     if (isRefusal(link)) return link
     links.push(link)
