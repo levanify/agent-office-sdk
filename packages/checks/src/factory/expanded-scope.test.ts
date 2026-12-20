@@ -63,3 +63,21 @@ it('M04 flags a missing or unlinked formula, a stale implementation claim and tw
   expect(registry.formulaDrift(names, specs, specs).join(' ')).toContain('not installed')
   expect(registry.formulaDrift([...names, 'STDEV_S'], specs, specs.slice(0, 2)).join(' ')).toContain('ambiguous')
 })
+
+it('M04 binds discovery and every operation family to the policy in its plan row', async () => {
+  const routes = (await scopeAt(ourRepository)).filter((spec) => spec.family === 'Route')
+  expect(Object.fromEntries(routes.map(({ id, route }) => [id, route]))).toEqual({
+    'ROUTE-ALL': 'fetch', 'ROUTE-FETCH': 'fetch', 'ROUTE-EDIT': 'edit',
+    'ROUTE-JOB': 'job', 'ROUTE-SESSION': 'session', 'ROUTE-GOVERNED': 'governed',
+  })
+  for (const spec of routes) expect(spec.required).toEqual(expect.arrayContaining(['undo', 'redo']))
+})
+
+it('M04 refuses a session contract that claims the edit policy', () => {
+  const contract = {
+    id: 'ROUTE-SESSION', family: 'Route', operation: 'ROUTE-SESSION', parents: ['WORK-I2'], lines: [2137],
+    purpose: 'Session contract', inputs: 'Scope', outputs: 'Lease', acceptance: 'Refuse expired leases',
+  }
+  expect(specification.safeParse({ ...contract, route: 'session' }).success).toBe(true)
+  expect(specification.safeParse({ ...contract, route: 'edit' }).success).toBe(false)
+})
