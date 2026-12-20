@@ -129,12 +129,15 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
         const slot = await resolve(context, parsed.data.binding)
         if (isRefusal(slot)) return slot
         if (slot.state === 'empty' || JSON.stringify(slot.saved) !== JSON.stringify(parsed.data)) return changed()
+        const snapshot = await readRange(slot.item.getRange(), () => context.sync())
+        if (isRefusal(snapshot)) return snapshot
+        if (snapshot.sheetId !== slot.saved.sheet) return changed()
         if (!writable()) return denied()
         slot.item.delete()
         slot.record.delete()
         await context.sync()
         const { instance, chart, binding, key, values } = slot.saved
-        return { instance, chart, binding, key, values }
+        return { instance, chart, binding, key, values, restore: { sheet: snapshot.sheetId, row: snapshot.row, column: snapshot.column } }
       })
     },
   }

@@ -8,7 +8,8 @@ const target = z.strictObject({ instance: identity, chart: identity, binding: id
 const source = target.extend({ key: field, values: z.array(field).min(1).max(255).readonly() })
 export const definition = source.extend({ schema: z.literal(1), revision: z.literal(1), sheet: z.string().min(1).max(255) }).readonly()
 export type Definition = z.infer<typeof definition>
-export type Source = Readonly<z.infer<typeof source>>
+const request = source.extend({ restore: z.strictObject({ sheet: field, row: z.int().nonnegative(), column: z.int().nonnegative() }).readonly().optional() })
+export type Source = Readonly<z.infer<typeof request>>
 export type Target = Readonly<z.infer<typeof target>>
 export interface Mapped {
   readonly snapshot: Selection
@@ -25,9 +26,12 @@ export function cloned(original: Definition, copy: Target): Source | Refusal {
 }
 
 export function resolveSource(input: Source, snapshot: Selection): Definition | Refusal {
-  const parsed = source.safeParse(input)
+  const parsed = request.safeParse(input)
   if (!parsed.success) return refuse('invalid', 'Check the source IDs and column roles.')
-  return definition.parse({ ...parsed.data, schema: 1, revision: 1, sheet: snapshot.sheetId })
+  const { restore, ...roles } = parsed.data
+  if (restore && (restore.sheet !== snapshot.sheetId || restore.row !== snapshot.row || restore.column !== snapshot.column)) return refuse('changed_since', 'Select the original source to restore this mapping.')
+  const result = definition.safeParse({ ...roles, schema: 1, revision: 1, sheet: snapshot.sheetId })
+  return result.success ? result.data : refuse('invalid', 'Check the worksheet ID.')
 }
 
 export function mapSource(saved: Definition, snapshot: Selection): Mapped | Refusal {
