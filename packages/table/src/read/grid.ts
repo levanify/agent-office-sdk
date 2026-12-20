@@ -1,5 +1,8 @@
+import { z } from 'zod'
+import { fieldId } from '../model/contact.ts'
+import { recipient, reference, scope, type ResolveAccess } from './publication.ts'
 import type { ViewHost } from './view-host.ts'
-import { isRefusal, refuse } from '@office/core'
+import { isRefusal, PersonId, record, refuse } from '@office/core'
 import { gridSpec, readGrid, saveGrid, type GridSpec } from '../file/grid.ts'
 import { recordId } from '../model/records.ts'
 import type { RecordView } from './query.ts'
@@ -71,8 +74,33 @@ function grid(host: ViewHost, input: GridSpec) {
   })
 }
 
+const sharing = record({
+  ...scope, subject: PersonId, credentialRef: reference,
+  fields: z.array(fieldId).min(1).max(256).refine(ids => new Set(ids).size === ids.length).readonly(),
+})
+
+function shareGrid(host: ViewHost, bytes: Uint8Array, input: z.input<typeof sharing>, resolve: ResolveAccess) {
+  const policy = sharing.safeParse(input)
+  if (!policy.success) return invalid()
+  const grant = policy.data
+  if (isRefusal(recipient(grant, resolve))) return denied()
+  const saved = readGrid(bytes)
+  if (isRefusal(saved)) return saved
+  const allowed = new Set(grant.fields)
+  const columns = saved.columns.filter(id => allowed.has(id))
+  if (columns.length !== allowed.size) return denied()
+  const frozen = saved.columns.slice(0, saved.frozen).filter(id => allowed.has(id)).length
+  const view = grid(host, { version: 1, table: saved.table, columns, frozen })
+  if (isRefusal(view)) return view
+  return Object.freeze({
+    read: () => isRefusal(recipient(grant, resolve)) ? denied() : view.read(),
+    next: () => isRefusal(recipient(grant, resolve)) ? denied() : view.next(),
+  })
+}
+
 export function gridViews(host: ViewHost) {
   return {
+    shareGrid: (bytes: Uint8Array, policy: z.input<typeof sharing>, resolve: ResolveAccess) => shareGrid(host, bytes, policy, resolve),
     grid: (input: GridSpec) => grid(host, input),
     openGrid: (bytes: Uint8Array) => {
       const parsed = readGrid(bytes)

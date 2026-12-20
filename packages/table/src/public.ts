@@ -1,3 +1,6 @@
+import { reviseForm } from './edits/forms/revise-form.ts'
+import { publications } from './read/intake.ts'
+export type { PublicationAccess } from './read/publication.ts'
 export type { GridSpec } from './file/grid.ts'
 export type { ResourceProvider } from './read/resources.ts'
 import { moveRecord } from './edits/records/move-record.ts'
@@ -32,7 +35,7 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, moveRecord, collapseRecord, renameOption, syncRecord, createForm, reviseForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
   name: 'records', edits, inverses: [restoreRecord, restoreLinks, restoreSync, restoreOutline],
@@ -62,6 +65,7 @@ class TableSession {
   redo() { return this.#session.redo() }
   save() { return this.#session.save() }
   dispose() { this.#session.dispose() }
+  readonly publish = publications(this)
   readonly #cursors = new WeakSet<RecordCursor>()
   #table(id: string): TableReader | Refusal {
     const key = tableId.safeParse(id)
@@ -111,6 +115,7 @@ class TableSession {
 
 export const tables = Object.freeze({
   authorize,
+  publish: (session: TableSession, ...input: Parameters<TableSession['publish']>) => session.publish(...input),
   create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBase(bytes)

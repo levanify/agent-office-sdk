@@ -1,4 +1,4 @@
-import { form, formId, evaluate, validForm } from './form.ts'
+import { form, formId, formVersion, evaluate, validForm } from './form.ts'
 import { isRefusal, type Context, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
 import { optionId, optionLabel } from './scalar.ts'
@@ -11,9 +11,10 @@ export const add = record({ kind: z.literal('add'), table: tableId, row: rowData
 export const remove = record({ kind: z.literal('delete'), table: tableId, row: rowData })
 export const patch = record({ kind: z.literal('patch'), table: tableId, id: recordId, field: fieldId, before: displayText, after: displayText })
 export const createIntake = record({ kind: z.literal('createForm'), spec: form })
-export const submission = record({ kind: z.literal('submission'), form: formId, version: z.literal(1), table: tableId, row: rowData })
+export const revise = record({ kind: z.literal('reviseForm'), before: form, after: form })
+export const submission = record({ kind: z.literal('submission'), form: formId, version: formVersion, table: tableId, row: rowData })
 export const answerList = z.array(z.strictObject({ field: z.string(), display: z.string().nullable() })).readonly()
-export const change = z.discriminatedUnion('kind', [rename, createIntake, record({ kind: z.literal('removeForm'), spec: form }), submission, create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
+export const change = z.discriminatedUnion('kind', [rename, revise, createIntake, record({ kind: z.literal('removeForm'), spec: form }), submission, create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
 export type Change = z.output<typeof change>
 type Patch = z.output<typeof patch>
 
@@ -36,6 +37,15 @@ export function newRow(state: BaseReader, key: string, input: z.output<typeof an
 }
 
 export function checkRecord(state: BaseReader, edit: Change) {
+  if (edit.kind === 'reviseForm') {
+    const { before, after } = edit
+    const table = state.tables.get(before.table)
+    if (table === undefined || JSON.stringify(state.forms.get(before.id)) !== JSON.stringify(before)) return stale()
+    if (before.id !== after.id || before.table !== after.table || Math.abs(before.version - after.version) !== 1 || !validForm(table, after)) {
+      return refuse('invalid', 'Update one form with distinct fields and conditions on earlier questions')
+    }
+    return undefined
+  }
   if ('spec' in edit) {
     const table = state.tables.get(edit.spec.table)
     if (table === undefined) return missing()
@@ -66,7 +76,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
   const row = table.rows.get(edit.kind === 'patch' ? edit.id : edit.row.id)
   if (edit.kind === 'submission') {
     const spec = state.forms.get(edit.form)
-    if (spec === undefined || spec.table !== edit.table) return stale()
+    if (spec === undefined || spec.table !== edit.table || spec.version !== edit.version) return stale()
     const visible = evaluate(spec, edit.row.values.filter(v => v.display !== null), true)
     if (isRefusal(visible)) return visible
   }
@@ -90,15 +100,20 @@ export function checkRecord(state: BaseReader, edit: Change) {
 }
 
 export function recordTouches(_state: BaseReader, edit: Change): NonEmpty<Touch> {
+  if (edit.kind === 'reviseForm') return [{ writes: placeFrom(edit.before.id), what: 'content' }, { uses: placeFrom(edit.before.table), what: 'existence' }]
   if (edit.kind === 'renameOption') return [{ writes: placeFrom([edit.table, edit.field, edit.option].join('/')), what: 'content' }]
   if ('spec' in edit) return [{ writes: placeFrom(edit.spec.id), what: 'existence' }, { uses: placeFrom(edit.spec.table), what: 'existence' }]
-  if (edit.kind === 'submission') return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }, { uses: placeFrom(edit.form), what: 'existence' }]
+  if (edit.kind === 'submission') return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }, { uses: placeFrom(edit.form), what: 'content' }]
   if ('definition' in edit) return [{ writes: placeFrom(edit.definition.id), what: 'existence' }]
   if (edit.kind === 'patch') return [{ writes: placeFrom([edit.table, edit.id, edit.field].join('/')), what: 'content' }]
   return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }]
 }
 
 export function applyRecord(state: Base, edit: Change): Change {
+  if (edit.kind === 'reviseForm') {
+    state.putForm(edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
   if ('spec' in edit) {
     if (edit.kind === 'createForm') state.putForm(edit.spec)
     else state.removeForm(edit.spec.id)
