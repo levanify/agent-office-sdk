@@ -1,3 +1,4 @@
+import { unpackFiles } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { isRefusal, type Refusal } from '@office/core'
 import { loadFonts } from '@office/draw'
@@ -215,4 +216,53 @@ it('S07 styles a substring across runs without changing adjacent words or calcul
   expect(session.edit([{ edit: 'setTextStyle', at, from: 1, to: 2, font: { bold: true } }])).toHaveProperty('refused', 'invalid')
   session.dispose()
   copy.dispose()
+})
+
+it('S04 moves whole columns and rows by identity across a name and restores them on undo', () => {
+  const session = workbooks.create('Moving', host())
+  success(session.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[1, 10, 20, 30, '=B1+SUM(Prices)'], [2, 11, 21, 31, '=B2']] }, { edit: 'setName', name: 'Prices', means: 'Sheet1!C1:D1' }]))
+  const kept = success(session.range('Sheet1!B1')), prices = success(session.range('Prices'))
+  success(session.edit([{ edit: 'moveAxes', range: 'Sheet1!B:B', before: 'Sheet1!E:E' }]))
+  const first = success(session.range('Sheet1!A1:E1'))
+  expect(success(first.read()).cells).toMatchObject([[{ value: 1 }, { value: 20 }, { value: 30 }, { value: 10 }, { value: 60 }]])
+  expect(success(first.read()).cells[0]?.[4]?.formula).toContain('D1')
+  expect(success(prices.read()).cells).toMatchObject([[{ value: 20 }, { value: 30 }]])
+  success(kept.set([[15]]))
+  expect(success(first.read()).cells[0]?.[4]?.value).toBe(65)
+  success(session.edit([{ edit: 'moveAxes', range: 'Sheet1!2:2', before: 'Sheet1!1:1' }]))
+  const office = success(session.exportOffice()), copy = success(workbooks.importOffice(office.bytes, 'Moving.xlsx', host()))
+  expect(success(success(copy.range('Sheet1!D1:E2')).read()).cells).toMatchObject([[{ value: 11 }, { value: 11 }], [{ value: 15 }, { value: 65 }]])
+  success(session.undo())
+  success(session.undo())
+  success(session.undo())
+  expect(success(success(session.range('Sheet1!B1:E1')).read()).cells).toMatchObject([[{ value: 10 }, { value: 20 }, { value: 30 }, { value: 60 }]])
+  success(session.redo())
+  expect(success(first.read()).cells[0]?.[3]?.value).toBe(10)
+  session.dispose()
+  copy.dispose()
+})
+
+it('S04 refuses to split a merged cell or validation range and carries the complete rule on undo', () => {
+  const session = workbooks.create('Weekly', host())
+  success(session.edit([{ edit: 'mergeCells', range: 'Sheet1!B2:C2', how: 'merge' },
+    { edit: 'setInputRule', range: 'Sheet1!B3:B6', rule: { allow: 'list', from: ['Actual', 'Forecast'] }, whenWrong: { do: 'stop', text: 'Choose Actual or Forecast' } }]))
+  for (const [range, before] of [['Sheet1!B:B', 'Sheet1!E:E'], ['Sheet1!4:4', 'Sheet1!1:1']] as const) {
+    expect(session.edit([{ edit: 'moveAxes', range, before }])).toHaveProperty('refused', 'would_split')
+  }
+  success(session.edit([{ edit: 'moveAxes', range: 'Sheet1!B:C', before: 'Sheet1!E:E' }]))
+  const xml = () => new TextDecoder().decode(unpackFiles(success(session.exportOffice()).bytes).get('xl/worksheets/sheet1.xml'))
+  expect(xml()).toContain('sqref="C3:C6"')
+  expect(xml()).toContain('ref="C2:D2"')
+  success(session.undo())
+  expect(xml()).toContain('sqref="B3:B6"')
+  expect(xml()).toContain('ref="B2:C2"')
+  session.dispose()
+})
+
+it('S04 refuses an axis move that would silently change the cells in a range formula', () => {
+  const session = workbooks.create('Crossing', host())
+  success(session.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[10, 20, 30, '=SUM(A1:B1)']] }]))
+  expect(session.edit([{ edit: 'moveAxes', range: 'Sheet1!B:B', before: 'Sheet1!D:D' }])).toHaveProperty('refused', 'would_split')
+  expect(success(success(session.range('Sheet1!D1')).read()).cells).toMatchObject([[{ value: 30 }]])
+  session.dispose()
 })

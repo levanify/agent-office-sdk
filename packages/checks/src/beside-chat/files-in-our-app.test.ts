@@ -63,6 +63,20 @@ describe('working in a file in our own app', () => {
     expect(await cellsOf(boss, id, 'Sheet1!B1')).toEqual([[75]])
     await context.close()
   })
+  it('S04 moves a column in the editor and reverses the move over MCP', async () => {
+    const id = await model('Axis moves'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!C1', values: [[13, 17, '=C1*2']] }])
+    const { page, context } = await opens(boss, id)
+    await toCell(page, 'D1')
+    await page.getByRole('button', { name: 'Insert and delete' }).click()
+    await page.getByRole('menuitem', { name: 'Move columns left', exact: true }).click({ timeout: 5000 })
+    await saved(page)
+    await until(() => cellsOf(mcp, id, 'Sheet1!C1:E1'), [[17, 13, 26]])
+    await mcp.edit(id, [{ edit: 'moveAxes', range: 'Sheet1!C:C', before: 'Sheet1!E:E' }])
+    expect(await cellsOf(http, id, 'Sheet1!C1:E1')).toEqual([[13, 17, 26]])
+    await context.close()
+  })
+
   it('S07 styles a selected phrase in the editor and clears only that phrase over MCP', async () => {
     const id = await model('Run styles'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const at = 'Sheet1!D1'
