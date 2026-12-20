@@ -105,6 +105,11 @@ export class Calculator {
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
     return this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
   }
+  blockedSize({ sheet, row, column }: PlacedCell): { readonly rows: number; readonly columns: number } | undefined {
+    const node = this.workings.cells.keyed(sheet, row, column, false)
+    const blocked = node === undefined ? undefined : this.#evaluation.crampedOf(node)
+    return blocked === undefined ? undefined : { rows: blocked.rows, columns: blocked.columns }
+  }
   readonly savedAnswer = ({ sheet, row, column }: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => { const node = this.#workings.cells.keyed(sheet, row, column, false); return node === undefined ? undefined : this.#evaluation.savedAnswer(node) }
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
     const starts = this.#book.calculation.loops ? this.#starts : []

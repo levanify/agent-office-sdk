@@ -1,4 +1,7 @@
 export const relationKinds = {
+  rdRichValueTypes: 'http://schemas.microsoft.com/office/2017/06/relationships/rdRichValueTypes',
+  rdRichValueStructure: 'http://schemas.microsoft.com/office/2017/06/relationships/rdRichValueStructure',
+  rdRichValue: 'http://schemas.microsoft.com/office/2017/06/relationships/rdRichValue',
   workbook: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument',
   worksheet: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
   styles: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles',
@@ -17,6 +20,9 @@ export const relationKinds = {
   person: 'http://schemas.microsoft.com/office/2017/10/relationships/person',
 } as const
 export const contentTypes = {
+  rdRichValueTypes: 'application/vnd.ms-excel.rdrichvaluetypes+xml',
+  rdRichValueStructure: 'application/vnd.ms-excel.rdrichvaluestructure+xml',
+  rdRichValue: 'application/vnd.ms-excel.rdrichvalue+xml',
   workbook: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml',
   worksheet: 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml',
   styles: 'application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml',

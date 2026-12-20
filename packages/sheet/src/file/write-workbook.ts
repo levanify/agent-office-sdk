@@ -2,6 +2,7 @@ import { largest } from '../model/extremes.ts'
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, canonicalXml, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
+import { calculatorOf } from '../calculator/calculate.ts'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -32,6 +33,7 @@ import { drawingMeaning, linkedIds, withRelations, writeDrawings, type DrawingLi
 import { writePivots } from './write-pivots.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
 import { sameMeaning, writeSheet } from './write-sheet.ts'
+import { SpillErrors } from './write-spill-errors.ts'
 import { StyleWriter } from './write-styles.ts'
 import { TableNumbers, writeSheetTables } from './write-tables.ts'
 import { joined, replaced, slicesNamed, slicesOf, sliceOf, treesNamed, type Sliced } from './xml-slices.ts'
@@ -64,7 +66,8 @@ class WorkbookWriter {
   readonly #charts = new Map<string, string>()
   readonly #owners = new Map<string, string>()
   readonly #chartsBefore: ReadonlyMap<string, Drawing>
-  #mark: number | undefined
+  #dynamic: { readonly mark: number; readonly tree: Element; readonly added: boolean } | undefined
+  #errors: SpillErrors | undefined
   #formulasMoved = false
   constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
     const { file } = base, textsPath = file.one(file.workbook, 'sharedStrings')
@@ -86,6 +89,7 @@ class WorkbookWriter {
     for (const sheet of this.#now.sheets) this.#parts.set(sheet.id, this.#partOf(sheet))
     this.#chooseCharts()
     for (const [i, sheet] of this.#now.sheets.entries()) this.#sheet(sheet, i + 1)
+    this.#writeMetadata()
     this.#everybody()
     const sheetsChanged = this.#workbook(clean)
     this.#lists()
@@ -122,7 +126,7 @@ class WorkbookWriter {
   #sheet(sheet: SheetReader, number: number): void {
     const { file } = this.#base, before = this.#before(sheet), now: View = { book: this.#now, sheet }, part = this.#parts.get(sheet.id) ?? '', out = this.#out
     if (!before.sliced.open.includes('<worksheet')) return
-    const cells = writeCells(now, before.view, before.text, { texts: this.#texts, styleNumber: this.#styles.number, spillMark: this.#spillMark, leaving: this.#cellsOf(now, before.view) })
+    const cells = writeCells(now, before.view, before.text, { texts: this.#texts, styleNumber: this.#styles.number, spillMark: this.#spillMark, blockedMark: (row, column) => this.#blockedMark(sheet, row, column), leaving: this.#cellsOf(now, before.view) })
     if (cells?.formulasMoved === true) this.#formulasMoved = true
     const tables = writeSheetTables(now, before.view, part, file, out, this.#tables, this.#styles), shapes = writeSheetComments(now, before.view, part, number, this.#leaving.notes.get(sheet.id) ?? [], before.known ? file : undefined, out), drawing = this.#drawing(now, before.view, part, before.known, attribute(treesNamed(before.sliced, 'drawing')[0], 'r:id'))
     const written = writeSheet({ now, before: before.view, sliced: before.sliced, cells, looks: this.#styles, links: { hyperlink: (target) => out.relate(part, 'hyperlink', target, true), drawing, shapes, tables } })
@@ -145,16 +149,28 @@ class WorkbookWriter {
       return name === undefined || next.typed === name ? next : { ...next, typed: name, rich: undefined, formula: undefined, result: undefined, spilledFrom: undefined }
     }
   }
-  readonly #spillMark = (): number => {
-    if (this.#mark !== undefined) return this.#mark
+  readonly #spillMark = (): number => this.#dynamicMetadata().mark
+  #dynamicMetadata() {
+    if (this.#dynamic !== undefined) return this.#dynamic
     const { file } = this.#base, path = file.one(file.workbook, 'sheetMetadata'), tree = path === undefined ? undefined : file.tree(path), [known] = spillingMarks(tree)
-    this.#mark = known
-    if (known !== undefined) return known
-    const made = withSpilling(tree), to = path ?? 'xl/metadata.xml'
-    this.#mark = made.mark
-    this.#out.write(to, writeXml(made.tree), contentTypes.metadata)
+    this.#dynamic = known === undefined || tree === undefined ? { ...withSpilling(tree), added: true } : { tree, mark: known, added: false }
+    return this.#dynamic
+  }
+  #blockedMark(sheet: SheetReader, down: number, across: number): number | undefined {
+    const row = sheet.rows.keyAt(down), column = sheet.columns.keyAt(across)
+    if (row === undefined || column === undefined) return undefined
+    const size = calculatorOf(this.#now)?.blockedSize({ sheet: sheet.id, row, column })
+    if (size === undefined) return undefined
+    this.#errors ??= new SpillErrors(this.#base.file, this.#dynamicMetadata().tree)
+    return this.#errors.mark(size.columns, size.rows)
+  }
+  #writeMetadata(): void {
+    if (this.#dynamic === undefined) return
+    const { file } = this.#base, { tree, added } = this.#dynamic, next = this.#errors?.write(this.#out, tree) ?? tree
+    if (!added && tree === next) return
+    const to = file.one(file.workbook, 'sheetMetadata') ?? 'xl/metadata.xml'
+    this.#out.write(to, writeXml(next), contentTypes.metadata)
     this.#out.relate(file.workbook, 'sheetMetadata', to)
-    return made.mark
   }
 
   #drawing(now: View, before: View, part: string, known: boolean, old: string | undefined): string | undefined {

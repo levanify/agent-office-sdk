@@ -16,7 +16,7 @@ export function touchProperties(now: string, sheetsChanged: boolean, out: Change
   const app = sheetsChanged ? out.relations('').find((r) => r.type.endsWith('/extended-properties'))?.target : undefined, words = app === undefined ? undefined : out.text(app)
   if (app !== undefined && words !== undefined) out.write(app, writeXml(without(readXml(words), 'HeadingPairs', 'TitlesOfParts')))
 }
-const metadataOrder = ['metadataTypes', 'metadataStrings', 'mdxMetadata', 'futureMetadata', 'cellMetadata', 'valueMetadata', 'extLst'] as const
+export const metadataOrder = ['metadataTypes', 'metadataStrings', 'mdxMetadata', 'futureMetadata', 'cellMetadata', 'valueMetadata', 'extLst'] as const
 const arrays = 'XLDAPR'
 export function withSpilling(tree: Element | undefined): { readonly tree: Element; readonly mark: number } {
   const base = tree ?? element('metadata', { xmlns: 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', 'xmlns:xda': 'http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray' }), named = (name: string): Element | undefined => base.children.flatMap((c) => (typeof c !== 'string' && c.name === name ? [c] : []))[0]

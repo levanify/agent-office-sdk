@@ -1,6 +1,6 @@
 import { readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
-import type { Cell } from '../model/cell.ts'
+import { shownValue, type Cell } from '../model/cell.ts'
 import { rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
 import { sameSize } from './column-sizes.ts'
@@ -14,6 +14,7 @@ import { valueOf } from './write-value.ts'
 export interface CellWriting {
   readonly texts: SharedTexts
   readonly styleNumber: (n: number) => number
+  readonly blockedMark: (row: number, column: number) => number | undefined
   readonly spillMark: () => number
   readonly leaving: (sheet: SheetId, row: number, column: number, cell: Cell) => Cell
 }
@@ -81,7 +82,7 @@ function placedRows(now: View, before: View, old: OldCells, writing: CellWriting
       const cell = writing.leaving(sheet.id, position, at, stands), index = here === undefined ? -1 : old.find(here, column), then = index < 0 ? undefined : was?.get(column), still = position === key && at === column
       const equal = then !== undefined && sameCell(cell, then, now, before)
       if (cell.formula !== undefined) { formulasHere++; if (!still || then?.formula === undefined) formulasMoved = true }
-      const stays = equal && groupKept(index, still)
+      const stays = equal && groupKept(index, still) && sameErrorMark(old, index, cell, position, at, writing)
       if (stays && still) kept.add(index)
       cells.push({ at, column, cell, index: stays ? index : -1 })
     }
@@ -124,9 +125,23 @@ function dimensionOf(rows: readonly PlacedRow[]): string {
   if (bottom === 0) return 'A1'
   return top === bottom && left === right ? `${columnLetters(left)}${top}` : `${columnLetters(left)}${top}:${columnLetters(right)}${bottom}`
 }
+function errorMark(cell: Cell, row: number, column: number, writing: CellWriting): number | undefined {
+  if (cell.formula?.kind !== 'dynamic') return undefined
+  const value = shownValue(cell)
+  return typeof value === 'object' && value?.error === '#SPILL!' ? writing.blockedMark(row, column) : undefined
+}
+
+function sameErrorMark(old: OldCells, index: number, cell: Cell, row: number, column: number, writing: CellWriting): boolean {
+  const mark = errorMark(cell, row, column, writing)
+  if (mark === undefined) return true
+  const start = old.from(index), tag = old.text.slice(start, tagEnd(old.text, start))
+  return /\svm="([0-9]+)"/.exec(tag)?.[1] === String(mark)
+}
+
 function writeOne(ref: string, row: number, column: number, cell: Cell, writing: CellWriting, formulas: FormulaWriter): string {
   const formula = cell.formula === undefined ? undefined : formulas.written(cell.formula, row, column), { type, value } = valueOf(cell, writing.texts), style = writing.styleNumber(cell.style)
-  const head = `<c r="${ref}"${style === 0 ? '' : ` s="${style}"`}${type === undefined ? '' : ` t="${type}"`}${formula?.mark === undefined ? '' : ` cm="${formula.mark}"`}`
+  const mark = formula?.mark === undefined ? undefined : errorMark(cell, row, column, writing)
+  const head = `<c r="${ref}"${style === 0 ? '' : ` s="${style}"`}${type === undefined ? '' : ` t="${type}"`}${formula?.mark === undefined ? '' : ` cm="${formula.mark}"`}${mark === undefined ? '' : ` vm="${mark}"`}`
   const inside = `${formula === undefined ? '' : formula.text}${value === undefined ? '' : `<v>${value}</v>`}`
   return inside === '' ? `${head}/>` : `${head}>${inside}</c>`
 }
