@@ -57,7 +57,7 @@ SH-55,Editable charts,C1,Partially implemented,partial,unassessed,partial,unasse
 SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-59,Inline trends,S2,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S2 SH-59,Compare shared scales and missing values in Excel. Support editing a subset of a shared group without losing its scale.
 SH-60,Fits and error bars,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-61,Goal seek,S4,Implemented,implemented,partial,partial,partial,partial,partial,partial,S4 payments,"Verify denied, retried and stale requests, measure solver limits and confirm the workbook in Excel"
 SH-62,Sensitivity grids and scenarios,S4,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S4 scenarios,Verify concurrent changes and native Excel round trips. Extend nonnumeric cases and case management
@@ -67,9 +67,9 @@ SH-65,Plain notes,S1,Implemented,partial,unassessed,partial,unassessed,partial,u
 SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-67,Disconnected edits,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-68,Value provenance,L2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1 R3,Group related changes and align independently authored documents
-SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-69,Workbook structure rules,S2,Missing,partial,partial,partial,partial,partial,partial,partial,S2 SH-69–71,Verify locked structure in Excel and handle action exceptions across XLSX. Check concurrent policy changes.
+SH-70,Tab protection,S2,Implemented,partial,partial,partial,partial,partial,unassessed,unassessed,S2 SH-69–71,"Verify pointer drags, initial selection, editor paste and desktop Excel permissions."
+SH-71,Cell permissions,S2,Partially implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,S2 SH-69–71,Implement per-principal range grants and test intersecting ranges with distinct identities.
 SH-72,Encrypted workbooks,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-73,XLSX exchange,X1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,R1 K1 K2 S3 X1,"Qualify Excel-saved pivots, macro preservation and sparse input confirmation with native Office"
 SH-74,XLS reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build

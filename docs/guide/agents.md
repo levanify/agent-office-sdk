@@ -449,3 +449,13 @@ Pass `validate: true` on setCells or copyCells for paste-style validation. A sto
 Fetch an object with a table or rectangular place and `filterView: {name: 'East team', columns: [{column: 'Team', values: ['East']}]}`. The first row contains the headings. The reply lists matching visible row IDs and whole-row addresses. Send the view with each request. Read cell content separately for the rows you need. The query leaves shared visibility and workbook exports unchanged.
 
 In the editor use Data → Personal filters. Apply once or save by name in this browser tab. After a reload, use Personal filters to reapply a saved view. Clear my filter returns to the shared view. Personal filters only affect display and grant no additional access.
+
+## Inline trends and workbook protection
+
+In a spreadsheet edit, use `{edit: 'setSparkline', target: 'Sheet1!E2:E3', source: 'Sheet1!A2:D3', kind: 'line', empty: 'gap', shared: true, axis: true}`. Each destination gets its own row of source data. Use `column` or `winLoss` for bars, and `zero` or `span` to change how blanks appear. Use a null source to remove the trends. Inspect the binding with `fetch`, `what: 'object'` and the destination as `place`. Look for `cell.sparkline`.
+
+Use `{edit: 'protectWorkbook', on: true, allowed: ['move']}` to allow only reordering of tabs. Omit allowed to lock all tab actions. Other choices are `add`, `copy`, `delete`, `rename` and `visibility`. Editors can change these rules. Use `on: false` to unlock. The XLSX copy has one structure lock and loses the exceptions. Excel-managed locks must be changed in Excel.
+
+Use `protectSheet` for worksheet actions and editable cells. Inspect a cell with an object fetch. Active rules appear in `cell.structure` and `cell.protection`. A locked cell in a protected sheet prevents value writes. A file role can still deny an operation on an unlocked cell. An editable range applies to all editors. Neither lock provides file encryption.
+
+After the operations are announced, the editor offers Insert and delete → Sparklines and Data → Workbook structure. Check which edits your server advertises before using those menus.

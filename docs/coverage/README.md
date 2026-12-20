@@ -386,3 +386,27 @@ The first SDK call returned cells without filtering. Sheet calculator/filtering.
 Two account sessions in files-in-our-app.test.ts read the same file over HTTP and MCP. Both saved Mine in the browser. Two steps down from the header reached D7 for East and D8 for West. After reloading the tab and clearing one view, that account reached D6 while the other still reached D8. The selected cell initially remained D5 even when it became hidden. SheetView now moves focus to a visible cell and the same test passed again. Lint and all three type checks passed.
 
 Named editor views are scoped to the tab, user, workbook and sheet. They use session storage and must be reapplied after reload. The editor currently creates a single exact-value predicate. Agents supply the predicates at read time. There is no account-wide synchronisation. Next work on SH-59 inline trends and SH-69 through SH-71 workbook, sheet and range restrictions. Keep release approval and real Office checks open.
+
+### S2 · SH-59
+
+The edit, cell inspector, renderer, editor and workbook writer live under `packages/sheet/src`. See `edits/data/set-sparkline.ts`, `read/cell-reply.ts`, `layout/sparklines.ts`, `editor/sparkline-dialog.tsx` and `file/sparklines.ts`. The optional cell field lives in `packages/core/src/define/fields.ts`. Keeping the binding on explicit object reads restored compatibility with saved replies. The combined edit descriptions in `packages/server/src/actions/takes-in-words.ts` now omit repeated spacing.
+
+The initial test found no authoring edit. The two inline-trends tests under `packages/checks/src/engines` and `beside-chat` cover live shared scales, gaps, zero and span, line and bar variants, XLSX reopen, undo, browser authoring and removal, HTTP object inspection and MCP edits. Seven tests passed with the service suite. Separately, 490 tests passed across eight files including saved histories, operation examples, conflicts and reply budgets. The runs overlap. Native Excel rendering remains unverified. Editing part of a group can split its shared scale. The browser test used a local server announcing the edit.
+
+### S2 · SH-69–71
+
+`packages/sheet/src/edits/sheets/protect-workbook.ts` adds a separate editor-controlled structure policy. Sheet operations, undo steps, snapshots, XLSX I/O, cell inspection and `editor/model-dialogs.tsx` use it. The test initially reported that protectWorkbook was unknown. A protected sheet with an editable destination also accepted a pivot without permission. The common output check in `edits/tables/set-pivot.ts` now consults the destination sheet for each pivot. The permission matrix reproduced the write, then passed after the check was added.
+
+The spreadsheet engine and browser tests named `protection.test.ts` exercise a batch containing both editable and locked cells, copy and fill, save and reopen, tab actions, HTTP and MCP refusals, editor unlock and naming conflicts. Workbook structure is an editing guard. XLSX exports restrict all tab actions when a policy is active. The app retains individual exceptions in its own snapshot. File roles still apply. Per-person range grants, independent desktop Office checks and selection restrictions remain open. Neither new edit was added to the owner-controlled announcement list.
+
+### Verification · c6089bf → 4a4c213
+
+At c6089bf the local packages passed 70 smoke, 21 restore and 5 guide checks. The customer gate passed 6,633 of 6,635 tests across 516 files. C07 in `files-in-our-app.test.ts` timed out after 30 seconds and R07 in `at-rest.test.ts` after 120 seconds. Both passed in a separate single-worker run in 65.13 seconds, with the same timeouts. The recorded gate stays red with 85 proven lines, 71 waiting on Office, 83 waiting on the owner and 2 open.
+
+The inline trend commits span b51544d through 5c5f117. The protection commits span 0c6d68e through 4a4c213. The combined focused run on the candidate passed 516 tests across 10 files in 160.06 seconds including an Excel-managed lock fixture, 13 worksheet action checks, the linked pivot refusal and the browser test. Lint and all three type checks passed. The contract comparison found zero breaking changes and 250 items for review. The 406-row ledger now has one implemented row, 85 partial and 320 unassessed. These are implementation assessments. No release qualification is implied.
+
+### S2 · SH-70 · editor selection
+
+`packages/checks/src/beside-chat/selection-rules.test.ts` reproduced the move from B2 into a locked B3 with only unlocked cells selectable. `packages/sheet/src/editor/sheet-view.ts` now checks selection requests through `selection-rules.ts`. Large rectangular selections count inherited styles and sparse overrides. The browser stayed at B2. With the opposite rule it stayed at C2. Both this test and the structure editor test passed, including mixed selections of 13,000 cells. Initial focus, pointer dragging and changes to the policy during selection still need coverage.
+
+Next continue SH-49 pivot field placement and source-range handling. Keep the remaining S2 gaps on their individual rows.
