@@ -66,5 +66,15 @@
   "dependencies": [
     "Main to register optional objects[].runs in fetch discovery and aggregate claims. Platform to test HTTP and MCP authorization and retries."
   ],
-  "next": "Compare native Word reopen and run integrated gates."
+  "next": "Compare native Word reopen and run integrated gates.",
+  "regression": {
+    "build": "7757e4a763fce4494dd995bdf22844d208095eaf",
+    "updatedFiles": [
+      {
+        "file": "packages/doc/src/read/read-part.ts",
+        "digest": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
+      }
+    ],
+    "result": "All three font range cases passed alongside the decoration change and focused regressions."
+  }
 }

@@ -1,0 +1,78 @@
+{
+  "id": "DO-02",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-02.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/copy-html.ts",
+      "digest": "b0c4d4ed2ee130140ec47955fd0d463dea6342dde4e5ca92c8c344c0d29b72dc"
+    },
+    {
+      "path": "packages/doc/src/layout/text-runs.ts",
+      "digest": "2d9e2b582e533eb1184402e1eb54083c92f5d187df8df9917e7fe2b143f59c32"
+    },
+    {
+      "path": "packages/doc/src/model/run-format.ts",
+      "digest": "fff3ea0e257892bec09df1891d00fdb8730f72023728e585760151ce88dee32b"
+    },
+    {
+      "path": "packages/doc/src/read/read-part.ts",
+      "digest": "67d823cd5d39bf1be598602cbedc4f7f6ab726585540e0013da37291a5a48307"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/editor/decorated-paste.test.ts",
+      "title": "W08 copies the custom and palette backgrounds of adjacent struck and lowered text [cap:DO-02]",
+      "digest": "4d16d955769ef6d054a68a38794cfdfa8f408bd285cacb8b2534df1199e3a6e5",
+      "covers": [
+        "behavior",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/decorated-paste.test.ts",
+      "title": "W01 reports the same decorations on each run after DOCX import and an independent reset [cap:DO-02]",
+      "digest": "4d16d955769ef6d054a68a38794cfdfa8f408bd285cacb8b2534df1199e3a6e5",
+      "covers": [
+        "behavior",
+        "sdk",
+        "persist",
+        "import",
+        "export",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/editor/decorated-paste.test.ts",
+      "title": "W01 refuses a malformed highlight without applying its preceding baseline change [cap:DO-02]",
+      "digest": "4d16d955769ef6d054a68a38794cfdfa8f408bd285cacb8b2534df1199e3a6e5",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "ec7b4dc0115657752d8672a72935c2c2303a99da",
+  "assertion": "2 failed before. HTML lacked background-color:#ABCDEF and DOCX reimport object reads omitted highlight, raised and strike. Malformed colour refusal passed.",
+  "build": "7757e4a763fce4494dd995bdf22844d208095eaf",
+  "results": [
+    "3/3 focused, 97/97 regression across font ranges, stretch edits, changing text, readings, viewer masking and SDK sessions. Focused lint and browser/server types passed.",
+    "Local Chrome using the editor clipboard encoder, DOM parser and paste handler reproduced an empty custom background before and rgb(171, 205, 239) after."
+  ],
+  "artifacts": [
+    "Chrome pasted two decorated runs over the hyphen in a-b. Export and reimport returned a2ib with range 1..2 struck, raised and #ABCDEF, 2..3 lowered and #FFFF00, outer ranges plain.",
+    "DOCX XML used w:shd fill ABCDEF and w:highlight yellow. Reset of custom shading preserved strike and superscript."
+  ],
+  "limitations": [
+    "Internal rich HTML only. Headless browser probe exercised application functions, not OS clipboard events or live collaborative UI. Font metric and wrapped line comparisons, HTTP, MCP, native and full checks pending."
+  ],
+  "dependencies": [
+    "Main to aggregate optional run properties in discovery. Platform to exercise clipboard events, permissions and transport."
+  ],
+  "next": "Measure baseline and wrapped highlight geometry against the approved Word reference."
+}
