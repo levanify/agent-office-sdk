@@ -1,7 +1,7 @@
 import { isRefusal, listOf, record, refuse, RequestId, type Refusal, type SessionEvent } from '@office/core'
 import type { z } from 'zod'
 import { assignment } from '../model/contact.ts'
-import { evaluate, formId } from '../model/form.ts'
+import { formId, preview } from '../model/form.ts'
 import type { BaseReader } from '../model/records.ts'
 import { denied, recipient, scope, type ResolveAccess } from './publication.ts'
 
@@ -43,7 +43,7 @@ export function publications(session: Session) {
         const view = current()
         if (isRefusal(view)) return view
         const { spec, fields } = view
-        const visible = evaluate(spec, input, false)
+        const visible = preview(session.reader, spec.id, input)
         if (isRefusal(visible)) return visible
         const questions = visible.map(question => {
           const field = fields.get(question.field)

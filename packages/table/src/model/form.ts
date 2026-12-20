@@ -1,4 +1,4 @@
-import { lastingId, lastingNumber, listOf, record, refuse, type Refusal } from '@office/core'
+import { isRefusal, lastingId, lastingNumber, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { assignment, displayValue, fieldId } from './contact.ts'
 import { tableId, tableLabel, type BaseReader, type TableReader } from './records.ts'
@@ -24,6 +24,7 @@ export function validForm(table: TableReader, spec: Form): boolean {
   for (const q of spec.questions) {
     const field = fields.get(q.field)
     if (seen.has(q.field) || field === undefined || (q.when !== undefined && !seen.has(q.when.field))) return false
+    if (q.when !== undefined && !table.schema.accepts(q.when.field, q.when.equals)) return false
     if (field.required && (!q.required || q.when !== undefined)) return false
     seen.add(q.field)
   }
@@ -52,5 +53,9 @@ export function preview(state: BaseReader | undefined, id: string, input: readon
   const key = formId.safeParse(id)
   if (!key.success) return refuse('invalid', 'Supply a form ID')
   const spec = state?.forms.get(key.data)
-  return spec === undefined ? refuse('deleted', 'Choose an existing form') : evaluate(spec, input, false)
+  const table = spec === undefined ? undefined : state?.tables.get(spec.table)
+  if (spec === undefined || table === undefined) return refuse('deleted', 'Choose an existing form')
+  const visible = evaluate(spec, input, false)
+  if (isRefusal(visible)) return visible
+  return input.some(item => item.display !== null && !table.schema.accepts(item.field, item.display)) ? invalid() : visible
 }
