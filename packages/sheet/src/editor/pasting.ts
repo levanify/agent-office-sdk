@@ -34,7 +34,7 @@ export function landingOf(book: WorkbookReader, sheet: SheetReader, target: Box,
   const turned = swap === true ? Array.from({ length: width }, (_, c) => square.map((row): Coming => row[c] ?? nothing)) : square, [first = []] = turned, only: Coming = first[0] ?? nothing, one = turned.length === 1 && first.length === 1
   const cells = (one ? Array.from({ length: target.toRow - target.fromRow + 1 }, () => Array.from({ length: target.toColumn - target.fromColumn + 1 }, () => only)) : turned).map((row) => row.map((cell): Coming => (skipBlanks === true && isBlank(cell) ? nothing : cell)))
   const name = (box: Box): string => `${quotedSheet(sheet.name)}!${writeBox(box)}`, edits: RawEdit[] = []
-  if (what !== 'formats') edits.push(setCells(name({ ...target, toRow: target.fromRow, toColumn: target.fromColumn }), cells.map((row, r) => row.map(({ value }, c) => (combine === undefined ? value : workedInto(book, sheet, { row: target.fromRow + r, column: target.fromColumn + c }, value, combine))))))
+  if (what !== 'formats') edits.push(setCells(name({ ...target, toRow: target.fromRow, toColumn: target.fromColumn }), cells.map((row, r) => row.map(({ value }, c) => (combine === undefined ? value : workedInto(book, sheet, { row: target.fromRow + r, column: target.fromColumn + c }, value, combine)))), sheet.parts.inputRules.length > 0))
   if (what === 'everything' || what === 'formats') addAll(edits, stylesOf(cells, target, name))
   const doubted = what === 'formats' ? [] : (one ? [only] : turned.flat()).filter((cell) => cell.doubt !== undefined)
   return { edits, rows: cells.length, columns: cells[0]?.length ?? 1, old: doubted.flatMap((cell) => (cell.doubt === 'missing' ? [] : [cell.shown])), missing: doubted.filter((cell) => cell.doubt === 'missing').length }

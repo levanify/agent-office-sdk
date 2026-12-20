@@ -1,5 +1,6 @@
-import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
+import { blockedPaste } from '../../calculator/input-rules.ts'
 import { CellAddress, LinksMayGo, Values } from '../../changing/inputs.ts'
 import { mayGo, writtenOn } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
@@ -17,14 +18,17 @@ import { undoable } from '../undo/put-back.ts'
 
 export const setCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'setCells', version: 1, role: 'editor', says: 'Write values and formulas, beginning at one cell and going right and down',
-  input: z.strictObject({ at: CellAddress, values: Values, linksMayGo: LinksMayGo }),
+  input: z.strictObject({ at: CellAddress, values: Values, validate: z.boolean().optional(), linksMayGo: LinksMayGo }),
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: MayGo.optional() }),
   refuses: writeReasons,
-  resolve: (book, { at, values, linksMayGo }, { later }) => {
+  resolve: (book, { at, values, linksMayGo, validate }, { later }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, box } = found, writes = writesFrom(book, values, { sheet: sheet.id, rows: keysDown(sheet, box.fromRow, values.length), columns: keysAcross(sheet, box.fromColumn, widthOf(values)), later })
-    return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...mayGo(book, linksMayGo, writtenOn(sheet, writes), later) }
+    if (isRefusal(writes)) return writes
+    const blocked = validate === true ? blockedPaste(book, sheet, writes) : undefined
+    if (blocked !== undefined) return refuse('invalid', blocked)
+    return { sheet: sheet.id, writes, ...mayGo(book, linksMayGo, writtenOn(sheet, writes), later) }
   },
   check: (book, { sheet, writes, linksMayGo }) => saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })),
   touches: (book, { sheet, writes }) => {

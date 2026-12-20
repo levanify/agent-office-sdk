@@ -3,6 +3,7 @@ import { NumberFormats } from '@office/draw'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { boxIn, contains, meet } from '../model/boxes.ts'
 import { shownValue, type Formula, type FormulaPart, type Scalar, type StoredFormula } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { InputRule } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { numberIn } from '../values/typed-number.ts'
@@ -139,7 +140,36 @@ function verdictOn(book: WorkbookReader, sheet: SheetReader, rule: InputRule, sp
   const judge = (): Verdict => new InputRules(book, sheet).judge(rule, spot, value)
   if ([rule.first, rule.second].every((stored) => stored === undefined || isPlain(stored))) return judge()
   const row = sheet.rows.keyAt(spot.row), column = sheet.columns.keyAt(spot.column)
-  return row === undefined || column === undefined ? 'unknown' : calculatorOf(book)?.suppose({ sheet: sheet.id, row, column }, value, judge) ?? 'unknown'
+  return row === undefined || column === undefined ? 'unknown' : calculatorOf(book)?.suppose([{ sheet: sheet.id, row, column, value }], judge) ?? 'unknown'
+}
+
+interface Proposed {
+  readonly row: RowKey
+  readonly column: ColumnKey
+  readonly content: { readonly typed?: Scalar | undefined; readonly formula?: unknown }
+}
+export function blockedPaste(book: WorkbookReader, sheet: SheetReader, writes: readonly Proposed[]): string | undefined {
+  if (sheet.parts.inputRules.length === 0) return undefined
+  const checks: { readonly rule: InputRule; readonly spot: RuleSpot; readonly value: Scalar }[] = []
+  for (const { row, column, content } of writes) {
+    const r = sheet.rows.positionOf(row), c = sheet.columns.positionOf(column)
+    if (r === undefined || c === undefined) return 'A selected cell is no longer here'
+    const spot = { row: r, column: c }, rule = ruleAt(sheet, spot)
+    if (rule?.strict === 'stop' && rule.silent !== true && rule.kind !== 'none') checks.push({ rule, spot, value: content.typed ?? null })
+  }
+  if (checks.length === 0) return undefined
+  if (writes.some((w) => w.content.formula !== undefined)) return 'This paste includes formulas and cells with stop rules. Paste values so their rules can be checked together'
+  const judge = (): string[] => {
+    const rules = new InputRules(book, sheet), failed: string[] = []
+    for (const { rule, spot, value } of checks) if (rules.judge(rule, spot, value) !== 'fits') failed.push(quotedSheet(sheet.name) + '!' + writeBox(boxOf(spot)))
+    return failed
+  }
+  const dynamic = checks.some(({ rule }) => [rule.first, rule.second].some((f) => f !== undefined && !isPlain(f)))
+  const calc = calculatorOf(book)
+  if (dynamic) calc?.readAhead()
+  const failed = dynamic ? calc?.suppose(writes.map(({ row, column, content }) => ({ sheet: sheet.id, row, column, value: content.typed ?? null })), judge) : judge()
+  if (failed === undefined) return 'The input rules could not be checked. No cells were changed'
+  return failed.length === 0 ? undefined : 'Check the input rules for ' + failed.join(', ') + '. No cells were changed'
 }
 
 export interface Written { readonly sheet: SheetReader; readonly box: Box }

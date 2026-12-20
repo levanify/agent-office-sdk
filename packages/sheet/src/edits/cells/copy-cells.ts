@@ -1,5 +1,6 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, UserText } from '@office/core'
+import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
+import { blockedPaste } from '../../calculator/input-rules.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
@@ -23,7 +24,7 @@ import { undoable } from '../undo/put-back.ts'
 export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'copyCells', version: 1, role: 'editor', says: 'Copy cells to another place. Formulas shift, as in Excel. Copy values onto themselves to turn formulas into numbers',
   input: z.strictObject({
-    from: RangeAddress, to: RangeAddress.describe('The first cell of the copy, such as Revenue!C12. A range of several times the size is filled with copies'), what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
+    from: RangeAddress, validate: z.boolean().optional(), to: RangeAddress.describe('Start cell, such as Revenue!C12. Larger ranges repeat the copy'), what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
     swap: z.boolean().optional().describe('Rows become columns'), skipBlanks: z.boolean().optional(), visibleOnly: z.boolean().optional(), combine: z.enum(['add', 'subtract', 'multiply', 'divide']).optional().describe('Work the copied numbers into the ones that are there'), linksMayGo: LinksMayGo, oldIsFine: OldIsFine,
   }),
   stored: record({ from: SheetId, area: Area, pasted: Pasted, frozen: z.boolean(), oldIsFine: z.boolean().optional(), bring: record({ seed: UserText, rules: z.boolean(), notes: z.boolean(), blocks: listOf(Area) }).optional() }),
@@ -34,6 +35,8 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(target)) return target
     const made = copied(book, source, target, { ...input, what }, later)
     if (isRefusal(made)) return made
+    const blocked = input.validate === true ? blockedPaste(book, target.sheet, made.pasted.writes) : undefined
+    if (blocked !== undefined) return refuse('invalid', blocked)
     const whole = what === 'everything' || what === 'formats', plain = input.swap !== true && input.combine === undefined && input.skipBlanks !== true && input.visibleOnly !== true
     return {
       from: source.sheet.id, area: source.area, frozen: made.pasted.taken !== undefined, pasted: { ...made.pasted, ...mayGo(book, input.linksMayGo, writtenOn(target.sheet, made.pasted.writes), later) }, ...(input.oldIsFine === true ? { oldIsFine: true } : {}),

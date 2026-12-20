@@ -90,7 +90,7 @@ export function pasteClip(view: SheetView, clip: Clip, how: PasteHow, since = vi
   }
   const turned = how.swap === true, high = turned ? columns : rows, wide = turned ? rows : columns, tall = target.toRow - target.fromRow + 1, across = target.toColumn - target.fromColumn + 1, many = pick.whole === 'cells' && tall % high === 0 && across % wide === 0
   const lines = source.whole === 'rows' || source.whole === 'columns' ? source.whole : undefined, to = lines !== undefined ? addressOfBox(view, lines === 'rows' ? { ...here, fromColumn: 1 } : { ...here, fromRow: 1 }, 'cells') : addressOfBox(view, many ? target : here), hidden = anyHidden(view, from.id, box)
-  view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) })], pasteSays(how), { since, lands: landsOn(view, target, many ? tall : high, many ? across : wide) })
+  view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) }, view.sheet.parts.inputRules.length > 0)], pasteSays(how), { since, lands: landsOn(view, target, many ? tall : high, many ? across : wide) })
 }
 const pasteSays = ({ what, swap }: PasteHow): string => (swap === true ? 'Paste with rows and columns swapped' : what === 'values' ? 'Paste values' : what === 'formats' ? 'Paste formats' : what === 'formulas' ? 'Paste formulas' : 'Paste')
 function anyHidden(view: SheetView, id: string, box: Box): boolean {

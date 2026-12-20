@@ -6,9 +6,9 @@ export type Written = Typed['value'] | { readonly kind: 'skip' }
 export type StyleChange = Readonly<Record<string, unknown>>
 export type CopiedPart = 'everything' | 'values' | 'formulas' | 'formats'
 export interface PasteHow { readonly what?: CopiedPart; readonly swap?: boolean; readonly skipBlanks?: boolean; readonly visibleOnly?: boolean; readonly combine?: 'add' | 'subtract' | 'multiply' | 'divide' }
-export const setCells = (at: string, values: readonly (readonly Written[])[]): RawEdit => ({ edit: 'setCells', at, values })
+export const setCells = (at: string, values: readonly (readonly Written[])[], validate = false): RawEdit => ({ edit: 'setCells', at, values, ...validate ? { validate } : {} })
 export const clearCells = (range: string, what: 'content' | 'formats' | 'everything'): RawEdit => ({ edit: 'clearCells', range, what })
-export const copyCells = (from: string, to: string, how: PasteHow = {}): RawEdit => ({ edit: 'copyCells', from, to, ...how })
+export const copyCells = (from: string, to: string, how: PasteHow = {}, validate = false): RawEdit => ({ edit: 'copyCells', from, to, ...how, ...validate ? { validate } : {} })
 export const moveCells = (from: string, to: string): RawEdit => ({ edit: 'moveCells', from, to })
 export const fillCells = (range: string, direction: 'down' | 'up' | 'right' | 'left', mode: 'copy' | 'series', from: number): RawEdit => ({ edit: 'fillCells', range, direction, mode, from })
 export const setReferences = (range: string, fixed: 'all' | 'none' | 'row' | 'column'): RawEdit => ({ edit: 'setReferences', range, fixed })
