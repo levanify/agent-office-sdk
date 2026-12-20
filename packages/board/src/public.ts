@@ -1,3 +1,4 @@
+import { arrangeFrames } from './edits/frames/arrange-frames.ts'
 import { sheet } from './read/sheet.ts'
 import { bindSheet } from './edits/frames/bind-sheet.ts'
 export type { SheetRange } from './read/sheet.ts'
@@ -55,7 +56,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([bindSheet, setCalendar, addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([arrangeFrames, bindSheet, setCalendar, addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],

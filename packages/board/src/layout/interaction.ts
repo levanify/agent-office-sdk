@@ -1,5 +1,6 @@
 import { FromServer, isRefusal, record, refuse, type FromBrowser, type Refusal, type SessionEvent } from '@office/core'
 import { z } from 'zod'
+import { insideFace } from '../model/face.ts'
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport, type PixelPoint, type WorldPoint } from '../model/viewport.ts'
@@ -53,7 +54,8 @@ export function interact(session: BoardSession, initial: Viewport, local: string
     if (session.reader === undefined) return closed()
     if (cache?.revision === session.revision) return cache
     const frames = scene(session.reader)
-    const index = spatialIndex(frames.map(({ id, x, y, width, height }) => ({ id, x, y, width, height })))
+    const index = spatialIndex(frames.flatMap(({ id, paint }) => paint === null ? [] :
+      [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }]))
     if (isRefusal(index)) return index
     cache = { revision: session.revision, frames, index }
     return cache
@@ -77,7 +79,7 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       const visible = new Set(data.index.visible(camera).map(item => item.id))
       const hit = data.frames.findLast(item => visible.has(item.id) && item.paint !== null &&
         world.x >= item.paint.left && world.y >= item.paint.top && world.x <= item.paint.right && world.y <= item.paint.bottom &&
-        (item.style?.preset !== 'diamond' || Math.abs((world.x - item.x) / item.width - 0.5) + Math.abs((world.y - item.y) / item.height - 0.5) <= 0.5))
+        insideFace(item, world))
       if (hit === undefined) return refuse('deleted', 'Choose a visible frame')
       if (hit.locked) return refuse('locked', 'Unlock the frame before dragging')
       return drag(session, camera, at, hit.id, hit.x, hit.y)

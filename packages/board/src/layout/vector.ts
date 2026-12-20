@@ -30,6 +30,10 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
       width: paint.right - paint.left, height: paint.bottom - paint.top,
     })
     definitions.push(element('clipPath', { id: item.id }, [clip]))
+    const angle = item.style?.degrees ?? 0
+    const rotate = (content: readonly Element[]) => angle === 0 ? content : [element('g', {
+      transform: 'rotate(' + angle + ' ' + item.width / 2 + ' ' + item.height / 2 + ')',
+    }, content)]
     const art = item.artwork
     if (art !== undefined) {
       const rendered = art.kind === 'picture' ? [element('image', {
@@ -37,7 +41,7 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
       })] : segments(art.samples, art.width, art.colour).map(part => element('path', {
         d: part.path, fill: 'none', stroke: part.stroke.colour, 'stroke-width': part.stroke.width, 'stroke-linecap': 'round',
       }))
-      contents.push(element('g', { transform: translated(item.x - x, item.y - y), 'clip-path': 'url(#' + item.id + ')' }, rendered))
+      contents.push(element('g', { transform: translated(item.x - x, item.y - y), 'clip-path': 'url(#' + item.id + ')' }, rotate(rendered)))
       continue
     }
     const paths = shape.paths.map(outline => element('path', { d: outline.path, fill, stroke: '#44566c' }))
@@ -49,7 +53,7 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
       x: shape.textFrame.x + shape.textFrame.width / 2, y: top + line.baseline, 'text-anchor': 'middle', 'font-size': size,
       'font-family': font.family, 'font-weight': bold ? 'bold' : 'normal', 'font-style': italic ? 'italic' : 'normal', fill: colour,
     }, [laid.shaped.text.slice(line.from, line.to)]))
-    contents.push(element('g', { transform: translated(item.x - x, item.y - y), 'clip-path': 'url(#' + item.id + ')' }, [...paths, ...labels]))
+    contents.push(element('g', { transform: translated(item.x - x, item.y - y), 'clip-path': 'url(#' + item.id + ')' }, rotate([...paths, ...labels])))
   }
   const edges = routes(state)
   if (isRefusal(edges)) return edges

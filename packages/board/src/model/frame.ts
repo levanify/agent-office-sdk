@@ -1,3 +1,4 @@
+import { faceBounds } from './face.ts'
 import { calendar } from './calendar.ts'
 import { branches } from './branches.ts'
 import { Margin, type Comment, type HasMargin } from '@office/draw'
@@ -148,8 +149,10 @@ export function scene(state: BoardReader | undefined) {
     const parent = item.parent === null ? undefined : placed.get(item.parent)
     const x = item.x + (parent?.x ?? 0), y = item.y + (parent?.y ?? 0)
     const box = { left: x, top: y, right: x + item.width, bottom: y + item.height }
-    const paint = parent?.clip === undefined ? box : intersect(box, parent.clip)
-    placed.set(item.id, { x, y, clip: item.clip ? paint : parent?.clip })
+    const face = faceBounds(item, x, y)
+    const paint = parent?.clip === undefined ? face : intersect(face, parent.clip)
+    const clip = parent?.clip === undefined ? box : intersect(box, parent.clip)
+    placed.set(item.id, { x, y, clip: item.clip ? clip : parent?.clip })
     return { ...item, x, y, paint: paint.left < paint.right && paint.top < paint.bottom ? paint : null }
   })
 }
