@@ -1,0 +1,120 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+
+export type Value = number | string | Value[] | Dictionary
+export type Dictionary = Map<string, Value>
+export interface PdfObject { readonly fields: Dictionary; readonly stream?: Uint8Array }
+export type Resolve = (ref: Value | undefined) => PdfObject | Refusal
+export const invalid = () => refuse('invalid', 'The PDF cross-reference table, object or stream length is invalid')
+export const unsupported = () => refuse('unsupported', 'This reader needs unencrypted PDF objects with a single classic cross-reference table and supported streams')
+export const reference = (v: Value | undefined): v is string => typeof v === 'string' && /^\d+ \d+ R$/.test(v)
+export function latin(bytes: Uint8Array): string {
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  return text
+}
+
+class Reader {
+  readonly source: string
+  at: number
+  #remaining = 65536
+  constructor(source: string, at: number) { this.source = source; this.at = at }
+
+  take(pattern: RegExp): string | undefined {
+    pattern.lastIndex = this.at
+    const match = pattern.exec(this.source)
+    if (match === null) return undefined
+    this.at = pattern.lastIndex
+    return match[0]
+  }
+  space(): void { this.take(/(?:[\0\t\n\f\r ]+|%[^\r\n]*)+/y) }
+  value(depth = 0): Value | Refusal {
+    if (depth > 32 || --this.#remaining < 0) return unsupported()
+    this.space()
+    if (this.take(/<</y) !== undefined) {
+      const fields: Dictionary = new Map()
+      for (;;) {
+        this.space()
+        if (this.take(/>>/y) !== undefined) return fields
+        const key = this.take(/\/[\w.-]+/y)
+        if (key === undefined || fields.has(key)) return invalid()
+        const value = this.value(depth + 1)
+        if (isRefusal(value)) return value
+        fields.set(key, value)
+      }
+    }
+    if (this.take(/\[/y) !== undefined) {
+      const list: Value[] = []
+      for (;;) {
+        this.space()
+        if (this.take(/\]/y) !== undefined) return list
+        const value = this.value(depth + 1)
+        if (isRefusal(value)) return value
+        list.push(value)
+      }
+    }
+    const name = this.take(/\/[\w.-]+/y)
+    if (name !== undefined) return name
+    const ref = this.take(/\d{1,10}\s+\d{1,5}\s+R\b/y)
+    if (ref !== undefined) return ref.replaceAll(/\s+/g, ' ')
+    const number = this.take(/[+-]?(?:\d+\.?\d*|\.\d+)/y)
+    return number === undefined || !Number.isFinite(Number(number)) ? unsupported() : Number(number)
+  }
+}
+
+export function openObjects(input: Uint8Array): { readonly root: string; readonly resolve: Resolve } | Refusal {
+  if (!(input instanceof Uint8Array) || input.length < 20) return invalid()
+  if (input.length > 16 * 1024 * 1024) return unsupported()
+  const bytes = new Uint8Array(input), source = latin(bytes)
+  const end = /startxref\s+(\d{1,10})\s+%%EOF\s*$/.exec(source.slice(-1024))
+  if (!source.startsWith('%PDF-') || end === null) return invalid()
+  const start = Number(end[1]), reader = new Reader(source, start)
+  if (reader.take(/xref\s+/y) === undefined) return unsupported()
+  const offsets = new Map<string, number>()
+  let budget = 50000
+  while (reader.take(/trailer\b/y) === undefined) {
+    const first = Number(reader.take(/\d{1,10}\s+/y)), count = Number(reader.take(/\d{1,10}\s+/y))
+    if (!Number.isInteger(first) || !Number.isInteger(count) || count < 1 || count > budget) return invalid()
+    budget -= count
+    for (let i = 0; i < count; i++) {
+      const entry = reader.take(/\d{10} \d{5} [nf]\s+/y)
+      if (entry === undefined) return invalid()
+      if (entry[17] === 'f') continue
+      const key = `${first + i} ${Number(entry.slice(11, 16))} R`, offset = Number(entry.slice(0, 10))
+      if (offset >= start || offsets.has(key)) return invalid()
+      offsets.set(key, offset)
+    }
+  }
+  const trailer = reader.value()
+  if (isRefusal(trailer)) return trailer
+  if (!(trailer instanceof Map)) return invalid()
+  if (trailer.has('/Encrypt') || trailer.has('/Prev') || trailer.has('/XRefStm')) return unsupported()
+  const root = trailer.get('/Root')
+  if (!reference(root)) return invalid()
+  const objects = new Map<string, PdfObject>()
+  const resolve: Resolve = (ref) => {
+    if (!reference(ref)) return unsupported()
+    const known = objects.get(ref)
+    if (known !== undefined) return known
+    const offset = offsets.get(ref)
+    if (offset === undefined) return invalid()
+    const object = new Reader(source, offset)
+    if (object.take(/\d+\s+\d+\s+obj\b/y)?.replaceAll(/\s+/g, ' ') !== ref.slice(0, -1) + 'obj') return invalid()
+    const fields = object.value()
+    if (isRefusal(fields)) return fields
+    if (!(fields instanceof Map)) return unsupported()
+    object.space()
+    let result: PdfObject = { fields }
+    if (object.take(/stream\r?\n/y) !== undefined) {
+      const n = fields.get('/Length')
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0 || object.at + n > start) return invalid()
+      result = { fields, stream: bytes.subarray(object.at, object.at + n) }
+      object.at += n
+      if (object.take(/(?:\r\n?|\n)?endstream\b/y) === undefined) return invalid()
+      object.space()
+    }
+    if (object.take(/endobj\b/y) === undefined || object.at > start) return invalid()
+    objects.set(ref, result)
+    return result
+  }
+  return { root, resolve }
+}
