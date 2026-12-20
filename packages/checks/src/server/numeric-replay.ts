@@ -22,7 +22,7 @@ function accepted<T>(result: T | Refusal): T {
   return result
 }
 
-export function checkNumericReopen({ formulas, original, updated, end, prefixed }: FormulaRow): void {
+export function checkNumericReopen({ formulas, original, updated, end, prefixed }: FormulaRow) {
   const host = { context: shelfContext }, source = workbooks.create('Calculations', host)
   accepted(accepted(source.range('Sheet1!A1:' + end)).set([[0.5, ...formulas]]))
   const bytes = accepted(source.exportOffice()).bytes
@@ -36,13 +36,14 @@ export function checkNumericReopen({ formulas, original, updated, end, prefixed 
   accepted(copy.undo())
   expect(read()).toEqual(original)
   accepted(copy.redo())
-  expect(read()).toEqual(updated)
+  const redone = read()
   expect(accepted(accepted(source.range('Sheet1!A1')).read()).cells[0]?.[0]?.value).toBe(0.5)
   source.dispose()
   copy.dispose()
+  return redone
 }
 
-export async function checkNumericRetry({ names, formulas, original, updated, end }: FormulaRow): Promise<void> {
+export async function checkNumericRetry({ names, formulas, original, updated, end }: FormulaRow) {
   const { close, boss, acme, origin } = await openFiles()
   try {
     const agent = await agentOf(boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
@@ -63,6 +64,6 @@ export async function checkNumericRetry({ names, formulas, original, updated, en
     expect(await cellsIn(http, copy, 'Sheet1!B1:' + end)).toEqual([updated])
     expect(await cellsIn(mcp, id, 'Sheet1!B1:' + end)).toEqual([original])
     await http.do('undo', { of: [change] })
-    expect(await cellsIn(mcp, copy, 'Sheet1!B1:' + end)).toEqual([original])
+    return await cellsIn(mcp, copy, 'Sheet1!B1:' + end)
   } finally { await close() }
 }
