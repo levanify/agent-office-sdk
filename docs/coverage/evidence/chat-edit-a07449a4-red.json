@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "a07449a4db32b19199355cdc2b3af6b967e992ed",
+  "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1",
+  "fixture": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]",
+  "expected": "expected [ 'request', 'file', 'text' ] to deeply equal [ 'request', 'error' ]",
+  "actual": "AssertionError: expected [ 'request', 'file', 'text' ] to deeply equal [ 'request', 'error' ]",
+  "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+  "title": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]"
+}

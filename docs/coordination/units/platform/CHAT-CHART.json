@@ -1,0 +1,57 @@
+{
+  "id": "CHAT-CHART",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/CHAT-CHART.md",
+  "sources": [
+    {
+      "path": "app/src/server/openai-chat.ts",
+      "digest": "71205e3c4a6af002607b622b49c714b60450eb08579295ad4aa6733b37b0d981"
+    }
+  ],
+  "tests": [
+    {
+      "file": "app/src/server/openai-chat.test.ts",
+      "title": "U01 rejects missing category text before creating a chart workbook [cap:CHAT-CHART]",
+      "digest": "f8769843f501407cfe459bcc2652d18b30e0deb38a8d84d328bc64e84d0832ae",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/chart-creation.test.ts",
+      "title": "U01 H14 writes chat charts through an agent request and downloads native Excel and PowerPoint parts [cap:CHAT-CHART]",
+      "digest": "9841276b8f4ce7ef0939d33e74502eac429ab5db756f5e70d9c379dd86c862aa",
+      "covers": [
+        "browser",
+        "editor",
+        "export",
+        "agent",
+        "undo"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "fb75e588f7f8a04f110ddcb3385159fcd1305d57",
+    "file": "app/src/server/openai-chat.test.ts",
+    "title": "U01 rejects missing category text before creating a chart workbook [cap:CHAT-CHART]",
+    "assertion": "AssertionError: promise resolved \"{ reply: 'Ready', files: [ { …(4) } ] }\" instead of rejecting",
+    "run": "node .local/run.mjs exec vitest run app/src/server/openai-chat.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Blank category rejected, zero category accepted. Browser inspected column and Pareto chart XML, renamed selected titles and undid workbook title.",
+  "limitations": "Native desktop and broader chart families pending.",
+  "dependencies": [
+    "WORK-I1",
+    "GROUP-U12"
+  ],
+  "nextAction": "Coordinate native data and label reopen with chart owner.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main."
+  ]
+}

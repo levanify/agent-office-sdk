@@ -12,6 +12,8 @@ export type Asked = z.infer<typeof Asked>
 export type Say = (line: Readonly<Record<string, unknown>> & { readonly kind: 'text' | 'file' | 'request' }) => void
 export interface AgentDoor { readonly office: string; readonly key: string; readonly generation: string }
 
+const changedSince = z.object({ error: z.object({ refused: z.literal('changed_since') }) })
+const staleSelection = 'The file changed. Select the current version and try again.'
 const budget: readonly (readonly (string | number)[])[] = [['Budget', '2026', '2027'], ['Revenue', 1200, 1350], ['Costs', -800, -870], ['Profit', '=B2+B3', '=C2+C3']]
 export class ExampleAgent {
   readonly #door: AgentDoor
@@ -30,18 +32,24 @@ export class ExampleAgent {
   async selected(respond: Responses, { selection, mode, text }: Asked, signal: AbortSignal): Promise<void> {
     if (selection === undefined || mode === undefined) throw new ChatFailure('Choose a selection first')
     const { file, place, revision } = selection
-    const drawing = place.startsWith('g_') || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/![A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/i.test(place))
+    const byId = place.startsWith('g_') && !place.includes('!')
+    const drawing = byId || (/^(?:'(?:[^']|'')+'|[^'!/]+)!/s.test(place) && !/![A-Z]+[0-9]+(?::[A-Z]+[0-9]+)?$/i.test(place))
     const look = await this.#do('fetch', { id: file, what: drawing ? 'outline' : 'content', place, limit: 200 })
-    if (drawing && (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (place.startsWith('g_') && look.outline[0]?.id !== place))) throw new ChatFailure('Select one spreadsheet chart.')
-    if (look.revision !== revision || look.seen === undefined) throw new ChatFailure('The file changed. Select the current version and try again.')
+    if (drawing && (look.type !== 'spreadsheet' || look.outline?.length !== 1 || (byId && look.outline[0]?.id !== place))) throw new ChatFailure('Select one spreadsheet chart.')
+    if (look.revision !== revision || look.seen === undefined) throw new ChatFailure(staleSelection)
     const items = selectedItems(look)
     signal.throwIfAborted()
     const { reply, edits } = await answerAbout(respond, text, mode, items, signal)
     signal.throwIfAborted()
     if (edits.length > 0) {
-      await this.#change(file, [look], revision, edits)
+      await this.#change(file, [look], revision, edits, { exactRevision: true })
       this.#say({ kind: 'file', id: file, type: look.type, title: look.title ?? 'Edited file', place, did: edits.length === 1 ? 'Changed one item' : `Changed ${edits.length} items` })
-    } else if (mode === 'edit') this.#say({ kind: 'text', text: 'No changes applied.' })
+    } else {
+      const current = await this.#do('fetch', { id: file, what: 'capabilities', limit: 1 })
+      signal.throwIfAborted()
+      if (current.revision !== revision) throw new ChatFailure(staleSelection)
+      if (mode === 'edit') this.#say({ kind: 'text', text: 'No changes applied.' })
+    }
     this.#say({ kind: 'text', text: reply })
   }
   async write({ files, reply }: Plan): Promise<void> {
@@ -97,13 +105,17 @@ export class ExampleAgent {
     return id
   }
   async #edit(id: string, edits: readonly Input[]): Promise<void> { const look = await this.#do('fetch', { id, what: 'content' }); await this.#change(id, [look], look.revision, edits) }
-  async #change(id: string, looks: readonly Reply[], baseRevision: number | undefined, edits: readonly Input[]): Promise<void> {
-    const changed = await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: looks.map((look) => look.seen), reliedOn: looks.map((look) => look.seen), baseRevision, edits })
+  async #change(id: string, looks: readonly Reply[], baseRevision: number | undefined, edits: readonly Input[], options?: { readonly exactRevision: true }): Promise<void> {
+    const changed = await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: looks.map((look) => look.seen), reliedOn: looks.map((look) => look.seen), baseRevision, edits, ...options })
     if (changed.status !== 'done') throw new ChatFailure('Office requires approval before applying this change.')
   }
   #changeId(): string { return `${this.#door.generation}-${randomUUID()}` }
   async #do(action: string, input: Input): Promise<Reply> {
     const { office, key } = this.#door, answer = await fetch(`${office}/v1/${action}`, { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ ...(this.#request === undefined ? {} : { request: this.#request }), ...input }) })
+    if (answer.status === 409 && input['exactRevision'] === true) {
+      if (changedSince.safeParse(await answer.json()).success) throw new ChatFailure(staleSelection)
+      throw new ChatFailure('Office could not apply the edit. Check the selection and try again.')
+    }
     if (!answer.ok) throw new Error(`${action} was refused: ${await answer.text()}`)
     const reply = Reply.parse(await answer.json())
     if (this.#request === undefined && reply.request !== undefined) { this.#request = reply.request; this.#say({ kind: 'request', request: reply.request }) }

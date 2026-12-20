@@ -2,6 +2,7 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
+import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
@@ -14,12 +15,35 @@ export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'co
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
   readonly text?: readonly TextEntry[]
-  readonly objects?: readonly TextEntry[]
+  readonly objects?: readonly DocumentObject[]
   readonly outline?: readonly OutlineEntry[]
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
+}
+interface FontRange {
+  readonly from: number
+  readonly to: number
+  readonly font: string
+  readonly size: number
+  readonly bold: boolean
+  readonly italic: boolean
+  readonly colour?: string
+}
+interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[] }
+function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
+  const id = readBlockId(entry.id), index = id === undefined ? undefined : doc.blockAt(id)
+  const block = index === undefined ? undefined : doc.blocks[index]
+  if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
+  const inline = doc.inline(block.element)
+  if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
+  const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
+    if (deleted !== undefined || from === to || run === undefined) return []
+    const { font, size, bold, italic, colour } = doc.formatting.run(run, block.element)
+    return [{ from, to, font, size, bold, italic, ...(colour === undefined ? {} : { colour }) }]
+  })
+  return { ...entry, runs }
 }
 interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
 function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
@@ -44,7 +68,7 @@ export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): Docu
       const all = contentOf(doc, ask.place, pages)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
-      return { ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
+      return { ...(ask.what === 'object' ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
     }
     case 'comments': {
       const all = commentsOf(doc, ask)

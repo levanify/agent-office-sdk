@@ -1,6 +1,6 @@
 import { child, type Element } from '@office/ooxml'
 import type { Section } from '../model/flow.ts'
-import { pageShape, type PageShape } from '../model/measures.ts'
+import { mirroredMargins, pageShape, type PageShape } from '../model/measures.ts'
 import { numberText } from '../model/number-text.ts'
 import { valueOf, wholeOf } from '../model/tree.ts'
 import type { DocReader } from '../model/doc.ts'
@@ -62,9 +62,13 @@ function fillPage(queue: Queue, { shape, room, fresh, gap, later, balanced }: Pa
   return { ...done, looked }
 }
 
-export function* paginate({ doc: { sections }, memory, stripsFor, edges, notes }: Plan): Generator<LaidPage, undefined> {
-  let open: Open | undefined, last = 0, carried: readonly Foot[] = []
-  const begin = (section: Section, shape: PageShape, limits: readonly string[], number: number, first: boolean): Open => {
+export function* paginate({ doc, memory, stripsFor, edges, notes }: Plan): Generator<LaidPage, undefined> {
+  const { sections } = doc, mirror = mirroredMargins(doc)
+  let open: Open | undefined, last = 0, physical = 0, carried: readonly Foot[] = []
+  const facing = (paper: PageShape): PageShape => mirror && physical % 2 === 0 ? { ...paper, left: paper.right, right: paper.left } : paper
+  const begin = (section: Section, paper: PageShape, limits: readonly string[], number: number, first: boolean): Open => {
+    physical++
+    const shape = facing(paper)
     const room = edges(section, shape, first, number)
     last = number
     return { section, shape, room, regions: [], y: room.top, used: 0, number, first, limits }
@@ -87,7 +91,7 @@ export function* paginate({ doc: { sections }, memory, stripsFor, edges, notes }
       const top: number = page.y, fresh: boolean = page.regions.length === 0, how: Page = { shape, room: page.room.bottom - page.used - top, fresh, gap: begun || !natural, later: !joins, balanced }
       const key = `${how.room}/${area.separator(false)}/${area.separator(true)}/${shape.columns.length}/${how.fresh ? 1 : 0}${how.gap ? 1 : 0}${how.later ? 1 : 0}${balanced ? 1 : 0}`, done = keptFill(memory, queue, key, area, () => fillPage(queue, how, area)), filled = done.columns
       const progress = done.queue.at > queue.at || done.queue.rest !== queue.rest || !sameFeet(done.queue.feet, queue.feet)
-      let x = shape.left
+      let x = (page.section === section ? page.shape : facing(shape)).left
       const columns = filled.map((f, n) => { const at = x, own = shape.columns[n]; x += (own?.width ?? width) + (own?.after ?? 0); return { x: at, width: own?.width ?? width, filled: f } })
       const height = filled.reduce((most, f) => Math.max(most, f.height), 0)
       open = page = { ...page, regions: [...page.regions, { columns, top, height, line: shape.line }], y: top + height, used: page.used + filled.reduce((most, f) => Math.max(most, f.feet?.height ?? 0), 0) }

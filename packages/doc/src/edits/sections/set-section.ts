@@ -3,7 +3,7 @@ import { child, element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
-import { pageShape } from '../../model/measures.ts'
+import { mirroredMargins, pageShape } from '../../model/measures.ts'
 import { sectionAt, sectionStep } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
 import { put, setOrDrop, setting, twips } from '../../model/tree.ts'
@@ -17,6 +17,7 @@ export const setSection = defineEdit<DocReader, Doc>()({
   input: z.strictObject({
     section: z.union([z.literal('all'), At]).default('all').describe('"all", "section 2" or a place in it'),
     paper: z.union([z.enum(['A3', 'A4', 'A5', 'Letter', 'Legal']), z.strictObject({ width: z.number().min(72).max(1_584), height: z.number().min(72).max(1_584) }).describe('Points')]).optional(), direction: z.enum(['portrait', 'landscape']).optional(),
+    mirror: z.boolean().optional().describe('For section "all" only. Swap the left and right margins on even physical pages throughout the document'),
     margins: z.strictObject({ top: points.optional(), bottom: points.optional(), left: points.optional(), right: points.optional(), header: points.optional(), footer: points.optional() }).optional().describe('Points'),
     columns: z.int().min(1).max(8).optional(), between: points.optional().describe('Space between columns, in points'), line: z.boolean().optional().describe('A line between columns'), starts: z.enum(['next page', 'same page', 'even page', 'odd page']).optional(),
   }),
@@ -44,6 +45,10 @@ export const setSection = defineEdit<DocReader, Doc>()({
     for (const s of all) {
       const shape = pageShape(change(s.properties)), wide = shape.width - shape.left - shape.right, tall = shape.height - Math.abs(shape.top) - Math.abs(shape.bottom)
       if (wide < 36 || tall < 36 || shape.columns.some((c) => c.width < 24)) return refuse('invalid', `The margins and columns leave no room for text in section ${s.number}: ${Math.round(wide)} by ${Math.round(tall)} points`)
+    }
+    if (input.mirror !== undefined) {
+      if (one !== undefined) return refuse('invalid', 'Mirrored margins apply to the entire document. Use section "all"')
+      if (input.mirror !== mirroredMargins(doc)) making.slot('settings', setting('w:mirrorMargins', input.mirror))
     }
     return making.steps(all.flatMap((s) => sectionStep(doc, making, s, change)))
   },
