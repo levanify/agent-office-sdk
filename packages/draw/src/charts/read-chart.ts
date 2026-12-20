@@ -102,7 +102,7 @@ export function readChart(root: Element): OpenedChart {
     plot, title: readTitle(child(chart, 'c:title')), titleGone: isOn(chart, 'c:autoTitleDeleted') ?? false, legend: legendIn(child(chart, 'c:legend'), plot),
     table: child(plotArea, 'c:dTable'), layout: child(plotArea, 'c:layout'), plotLook: child(plotArea, 'c:spPr'), look: child(tree, 'c:spPr'), words: child(tree, 'c:txPr'),
     blanks: blanks === 'gap' ? 'gap' : blanks === 'span' ? 'joined' : 'zero', onlyVisible: isOn(chart, 'c:plotVisOnly') ?? true, from1904: isOn(tree, 'c:date1904') ?? false,
-    source: { kind: 'placed' }, straights: [], nextSeries: Math.max(usual.series, memory.next?.series ?? 0), nextRow: Math.max(usual.row, memory.next?.row ?? 0),
+    pareto: memory.pareto, source: { kind: 'placed' }, straights: [], nextSeries: Math.max(usual.series, memory.next?.series ?? 0), nextRow: Math.max(usual.row, memory.next?.row ?? 0),
     keptOutside: putExtension(outside, uris.ours, undefined), keptInside: ranked('c:chart', others(chart, 'c:title', 'c:autoTitleDeleted', 'c:plotArea', 'c:legend', 'c:plotVisOnly', 'c:dispBlanksAs')),
     keptInPlot: elementsOf(plotArea).filter((e) => e.name === 'c:extLst'), prefixes,
   }

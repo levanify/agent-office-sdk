@@ -121,6 +121,10 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
 }
 
 function firstFault(spec: ChartSpec): Refusal<Wrong> | undefined {
+  if (spec.pareto !== undefined) {
+    const plot = spec.plot, groups = plot.kind === 'axes' ? plot.groups : [], [bars, lines] = groups
+    if (groups.length !== 2 || bars.kind !== 'column' || bars.on !== 'first' || bars.series.length !== 1 || lines?.kind !== 'line' || lines.on !== 'second' || lines.series.length !== (spec.pareto.threshold === undefined ? 1 : 2)) return bad('Keep the Pareto category and cumulative series on their respective axes')
+  }
   const all = seriesOf(spec), numbers = new Set(all.map((s) => s.number))
   if (all.length > limits.series) return bad(`Excel allows ${limits.series} series in a chart`)
   if (numbers.size < all.length) return bad('Two series have the same number')

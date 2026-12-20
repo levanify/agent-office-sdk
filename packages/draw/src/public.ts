@@ -106,3 +106,4 @@ export { blockOf as dataBlockOf, marker as dataMarker, type DataBlock, type Data
 export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-plan.ts'
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
 export { OfficeFactory, OfficeSession, type SessionRead } from './sdk/office-session.ts'
+export { rankedCategories } from './charts/pareto.ts'

@@ -1,3 +1,4 @@
+import { rankedCategories } from '../charts/pareto.ts'
 import { Amount, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { matched, withData } from '../charts/change-data.ts'
 import type { ChartSpec, Data, Name, Value } from '../charts/chart-spec.ts'
@@ -18,7 +19,7 @@ const bare = (values: Data): NewSeries => ({ values: { values: values.values, fo
 export function heldData(spec: ChartSpec): Held {
   const { plot, finance } = spec
   if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ number: s.number, name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
-  const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined, lines = givenLines(spec)
+  const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined, lines = spec.pareto === undefined ? givenLines(spec) : givenLines(spec).slice(0, 1)
   return { numbers: own === undefined ? lines.map((l) => l.number) : ownRoles(own.length), data: { kind: 'table', labels: plot.rows.labels, series: own === undefined ? lines.map((l) => ({ ...bare(l.values), number: l.number, name: l.name })) : own.map(bare) } }
 }
 export function numbersGiven(spec: ChartSpec, data: NewData): readonly number[] {
@@ -112,6 +113,8 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
     held = { ...held, data: { kind: 'dots', series } }
   }
   if (losesNumber(before.data, held.data)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
-  const next = withData(chart, held.data, found.house, found.source)
+  const data = chart.spec.pareto === undefined ? held.data : rankedCategories(held.data, chart.spec.pareto)
+  if (isRefusal(data)) return data
+  const next = withData(chart, data, found.house, found.source)
   return isRefusal(next) ? next : chartStep(found, next, links.map((link) => ({ id: link.id, link })), 'all_numbers')
 }

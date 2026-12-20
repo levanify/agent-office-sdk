@@ -131,7 +131,10 @@ export type Finance =
 
 export interface Straight { readonly series: number; readonly averageOf?: number | undefined }
 
+export interface Pareto { readonly threshold?: number | undefined }
+
 export interface ChartSpec {
+  readonly pareto?: Pareto | undefined
   readonly plot: Plot
   readonly title?: Title | undefined
   readonly titleGone: boolean

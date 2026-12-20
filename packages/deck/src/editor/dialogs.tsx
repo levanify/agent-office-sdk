@@ -1,3 +1,4 @@
+import { pastedPareto } from './pareto-input.ts'
 import { useState, type ReactNode } from 'react'
 import { chartKinds, type ChartKind } from '@office/draw'
 import { chartKindNames, Chosen, Entry, firstNumbers, Press, Question, usePart } from '@office/draw/editor'
@@ -20,13 +21,21 @@ function TableDialog({ view }: Open): ReactNode {
 }
 const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof firstNumbers] => (kind === 'bridge' || kind === 'football_field' ? firstNumbers[kind] : kind === 'scatter' ? firstNumbers.points : kind === 'bubble' ? firstNumbers.bubbles : kind === 'pie' || kind === 'doughnut' || kind === 'growth_line' ? firstNumbers.one : firstNumbers.table)
 function ChartDialog({ view }: Open): ReactNode {
-  const [kind, setKind] = useState<ChartKind | 'mekko' | 'marimekko'>('column'), [title, setTitle] = useState('')
+  const [kind, setKind] = useState<ChartKind | 'mekko' | 'marimekko' | 'pareto'>('column'), [title, setTitle] = useState('')
+  const [categories, setCategories] = useState('Issue,Cases\nDelivery,2\nQuality,5\nBilling,3'), [percent, setPercent] = useState('')
+  const ranking = kind === 'pareto' ? pastedPareto(categories, percent) : undefined
   const [units, setUnits] = useState('Region,Width,Price\nNorth,2,5\nSouth,3,10')
   const [shares, setShares] = useState('Region,Base,New\nEast,30,10\nWest,10,50')
   const [direction, setDirection] = useState('vertical')
-  const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
+  const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'pareto', says: 'Pareto' } as const, { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
   const input = kind === 'mekko' ? pastedMekko(units, 'units') : kind === 'marimekko' ? pastedMekko(shares, 'percent') : undefined
   const go = (): void => {
+    if (kind === 'pareto') {
+      if (typeof ranking !== 'object') return
+      close(view)
+      if (view.editNew([{ ...addChart(view.choice.slide, 'combo', ranking.data, title.trim()), pareto: ranking.pareto }], 'Add a Pareto chart') && view.panel !== 'chart') view.openPanel('chart')
+      return
+    }
     if (kind === 'mekko' || kind === 'marimekko') {
       if (typeof input !== 'object') return
       const { width, height } = view.deck.size
@@ -37,10 +46,16 @@ function ChartDialog({ view }: Open): ReactNode {
     close(view)
     if (view.editNew([addChart(view.choice.slide, kind, firstNumbersOf(kind), title.trim())], 'Add a chart') && view.panel !== 'chart') view.openPanel('chart')
   }
-  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={typeof input === 'string'} onPress={go} /></>}>
+  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={typeof input === 'string' || typeof ranking === 'string'} onPress={go} /></>}>
     <div className="ao-stack">
       <Chosen says="Kind" value={kind} options={options} onChoose={setKind} />
-      {input === undefined ? <><Entry says="Title" value={title} hint="No title" onChange={setTitle} /><p className="ao-quiet">It starts with example numbers. Type yours in the panel, or take them from a spreadsheet there</p></> : <>
+      {kind === 'pareto' ? <>
+        <Entry says="Title" value={title} hint="No title" onChange={setTitle} />
+        <Entry says="Threshold percent" kind="number" value={percent} hint="Optional" onChange={setPercent} />
+        <p className="ao-quiet">Paste categories and amounts with headings. The chart ranks them and draws the cumulative percentage on the right axis.</p>
+        <label className="ao-stack">Category data<textarea rows={6} spellCheck={false} value={categories} onChange={(event) => { setCategories(event.currentTarget.value) }} /></label>
+        {typeof ranking === 'string' ? <p role="alert">{ranking}</p> : null}
+      </> : input === undefined ? <><Entry says="Title" value={title} hint="No title" onChange={setTitle} /><p className="ao-quiet">It starts with example numbers. Type yours in the panel, or take them from a spreadsheet there</p></> : <>
         <Entry says="Group name" value={title} hint="Mekko" onChange={setTitle} />
         <Chosen says="Orientation" value={direction} options={[{ value: 'vertical', says: 'Vertical' }, { value: 'horizontal', says: 'Horizontal' }]} onChoose={setDirection} />
         <p>Paste cells with headings. Put categories first, {kind === 'mekko' ? 'then widths, ' : ''}then one column per series. This creates editable shapes with no live data link.</p>

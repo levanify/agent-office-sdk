@@ -44,7 +44,8 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const counts = spec.nextSeries === usualSeries && spec.nextRow === usualRow ? [] : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
   const { plot } = spec, looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(({ number, before }) => (before === undefined ? [] : [element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [before.look, before.marker])]))
-  const all = [...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  const pareto = spec.pareto === undefined ? [] : [element('ao:pareto', { threshold: spec.pareto.threshold })]
+  const all = [...pareto, ...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
   return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
 }
 export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
@@ -55,6 +56,7 @@ export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: num
 }
 
 export interface Memory {
+  readonly pareto: ChartSpec['pareto']
   readonly next: { readonly series: number; readonly row: number } | undefined
   readonly rows: (count: number) => readonly number[]
   readonly points: (series: number, count: number) => readonly number[]
@@ -64,8 +66,10 @@ export interface Memory {
 }
 export function readMemory(ext: Element | undefined): Memory {
   const held = child(ext, 'ao:memory'), all = held === undefined ? [] : elementsOf(held), next = child(held, 'ao:next'), series = Number(attribute(next, 'series')), row = Number(attribute(next, 'row'))
+  const ranked = child(held, 'ao:pareto'), threshold = Number(ranked?.attributes['threshold'])
   const pointed = all.filter((e) => e.name === 'ao:points'), kept = child(held, 'ao:finance')
   return {
+    pareto: ranked === undefined ? undefined : threshold > 0 && threshold <= 1 ? { threshold } : {},
     next: next !== undefined && Number.isInteger(series) && Number.isInteger(row) ? { series, row } : undefined,
     rows: (count) => keysFor(pointed.find((e) => e.attributes['series'] === undefined)?.attributes['keys'], count),
     points: (number, count) => keysFor(pointed.find((e) => Number(e.attributes['series'] ?? -1) === number)?.attributes['keys'], count),

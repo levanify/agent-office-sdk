@@ -72,6 +72,10 @@ export function gridOfChart({ spec }: Chart): GridOfChart {
   const { plot, finance } = spec
   if (plot.kind === 'dots') return { kind: 'dots', fixedHeads: true, heads: ['Series', 'x', 'y', ...(plot.sized ? ['Size'] : []), 'Label'], rows: plot.series.flatMap((s, n) => s.keys.map((_, i) => [nameOf(s, n), said(s.x.values[i]), said(s.y.values[i]), ...(plot.sized ? [said(s.size?.values[i])] : []), said(s.labels?.cells?.texts[i])])) }
   const { levels } = plot.rows.labels, inner = levels[0], label = (i: number): string => said(inner?.[i]), make = (columns: readonly { readonly name: string; readonly values: readonly Cell[] }[], fixedHeads: boolean): GridOfChart => ({ kind: 'table', fixedHeads, heads: ['', ...columns.map((c) => c.name)], rows: plot.rows.keys.map((_, i) => [label(i), ...columns.map((c) => said(c.values[i]))]) })
+  if (spec.pareto !== undefined && plot.kind === 'axes') {
+    const bars = plot.groups[0].series[0]
+    return make([{ name: nameOf(bars, 0), values: bars.values.values }], false)
+  }
   if (finance?.kind === 'bridge') return make([{ name: 'Step', values: finance.steps.values }], true)
   if (finance?.kind === 'football_field') return make([{ name: 'Low', values: finance.low.values }, ...(finance.middle === undefined ? [] : [{ name: 'Middle', values: finance.middle.values }]), { name: 'High', values: finance.high.values }], true)
   const derived = derivedNumbers(spec)

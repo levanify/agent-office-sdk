@@ -12,7 +12,7 @@ import { growthFrom } from './growth-arrow.ts'
 
 export interface ChartSays { readonly kind: string; readonly title: string; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[]; readonly more: number; readonly notes: readonly string[] }
 const mostRows = 200
-const words = (spec: ChartSpec): string => { const { plot, finance } = spec; if (finance !== undefined) return finance.kind.replaceAll('_', ' '); return plot.kind === 'dots' ? (plot.sized ? 'bubble' : 'scatter') : plot.kind === 'rings' ? 'doughnut' : plot.kind === 'pie' ? 'pie' : [...new Set(plot.groups.map((g) => (g.stack === 'percent' ? `100% ${drawnAs(g)}` : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar' ? `stacked ${g.kind}` : drawnAs(g))))].join(' and ') }
+const words = (spec: ChartSpec): string => { const { plot, finance } = spec; if (spec.pareto !== undefined) return 'Pareto'; if (finance !== undefined) return finance.kind.replaceAll('_', ' '); return plot.kind === 'dots' ? (plot.sized ? 'bubble' : 'scatter') : plot.kind === 'rings' ? 'doughnut' : plot.kind === 'pie' ? 'pie' : [...new Set(plot.groups.map((g) => (g.stack === 'percent' ? `100% ${drawnAs(g)}` : g.stack === 'stacked' && g.kind !== 'column' && g.kind !== 'bar' ? `stacked ${g.kind}` : drawnAs(g))))].join(' and ') }
 const told = (s: Line | Dots, i: number, from1904: boolean): string => { const data = 'keys' in s ? s.y : s.values; return (data.values[i] ?? null) === null ? 'missing' : shownAt(data, i, from1904) }
 
 const orMissing = (text: string): string => (text === '' ? 'missing' : text)
