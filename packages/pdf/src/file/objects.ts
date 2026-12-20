@@ -54,6 +54,8 @@ class Reader {
         list.push(value)
       }
     }
+    const literal = this.take(/\((?:[\x20-\x27\x2a-\x5b\x5d-\x7e]|\\[()\\]){0,200}\)/y)
+    if (literal !== undefined) return literal
     const hex = this.take(/<[a-fA-F0-9]{0,804}>/y)
     if (hex !== undefined) return hex
     const name = this.take(/\/[\w.-]+/y)
