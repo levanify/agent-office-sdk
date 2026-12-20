@@ -78,7 +78,8 @@ export function letters(sheet: Sheet, resolve: Resolve, body: string, budget: nu
       y += numbers[1] ?? 0
       x = start
       numbers.length = 0
-    } else if (numbers.length !== 0) return unsupported()
+    } else if (part === 'rg' && numbers.length === 3 && numbers.every((n) => n >= 0 && n <= 1)) numbers.length = 0
+    else if (numbers.length !== 0) return unsupported()
     else if (part === 'ET') {
       flush()
       active = false

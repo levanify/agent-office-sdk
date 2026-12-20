@@ -10,6 +10,7 @@ export const setTextBox: Edit<TextReader, TextWriter, 'setTextBox', z.infer<type
     if ('id' in change) {
       const before = state.stories.get(change.id)
       if (before === undefined) return refuse('deleted', 'That text box no longer exists')
+      if (before.styles !== undefined && before.text !== change.text) return refuse('unsupported', 'Clear range styles before replacing this story')
       return { id: change.id, before, after: { ...before, text: change.text } }
     }
     const id = state.targets[change.page - 1]

@@ -12,7 +12,7 @@ export type Thumbnail = z.infer<typeof Thumbnail>
 interface Cached { readonly preview: Rendition; readonly bytes: number }
 const maxEntries = 32, maxSourceBytes = 4 * 1024 * 1024
 
-export function previews(pages: readonly Sheet[], resolve: Resolve, stories: Stories, face?: FontFace) {
+export function previews(pages: readonly Sheet[], resolve: Resolve, stories: Stories, face?: FontFace, bold?: FontFace) {
   const cache = new Map<string, Cached>()
   let retained = 0
   return (request: Thumbnail): Rendition | Refusal => {
@@ -24,7 +24,7 @@ export function previews(pages: readonly Sheet[], resolve: Resolve, stories: Sto
     let entry = cache.get(key)
     if (entry === undefined) {
       const { width, height } = dimensions(sheet), scale = Math.min(16, size / Math.max(width, height))
-      const preview = renderPage(pages, resolve, { page, scale }, stories, face)
+      const preview = renderPage(pages, resolve, { page, scale }, stories, face, bold)
       if (isRefusal(preview)) return preview
       const content = sheet.contents === undefined ? undefined : resolve(sheet.contents)
       if (isRefusal(content)) return content

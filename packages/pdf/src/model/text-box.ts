@@ -1,5 +1,6 @@
 import { Amount, lastingText, record } from '@office/core'
 import { z } from 'zod'
+import { Styles, sameStyles, validStyles } from './text-style.ts'
 import { Target } from './outline.ts'
 
 const offset = z.pipe(z.int().nonnegative(), Amount), length = z.pipe(z.int().positive(), Amount)
@@ -12,7 +13,7 @@ const revision = z.int().nonnegative()
 export const BoxChange = z.union([insert.readonly(), replace.readonly()])
 export const SetTextBox = z.union([insert.extend({ revision }).readonly(), replace.extend({ revision }).readonly()])
 export type SetTextBox = z.input<typeof SetTextBox>
-export const Story = record({ box, size, text: StoryText })
+export const Story = record({ box, size, text: StoryText, styles: Styles.optional() }).refine(validStyles)
 export type Story = z.infer<typeof Story>
 export const BoxUpdate = record({ id: Target, before: Story.nullable(), after: Story.nullable() })
 export type BoxUpdate = z.infer<typeof BoxUpdate>
@@ -41,7 +42,7 @@ export function fits(space: Space, story: Story): boolean {
 }
 
 export function sameStory(a: Story | null, b: Story | null): boolean {
-  return a === b || (a !== null && b !== null && a.text === b.text && a.size === b.size && a.box.x === b.box.x && a.box.y === b.box.y && a.box.width === b.box.width && a.box.height === b.box.height)
+  return a === b || (a !== null && b !== null && a.text === b.text && a.size === b.size && sameStyles(a, b) && a.box.x === b.box.x && a.box.y === b.box.y && a.box.width === b.box.width && a.box.height === b.box.height)
 }
 
 export const baseline = (story: Story, line: number) => story.box.y + (4 + line * 6) * story.size / 5

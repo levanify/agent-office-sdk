@@ -1,4 +1,6 @@
 import { atLeast, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { setTextStyle } from '../edits/text/set-text-style.ts'
+import { SetTextStyle } from '../model/text-style.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
 import { BoxUpdate, sameStory, SetTextBox, textBoxes, type TextBox, type TextWriter } from '../model/text-box.ts'
 import type { TextPages } from './text-boxes.ts'
@@ -20,6 +22,7 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 type Writer = TextWriter & LayerWriter & LinkWriter & OutlineWriter
 export interface PdfDraft {
   readonly textBoxes: () => readonly TextBox[]
+  readonly setTextStyle: (request: SetTextStyle) => number | Refusal
   readonly setTextBox: (request: SetTextBox) => number | Refusal
   readonly layers: () => readonly Layer[]
   readonly setLayer: (request: SetLayer) => number | Refusal
@@ -75,6 +78,11 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     future.length = 0
     return ++revision
   }
+  function applyText(ready: Prepared<Writer> | Refusal, base: number): number | Refusal {
+    if (isRefusal(ready)) return ready
+    const { before, after } = BoxUpdate.parse(ready.recorded)
+    return apply(ready, base, sameStory(before, after))
+  }
   function travel(redo: boolean): number | Refusal {
     const from = redo ? future : past, to = redo ? past : future, step = from.at(-1)
     if (step === undefined) return refuse('invalid', 'There is no such change')
@@ -90,14 +98,17 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   }
   return {
     textBoxes: () => textBoxes(state),
+    setTextStyle: (request) => {
+      const parsed = SetTextStyle.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a text range, font, weight, RGB color and revision')
+      const { revision: base, ...change } = parsed.data
+      return applyText(setTextStyle.prepare(state, change, context), base)
+    },
     setTextBox: (request) => {
       const parsed = SetTextBox.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose printable text, a box or ID and a revision')
       const { revision: base, ...change } = parsed.data
-      const ready = setTextBox.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = BoxUpdate.parse(ready.recorded)
-      return apply(ready, base, sameStory(before, after))
+      return applyText(setTextBox.prepare(state, change, context), base)
     },
     layers: () => layers.map((item) => ({ ...item })),
     setLayer: (request) => {
