@@ -30,7 +30,7 @@ function drag(session: BoardSession, camera: Viewport, at: PixelPoint, id: strin
     return { space: 'world', x: x + (to.x - at.x) / zoom, y: y + (to.y - at.y) / zoom }
   }
   return {
-    preview,
+    id, preview,
     cancel: () => { active = false },
     release: (to: PixelPoint) => {
       const result = preview(to)

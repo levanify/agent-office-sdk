@@ -47,6 +47,19 @@ export class Board implements BoardReader {
     siblings?.delete(id)
     if (siblings?.size === 0) this.#children.delete(parent)
   }
+  restack(parent: FrameId | null, order: readonly FrameId[]): void {
+    const contents = Array.from(this.#frames.values())
+    let index = 0
+    for (const [slot, item] of contents.entries()) {
+      if (item.parent !== parent) continue
+      const id = order[index++]
+      const replacement = id === undefined ? undefined : this.#frames.get(id)
+      if (replacement === undefined) throw new Error('Missing checked sibling')
+      contents[slot] = replacement
+    }
+    this.#frames.clear()
+    for (const item of contents) this.#frames.set(item.id, item)
+  }
   remove(id: FrameId): void {
     this.#unlink(id)
     this.#frames.delete(id)
@@ -81,28 +94,37 @@ function intersect(a: Region, b: Region): Region {
   return { left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) }
 }
 
+export function siblings(state: BoardReader, parent: FrameId | null): readonly FrameId[] {
+  return Array.from(state.frames.values()).filter(item => item.parent === parent).map(item => item.id)
+}
+
+function paintOrder(state: BoardReader): readonly Frame[] {
+  const groups = new Map<FrameId | null, Frame[]>()
+  for (const item of state.frames.values()) {
+    const group = groups.get(item.parent) ?? []
+    group.push(item)
+    groups.set(item.parent, group)
+  }
+  const ordered: Frame[] = [], stack = (groups.get(null) ?? []).reverse()
+  while (stack.length > 0) {
+    const frame = stack.pop()
+    if (frame === undefined) break
+    ordered.push(frame)
+    for (const item of (groups.get(frame.id) ?? []).reverse()) stack.push(item)
+  }
+  return ordered
+}
+
 interface Placed { readonly x: number; readonly y: number; readonly clip?: Region | undefined }
 export function scene(state: BoardReader | undefined) {
   if (state === undefined) return []
   const placed = new Map<FrameId, Placed>()
-  return Array.from(state.frames.values(), item => {
-    const path: Frame[] = []
-    let next: Frame | undefined = item
-    while (next !== undefined && !placed.has(next.id)) {
-      path.push(next)
-      next = next.parent === null ? undefined : state.frames.get(next.parent)
-    }
-    let from: Placed = (next === undefined ? undefined : placed.get(next.id)) ?? { x: 0, y: 0 }
-    for (const node of path.reverse()) {
-      const x = from.x + node.x, y = from.y + node.y
-      const box = { left: x, top: y, right: x + node.width, bottom: y + node.height }
-      const paint = from.clip === undefined ? box : intersect(box, from.clip)
-      from = { x, y, clip: node.clip ? paint : from.clip }
-      placed.set(node.id, from)
-    }
-    const { x, y } = from
+  return paintOrder(state).map(item => {
+    const parent = item.parent === null ? undefined : placed.get(item.parent)
+    const x = item.x + (parent?.x ?? 0), y = item.y + (parent?.y ?? 0)
     const box = { left: x, top: y, right: x + item.width, bottom: y + item.height }
-    const paint = from.clip === undefined ? box : intersect(box, from.clip)
+    const paint = parent?.clip === undefined ? box : intersect(box, parent.clip)
+    placed.set(item.id, { x, y, clip: item.clip ? paint : parent?.clip })
     return { ...item, x, y, paint: paint.left < paint.right && paint.top < paint.bottom ? paint : null }
   })
 }

@@ -1,3 +1,5 @@
+import { copyBoard, templateLibrary } from './file/templates.ts'
+import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
 import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
@@ -14,7 +16,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [restoreFrame, restoreConnector],
@@ -29,7 +31,13 @@ export const board = defineType<BoardReader, Board>()({
   settle: () => undefined, putResults: () => undefined,
 })
 
+function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
+  const copy = copyBoard(bytes, title, host)
+  return isRefusal(copy) ? copy : new LocalSession<BoardReader, Board, BoardEdit>(board, copy, host)
+}
+
 export const boards = Object.freeze({
+  duplicate, library: () => templateLibrary(duplicate),
   create: (title: string, host: SessionHost) => new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)

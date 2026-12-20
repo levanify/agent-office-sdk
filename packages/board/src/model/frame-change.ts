@@ -1,13 +1,14 @@
-import { isRefusal, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
+import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ancestry, frame, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
+import { ancestry, frame, siblings, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
 import { objectId } from './spatial-index.ts'
 
 export const create = record({ kind: z.literal('create'), item: frame })
 export const relocate = record({ kind: z.literal('position'), id: objectId, before: position, after: position })
 export const rename = record({ kind: z.literal('label'), id: objectId, before: label, after: label })
 export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.boolean(), after: z.boolean() })
-export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock])
+export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
+export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack])
 export type Change = z.output<typeof change>
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
@@ -37,6 +38,13 @@ export function checkFrame(state: BoardReader, edit: Change) {
     case 'remove':
       if (JSON.stringify(item) !== JSON.stringify(edit.item) || state.children.has(id) || Array.from(state.edges.values()).some(e => e.from.id === id || e.to.id === id)) return stale()
       break
+    case 'stack': {
+      const current = siblings(state, item.parent)
+      if (JSON.stringify(current) !== JSON.stringify(edit.before)) return stale()
+      const others = (ids: readonly FrameId[]) => JSON.stringify(ids.filter(key => key !== id))
+      if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
+      break
+    }
     case 'locked':
     case 'label':
       if (item[edit.kind] !== edit.before) return stale()
@@ -56,6 +64,9 @@ export function checkFrame(state: BoardReader, edit: Change) {
 export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> {
   if ('item' in edit) return [{ writes: placeFrom(edit.item.id), what: 'existence' }]
   const touches: Touch[] = []
+  if (edit.kind === 'stack') {
+    for (const key of edit.before) touches.push({ writes: placeFrom(key + '/stack'), what: 'content' }, { uses: placeFrom(key + '/parent'), what: 'content' })
+  }
   const parents = new Set<FrameId>()
   for (const start of [state.frames.get(edit.id)?.parent, edit.kind === 'position' ? edit.after.parent : null]) {
     let id = start
@@ -83,6 +94,10 @@ export function applyFrame(state: Board, edit: Change): Change {
   }
   const item = state.frames.get(edit.id)
   if (item === undefined) throw new Error('Missing checked frame')
+  if (edit.kind === 'stack') {
+    state.restack(item.parent, edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
   const patch = edit.kind === 'position' ? edit.after : { [edit.kind]: edit.after }
   state.put(Object.freeze({ ...item, ...patch }))
   return change.parse({ ...edit, before: edit.after, after: edit.before })
