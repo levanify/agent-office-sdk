@@ -37,3 +37,10 @@ it('M07 prints commands for the workspace scripts when a factory command needs a
     expect(result.out).not.toContain('pnpm ')
   }
 })
+
+it('M07 keeps the retired listener and WebSocket adapters out of the server workspace', async () => {
+  const path = join(ourRepository, 'packages/server')
+  const project = z.object({ dependencies: z.record(z.string(), z.string()) }).parse(JSON.parse(await readFile(join(path, 'package.json'), 'utf8')))
+  expect(Object.keys(project.dependencies).filter((name) => name === '@hono/node-server' || name === 'ws')).toEqual([])
+  await expect(readFile(join(path, 'src/live/ws.d.ts'))).rejects.toMatchObject({ code: 'ENOENT' })
+})
