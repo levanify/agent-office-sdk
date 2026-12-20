@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "58c06728839029952ec1fa2c522cc40b9ae13be12c7c0ac9327af81238df93a2"
+      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/vara.ts",
@@ -113,7 +113,7 @@
     "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
     "log": ".local/evidence/spread-red.log"
   },
-  "build": "10319f7303b474ecf96bab443849dae5f29ce050",
+  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
   "results": [
     "18 failing tests at 6d4c09ab, then 18 passed with the same command on the implementation.",
     "853 focused tests passed. Scoped lint and server types passed."

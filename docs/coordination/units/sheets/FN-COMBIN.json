@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "58c06728839029952ec1fa2c522cc40b9ae13be12c7c0ac9327af81238df93a2"
+      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
     },
     {
       "path": "packages/sheet/src/formulas/maths/combin.ts",
@@ -137,7 +137,7 @@
     "log": ".local/evidence/native-red.log",
     "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
   },
-  "build": "10319f7303b474ecf96bab443849dae5f29ce050",
+  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
   "results": [
     "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
     "Engine types and focused lint passed.",

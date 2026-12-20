@@ -1,0 +1,182 @@
+{
+  "id": "FN-CHITEST",
+  "specification": "docs/coordination/units/sheets/FN-CHITEST.md",
+  "specificationDigest": "cfb0c3a9da65f538ad98dce7af46fec24374de6a345fb1ffb596f4dcb3f914bc",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "bb853802e959533ad9cfcb696476dbd87c65532b7a5c92e0ffbceeed1f00f2d8"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "07770e202595ab102bc6bb86a1dc9c5f69b846fb0978566810efe0a8ff624eab"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/chitest.ts",
+      "digest": "35c5dfdc57346fad311182887da30a55f60962afb23a0226091636a304bb24e6"
+    },
+    {
+      "path": "packages/sheet/src/values/observed-counts.ts",
+      "digest": "24435cbfc2300a5de805d1349642707aa275016d212370132fbe0ddc917a08b4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/fit-examples.data.ts",
+      "digest": "1dfe4bc0a850afe6e9b51debf3fd5919308f428266263c0f5b2c91eb8b10b6c8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/fit-round-trip.test.ts",
+      "digest": "84ac93a9321d319ada065f67a3970018b2b7275ec2f697b07470fc7312cc0dbf",
+      "title": "N05 reopens observed and expected counts from a separate XLSX copy [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fit-round-trip.test.ts",
+      "digest": "84ac93a9321d319ada065f67a3970018b2b7275ec2f697b07470fc7312cc0dbf",
+      "title": "N05 T16 deduplicates concurrent table edits across clients [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/observed-counts.test.ts",
+      "digest": "f3d33e3908eafe5554a529fe6bb47de68898834da4473c3e5f94c983d1e4289d",
+      "title": "N05 compares CHITEST with upper tails of rational count differences [cap:FN-CHITEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/observed-counts.test.ts",
+      "digest": "f3d33e3908eafe5554a529fe6bb47de68898834da4473c3e5f94c983d1e4289d",
+      "title": "N05 checks independence table boundaries and paired entries [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/observed-counts.test.ts",
+      "digest": "f3d33e3908eafe5554a529fe6bb47de68898834da4473c3e5f94c983d1e4289d",
+      "title": "N02 matches a fresh table calculation after observed and expected cell edits [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "a0dd962af8fdd2d3a49248d3bcc7fb68d6c15fa2",
+    "file": "packages/checks/src/server/fit-round-trip.test.ts",
+    "title": "N05 reopens observed and expected counts from a separate XLSX copy [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+    "digest": "84ac93a9321d319ada065f67a3970018b2b7275ec2f697b07470fc7312cc0dbf",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/observed-counts.test.ts packages/checks/src/server/fit-round-trip.test.ts --maxWorkers=1",
+    "assertion": "Error: We cannot calculate CHISQ.TEST yet, so a formula with it is not written. Use other functions, or type the number",
+    "log": ".local/evidence/fit-red.log"
+  },
+  "build": "71dbf6e67f85d11dc8beacdcc792aec8c7cb72a3",
+  "results": [
+    "Six failures at a0dd962a and six passes on the same command at c45fe2e6. 853 focused passes. Lint then rejected an untyped matcher in the N02 recalculation case. At 71dbf6e6, the same six and 853 cases passed after using direct assertions with unchanged reference values and precision. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "18 independent observed and expected comparisons per spelling use exact rational chi-square statistics. Integer and half-integer shapes use finite sums from exp and erfc. The published three-by-two table comes from the Microsoft example linked in the contract.",
+    "Compare each observed or expected cell edit with a fresh calculation. XLSX, undo and redo cover both spellings and independently edited copies. HTTP and MCP check retries, isolation, discovery and access."
+  ],
+  "logs": [
+    ".local/evidence/fit-red.log",
+    ".local/evidence/fit-green.log",
+    ".local/evidence/fit-regression-initial.log",
+    ".local/evidence/fit-lint-initial.log",
+    ".local/evidence/fit-final.log",
+    ".local/evidence/fit-regression.log",
+    ".local/evidence/fit-lint.log",
+    ".local/evidence/fit-types.log",
+    ".local/evidence/observed-counts.test.ts.red",
+    ".local/evidence/fit-data.py"
+  ],
+  "limitations": [
+    "Native comparison pending for incomplete tables, mismatched shapes, negative or zero expected frequencies and extreme tails. Browser insertion pending. The N05 calculator cases are unchanged. Their file also hosts the N02 recalculation case updated for lint. The SDK and client file and its fixture are byte-identical to red.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "originalCalculatorRed": {
+    "commit": "a0dd962af8fdd2d3a49248d3bcc7fb68d6c15fa2",
+    "file": "packages/sheet/src/calculator/observed-counts.test.ts",
+    "digest": "f3e70bc0c009c4f18b0699e1a750c731c8983d940eafdd6246a34222a2146cb6",
+    "title": "N05 compares CHITEST with upper tails of rational count differences [cap:FN-CHITEST]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/observed-counts.test.ts packages/checks/src/server/fit-round-trip.test.ts --maxWorkers=1",
+    "assertion": "AssertionError: CHITEST({1,2,3},{2,2,2}): expected null to be type of 'number'",
+    "log": ".local/evidence/fit-red.log",
+    "greenBuild": "c45fe2e655f3efa838045eb185613dbb8e1ec516"
+  },
+  "redAlternatives": [
+    {
+      "commit": "a0dd962af8fdd2d3a49248d3bcc7fb68d6c15fa2",
+      "file": "packages/checks/src/server/fit-round-trip.test.ts",
+      "title": "N05 reopens observed and expected counts from a separate XLSX copy [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "digest": "84ac93a9321d319ada065f67a3970018b2b7275ec2f697b07470fc7312cc0dbf",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/observed-counts.test.ts packages/checks/src/server/fit-round-trip.test.ts --maxWorkers=1",
+      "assertion": "Error: We cannot calculate CHISQ.TEST yet, so a formula with it is not written. Use other functions, or type the number",
+      "log": ".local/evidence/fit-red.log"
+    },
+    {
+      "commit": "a0dd962af8fdd2d3a49248d3bcc7fb68d6c15fa2",
+      "file": "packages/checks/src/server/fit-round-trip.test.ts",
+      "title": "N05 T16 deduplicates concurrent table edits across clients [cap:FN-CHISQ_TEST] [cap:FN-CHITEST]",
+      "digest": "84ac93a9321d319ada065f67a3970018b2b7275ec2f697b07470fc7312cc0dbf",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/observed-counts.test.ts packages/checks/src/server/fit-round-trip.test.ts --maxWorkers=1",
+      "assertion": "Error: invalid: Choose one operation ID from the list of capabilities for this file",
+      "log": ".local/evidence/fit-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 853,
+    "logs": [
+      ".local/evidence/fit-regression.log",
+      ".local/evidence/fit-lint.log",
+      ".local/evidence/fit-types.log"
+    ]
+  },
+  "implementationBuild": "c45fe2e655f3efa838045eb185613dbb8e1ec516"
+}
