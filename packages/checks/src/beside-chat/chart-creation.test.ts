@@ -54,6 +54,7 @@ it('U01 H14 writes chat charts through an agent request and downloads native Exc
     await page.getByLabel('Chat').locator('.ao-card', { has: page.getByText('Revenue', { exact: true }) }).first().click()
     await page.getByRole('grid').waitFor()
     await page.locator('.ao-grid-scroll').click({ position: { x: 130, y: 193 } })
+    await page.locator('.agent-selection').getByText('Sheet1!Chart 1', { exact: true }).waitFor({ timeout: 10000 })
     const access = page.getByLabel('Selection access')
     const ask = async (mode: string, question: string, answer: string): Promise<void> => {
       expect(await page.locator('.agent-selection span').innerText()).toBe('Sheet1!Chart 1')
