@@ -5,6 +5,7 @@ import type { Chart } from './chart.ts'
 import { barSpacing } from './chart-scales.ts'
 import { drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
+import { clusterSpacing } from './defaults.ts'
 import { derivedNumbers } from './derived.ts'
 import { bridgeValues, type BridgeValues } from './finance-data.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
@@ -28,6 +29,7 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
     for (const group of plot.groups) {
       if (group.stack !== 'none' || (group.kind !== 'column' && group.kind !== 'bar') || group.series.length < 2) continue
       const { gap, overlap } = barSpacing(group)
+      if (gap === clusterSpacing.gap && overlap === clusterSpacing.overlap) continue
       notes.push(`Clustered ${group.kind}s on the ${group.on} axis · gap ${gap}% · overlap ${overlap}%`)
     }
   }

@@ -5,15 +5,23 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "770b955213aac53bf3fe558d359bc50fbe117c9d7dca8c8406869cab0cc5c1f4"
+      "digest": "d34891f6b5d4c65aaaa0a821838cfaf7b372d14582bddd0f8744672a598edcbc"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
       "digest": "bbfb0c43fc60a38bf347ca0aae00c780f451e7526f756b5400d7ce49582ff5bd"
     },
     {
+      "path": "packages/draw/src/charts/defaults.ts",
+      "digest": "91e8c454f1ceb4e8e5fe408b71acaaaf8d1b34fabb755190483b15ada86da745"
+    },
+    {
       "path": "packages/draw/src/charts/draw-bars.ts",
       "digest": "b75e8e86f9af26a5e784addc398879acabdeb1fc0fc794ba371a6660784b9965"
+    },
+    {
+      "path": "packages/draw/src/charts/new-chart.ts",
+      "digest": "e65506a3e0fed0127d28abec75f43a29a2b1c0b84168d3ebc805b6a62e6e8a8c"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
@@ -43,7 +51,17 @@
         "export",
         "import"
       ],
-      "digest": "f7ac3cb7e1752c62e672f51b0bdc8e6c4af01c61df9e05ee82443bb192303658"
+      "digest": "5c4e38520d576c7d6689b60c77c08df8c898c184925ba4dd0813d9efde56cca4"
+    },
+    {
+      "file": "packages/checks/src/charts/charts-on-slides.test.ts",
+      "title": "H01 keeps standard cluster reads compact and reports deviations until reset [cap:TC03]",
+      "covers": [
+        "behavior",
+        "regression",
+        "persist"
+      ],
+      "digest": "5c4e38520d576c7d6689b60c77c08df8c898c184925ba4dd0813d9efde56cca4"
     },
     {
       "file": "packages/draw/src/editor/chart-panel/chart-facts.test.ts",
@@ -57,7 +75,7 @@
   ],
   "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
   "assertion": "Missing cluster notes after reopen. Imported implicit gap and overlap both undefined instead of 150 and 0.",
-  "build": "12b6af2d4633016db8f71adc0f7c4a298bce4ef4",
+  "build": "4bbbe5ff3b486d1a1714533a337b3e8e7aa3deb5",
   "command": "node .local/run.mjs exec vitest run packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts --maxWorkers=1",
   "results": "3 failed and 41 passed before, 44 passed after. Focused lint and engine, browser, server types passed. Logs in .local/evidence/TC03-{red3,green,lint,engine,browser,server}.log",
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
@@ -69,5 +87,18 @@
     "Main runs pnpm check, Office comparison and large benchmarks",
     "Sheets, addins and Documents consume shared controls and notes"
   ],
-  "nextAction": "Verify native Edit Data and comparison labels. Aggregate the three cases and source digests."
+  "nextAction": "Verify native Edit Data and comparison labels. Aggregate the four cases and source digests.",
+  "additionalFailure": {
+    "redCommit": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
+    "assertion": "Extra spacing note on the untouched SDK preset in Sheet and Deck reads.",
+    "file": "packages/checks/src/charts/charts-on-slides.test.ts",
+    "log": ".local/evidence/compact-red.log"
+  },
+  "regression": "Original H01 sheet outline unchanged. Both compact cases failed before the correction and passed afterwards. See .local/evidence/compact-green.log and .local/evidence/rotation-green.log.",
+  "regressionRun": {
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/draw/src/charts/draw-chart.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/documents/charts-in-documents.test.ts --maxWorkers=1",
+    "passed": 100,
+    "failed": 0,
+    "log": ".local/evidence/rotation-green.log"
+  }
 }
