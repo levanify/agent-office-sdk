@@ -89,3 +89,20 @@ it('M04 rejects a broken second reference in discovered and executed titles even
   const claims = [spec, other].map(({ id }) => ({ ...claim, id, tests: [one] }))
   expect(audit({ claims, specs: [spec, other], titles: [one], ran: [{ ...one, state: 'passed' }] }).errors).toEqual([])
 })
+
+it('M04 binds a changed harness to the exact behavioral case that imports it', () => {
+  const helper = 'packages/checks/src/beside-chat/site.ts', linked = 'packages/checks/src/beside-chat/selection-save.test.ts'
+  const item = { file: linked, title, digest, covers: ['behavior'], fixtures: [{ path: helper, digest }] } as const
+  const check = (support: string, text: string, hash: string): string => {
+    const row = { ...item, fixtures: [{ path: support, digest: hash }] }
+    return problems({
+      files: new Map([[linked, digest], [path, digest], [support, digest]]), changed: [linked, support],
+      claims: [{ ...claim, tests: [row] }], titles: [row], ran: [{ ...row, state: 'passed' }], harness: new Map([[linked, text]]),
+    })
+  }
+  const source = "import { Site } from './site.ts'"
+  expect(check(helper, source, digest)).toBe('')
+  expect(check(helper, source, 'b'.repeat(64))).toContain(helper)
+  for (const text of ['', "import type { Site } from './site.ts'", "import { type Site } from './site.ts'", JSON.stringify(source)]) expect(check(helper, text, digest)).toContain(helper)
+  for (const name of ['packages/checks/src/beside-chat/another.test.ts', 'packages/checks/src/beside-chat/../../../server/src/access.ts', 'packages/sheet/src/model/row.ts']) expect(check(name, source, digest)).toContain(name)
+})

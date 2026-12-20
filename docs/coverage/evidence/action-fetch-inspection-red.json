@@ -1,0 +1,11 @@
+{
+  "kind": "red",
+  "id": "ACTION-FETCH",
+  "build": "66f5ac8007a513dbf223142e6aa68cb45419ea5b",
+  "run": "read-red",
+  "file": "packages/checks/src/server/inspect-fonts.test.ts",
+  "title": "W01 T16 inspects effective document fonts over HTTP and MCP without changing the revision [cap:DO-01] [cap:ACTION-FETCH]",
+  "fixture": "Formatted paragraph with a surrogate pair",
+  "actual": "AssertionError: expected Refused{ refused: 'server', …(3) } to match object { revision: 1, objects: [ { …(2) } ] }",
+  "expected": "refused: 'server'"
+}

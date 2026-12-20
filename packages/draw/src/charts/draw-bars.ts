@@ -2,7 +2,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import type { Sector } from './chart-targets.ts'
 import type { Group } from './chart-spec.ts'
-import { isError, stackOf, type Blanks } from './chart-scales.ts'
+import { barSpacing, isError, stackOf, type Blanks } from './chart-scales.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { strokeOf } from './paint-looks.ts'
@@ -24,7 +24,7 @@ function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolea
 export function drawBars(group: Group, keys: readonly number[], plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
   const { categories, scale } = side, instructions: Instruction[] = [], marks: Mark[] = []
   if (categories === undefined) return { instructions, marks }
-  const stacked = group.stack !== 'none', n = stacked ? 1 : group.series.length, overlap = stacked ? 0 : (group.overlap ?? 0) / 100, gap = (group.gap ?? 150) / 100, wide = categories.slot / (n - (n - 1) * overlap + gap), total = wide * (n - (n - 1) * overlap), stacks = stackOf(group, keys.length, blanks), only = group.series.length === 1
+  const spacing = barSpacing(group), stacked = group.stack !== 'none', n = stacked ? 1 : group.series.length, overlap = stacked ? 0 : spacing.overlap / 100, gap = spacing.gap / 100, wide = categories.slot / (n - (n - 1) * overlap + gap), total = wide * (n - (n - 1) * overlap), stacks = stackOf(group, keys.length, blanks), only = group.series.length === 1
   const order = group.series.map((s, i) => [s, i] as const), held = (v: number): number => Math.min(scale.most, Math.max(scale.least, v)), shows = (v: number): boolean => v >= scale.least && v <= scale.most, flipped = side.x.axis.backwards ? -1 : 1
   const joins = group.kept.find((e) => e.name === 'c:serLines')
   for (const [s, i] of order) {

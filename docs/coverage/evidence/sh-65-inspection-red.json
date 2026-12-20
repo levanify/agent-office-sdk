@@ -1,0 +1,11 @@
+{
+  "kind": "red",
+  "id": "SH-65",
+  "build": "66f5ac8007a513dbf223142e6aa68cb45419ea5b",
+  "run": "read-red",
+  "file": "packages/sheet/src/changing/private-inspection.test.ts",
+  "title": "P11 S26 keeps plain notes out of generic objects and subsequent source traces [cap:SH-65] [cap:WORK-R2]",
+  "fixture": "Editor read of a noted revenue cell between two trace requests",
+  "actual": "AssertionError: expected '{\"objects\":[{\"kind\":\"cell\",\"id\":\"w_1/…' not to contain 'Check this'",
+  "expected": "not to contain 'Check this'"
+}

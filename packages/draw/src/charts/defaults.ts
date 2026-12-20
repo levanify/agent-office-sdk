@@ -9,6 +9,7 @@ import { largest } from './largest.ts'
 
 export interface House { readonly size: number; readonly background: boolean; readonly from1904?: boolean; readonly theme: () => ChartTheme }
 const accents = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
+export const clusterSpacing = { gap: 80, overlap: -5 } as const
 export const quiet: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.35 }
 export const faint: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.85 }
 const axisGrey: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.65 }

@@ -1,0 +1,5 @@
+# ACTION-FETCH · object inspection boundaries
+
+A targeted document object read through HTTP and MCP must return the same effective font ranges as the local SDK. Use the stable paragraph ID. Runs contain UTF-16 offsets, font, size in points, bold, italic and optional colour. Keep lists compact and reject malformed transport records. The reader must already have access to the selected revision. This read cannot change the file, history or permissions.
+
+SH-65 supports private notes through the local workbook session and authorized fetch, including multi-cell ranges. Low-level readSheet is also used for role-neutral comparisons. Omit private notes by default there and request them explicitly in the server adapter. Even a requested note remains invisible to commenters and viewers. A subsequent ordinary read and WORK-R2 trace must be free of that text with identical trace completeness and paging. Do not mutate the open workbook or change the note carried in a full XLSX. Preserve the 500-object page limit. Exercise the existing privacy, trace, document and saved Excel scenarios as well as new HTTP and MCP cases.

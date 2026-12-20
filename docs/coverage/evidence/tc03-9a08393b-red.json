@@ -1,0 +1,11 @@
+{
+  "id": "TC03",
+  "kind": "red",
+  "build": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
+  "run": "compact-red.log",
+  "fixture": "H01 keeps standard cluster reads compact and reports deviations until reset [cap:TC03]",
+  "expected": "expected [ Array(1) ] to deeply equal []",
+  "actual": "AssertionError: expected [ Array(1) ] to deeply equal []",
+  "file": "packages/checks/src/charts/charts-on-slides.test.ts",
+  "title": "H01 keeps standard cluster reads compact and reports deviations until reset [cap:TC03]"
+}

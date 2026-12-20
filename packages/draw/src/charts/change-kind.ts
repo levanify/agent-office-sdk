@@ -54,7 +54,12 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const [kind, stack] = to, percentBefore = plot.kind === 'axes' && plot.groups.every((g) => g.stack === 'percent'), straight = new Set(spec.straights.map((s) => s.series)), own = some(next.filter((l) => !straight.has(l.number))) ?? next
   if (kind === 'bar' && straight.size > 0) return refuse('kinds_cannot_mix', 'The straight line cannot share a chart with horizontal bars. Remove it first')
   const axes = plot.kind === 'axes' ? plot.first : usualAxes(plot.rows.labels, own[0].values.format, false, true), wasFlat = axes.x.side === 'left' || axes.x.side === 'right'
-  const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes), group = plot.kind === 'axes' && plot.groups.length === 1 && plot.groups[0].kind === kind ? { ...plot.groups[0], stack, overlap: newGroup(kind, stack, 'first', own).overlap, series: own } : newGroup(kind, stack, 'first', own)
+  const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes)
+  const previous = plot.kind === 'axes' && plot.groups.length === 1 ? plot.groups[0] : undefined
+  const rotating = spec.finance === undefined && (previous?.kind === 'bar' || previous?.kind === 'column') && (kind === 'bar' || kind === 'column')
+  const group = previous !== undefined && (previous.kind === kind || rotating)
+    ? { ...previous, kind, stack, overlap: previous.stack === stack ? previous.overlap : newGroup(kind, stack, 'first', own).overlap, series: own }
+    : newGroup(kind, stack, 'first', own)
   const lineBack = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series).filter((s) => straight.has(s.number)) : [], lineGroup = some(lineBack), legend = plot.kind === 'axes' ? (spec.finance === undefined || spec.finance.kind === 'growth' ? spec.legend : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined) : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined
   return withPlot(settled({ ...common, legend, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } }), (made) => fromZero(made, plot))
 }

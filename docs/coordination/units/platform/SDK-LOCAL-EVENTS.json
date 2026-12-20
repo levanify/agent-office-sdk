@@ -1,0 +1,67 @@
+{
+  "id": "SDK-LOCAL-EVENTS",
+  "specification": "docs/coordination/units/platform/SDK-LOCAL-EVENTS.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/core/src/changes/local-session.ts",
+      "digest": "b24adca152eedd53261602164c13d4c8313dba51c7e25a1c757872f7057f6b57"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/engines/session-notifications.test.ts",
+      "title": "U01 sends a workbook revision before a nested undo and redo [cap:SDK-LOCAL-EVENTS]",
+      "digest": "9c97807433ec1e767895f2d42ecb2532361b3831815ab2b0f493e6bf54cfb9bb",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "invalid",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/checks/src/engines/session-notifications.test.ts",
+      "title": "U01 finishes delivering a document edit before disposal [cap:SDK-LOCAL-EVENTS]",
+      "digest": "9c97807433ec1e767895f2d42ecb2532361b3831815ab2b0f493e6bf54cfb9bb",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/engines/session-notifications.test.ts",
+      "title": "U01 snapshots deck subscriptions at each commit and keeps other sessions independent [cap:SDK-LOCAL-EVENTS]",
+      "digest": "9c97807433ec1e767895f2d42ecb2532361b3831815ab2b0f493e6bf54cfb9bb",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "acdbdb81e15171627a9ad645ce57f922f053afd0",
+    "assertion": "AssertionError: expected [ 'redo 3', 'undo 2', 'edit 1' ] to deeply equal [ 'edit 1', 'undo 2', 'redo 3' ]",
+    "file": "packages/checks/src/engines/session-notifications.test.ts",
+    "title": "U01 sends a workbook revision before a nested undo and redo [cap:SDK-LOCAL-EVENTS]",
+    "historical": true,
+    "receipt": "docs/coverage/evidence/local-events-red.json"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Workbook observer saw edit 1, undo 2, redo 3. Document disposal followed its edit and a separate deck did not notify the subscribed session.",
+  "limitations": "Focused retrospective on repository source. No new first failure, installed package comparison, desktop qualification or performance evidence.",
+  "dependencies": [
+    "WORK-K1"
+  ],
+  "nextAction": "Exercise deep nested calls and reopen without listeners."
+}

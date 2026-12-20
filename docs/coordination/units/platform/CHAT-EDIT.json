@@ -1,0 +1,144 @@
+{
+  "id": "CHAT-EDIT",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/CHAT-EDIT.md",
+  "sources": [
+    {
+      "path": "app/src/server/example-agent.ts",
+      "digest": "eebcc866b132e81c68725f36edc2627d0056cee6e07e558cb0e8994a24456dfb"
+    },
+    {
+      "path": "app/src/server/selection-chat.ts",
+      "digest": "d6d250df53a171a677120d80f5050e099f9f77ab4e7feaa2148f8d034f5cb5ac"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "concurrency",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U03 saves one selected cell, reopens it and retries undo across HTTP and MCP [cap:CHAT-EDIT]",
+      "digest": "77e298ef02525fffb1955f91b07e15f0fcde251a776923a0e52805b15fccf074",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "persist",
+        "import",
+        "export",
+        "undo",
+        "redo",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "digest": "0aff814c5c86f1bf7e63c0970b7432e3f8a2b43e59800af183c1cbcce2bfcd7f",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-save.test.ts",
+      "title": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+      "digest": "caeafc6e96cba860433f8166c7e55a1d6ac2223419335c2e22b7419c91de5d13",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "concurrency",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+      "title": "U03 preserves numbered paragraphs and headings across chat edit, DOCX reopen and undo [cap:CHAT-EDIT]",
+      "digest": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "persist",
+        "import",
+        "export",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+      "title": "U05 edits only the slide title and preserves private speaker notes on PPTX reopen [cap:CHAT-EDIT] [cap:CHAT-INSPECT]",
+      "digest": "450e4f45661a07b759fde531b8b24f29fc37166a706cb068736713bbe3690348",
+      "covers": [
+        "behavior",
+        "http",
+        "agent",
+        "persist",
+        "import",
+        "export",
+        "undo"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "725fdb3ca343d34cf5de962ceb5e1028eefb07c5",
+    "file": "packages/checks/src/beside-chat/selected-text.test.ts",
+    "title": "U03 preserves numbered paragraphs and headings across chat edit, DOCX reopen and undo [cap:CHAT-EDIT]",
+    "assertion": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'file', 'text' ]",
+    "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selected-text.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "2700de32ff8139219a3b78897af6e0d196539ce9",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Concurrent adjacent write prevented stale proposal. Unchanged selection saved one cell, preserved its neighbor and reopened in XLSX. HTTP and MCP returned the same history and retried undo identity. Undo of undo restored the edit. An adjacent write interleaved just before HTTP save left the selected value at 17 and preserved the adjacent 35. Only a conflict was shown. A qualified worksheet address beginning with g_ supported inspection, cell replacement and chart rename without changing the adjacent value. The selected PPTX title changed. Speaker notes, slide body and next slide were excluded from provider input and preserved after export and reopen. In the DOCX, a numbered list item and a numbered heading were edited independently. Generated labels, heading level and adjacent paragraph survived reopen. Request undo restored the original text.",
+  "limitations": "Exact revision applies to main file selections. Live provider and desktop verification are pending.",
+  "dependencies": [
+    "WORK-I1",
+    "GROUP-U12",
+    "ACTION-EDIT"
+  ],
+  "nextAction": "Verify more complex document selections with the document owner, including fields and protected regions.",
+  "requestedSharedEdits": [
+    "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
+    "Refresh app/src/server/selection-chat.ts in CHAT-INSPECT and CHAT-EDIT. Preserve earlier receipts."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "a07449a4db32b19199355cdc2b3af6b967e992ed",
+      "file": "packages/checks/src/beside-chat/selection-revision.test.ts",
+      "title": "U03 refuses a stale chat proposal after an unrelated write during inference [cap:CHAT-EDIT]",
+      "assertion": "AssertionError: expected [ 'request', 'file', 'text' ] to deeply equal [ 'request', 'error' ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-revision.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "2b10e86109ce29a430ae43d241ad51d7f98473ad",
+      "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+      "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+      "assertion": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/qualified-selection.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "d35d1d2ddf6127effa884dc0393881d85f431cb7",
+      "file": "packages/checks/src/beside-chat/selection-save.test.ts",
+      "title": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+      "assertion": "AssertionError: expected [ [ 99, 35 ] ] to deeply equal [ [ 17, 35 ] ]",
+      "run": "node .local/run.mjs exec vitest run packages/checks/src/beside-chat/selection-save.test.ts --maxWorkers=1"
+    }
+  ]
+}
