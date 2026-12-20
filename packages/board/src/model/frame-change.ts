@@ -1,3 +1,4 @@
+import { replaceBranches } from './branch-change.ts'
 import { artwork, fits } from './media.ts'
 import { matrix, type Matrix } from './matrix.ts'
 import { binding } from './binding.ts'
@@ -20,7 +21,7 @@ export const replaceTable = record({ kind: z.literal('matrix'), id: objectId, be
 const dimensions = record({ width: extent, height: extent })
 export const resize = record({ kind: z.literal('size'), id: objectId, before: dimensions, after: dimensions })
 export const redraw = record({ kind: z.literal('artwork'), id: objectId, before: artwork, after: artwork })
-export const change = z.discriminatedUnion('kind', [resize, redraw, divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
+export const change = z.discriminatedUnion('kind', [replaceBranches, resize, redraw, divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
 export type Change = z.output<typeof change>
 export function tableChange(state: BoardReader, id: string, transform: (before: Matrix | undefined) => z.input<typeof matrix> | undefined) {
   const key = objectId.safeParse(id)
@@ -85,6 +86,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
       }
       if (JSON.stringify(item.artwork) !== JSON.stringify(edit.before)) return stale()
       break
+    case 'branches':
     case 'matrix':
     case 'binding':
     case 'style':
@@ -149,7 +151,7 @@ export function applyFrame(state: Board, edit: Change): Change {
     state.restack(item.parent, edit.after)
     return { ...edit, before: edit.after, after: edit.before }
   }
-  if (edit.kind === 'matrix' || edit.kind === 'binding' || edit.kind === 'style') {
+  if (edit.kind === 'branches' || edit.kind === 'matrix' || edit.kind === 'binding' || edit.kind === 'style') {
     const { [edit.kind]: _prior, ...rest } = item
     state.put(frame.parse(edit.after === null ? rest : { ...rest, [edit.kind]: edit.after }))
     return change.parse({ ...edit, before: edit.after, after: edit.before })
