@@ -25,27 +25,27 @@
     },
     {
       "path": "packages/board/src/edits/undo/restore-frame.ts",
-      "digest": "ea77133c5d76eb741eb447e3a22b362df2adcf906b4355ea5076ec0671b706b4"
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "e913db8a6670d868aebf322ea2f3cff11f6edf7923bf5c1da1c8b4f3904ed207"
+      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "206834bcbb828f91ec425511328d301225d8d17bab42bb5eaab9e63908695bf8"
+      "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "0fcb81678004fbefeae4db8a20df07c68b17440691e503789266df090e3c7966"
+      "digest": "cfb01e171e5c75288d1327316caf8a97a86c3da5f9448a3153f7c255288e691c"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
-      "digest": "6c73cd4675f886f1922d21e7d995a284a9681288d514df13cb70d25a47b9682d"
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "2bf2ec1d3837621157345e5249642c74e1413efc56ccb791673991025f036994"
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
     },
     {
       "path": "packages/board/src/public.ts",
@@ -54,9 +54,18 @@
   ],
   "tests": [
     {
+      "file": "packages/board/src/file/frame-precision.test.ts",
+      "title": "E03 allows a parent move alongside an independent child rename [cap:BO-26]",
+      "digest": "2b99d43652a48160aba2b1ab8d8297dbe74657f6fda490900b065d2ac28aefdf",
+      "covers": [
+        "behavior",
+        "concurrency"
+      ]
+    },
+    {
       "file": "packages/board/src/file/frames.test.ts",
       "title": "E08 composes independent moves and label changes but detects competing moves on replay [cap:BO-26] [cap:BO-43]",
-      "digest": "072dbaa3e0f210404cb3cd59ce5162a8525c76f63fcd5bf72e1e5fdef3719576",
+      "digest": "41f183e0851abfaecb09e4ab2b1995d6f4f36b4b7569499a152164cf70730e23",
       "covers": [
         "behavior",
         "undo",
@@ -64,19 +73,20 @@
       ]
     }
   ],
-  "redCommit": "93ab647691aa095acf83ef112832fd05150619f0",
-  "assertion": "Expected registered board name or editor role, received undefined",
-  "additionalFailures": [],
+  "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "assertion": "AssertionError: expected true to be false // Object.is equality",
   "results": {
-    "build": "95c4d55ef2d0d2288ee221f45766b48030bcbd41",
-    "passed": 1,
+    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "passed": 2,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
       "large benchmarks"
-    ]
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
   },
   "artifactEvidence": "Version 1 UTF-8 board with nested frame references. Exercised save, edit, undo, replay and independent reopen in focused suite.",
   "limitations": "Frames only. Host permission checks, live service, transient pointers, browser, native conversion and transport not verified.",
@@ -85,5 +95,14 @@
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
-  "next": "Connect views and gestures to core sessions"
+  "next": "Connect views and gestures to core sessions",
+  "red": [
+    {
+      "commit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+      "file": "packages/board/src/file/frame-precision.test.ts",
+      "title": "E03 allows a parent move alongside an independent child rename [cap:BO-26]",
+      "assertion": "AssertionError: expected true to be false // Object.is equality",
+      "digest": "2b99d43652a48160aba2b1ab8d8297dbe74657f6fda490900b065d2ac28aefdf"
+    }
+  ]
 }

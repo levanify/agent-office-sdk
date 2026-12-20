@@ -4,23 +4,67 @@
   "specification": "docs/coordination/units/boards/BO-01.md",
   "sources": [
     {
+      "path": "packages/board/src/edits/frames/add-frame.ts",
+      "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
+    },
+    {
+      "path": "packages/board/src/edits/frames/lock-frame.ts",
+      "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
+    },
+    {
+      "path": "packages/board/src/edits/frames/move-frame.ts",
+      "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
+    },
+    {
+      "path": "packages/board/src/edits/frames/rename-frame.ts",
+      "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
+    },
+    {
+      "path": "packages/board/src/edits/frames/reparent-frame.ts",
+      "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
+    },
+    {
+      "path": "packages/board/src/edits/undo/restore-frame.ts",
+      "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
+    },
+    {
+      "path": "packages/board/src/file/snapshot.ts",
+      "digest": "d06315189243a8ecf6a80b3e5fbe16e8c24f2efbec0669fb33c51ab30bad4b53"
+    },
+    {
+      "path": "packages/board/src/model/frame-change.ts",
+      "digest": "178ab1b1194618bda8ddc288a8cc93619f4da5ab3b2645a8b3e657010f1743c5"
+    },
+    {
+      "path": "packages/board/src/model/frame.ts",
+      "digest": "cfb01e171e5c75288d1327316caf8a97a86c3da5f9448a3153f7c255288e691c"
+    },
+    {
       "path": "packages/board/src/model/spatial-index.ts",
-      "digest": "6c73cd4675f886f1922d21e7d995a284a9681288d514df13cb70d25a47b9682d"
+      "digest": "201d247b75a0193907cec3b2a4bf2cd9f0b64dd2618dd96499d5e5879f254dea"
     },
     {
       "path": "packages/board/src/model/viewport.ts",
-      "digest": "2bf2ec1d3837621157345e5249642c74e1413efc56ccb791673991025f036994"
+      "digest": "c6fdb5790bea3cc4042b2502175df72efef41812169a1d5ebe525acd05462356"
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "1d78cd460b1f11d0f5d1e6402a629f8715b9b4eb6e00e7f5b4ef7f20c6759c5b"
+      "digest": "f96687eef8052434b3d1f749c10715d919518cbdbd3f4ebed928e0c21b382b20"
     }
   ],
   "tests": [
     {
+      "file": "packages/board/src/model/opposite.test.ts",
+      "title": "R01 preserves finite pixel and world results across opposite extreme origins [cap:BO-01]",
+      "digest": "b9f1a23a509b10cd2664b50055cb263e83bdea99b283ab9f02d38461ac704683",
+      "covers": [
+        "behavior"
+      ]
+    },
+    {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "R01 keeps distant geometry fixed through anchored zoom and pan [cap:BO-01]",
-      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
       "covers": [
         "behavior"
       ]
@@ -28,7 +72,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "A09 refuses nonfinite and degenerate camera operations [cap:BO-01]",
-      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
       "covers": [
         "invalid",
         "boundary"
@@ -37,7 +81,7 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "T01 returns only intersecting world bounds in paint order across distant tiles [cap:BO-01]",
-      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
       "covers": [
         "behavior",
         "boundary"
@@ -46,31 +90,27 @@
     {
       "file": "packages/board/src/model/viewport.test.ts",
       "title": "A09 rejects pixel data that would silently coerce to a number [cap:BO-01]",
-      "digest": "cbe628d86d417c99f5f2814376197b1b13c7b0b84b1ee2662f187129ce7dcee5",
+      "digest": "ef446120e4952b257fd0602a8e6bdbe8fa567d24a217097c9e794d8e9f5ab8dc",
       "covers": [
         "invalid",
         "boundary"
       ]
     }
   ],
-  "redCommit": "043b3ad678206b6c296be7e993399ecd779bacba",
-  "assertion": "Expected invalid refusal, pan accepted a string distance",
-  "additionalFailures": [
-    {
-      "commit": "b3cdc43b0c704fc13d63843ed9b75ca91024f40c",
-      "failure": "Missing public entry point before implementation, assertions not reached"
-    }
-  ],
+  "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to deeply equal { space: 'pixel', x: -15, y: 25 }",
   "results": {
-    "build": "9e067bf89374cb96212d003682df0eb27ba48781",
-    "passed": 4,
+    "build": "e8802c9369501473158539fe102c76c318b510d0",
+    "passed": 5,
     "failed": 0,
     "types": "focused strict",
     "pending": [
       "pnpm check",
       "native Office where applicable",
       "large benchmarks"
-    ]
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
   },
   "artifactEvidence": "4096 synthetic bounding boxes compared to a linear scan at three centers",
   "limitations": "Engine only. No provider, browser or transport verification.",
@@ -79,5 +119,14 @@
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
-  "next": "Wire saved frame bounds to editor gestures"
+  "next": "Wire saved frame bounds to editor gestures",
+  "red": [
+    {
+      "commit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+      "file": "packages/board/src/model/opposite.test.ts",
+      "title": "R01 preserves finite pixel and world results across opposite extreme origins [cap:BO-01]",
+      "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to deeply equal { space: 'pixel', x: -15, y: 25 }",
+      "digest": "b9f1a23a509b10cd2664b50055cb263e83bdea99b283ab9f02d38461ac704683"
+    }
+  ]
 }

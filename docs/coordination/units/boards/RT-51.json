@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/table/src/edits/undo/restore-record.ts",
-      "digest": "ff2e591f6cbd8b8982c2e8e9e28d0fa2315e4f8f8029557df2b45ebcb08163d0"
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
     },
     {
       "path": "packages/table/src/file/csv.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "dd1dd04695f68db153f4e80946c7c8c4ec68d66d42958967636b63a6b30ca1f1"
+      "digest": "12e555611291ec6f488656289315cc8d11e8554487800eccb87e473726749cb3"
     },
     {
       "path": "packages/table/src/model/contact.ts",
@@ -37,15 +37,15 @@
     },
     {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "8a3dfb17d3ac06c9062d24221f3136c602e68ed373785ab36d50b81ab9847f6e"
+      "digest": "959d8efae18bb665f7ecc2102a624354d69a0d8b44e925946fe04819add4b637"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "0f17d013131574cc582ab25b8828469489014ba34623726ed529cf4e46b2c5f7"
+      "digest": "3efbc9a4659fb12c945e06c08dde83d10c7910f187f526b28707c3564343a3ed"
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "0a8e1f4b4ccf4f3ee942a87bccde3313c969880595b7c91a9cc656f7e8dfc777"
+      "digest": "d6434dd9b756b086614ffb4613aa96e3fd83536837013845c042446b4dba7d59"
     }
   ],
   "tests": [
@@ -90,10 +90,9 @@
     }
   ],
   "redCommit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
-  "assertion": "Expected records engine name or registered editor role, received undefined",
-  "additionalFailures": [],
+  "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "342395292508cdd4f76edd56086bd7d0f3c412aa",
+    "build": "e8802c9369501473158539fe102c76c318b510d0",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",
@@ -101,7 +100,9 @@
       "pnpm check",
       "native Office where applicable",
       "large benchmarks"
-    ]
+    ],
+    "structural": "clean via shared preview",
+    "oxlint": "passed"
   },
   "artifactEvidence": "Synthetic version 1 contact base, two independent core sessions, exact UTF-8 CSV with multiline quoted text.",
   "limitations": "Contact records only. Authorized projection supplied by host. Local cursors are not wire tokens. CSV is literal text, with no spreadsheet-specific formula handling. Transport and native spreadsheet checks pending.",
@@ -110,5 +111,35 @@
     "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
     "Neutral sheet and chart projections for interop"
   ],
-  "next": "Integrate with platform and expand field types and views"
+  "next": "Integrate with platform and expand field types and views",
+  "red": [
+    {
+      "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "A01 restores typed contacts across deletion, undo and redo [cap:RT-01] [cap:RT-51]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266"
+    },
+    {
+      "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "A02 validates saved contacts and rejects corrupted rows on reopen [cap:RT-01] [cap:RT-51]",
+      "assertion": "AssertionError: expected undefined to be 'records' // Object.is equality",
+      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266"
+    },
+    {
+      "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "A08 refuses a required contact clear and rolls back earlier patches [cap:RT-01] [cap:RT-51]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266"
+    },
+    {
+      "commit": "0ee3bcd41ab8d06b64076f8cde286b23e593c7ca",
+      "file": "packages/table/src/file/records.test.ts",
+      "title": "T03 pins pages to the session, table and revision [cap:RT-51]",
+      "assertion": "AssertionError: expected undefined to be 'records' // Object.is equality",
+      "digest": "c8d922b2385d4751d8fec78562a57b28a1b9f87adf3d23a6955345303ed15266"
+    }
+  ]
 }
