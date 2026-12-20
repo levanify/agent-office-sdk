@@ -84,8 +84,9 @@ export function approvedReads<V>(log: ApprovalLog, provider: HostProvider, opera
       if (!project) return refuse('not_allowed', 'This operation was not approved.')
       const output = await project(permit.instance).catch(unavailable)
       if (!live()) return unavailable()
-      if (isRefusal(output)) revoke()
       log.record(operation, isRefusal(output) ? 'refused' : 'read')
+      if (!live()) return unavailable()
+      if (isRefusal(output)) revoke()
       if (history.length === 100) history.shift()
       history.push({ operation, outcome: isRefusal(output) ? output.refused : 'read' })
       return output

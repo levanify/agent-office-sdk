@@ -32,7 +32,7 @@ export function editLease<T>(log: ApprovalLog, provider: HostProvider, action: A
       if (!live()) return unavailable
       if (!finished) log.record(action.operation, isRefusal(result) ? 'refused' : 'edited')
       finished = true
-      return result
+      return live() ? result : unavailable
     },
   }
 }
