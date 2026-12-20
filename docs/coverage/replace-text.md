@@ -1,0 +1,3 @@
+# CMD-DOCUMENT-REPLACE-TEXT · Atomic replacement
+
+An authorized editor or agent replacing text in a batch must receive an invalid request refusal if a replacement has incomplete Unicode or would create a line break after normalization. Reject the entire batch, preserve the prior revision and visible text, and keep history intact. Allow composed text and emoji. Verify an accepted replacement after a rejected batch, undo, redo and DOCX reopen. Keep validation linear in the existing bounded replacement length. The command retains the document edit authorization and the existing revision and retry policy.
