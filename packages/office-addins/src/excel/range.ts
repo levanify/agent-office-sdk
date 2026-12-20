@@ -8,6 +8,9 @@ import { z } from 'zod'
 
 type Loadable = { readonly load: (fields: string) => void }
 export interface SelectedRange extends Loadable {
+  readonly getTables?: (fullyContained: boolean) => Loadable & {
+    readonly items: readonly { readonly getRange: () => SelectedRange }[]
+  }
   readonly worksheet: Loadable & {
     readonly id: unknown
     readonly name: unknown
@@ -87,3 +90,25 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
   return frozen({ sheetId: sheet.id, sheetName: sheet.name, address, row: rowIndex, column: columnIndex, dateSystem: 'unknown',
     fields: fieldsOf(cells), rows: cells, shown: text, hiddenRows: hiddenRows.data, hiddenColumns: hiddenColumns.data })
 }
+
+const table = z.object({
+  id: z.string().trim().min(1).max(255), name: z.string().trim().min(1).max(255), showHeaders: z.boolean(), showTotals: z.boolean(),
+})
+
+export async function tableAt(selection: SelectedRange, sync: () => Promise<unknown>) {
+  const missing = refuse('unsupported', 'Read a plain selection. Whole tables require ExcelApi 1.9.')
+  if (typeof selection.getTables !== 'function') return missing
+  const tables = selection.getTables(false)
+  tables.load('items/id,items/name,items/showHeaders,items/showTotals')
+  await sync()
+  const match = tables.items[0]
+  if (!match || tables.items.length !== 1) return refuse('invalid', 'Select cells in exactly one table.')
+  const parsed = table.safeParse(match)
+  if (!parsed.success) return refuse('invalid', 'Excel could not confirm the table identity.')
+  const { id, name, showHeaders, showTotals } = parsed.data
+  if (!showHeaders || showTotals) return refuse('unsupported', 'Select a plain range with headers and without the totals row.')
+  if (typeof match.getRange !== 'function') return missing
+  return { range: match.getRange(), table: { id, name } }
+}
+
+export const tableStorage = () => refuse('unsupported', 'Read the exact range directly for a saved binding or managed worksheet drawing.')

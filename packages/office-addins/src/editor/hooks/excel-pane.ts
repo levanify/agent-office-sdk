@@ -11,7 +11,7 @@ import type { Selection } from '../../model/selection.ts'
 
 function tableOf(snapshot: Selection) {
   const table = document.createElement('table')
-  table.createCaption().textContent = snapshot.address
+  table.createCaption().textContent = snapshot.table ? snapshot.table.name + ' · ' + snapshot.address : snapshot.address
   for (const [r, row] of snapshot.rows.slice(0, 10).entries()) {
     const line = table.insertRow()
     for (const [c, cell] of row.slice(0, 6).entries()) {
@@ -42,6 +42,9 @@ async function start() {
   }
   support.textContent = ['Excel', pane.platform, 'ExcelApi 1.2', pane.writable ? 'Local' : 'Read only'].join(' · ')
   read.disabled = false
+  const whole = document.createElement('button')
+  whole.textContent = 'Read whole table'
+  if (pane.canReadTable) read.after(whole)
   const lifetime = new Lifetime()
   lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
   const plot = previews(lifetime, pane), parent = document.querySelector('main')
@@ -65,17 +68,17 @@ async function start() {
   }
   check()
   lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', check)
-  const review = async () => {
+  const review = async (wholeTable: boolean) => {
     reviewed = undefined
-    read.disabled = true
+    read.disabled = whole.disabled = true
     check()
     plot()
     publish()
     preview.replaceChildren()
-    status.textContent = 'Reading selection…'
-    const result = await pane.read()
+    status.textContent = wholeTable ? 'Reading table…' : 'Reading selection…'
+    const result = await (wholeTable ? pane.readTable() : pane.read())
     if (!lifetime.open) return
-    read.disabled = false
+    read.disabled = whole.disabled = false
     if (isRefusal(result)) {
       status.textContent = result.message
       return
@@ -102,15 +105,16 @@ async function start() {
     if (!reviewed || type === undefined) return
     const result = reviewed
     reviewed = undefined
-    read.disabled = true
+    read.disabled = whole.disabled = true
     check()
     status.textContent = 'Checking selection…'
     const chart = await pane.insert(result, type)
     if (!lifetime.open) return
     status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
-    read.disabled = false
+    read.disabled = whole.disabled = false
   }
-  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', () => { void review().catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(read, 'click', () => { void review(false).catch(report) })
+  lifetime.listen<HTMLElementEventMap, 'click'>(whole, 'click', () => { void review(true).catch(report) })
   lifetime.listen<HTMLElementEventMap, 'click'>(insert, 'click', () => { void create().catch(report) })
 }
 

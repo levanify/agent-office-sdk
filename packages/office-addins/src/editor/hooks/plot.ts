@@ -81,7 +81,7 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
     draw()
   }
   return (snapshot?: Selection) => {
-    const next = snapshot && JSON.stringify([snapshot.sheetId, snapshot.row, snapshot.column])
+    const next = snapshot && JSON.stringify([snapshot.sheetId, snapshot.row, snapshot.column, snapshot.table?.id])
     const keep = kind.value === 'CP04' && address !== undefined && (!snapshot || next === address) && !region.read()
     if (snapshot || !keep) address = next
     source = snapshot

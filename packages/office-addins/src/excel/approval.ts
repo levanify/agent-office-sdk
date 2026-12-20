@@ -11,7 +11,7 @@ export interface ExcelApproval {
   readonly approveRead: (snapshot: Selection, provider: HostProvider, grants: z.infer<typeof choices>) => ReadLease<Review> | Refusal
 }
 
-export function excelApproval(current: () => Selection | undefined, read: () => Promise<Selection | Refusal>): ExcelApproval {
+export function excelApproval(current: () => Selection | undefined, read: (snapshot: Selection) => Promise<Selection | Refusal>): ExcelApproval {
   const inspect = 'excel.inspectSelection', preview = 'excel.previewPublish'
   return {
     readChoices: [inspect, preview],
@@ -28,7 +28,7 @@ export function excelApproval(current: () => Selection | undefined, read: () => 
         operations.set(preview, (source) => publicationData(source, columns))
       }
       if (operations.size === 0) return refuse('not_allowed', 'Choose at least one operation.')
-      return readLease(duringReview(provider, () => current() === snapshot), snapshot, read, operations)
+      return readLease(duringReview(provider, () => current() === snapshot), snapshot, () => read(snapshot), operations)
     },
   }
 }

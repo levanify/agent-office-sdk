@@ -3,6 +3,7 @@ import type { ShownCell } from '@office/draw'
 import type { ValueAt } from '@office/sheet'
 
 export interface Selection {
+  readonly table?: { readonly id: string; readonly name: string }
   readonly fields: readonly Field[]
   readonly sheetId: string
   readonly sheetName: string
