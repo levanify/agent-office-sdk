@@ -1,3 +1,4 @@
+import { transform, type ModuleReview } from './transform.ts'
 import { appViews } from './app.ts'
 import { Comment } from '@office/draw'
 import { calculatedId } from '../model/calculations.ts'
@@ -86,6 +87,12 @@ export function authorize(session: Host, access: () => Access | undefined, provi
     if (refused !== undefined) return refused
     return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
   }
+  function canWrite(table: string, field: string, row: string) {
+    const grants = permission.safeParse(access())
+    if (!grants.success || !atLeast(grants.data.role, 'editor')) return false
+    const scope = grants.data.tables.find(g => g.table === table)
+    return scope !== undefined && scope.rows.some(id => id === row) && scope.write.some(id => id === field)
+  }
   const host = { current: permittedTable, revision: () => session.revision, patch: applyPatch }
   return Object.freeze({
     discussions: (table: string, record: string) => {
@@ -107,6 +114,7 @@ export function authorize(session: Host, access: () => Access | undefined, provi
     },
     schedule: (table: string, start: string, end: string) => schedule(host, table, start, end),
     kanban: (table: string, group: string, order: string) => kanban(host, table, group, order),
+    transform: (resolve: () => ModuleReview | undefined) => transform(host, canWrite, resolve),
     ...appViews({ ...host, scope: current }),
     ...gridViews(host),
     ...resources(permittedTable, provider),

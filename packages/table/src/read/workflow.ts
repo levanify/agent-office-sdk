@@ -1,3 +1,4 @@
+import { deliveries } from './delivery.ts'
 import { ArtifactId, atLeast, isRefusal, PersonId, record, refuse, roles, type Change } from '@office/core'
 import { z } from 'zod'
 import { readWorkflow, receipt, saveWorkflow, type Run, type State } from '../file/workflow.ts'
@@ -72,6 +73,20 @@ function resume({ graph, table, subject, runs }: State, grant: Grant) {
     const effect = job.plan.effects[index]
     return effect === undefined ? null : { ...effect, records: [...effect.records], key: key(id, index) }
   }
+  function ack(id: string, effect: string, result: string) {
+    const pending = next(id)
+    if (isRefusal(pending)) return pending
+    const job = jobs.get(id)
+    if (job === undefined) return conflict()
+    const prior = job.run.receipts.find(item => item.key === effect)
+    if (prior !== undefined) return prior.result === result ? true : conflict()
+    if (pending?.key !== effect) return conflict()
+    const parsed = receipt.safeParse({ key: effect, result })
+    if (!parsed.success) return invalid()
+    const run = { ...job.run, receipts: [...job.run.receipts, parsed.data] }
+    jobs.set(id, { run, plan: job.plan })
+    return true
+  }
   return Object.freeze({
     definition: () => isRefusal(allowed()) ? denied() : graph,
     preview: plan, next,
@@ -87,20 +102,7 @@ function resume({ graph, table, subject, runs }: State, grant: Grant) {
       const match = transition(graph, change)
       return match === null || isRefusal(match) ? match : enqueue(match.id, match.input)
     },
-    ack: (id: string, effect: string, result: string) => {
-      const pending = next(id)
-      if (isRefusal(pending)) return pending
-      const job = jobs.get(id)
-      if (job === undefined) return conflict()
-      const prior = job.run.receipts.find(item => item.key === effect)
-      if (prior !== undefined) return prior.result === result ? true : conflict()
-      if (pending?.key !== effect) return conflict()
-      const parsed = receipt.safeParse({ key: effect, result })
-      if (!parsed.success) return invalid()
-      const run = { ...job.run, receipts: [...job.run.receipts, parsed.data] }
-      jobs.set(id, { run, plan: job.plan })
-      return true
-    },
+    ack, delivery: deliveries({ artifact: graph.artifact, table, subject }, next, ack),
   })
 }
 

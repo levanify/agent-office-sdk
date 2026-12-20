@@ -1,3 +1,5 @@
+export type { ModuleReview, TransformTicket } from './read/transform.ts'
+export type { DeliveryHost, DeliveryPreview } from './read/delivery.ts'
 import { recurrence, openRecurrence } from './file/recurrence.ts'
 export type { Recurrence } from './file/recurrence.ts'
 import { workflow, openWorkflow } from './read/workflow.ts'
