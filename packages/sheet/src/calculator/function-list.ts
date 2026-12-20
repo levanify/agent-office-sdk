@@ -4,6 +4,7 @@ import { flatten } from '../formulas/extensions/flatten.ts'
 import { finance } from './finance.ts'
 import { getpivotdata } from '../formulas/lookup/getpivotdata.ts'
 import { query } from '../formulas/lookup/query.ts'
+import { mathAggregates } from './math-aggregates.ts'
 import { engineering } from './engineering.ts'
 import type { SheetFunction } from '../values/define-function.ts'
 import { month } from '../formulas/dates/month.ts'
@@ -281,6 +282,7 @@ const functions: readonly SheetFunction[] = [
   row,
   transpose,
   vlookup,
+  ...mathAggregates,
   combin,
   combina,
   fact,
