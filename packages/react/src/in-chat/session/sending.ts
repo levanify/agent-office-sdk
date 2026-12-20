@@ -39,7 +39,7 @@ export class Sending {
     const { calls, view, does, look } = this.#ground, last = view().done.at(-1)
     if (last === undefined || this.#isUndoing) return
     this.#isUndoing = true
-    const told = await calls.undo(last, calls.freshChange())
+    const told = await calls.undo(last)
     this.#isUndoing = false
     if (told.kind === 'done') {
       const link = told.reply.reviewUrl ?? told.reply.approvalUrl

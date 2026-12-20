@@ -1,3 +1,4 @@
+import type { actions } from '@office/core'
 import type { z } from 'zod'
 import { ToolResult, wordsOf } from '../host/host-forms.ts'
 import type { HostLine } from '../host/host-line.ts'
@@ -11,6 +12,7 @@ export class FileCalls {
   readonly #line: HostLine
   readonly draft: string | undefined
   #file: string
+  readonly #unanswered = new Map<string, z.input<typeof actions.undo.input>>()
   #basis: Basis | undefined
   constructor(line: HostLine, file: string, draft: string | undefined) { this.#line = line; this.#file = file; this.draft = draft }
   get file(): string { return this.#file }
@@ -23,7 +25,13 @@ export class FileCalls {
   }
   readonly edit = (edits: readonly object[], { seen, revision, change }: { readonly seen: string; readonly revision: number; readonly change: string }): Promise<Told<z.infer<typeof EditReply>>> =>
     this.#call('edit', { id: this.#file, baseRevision: revision, reliedOn: [seen], edits, changeId: change, ...this.#known() }, EditReply, secondsToEdit)
-  readonly undo = (of: string, change: string): Promise<Told<z.infer<typeof EditReply>>> => this.#call('undo', { of: [of], changeId: change, ...this.#basisOnly() }, EditReply, secondsToEdit)
+  readonly undo = async (of: string): Promise<Told<z.infer<typeof EditReply>>> => {
+    const input = this.#unanswered.get(of) ?? { of: [of], changeId: this.freshChange(), ...this.#basisOnly() }
+    const result = await this.#call('undo', input, EditReply, secondsToEdit)
+    if (result.kind === 'unreached') this.#unanswered.set(of, input)
+    else this.#unanswered.delete(of)
+    return result
+  }
   #basisOnly(): object { return this.#basis === undefined ? {} : { request: this.#basis.request, seen: [this.#basis.seen] } }
   #known(): object { return { ...(this.draft === undefined ? {} : { draft: this.draft }), ...this.#basisOnly() } }
   async #call<T>(name: string, input: object, form: z.ZodType<T>, seconds: number): Promise<Told<T>> {
