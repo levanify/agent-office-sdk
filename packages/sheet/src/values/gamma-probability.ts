@@ -99,12 +99,18 @@ export function chiSquareAt(desk: Desk, observation: number, degrees: number, cu
   return typeof shape === 'number' ? gammaDistribution(desk, observation, shape, 2, cumulative) : shape
 }
 
+const probabilityUnits = 1e15
+function complement(area: number): number {
+  const units = Math.round(area * probabilityUnits)
+  return units / probabilityUnits === area ? (probabilityUnits - units) / probabilityUnits : 1 - area
+}
+
 type Tail = 'lower' | 'upper'
 export function gammaQuantile(desk: Desk, area: number, shape: number, scale: number, tail: Tail = 'lower') {
   if (area < 0 || area > 1 || shape <= 0 || scale <= 0) return failures.number
   if (area === 0 || area === 1) return area === (tail === 'lower' ? 0 : 1) ? 0 : failures.number
   const lower = area <= 0.5 ? tail === 'lower' : tail === 'upper'
-  const target = area <= 0.5 ? area : 1 - area
+  const target = area <= 0.5 ? area : complement(area)
   const logScale = logarithm(scale)
   let low = logarithm(Number.MIN_VALUE) - logarithm(2), high = logarithm(Number.MAX_VALUE) + 1
   for (let i = 0; i < 68; i++) {
