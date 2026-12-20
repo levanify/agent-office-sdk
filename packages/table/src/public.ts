@@ -1,3 +1,6 @@
+import { workflow, openWorkflow } from './read/workflow.ts'
+export type { WorkflowAccess } from './read/workflow.ts'
+export type { Workflow } from './model/workflow.ts'
 export type { AppLayout } from './file/app.ts'
 export type { AppReview } from './read/app.ts'
 import { auditFields, type AuditHistory, type Sequence } from './read/audit-fields.ts'
@@ -124,6 +127,7 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
+  workflow, openWorkflow,
   auditFields: (input: Sequence, source: () => AuditHistory | undefined) => auditFields(records, input, source),
   history,
   authorize,
