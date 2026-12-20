@@ -18,6 +18,6 @@ export class OutlineFacts {
   readonly headingAt = ({ doc, over, body }: DocView): string | undefined => {
     this.#read(doc)
     const at = body.at.get(over.from.block)
-    return at === undefined ? undefined : this.#headings.findLast((h) => (body.at.get(h.block) ?? 0) <= at)?.block
+    return at === undefined ? undefined : this.#headings.findLast((h) => (body.at.get(h.block) ?? Infinity) <= at)?.block
   }
 }

@@ -38,7 +38,7 @@ export class PageSource {
   #now: Asked | undefined
   #folds: Folds | undefined
   readonly visibility = (doc: DocReader, folded: ReadonlySet<string> | undefined): Folds | undefined => {
-    if (folded === undefined || folded.size === 0) return undefined
+    if (folded === undefined || folded.size === 0) { this.#folds = undefined; return undefined }
     if (this.#folds?.doc !== doc || this.#folds.version !== doc.version || this.#folds.folded !== folded) this.#folds = foldedParts(doc, folded)
     return this.#folds
   }
