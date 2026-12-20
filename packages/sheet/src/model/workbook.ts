@@ -20,6 +20,11 @@ export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
 export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, hidden: z.boolean(), note: UserText.optional() })
 export type DefinedName = z.infer<typeof DefinedName>
 export const characterSet = z.enum(['windows-1252', 'mac-roman'])
+export function legacyGeneration(id: number | undefined): 12 | 15 | undefined {
+  if (id === undefined) return undefined
+  const generation = Math.floor(id / 10_000)
+  return generation === 12 || generation === 15 ? generation : undefined
+}
 export const Calculation = record({
   characterSet: characterSet.optional(), legacyCalcId: Amount.optional(),
   mode: z.enum(['auto', 'autoNoTable', 'manual']), loops: z.boolean(), loopCount: Amount, loopChange: Amount, precisionAsShown: z.boolean(), date1904: z.boolean(), zone: UserText, day: UserText.optional(), moment: UserText.optional(), random: Amount,

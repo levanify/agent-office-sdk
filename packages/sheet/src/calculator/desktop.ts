@@ -4,7 +4,7 @@ import { columnLetters, readSpot } from '../model/address.ts'
 import { kindsBesideCells, type BesideCells } from '../model/beside-cells.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
-import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { legacyGeneration, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import type { CellFacts } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
@@ -72,7 +72,8 @@ export class Desktop implements Workplace {
   get row(): number { return this.#here().at.row }
   get column(): number { return this.#here().at.column }
   get plainFormula(): boolean { return this.#here().kind === 'plain' }
-  get legacyTextArguments(): boolean { return this.#book.calculation.legacyCalcId !== undefined }
+  get calculationGeneration(): 12 | 15 | undefined { return legacyGeneration(this.#book.calculation.legacyCalcId) }
+  get legacyTextArguments(): boolean { return this.calculationGeneration === 15 }
   get macRoman(): boolean { this.#ask('character set'); return this.#book.calculation.characterSet === 'mac-roman' }
   get date1904(): boolean { return this.#book.calculation.date1904 }
   get textIsZero(): boolean { return this.#cells.sheet(this.sheet)?.parts.oldFormulaRules === true }

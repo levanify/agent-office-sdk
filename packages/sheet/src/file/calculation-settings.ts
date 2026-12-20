@@ -1,10 +1,10 @@
 import { attribute, child, element, flagAt, numberAt, withAttributes, type Element } from '@office/ooxml'
-import { Calculation } from '../model/workbook.ts'
+import { Calculation, legacyGeneration } from '../model/workbook.ts'
 
 export function readCalculation(calcPr: Element | undefined, workbookPr: Element | undefined, zone: string): Calculation {
   const mode = attribute(calcPr, 'calcMode'), id = numberAt(calcPr, 'calcId')
   return Calculation.parse({
-    ...(id !== undefined && Math.floor(id / 10_000) === 15 ? { legacyCalcId: id } : {}),
+    ...(legacyGeneration(id) !== undefined ? { legacyCalcId: id } : {}),
     mode: mode === 'manual' || mode === 'autoNoTable' ? mode : 'auto', loops: flagAt(calcPr, 'iterate') ?? false, loopCount: numberAt(calcPr, 'iterateCount') ?? 100, loopChange: numberAt(calcPr, 'iterateDelta') ?? 0.001,
     precisionAsShown: flagAt(calcPr, 'fullPrecision') === false, date1904: flagAt(workbookPr, 'date1904') ?? false, zone, random: 1,
   })
