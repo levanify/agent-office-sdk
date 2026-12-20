@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "bun"], "lib": ["es2025", "dom", "dom.iterable"], "jsx": "react-jsx" },
-  "include": ["packages/server/src", "packages/checks/src", "app/src/server", "packages/*/src/**/*.cases.ts", "packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"]
+  "compilerOptions": { "types": ["node", "bun"], "allowJs": true, "checkJs": true, "lib": ["es2025", "dom", "dom.iterable"], "jsx": "react-jsx" },
+  "include": ["packaging/compile-server.mjs", "packages/server/src", "packages/checks/src", "app/src/server", "packages/*/src/**/*.cases.ts", "packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"]
 }

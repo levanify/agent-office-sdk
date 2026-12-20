@@ -4,8 +4,9 @@ WORKDIR /app
 COPY package.json THIRD-PARTY-LICENCES.txt ./
 COPY node_modules ./node_modules
 COPY server ./server
+RUN --mount=type=bind,source=compile-server.mjs,target=/tmp/compile-server.mjs bun --no-env-file --no-install /tmp/compile-server.mjs && rm server/serve.js
 RUN chmod -R a+rX /app && install -d -o bun -g bun /data /data/files /record /secrets
 USER bun
 EXPOSE 4100
 HEALTHCHECK --interval=5s --timeout=3s --start-period=60s --retries=5 CMD ["bun", "--no-env-file", "--no-install", "-e", "fetch('http://127.0.0.1:' + process.env.OFFICE_PORT + '/health').then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["bun", "--no-env-file", "--no-install", "server/serve.js"]
+CMD ["/app/office-server"]

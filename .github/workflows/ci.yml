@@ -38,6 +38,7 @@ jobs:
           packages/sheet packages/deck packages/doc packages/server packages/react
           packages/board packages/table packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
+          packages/checks/src/server/bun-executable.test.ts
           packages/checks/src/factory/runtime-ci.test.ts
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs

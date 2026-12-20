@@ -19,6 +19,7 @@ await mkdir(join(stage, 'server'), { recursive: true })
 await cp(join(out, 'archives'), join(stage, 'archives'), { recursive: true })
 await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(stage, 'THIRD-PARTY-LICENCES.txt'))
 for (const name of ['serve', 'settings', 'trial', 'run', 'move', 'place-here', 'backup', 'restore']) await writeFile(join(stage, 'server', `${name}.js`), await script(`app/src/server/${name}.ts`))
+await cp(join(from, '../compile-server.mjs'), join(stage, 'compile-server.mjs'))
 await cp(join(from, 'make-secrets.mjs'), join(stage, 'server/make-secrets.js'))
 if (values['licence-key'] !== undefined) {
   const open = createPublicKey(await readFile(values['licence-key'], 'utf8')).export({ type: 'spki', format: 'pem' })
@@ -37,8 +38,9 @@ await aloud('docker', ['build', '--platform', values.platform, '--network', 'non
 await aloud('docker', ['build', '--platform', values.platform, '--network', 'none', '--pull=false', '--provenance=false', '--tag', tools, '--build-arg', `SERVER=${image}`, '--file', join(from, 'Dockerfile.tools'), from])
 
 const { stdout } = await run('docker', ['run', '--rm', '--network', 'none', '--platform', values.platform, image, 'find', '/app', '/data', '/record', '/secrets', '-type', 'f'], { maxBuffer: 1e8 }), files = stdout.trim().split('\n')
-const mayBe = [/^\/app\/(package\.json|THIRD-PARTY-LICENCES\.txt)$/, /^\/app\/server\/(serve|settings|trial|run|move|place-here|backup|restore|make-secrets)\.js$/, /^\/app\/server\/licence-key\.pem$/, /^\/app\/node_modules\//], ours = /^\/app\/node_modules\/@office\//
+const mayBe = [/^\/app\/(package\.json|THIRD-PARTY-LICENCES\.txt|office-server)$/, /^\/app\/server\/(settings|trial|run|move|place-here|backup|restore|make-secrets)\.js$/, /^\/app\/server\/licence-key\.pem$/, /^\/app\/node_modules\//], ours = /^\/app\/node_modules\/@office\//
 const mayNot = [/\.env(\.|$)/, /\/\.local\//, /test-files|\/reference\/|\/experiments?\//, /PRIVATE KEY/, /\.xlsx$|\.pptx$|\.docx$/], notOfOurs = [/\.test\.|-cases\.data\.|\/checks\//, /\.tsx?$(?<!\.d\.ts)/]
 const wrong = files.filter((file) => !mayBe.some((p) => p.test(file)) || mayNot.some((p) => p.test(file)) || (ours.test(file) && notOfOurs.some((p) => p.test(file))))
+if (!files.includes('/app/office-server')) throw new Error('Missing compiled office-server')
 if (wrong.length > 0) throw new Error(`These files do not belong in the image:\n${wrong.slice(0, 20).join('\n')}`)
 process.stdout.write(`${image} for ${values.platform} has ${files.length} files of ours and of our libraries, and nothing that does not belong there${hasPictures ? '' : '. IT CANNOT DRAW PICTURES. Use it for tries only'}\n`)

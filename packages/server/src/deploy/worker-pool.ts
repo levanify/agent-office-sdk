@@ -33,7 +33,7 @@ class Hand {
   constructor({ entry, gives }: PoolOptions, limits: Limits) {
     this.#limits = limits
     this.#worker = fork(new URL('./worker-process.ts', import.meta.url), [], {
-      execArgv: ['--no-env-file', '--no-install'], serialization: 'advanced', env: { BUN_JSC_useFTLJIT: 'false' }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+      execArgv: ['--no-env-file', '--no-install'], serialization: 'advanced', env: { BUN_BE_BUN: '1', BUN_JSC_useFTLJIT: 'false' }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
     })
     this.#worker.unref()
     this.#worker.on('error', (error) => { this.#over({ kind: 'died', error }) })
