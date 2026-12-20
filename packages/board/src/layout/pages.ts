@@ -39,33 +39,34 @@ export function labelLayout(text: string, font: { readonly family: string; reado
   return layoutText(paragraphs, { frame, wrap: true, anchor: 'middle' }, fonts)
 }
 
-function face(item: Placed, media: Map<string, Media>, notes: Set<string>, fonts: FontBook): readonly Instruction[] | Refusal {
+type AddMedia = (name: string, picture: Media) => void
+function face(item: Placed, addMedia: AddMedia, warn: (note: string) => void, fonts: FontBook): readonly Instruction[] | Refusal {
   const { artwork, width, height } = item
   if (artwork?.kind === 'ink') return segments(artwork.samples, artwork.width, artwork.colour)
   if (artwork?.kind === 'picture') {
-    media.set(item.id, { bytes: fromBase64(artwork.data), type: artwork.type })
+    addMedia(item.id, { bytes: fromBase64(artwork.data), type: artwork.type })
     return [{ kind: 'picture', media: item.id, frame: { x: 0, y: 0, width, height } }]
   }
   if (item.binding !== undefined || item.sheet !== undefined || item.matrix !== undefined || item.branches !== undefined || item.calendar !== undefined) {
-    notes.add('Only the frame label is included for embedded content')
+    warn('Only the frame label is included for embedded content')
   }
   const { preset, fill, colour, bold, italic, size } = item.style ?? plain
   const shape = shapePath(preset === 'diamond' ? 'diamond' : 'rect', width, height)
   if (shape === undefined) return refuse('unsupported', 'Choose an exportable shape')
   const label = labelLayout(item.label, { family: 'Arial', bold, italic }, colour, size, shape.textFrame, fonts)
-  for (const message of label.notExact) notes.add(message)
+  for (const message of label.notExact) warn(message)
   const instructions: Instruction[] = []
   for (const outline of shape.paths) instructions.push({ kind: 'path', path: outline.path, fill: { kind: 'solid', colour: fill }, stroke: { colour: '#44566c', width: 1 } })
   return [...instructions, ...drawText(label)]
 }
 
-function draw(state: BoardReader, page: Page, media: Map<string, Media>, fonts: FontBook): PageDrawing | Refusal {
+function draw(state: BoardReader, page: Page, addMedia: AddMedia, fonts: FontBook): PageDrawing | Refusal {
   const board = visibleBoard(state, page.root), inside: Instruction[] = [], notes = new Set<string>()
   const { title, bounds: { x, y, width, height }, scale } = page
   for (const item of scene(board)) {
     const area = item.paint
     if (area === null || area.right <= x || area.left >= x + width || area.bottom <= y || area.top >= y + height) continue
-    const content = face(item, media, notes, fonts)
+    const content = face(item, addMedia, note => notes.add(note), fonts)
     if (isRefusal(content)) return content
     const angle = item.style?.degrees ?? 0
     const clip = rectangle(area.left - item.x, area.top - item.y, area.right - area.left, area.bottom - area.top)
@@ -95,7 +96,7 @@ function draw(state: BoardReader, page: Page, media: Map<string, Media>, fonts: 
 export function pages(state: BoardReader, plan: readonly Page[], fonts: FontBook): Pages | Refusal {
   const media = new Map<string, Media>(), drawings: PageDrawing[] = []
   for (const item of plan) {
-    const drawing = draw(state, item, media, fonts)
+    const drawing = draw(state, item, (key, value) => media.set(key, value), fonts)
     if (isRefusal(drawing)) return drawing
     drawings.push(frozen(item.root === undefined ? { ...drawing, width: Math.ceil(drawing.width), height: Math.ceil(drawing.height) } : drawing))
   }

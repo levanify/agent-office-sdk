@@ -46,6 +46,31 @@ function composite(width: number, height: number, paint: Paint, background?: str
   return pixels
 }
 
+function completeImage(bytes: Uint8Array, format: RasterSpec['format']) {
+  if (format === 'jpeg') return bytes.at(-2) === 255 && bytes.at(-1) === 217 && bytes.some((byte, index) => byte === 255 && bytes[index + 1] === 218)
+  if (bytes.length < 57) return false
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (view.getUint32(4) !== 0x0d0a1a0a) return false
+  let data = false
+  for (let at = 8; at + 12 <= bytes.length;) {
+    const size = view.getUint32(at), kind = view.getUint32(at + 4)
+    if (kind === 0x49444154 && size > 0) data = true
+    if (kind === 0x49454e44) return data && size === 0 && at + 12 === bytes.length && view.getUint32(at + 8) === 0xae426082
+    at += 12 + size
+  }
+  return false
+}
+
+function completePdf(bytes: Uint8Array) {
+  if (textOfBytes(bytes.subarray(0, 5)) !== '%PDF-') return false
+  const end = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(textOfBytes(bytes.subarray(-128)))
+  if (end === null) return false
+  const offset = Number(end[1])
+  if (!Number.isSafeInteger(offset) || offset < 8 || offset >= bytes.length) return false
+  const section = textOfBytes(bytes.subarray(offset, offset + 512))
+  return /^xref\s/.test(section) || /^\d+\s+\d+\s+obj\s*<<[^]*?\/Type\s*\/XRef\b/.test(section)
+}
+
 export function raster(state: BoardReader | undefined, input: RasterSpec, fonts: FontBook) {
   if (state === undefined) return closed()
   const spec = rasterSpec.safeParse(input)
@@ -62,7 +87,7 @@ export function raster(state: BoardReader | undefined, input: RasterSpec, fonts:
     finish: (bytes: Uint8Array) => {
       if (!(bytes instanceof Uint8Array)) return badOutput()
       const size = pictureSize(bytes)
-      if (size?.type !== 'image/' + format || size.across !== width || size.down !== height) return badOutput()
+      if (size?.type !== 'image/' + format || size.across !== width || size.down !== height || !completeImage(bytes, format)) return badOutput()
       return { bytes: new Uint8Array(bytes), width, height, type: size.type }
     },
   })
@@ -85,11 +110,11 @@ export function pdf(state: BoardReader | undefined, frames: readonly string[], p
   if (isRefusal(output)) return output
   return Object.freeze({
     pages: output,
-    finish: (result: z.input<typeof document>) => {
+    finish: (result: { readonly count: number; readonly bytes: Uint8Array }) => {
       const parsed = document.safeParse(result)
       if (!parsed.success || parsed.data.count !== plan.length) return badOutput()
       const { bytes, count } = parsed.data
-      if (textOfBytes(bytes.subarray(0, 5)) !== '%PDF-' || !textOfBytes(bytes.subarray(-16)).trimEnd().endsWith('%%EOF')) return badOutput()
+      if (!completePdf(bytes)) return badOutput()
       return { type: 'application/pdf', count, bytes: new Uint8Array(bytes) }
     },
   })
