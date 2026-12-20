@@ -1,0 +1,168 @@
+{
+  "id": "FN-BINOM_DIST_RANGE",
+  "specification": "docs/coordination/units/sheets/FN-BINOM_DIST_RANGE.md",
+  "specificationDigest": "02a54585ecb003545ad5bd606247c234b6911ce35f17fe57133cd656c26e389a",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/count-functions.ts",
+      "digest": "96bacf81e7a5f4681691cc40305687148565252bda2f6e53090ce314f1219968"
+    },
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "372b12eb3542cd077dfcc1fdeab4fa85536f44f8aea8471963eed9df173ee4fa"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "6d51ea3fa973382b6ca341a2056c3e3c19238bc26739095beab428c33904f285"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/binom-dist-range.ts",
+      "digest": "92e807a67c3da267648d18f4591290541dc20144130ecd0c3ed75e5ae3bd5f63"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "a7d2894b981686683dd5cf4aab606d54bf87421d5433242f058573563e1d6758"
+    },
+    {
+      "path": "packages/sheet/src/values/binomial.ts",
+      "digest": "8f69631bc313fc695475a16d02c461a061bc5fcbf9c1dfc44cd28272040fa2df"
+    },
+    {
+      "path": "packages/sheet/src/calculator/binomial-examples.data.ts",
+      "digest": "1d1ff53a98ed8f3eaaff4ee80df5f937b4adce98f36dde43ed1fe9f06250724c"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/binomial-round-trip.test.ts",
+      "digest": "e6680c9ae51f1549f32f2eba2b112886b40c0a2c11524f38482e9c46c3b76b27",
+      "title": "N05 reopens binomial masses and intervals from a separate XLSX copy [cap:FN-BINOM_DIST] [cap:FN-BINOMDIST] [cap:FN-BINOM_DIST_RANGE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/binomial-round-trip.test.ts",
+      "digest": "e6680c9ae51f1549f32f2eba2b112886b40c0a2c11524f38482e9c46c3b76b27",
+      "title": "N05 T16 deduplicates concurrent binomial probability edits across clients [cap:FN-BINOM_DIST] [cap:FN-BINOMDIST] [cap:FN-BINOM_DIST_RANGE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+      "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
+      "title": "N05 compares BINOM.DIST.RANGE with independent rational binomial sums [cap:FN-BINOM_DIST_RANGE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+      "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
+      "title": "N05 checks binomial count boundaries and degenerate distributions [cap:FN-BINOM_DIST] [cap:FN-BINOMDIST] [cap:FN-BINOM_DIST_RANGE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+      "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
+      "title": "N12 updates binomial mass, cumulative and interval arrays across endpoints [cap:FN-BINOM_DIST] [cap:FN-BINOMDIST] [cap:FN-BINOM_DIST_RANGE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f87811f95c59487a0de79d74fe27342e7da782fd",
+    "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+    "title": "N05 compares BINOM.DIST.RANGE with independent rational binomial sums [cap:FN-BINOM_DIST_RANGE]",
+    "assertion": "AssertionError: BINOM.DIST.RANGE(4,0.5,2,3): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-counts.test.ts packages/checks/src/server/binomial-round-trip.test.ts --maxWorkers=1",
+    "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
+    "log": ".local/evidence/binomial-red.log"
+  },
+  "build": "d4db37639d9ce9f6b0f41666aa252f4f4ca18959",
+  "results": [
+    "Seven initial failures at f87811f9 and seven passes on the same command after implementation.",
+    "855 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "40 exact rational cases per spelling from integer outcome counts and a common denominator through 2000 trials. The additional endpoint at ten billion trials uses a 60-digit Decimal power. The central mass at 100 million trials uses the symmetric coefficient expansion through the second inverse power of n.",
+    "The independent XLSX copy retains legacy and modern names, updates all three results when p changes and replays undo and redo. HTTP and MCP share retries and preserve the source workbook."
+  ],
+  "logs": [
+    ".local/evidence/binomial-red.log",
+    ".local/evidence/binomial-green.log",
+    ".local/evidence/binomial-regression.log",
+    ".local/evidence/binomial-lint.log",
+    ".local/evidence/binomial-types.log",
+    ".local/evidence/binomial-data.py"
+  ],
+  "limitations": [
+    "Native comparison pending for fractional counts, extreme probabilities, near-one decimal inputs and large trial counts. Values beyond the safe integer trial count are rejected. Direct browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "f87811f95c59487a0de79d74fe27342e7da782fd",
+      "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+      "title": "N05 compares BINOM.DIST.RANGE with independent rational binomial sums [cap:FN-BINOM_DIST_RANGE]",
+      "assertion": "AssertionError: BINOM.DIST.RANGE(4,0.5,2,3): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-counts.test.ts packages/checks/src/server/binomial-round-trip.test.ts --maxWorkers=1",
+      "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
+      "log": ".local/evidence/binomial-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 855,
+    "logs": [
+      ".local/evidence/binomial-regression.log",
+      ".local/evidence/binomial-lint.log",
+      ".local/evidence/binomial-types.log"
+    ]
+  },
+  "implementationBuild": "d4db37639d9ce9f6b0f41666aa252f4f4ca18959"
+}

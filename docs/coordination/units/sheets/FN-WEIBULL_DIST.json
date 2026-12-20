@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "f5c9df15bc9212aa1c86933c9e2937b3d909691da99378787909329b78ae8c55"
+      "digest": "372b12eb3542cd077dfcc1fdeab4fa85536f44f8aea8471963eed9df173ee4fa"
     },
     {
       "path": "packages/sheet/src/calculator/lifetime-functions.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "2b3d1ad0244aa8d4a39d38372cbd20e08b8f72b157d3766c86b161fbe38b478b"
+      "digest": "6d51ea3fa973382b6ca341a2056c3e3c19238bc26739095beab428c33904f285"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/weibull-dist.ts",
@@ -113,7 +113,7 @@
     "digest": "5dd2d43a557034d167e38318fdca04a70cb9126abda2b2fbe15eb7714811b9d2",
     "log": ".local/evidence/lifetime-red.log"
   },
-  "build": "91bafcb36c67f466cf1aefe94ecce53165377386",
+  "build": "d4db37639d9ce9f6b0f41666aa252f4f4ca18959",
   "results": [
     "Eight failing tests at 71180059 and eight passes with the same command after implementation. Focused regression, scoped lint and server types passed."
   ],
