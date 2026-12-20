@@ -15,7 +15,7 @@ export function gained(after, before) {
 }
 if (process.argv[1]?.endsWith('valid.mjs')) {
   const [folder, original] = process.argv.slice(2)
-  if (folder === undefined) throw new Error('Say which folder: node packages/checks/run/valid.mjs <folder> [folder with the originals]')
+  if (folder === undefined) throw new Error('Say which folder: bun --no-env-file --no-install packages/checks/run/valid.mjs <folder> [folder with the originals]')
   const [after, before] = await Promise.all([validate(folder), original === undefined ? [] : validate(original)])
   const named = new Map(before.map((f) => [f.file, f]))
   let wrong = 0

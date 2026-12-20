@@ -9,7 +9,7 @@ import { ExcelAnswers, least, tooFew } from '../src/engines/enough-answers.ts'
 import { comparedWithExcel, comparedWithOldExcel, sources, unexplained, workbooksIn } from '../src/engines/public-workbooks.ts'
 
 const tables = await Promise.all(['dates-published', 'excel', 'finance-documented', 'finance-published', 'published', 'statistics-published'].map((f) => import(`../../sheet/src/calculator/${f}-cases.data.ts`)))
-// node packages/checks/run/functions-public.mjs [NAME ...]    (FOLDER=/another/folder/ for other workbooks)
+// bun --no-env-file --no-install packages/checks/run/functions-public.mjs [NAME ...]    (FOLDER=/another/folder/ for other workbooks)
 // Works out the public workbooks in reference/ that Excel saved, and compares with the numbers in them. It ends with 1 when a difference has no explanation. These files are public, so it may print their formulas.
 // It also reads the old .xls files. LibreOffice turns their formulas into the new format, and the results come from the old file, where Excel wrote them. At the end it counts the answers from Excel for each function.
 const here = fileURLToPath(new URL('../../../reference/', import.meta.url)), folders = process.env.FOLDER === undefined ? Object.values(sources).map((s) => here + s) : [process.env.FOLDER], wanted = process.argv.slice(2), known = new Set(functionNames()), count = new Map(), shown = [], wrong = []

@@ -66,5 +66,5 @@ export function inShort(night: { readonly day: string; readonly commit: string; 
     ...done.map((d) => `| ${d.step.name} | ${d.state}${d.state === 'not run' ? `. ${d.why}` : ''} | ${d.minutes} |`), '',
     `Damage: ${tried.length} places were damaged, and ${unnoticed.length} of them were not noticed.`, ...unnoticed.map(({ damage: d }) => `- ${d.file}:${d.line}, \`${d.was.slice(0, 60)}\` became \`${d.now}\``), '',
     slower.length === 0 ? 'Nothing got slower or larger than on earlier nights.' : 'Slower or larger than before:', ...slower.map((w) => `- ${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`), '',
-    reports.length === 0 ? 'Nothing to repair.' : 'Reports to repair:', ...reports.map((path) => `- pnpm repair ${path}`), ''].join('\n')
+    reports.length === 0 ? 'Nothing to repair.' : 'Reports to repair:', ...reports.map((path) => `- bun run repair ${path}`), ''].join('\n')
 }

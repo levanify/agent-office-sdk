@@ -12,7 +12,7 @@ import { numbersOf, readiness, standingOf, unknownNumbers, type State } from './
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { run: { type: 'boolean', default: false }, all: { type: 'boolean', default: false }, workers: { type: 'string', default: '3' } } })
 const release = new Map(Object.entries(releases)).get(positionals[0] ?? ''), repository = fileURLToPath(new URL('../../../', import.meta.url)), say = (line: string): void => { process.stdout.write(`${line}\n`) }
-if (release === undefined) { process.stderr.write(`pnpm ready <${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`); process.exit(2) }
+if (release === undefined) { process.stderr.write(`bun run ready <${Object.keys(releases).join(' | ')}> says what is proven for a release, what is not, and why. --run runs every test first, on the committed code. --all shows the proven lines too\n`); process.exit(2) }
 const expected = await baseline(repository)
 if (values.run) {
   const ran = await runAll(repository, Number(values.workers), expected)

@@ -86,7 +86,7 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   if (so(await judgeWhatBroke({ base, changed, before: compared, after, allowed }))) return findings
   if (models !== undefined) so(await judgeWithModels(base, changed, models))
   const chrome = needsChrome(files)
-  if (chrome.length > 0) findings.push(askPerson(`Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run pnpm test`))
+  if (chrome.length > 0) findings.push(askPerson(`Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run bun run test`))
   return findings
 }
 async function ruleAlone({ repository, base, rule }: Asked): Promise<readonly Finding[]> {

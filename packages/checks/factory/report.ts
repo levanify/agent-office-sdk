@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 import { keepsFolder } from './gate/before.ts'
 import { idFrom, readReport, seriousKinds, today } from './reports/form.ts'
 
-const help = `pnpm report asks the questions one by one. Or give the answers:
+const help = `bun run report asks the questions one by one. Or give the answers:
   --did "..." --expected "..." --happened "..."   in your own words
   --crashed                                       it stopped with an error
   --serious "${seriousKinds.join('" | "')}"

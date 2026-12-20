@@ -12,7 +12,7 @@ const help = `Starts the whole product with a database and files of its own, use
 
 It begins with the files of an invented company, or with those in a folder.
 
-pnpm drive [--files <folder>] [--size 1440x900] [--show] [step ...]
+bun run drive [--files <folder>] [--size 1440x900] [--show] [step ...]
 
 Steps, each one argument. Without any, they are read from the keyboard or a pipe, one on each line:
   open <title>         opens a file from the list          people <n>          works as the first or the second person
@@ -146,7 +146,7 @@ const steps = {
 async function take(line) {
   const [, name, rest = ''] = /^\s*(\S+) ?(.*)$/s.exec(line) ?? [], step = steps[name]
   if (name === undefined) return
-  if (step === undefined) throw new Error(`There is no step called ${name}. See pnpm drive --help`)
+  if (step === undefined) throw new Error(`There is no step called ${name}. See bun run drive --help`)
   await step(name === 'type' ? rest : rest.trim())
 }
 try {
