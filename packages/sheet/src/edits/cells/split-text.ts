@@ -5,12 +5,12 @@ import { lastingScalar } from '../../changing/lasting.ts'
 import { growTables, putWrites } from '../../changing/put-writes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { planSplit } from '../../model/split-fields.ts'
-import { locate } from '../../changing/where.ts'
+import { locate, locateCell } from '../../changing/where.ts'
 import { Arriving } from '../../changing/table-growth.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { Writes } from '../../changing/writes.ts'
 import { whyNotWrite, writeReasons } from '../../changing/writing.ts'
-import { columnLetters } from '../../model/address.ts'
+import { columnLetters, readSpot, writeBox } from '../../model/address.ts'
 import { ColumnKey, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfCell } from '../../model/place.ts'
@@ -25,7 +25,11 @@ export const splitText = defineEdit<WorkbookReader, Workbook>()({
   resolve: (book, { range, overwrite, ...options }) => {
     const from = locate(book, range)
     if (isRefusal(from)) return from
-    const plan = planSplit(from.sheet, from.box, options)
+    const destination = options.destination
+    const to = destination === undefined || readSpot(destination)?.sheet === undefined ? undefined : locateCell(book, destination)
+    if (isRefusal(to)) return to
+    if (to !== undefined && to.sheet.id !== from.sheet.id) return refuse('invalid', 'Choose a destination on the source sheet')
+    const plan = planSplit(from.sheet, from.box, to === undefined ? options : { ...options, destination: writeBox(to.box) })
     if (isRefusal(plan)) return plan
     const { sheet, source, fields } = plan, blocked = fields.find((f) => f.collision)
     if (blocked !== undefined && overwrite !== true) return refuse('invalid', columnLetters(blocked.column) + blocked.row + ' is occupied. Preview the fields or choose an empty destination')
