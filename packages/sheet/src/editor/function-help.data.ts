@@ -291,6 +291,8 @@ export const functionHelp = {
   CONFIDENCE: ['alpha, standard_dev, size', 'Normal confidence interval half-width using the original CONFIDENCE name'],
   'EXPON.DIST': ['x, lambda, cumulative', 'Exponential cumulative probability or density'],
   EXPONDIST: ['x, lambda, cumulative', 'Exponential cumulative probability or density'],
+  'Z.TEST': ['array, x, [sigma]', 'One-tailed z-test probability for a hypothesized mean'],
+  ZTEST: ['array, x, [sigma]', 'One-tailed z-test probability for a hypothesized mean'],
   'WEIBULL.DIST': ['x, alpha, beta, cumulative', 'Weibull cumulative probability or density'],
   WEIBULL: ['x, alpha, beta, cumulative', 'Weibull cumulative probability or density'],
   POISSON: ['x, mean, cumulative', 'Poisson probability for exactly or at most x events'],

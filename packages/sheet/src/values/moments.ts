@@ -1,16 +1,7 @@
 import type { ErrorValue } from '../model/cell.ts'
+import { compensatedSum } from './compensated-sum.ts'
 import type { Numbers } from './samples.ts'
 import { failures } from './value.ts'
-
-function sum(numbers: Numbers, term: (value: number) => number) {
-  let total = 0, correction = 0
-  for (const value of numbers) {
-    const add = term(value), next = total + add
-    correction += Math.abs(total) >= Math.abs(add) ? (total - next) + add : (add - next) + total
-    total = next
-  }
-  return total + correction
-}
 
 export function moment(numbers: Numbers | ErrorValue, measure: 'sample skew' | 'population skew' | 'excess kurtosis') {
   if ('error' in numbers) return numbers
@@ -26,12 +17,12 @@ export function moment(numbers: Numbers | ErrorValue, measure: 'sample skew' | '
   const scaled = Number.isFinite(span)
     ? (x: number) => ((x - low) - span / 2) / span
     : (x: number) => x / magnitude
-  const mean = sum(numbers, scaled) / n
-  const variance = sum(numbers, (x) => {
+  const mean = compensatedSum(numbers, scaled) / n
+  const variance = compensatedSum(numbers, (x) => {
     const d = scaled(x) - mean
     return d * d
   }) / n
-  const central = sum(numbers, (x) => {
+  const central = compensatedSum(numbers, (x) => {
     const d = scaled(x) - mean, square = d * d
     return square * (kurtosis ? square : d)
   }) / n

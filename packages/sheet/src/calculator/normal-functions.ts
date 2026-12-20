@@ -1,3 +1,5 @@
+import { ztest } from '../formulas/statistics/ztest.ts'
+import { zTest } from '../formulas/statistics/z-test.ts'
 import { fisher } from '../formulas/statistics/fisher.ts'
 import { fisherinv } from '../formulas/statistics/fisherinv.ts'
 import { lognormDist } from '../formulas/statistics/lognorm-dist.ts'
@@ -37,5 +39,7 @@ export const normalFunctions = [
   lognormInv,
   loginv,
   confidenceNorm,
+  zTest,
+  ztest,
   confidence,
 ] as const
