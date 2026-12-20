@@ -7,6 +7,7 @@ import { surface } from './assess.ts'
 
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(Object.entries({
+  'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
   'case-history.json': '40698dda717dd5fe0acb61cb1069148bedd312c80f64963c22c7d790f688b1cf',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
   'specifications.json': '415cddd3a4333b0644d690ef9a87c2dd8144c74883dbfd4e7a77fe41136511e0',
@@ -39,6 +40,15 @@ export async function scopeAt(repository: string) {
   const lines = (plan ?? '').split('\n'), entries = z.array(specification).nonempty().parse(JSON.parse(raw ?? ''))
   const errors = drift(commands(), entries.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'))
   if (errors.length > 0) throw new Error(errors.join('\n'))
+  const audited = z.record(identity, z.array(identity).nonempty()).parse(JSON.parse(await original(repository, 'command-parents.json')))
+  const families = new Map(entries.map((entry) => [entry.id, entry.family]))
+  for (const [command, parents] of Object.entries(audited)) {
+    if (families.get(command) !== 'Command') throw new Error(command + ' missing audited edit')
+    for (const id of parents) {
+      const family = families.get(id)
+      if (family !== 'Benchmark' && family !== 'Additional') throw new Error(command + ' missing audited feature ' + id)
+    }
+  }
   const operations = new Set<string>()
   return entries.map((entry) => {
     if (operations.has(entry.operation)) throw new Error(entry.id + ' duplicate operation ' + entry.operation)
@@ -50,7 +60,7 @@ export async function scopeAt(repository: string) {
       return true
     })
     return {
-      ...entry, required, invariants: policies[entry.route],
+      ...entry, parents: [...new Set([...entry.parents, ...audited[entry.id] ?? []])], required, invariants: policies[entry.route],
       user: 'Perform the acceptance scenario through the editor or host. Inspect changes, warnings and undo availability before leaving the artifact.',
       agent: 'Discover ' + entry.operation + ', inspect the target, invoke with the same role via installed SDK, HTTP and MCP, then compare effects and refusal results.',
       security: 'Authorize tenant, resource, role and dependencies before reading or writing. Deny cross-tenant access without disclosure or side effects.',

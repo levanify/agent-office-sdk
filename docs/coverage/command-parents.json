@@ -1,0 +1,439 @@
+{
+  "CMD-DECK-ADD-CHART": [
+    "SL-32"
+  ],
+  "CMD-DECK-ADD-COMMENT": [
+    "SL-52"
+  ],
+  "CMD-DECK-ADD-PICTURE": [
+    "SL-19",
+    "SL-66"
+  ],
+  "CMD-DECK-ADD-SHAPE": [
+    "SL-22"
+  ],
+  "CMD-DECK-ADD-SLIDE": [
+    "SL-01",
+    "SL-06"
+  ],
+  "CMD-DECK-ADD-TABLE": [
+    "SL-29"
+  ],
+  "CMD-DECK-ARRANGE-SHAPES": [
+    "SL-24"
+  ],
+  "CMD-DECK-CROP-PICTURE": [
+    "SL-19"
+  ],
+  "CMD-DECK-DELETE-SLIDES": [
+    "SL-01"
+  ],
+  "CMD-DECK-DELETE-TABLE-COLUMNS": [
+    "SL-29"
+  ],
+  "CMD-DECK-DELETE-TABLE-ROWS": [
+    "SL-29"
+  ],
+  "CMD-DECK-DUPLICATE-SLIDE": [
+    "SL-01"
+  ],
+  "CMD-DECK-GROUP-SHAPES": [
+    "SL-23"
+  ],
+  "CMD-DECK-INSERT-TABLE-COLUMNS": [
+    "SL-29"
+  ],
+  "CMD-DECK-INSERT-TABLE-ROWS": [
+    "SL-29"
+  ],
+  "CMD-DECK-LINK-TO": [
+    "SL-33"
+  ],
+  "CMD-DECK-MERGE-TABLE-CELLS": [
+    "SL-30"
+  ],
+  "CMD-DECK-MOVE-SLIDES": [
+    "SL-01"
+  ],
+  "CMD-DECK-REPLACE-PICTURE": [
+    "SL-19"
+  ],
+  "CMD-DECK-REPLACE-TEXT": [
+    "SL-14"
+  ],
+  "CMD-DECK-REPLY-TO-COMMENT": [
+    "SL-52"
+  ],
+  "CMD-DECK-RESOLVE-COMMENT": [
+    "SL-52"
+  ],
+  "CMD-DECK-SET-BACKGROUND": [
+    "SL-03"
+  ],
+  "CMD-DECK-SET-CHART-DATA": [
+    "SL-32",
+    "SL-33"
+  ],
+  "CMD-DECK-SET-FINANCE-PARTS": [
+    "SL-32"
+  ],
+  "CMD-DECK-SET-FOOTER": [
+    "SL-09"
+  ],
+  "CMD-DECK-SET-HYPERLINK": [
+    "SL-36"
+  ],
+  "CMD-DECK-SET-NOTES": [
+    "SL-47",
+    "SL-57"
+  ],
+  "CMD-DECK-SET-PARAGRAPH-STYLE": [
+    "SL-11",
+    "SL-12",
+    "SL-16"
+  ],
+  "CMD-DECK-SET-POSITION": [
+    "SL-22"
+  ],
+  "CMD-DECK-SET-SERIES": [
+    "SL-32"
+  ],
+  "CMD-DECK-SET-SHAPE-STYLE": [
+    "SL-17",
+    "SL-21",
+    "SL-22",
+    "SL-25",
+    "SL-66"
+  ],
+  "CMD-DECK-SET-SLIDE": [
+    "SL-06",
+    "SL-07",
+    "SL-08"
+  ],
+  "CMD-DECK-SET-TABLE-CELLS": [
+    "SL-31"
+  ],
+  "CMD-DECK-SET-TABLE-LAYOUT": [
+    "SL-31"
+  ],
+  "CMD-DECK-SET-TEXT": [
+    "SL-10"
+  ],
+  "CMD-DECK-SET-TEXT-STYLE": [
+    "SL-10"
+  ],
+  "CMD-DECK-UPDATE-LINKS": [
+    "SL-33"
+  ],
+  "CMD-DOCUMENT-ADD-CAPTION": [
+    "DO-47"
+  ],
+  "CMD-DOCUMENT-ADD-CHART": [
+    "DO-41"
+  ],
+  "CMD-DOCUMENT-ADD-COMMENT": [
+    "DO-58"
+  ],
+  "CMD-DOCUMENT-ADD-FOOTNOTE": [
+    "DO-44"
+  ],
+  "CMD-DOCUMENT-ADD-PICTURE": [
+    "DO-37"
+  ],
+  "CMD-DOCUMENT-ADD-REFERENCE": [
+    "DO-46",
+    "DO-48",
+    "DO-51"
+  ],
+  "CMD-DOCUMENT-ADD-TABLE": [
+    "DO-29",
+    "DO-33"
+  ],
+  "CMD-DOCUMENT-CITE-SOURCE": [
+    "DO-49"
+  ],
+  "CMD-DOCUMENT-COPY-CHART": [
+    "DO-53"
+  ],
+  "CMD-DOCUMENT-CROP-PICTURE": [
+    "DO-38"
+  ],
+  "CMD-DOCUMENT-DELETE-TABLE-COLUMNS": [
+    "DO-29"
+  ],
+  "CMD-DOCUMENT-DELETE-TABLE-ROWS": [
+    "DO-29"
+  ],
+  "CMD-DOCUMENT-INSERT-BLOCKS": [
+    "DO-53"
+  ],
+  "CMD-DOCUMENT-INSERT-BREAK": [
+    "DO-19",
+    "DO-20"
+  ],
+  "CMD-DOCUMENT-INSERT-CONTENTS": [
+    "DO-15"
+  ],
+  "CMD-DOCUMENT-INSERT-TABLE-COLUMNS": [
+    "DO-29"
+  ],
+  "CMD-DOCUMENT-INSERT-TABLE-ROWS": [
+    "DO-29"
+  ],
+  "CMD-DOCUMENT-LINK-TO": [
+    "DO-56"
+  ],
+  "CMD-DOCUMENT-MERGE-TABLE-CELLS": [
+    "DO-30"
+  ],
+  "CMD-DOCUMENT-REMOVE-SOURCE": [
+    "DO-49"
+  ],
+  "CMD-DOCUMENT-REPLACE-PICTURE": [
+    "DO-37"
+  ],
+  "CMD-DOCUMENT-REPLACE-TEXT": [
+    "DO-06",
+    "DO-33",
+    "DO-45",
+    "DO-56"
+  ],
+  "CMD-DOCUMENT-REPLY-TO-COMMENT": [
+    "DO-58"
+  ],
+  "CMD-DOCUMENT-RESOLVE-COMMENT": [
+    "DO-58"
+  ],
+  "CMD-DOCUMENT-REVIEW-CHANGES": [
+    "DO-60"
+  ],
+  "CMD-DOCUMENT-SET-CHART-DATA": [
+    "DO-41"
+  ],
+  "CMD-DOCUMENT-SET-FOOTNOTE": [
+    "DO-44"
+  ],
+  "CMD-DOCUMENT-SET-HEADER-FOOTER": [
+    "DO-09",
+    "DO-21",
+    "DO-24"
+  ],
+  "CMD-DOCUMENT-SET-HYPERLINK": [
+    "DO-46"
+  ],
+  "CMD-DOCUMENT-SET-LIST": [
+    "DO-12"
+  ],
+  "CMD-DOCUMENT-SET-NAMED-STYLE": [
+    "DO-11"
+  ],
+  "CMD-DOCUMENT-SET-PAGE-NUMBERS": [
+    "DO-24",
+    "DO-51"
+  ],
+  "CMD-DOCUMENT-SET-PARAGRAPH-STYLE": [
+    "DO-03",
+    "DO-04",
+    "DO-05",
+    "DO-11",
+    "DO-12",
+    "DO-22"
+  ],
+  "CMD-DOCUMENT-SET-POSITION": [
+    "DO-37",
+    "DO-38",
+    "DO-39"
+  ],
+  "CMD-DOCUMENT-SET-SECTION": [
+    "DO-17",
+    "DO-18",
+    "DO-20"
+  ],
+  "CMD-DOCUMENT-SET-SERIES": [
+    "DO-41"
+  ],
+  "CMD-DOCUMENT-SET-TABLE-CELLS": [
+    "DO-31"
+  ],
+  "CMD-DOCUMENT-SET-TABLE-LAYOUT": [
+    "DO-31",
+    "DO-32"
+  ],
+  "CMD-DOCUMENT-SET-TEXT-STYLE": [
+    "DO-01",
+    "DO-02"
+  ],
+  "CMD-DOCUMENT-UPDATE-CONTENTS": [
+    "DO-15",
+    "DO-51"
+  ],
+  "CMD-SPREADSHEET-ADD-CHART": [
+    "SH-55"
+  ],
+  "CMD-SPREADSHEET-ADD-COMMENT": [
+    "SH-64"
+  ],
+  "CMD-SPREADSHEET-ADD-SHEET": [
+    "SH-01"
+  ],
+  "CMD-SPREADSHEET-COPY-CELLS": [
+    "SH-07"
+  ],
+  "CMD-SPREADSHEET-COPY-SHEET": [
+    "SH-01"
+  ],
+  "CMD-SPREADSHEET-DELETE-COLUMNS": [
+    "SH-02"
+  ],
+  "CMD-SPREADSHEET-DELETE-NAME": [
+    "SH-37"
+  ],
+  "CMD-SPREADSHEET-DELETE-ROWS": [
+    "SH-02"
+  ],
+  "CMD-SPREADSHEET-DELETE-SHAPES": [
+    "SH-14",
+    "SH-15"
+  ],
+  "CMD-SPREADSHEET-DELETE-SHEET": [
+    "SH-01"
+  ],
+  "CMD-SPREADSHEET-FILL-CELLS": [
+    "SH-08"
+  ],
+  "CMD-SPREADSHEET-GOAL-SEEK": [
+    "SH-61"
+  ],
+  "CMD-SPREADSHEET-INSERT-COLUMNS": [
+    "SH-02"
+  ],
+  "CMD-SPREADSHEET-INSERT-ROWS": [
+    "SH-02"
+  ],
+  "CMD-SPREADSHEET-MERGE-CELLS": [
+    "SH-04"
+  ],
+  "CMD-SPREADSHEET-MOVE-CELLS": [
+    "SH-02"
+  ],
+  "CMD-SPREADSHEET-MOVE-SHEET": [
+    "SH-01"
+  ],
+  "CMD-SPREADSHEET-PLACE-ON-SHEET": [
+    "SH-14",
+    "SH-15"
+  ],
+  "CMD-SPREADSHEET-PROTECT-SHEET": [
+    "SH-70",
+    "SH-71"
+  ],
+  "CMD-SPREADSHEET-RECALCULATE": [
+    "SH-31",
+    "SH-32",
+    "SH-33",
+    "SH-34",
+    "SH-41",
+    "SH-42",
+    "SH-45",
+    "SH-83"
+  ],
+  "CMD-SPREADSHEET-REMOVE-TABLE": [
+    "SH-29"
+  ],
+  "CMD-SPREADSHEET-REPLACE-TEXT": [
+    "SH-09",
+    "SH-10"
+  ],
+  "CMD-SPREADSHEET-REPLY-TO-COMMENT": [
+    "SH-64"
+  ],
+  "CMD-SPREADSHEET-RESOLVE-COMMENT": [
+    "SH-64"
+  ],
+  "CMD-SPREADSHEET-SET-AXIS": [
+    "SH-55",
+    "SH-60"
+  ],
+  "CMD-SPREADSHEET-SET-CALCULATION": [
+    "SH-45"
+  ],
+  "CMD-SPREADSHEET-SET-CELLS": [
+    "SH-27",
+    "SH-28",
+    "SH-30",
+    "SH-31",
+    "SH-32",
+    "SH-33",
+    "SH-34",
+    "SH-36",
+    "SH-37",
+    "SH-38",
+    "SH-39",
+    "SH-40",
+    "SH-42",
+    "SH-44"
+  ],
+  "CMD-SPREADSHEET-SET-CHART-DATA": [
+    "SH-55"
+  ],
+  "CMD-SPREADSHEET-SET-CONDITIONAL-FORMATS": [
+    "SH-16",
+    "SH-17",
+    "SH-18"
+  ],
+  "CMD-SPREADSHEET-SET-FILTER": [
+    "SH-20"
+  ],
+  "CMD-SPREADSHEET-SET-GROUP": [
+    "SH-06"
+  ],
+  "CMD-SPREADSHEET-SET-HIDDEN": [
+    "SH-05"
+  ],
+  "CMD-SPREADSHEET-SET-INPUT-RULE": [
+    "SH-24"
+  ],
+  "CMD-SPREADSHEET-SET-NAME": [
+    "SH-37",
+    "SH-44"
+  ],
+  "CMD-SPREADSHEET-SET-NOTE": [
+    "SH-65"
+  ],
+  "CMD-SPREADSHEET-SET-OUTSIDE-LINKS": [
+    "SH-47"
+  ],
+  "CMD-SPREADSHEET-SET-PAGE-SETUP": [
+    "SH-80"
+  ],
+  "CMD-SPREADSHEET-SET-SENSITIVITY-TABLE": [
+    "SH-62"
+  ],
+  "CMD-SPREADSHEET-SET-SERIES": [
+    "SH-55",
+    "SH-60"
+  ],
+  "CMD-SPREADSHEET-SET-SHEET-VIEW": [
+    "SH-05"
+  ],
+  "CMD-SPREADSHEET-SET-SIZE": [
+    "SH-03"
+  ],
+  "CMD-SPREADSHEET-SET-STYLE": [
+    "SH-10",
+    "SH-11",
+    "SH-12",
+    "SH-13",
+    "SH-71"
+  ],
+  "CMD-SPREADSHEET-SET-TABLE": [
+    "SH-29",
+    "SH-30"
+  ],
+  "CMD-SPREADSHEET-SORT": [
+    "SH-19"
+  ],
+  "CMD-SPREADSHEET-UPDATE-LINKS": [
+    "SH-47"
+  ]
+}
