@@ -52,7 +52,7 @@ const entryOf = (path) => (path.endsWith('.css') ? { types: `${inDist(path)}.d.t
 function card(name, { exports, dependencies }) {
   const { react, ...others } = dependencies, isEngine = react !== undefined && name !== 'react'
   return {
-    name: `@office/${name}`, version, description: about[name], private: true, license: 'UNLICENSED', type: 'module', engines: { node: '>=22.12' },
+    name: `@office/${name}`, version, description: about[name], private: true, license: 'MIT', type: 'module', engines: { node: '>=22.12' },
     exports: { ...Object.fromEntries(Object.entries(exports).map(([entry, path]) => [entry, entryOf(path)])), './package.json': './package.json' }, ...(name === 'server' ? { bin: { 'office-signing-key': 'bin/signing-key.mjs' } } : {}),
     dependencies: Object.fromEntries(Object.entries(others).map(([dependency, wants]) => [dependency, wants === 'workspace:*' ? version : wants])),
     ...(react === undefined ? {} : { peerDependencies: { react: '^19.2.0' } }), ...(isEngine ? { peerDependenciesMeta: { react: { optional: true } } } : {}),
@@ -84,6 +84,7 @@ async function build(name, types) {
     for (const part of ['index.html', 'in-chat.html', 'assets']) await cp(join(root, 'app/dist', part), join(to, 'app', part), { recursive: true })
     await cp(join(root, 'packaging/signing-key.mjs'), join(to, 'bin/signing-key.mjs'))
   }
+  await cp(join(root, 'LICENSE'), join(to, 'LICENSE'))
   await cp(join(root, from, 'README.md'), join(to, 'README.md'))
   await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(to, 'THIRD-PARTY-LICENCES.txt'))
   const its = card(name, JSON.parse(await readFile(join(root, from, 'package.json'), 'utf8')))
