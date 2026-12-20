@@ -1,11 +1,8 @@
-import { lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
+import { lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 
-export const fieldId = lastingId('Field', 'f_')
-const label = lastingText('FieldLabel', 256, /\S/)
-const kind = z.enum(['text', 'phone', 'email', 'url'])
-export const fieldInput = record({ id: z.string(), label: z.string(), kind, required: z.boolean() })
-export const field = record({ id: fieldId, label, kind, required: z.boolean() })
+import { barcode, decimal, duration, field, fieldId } from './scalar.ts'
+export { fieldId, fieldInput } from './scalar.ts'
 export const fields = z.array(field).min(1).refine(items => new Set(items.map(f => f.id)).size === items.length).readonly()
 export const displayText = lastingText('DisplayText', 32767).nullable()
 export const assignment = record({ field: fieldId, display: displayText })
@@ -15,7 +12,7 @@ export interface ContactValue {
   readonly field: Field['id']
   readonly kind: Field['kind']
   readonly display: string | null
-  readonly value: string | null
+  readonly value: string | number | boolean | null
 }
 export interface ContactSchema {
   readonly fields: readonly Field[]
@@ -24,8 +21,16 @@ export interface ContactSchema {
 
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
-function normalize(type: Field['kind'], display: string): string | undefined {
-  switch (type) {
+const calendarDay = z.iso.date()
+function normalize(spec: Field, display: string): ContactValue['value'] | undefined {
+  switch (spec.kind) {
+    case 'date': return calendarDay.safeParse(display).success ? display : undefined
+    case 'flag': return display === 'true' ? true : display === 'false' ? false : undefined
+    case 'rating': return /^[1-9]\d*$/.test(display) && Number(display) <= spec.maximum ? Number(display) : undefined
+    case 'barcode': return barcode(display)
+    case 'duration': return duration(display)
+    case 'decimal':
+    case 'currency': return decimal(display, spec.precision)
     case 'text': return display
     case 'phone': {
       if (!/^\+?(?:[0-9 -]|\(\d+\))+$/.test(display)) return undefined
@@ -57,7 +62,7 @@ export function contactSchema(input: readonly unknown[]): ContactSchema | Refusa
       for (const f of parsed.data) {
         const display = given.get(f.id) ?? null
         if (f.required && (display === null || display === '')) return refuse('invalid', 'Supply a value for ' + f.id)
-        const value = display === null ? null : normalize(f.kind, display)
+        const value = display === null ? null : normalize(f, display)
         if (value === undefined) return refuse('invalid', 'Supply a valid ' + f.kind + ' for ' + f.id)
         row.push({ field: f.id, kind: f.kind, display, value })
       }

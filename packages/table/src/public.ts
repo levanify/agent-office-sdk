@@ -7,7 +7,8 @@ import { setField } from './edits/records/set-field.ts'
 import { restoreRecord } from './edits/undo/restore-record.ts'
 import { readBase, saveBase } from './file/snapshot.ts'
 import { csv } from './file/csv.ts'
-import type { ContactValue } from './model/contact.ts'
+import { query, group, type Query, type RecordView } from './read/query.ts'
+export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, type Base, type BaseReader, type TableReader } from './model/records.ts'
 
 const edits = Object.freeze([createTable, addRecord, deleteRecord, setField])
@@ -26,7 +27,6 @@ export const records = defineType<BaseReader, Base>()({
 })
 
 export interface RecordCursor { readonly offset: number; readonly revision: number; readonly table: string }
-export interface RecordView { readonly id: string; readonly cells: readonly ContactValue[] }
 export interface RecordPage { readonly rows: readonly RecordView[]; readonly next?: RecordCursor }
 class TableSession {
   readonly #session: LocalSession<BaseReader, Base, TableEdit>
@@ -65,6 +65,14 @@ class TableSession {
     const next = Object.freeze({ table: id, revision: this.revision, offset: offset + limit })
     this.#cursors.add(next)
     return { rows, next }
+  }
+  query(id: string, input: Query) {
+    const table = this.#table(id)
+    return isRefusal(table) ? table : query(table, input)
+  }
+  group(id: string, input: Query, dimensions: readonly string[], measure?: string) {
+    const table = this.#table(id)
+    return isRefusal(table) ? table : group(table, input, dimensions, measure)
   }
   csv(id: string, rows: readonly string[], fields: readonly string[]) {
     const table = this.#table(id)
