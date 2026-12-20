@@ -82,6 +82,7 @@ export const functionHelp = {
   EXACT: ['text1, text2', 'TRUE if two texts are the same, also in upper and lower case'],
   EXP: ['number', 'e to the power of a number'],
   FALSE: ['', 'The value FALSE'],
+  QUERY: ['data, query, [headers]', 'Select, filter, group and order a range. Use A or Col1 for its first column. Set headers to 1 to include labels.'],
   FILTER: ['array, include, [if_empty]', 'The rows or columns that meet a condition'],
   FIND: ['find_text, within_text, [start_num]', 'Where a text begins in another, with upper and lower case'],
   FIXED: ['number, [decimals], [no_commas]', 'A rounded number as text'],
