@@ -14,7 +14,10 @@ it('D12 pastes independent Marimekko weights without losing the totals draft or 
     const { boss, shared } = await site.found(), auth = await agentOf(boss), http = overHttp(auth, site.address).caller
     const id = idIn(await boss.do('create', { type: 'deck', title: 'Shares', in: shared }))
     await http.edit(id, [{ edit: 'addSlide', layout: 'Blank', where: 'end' }])
-    const xml = async () => OfficePackage.open(await given(boss, id)).text('ppt/slides/slide1.xml') ?? ''
+    const xml = async () => {
+      const pack = OfficePackage.open(await given(boss, id))
+      return pack.text(pack.paths.find((path) => /^ppt\/slides\/[^/]+\.xml$/.test(path)) ?? '') ?? ''
+    }
     const { page } = await site.as(boss, `/files/${id}`)
     await page.getByRole('button', { name: 'Chart', exact: true }).first().click({ timeout: 8000 })
     const dialog = page.getByRole('dialog', { name: 'Add a chart' })
