@@ -16,7 +16,7 @@ import { tableById, tableNamed } from '../../changing/table-shape.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locateCell } from '../../changing/where.ts'
 import { type Write, Writes } from '../../changing/writes.ts'
-import { whyNotWrite, writeReasons } from '../../changing/writing.ts'
+import { whyProtected, whyNotWrite, writeReasons } from '../../changing/writing.ts'
 import { areaIn, boxIn, contains, crosses } from '../../model/boxes.ts'
 import type { Area, Scalar } from '../../model/cell.ts'
 import { SheetId, type ColumnKey } from '../../model/ids.ts'
@@ -62,6 +62,8 @@ const linkedTo = (book: WorkbookReader, sheet: SheetId, area: Area) => book.shee
 function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes, plot }: Change) {
   const sheet = book.sheet(id), area = old?.area ?? next?.area
   if (sheet === undefined || area === undefined) return missing('The destination')
+  const denied = whyProtected(sheet, 'pivotTables', 'changing pivot tables')
+  if (denied !== undefined) return refuse(denied.reason, denied.message)
   if (!same(old, atAnchor(sheet, area))) return refuse('changed_since', 'Read the changed pivot before editing it')
   if (plot !== undefined) {
     const why = whyNotFollowed(book, [plot])
