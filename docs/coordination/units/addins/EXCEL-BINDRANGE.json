@@ -1,0 +1,88 @@
+{
+  "id": "EXCEL-BINDRANGE",
+  "specification": "docs/coordination/units/addins/EXCEL-BINDRANGE.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "dc2d6a1ed201467a2f6af1f32062ae8b981eaacd5c0805b360660c4adfbd8d08"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "383db8dd827506c2c98b52752cf5728506bbdeeb46f8852b7a5c86837e40b250"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "c77dd3282424425737fe0281e275e7497b150d09b1c206a5b36cf675bdd623d9"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "f6cc303a880d23ebae6ccbac72310020f6b99b067bffd55bdf0133d59fa9f870"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "18d2bdd264a6e94c62445a93e5e7440a9a252d59850042afad1d9b39b974071e"
+    },
+    {
+      "path": "packages/office-addins/src/model/native-chart.ts",
+      "digest": "e27f77ad982bf725875949bf6f03e5d6aebf39cbef74ba4dcbd4aeded370f601"
+    },
+    {
+      "path": "packages/office-addins/src/model/source.ts",
+      "digest": "1e875e86ec08915d2d0925d452f3dd1199fa0fb9b5a24d9c800176b708956495"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
+      "digest": "08d9438aa0a24a2b8a91e2dd07ead908255b4679398e78e99ce89db061401ec9",
+      "covers": [
+        "behavior",
+        "discover",
+        "permissions",
+        "retry"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Excel local command for EXCEL-BINDRANGE"
+  ],
+  "limitations": [
+    "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",
+  "redProof": {
+    "id": "EXCEL-BINDRANGE",
+    "kind": "red",
+    "build": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(14) } to match object { editChoices: ArrayContaining{…} }",
+    "expected": "editChoices: ArrayContaining",
+    "fixture": "Excel local command for EXCEL-BINDRANGE",
+    "run": "commands-red"
+  },
+  "redHistory": [
+    {
+      "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+      "assertion": "Missing one-use edit choices."
+    }
+  ],
+  "red": {
+    "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(14) } to match object { editChoices: ArrayContaining{…} }",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "L01 binds the reviewed Excel source and detaches only that approved definition [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH]"
+  }
+}

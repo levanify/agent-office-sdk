@@ -5,15 +5,15 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "595d6b635f4b497553d7a4b67464b13a1a34ba7fbf9feb01d38da6079d43d9d3"
+      "digest": "dc2d6a1ed201467a2f6af1f32062ae8b981eaacd5c0805b360660c4adfbd8d08"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "9d68c63e4f6bd0dda896668ac89f87aa0bb9674930d3c652c60cb723132d1313"
+      "digest": "c77dd3282424425737fe0281e275e7497b150d09b1c206a5b36cf675bdd623d9"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "c026d5d2c1d49eac2ec49bc8e2293bd4a46f691863b12312adb8bc3b85fbab28"
+      "digest": "b7a8c7546605e1bb5f1bdce18885e086c227c6f65d9da6810e46eec41102256d"
     }
   ],
   "tests": [

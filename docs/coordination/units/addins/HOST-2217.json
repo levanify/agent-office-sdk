@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "bc3cda57da5073634b95725d9e89339f8219ad3ca40f716bb585205cdb79e2fc"
+      "digest": "f6cc303a880d23ebae6ccbac72310020f6b99b067bffd55bdf0133d59fa9f870"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
