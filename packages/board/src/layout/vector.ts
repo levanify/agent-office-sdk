@@ -1,13 +1,12 @@
 import { segments } from './media.ts'
-import { isRefusal, record, refuse } from '@office/core'
-import { layoutText, plainParagraph, shapePath, type FontBook } from '@office/draw'
+import { isRefusal, refuse } from '@office/core'
+import { shapePath, type FontBook } from '@office/draw'
 import { bytesOfText, element, writeXml, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import { crop, plain, labelLayout } from './pages.ts'
+import type { z } from 'zod'
 import { scene, type BoardReader } from '../model/frame.ts'
 import { routes } from './routes.ts'
 
-const crop = record({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() })
-const plain = Object.freeze({ preset: 'rect', fill: '#ffffff', colour: '#192738', bold: false, italic: false, size: 14 })
 const translated = (x: number, y: number) => 'translate(' + x + ' ' + y + ')'
 
 export function vector(state: BoardReader | undefined, bounds: z.input<typeof crop>, fonts: FontBook) {
@@ -46,8 +45,7 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
     }
     const paths = shape.paths.map(outline => element('path', { d: outline.path, fill, stroke: '#44566c' }))
     const font = { family: 'Arial', bold, italic }
-    const paragraphs = item.label.split(/\r\n?|\n/).map(text => plainParagraph([{ font, colour, size, text }], { align: 'center' }))
-    const layout = layoutText(paragraphs, { frame: shape.textFrame, wrap: true, anchor: 'middle' }, fonts)
+    const layout = labelLayout(item.label, font, colour, size, shape.textFrame, fonts)
     for (const problem of layout.notExact) warnings.add(problem)
     const labels = layout.lines.map(({ line, top, laid }) => element('text', {
       x: shape.textFrame.x + shape.textFrame.width / 2, y: top + line.baseline, 'text-anchor': 'middle', 'font-size': size,

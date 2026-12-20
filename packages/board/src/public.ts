@@ -1,3 +1,5 @@
+import { raster, pdf } from './layout/output.ts'
+export type { RasterSpec, RasterTile } from './layout/output.ts'
 import { arrangeFrames } from './edits/frames/arrange-frames.ts'
 import { sheet } from './read/sheet.ts'
 import { bindSheet } from './edits/frames/bind-sheet.ts'
@@ -77,7 +79,7 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
-  history, discussions, mindMap, schedule, sheet,
+  raster, pdf, history, discussions, mindMap, schedule, sheet,
   offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
   resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
   media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),
