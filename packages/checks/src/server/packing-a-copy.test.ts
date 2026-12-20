@@ -1,9 +1,11 @@
 import { execFile } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { saying } from './test-office.ts'
 
 const real = fileURLToPath(new URL('../../../../', import.meta.url)), names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react'] as const
@@ -48,5 +50,26 @@ describe('packing a copy of the repository', () => {
   }, 120_000)
   it('V01 goes on from there when every file is its own, also with the libraries in another place', async () => {
     expect(await packsAndWrites()).toEqual({ code: 1, text: saying('The app is not built yet'), wrote: false })
+  }, 120_000)
+  it('V01 ships the MIT license and separate third-party notices in every SDK archive [cap:WORK-H4]', async () => {
+    const root = await copy('licensed'), license = await readFile(join(real, 'LICENSE'), 'utf8')
+    await writeFile(join(root, 'LICENSE'), license)
+    for (const name of names) {
+      const at = join(root, 'packages', name)
+      await writeFile(join(at, 'package.json'), JSON.stringify({ name: '@office/' + name, exports: { '.': './src/public.ts' }, dependencies: {} }))
+      await writeFile(join(at, 'README.md'), name)
+    }
+    for (const path of ['app/dist/assets', 'packages/server/migrations', 'packages/draw/fonts', 'packages/draw/src/fonts']) await mkdir(join(root, path), { recursive: true })
+    await writeFile(join(root, 'packages/draw/fonts/LICENCES.txt'), 'Sample font notice')
+    for (const path of ['app/dist/index.html', 'app/dist/in-chat.html', 'packages/draw/src/fonts/font-face.ts']) await writeFile(join(root, path), '')
+    expect(await packs(root)).toEqual({ code: undefined, text: '' })
+    const archives = join(root, 'packaging/dist/archives'), files = await readdir(archives)
+    expect(files).toHaveLength(names.length)
+    for (const file of files) {
+      const entry = async (path: string): Promise<string> => (await promisify(execFile)('tar', ['-xOf', join(archives, file), 'package/' + path])).stdout
+      expect(z.object({ license: z.string() }).parse(JSON.parse(await entry('package.json'))).license).toBe('MIT')
+      expect(await entry('LICENSE')).toBe(license)
+      expect(await entry('THIRD-PARTY-LICENCES.txt')).toContain('Sample font notice')
+    }
   }, 120_000)
 })
