@@ -49,6 +49,8 @@ import { offset } from '../formulas/lookup/offset.ts'
 import { row } from '../formulas/lookup/row.ts'
 import { transpose } from '../formulas/lookup/transpose.ts'
 import { vlookup } from '../formulas/lookup/vlookup.ts'
+import { combin } from '../formulas/maths/combin.ts'
+import { combina } from '../formulas/maths/combina.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -246,6 +248,8 @@ const functions: readonly SheetFunction[] = [
   row,
   transpose,
   vlookup,
+  combin,
+  combina,
   abs,
   mround,
   round,
