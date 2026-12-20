@@ -8,10 +8,10 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(Object.entries({
   'command-parents.json': '9a22e8a2a879031a96a757ccfb20efa0da7774f513c0aa046a811e0bba5e0986',
-  'native-history.json': 'fa1d77bbd5ead1ca9ed313667db50707025d0acddd77e6d02fb91965cd8e7f86',
-  'case-history.json': '28020701afcd62850bf491ba95cd2212fcfb65b7031dd180ba3679ff41cf5041',
+  'native-history.json': '92547cd7f7393e328a6f4b3dfd4b620018ad1184e06eee65fd88e3e0decd7589',
+  'case-history.json': '12e7cb3fc3bb1f51d6bca1b34a7701b0a6f07f90c7130477a690739b069bbd70',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': '95f93b32972e72122173a307f456fe6b79d45fff91dfd2ab07bfef5a6eed83c1',
+  'specifications.json': 'e72629a5d9cf1087cba44186db90b0ba7f6f32ed01c4ec8cdf757bb61bd13706',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',
@@ -28,7 +28,11 @@ const identity = z.string().regex(/^[A-Z][A-Z0-9_-]+$/)
 export const specification = z.strictObject({
   id: identity, parents: z.array(identity), family: z.enum(['Benchmark', 'Additional', 'Extension', 'Shared', 'Work', 'Formula', 'Plot', 'Chart', 'Chat', 'Lifecycle', 'Command', 'Route', 'Office', 'Reliability']),
   operation: words, purpose: words, inputs: words, outputs: words, acceptance: words, route: z.enum(['edit', 'fetch', 'job', 'session', 'governed']), lines: z.array(z.int().positive()),
-})
+}).refine((entry) => {
+  if (entry.family !== 'Route') return true
+  if (entry.id === 'ROUTE-ALL') return entry.route === 'fetch'
+  return entry.id === 'ROUTE-' + entry.route.toUpperCase()
+}, 'Use the policy matching the operation in the route contract')
 const policies = {
   edit: 'Resolve stable targets on the read revision. Apply atomically with an inverse. Refuse stale dependencies, retry once per change ID and verify redo after reconnect.',
   fetch: 'Read a single authorized revision through the last page. Preserve ordering and revision, refuse invalid cursors and never modify history.',
@@ -56,7 +60,7 @@ export async function scopeAt(repository: string) {
     operations.add(entry.operation)
     for (const line of entry.lines) if ((lines[line - 1]?.trim() ?? '') === '') throw new Error(entry.id + ' bad plan reference ' + String(line))
     const required = surface.options.filter((name) => {
-      if (name === 'undo' || name === 'redo') return entry.route !== 'fetch'
+      if (name === 'undo' || name === 'redo') return entry.route !== 'fetch' || entry.family === 'Route'
       if (name === 'native') return !['Reliability', 'Route'].includes(entry.family)
       return true
     })

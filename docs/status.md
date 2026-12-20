@@ -6,7 +6,9 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Th
 
 ## Expanded verification
 
-The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. At local revision `7d884261` the factory checked 1,447 registered items with zero structural errors. There are 669 partial claims, including 73 roadmap IDs, and 778 unassessed items. All are on hold. The expanded release needs complete workflows and independent evidence for each applicable surface.
+The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. At local revision `aa169d21` the factory checked all 1,447 specifications with zero structural errors. There are 727 partial claims, including 374 formula names and 73 of the 406 product rows. No expanded capability has cleared all release gates.
+
+At `c154ce95` the full run passed 7,066 of 7,067 tests in 634 files. The spreadsheet catalog exceeded its limit and the K21 rules check excluded the real Office build configuration. Both now pass focused checks. Full verification of the integrated changes is pending.
 
 The earlier full run at `8f3b81ed` passed 6,908 of 6,910 tests. Both failing server checks passed on focused rerun after the corrections. A full integrated rerun remains necessary. Earlier package and Office results are historical.
 

@@ -1,9 +1,9 @@
 import { timevalue } from '../formulas/dates/timevalue.ts'
-import { arrayConstrain } from '../formulas/extensions/array-constrain.ts'
-import { flatten } from '../formulas/extensions/flatten.ts'
+import { extensions } from './extensions.ts'
 import { finance } from './finance.ts'
 import { getpivotdata } from '../formulas/lookup/getpivotdata.ts'
 import { query } from '../formulas/lookup/query.ts'
+import { mathAggregates } from './math-aggregates.ts'
 import { engineering } from './engineering.ts'
 import type { SheetFunction } from '../values/define-function.ts'
 import { month } from '../formulas/dates/month.ts'
@@ -49,6 +49,43 @@ import { offset } from '../formulas/lookup/offset.ts'
 import { row } from '../formulas/lookup/row.ts'
 import { transpose } from '../formulas/lookup/transpose.ts'
 import { vlookup } from '../formulas/lookup/vlookup.ts'
+import { combin } from '../formulas/maths/combin.ts'
+import { combina } from '../formulas/maths/combina.ts'
+import { fact } from '../formulas/maths/fact.ts'
+import { factdouble } from '../formulas/maths/factdouble.ts'
+import { permut } from '../formulas/statistics/permut.ts'
+import { permutationa } from '../formulas/statistics/permutationa.ts'
+import { even } from '../formulas/maths/even.ts'
+import { odd } from '../formulas/maths/odd.ts'
+import { ceilingPrecise } from '../formulas/maths/ceiling-precise.ts'
+import { isoCeiling } from '../formulas/maths/iso-ceiling.ts'
+import { floorPrecise } from '../formulas/maths/floor-precise.ts'
+import { radians } from '../formulas/maths/radians.ts'
+import { degrees } from '../formulas/maths/degrees.ts'
+import { sqrtpi } from '../formulas/maths/sqrtpi.ts'
+import { acos } from '../formulas/maths/acos.ts'
+import { asin } from '../formulas/maths/asin.ts'
+import { acot } from '../formulas/maths/acot.ts'
+import { atan } from '../formulas/maths/atan.ts'
+import { atan2 } from '../formulas/maths/atan2.ts'
+import { sinh } from '../formulas/maths/sinh.ts'
+import { cosh } from '../formulas/maths/cosh.ts'
+import { tanh } from '../formulas/maths/tanh.ts'
+import { coth } from '../formulas/maths/coth.ts'
+import { csch } from '../formulas/maths/csch.ts'
+import { sech } from '../formulas/maths/sech.ts'
+import { asinh } from '../formulas/maths/asinh.ts'
+import { acosh } from '../formulas/maths/acosh.ts'
+import { atanh } from '../formulas/maths/atanh.ts'
+import { acoth } from '../formulas/maths/acoth.ts'
+import { sin } from '../formulas/maths/sin.ts'
+import { cos } from '../formulas/maths/cos.ts'
+import { tan } from '../formulas/maths/tan.ts'
+import { cot } from '../formulas/maths/cot.ts'
+import { csc } from '../formulas/maths/csc.ts'
+import { sec } from '../formulas/maths/sec.ts'
+import { roman } from '../formulas/maths/roman.ts'
+import { arabic } from '../formulas/maths/arabic.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -149,6 +186,8 @@ import { take } from '../formulas/lookup/take.ts'
 import { drop } from '../formulas/lookup/drop.ts'
 import { tocol } from '../formulas/lookup/tocol.ts'
 import { torow } from '../formulas/lookup/torow.ts'
+import { mdeterm } from '../formulas/lookup/mdeterm.ts'
+import { munit } from '../formulas/lookup/munit.ts'
 import { mmult } from '../formulas/lookup/mmult.ts'
 import { minverse } from '../formulas/lookup/minverse.ts'
 import { subtotal } from '../formulas/lookup/subtotal.ts'
@@ -246,6 +285,44 @@ const functions: readonly SheetFunction[] = [
   row,
   transpose,
   vlookup,
+  ...mathAggregates,
+  combin,
+  combina,
+  fact,
+  factdouble,
+  permut,
+  permutationa,
+  even,
+  odd,
+  ceilingPrecise,
+  isoCeiling,
+  floorPrecise,
+  radians,
+  degrees,
+  sqrtpi,
+  acos,
+  asin,
+  acot,
+  atan,
+  atan2,
+  sinh,
+  cosh,
+  tanh,
+  coth,
+  csch,
+  sech,
+  asinh,
+  acosh,
+  atanh,
+  acoth,
+  sin,
+  cos,
+  tan,
+  cot,
+  csc,
+  sec,
+  roman,
+  arabic,
   abs,
   mround,
   round,
@@ -311,7 +388,7 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, arrayConstrain, flatten, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, ...extensions, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,

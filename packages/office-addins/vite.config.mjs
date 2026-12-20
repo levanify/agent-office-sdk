@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
 
-export default defineConfig(({ isPreview }) => ({
+export default ({ isPreview }) => ({
   plugins: [{
     name: 'office-development-manifests',
     generateBundle() {
@@ -16,4 +15,4 @@ export default defineConfig(({ isPreview }) => ({
     strictPort: true,
     https: isPreview ? { cert: readFileSync(process.env.OFFICE_PREVIEW_CERT), key: readFileSync(process.env.OFFICE_PREVIEW_KEY) } : undefined,
   },
-}))
+})

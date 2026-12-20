@@ -1,0 +1,11 @@
+{
+  "id": "FN-ISO_CEILING",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]",
+  "expected": "ISO.CEILING(-4.3): expected null to be -4 // Object.is equality",
+  "actual": "AssertionError: ISO.CEILING(-4.3): expected null to be -4 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]"
+}

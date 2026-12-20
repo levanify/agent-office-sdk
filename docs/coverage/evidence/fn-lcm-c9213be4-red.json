@@ -1,0 +1,11 @@
+{
+  "id": "FN-LCM",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
+  "expected": "LCM(0): expected null to be +0 // Object.is equality",
+  "actual": "AssertionError: LCM(0): expected null to be +0 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]"
+}

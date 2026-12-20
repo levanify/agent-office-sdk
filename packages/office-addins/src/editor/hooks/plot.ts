@@ -42,10 +42,11 @@ export function previews(life: Lifetime, compose: ExcelPane['compose']) {
   const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
   if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
   let source: Selection | undefined
+  let address: string | undefined
   let data: readonly (readonly unknown[])[] = []
   const draw = () => {
     const ranked = kind.value === 'CP04'
-    options.show(ranked)
+    options.show(ranked && source !== undefined)
     const bridge = kind.value === 'bridge' || kind.value === 'reverse'
     if (anchor.parentElement) anchor.parentElement.hidden = !bridge
     if (kind.value === '' || data.length === 0) {
@@ -66,9 +67,12 @@ export function previews(life: Lifetime, compose: ExcelPane['compose']) {
   life.listen<HTMLElementEventMap, 'change'>(kind, 'change', () => { panel.reset(); draw() })
   life.listen<HTMLElementEventMap, 'input'>(anchor, 'input', draw)
   return (snapshot?: Selection) => {
-    panel.reset()
+    const next = snapshot && JSON.stringify([snapshot.sheetId, snapshot.row, snapshot.column])
+    const keep = kind.value === 'CP04' && address !== undefined && (!snapshot || next === address)
+    if (snapshot) address = next
+    panel.reset(keep)
     source = snapshot
-    options.fields(snapshot)
+    options.fields(snapshot, keep)
     data = snapshot?.rows.map((row) => row.map((cell) => cell.kind === 'error' ? null : cell.value)) ?? []
     kind.disabled = !snapshot
     draw()

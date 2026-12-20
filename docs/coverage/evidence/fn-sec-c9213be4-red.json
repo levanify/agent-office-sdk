@@ -1,0 +1,11 @@
+{
+  "id": "FN-SEC",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares SEC at axes and large radian arguments [cap:FN-SEC]",
+  "expected": "SEC(-134217727): expected null to be -3.40845100856 // Object.is equality",
+  "actual": "AssertionError: SEC(-134217727): expected null to be -3.40845100856 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares SEC at axes and large radian arguments [cap:FN-SEC]"
+}

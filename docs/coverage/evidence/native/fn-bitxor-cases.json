@@ -1,4 +1,4 @@
-{"id":"FN-BITXOR","build":"a188fe4b1550988e521817975f088de3b1d83129",
+{"id":"FN-BITXOR","build":"deb1e4e789397335598e617a88eb268bf3548ece",
 "rows":[
 {"fixture":"bits","input":"c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d","saved":"d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2","at":"C39","operation":"BITXOR(0,0)","expected":0,"actual":0},
 {"fixture":"bits","input":"c01be96a53991ac88574200b961ddc9d5fcbb86c33157a4d8c09f805e79a8b5d","saved":"d3755af3e06d8d52d341ad63e2b77dcfa00d491d2ae2f6497be79bf71d2858e2","at":"C40","operation":"BITXOR(3,5)","expected":6,"actual":6},

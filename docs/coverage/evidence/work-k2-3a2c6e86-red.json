@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "3a2c6e861c23525ed929eac45233001047f5553d",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/served/provider-registration.test.ts --maxWorkers=1",
+  "fixture": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]",
+  "expected": "expected function to throw an error, but it didn't",
+  "actual": "AssertionError: expected function to throw an error, but it didn't",
+  "file": "packages/checks/src/served/provider-registration.test.ts",
+  "title": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]"
+}

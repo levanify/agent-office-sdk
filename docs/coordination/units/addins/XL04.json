@@ -17,11 +17,19 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "9ce3d15c5f56167d1288429b4c86a81ffd6a20f0ae77dc692f6c65e6630fd21f"
+      "digest": "4ba198780a2238e89d5b5d435955218355e025e6fd4e99b61bfe79f72b47cd3d"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "9a1cfdc2e8220ba77f1e5148f6f39bfa35afbd15ef569ce0a062b283e4de1fae"
+      "digest": "ed635ff45525419ee69dc122d48e6c99c43bd0e3506b9a154689bf5cce93e424"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/pareto.ts",
+      "digest": "80101916f1bf55cb9700be1ea54ad6ed8a8b8c1a49210a5b8faf43432d74a0ad"
+    },
+    {
+      "path": "packages/office-addins/src/model/pareto.ts",
+      "digest": "3c9ff089903045b2c5fec69c2893922819b41922e996ca49e50225f175099901"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
@@ -51,20 +59,34 @@
         "isolation",
         "regression"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/retention.test.ts",
+      "title": "H07 preserves a ranked highlight by key on refresh but clears it on sheet replacement [cap:HOST-2243] [cap:XL04]",
+      "digest": "5167453b133acc776956af05b53828f0f722cfea961b541e447248f6cbeef73a",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
+        "isolation"
+      ]
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Isolated Chrome with synthetic PC host, Enter selects East, apply style changes fill to #654321. Undo, redo and reset leave source value 30 unchanged.",
-    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "Built Pareto pane in Chrome. Changing A from 3 to 12 moved the highlighted bar to the first rank. Undo and redo worked and replacing the worksheet cleared the highlight."
   ],
   "limitations": [
-    "Pane-only styling resets on source reload and preview type change. No saved formatting model or native or transport parity."
+    "Pareto mark history follows stable keys on same-anchor refresh only. Other changes reset this local styling. No saved formatting model or native or transport parity."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
@@ -86,6 +108,10 @@
     {
       "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
       "assertion": "Expected one selectable East mark in the bridge. Found none."
+    },
+    {
+      "commit": "afb7d9a759e97c6c119ddefc81af9eb94a007e24",
+      "assertion": "Refreshing a Pareto selection reset New to Original."
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",

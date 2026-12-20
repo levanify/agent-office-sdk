@@ -1,0 +1,105 @@
+{
+  "id": "WORK-F1",
+  "specification": "docs/coordination/units/sheets/WORK-F1.md",
+  "specificationDigest": "1bcdffd5bfa1bda82906a139244333de9ba1a5f36063ddbbee474bf395b419cc",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/formula-tree.ts",
+      "digest": "9b05677a4460e59e9bfcc4c9e7e7eadf7735ca062c60abc5caec0f14373746a9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/finite-literals.test.ts",
+      "title": "N09 catches an overflowing numeric token before arithmetic [cap:WORK-F1]",
+      "digest": "c7d4ff163a651c4ad54a17785a6651e352016ac703b68603c5e20224df9393a6",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/finite-literals.test.ts",
+      "title": "N12 keeps overflowing array constants local to their elements [cap:WORK-F1]",
+      "digest": "c7d4ff163a651c4ad54a17785a6651e352016ac703b68603c5e20224df9393a6",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/finite-literals.test.ts",
+      "title": "N05 rejects an unbounded permutation length before iteration [cap:WORK-F1] [cap:FN-PERMUTATIONA]",
+      "digest": "c7d4ff163a651c4ad54a17785a6651e352016ac703b68603c5e20224df9393a6",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/finite-formula.test.ts",
+      "title": "N09 keeps a recoverable numerical error across XLSX edits [cap:WORK-F1]",
+      "digest": "8357401b1dca97c04fc43da1261ce226f39212c06bd78b133518eaf0f37070e1",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "persist",
+        "import",
+        "export"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "9f4d2c735c4a6eea43df771e190d5d4db61ad979",
+    "file": "packages/sheet/src/calculator/finite-literals.test.ts",
+    "title": "N09 catches an overflowing numeric token before arithmetic [cap:WORK-F1]",
+    "assertion": "expected '#NUM!' to be 17"
+  },
+  "sdkRed": {
+    "commit": "95f57f5bd3ec7e0643e79d7e432038fe6068d7cb",
+    "file": "packages/checks/src/server/finite-formula.test.ts",
+    "title": "N09 keeps a recoverable numerical error across XLSX edits [cap:WORK-F1]",
+    "assertion": "expected [ +0, +0 ] to deeply equal [ 5, '#NUM!' ]"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "3 failing engine cases and 1 failing SDK case, then all 4 passed unchanged."
+  ],
+  "artifacts": [
+    "1E999 previously reached arithmetic as infinity. Division silently yielded zero. The public SDK now reopens [5, #NUM!] and a precedent change yields [7, #NUM!]. One undo and redo restore those pairs. A mixed array keeps the valid element."
+  ],
+  "logs": [
+    ".local/evidence/finite-all-red.log",
+    ".local/evidence/finite-green.log"
+  ],
+  "limitations": [
+    "Only literal overflow handling. Full WORK-F1, external authoring of oversized literals, performance, integrated and native checks remain pending."
+  ],
+  "dependencies": [
+    "N03",
+    "N09",
+    "N12",
+    "FN-PERMUTATIONA"
+  ],
+  "next": "Main to link partial coverage and run integrated checks. Continue with the remaining calculation workflows.",
+  "implementationBuild": "f2a79087c2122b1fa39d37562771c7ecdd3824a8",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  }
+}
