@@ -253,7 +253,7 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "a4e1bdf96bd37c4e9c1e7346b0d10c2574922a28c06db83b83e46652fdd80d35"
+      "digest": "1363f6b406e6115ec2bc78f0fe405e52cf7c61fe8f8f324d253fa5249f402ae7"
     },
     {
       "path": "packages/table/src/read/cards.ts",
@@ -310,7 +310,7 @@
   "redCommit": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "a1c4c265a1c55598f342df5d03a80cd7b822ab9b",
+    "build": "83e8a15fde24ced87a73e7a24136936ac15e6c82",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",

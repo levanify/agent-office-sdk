@@ -165,11 +165,11 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "9c1ae98f3e6557ef564e0b70d5645db1985db0a52451b12042104085199ed308"
+      "digest": "0d7935e46d19fcbe102babcd9f2f6b71676b6e12380862c59b0afef4537c6fff"
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "a4e1bdf96bd37c4e9c1e7346b0d10c2574922a28c06db83b83e46652fdd80d35"
+      "digest": "1363f6b406e6115ec2bc78f0fe405e52cf7c61fe8f8f324d253fa5249f402ae7"
     },
     {
       "path": "packages/table/src/read/app.ts",
@@ -190,6 +190,10 @@
     {
       "path": "packages/table/src/read/dashboard.ts",
       "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
+    },
+    {
+      "path": "packages/table/src/read/delivery.ts",
+      "digest": "d3c41bdd02851f4fb0882b51d94587d08355c5d26cf95036a9cc1397b331073e"
     },
     {
       "path": "packages/table/src/read/grid.ts",
@@ -228,12 +232,16 @@
       "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
     },
     {
+      "path": "packages/table/src/read/transform.ts",
+      "digest": "366b098c3bd97b638156d11f400f10af5942585f2b3a131531f10094b09616fb"
+    },
+    {
       "path": "packages/table/src/read/view-host.ts",
       "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
     },
     {
       "path": "packages/table/src/read/workflow.ts",
-      "digest": "236c2c38a0914569a84b13ad0a803acd2ef850545b2fef1630c8ee5ee15ad0ac"
+      "digest": "761d792a5a9969d582dd50bd7619b5af677c53d56445cac74bddf7b781913850"
     }
   ],
   "tests": [
@@ -267,7 +275,7 @@
   "redCommit": "4cd5663410feebdf74c0473952ee5037229e9c75",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "a1c4c265a1c55598f342df5d03a80cd7b822ab9b",
+    "build": "83e8a15fde24ced87a73e7a24136936ac15e6c82",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
