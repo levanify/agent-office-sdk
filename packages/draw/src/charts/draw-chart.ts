@@ -6,6 +6,7 @@ import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
 import { seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
+import { chartTargets, type ChartTarget } from './chart-targets.ts'
 import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
 import { drawBars, type Drawn } from './draw-bars.ts'
 import { LabelPainter } from './draw-data-labels.ts'
@@ -21,7 +22,8 @@ import { clipped, manual, manualFrame, SpacePlanner, type PlotSpace, type Side }
 import { blanksOf, dotAt, numberAt, type Blanks } from './chart-scales.ts'
 import type { ChartTheme } from './theme-colours.ts'
 
-export interface DrawnChart { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
+export { chartTargetAt, type ChartTarget } from './chart-targets.ts'
+export interface DrawnChart { readonly targets: readonly ChartTarget[]; readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
 const widestEdge = 6, tightest = 12
 interface Pens { readonly words: ChartWords; readonly looks: LookPainter; readonly labels: LabelPainter }
 
@@ -55,19 +57,19 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     return ready === undefined ? [] : labels.draw(ready)
   })
 }
-function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly Instruction[] {
+function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): Pick<DrawnChart, 'instructions' | 'targets'> {
   const { spec } = chart, { plot, table } = spec, { words, looks, labels } = pens
   if (plot.kind === 'pie' || plot.kind === 'rings') {
     const given = manualFrame(spec.layout, whole), drawn = drawRound(plot, spec.from1904, given ?? { x: area.x + 4, y: area.y + 4, width: Math.max(10, area.width - 8), height: Math.max(10, area.height - 8) }, given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner', looks, labels)
-    return [...drawn.instructions, ...drawn.labels]
+    return { instructions: [...drawn.instructions, ...drawn.labels], targets: chartTargets(spec, [drawn], area) }
   }
   const below = table === undefined ? undefined : tableFor(spec, table, words, looks, whole.width), space = new SpacePlanner(spec, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0), { first, second, frame } = space, inside = rectangle(frame.x, frame.y, frame.width, frame.height)
   const blanks = blanksOf(spec), groups = plot.kind === 'axes' ? drawGroups(plot, space, pens, blanks) : [], axes = [first.x, first.y, ...(second === undefined ? [] : [second.x, second.y])]
   const list = plot.kind === 'dots' ? [drawDots(plot, space, first, looks, blanks)] : groups.map((g) => g.drawn), above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (group.kind === 'line' ? [drawn] : [])), under = list.filter((d) => !above.includes(d))
-  return [
+  return { targets: chartTargets(spec, [...under, ...above], frame), instructions: [
     ...looks.shape(inside, frame, spec.plotLook, {}), ...axes.flatMap((a) => drawGrid(a, space, looks)), ...clipped(frame, [...under.flatMap((d) => d.instructions), ...trendsOf(plot, space, blanks).flatMap((t) => drawTrends(t, looks, space))]),
     ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...(plot.kind === 'dots' && plot.sized ? clipped(whole, above.flatMap((d) => d.instructions), 0) : above.flatMap((d) => d.instructions)), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
-  ]
+  ] }
 }
 function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trended[] {
   if (plot.kind === 'pie' || plot.kind === 'rings') return []
@@ -81,7 +83,7 @@ const inked = (name: string, shade: readonly Element[] = []): Element => element
 const unsaidOnSheets = (): Element => element('c:spPr', {}, [inked('bg1'), element('a:ln', { w: 9_525 }, [inked('tx1', [element('a:tint', { val: 75_000 })])])])
 export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: ChartTheme, on: 'sheet' | 'page' = 'page'): DrawnChart {
   const { spec } = chart, words = new ChartWords(fonts, theme, spec.words), looks = new LookPainter(theme), pens: Pens = { words, looks, labels: new LabelPainter(words, looks, frame, spec.from1904) }, out: Instruction[] = [...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, spec.look ?? (on === 'sheet' ? unsaidOnSheets() : undefined), {})]
-  if (frame.width < tightest || frame.height < tightest) return { instructions: out, notExact: [] }
+  if (frame.width < tightest || frame.height < tightest) return { instructions: out, targets: [], notExact: [] }
   const edge = Math.min(widestEdge, frame.width / 8, frame.height / 8)
   const title = titleOf(spec), top = title === undefined ? undefined : drawTitle(title, frame, pens, spec.words !== undefined), start = top === undefined ? edge : Math.min(top.below, frame.height * 0.5)
   let area = { x: frame.x + edge, y: frame.y + start, width: frame.width - 2 * edge, height: frame.height - start - edge }
@@ -92,7 +94,8 @@ export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: Ch
     const w = Math.min(legend.width + 8, area.width * 0.6), h = Math.min(legend.height + 6, area.height * 0.6)
     if (spec.legend?.overlay !== true) area = side === 'left' ? { ...area, x: area.x + w, width: area.width - w } : side === 'right' || side === 'corner' ? { ...area, width: area.width - w } : side === 'top' ? { ...area, y: area.y + h, height: area.height - h } : { ...area, height: area.height - h }
   }
-  out.push(...drawPlot(chart, frame, area, pens), ...after, ...(top?.instructions ?? []))
+  const { instructions, targets } = drawPlot(chart, frame, area, pens)
+  out.push(...instructions, ...after, ...(top?.instructions ?? []))
   if (spec.keptOutside.some((e) => e.name === 'c:userShapes')) looks.note('Drawings on top of a chart are left out')
-  return { instructions: out, notExact: [...words.notes, ...looks.notes] }
+  return { instructions: out, targets, notExact: [...words.notes, ...looks.notes] }
 }

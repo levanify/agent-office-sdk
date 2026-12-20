@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { RawEdit } from '@office/core'
+import type { ChartTarget } from '../../charts/chart-targets.ts'
 import { plainChartKinds } from '../../charts/change-kind.ts'
 import { Colours } from '../colours.tsx'
 import { Amount, Chosen, Empty, Part, Tick, Written } from '../panel-fields.tsx'
@@ -12,7 +13,7 @@ import { chartKindNames } from './chart-kinds.data.ts'
 import { FinancePart } from './finance-part.tsx'
 import { MarkPart, SeriesPart } from './series-part.tsx'
 
-export interface Charted { readonly facts: ChartFacts; readonly chart: string; readonly off: boolean; readonly theme: readonly ChartInk[]; readonly send: (edits: readonly RawEdit[], says: string) => boolean }
+export interface Charted { readonly picked?: ChartTarget | undefined; readonly facts: ChartFacts; readonly chart: string; readonly off: boolean; readonly theme: readonly ChartInk[]; readonly send: (edits: readonly RawEdit[], says: string) => boolean }
 const legends = [{ value: 'none', says: 'None' }, { value: 'right', says: 'Right' }, { value: 'left', says: 'Left' }, { value: 'top', says: 'Top' }, { value: 'bottom', says: 'Bottom' }, { value: 'corner', says: 'Corner' }] as const
 const blanks = [{ value: 'gap', says: 'A gap' }, { value: 'zero', says: 'Zero' }, { value: 'joined', says: 'A line across' }] as const
 const contents = [{ value: 'none', says: 'None' }, { value: 'value', says: 'Numbers' }, { value: 'percent', says: 'Percent' }, { value: 'category', says: 'Labels' }, { value: 'series', says: 'Names' }] as const
@@ -41,12 +42,15 @@ function Look({ facts, chart, off, theme, send }: Charted): ReactNode {
 }
 export interface ChartPanelGiven extends Charted { readonly numbers?: ReactNode; readonly source?: ReactNode }
 export function ChartPanel({ numbers, source, ...given }: ChartPanelGiven): ReactNode {
-  const { facts, chart, off, send } = given
+  const { facts, chart, off, send, picked } = given
   if (!facts.editable) return <Empty>{facts.why} It is kept as it is</Empty>
+  const key = `${chart} ${picked?.series} ${picked?.point} ${picked?.seriesId} ${picked?.key}`
+  const mark = <MarkPart key={`${key} mark`} {...given} />
   return <>
+    {picked === undefined ? null : mark}
     <Whole {...given} />
     {numbers ?? <Part title="Numbers">{facts.linked ? <p className="ao-quiet">These numbers come from a spreadsheet. Typing here ends that link</p> : null}<ChartGrid key={`${chart} ${facts.grid.heads.length} ${facts.grid.rows.length}`} grid={facts.grid} off={off} onSave={(grid) => send([setChartData(chart, dataOfGrid(grid))], 'Change the numbers of a chart')} />{source}</Part>}
-    <FinancePart {...given} /><SeriesPart key={`${chart} series`} {...given} /><MarkPart key={`${chart} mark`} {...given} />
+    <FinancePart {...given} /><SeriesPart key={`${key} series`} {...given} />{picked === undefined ? mark : null}
     {axisNames.map((name) => { const axis = facts.axes[name]; return axis === undefined ? null : <AxisPart key={name} {...given} name={name} axis={axis} /> })}
     <Look {...given} />
   </>

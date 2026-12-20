@@ -4,9 +4,10 @@ import { placeholderOf } from '../model/shapes.ts'
 import { spotOfCell } from './chosen-cells.ts'
 import type { DeckView } from './deck-view.ts'
 import { placeNew } from './placing.ts'
+import { chartTargetAt } from '@office/draw'
 import { wordAround } from '@office/draw/editor'
 import { cropHandles, cursorFor, handleAt, handlesOf, type Handle } from './handles.ts'
-import { boxAtPoint, cellAtPoint, choiceFor, shapeAtPoint, shapesWithin, spotOf } from './hit-shape.ts'
+import { insideOf, boxAtPoint, cellAtPoint, choiceFor, shapeAtPoint, shapesWithin, spotOf } from './hit-shape.ts'
 import type { ShapeSpot } from './page-drawings.ts'
 import { dragOf, questionShown } from './states/deck-editor.ts'
 import type { Held, Keys, Point } from './states/dragging.ts'
@@ -125,7 +126,13 @@ export class SlidePointer {
     const hit = shapeAtPoint(page, at, this.#slack(5)) ?? boxAtPoint(page, at)
     if (hit === undefined) return
     if (hit.kind === 'picture') { view.choose([hit.id]); return }
-    if (hit.kind === 'chart') { view.choose([hit.id]); if (view.panel !== 'chart') view.openPanel('chart'); return }
+    if (hit.kind === 'chart') {
+      const { position } = hit, { x, y } = insideOf(position, at)
+      const mark = chartTargetAt(hit.drawn?.targets ?? [], { x: position.flipH ? position.width - x : x, y: position.flipV ? position.height - y : y })
+      view.send({ kind: 'choose', with: { kind: 'shapes', shapes: [hit.id], mark } })
+      if (view.panel !== 'chart') view.openPanel('chart')
+      return
+    }
     const holder = placeholderOf(view.elementOf(hit.id)), type = holder === undefined ? undefined : placeholderType(holder)
     if (type === 'pic' && hit.drawn?.text !== undefined) { view.choose([hit.id]); view.openDialog('picture'); return }
     const cell = cellAtPoint(hit, at)

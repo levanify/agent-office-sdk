@@ -48,7 +48,8 @@ function PlacePart({ view, off }: Open & { readonly off: boolean }): ReactNode {
   </Part>
 }
 export function DrawingPanel({ view }: Open): ReactNode {
+  const picked = usePart(view.followers, 'state', () => view.chartMark)
   const chart = usePart(view.followers, 'state', () => view.drawings.chosen?.drawing.id), off = !usePart(view.followers, 'state', () => view.canEdit), { facts, theme } = useRead(view.host, () => ({ facts: view.drawings.facts, theme: view.drawings.theme }))
   if (chart === undefined) return <Empty>Click a chart or a picture to change it</Empty>
-  return <>{facts === undefined ? null : <ChartPanel facts={facts} chart={chart} off={off} theme={theme} send={(edits, says) => view.edit(edits, says)} numbers={<ChartCells key={chart} view={view} facts={facts} chart={chart} off={off} />} />}<PlacePart key={`${chart} place`} view={view} off={off} /></>
+  return <>{facts === undefined ? null : <ChartPanel picked={picked} facts={facts} chart={chart} off={off} theme={theme} send={(edits, says) => view.edit(edits, says)} numbers={<ChartCells key={chart} view={view} facts={facts} chart={chart} off={off} />} />}<PlacePart key={`${chart} place`} view={view} off={off} /></>
 }

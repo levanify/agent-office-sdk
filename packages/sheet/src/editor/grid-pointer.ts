@@ -1,6 +1,6 @@
 import type { MouseEvent, PointerEvent } from 'react'
 import { pointIn, type Stop } from '@office/draw/editor'
-import type { Frame } from '@office/draw'
+import { chartTargetAt, type Frame } from '@office/draw'
 import { explain } from './explaining.ts'
 import { wholeMerges } from './ground.ts'
 import { buttonFrame, listFrame } from './grid-paint.ts'
@@ -193,7 +193,14 @@ export class GridPointer {
     if (panes === undefined || at.x > panes.width || at.y > panes.height) return
     const hit = hitAt(panes, at.x, at.y), grip = this.#grip(at, hit)
     if (hit.kind === 'cell' && grip.kind === 'fill') { this.#fillToEnd(); return }
-    if (grip.kind === 'object' && view.panel !== 'drawing') view.openPanel('drawing')
+    if (grip.kind === 'object' && hit.kind === 'cell') {
+      const chosen = view.drawings.chosen
+      if (chosen?.drawing.id === grip.id && chosen.drawing.kind === 'chart') {
+        const screen = this.#onScreen(panes, chosen.frame, hit.spot), made = view.measured().metrics.objects.of(chosen.drawing, chosen.frame)
+        if (typeof made !== 'string') view.chooseDrawing(grip.id, chartTargetAt(made.targets ?? [], { x: (at.x - screen.x) / panes.scale, y: (at.y - screen.y) / panes.scale }))
+      }
+      if (view.panel !== 'drawing') view.openPanel('drawing')
+    }
     if (hit.kind === 'cell' && grip.kind !== 'object' && grip.kind !== 'button' && fieldOf(view.state) === undefined) view.typing.typeIn(undefined, 'cell')
     if ((hit.kind === 'row' || hit.kind === 'column') && hit.edge !== undefined && view.canEdit) {
       const of = hit.kind === 'row' ? 'rows' : 'columns', picked = boxOfPick(currentPick(view.state.choice)), many = currentPick(view.state.choice).whole === of

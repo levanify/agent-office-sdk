@@ -27,7 +27,7 @@ function frameOf(shown: Element, groups: readonly Element[], of: string, work: P
   const position = onSlide(readTransform(transform), groups)
   if (table !== undefined) { const drawn = drawTable(table, position.x, position.y, of, work); return { position: { ...position, height: drawn.height }, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: drawn.instructions, ...owned(of) }], cells: drawn.cells } }
   const local = (inside: readonly Instruction[]): readonly Instruction[] => [{ kind: 'group', matrix: matrixOf(position), inside, ...owned(of) }], uri = at(shown, 'a:graphic', 'a:graphicData')?.attributes['uri'] ?? ''
-  if (uri.endsWith('/chart') || uri.endsWith('/chartex')) return { position, instructions: local(drawChartFrame(shown, position, of, work)) }
+  if (uri.endsWith('/chart') || uri.endsWith('/chartex')) { const { instructions, targets } = drawChartFrame(shown, position, of, work); return { position, instructions: local(instructions), targets } }
   const diagram = diagramGroup(shown, work), poster = objectPicture(shown)
   const within = diagram === undefined ? [] : shapesIn(diagram, [...groups, diagram], of, work).flatMap((s) => s.instructions)
   if (within.length > 0) return { position, instructions: within }

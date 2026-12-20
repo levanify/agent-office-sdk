@@ -280,7 +280,8 @@ export class DeckView {
     const { choice, deck } = this, { slides } = deck, here = slides.find((s) => s.id === choice.slide) ?? slides[Math.min(this.#index, slides.length - 1)], at = this.#state.doing.kind === 'writing' ? this.#state.doing.at : undefined
     const there = new Set(here?.id === choice.slide ? this.page?.spots.map((s) => s.id) : []), shapes = choice.shapes.filter((id) => there.has(id)), kept = choice.slides.filter((id) => slides.some((s) => s.id === id)), { cells } = choice
     const still = cells !== undefined && shapes[0] !== undefined && [cells.from, cells.to].every((c) => findPlace(deck, `${choice.slide}/${shapes[0] ?? ''}/${c.row}/${c.column}`)?.cell !== undefined)
-    const next: Choice = { slide: here?.id ?? '', slides: kept.length > 0 && here?.id === choice.slide ? kept : here === undefined ? [] : [here.id], shapes, cells: still ? cells : undefined }, gone = at !== undefined && findPlace(deck, at) === undefined, left = gone ? this.#writing?.leave() : undefined
+    const mark = choice.mark === undefined ? undefined : this.page?.spots.find((spot) => spot.id === shapes[0])?.drawn?.targets?.find((target) => target.seriesId === choice.mark?.seriesId && target.key === choice.mark.key)
+    const next: Choice = { mark, slide: here?.id ?? '', slides: kept.length > 0 && here?.id === choice.slide ? kept : here === undefined ? [] : [here.id], shapes, cells: still ? cells : undefined }, gone = at !== undefined && findPlace(deck, at) === undefined, left = gone ? this.#writing?.leave() : undefined
     this.send({ kind: 'moved', choice: next, writing: gone ? 'gone' : 'stays', message: 'Somebody deleted what you were typing in', text: left?.text ?? '', draft: left?.draft })
     if (left?.text === '') left.draft.cancel()
     this.#index = Math.max(0, slides.findIndex((s) => s.id === next.slide))

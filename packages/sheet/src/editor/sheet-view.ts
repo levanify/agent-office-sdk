@@ -1,7 +1,7 @@
 import { whySelection } from './selection-rules.ts'
 import { PersonalFilters, type PersonalFilter } from './personal-filters.ts'
 import type { Draft, FileHost, RawEdit } from '@office/core'
-import type { FontBook } from '@office/draw'
+import type { ChartTarget, FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, NamesShown, oncePerFrame, onPage, PageFonts, plainMessage, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { rulesBroken } from '../calculator/input-rules.ts'
@@ -74,6 +74,7 @@ export class SheetView {
   #menu: MenuShown | undefined
   #copied: Copied | undefined
   #drawing: string | undefined
+  #mark: ChartTarget | undefined
   #hover: Explained | undefined
   #wish: { readonly x: number; readonly y: number } | undefined
   #here = ''
@@ -115,6 +116,12 @@ export class SheetView {
   get dialog(): DialogName | undefined { return this.#dialog }
   get menu(): MenuShown | undefined { return this.#menu }
   get copied(): Copied | undefined { return this.#copied }
+  get chartMark(): ChartTarget | undefined {
+    const picked = this.#mark, chosen = this.drawings.chosen
+    if (picked === undefined || chosen === undefined) return undefined
+    const object = this.measured().metrics.objects.of(chosen.drawing, chosen.frame)
+    return typeof object === 'string' ? undefined : object.targets?.find((target) => target.seriesId === picked.seriesId && target.key === picked.key)
+  }
   get drawing(): string | undefined { return this.#drawing }
   get hover(): Explained | undefined { return this.#hover }
   get notice(): string | undefined { return this.#notice }
@@ -230,6 +237,7 @@ export class SheetView {
     const id = this.sheetOf(s.sheet).id, at = this.#scroller === undefined ? undefined : scrolledTo(this.#scroller), next = this.#kept.get(this.sheet.id)
     this.#kept.set(id, { zoom: this.#kept.get(id)?.zoom ?? this.sheetOf(s.sheet).parts.view.zoom / 100, choice: fieldOf(s) === undefined ? s.choice : this.#kept.get(id)?.choice ?? s.choice, x: at?.x ?? 0, y: at?.y ?? 0 })
     this.#wish = next === undefined ? { x: 0, y: 0 } : { x: next.x, y: next.y }
+    this.#mark = undefined
     this.#drawing = undefined
   }
   readonly showSheet = (id: string, choice?: Choice): void => {
@@ -355,7 +363,7 @@ export class SheetView {
   readonly openMenu = (menu: MenuAsked | undefined): void => { this.#menu = menu === undefined ? undefined : { ...menu, since: this.begun.since }; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
-  readonly chooseDrawing = (id: string | undefined): void => { if (this.#drawing === id) return; this.#drawing = id; this.followers.tell('state'); this.ask() }
+  readonly chooseDrawing = (id: string | undefined, mark?: ChartTarget): void => { if (this.#drawing === id && this.#mark === mark) return; this.#drawing = id; this.#mark = mark; this.followers.tell('state'); this.ask() }
   readonly explain = (hover: Explained | undefined): void => {
     if (hover === this.#hover || hover !== undefined && this.#hover?.x === hover.x && this.#hover.y === hover.y && this.#hover.old === hover.old && this.#hover.says.join() === hover.says.join()) return
     this.#hover = hover

@@ -1,5 +1,5 @@
 import { addAll } from '../model/extremes.ts'
-import { canDraw, drawChart, drawText, layoutText, nameForAll, openChart, openNewerText, plainParagraph, rectangle, savedNumbersOnly, type Frame, type Instruction } from '@office/draw'
+import { canDraw, drawChart, drawText, layoutText, nameForAll, openChart, openNewerText, plainParagraph, rectangle, savedNumbersOnly, type ChartTarget, type Frame, type Instruction } from '@office/draw'
 import { textOfBytes } from '@office/ooxml'
 import { chartTheme, freshChart, heldChart, oldCells } from '../calculator/chart-cells.ts'
 import { isLoose, type Drawing } from '../model/sheet-parts.ts'
@@ -19,7 +19,7 @@ export function frameOfDrawing({ anchor }: Drawing, { sheet, rows, columns }: Sh
   return { ...from, width: to === undefined ? (anchor.width ?? 0) / unitsPerPoint : to.x - from.x, height: to === undefined ? (anchor.height ?? 0) / unitsPerPoint : to.y - from.y }
 }
 export interface DrawnDrawings { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
-export interface DrawnObject extends DrawnDrawings { readonly readsCells: boolean }
+export interface DrawnObject extends DrawnDrawings { readonly targets?: readonly ChartTarget[]; readonly readsCells: boolean }
 const nameIn = ({ name }: Drawing, otherwise: string): string => (name === '' ? otherwise : nameForAll(name))
 const newerPart = (drawing: Drawing): string | undefined => (drawing.kind === 'kept' ? /<cx:chart [^>]*r:id="chartEx:([^"]+)"/.exec(drawing.kept ?? '')?.[1] : undefined)
 const isChart = (drawing: Drawing): boolean => drawing.kind === 'chart' || newerPart(drawing) !== undefined
@@ -38,8 +38,8 @@ function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): Dr
   if (held === undefined) return 'it is of a newer kind'
   const { files, broken } = freshChart(book, held), opened = openChart(files), name = nameIn(drawing, 'A chart')
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
-  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book), 'sheet'), old = oldCells(book, files)
-  return { readsCells: true, instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
+  const { instructions, notExact, targets } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book), 'sheet'), old = oldCells(book, files)
+  return { readsCells: true, targets, instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
 const isLeftOut = ({ kept }: Drawing): boolean => kept !== undefined && /\shidden="(?:1|true)"/.test(/<xdr:cNvPr [^>]*>/.exec(kept)?.[0] ?? '') && !kept.includes('a14:compatExt')
 export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings {

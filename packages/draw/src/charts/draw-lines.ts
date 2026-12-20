@@ -49,7 +49,7 @@ function drawSeries({ series: s, spots, lined, marked, varied, width }: Wanted, 
     const point = painted.point(p.key, p.row), symbol = symbolOf(point.marker, s.number, marked)
     if (!inside(p)) continue
     symbols.push(...symbolAt(point.marker, symbol, p, point.usual, looks))
-    if (p.silent !== true) marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, symbol === 'none' ? 3 : symbolSize(point.marker) / 2 + 2, place) })
+    if (p.silent !== true) marks.push({ region: { x: p.x, y: p.y, radius: symbol === 'none' ? 4 : Math.max(4, symbolSize(point.marker) / 2) }, series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, symbol === 'none' ? 3 : symbolSize(point.marker) / 2 + 2, place) })
   }
   return { instructions: [...clipped(plot.frame, strokes), ...symbols], marks }
 }
@@ -84,7 +84,7 @@ export function drawAreas(group: Group, plot: PlotSpace, side: Side, looks: Look
       if (typeof part === 'string' || (scale.log && part.to <= 0)) { runs.push([]); continue }
       const top = at(plot, along, scale.place(part.to)), bottom = at(plot, along, stacked ? scale.place(part.from) : side.x.stands)
       runs.at(-1)?.push({ top, bottom })
-      if (!(stacked && blanks.area === 'interpolate' && numberAt(s.values, row) === undefined) && !isError(s.values, row, blanks) && along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
+      if (!(stacked && blanks.area === 'interpolate' && numberAt(s.values, row) === undefined) && !isError(s.values, row, blanks) && along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ region: { x: top.x, y: top.y, radius: 4 }, series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
     }
     for (const run of runs) if (run.length > 0) instructions.push(...looks.shape(outline(run), plot.frame, s.look, { fill: usual }))
   }
@@ -110,7 +110,7 @@ export function drawDots({ series, sized, style, scale: share = 100, varied, kep
       if (p === undefined || size === undefined || size <= 0 || !inFrame(plot)(p)) continue
       const r = (byWidth ? size / most : Math.sqrt(size / most)) * widest / 2, { look, usual } = painted.point(p.key, p.row)
       instructions.push(...looks.shape(circle(p.x, p.y, r), { x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r }, look, { fill: usual }))
-      marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, r, place) })
+      marks.push({ region: { x: p.x, y: p.y, radius: r }, series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, r, place) })
     }
     return { instructions, marks }
   }))

@@ -1,5 +1,6 @@
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
+import type { Sector } from './chart-targets.ts'
 import type { Group } from './chart-spec.ts'
 import { isError, stackOf, type Blanks } from './chart-scales.ts'
 import type { Asked } from './draw-data-labels.ts'
@@ -9,7 +10,7 @@ import { at, type PlotSpace, type Side } from './plot-space.ts'
 import { looksOf } from './point-looks.ts'
 import { themeShade } from './theme-colours.ts'
 
-export interface Mark { readonly series: number; readonly row: number; readonly place: (place: string) => Asked; readonly usual: string }
+export interface Mark { readonly region?: Frame | { readonly x: number; readonly y: number; readonly radius: number; readonly sector?: Sector }; readonly series: number; readonly row: number; readonly place: (place: string) => Asked; readonly usual: string }
 export interface Drawn { readonly instructions: readonly Instruction[]; readonly marks: readonly Mark[] }
 const space = 3, unseen = 1e-6, nothing = { from: 0, to: 0 } as const
 function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolean, place: string): Asked {
@@ -37,7 +38,7 @@ export function drawBars(group: Group, keys: readonly number[], plot: PlotSpace,
       if (joins !== undefined && stacked && before !== undefined) { const p = at(plot, before.along, before.up), q = at(plot, start, to), stroke = strokeOf(joins.children.find((c) => typeof c !== 'string'), looks.theme, { line: themeShade('tx1', looks.theme) }); if (stroke !== undefined) instructions.push({ kind: 'path', path: `M${p.x} ${p.y}L${q.x} ${q.y}`, stroke }) }
       before = { along: start + flipped * wide, up: to }
       if (frame.width > 0 && frame.height > 0) instructions.push(...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, inverted && bar.to < bar.from ? undefined : look, inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual }))
-      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || failed || shows(bar.to))) marks.push({ series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
+      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || failed || shows(bar.to))) marks.push({ region: frame, series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
     }
   }
   return { instructions, marks }

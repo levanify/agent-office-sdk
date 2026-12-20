@@ -1,4 +1,4 @@
-import { drawChart, openChart, openNewerChart, savedNumbersOnly, type Instruction } from '@office/draw'
+import { drawChart, openChart, openNewerChart, savedNumbersOnly, type ChartTarget, type Instruction } from '@office/draw'
 import { at, child, element, elementsOf, everyElement, mapElements, type Element } from '@office/ooxml'
 import { toUnits } from '../model/ids.ts'
 import { pictureOfOldObject } from '../model/old-object.ts'
@@ -13,14 +13,14 @@ function standIn(label: string, why: string, position: ShapePosition, of: string
   work.note(why)
   return labelledFrame(label, localBox(position), paintingFor(work, of))
 }
-export function drawChartFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
+export function drawChartFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): { readonly instructions: readonly Instruction[]; readonly targets: readonly ChartTarget[] } {
   const reference = readReference(chartReference(shown)), tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
   const newer = tree?.name === 'cx:chartSpace', opened = tree === undefined ? { kind: 'kept' as const, why: 'Its file is not there' } : newer ? openNewerChart(tree) : openChart({ xml: tree })
-  if (opened.kind === 'kept') return standIn('Chart', `A chart is not drawn, and a frame stands in its place. ${opened.why}`, position, of, work)
-  const { instructions, notExact } = drawChart(opened.chart, localBox(position), work.cache.fonts, { colours: work.palette.colours, heading: work.fonts.heading, body: work.fonts.body })
+  if (opened.kind === 'kept') return { targets: [], instructions: standIn('Chart', `A chart is not drawn, and a frame stands in its place. ${opened.why}`, position, of, work) }
+  const { instructions, notExact, targets } = drawChart(opened.chart, localBox(position), work.cache.fonts, { colours: work.palette.colours, heading: work.fonts.heading, body: work.fonts.body })
   notExact.forEach(work.note)
   if (newer) work.note(`A chart is of a newer kind. ${savedNumbersOnly}`)
-  return [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }]
+  return { targets, instructions: [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }] }
 }
 function diagramPart(shown: Element, { deck, around }: PageWork): Element | undefined {
   const drawings = (deck.part(around.path)?.relations ?? []).filter((r) => kindOfRelation(r.type) === 'diagramDrawing'), model = readReference(at(shown, 'a:graphic', 'a:graphicData', 'dgm:relIds')?.attributes['r:dm'])

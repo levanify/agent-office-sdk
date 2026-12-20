@@ -15,8 +15,8 @@ const standing = [{ value: 'outside_end', says: 'Outside the end' }, { value: 'i
 const standsFor: Readonly<Record<string, readonly string[]>> = { column: ['outside_end', 'inside_end', 'centre', 'inside_base'], bar: ['outside_end', 'inside_end', 'centre', 'inside_base'], line: ['above', 'below', 'left', 'right', 'centre'], dots: ['above', 'below', 'left', 'right', 'centre'], pie: ['best', 'outside_end', 'inside_end', 'centre'] }
 const automatic = { value: 'auto', says: 'Automatic' } as const
 
-export function SeriesPart({ facts, chart, off, theme, send }: Charted): ReactNode {
-  const [open, setOpen] = useState(0), at = Math.min(open, facts.series.length - 1), one = facts.series[at], { finance } = facts, fixed = finance === 'bridge' || finance === 'football_field', dots = facts.grid.kind === 'dots', plain = !dots && ['column', 'line', 'area'].includes(one?.kind ?? '')
+export function SeriesPart({ picked: initialMark, facts, chart, off, theme, send }: Charted): ReactNode {
+  const [open, setOpen] = useState((initialMark?.series ?? 1) - 1), at = Math.min(open, facts.series.length - 1), one = facts.series[at], { finance } = facts, fixed = finance === 'bridge' || finance === 'football_field', dots = facts.grid.kind === 'dots', plain = !dots && ['column', 'line', 'area'].includes(one?.kind ?? '')
   if (one === undefined) return null
   const n = at + 1, set = (to: Readonly<Record<string, unknown>>, says: string): void => { send([setSeries(chart, n, to)], says) }, stacked = facts.kind.startsWith('stacked') || facts.kind.startsWith('percent') || finance === 'stacked_totals'
   const standFor = (standsFor[dots ? 'dots' : facts.kind === 'pie' ? 'pie' : one.kind] ?? []).filter((p) => !stacked || p !== 'outside_end'), stands = standing.filter((s) => standFor.includes(s.value)), shows = contents.find((c) => one.labels.includes(c.value))?.value ?? 'none'
@@ -37,12 +37,13 @@ export function SeriesPart({ facts, chart, off, theme, send }: Charted): ReactNo
   </Part>
 }
 const mostMarks = 200
-export function MarkPart({ facts, chart, off, theme, send }: Charted): ReactNode {
-  const [series, setSeriesShown] = useState(0), [point, setPoint] = useState(0), round = facts.kind === 'pie' || facts.kind === 'doughnut', { points } = facts, n = Math.min(series, facts.series.length - 1) + 1, at = Math.min(point, points.length - 1) + 1
-  if (points.length === 0 || points.length > mostMarks || facts.series.length === 0) return null
+export function MarkPart({ picked: initialMark, facts, chart, off, theme, send }: Charted): ReactNode {
+  const [series, setSeriesShown] = useState((initialMark?.series ?? 1) - 1), [point, setPoint] = useState((initialMark?.point ?? 1) - 1), round = facts.kind === 'pie' || facts.kind === 'doughnut', n = Math.min(series, facts.series.length - 1) + 1, points = facts.series[n - 1]?.dots ?? facts.points, at = Math.min(point, points.length - 1) + 1
+  if (points.length === 0 || facts.series.length === 0) return null
   const set = (to: Readonly<Record<string, unknown>>, says: string): void => { send([setSeries(chart, n, { points: [{ point: at, ...to }] })], says) }
   return <Part title={round ? 'One slice' : 'One mark'}>
-    <div className="ao-pair">{facts.series.length < 2 ? null : <Chosen says="In" value={String(n)} options={facts.series.map((s, i) => ({ value: String(i + 1), says: s.name }))} onChoose={(value) => { setSeriesShown(Number(value) - 1) }} />}<Chosen says={round ? 'Slice' : 'Mark'} value={String(at)} options={points.map((p, i) => ({ value: String(i + 1), says: p === '' ? `Number ${i + 1}` : p }))} onChoose={(value) => { setPoint(Number(value) - 1) }} /></div>
+    {initialMark?.series === n && initialMark.point === at ? <p className="ao-quiet">{facts.series[n - 1]?.name} · {points[at - 1]} · {initialMark.value} · {initialMark.axis === 'second' ? 'Secondary' : 'Primary'} axis</p> : null}
+    <div className="ao-pair">{facts.series.length < 2 ? null : <Chosen says="In" value={String(n)} options={facts.series.map((s, i) => ({ value: String(i + 1), says: s.name }))} onChoose={(value) => { setSeriesShown(Number(value) - 1) }} />}{points.length > mostMarks ? <Amount key={`${n} point`} says={round ? 'Slice' : 'Mark'} value={at} least={1} most={points.length} off={false} onDone={(value) => { if (Number.isInteger(value)) setPoint(value - 1) }} /> : <Chosen says={round ? 'Slice' : 'Mark'} value={String(at)} options={points.map((p, i) => ({ value: String(i + 1), says: p === '' ? `Number ${i + 1}` : p }))} onChoose={(value) => { setPoint(Number(value) - 1) }} />}</div>
     <div className="ao-row"><span>Colour</span><Colours says={round ? 'Colour of the slice' : 'Colour of the mark'} icon="fill" value={undefined} none="As the series" off={off} theme={theme.map((t) => t.colour)} onChoose={(colour) => { set({ colour: colour === null ? null : chartInkFor(theme, colour) }, 'Colour of one mark') }} /></div>
     <Written key={`${n} ${at}`} says="Its own label" value="" hint="As the series" off={off} onDone={(label) => { if (label.trim() !== '') set({ label }, 'Label of one mark') }} />
     {round ? <Amount key={`${n} ${at} apart`} says="Apart from the rest" unit="%" value={undefined} least={0} most={400} off={off} onDone={(apart) => { set({ apart }, 'Move a slice out') }} /> : null}
