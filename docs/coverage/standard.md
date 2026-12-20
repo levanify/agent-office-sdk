@@ -43,3 +43,24 @@ M04 binds results to the exact clean revision. A requested rerun invalidates the
 Track specification, implementation, automated cases, first failure, integration, native interoperability, measured performance and eligibility independently for each ID. Report partial automated coverage even when every linked test passes, if a required surface lacks a case. Record each missing surface by name. A missing run, a failed or skipped case and a capability with no linked behavior have distinct states. An open descendant must remain visible on each ancestor. A valid receipt by itself cannot qualify a release. The original customer, owner and native gates still apply.
 
 A failed full run must replace a prior local success report. Save the failure status even if Vitest could not write a usable report. Never label the affected build ready. The JSON status file contains the capability IDs, file and case links, available receipt paths and outstanding work. It contains no private inputs.
+
+## Number conversion contracts
+
+Each signed conversion uses the documented input and output width of its own format. Check the following Microsoft specifications alongside the independent calculator fixtures.
+
+- [BIN2OCT](https://support.microsoft.com/en-us/excel/functions/bin2oct-function)
+- [BIN2HEX](https://support.microsoft.com/en-us/excel/functions/bin2hex-function)
+- [BIN2DEC](https://support.microsoft.com/en-us/excel/functions/bin2dec-function)
+- [OCT2BIN](https://support.microsoft.com/en-us/excel/functions/oct2bin-function)
+- [OCT2HEX](https://support.microsoft.com/en-us/excel/functions/oct2hex-function)
+- [OCT2DEC](https://support.microsoft.com/en-us/excel/functions/oct2dec-function)
+- [HEX2BIN](https://support.microsoft.com/en-us/excel/functions/hex2bin-function)
+- [HEX2OCT](https://support.microsoft.com/en-us/excel/functions/hex2oct-function)
+- [HEX2DEC](https://support.microsoft.com/en-us/excel/functions/hex2dec-function)
+- [DEC2BIN](https://support.microsoft.com/en-us/excel/functions/dec2bin-function)
+- [DEC2OCT](https://support.microsoft.com/en-us/excel/functions/dec2oct-function)
+- [DEC2HEX](https://support.microsoft.com/en-us/excel/functions/dec2hex-function)
+- [BASE](https://support.microsoft.com/en-us/excel/functions/base-function)
+- [DECIMAL](https://support.microsoft.com/en-us/excel/functions/decimal-function)
+
+Use the Excel compatibility prefix on BASE and DECIMAL in XLSX. The independent run on 215 valid inputs used a new LibreOffice profile. Invalid widths, boundary errors and text coercion require separate native testing.
