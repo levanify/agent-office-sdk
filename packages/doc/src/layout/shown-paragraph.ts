@@ -29,8 +29,8 @@ const leaders: ReadonlyMap<string, string> = new Map([['dot', '.'], ['hyphen', '
 const alignments = { left: 'left', center: 'center', right: 'right', both: 'justify', distribute: 'distributed' } as const
 export const noteKey = (node: Element): string => `${node.name === 'w:endnoteReference' ? 'e' : 'f'}${node.attributes['w:id'] ?? ''}`
 
-function fieldShown(field: Field, stored: string, { values }: LayoutWork, block: BlockId | undefined): string {
-  if (fieldLocked(field)) return stored
+function fieldShown(field: Field, stored: string, { continuous, values }: LayoutWork, block: BlockId | undefined): string {
+  if (continuous === true || fieldLocked(field)) return stored
   switch (fieldName(field.code)) {
     case 'PAGE': return values.at(block).page
     case 'NUMPAGES': return values.pages()

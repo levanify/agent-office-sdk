@@ -11,7 +11,7 @@ import { sameFeet, type Foot, type NoteArea } from './note-area.ts'
 import type { StripSource } from './strip-source.ts'
 
 export interface Region { readonly columns: readonly { readonly x: number; readonly width: number; readonly filled: Filled }[]; readonly top: number; readonly height: number; readonly line: boolean }
-export interface LaidPage { readonly section: Section; readonly shape: PageShape; readonly top: number; readonly bottom: number; readonly regions: readonly Region[]; readonly number: number; readonly label: string; readonly first: boolean; readonly empty: boolean; readonly limits: readonly string[] }
+export interface LaidPage { readonly continuous?: true; readonly section: Section; readonly shape: PageShape; readonly top: number; readonly bottom: number; readonly regions: readonly Region[]; readonly number: number; readonly label: string; readonly first: boolean; readonly empty: boolean; readonly limits: readonly string[] }
 export interface EdgeRoom { readonly top: number; readonly bottom: number }
 export interface Plan {
   readonly doc: DocReader

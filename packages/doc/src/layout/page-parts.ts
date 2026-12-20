@@ -29,7 +29,7 @@ function frameAround(doc: DocReader, { section, shape }: LaidPage): readonly Ins
 }
 export function drawParts(doc: DocReader, page: LaidPage, { body, notes, header, footer, rules }: PageParts): readonly Instruction[] {
   const edges = [...header, ...footer], all = [...edges, ...body], between = page.regions.flatMap((r) => (r.line ? r.columns.slice(1).map((c, i): Instruction => { const left = r.columns[i], x = ((left?.x ?? 0) + (left?.width ?? 0) + c.x) / 2; return { kind: 'path', path: `M${x} ${r.top}V${r.top + r.height}`, stroke: { colour: '#000000', width: 0.5 } } }) : []))
-  return [...floatsOn(page, all, true), ...drawStrips(edges, 0, 0), ...drawStrips(body, 0, 0), ...between, ...rules.map(({ x, y, width }): Instruction => ({ kind: 'path', path: rectangle(x, y, width, 0.5), fill: { kind: 'solid', colour: '#000000' } })), ...drawStrips(notes, 0, 0), ...frameAround(doc, page), ...floatsOn(page, all, false)]
+  return [...floatsOn(page, all, true), ...drawStrips(edges, 0, 0), ...drawStrips(body, 0, 0), ...between, ...rules.map(({ x, y, width }): Instruction => ({ kind: 'path', path: rectangle(x, y, width, 0.5), fill: { kind: 'solid', colour: '#000000' } })), ...drawStrips(notes, 0, 0), ...(page.continuous === true ? [] : frameAround(doc, page)), ...floatsOn(page, all, false)]
 }
 function addNotes(placed: readonly PlacedStrip[], add: (why: string) => void): void {
   for (const { strip, brokeKeep } of placed) {

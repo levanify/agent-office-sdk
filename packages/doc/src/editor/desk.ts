@@ -14,23 +14,24 @@ export interface Desk {
   readonly height: number
   readonly sharpness: number
 }
-export interface DeskAsk { readonly sizes: readonly Size[]; readonly zoom: number; readonly room: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }; readonly sharpness: number }
+export interface DeskAsk { readonly continuous?: boolean; readonly sizes: readonly Size[]; readonly zoom: number; readonly room: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }; readonly sharpness: number }
 export const pixelsPerPoint = 96 / 72, pageGap = 16, deskEdge = 24
 export const leastZoom = 0.25, mostZoom = 4
 
-export function deskOf({ sizes, zoom, room, sharpness }: DeskAsk): Desk {
+export function deskOf({ sizes, zoom, room, sharpness, continuous }: DeskAsk): Desk {
   const scale = zoom * pixelsPerPoint, whole = (n: number): number => Math.round(n * sharpness) / sharpness, widest = sizes.reduce((most, s) => Math.max(most, s.width), 0) * scale, wide = Math.max(room.width, Math.ceil(widest) + 2 * deskEdge)
+  const gap = continuous === true ? 0 : pageGap
   let top = deskEdge
   const pages = sizes.map(({ width, height }, index): DeskPage => {
-    const at = { index, left: whole((wide - width * scale) / 2), top: whole(top), width: width * scale, height: height * scale }
-    top += height * scale + pageGap
+    const at = { index, left: whole((wide - width * scale) / 2), top: continuous === true ? top : whole(top), width: width * scale, height: height * scale }
+    top += height * scale + gap
     return at
   })
-  return { pages, zoom, scale, wide, high: Math.max(room.height, Math.ceil(top - pageGap + deskEdge)), x: room.x, y: room.y, width: room.width, height: room.height, sharpness }
+  return { pages, zoom, scale, wide, high: Math.max(room.height, Math.ceil(top - gap + deskEdge)), x: room.x, y: room.y, width: room.width, height: room.height, sharpness }
 }
 export function pageAt({ pages }: Pick<Desk, 'pages'>, y: number): number {
   let low = 0, high = pages.length - 1
-  while (low < high) { const middle = (low + high) >> 1, page = pages[middle]; if (page !== undefined && page.top + page.height + pageGap / 2 < y) low = middle + 1; else high = middle }
+  while (low < high) { const middle = (low + high) >> 1, page = pages[middle]; if (page !== undefined && (page.top + page.height + (pages[middle + 1]?.top ?? page.top + page.height)) / 2 <= y) low = middle + 1; else high = middle }
   return low
 }
 export function pagesSeen(desk: Desk): readonly DeskPage[] {

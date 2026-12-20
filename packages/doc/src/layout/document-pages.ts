@@ -51,12 +51,12 @@ class Steps implements PagesInSteps {
   #work: Generator<LaidPage, undefined> | undefined
   #passes = 1
   #places: TextPlaces | undefined
-  constructor(doc: DocReader, fonts: FontBook, before: DocumentPages | undefined, typing: Typing | undefined, hidden?: ReadonlySet<Element>) {
+  constructor(doc: DocReader, fonts: FontBook, before: DocumentPages | undefined, typing: Typing | undefined, hidden?: ReadonlySet<Element>, flowWidth?: number) {
     this.memory = before?.memory.cache.fonts === fonts ? before.memory : newMemory(fonts)
     this.media = doc.media
     this.#version = doc.version
     this.#earlier = before?.seats ?? []
-    this.#run = new LayoutRun(doc, this.memory, typing === undefined ? undefined : typedIn(doc, typing), hidden)
+    this.#run = new LayoutRun(doc, this.memory, typing === undefined ? undefined : typedIn(doc, typing), hidden, flowWidth)
     this.#work = this.#run.pages()
   }
   get done(): boolean { return this.#work === undefined }
@@ -95,7 +95,7 @@ class Steps implements PagesInSteps {
   readonly page = (index: number): PageDrawing | undefined => {
     const seat = this.#seat(index), made = this.parts(index), known = this.#drawn.get(index)
     if (seat === undefined || made === undefined || known?.seat === seat) return known?.drawing
-    const { shape, label, limits } = seat.page, old = this.memory.drawn.get(index), kept = old !== undefined && sameParts(old.parts, made) ? old.drawing : undefined, title = `Page ${label}`
+    const { shape, label, limits } = seat.page, old = this.memory.drawn.get(index), kept = old !== undefined && sameParts(old.parts, made) ? old.drawing : undefined, title = seat.page.continuous === true ? 'Continuous' : `Page ${label}`
     const drawing: PageDrawing = kept?.width === shape.width && kept.height === shape.height && kept.title === title ? kept : { title, width: shape.width, height: shape.height, instructions: drawParts(seat.run.doc, seat.page, made), notExact: [...notExactIn(made), ...limits] }
     this.#drawn.set(index, { seat, drawing })
     this.memory.drawn.keep(index, { parts: made, drawing })
@@ -105,7 +105,7 @@ class Steps implements PagesInSteps {
   get #text(): TextPlaces { return this.#places ??= new TextPlaces(this.seats.map((s) => s.page), this.memory, this.parts) }
   readonly pageOf = (block: BlockId): number | undefined => this.#text.pageOf(block)
   readonly countersAt = (block: BlockId): Whereabouts | undefined => this.#text.countersAt(block)
-  readonly numberOf = (block: BlockId): string | undefined => { const at = this.pageOf(block); return at === undefined ? undefined : this.#seat(at)?.page.label }
+  readonly numberOf = (block: BlockId): string | undefined => { const at = this.pageOf(block); return at === undefined || this.#seat(at)?.page.continuous === true ? undefined : this.#seat(at)?.page.label }
   readonly placeAt = (page: number, x: number, y: number): BlockPlace | undefined => this.#text.placeAt(page, x, y)
   readonly caretAt = (place: BlockPlace, page?: number): BlockCaret | undefined => this.#text.caretAt(place, page)
   readonly lineOf = (place: BlockPlace, page?: number): PageLine | undefined => this.#text.lineOf(place, page)
@@ -116,6 +116,7 @@ class Steps implements PagesInSteps {
   readonly textsOn = (index: number): readonly PageText[] => { const seat = this.#seat(index), parts = this.parts(index); return seat === undefined || parts === undefined ? [] : textsOfPage(seat.page, parts) }
   readonly cellsOn = (index: number): readonly PageCell[] => { const parts = this.parts(index); return parts === undefined ? [] : cellsOfPage(parts) }
 }
+export const flowInSteps = (doc: DocReader, fonts: FontBook, width: number, before?: DocumentPages, typing?: Typing, hidden?: ReadonlySet<Element>): PagesInSteps => new Steps(doc, fonts, before, typing, hidden, width)
 export const layOutInSteps = (doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing, hidden?: ReadonlySet<Element>): PagesInSteps => new Steps(doc, fonts, before, typing, hidden)
 export function documentPages(doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing): DocumentPages {
   const pages = layOutInSteps(doc, fonts, before, typing)

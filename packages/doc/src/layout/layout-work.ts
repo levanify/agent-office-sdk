@@ -49,6 +49,7 @@ export interface FilledPage { readonly columns: readonly Filled[]; readonly queu
 export interface KnownEdge { readonly formatting: Formatting; readonly rules: LayoutRules; readonly labels: ReadonlyMap<BlockId, ListLabel>; readonly resources: number; readonly stack: Stack }
 export interface DrawnPage { readonly parts: PageParts; readonly drawing: PageDrawing }
 export interface LayoutWork {
+  readonly continuous?: true
   readonly doc: DocReader
   readonly memory: LayoutMemory
   readonly values: FieldValues
