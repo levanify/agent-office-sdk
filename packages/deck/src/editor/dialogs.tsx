@@ -8,7 +8,8 @@ import { linkTargetOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
 import { pastedMekko, type MekkoOrder } from './mekko-input.ts'
 import { placeInMiddle } from './placing.ts'
-import { addChart, addMekko, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
+import { CalendarFields, initialCalendar, pastedTimeline } from './timeline-input.tsx'
+import { addChart, addMekko, addShape, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
 
 export const close = (view: DeckView): void => { view.openDialog(undefined) }
 const cancel = (view: DeckView): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
@@ -21,7 +22,9 @@ function TableDialog({ view }: Open): ReactNode {
 }
 const firstNumbersOf = (kind: ChartKind): (typeof firstNumbers)[keyof typeof firstNumbers] => (kind === 'bridge' || kind === 'football_field' ? firstNumbers[kind] : kind === 'scatter' ? firstNumbers.points : kind === 'bubble' ? firstNumbers.bubbles : kind === 'pie' || kind === 'doughnut' || kind === 'growth_line' ? firstNumbers.one : firstNumbers.table)
 function ChartDialog({ view }: Open): ReactNode {
-  const [kind, setKind] = useState<ChartKind | 'mekko' | 'marimekko' | 'pareto'>('column'), [title, setTitle] = useState('')
+  const [kind, setKind] = useState<ChartKind | 'timeline' | 'mekko' | 'marimekko' | 'pareto'>('column'), [title, setTitle] = useState('')
+  const [calendar, setCalendar] = useState(initialCalendar)
+  const preview = kind === 'timeline' ? pastedTimeline(calendar) : undefined
   const [categories, setCategories] = useState('Issue,Cases\nDelivery,2\nQuality,5\nBilling,3'), [percent, setPercent] = useState('')
   const ranking = kind === 'pareto' ? pastedPareto(categories, percent) : undefined
   const units = useState('Region,Width,Price\nNorth,2,5\nSouth,3,10')
@@ -30,9 +33,17 @@ function ChartDialog({ view }: Open): ReactNode {
   const [basis, setBasis] = useState<'totals' | 'column'>('totals'), [direction, setDirection] = useState('vertical')
   const [order, setOrder] = useState<MekkoOrder>('input'), [cutoff, setCutoff] = useState('')
   const source = kind === 'mekko' ? 'units' : basis, [data, setData] = source === 'units' ? units : source === 'column' ? weighted : shares
-  const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'pareto', says: 'Pareto' } as const, { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
+  const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'timeline', says: 'Project timeline' } as const, { value: 'pareto', says: 'Pareto' } as const, { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
   const input = kind === 'mekko' ? pastedMekko(data, 'units', order, cutoff) : kind === 'marimekko' ? pastedMekko(data, basis) : undefined
   const go = (): void => {
+    const { width, height } = view.deck.size
+    const position = { x: width * 0.06, y: height * 0.2, width: width * 0.88, height: height * 0.72 }
+    if (kind === 'timeline') {
+      if (typeof preview !== 'object') return
+      const more = { timeline: preview.source, ...title.trim() === '' ? {} : { name: title.trim() } }
+      if (view.editNew([addShape(view.choice.slide, kind, position, more)], 'Add a project timeline')) close(view)
+      return
+    }
     if (kind === 'pareto') {
       if (typeof ranking !== 'object') return
       close(view)
@@ -41,18 +52,19 @@ function ChartDialog({ view }: Open): ReactNode {
     }
     if (kind === 'mekko' || kind === 'marimekko') {
       if (typeof input !== 'object') return
-      const { width, height } = view.deck.size
-      const position = { x: width * 0.06, y: height * 0.2, width: width * 0.88, height: height * 0.72 }
       if (view.editNew([addMekko(view.choice.slide, input, position, direction === 'horizontal', title)], 'Add a Mekko')) close(view)
       return
     }
     close(view)
     if (view.editNew([addChart(view.choice.slide, kind, firstNumbersOf(kind), title.trim())], 'Add a chart') && view.panel !== 'chart') view.openPanel('chart')
   }
-  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={typeof input === 'string' || typeof ranking === 'string'} onPress={go} /></>}>
+  return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={typeof preview === 'string' || typeof input === 'string' || typeof ranking === 'string'} onPress={go} /></>}>
     <div className="ao-stack">
       <Chosen says="Kind" value={kind} options={options} onChoose={setKind} />
-      {kind === 'pareto' ? <>
+      {preview !== undefined ? <>
+        <Entry says="Group name" value={title} hint="Timeline" onChange={setTitle} />
+        <CalendarFields draft={calendar} change={setCalendar} preview={preview} />
+      </> : kind === 'pareto' ? <>
         <Entry says="Title" value={title} hint="No title" onChange={setTitle} />
         <Entry says="Threshold percent" kind="number" value={percent} hint="Optional" onChange={setPercent} />
         <p className="ao-quiet">Paste categories and amounts with headings. The chart ranks them and draws the cumulative percentage on the right axis.</p>
