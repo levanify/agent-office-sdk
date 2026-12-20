@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "1e95d3fafb7e1a6bdf298f861515af3b16f3e7a8",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-archives.test.ts",
+  "fixture": "packages/checks/src/server/bun-archives.test.ts",
+  "expected": "Executable not found in $PATH: \"npm\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\n- \"Packed 12 packages into packaging/dist/archives\"\n+ \"error: Executable not found in $PATH: \"npm\"\n+       code: \"ENOENT\"\"\n\n- Expected  - 1\n+ Received  + 2",
+  "file": "packages/checks/src/server/bun-archives.test.ts",
+  "title": "V01 packs every public module with declarations and dependency notices without an external package tool [cap:WORK-H4]"
+}

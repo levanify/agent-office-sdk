@@ -6,14 +6,17 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { script, withJs } from './compile.mjs'
 import { compilerConfig, stopAtStrangers } from './only-this-copy.mjs'
-import { thirdParty } from './third-party.mjs'
+import { publicPackages, thirdParty } from './third-party.mjs'
 
 const run = promisify(execFile), root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'packaging/dist'), version = '0.1.0'
-const names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react']
+const names = await publicPackages(root)
 const about = {
+  board: 'Boards, frames, media and diagrams', table: 'Relational tables and workflows', pdf: 'PDF reading and editing',
+  'office-addins': 'Excel and PowerPoint host adapters',
   core: 'Edits, changes, undo and the actions of Agent Office', ooxml: 'Reads and writes the parts of Office files', draw: 'Fonts, text, shapes and charts', sheet: 'Spreadsheets: the engine and the editor', deck: 'Decks: the engine',
   doc: 'Documents: the engine', server: 'The server: files, access, history, live editing, HTTP and MCP', react: 'The workspace as a React component',
 }
+for (const name of names) if (!Object.hasOwn(about, name)) throw new Error('Describe the public package before packing it: ' + name)
 const extra = { draw: ['fonts'], server: ['migrations'] }
 const isTest = (file) => /(\.test|\.cases|-cases\.data)\.tsx?$/.test(file), exists = (path) => access(path).then(() => true, () => false)
 const inside = async (folder) => (await readdir(folder, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()
@@ -52,7 +55,7 @@ const entryOf = (path) => (path.endsWith('.css') ? { types: `${inDist(path)}.d.t
 function card(name, { exports, dependencies }) {
   const { react, ...others } = dependencies, isEngine = react !== undefined && name !== 'react'
   return {
-    name: `@office/${name}`, version, description: about[name], private: true, license: 'MIT', type: 'module', engines: { node: '>=22.12' },
+    name: `@office/${name}`, version, description: about[name], private: true, license: 'MIT', type: 'module', engines: { bun: '1.5.0' },
     exports: { ...Object.fromEntries(Object.entries(exports).map(([entry, path]) => [entry, entryOf(path)])), './package.json': './package.json' }, ...(name === 'server' ? { bin: { 'office-signing-key': 'bin/signing-key.mjs' } } : {}),
     dependencies: Object.fromEntries(Object.entries(others).map(([dependency, wants]) => [dependency, wants === 'workspace:*' ? version : wants])),
     ...(react === undefined ? {} : { peerDependencies: { react: '^19.2.0' } }), ...(isEngine ? { peerDependenciesMeta: { react: { optional: true } } } : {}),
@@ -95,12 +98,19 @@ async function build(name, types) {
 const config = await compilerConfig(root, names)
 process.once('exit', () => { rmSync(dirname(config), { recursive: true, force: true }) })
 await stopAtStrangers(root, config)
-if (!await exists(join(root, 'app/dist/in-chat.html'))) throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
+if (!await exists(join(root, 'app/dist/in-chat.html'))) throw new Error('The app is not built yet. Run bun --bun run --filter @office/app build first')
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
 await mkdir(join(out, 'archives'), { recursive: true })
 await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))
 const types = await declarations(config)
 for (const name of names) await build(name, types)
-for (const name of names) await run('npm', ['pack', '--pack-destination', join(out, 'archives')], { cwd: join(out, 'packages', name), maxBuffer: 1e8 })
+for (const name of names) {
+  const folder = join(out, 'packages', name)
+  const entries = (await inside(folder)).map((path) => {
+    const key = relative(folder, path).replaceAll('\\', '/')
+    return ['package/' + key, { data: Bun.file(path), mode: key === 'bin/signing-key.mjs' ? 0o755 : 0o644 }]
+  })
+  await Bun.Archive.write(join(out, 'archives', `office-${name}-${version}.tgz`), Object.fromEntries(entries), { compress: 'gzip' })
+}
 await rm(types, { recursive: true })
 process.stdout.write(`Packed ${names.length} packages into ${relative(process.cwd(), join(out, 'archives'))}\n`)

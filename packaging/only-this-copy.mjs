@@ -9,7 +9,7 @@ export async function compilerConfig(root, names) {
   const file = join(await mkdtemp(join(tmpdir(), 'office-packages-')), 'tsconfig.json'), at = (path) => join(root, path)
   await writeFile(file, JSON.stringify({
     extends: at('tsconfig.base.json'), include: names.map((n) => at(`packages/${n}/src`)), exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.cases.ts'].map((pattern) => at(`packages/${pattern}`)),
-    compilerOptions: { types: ['node'], typeRoots: [at('node_modules/@types')], lib: ['es2025', 'dom', 'dom.iterable'], jsx: 'react-jsx', noUnusedLocals: false, noUnusedParameters: false, noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: root },
+    compilerOptions: { types: ['node', 'bun'], typeRoots: [at('node_modules/@types')], lib: ['es2025', 'dom', 'dom.iterable'], jsx: 'react-jsx', noUnusedLocals: false, noUnusedParameters: false, noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: root },
   }))
   return file
 }

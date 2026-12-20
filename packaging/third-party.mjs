@@ -4,8 +4,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const allowed = new Set(['MIT', 'MIT-0', 'ISC', '0BSD', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'Zlib', 'Unlicense', 'CC0-1.0', 'BlueOak-1.0.0', 'Python-2.0'])
-const starts = ['packages/core', 'packages/ooxml', 'packages/draw', 'packages/sheet', 'packages/deck', 'packages/doc', 'packages/server', 'packages/react', 'app']
-
+export async function publicPackages(root) {
+  const required = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'server', 'react']
+  const present = await readdir(join(root, 'packages'), { withFileTypes: true })
+  const others = present.filter((entry) => entry.isDirectory() && entry.name !== 'checks' && !required.includes(entry.name))
+  return [...required, ...others.map((entry) => entry.name).sort()]
+}
 export function mayBeSold(licence) {
   const said = licence.replace(/^\((.*)\)$/, '$1').trim()
   if (/ OR /.test(said)) return said.split(' OR ').some(mayBeSold)
@@ -14,7 +18,7 @@ export function mayBeSold(licence) {
 }
 const licenceOf = ({ license, licenses }) => (typeof license === 'string' ? license : license?.type ?? licenses?.map((l) => l.type).join(' OR ') ?? '')
 async function folderOf(name, from) {
-  for (const folder of createRequire(join(from, 'package.json')).resolve.paths(name) ?? []) {
+  for (const folder of createRequire(join(from, 'package.json')).resolve.paths(name + '/package.json') ?? []) {
     const at = await realpath(join(folder, name)).catch(() => undefined)
     if (at !== undefined) return at
   }
@@ -40,7 +44,8 @@ export async function libraries(root) {
       else if (!(name in optional)) missing.push(`${id} needs ${name}, which is not installed`)
     }
   }
-  for (const start of starts) await visit(join(root, start))
+  for (const name of await publicPackages(root)) await visit(join(root, 'packages', name))
+  await visit(join(root, 'app'))
   if (missing.length > 0) throw new Error(missing.join('\n'))
   return [...found.values()].filter((l) => l !== undefined).sort((a, b) => (a.id < b.id ? -1 : 1))
 }
