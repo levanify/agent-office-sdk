@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+      "digest": "74a17dedbd6754b3ade1032d25edefb78253bb9d6007da9342aef328bd53847a"
     },
     {
       "path": "packages/office-addins/src/model/publication.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "b81188cae5570769cc0238507f0f48c21409163b4969cefe7f3e298a2318e345"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "1032fab9c940cc03369ed6db35947bb21acfc049bff1f139b3e6e4cdb20a6138"
+      "digest": "ac8b20534f7659ca01ccdac66d3713d2e2fd8ab19cab850dc7968213daee376a"
     },
     {
       "path": "packages/office-addins/src/public.ts",

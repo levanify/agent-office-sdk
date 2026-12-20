@@ -5,19 +5,23 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "1032fab9c940cc03369ed6db35947bb21acfc049bff1f139b3e6e4cdb20a6138"
+      "digest": "ac8b20534f7659ca01ccdac66d3713d2e2fd8ab19cab850dc7968213daee376a"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
+      "digest": "74a17dedbd6754b3ade1032d25edefb78253bb9d6007da9342aef328bd53847a"
     },
     {
       "path": "packages/office-addins/src/excel/reconcile.ts",
-      "digest": "1e3412d15ae201be992f99eca0415ac197f70199e4742e7e98222e93328b88d2"
+      "digest": "603b60c01daa8b38be7b6a315514241858e54eaed3a7164f58a5c18f0e168e7b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/events.ts",
+      "digest": "4572f38513388ca63d8ec2a4a7b892905d357f20eb4213ec9fdb95fd52e481f6"
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "5e03a2602cb550a62b1e83d53add1f3669d0962986c72a3d6b47f68295621a9b"
+      "digest": "b81188cae5570769cc0238507f0f48c21409163b4969cefe7f3e298a2318e345"
     },
     {
       "path": "packages/office-addins/src/model/source.ts",
@@ -26,6 +30,10 @@
     {
       "path": "packages/office-addins/src/excel/range.ts",
       "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "e25fabc66ec223b19abe90e400280d483debe8d6b1672df4316bdb301f2aee3c"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -57,7 +65,7 @@
     "Read-only simulated Excel workbook, three rows, one unmapped field, calculation and connectivity transitions, host reopening"
   ],
   "limitations": [
-    "Manual comparisons only. No subscription, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
+    "Local approval and simulated Excel. Event invalidation uses the public adapter with a supplied session lifetime. No installed pane event UI, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
   ],
   "dependencies": [
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
