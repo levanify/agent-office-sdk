@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 const validTitle = (value: string): boolean => value.isWellFormed() && value.trim() !== '' && !/\p{Cc}/u.test(value)
 const Title = lastingText('BookmarkTitle', 200).refine(validTitle)
-const Target = lastingId('PdfPage', 'p_')
+export const Target = lastingId('PdfPage', 'p_')
 const depth = z.int().min(0).max(15)
 const entry = record({ title: z.string().max(200).refine(validTitle), page: z.int().positive(), depth })
 export type Bookmark = z.infer<typeof entry>

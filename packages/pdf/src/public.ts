@@ -1,4 +1,6 @@
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
+import type { PageLink, SetLinkTarget } from './model/links.ts'
+import { pageLinks, visibleLinks } from './file/page-links.ts'
 import { draft, type PdfDraft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
 import type { Bookmark, SetBookmarks } from './model/outline.ts'
@@ -9,8 +11,9 @@ import { renderPage, type PageRequest, type Rendition } from './layout/render-pa
 import { previews, type Thumbnail } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type { Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
+export type { PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 export interface PdfReader {
+  readonly links: () => readonly PageLink[]
   readonly bookmarks: () => readonly Bookmark[] | Refusal
   readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
   readonly search: (request: Search) => readonly Match[] | Refusal
@@ -25,13 +28,16 @@ export function openPdf(bytes: Uint8Array): PdfReader | Refusal {
   if (isRefusal(file)) return file
   const pages = pageTree(file.root, file.resolve)
   if (isRefusal(pages)) return pages
+  const links = pageLinks(pages, file.resolve)
+  if (isRefusal(links)) return links
   return {
+    links: () => visibleLinks(links),
     count: pages.length,
     bookmarks: () => {
       const data = readOutline(file, pages)
       return isRefusal(data) ? data : data.entries
     },
-    edit: (role, context) => draft(file, pages, role, context),
+    edit: (role, context) => draft(file, pages, links, role, context),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve),
     render: (request) => renderPage(pages, file.resolve, request),
