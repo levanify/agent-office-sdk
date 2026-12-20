@@ -42,6 +42,7 @@ export const answered = giving({ status, revision: z.int().optional(), approvalU
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
+  note: z.string().optional(),
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({ kind: word(['line', 'column', 'winLoss']), source: z.string(), shared: z.boolean(), empty: word(['gap', 'zero', 'span']), markers: z.boolean(), axis: z.boolean() }).optional(),

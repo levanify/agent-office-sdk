@@ -1,0 +1,11 @@
+{
+  "id": "SH-65",
+  "kind": "red",
+  "build": "9aef8974f46f917bcb1bc2719655acbdc0bf6877",
+  "run": "note-red",
+  "fixture": "Inspect a note attached to an otherwise empty cell",
+  "expected": "expected { state: 'empty' }",
+  "actual": "AssertionError: expected { state: 'empty' } to match object { state: 'empty', …(1) }",
+  "file": "packages/checks/src/server/plain-cell-note.test.ts",
+  "title": "S26 inspects a plain note on an empty moved cell after undo and XLSX reopen [cap:SH-65]"
+}
