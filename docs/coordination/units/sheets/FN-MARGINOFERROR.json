@@ -1,0 +1,125 @@
+{
+  "id": "FN-MARGINOFERROR",
+  "specification": "docs/coordination/units/sheets/FN-MARGINOFERROR.md",
+  "specificationDigest": "545f2390562708b0f9a68b5f3a094b1d296b3aaf5c7606bb7aa40e0ca10798f4",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/extensions.ts",
+      "digest": "7c838d7351e7e777e03178c6497ee1de8d5cb95d9605059d68f179bfbc7ec38c"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "8aebb50c20c2dbdbd724619adf846c45120d423cf6e467a899285189dbc28e04"
+    },
+    {
+      "path": "packages/sheet/src/formulas/extensions/marginoferror.ts",
+      "digest": "a7d2abe7cea0c8637752b499e3bccb424b43ab45af12dc1a713df6e4ec1571b8"
+    },
+    {
+      "path": "packages/sheet/src/calculator/interval-examples.data.ts",
+      "digest": "6a23163bddaf5596800a0651c0f51cdf6f01ba01bcdd43884f42feb1fde00144"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+      "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
+      "title": "N05 calculates MARGINOFERROR from independent confidence intervals [cap:FN-MARGINOFERROR]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+      "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
+      "title": "N05 checks interval boundaries for empty samples, invalid limits and bad arity [cap:FN-MARGINOFERROR] [cap:FN-ISBETWEEN]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+      "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
+      "title": "N12 recalculates spilled margins and endpoint membership after edits [cap:FN-MARGINOFERROR] [cap:FN-ISBETWEEN]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f3f7d267df265a2adefb24e1739325da06d847b7",
+    "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+    "title": "N05 calculates MARGINOFERROR from independent confidence intervals [cap:FN-MARGINOFERROR]",
+    "assertion": "AssertionError: MARGINOFERROR({0,2},0.01): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/interval-extensions.test.ts packages/checks/src/server/interval-round-trip.test.ts --maxWorkers=1",
+    "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
+    "log": ".local/evidence/interval-red.log"
+  },
+  "build": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "results": [
+    "Six failures at b81a0e75 and six passes plus 862 regression passes. Initial lint flagged a redundant decimal digit in the spill case. After normalizing the literal to the shortest spelling of the same binary64 value, six failures at f3f7d267 and six passes with the byte-identical product patch.",
+    "862 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "49 margins from trigonometric and algebraic special cases plus inversion of integrated polynomials. 72 enumerated integer membership checks with independent endpoint inclusion. Additional cases include spilled ranges, repaired errors and scalar coercion.",
+    "XLSX preserves both unprefixed extension names. SDK reopening changes [1, 1] to [0.41421356, 0]. Undo, redo, concurrent HTTP and MCP retries, discovery and source isolation verified."
+  ],
+  "logs": [
+    ".local/evidence/interval-red.log",
+    ".local/evidence/interval-green.log",
+    ".local/evidence/interval-regression.log",
+    ".local/evidence/interval-lint.log",
+    ".local/evidence/interval-types.log",
+    ".local/evidence/interval-initial-red.log",
+    ".local/evidence/interval-initial-green.log",
+    ".local/evidence/interval-initial-regression.log",
+    ".local/evidence/interval-initial-lint.log",
+    ".local/evidence/interval-data.py",
+    ".local/evidence/tcurve-data.py"
+  ],
+  "limitations": [
+    "Google Sheets extensions. Native checks pending for reversed intervals, nonnumeric limits and constant samples. Very small probabilities remain limited by the inverse beta search interval. Browser and native export handling pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "f3f7d267df265a2adefb24e1739325da06d847b7",
+      "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+      "title": "N05 calculates MARGINOFERROR from independent confidence intervals [cap:FN-MARGINOFERROR]",
+      "assertion": "AssertionError: MARGINOFERROR({0,2},0.01): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/interval-extensions.test.ts packages/checks/src/server/interval-round-trip.test.ts --maxWorkers=1",
+      "digest": "e330396e3afddb593b1848e2a1dae491892d00b2d3fd809cd8de59bec128639e",
+      "log": ".local/evidence/interval-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 862,
+    "logs": [
+      ".local/evidence/interval-regression.log",
+      ".local/evidence/interval-lint.log",
+      ".local/evidence/interval-types.log"
+    ]
+  },
+  "implementationBuild": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "originalCalculatorRed": {
+    "commit": "b81a0e75245b550f261d7fbfd84f9c4aceec00c1",
+    "file": "packages/sheet/src/calculator/interval-extensions.test.ts",
+    "title": "N05 calculates MARGINOFERROR from independent confidence intervals [cap:FN-MARGINOFERROR]",
+    "assertion": "AssertionError: MARGINOFERROR({0,2},0.01): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/interval-extensions.test.ts packages/checks/src/server/interval-round-trip.test.ts --maxWorkers=1",
+    "digest": "18036aaa5d0bbdfa7756799be9dfb8d406a2e820c45038d75cdf78c544094c30",
+    "log": ".local/evidence/interval-initial-red.log"
+  }
+}
