@@ -8,8 +8,8 @@ export type PageOf = (block: BlockId) => string | undefined
 type Asking = Pick<Field, 'code' | 'start'>
 export type LiveField = (field: Asking, stored: string) => string | undefined
 const isWaiting = (stored: string): boolean => stored.trim() === '' || stored.trim() === '?'
-const isPlain = ({ code, start }: Asking): boolean => !isOn(start.attributes['w:fldLock'] ?? '0') && !/\\p\b|\\#|\\\*\s*(?!MERGEFORMAT|CHARFORMAT)/i.test(code)
-export const bookmarkAsked = (field: Asking, stored: string): string | undefined => (fieldName(field.code) === 'PAGEREF' && (isWaiting(stored) || isPlain(field)) ? fieldWords(field.code)[1] : undefined)
+const isPlain = ({ code }: Asking): boolean => !/\\p\b|\\#|\\\*\s*(?!MERGEFORMAT|CHARFORMAT)/i.test(code)
+export const bookmarkAsked = (field: Asking, stored: string): string | undefined => (fieldName(field.code) === 'PAGEREF' && !isOn(field.start.attributes['w:fldLock'] ?? '0') && (isWaiting(stored) || isPlain(field)) ? fieldWords(field.code)[1] : undefined)
 export const countsByChapter = (doc: DocReader): boolean => doc.sections.some((s) => child(s.properties, 'w:pgNumType')?.attributes['w:chapStyle'] !== undefined)
 export function bookmarkHomes(doc: DocReader): ReadonlyMap<string, BlockId> {
   const out = new Map<string, BlockId>()
