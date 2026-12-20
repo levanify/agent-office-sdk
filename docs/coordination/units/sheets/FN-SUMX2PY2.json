@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "16e6b45ab37f1cf9de389598d1a116278f4becf9347a7e7645cba12ca2b9c2b4"
+      "digest": "272ac3e2be93fec58f3506957a3bb3bbc89102f7f9c1fb61e0f2f4ddd401cb3b"
     },
     {
       "path": "packages/sheet/src/formulas/maths/sumx2py2.ts",
@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/sheet/src/values/samples.ts",
-      "digest": "376de92cd06892d4fe8bc2af5dc1bd1e93bb8b6548ee65cb0ac1f53d33e0f346"
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
     },
     {
       "path": "packages/sheet/src/calculator/paired-examples.data.ts",
@@ -109,7 +109,7 @@
     "log": ".local/evidence/paired-red.log",
     "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1"
   },
-  "build": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
+  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
   "results": [
     "Seven expected failures before registration. Seven passed on the same focused command. Reran after using the scanned side directly."
   ],

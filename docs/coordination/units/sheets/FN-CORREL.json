@@ -1,0 +1,87 @@
+{
+  "id": "FN-CORREL",
+  "specification": "docs/coordination/units/sheets/FN-CORREL.md",
+  "specificationDigest": "d6a3cc4de44890873f6faff01fcbc5fda1f4997470adc985e57a20e36a9ba6e2",
+  "sources": [
+    {
+      "path": "packages/sheet/src/formulas/statistics/correl.ts",
+      "digest": "e436b6bd95a99bd2689847be04586ec94484f0ed60562a7f04d61e8d276ab9e3"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
+    },
+    {
+      "path": "packages/sheet/src/values/paired-statistics.ts",
+      "digest": "2abffcdb763b414addf9609da013a2885a498daa243fdf52aff8ab305c215ae1"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "title": "N05 retains CORREL for observations with extreme scales or offsets [cap:FN-CORREL]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+    "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+    "title": "N05 retains CORREL for observations with extreme scales or offsets [cap:FN-CORREL]",
+    "assertion": "AssertionError: CORREL: expected +0 to be close to 1, received difference is 1, but expected 5e-13",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+    "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+    "log": ".local/evidence/bivariate-red.log"
+  },
+  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "results": [
+    "15 failures at ce6d42ae and 15 passes with the same command after implementation.",
+    "884 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Check 1E14 plus offsets for covariance, and observations of order 1E200 for correlation and linear fit. Original red assertions identify each numerical difference."
+  ],
+  "logs": [
+    ".local/evidence/bivariate-red.log",
+    ".local/evidence/bivariate-green.log",
+    ".local/evidence/bivariate-regression.log",
+    ".local/evidence/bivariate-lint.log",
+    ".local/evidence/bivariate-types.log"
+  ],
+  "limitations": [
+    "Focused precision correction only. Native and dedicated per-function client tests pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "title": "N05 retains CORREL for observations with extreme scales or offsets [cap:FN-CORREL]",
+      "assertion": "AssertionError: CORREL: expected +0 to be close to 1, received difference is 1, but expected 5e-13",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "log": ".local/evidence/bivariate-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 884,
+    "logs": [
+      ".local/evidence/bivariate-regression.log",
+      ".local/evidence/bivariate-lint.log",
+      ".local/evidence/bivariate-types.log"
+    ]
+  },
+  "implementationBuild": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "requestedSharedEdit": "Keep prior coverage and receipts and append this targeted precision regression."
+}

@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "fe688384b52dfac5a2555ca3085e6fff00b83122f951f9e1d4b920b0627990a7"
+      "digest": "a7781cea7cbae71b517832eeebb4db0e0f0d7d888aacbf910908c450146de20f"
     },
     {
       "path": "packages/sheet/src/calculator/rank-functions.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "16e6b45ab37f1cf9de389598d1a116278f4becf9347a7e7645cba12ca2b9c2b4"
+      "digest": "272ac3e2be93fec58f3506957a3bb3bbc89102f7f9c1fb61e0f2f4ddd401cb3b"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/percentrank-inc.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/sheet/src/values/samples.ts",
-      "digest": "376de92cd06892d4fe8bc2af5dc1bd1e93bb8b6548ee65cb0ac1f53d33e0f346"
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
     },
     {
       "path": "packages/sheet/src/values/summaries.ts",
@@ -132,7 +132,7 @@
     "digest": "c2127c91aabb9ace5b9a6c360cf367e5220849ec367739f2bba2b4e4816385ad",
     "log": ".local/evidence/rank-red.log"
   },
-  "build": "3f4cdf4934aef82d7867a09b4a4e68cc7c627dcd",
+  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
   "results": [
     "15 failures at b10f7c40 and 15 passes with the same command after implementation.",
     "866 focused tests passed. Scoped lint and server types passed.",

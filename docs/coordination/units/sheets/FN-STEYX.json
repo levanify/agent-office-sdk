@@ -1,0 +1,163 @@
+{
+  "id": "FN-STEYX",
+  "specification": "docs/coordination/units/sheets/FN-STEYX.md",
+  "specificationDigest": "2dbec5cf4e295d0dd8161ba804c5499cf8bd91b442024a478997d9f9d8febf6b",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "a7781cea7cbae71b517832eeebb4db0e0f0d7d888aacbf910908c450146de20f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "272ac3e2be93fec58f3506957a3bb3bbc89102f7f9c1fb61e0f2f4ddd401cb3b"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/steyx.ts",
+      "digest": "43a302221ae7753b03aaed6d9abd9acf7bffdf590cb67a2f612d4a947bdd6071"
+    },
+    {
+      "path": "packages/sheet/src/values/paired-statistics.ts",
+      "digest": "2abffcdb763b414addf9609da013a2885a498daa243fdf52aff8ab305c215ae1"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "57efd03cd592e37e1750afff716223aac23a33e039afa10219cad5d42f3a6293"
+    },
+    {
+      "path": "packages/sheet/src/calculator/bivariate-examples.data.ts",
+      "digest": "e069f5e1b7423e2779a44cf8a079d95452e769f20f9a6826811c7e84da02c9a6"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/bivariate-round-trip.test.ts",
+      "digest": "6a6f5d77e8cd4352f393c02c4a25887806f515a9cd18d979e5a80a7550c24d06",
+      "title": "N05 recalculates paired statistics on XLSX reopen [cap:FN-PEARSON] [cap:FN-COVAR] [cap:FN-STEYX]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/bivariate-round-trip.test.ts",
+      "digest": "6a6f5d77e8cd4352f393c02c4a25887806f515a9cd18d979e5a80a7550c24d06",
+      "title": "N05 T16 deduplicates concurrent paired edits in an independent copy [cap:FN-PEARSON] [cap:FN-COVAR] [cap:FN-STEYX]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "title": "N05 compares STEYX with exact pairwise differences [cap:FN-STEYX]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "title": "N05 checks paired sample boundaries and keeps the smallest residual [cap:FN-PEARSON] [cap:FN-COVAR] [cap:FN-STEYX]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "title": "N05 recalculates when both members of a pair become numeric [cap:FN-PEARSON] [cap:FN-COVAR] [cap:FN-STEYX]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+    "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+    "title": "N05 compares STEYX with exact pairwise differences [cap:FN-STEYX]",
+    "assertion": "AssertionError: STEYX({1,2,4},{1,2,3}): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+    "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+    "log": ".local/evidence/bivariate-red.log"
+  },
+  "build": "a916f3be8bfda70c7f5423aebdca810de7c8de38",
+  "results": [
+    "15 failures at ce6d42ae and 15 passes with the same command after implementation.",
+    "884 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "16 independent samples per new formula use integer differences between every pair of observations. Compute covariance and residual variance as rational numbers before the final square root. Include blank, error, text, logical and zero observations, and check tiny residuals.",
+    "Three unprefixed formulas survive SDK export and reopen. Two dependent cells change before the calculations refresh. Check undo and redo, HTTP and MCP retries across separate copies and permission-limited discovery."
+  ],
+  "logs": [
+    ".local/evidence/bivariate-red.log",
+    ".local/evidence/bivariate-green.log",
+    ".local/evidence/bivariate-regression.log",
+    ".local/evidence/bivariate-lint.log",
+    ".local/evidence/bivariate-types.log"
+  ],
+  "limitations": [
+    "Native Excel comparison of empty pairs, small nonzero residuals and extreme scales and dedicated browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+      "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+      "title": "N05 compares STEYX with exact pairwise differences [cap:FN-STEYX]",
+      "assertion": "AssertionError: STEYX({1,2,4},{1,2,3}): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+      "digest": "6ed1b16830ea443b2d3c774749c0b92afb55a3e432720cd3dd524323c892d61d",
+      "log": ".local/evidence/bivariate-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 884,
+    "logs": [
+      ".local/evidence/bivariate-regression.log",
+      ".local/evidence/bivariate-lint.log",
+      ".local/evidence/bivariate-types.log"
+    ]
+  },
+  "implementationBuild": "a916f3be8bfda70c7f5423aebdca810de7c8de38"
+}
