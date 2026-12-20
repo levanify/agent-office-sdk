@@ -84,7 +84,7 @@ export function drawAreas(group: Group, plot: PlotSpace, side: Side, looks: Look
       if (typeof part === 'string' || (scale.log && part.to <= 0)) { runs.push([]); continue }
       const top = at(plot, along, scale.place(part.to)), bottom = at(plot, along, stacked ? scale.place(part.from) : side.x.stands)
       runs.at(-1)?.push({ top, bottom })
-      if (!isError(s.values, row, blanks) && along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
+      if (!(stacked && blanks.area === 'interpolate' && numberAt(s.values, row) === undefined) && !isError(s.values, row, blanks) && along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
     }
     for (const run of runs) if (run.length > 0) instructions.push(...looks.shape(outline(run), plot.frame, s.look, { fill: usual }))
   }

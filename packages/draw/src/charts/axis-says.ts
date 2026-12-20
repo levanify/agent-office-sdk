@@ -1,3 +1,4 @@
+import { areaStack, incomplete } from './area-blanks.ts'
 import type { Axis, ChartSpec, Dots, Group, Line } from './chart-spec.ts'
 import { blanksOf, dotAt, isPercent, missingIn, valueExtent, zeroBase, type Missing } from './chart-scales.ts'
 import { formatOf, shown } from './formats-of-values.ts'
@@ -45,21 +46,34 @@ type Outcome = Missing | 'zero without a label'
 const shownAs: Readonly<Record<Outcome, string>> = { gap: 'a gap', joined: 'a line across the gap', zero: 'zero', 'zero without a label': 'zero, without a label' }
 export function missingNotes(spec: ChartSpec, list: readonly (Line | Dots)[]): readonly string[] {
   const { plot } = spec, blanks = blanksOf(spec), homes = new Map<number, Group>(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.map((s): readonly [number, Group] => [s.number, g])) : []), blank = new Map<Outcome, number>(), failed = new Map<Outcome, number>()
-  const gaps = new Map<Group, Set<number>>()
+  const gaps = new Map<Group, Set<number>>(), areas = new Set<Group>(), areaNotes: string[] = []
   if (plot.kind === 'axes') for (const group of plot.groups) {
-    if (group.stack !== 'percent') continue
+    const stack = areaStack(group, blanks.area)
+    if (stack === undefined && group.stack !== 'percent') continue
     const rows = new Set<number>()
-    for (let row = 0; row < plot.rows.keys.length; row++) if (zeroBase(group, row)) rows.add(row)
+    let estimated = 0, skipped = 0
+    for (let row = 0; row < plot.rows.keys.length; row++) {
+      if (stack !== undefined && incomplete(stack, row)) { skipped++; continue }
+      if (zeroBase(stack ?? group, row)) rows.add(row)
+      else if (stack !== undefined && incomplete(group, row)) estimated++
+    }
+    if (stack !== undefined) {
+      areas.add(group)
+      if (estimated > 0) areaNotes.push(`${estimated} categories use interpolated values. The source is unchanged`)
+      if (skipped > 0) areaNotes.push(`${skipped} incomplete categories leave gaps in the whole stack`)
+      if (estimated + skipped > 0) areaNotes.push('Office may show empty cells as zero when drawing this chart')
+    }
     if (rows.size > 0) gaps.set(group, rows)
   }
   for (const s of list) for (const [i, v] of ('keys' in s ? s.y : s.values).values.entries()) {
     if (typeof v === 'number') continue
     const home = homes.get(s.number)
-    if (home !== undefined && gaps.get(home)?.has(i) === true) continue
+    if (home !== undefined && (areas.has(home) || gaps.get(home)?.has(i) === true)) continue
     const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
     counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
   }
   return [
+    ...areaNotes,
     ...[...gaps.values()].map((rows) => `A zero base makes percentages undefined at ${rows.size} ${rows.size === 1 ? 'category' : 'categories'}. The chart leaves a gap`),
     ...[...blank].map(([as, n]) => `${n} ${n === 1 ? 'number is' : 'numbers are'} missing, and shown as ${shownAs[as]}`),
     ...[...failed].map(([as, n]) => `${n} ${n === 1 ? 'value is an error' : 'values are errors'}, shown as ${shownAs[as]}`),

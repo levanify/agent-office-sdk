@@ -1,3 +1,4 @@
+import { areaBlanks, areaStack, incomplete, type AreaBlanks } from './area-blanks.ts'
 import { calendarOf } from '../locale/number-format.ts'
 import { child } from '@office/ooxml'
 import { valueOf } from './assembled.ts'
@@ -8,11 +9,11 @@ import { bounded, extentOf, type Extent } from './scale.ts'
 
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
-export interface Blanks { readonly shown: ChartSpec['blanks']; readonly errorsToo: boolean }
+export interface Blanks { readonly area?: AreaBlanks; readonly shown: ChartSpec['blanks']; readonly errorsToo: boolean }
 export type Missing = 'gap' | 'joined' | 'zero'
 export function blanksOf({ blanks, keptInside }: ChartSpec): Blanks {
   const asBlank = valueOf(child(extensionIn(keptInside, uris.gaps), 'c16r3:dataDisplayOptions16'), 'c16r3:dispNaAsBlank')
-  return { shown: blanks, errorsToo: asBlank === '1' }
+  return { area: areaBlanks(keptInside), shown: blanks, errorsToo: asBlank === '1' }
 }
 export const isError = (data: Data | undefined, i: number, { errorsToo }: Blanks): boolean => typeof data?.values[i] === 'string' && !errorsToo
 export function missingIn(kind: Group['kind'], stacked: boolean, failed: boolean, { shown }: Blanks): Missing {
@@ -38,10 +39,11 @@ export function zeroBase(group: Group, row: number): boolean {
   }
   return observed
 }
-export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | 'gap' | 'joined')[]> {
+export function stackOf(original: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | 'gap' | 'joined')[]> {
+  const stack = areaStack(original, blanks.area), group = stack ?? original
   const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | 'gap' | 'joined')[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
-    if (zeroBase(group, i)) {
+    if ((stack !== undefined && incomplete(stack, i)) || zeroBase(group, i)) {
       for (const points of out.values()) points.push('gap')
       continue
     }

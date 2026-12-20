@@ -1,3 +1,4 @@
+import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
@@ -134,10 +135,12 @@ export interface StyleChange {
   readonly font?: string | undefined
   readonly hole?: number | undefined
   readonly turned?: number | undefined
+  readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks?: ChartSpec['blanks'] | undefined
 }
 export function withStyle(chart: Chart, change: StyleChange, house: House, shown: readonly number[]): Chart | Refusal<Wrong> {
   const { spec } = chart, round = spec.plot.kind === 'pie' || spec.plot.kind === 'rings'
+  if (change.areaBlanks !== undefined && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none'))) return refuse('not_that_kind', 'Only a stacked area has whole-stack blank handling')
   if ((change.gap !== undefined || change.overlap !== undefined) && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => ruleOf(g).element === kindRules.column.element))) return refuse('not_that_kind', 'Only columns and bars have a gap and an overlap')
   if (change.hole !== undefined && spec.plot.kind !== 'rings') return refuse('not_that_kind', 'Only a doughnut has a hole')
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
@@ -149,7 +152,8 @@ export function withStyle(chart: Chart, change: StyleChange, house: House, shown
   if (plot.kind === 'pie') plot = { ...plot, turned: change.turned ?? plot.turned }
   if (change.gridlines !== undefined && (plot.kind === 'axes' || plot.kind === 'dots')) { const grid = change.gridlines === 'none' ? undefined : { look: withLine(undefined, { colour: change.gridlines === 'quiet' ? faint : change.gridlines, width: 0.5 }) }; plot = { ...plot, first: { ...plot.first, y: { ...plot.first.y, grid } } } }
   const look = change.background === undefined ? spec.look : withFill(spec.look, change.background), text = change.size === undefined && change.font === undefined ? spec.words : withWords(spec.words, { size: change.size, font: change.font }), { colours = [] } = change
-  let next: Chart | Refusal<Wrong> = settled({ ...spec, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
+  const keptInside = change.areaBlanks === undefined ? spec.keptInside : withAreaBlanks(spec.keptInside, change.areaBlanks)
+  let next: Chart | Refusal<Wrong> = settled({ ...spec, keptInside, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
   if (colours.length === 0) return next
   if (round) {
     const { plot: p } = spec, keys = p.kind === 'dots' ? [] : p.rows.keys

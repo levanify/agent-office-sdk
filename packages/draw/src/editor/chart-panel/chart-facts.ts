@@ -1,3 +1,4 @@
+import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { plainChartKinds } from '../../charts/change-kind.ts'
 import { openChart } from '../../charts/chart-files.ts'
@@ -24,6 +25,7 @@ export interface ChartFacts {
   readonly notes: readonly string[]
   readonly legend: 'right' | 'left' | 'top' | 'bottom' | 'corner' | 'none'
   readonly table: boolean
+  readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks: 'gap' | 'zero' | 'joined'
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
@@ -95,7 +97,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), names = plot.kind === 'dots' ? [] : says.rows.map((r) => r[0] ?? ''), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }
   return {
-    editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, gap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.gap : undefined,
+    editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar')?.gap : undefined,
     series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number); return { name: nameOf(s, i), kind, axis: on, smooth: s.smooth, ...labelLook(s.labels), ...lineLook(s, kind === 'line' || plot.kind === 'dots'), derived: derived.has(s.number), cells: cellsOf(s, cellsSaid) } }),
     axes: plot.kind === 'axes' || plot.kind === 'dots' ? { labels: axisFacts(plot.first.x), values: axisFacts(plot.first.y), ...(plot.kind === 'axes' && plot.second !== undefined ? { second_values: axisFacts(plot.second.y) } : {}) } : {},
     grid: gridOfChart(chart), totals: finance?.kind === 'bridge' ? finance.totals.map(row) : [], growth: finance?.kind === 'growth' ? { series: shownSeries(spec).findIndex((s) => s.number === finance.series) + 1, from: row(finance.fromRow), to: row(finance.toRow), periods: finance.periods } : undefined,
