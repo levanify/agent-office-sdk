@@ -5,19 +5,19 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "468f66710ce77f8b93d114183c74c1a013e7b10af04772853aca9c403950993d"
+      "digest": "8e9821186960b05ce86945d064a21302f3a147e4b4c1d09e0e8fbced2532e18b"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
-      "digest": "ca2c83530fe8b0bc5ac5a454cc1fc1dfccd54d7237205963c640174e8b7dac4f"
+      "digest": "6143a590fa71f8386daef2ffa163905bcaa5694cf8ab8ea5d5fe8de5dd2b5251"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "cd182a5ff4f1709e4fb311c8145bd16cdab5e90e4710a1d9787224c1d0919344"
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
     }
   ],
   "tests": [
@@ -64,7 +64,7 @@
     "An unconfirmed staged object can remain hidden. A loss after saving the record but before reveal requires manual reconciliation."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",

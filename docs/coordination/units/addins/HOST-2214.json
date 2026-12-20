@@ -9,19 +9,19 @@
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "cd182a5ff4f1709e4fb311c8145bd16cdab5e90e4710a1d9787224c1d0919344"
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "0a4855b1d7c0c79500f11c638795b5d35fa466511952dd2984766d6c6ab85a93"
+      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
     },
     {
       "path": "packages/office-addins/pane.css",
@@ -32,9 +32,19 @@
     {
       "file": "packages/office-addins/src/excel/native.test.ts",
       "title": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]",
-      "digest": "c4e33a1101f4f124d86627bfd3bb7ff5555aa57fc2574a88cf8d253da2b2275e",
+      "digest": "9e816dd92163c39ba06f447f5396c1fd9d637f6c10a545c28eb5736870293507",
       "covers": [
         "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/native.test.ts",
+      "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]",
+      "digest": "9e816dd92163c39ba06f447f5396c1fd9d637f6c10a545c28eb5736870293507",
+      "covers": [
+        "behavior",
+        "boundary",
         "regression"
       ]
     },
@@ -50,44 +60,49 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 3,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Requested Line from a signed host range and actual XLSX signed data",
-    "A separate public WorkbookSession authored a synthetic signed line chart, exported XLSX bytes and reimported them. Trend chart description and both source values matched."
+    "A separate public WorkbookSession authored a synthetic signed line chart, exported XLSX bytes and reimported them. Trend chart description and both source values matched.",
+    "Simulated host regression. H01 reports uncertain native creation for blank chart names without retry"
   ],
   "limitations": [
     "Synthetic Excel calls, no native Excel launch or sideload. SDK file import is independent of Office. No manual denominators, combination chart, labels, native history or fit controls."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify actual Office interpretation, captured native edits and saved object identity through main.",
   "redProof": {
     "id": "HOST-2214",
     "kind": "red",
-    "build": "8075362292f242fbfac01134a66e44be484f97d1",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
     "file": "packages/office-addins/src/excel/native.test.ts",
-    "title": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]",
-    "actual": "AssertionError: expected { name: 'Object 1', …(1) } to match object { name: 'Object 1', chartType: 'Line' }",
-    "expected": "chartType: 'Line'",
-    "fixture": "Requested Line from a signed host range and actual XLSX signed data",
-    "run": "native-red"
+    "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]",
+    "actual": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
+    "expected": "locked",
+    "fixture": "Simulated host regression. H01 reports uncertain native creation for blank chart names without retry",
+    "run": "strict-red"
   },
   "redHistory": [
     {
       "commit": "8075362292f242fbfac01134a66e44be484f97d1",
       "assertion": "Excel returned ColumnClustered for the requested chart type."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]"
     }
   ],
   "red": {
-    "commit": "8075362292f242fbfac01134a66e44be484f97d1",
-    "assertion": "AssertionError: expected { name: 'Object 1', …(1) } to match object { name: 'Object 1', chartType: 'Line' }",
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
     "file": "packages/office-addins/src/excel/native.test.ts",
-    "title": "H01 verifies native type after creating a line on negative data [cap:HOST-2214] [cap:HOST-2238]"
+    "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]"
   }
 }

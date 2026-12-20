@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/fields.ts",
-      "digest": "88be52f18a54f2d6b9a37bc4a37a41f7fd745173951120667445aa45d67fbc85"
+      "digest": "10289ed74b9cf7d3216afc15efc45e9500595e460c119955cf9b803c535c3a74"
     },
     {
       "path": "packages/office-addins/src/model/selection.ts",
@@ -13,15 +13,15 @@
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "cd182a5ff4f1709e4fb311c8145bd16cdab5e90e4710a1d9787224c1d0919344"
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "0a4855b1d7c0c79500f11c638795b5d35fa466511952dd2984766d6c6ab85a93"
+      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
     "Field hints only. The test exercises the adapter, not native Office or an installed transport. Date epoch is explicitly unknown."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify ribbon commands, native host startup and browser boundary across Office versions.",

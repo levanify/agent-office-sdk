@@ -5,22 +5,33 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+      "digest": "ec1943540c0449b152ade850988ccc559315102da81006aa91f9c8cd09e63bda"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "b7a8c7546605e1bb5f1bdce18885e086c227c6f65d9da6810e46eec41102256d"
+      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
     }
   ],
   "tests": [
     {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "permissions",
+        "discover",
+        "isolation"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/model/lease.test.ts",
       "title": "U05 inspects only the approved PowerPoint selection while connected [cap:POWERPOINT-INSPECT]",
-      "digest": "ccb01875208053547236541a8b5d1e3ba0714ccaa1dc4f3ab594a3ca3955ffb8",
+      "digest": "aa4ad3fdf1d94f71fb52ded44ba8e88d477bf15ed6900a8ea2912f4b412b14a5",
       "covers": [
         "behavior",
         "discover",
@@ -30,43 +41,48 @@
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Ephemeral synthetic authorized host. No external caller, persisted credentials or native Office profile."
+    "Ephemeral synthetic authorized host. No external caller, persisted credentials or native Office profile.",
+    "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
     "Local typed API only. The platform must authenticate the provider, issue grants, present revocation UI and connect SDK, HTTP and MCP. No remote service exercised."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Use the typed lease from the authenticated host session and verify actions through both platform transports.",
   "redProof": {
     "id": "POWERPOINT-INSPECT",
     "kind": "red",
-    "build": "e9fa289cf8e50d38de820b5281d510f1e891b134",
-    "file": "packages/office-addins/src/model/lease.test.ts",
-    "title": "U05 inspects only the approved PowerPoint selection while connected [cap:POWERPOINT-INSPECT]",
-    "actual": "AssertionError: expected Promise{…} to match object { Object (readChoices) }",
-    "expected": "Object (readChoices)",
-    "fixture": "Scoped synthetic host read",
-    "run": "lease-red"
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+    "actual": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+    "expected": "powerpoint.inspect",
+    "fixture": "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback",
+    "run": "strict-red"
   },
   "redHistory": [
     {
       "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
       "assertion": "No read discovery or scoped approval."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []"
     }
   ],
   "red": {
-    "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
-    "assertion": "AssertionError: expected Promise{…} to match object { Object (readChoices) }",
-    "file": "packages/office-addins/src/model/lease.test.ts",
-    "title": "U05 inspects only the approved PowerPoint selection while connected [cap:POWERPOINT-INSPECT]"
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
   }
 }

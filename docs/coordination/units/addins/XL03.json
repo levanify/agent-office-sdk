@@ -5,19 +5,19 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/advanced.ts",
-      "digest": "c4306e7b9259e0edb6b35c2748eda5c2bc7968055f264497a3e0bbedc44c8d9a"
+      "digest": "2b184409f4384363c377758768a90de3d978d5227fbdc7cc711dbe94a59e1c6f"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "d18b0e3a09d2cad37c5e31e0ad639f8d848fe9f3296007e3e61f9ac4ca23418a"
+      "digest": "dddcc6d825284ec47fac69633b55aa2169f2367cb3652c7bc928b5d7bfd46e44"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
-      "digest": "0a4855b1d7c0c79500f11c638795b5d35fa466511952dd2984766d6c6ab85a93"
+      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
     },
     {
       "path": "packages/office-addins/index.html",
@@ -80,7 +80,7 @@
     "Pane prototypes only. No Office worksheet projection, persistent advanced model, rounding parity, direct editing, interruption recovery, native or performance proof."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Coordinate shared bridge and calendar contracts with charts. Compare persisted grouped marks, native and static representations in Office.",

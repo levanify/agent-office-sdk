@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/excel.ts",
-      "digest": "0757065963efdc9d5b39e18d518bf8869eacb77d4d3d6a013208e62243a39039"
+      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
     },
     {
       "path": "packages/office-addins/src/excel/bindings.ts",
-      "digest": "b9488a1b16324756c9aec391f571a49f661651602601b46597c8823d78980e1c"
+      "digest": "0b996f487b0a00281cf95289778ff19021788b96a1eb4cc0cc495c83d28f0845"
     },
     {
       "path": "packages/office-addins/src/excel/reconcile.ts",
@@ -17,19 +17,19 @@
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "4dd3b1258ad8621d208c01f3490efa705af14ea246d0c9c824534c3fd113388e"
+      "digest": "ec1943540c0449b152ade850988ccc559315102da81006aa91f9c8cd09e63bda"
     },
     {
       "path": "packages/office-addins/src/model/source.ts",
-      "digest": "c921867f0d5b3059643c62fe2406b4dfc0c8e339fcc997f04c53c275cdd393a8"
+      "digest": "8721b3116cb65c4c57a7190b0cc6680ee5b3fcd87c6cdc16f258e2c44790419f"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
-      "digest": "cd182a5ff4f1709e4fb311c8145bd16cdab5e90e4710a1d9787224c1d0919344"
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
     },
     {
       "path": "packages/office-addins/src/public.ts",
-      "digest": "ea433ad860e307cb33ea88cc146f3c9f70086a8796b061815ad7d4827d6fc70b"
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
     }
   ],
   "tests": [
@@ -60,7 +60,7 @@
     "Manual comparisons only. No subscription, persistent fingerprint, slide invalidation, cloud revision reader or native host proof. Calculation reported by simulated Excel."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Verify native events and calculation semantics with main and coordinate deck revisions with platform.",

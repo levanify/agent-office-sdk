@@ -1,0 +1,109 @@
+{
+  "id": "HOST-2206",
+  "specification": "docs/coordination/units/addins/HOST-2206.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3588349e9d51dfeeb22c66e7fe93e6e6cbf27d6aa26d70f08fd2be95c4be7e9d"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "7039ef7a10d8a9d92a61c0e38a0734ed28546350e712bc882c8823e7a556a8a4"
+    },
+    {
+      "path": "packages/office-addins/src/excel/ownership.ts",
+      "digest": "e13f3dd64389e8e898ff437d5f7712719ff4eb012bed62bafd649ac080138d50"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "ec1943540c0449b152ade850988ccc559315102da81006aa91f9c8cd09e63bda"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "ae6cd169a6fe720dd920cdae9e5e7b33abc4bc097c119f5152fc7e2107301582"
+    },
+    {
+      "path": "packages/office-addins/src/model/ownership.ts",
+      "digest": "dfd194ca15c9a097408bd9c8b22e5db6b1fc98639f48fc8b51f46f7734ed620a"
+    },
+    {
+      "path": "packages/office-addins/src/model/native-chart.ts",
+      "digest": "e27f77ad982bf725875949bf6f03e5d6aebf39cbef74ba4dcbd4aeded370f601"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "80c654f3fb840f07fa10db71c516c7a506f8522a0d20a56ce8bb9206e108b4f4"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/chart-scope.test.ts",
+      "title": "H07 refuses adoption and title changes outside the approved chart selection [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]",
+      "digest": "43c7bda2939628c4acb3730b35bed036af9d7cdb499b94b9849d767c37263bd1",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/ownership.test.ts",
+      "title": "H07 guards native titles through adoption, reopen, undo and manual edits [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]",
+      "digest": "3b188a2bb3fd7bd16c8c5f458b76667427c573a90cdfaa36fc01e1b17d389006",
+      "covers": [
+        "behavior",
+        "undo",
+        "redo",
+        "persist",
+        "invalid",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Simulated Excel charts 42 and 43. Approve only the selected object. A separate persistence case checks plain titles through saved revisions."
+  ],
+  "limitations": [
+    "Trusted format attestation injected by a fixture. No unverified titles edited. Native providers, retention, cross-client races and full chart editor still pending. Native multi-call writes require inspection after interruption."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Coordinate the trusted plain-title compatibility provider with main, then verify existing Office files with linked titles and extensions.",
+  "redProof": {
+    "id": "HOST-2206",
+    "kind": "red",
+    "build": "283b4def20dfc5300c4981262aad0e617d84fb08",
+    "file": "packages/office-addins/src/excel/chart-scope.test.ts",
+    "title": "H07 refuses adoption and title changes outside the approved chart selection [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]",
+    "actual": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+    "expected": "not_allowed",
+    "fixture": "Simulated Excel charts 42 and 43. Approve only the selected object. A separate persistence case checks plain titles through saved revisions.",
+    "run": "chart-scope-red"
+  },
+  "redHistory": [
+    {
+      "commit": "547c565ce36e5b887788560d35e8ca43cfd01031",
+      "assertion": "Missing native edit choices. Corrected readonly setter type after preview."
+    },
+    {
+      "commit": "283b4def20dfc5300c4981262aad0e617d84fb08",
+      "assertion": "Expected not_allowed for another selected chart."
+    }
+  ],
+  "red": {
+    "commit": "283b4def20dfc5300c4981262aad0e617d84fb08",
+    "assertion": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+    "file": "packages/office-addins/src/excel/chart-scope.test.ts",
+    "title": "H07 refuses adoption and title changes outside the approved chart selection [cap:EXCEL-ADOPTCHART] [cap:EXCEL-APPLYCHARTEDIT] [cap:HOST-2206] [cap:HOST-2227]"
+  }
+}

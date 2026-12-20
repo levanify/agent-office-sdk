@@ -22,57 +22,77 @@
     {
       "path": "packages/office-addins/index.html",
       "digest": "8149333f5269d3b9bf1500765b14da1549a323cbfde14d335ca3108511871cd5"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "5eca988d30e66bb110f3a03b41e3a64064da40de9963d1930d7e7c0e0c642f37"
     }
   ],
   "tests": [
     {
       "file": "packages/office-addins/src/excel/development.test.ts",
       "title": "V01 builds both isolated development manifests without stale assets [cap:XL07]",
-      "digest": "543614eb64a445743957361368b0f171719d6f4bfb354e421f9f77fd97e31e79",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
       "covers": [
         "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "isolation",
         "regression"
       ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 2,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Vite development bundle contains both unchanged manifests, distinct add-in IDs and one localhost pane. Second build drops obsolete output."
+    "Vite development bundle contains both unchanged manifests, distinct add-in IDs and one localhost pane. Second build drops obsolete output.",
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
   ],
   "limitations": [
     "No sideload, live HTTPS certificate, release signing, native Office validation, deployment, rollback or tenant changes."
   ],
   "dependencies": [
-    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Main registers packages/office-addins/vite.config.mjs as a known build configuration, updates workspace lock, aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
   "next": "Main to verify trusted HTTPS, isolated lifecycle and native web tests before deployment review.",
   "redProof": {
     "id": "XL07",
     "kind": "red",
-    "build": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
     "file": "packages/office-addins/src/excel/development.test.ts",
-    "title": "V01 builds both isolated development manifests without stale assets [cap:XL07]",
-    "actual": "AssertionError: expected [ 'assets', 'index.html' ] to deeply equal ArrayContaining{…}",
-    "expected": "to deeply equal ArrayContaining",
-    "fixture": "Temporary Vite output folder without pre-existing manifests",
-    "run": "development-red"
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+    "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "expected": "not to contain",
+    "fixture": "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "run": "strict-red"
   },
   "redHistory": [
     {
       "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
       "assertion": "Expected both manifests in the build. Received assets and index.html."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'"
     }
   ],
   "red": {
-    "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
-    "assertion": "AssertionError: expected [ 'assets', 'index.html' ] to deeply equal ArrayContaining{…}",
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
     "file": "packages/office-addins/src/excel/development.test.ts",
-    "title": "V01 builds both isolated development manifests without stale assets [cap:XL07]"
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
   }
 }
