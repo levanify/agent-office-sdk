@@ -1,3 +1,4 @@
+import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
 import { frozen, refuse, type Refusal } from '@office/core'
@@ -9,6 +10,7 @@ export interface SelectedRange extends Loadable {
   readonly worksheet: Loadable & {
     readonly id: unknown
     readonly name: unknown
+    readonly shapes?: Shapes
     readonly charts?: { readonly add: (type: NativeType, source: SelectedRange, by: 'Auto' | 'Columns') => Loadable & { readonly name: unknown; readonly chartType: unknown } }
   }
   readonly address: unknown

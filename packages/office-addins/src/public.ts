@@ -7,3 +7,4 @@ export { openPowerPoint, type Companion, type PowerPointRuntime } from './powerp
 export { publicationData } from './model/publication.ts'
 export type { HostProvider, ReadLease } from './model/read-lease.ts'
 export { nativeCharts, type NativeType } from './model/native-chart.ts'
+export type { Projection } from './model/projection.ts'

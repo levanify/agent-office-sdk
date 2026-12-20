@@ -1,0 +1,55 @@
+import { refuse } from '@office/core'
+import type { Plot } from '../model/advanced.ts'
+import type { Bounds, Model, Owned } from '../model/projection.ts'
+
+interface Shape extends Bounds {
+  readonly id: string
+  readonly type: string
+  readonly name: string
+  readonly load: (fields: string) => void
+  readonly set: (data: Bounds & { readonly name?: string }) => void
+  readonly fill: { readonly setSolidColor: (color: string) => void }
+  readonly delete: () => void
+}
+export interface Shapes {
+  readonly addImage: (source: string) => Shape
+  readonly addGeometricShape: (type: 'Rectangle' | 'Diamond') => Shape
+  readonly addGroup: (shapes: readonly Shape[]) => Shape
+  readonly getItemOrNullObject: (key: string) => Shape & { readonly isNullObject: boolean }
+}
+
+const nameOf = (model: Model, id: string) => 'AgentOffice.' + model.chart + '.' + model.request + '.' + id
+export const properties = 'id,name,type,left,top,width,height'
+
+export function matches(shape: Shape, saved: Owned) {
+  const { object, model } = saved
+  const equal = (a: number, b: number) => Math.abs(a - b) < 0.01
+  return shape.id === object && shape.name === nameOf(model, object)
+    && shape.type === (model.strategy === 'group' ? 'Group' : 'Image')
+    && equal(shape.left, model.bounds.left) && equal(shape.top, model.bounds.top)
+    && equal(shape.width, model.bounds.width) && equal(shape.height, model.bounds.height)
+}
+
+export function stage(shapes: Shapes, model: Model, plot: Plot, png: string) {
+  if (model.strategy === 'image') return shapes.addImage(png)
+  const { left, top, width, height } = model.bounds
+  const marks = plot.marks.filter((mark) => mark.milestone || mark.height > 0 && mark.width > 0)
+  if (marks.length < 2) return refuse('unsupported', 'Choose an image for a plot with fewer than two visible marks.')
+  const members = marks.map((mark) => {
+    const shape = shapes.addGeometricShape(mark.milestone ? 'Diamond' : 'Rectangle')
+    const size = Math.min(8, height * mark.height)
+    shape.set({
+      left: left + width * mark.left - (mark.milestone ? size / 2 : 0),
+      top: top + height * mark.top + (mark.milestone ? (height * mark.height - size) / 2 : 0),
+      width: mark.milestone ? size : width * mark.width, height: mark.milestone ? size : height * mark.height,
+    })
+    shape.fill.setSolidColor(mark.value < 0 ? '#B24A39' : mark.series % 2 ? '#547AC4' : '#116347')
+    return shape
+  })
+  return shapes.addGroup(members)
+}
+
+export function place(shape: Shape, model: Model) {
+  shape.set({ ...model.bounds, name: nameOf(model, shape.id) })
+  shape.load(properties)
+}

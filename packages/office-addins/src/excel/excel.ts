@@ -1,3 +1,4 @@
+import { managed, type Projections } from './projections.ts'
 import { checkNative, nativeType, type NativeType } from '../model/native-chart.ts'
 import { excelApproval, type ExcelApproval } from './approval.ts'
 import type { OfficeRuntime } from '../model/office.ts'
@@ -12,7 +13,7 @@ export interface Request {
 }
 export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
 interface Chart { readonly name: string; readonly chartType: NativeType }
-export interface ExcelPane extends Sources, ExcelApproval {
+export interface ExcelPane extends Sources, ExcelApproval, Projections {
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
@@ -27,6 +28,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     if (host !== 'Excel' || !office.context.requirements.isSetSupported('ExcelApi', '1.2')) return unavailable
     const writable = () => office.context.document.mode === 'readWrite'
     let current: Selection | undefined
+    const approved = (preview: Selection) => current !== undefined && preview === current
     let revision = 0
     const visit = async <T>(perform: (selection: Selection, range: SelectedRange, context: Request) => Promise<T | Refusal>): Promise<T | Refusal> => {
       return excel.run(async (context) => {
@@ -38,7 +40,8 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     }
     return {
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
-      ...excelSources(excel, office.context.requirements.isSetSupported('ExcelApi', '1.4'), writable, (preview) => current !== undefined && preview === current),
+      ...excelSources(excel, office.context.requirements.isSetSupported('ExcelApi', '1.4'), writable, approved),
+      ...managed(excel, office.context.requirements.isSetSupported('ExcelApi', '1.9'), writable, approved),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
         const request = ++revision
