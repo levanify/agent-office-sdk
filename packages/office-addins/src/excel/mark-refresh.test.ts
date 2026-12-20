@@ -1,0 +1,135 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium, type Page } from 'playwright-core'
+import { build } from 'vite'
+import { afterAll, beforeAll, expect, test } from 'vitest'
+
+const root = join(import.meta.dirname, '../..')
+let outDir = ''
+
+function syntheticExcel() {
+  const values = [['Region', 'Start', 'Finish'], ['East', 2, 5], ['West', 3, 7]]
+  const range = {
+    address: 'Report!A1:C3', rowCount: 3, columnCount: 3, rowIndex: 0, columnIndex: 0, load() {},
+    worksheet: { id: 'report', name: 'Report', load() {} },
+    values, get text() { return values.map((row) => row.map(String)) }, formulas: values,
+    valueTypes: values.map((row) => row.map((v) => typeof v === 'number' ? 'Double' : 'String')),
+    numberFormat: values.map((row) => row.map(() => 'General')),
+    getRow: () => ({ rowHidden: false, load() {} }), getColumn: () => ({ columnHidden: false, load() {} }),
+  }
+  const context = { workbook: { getSelectedRange: () => range }, sync: async () => {} }
+  Object.assign(window, {
+    rows: values, Office: { onReady: async () => ({ host: 'Excel', platform: 'PC' }), context: {
+      document: { mode: 'readWrite' }, requirements: { isSetSupported: (name: string) => name === 'ExcelApi' },
+    } },
+    Excel: { run: (fn: (request: typeof context) => unknown) => fn(context) },
+  })
+}
+
+beforeAll(async () => {
+  outDir = await mkdtemp(join(tmpdir(), 'mark-refresh-'))
+  await build({ root, logLevel: 'error', build: { outDir, emptyOutDir: true } })
+})
+afterAll(async () => {
+  if (outDir !== '') await rm(outDir, { recursive: true, force: true })
+})
+
+async function review(check: (page: Page) => Promise<void>) {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 600 } })
+    const sent: string[] = []
+    await page.route('**/*', async (route) => {
+      const url = route.request().url()
+      if (url === 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js') return route.fulfill({ contentType: 'application/javascript', body: '(' + syntheticExcel.toString() + ')()' })
+      if (url.startsWith('https://localhost:4630/') && route.request().method() === 'GET') return route.fulfill({ path: join(outDir, new URL(url).pathname) })
+      sent.push(url)
+      return route.abort()
+    })
+    await page.goto('https://localhost:4630/index.html')
+    await page.getByRole('button', { name: 'Read selection' }).click()
+    await page.getByText('Report!A1:C3').waitFor()
+    await check(page)
+    expect(sent).toEqual([])
+  } finally {
+    await browser.close()
+  }
+}
+
+async function refresh(page: Page, rows: (string | number)[][]) {
+  await page.evaluate((data) => {
+    if (!('rows' in window) || !Array.isArray(window.rows)) throw new Error('No fixture')
+    window.rows.splice(0, window.rows.length, ...data)
+  }, rows)
+  await page.getByRole('button', { name: 'Read selection' }).click()
+  await page.getByText('Report!A1:C3').waitFor()
+}
+
+async function style(page: Page, name: string) {
+  await page.getByRole('button', { name, exact: true }).press('Enter')
+  await page.getByLabel('Mark label').fill('Revised')
+  await page.getByLabel('Mark color').fill('#183abc')
+  await page.getByRole('button', { name: 'Apply style' }).click()
+}
+
+const original = [['Region', 'Start', 'Finish'], ['East', 2, 5], ['West', 3, 7]]
+
+test('H07 follows reordered series and drops deleted mark history on bridge and percentage Mekko refresh [cap:XL04]', async () => {
+  await review(async (page) => {
+    const revised = page.getByRole('button', { name: 'Revised' })
+    for (const kind of ['bridge', 'reverse', 'percent']) {
+      await page.getByLabel('Chart preview').selectOption(kind)
+      await style(page, 'East · Finish')
+      await refresh(page, [['Region', 'Finish', 'Start'], ['West', 6, 1], ['East', 9, 2]])
+      expect(await revised.count()).toBe(1)
+      expect(await revised.getAttribute('data-value')).toBe('9')
+      expect(await revised.getAttribute('fill')).toBe('#183abc')
+      await revised.press('Enter')
+      await page.getByRole('button', { name: 'Undo style' }).click()
+      expect(await page.getByRole('button', { name: 'East · Finish' }).count()).toBe(1)
+      await refresh(page, original)
+      await page.getByRole('button', { name: 'East · Finish' }).press('Enter')
+      await page.getByRole('button', { name: 'Redo style' }).click()
+      expect(await revised.count()).toBe(1)
+      await refresh(page, [['Region', 'Start', 'Finish'], ['North', 2, 4], ['West', 3, 7]])
+      await refresh(page, original)
+      expect(await revised.count()).toBe(0)
+      await page.getByRole('button', { name: 'East · Finish' }).press('Enter')
+      expect(await page.getByRole('button', { name: 'Undo style' }).isDisabled()).toBe(true)
+    }
+  })
+})
+
+test('H07 keeps tasks and weighted segments through edits but separates different width and date roles [cap:XL04]', async () => {
+  await review(async (page) => {
+    const revised = page.getByRole('button', { name: 'Revised' })
+    for (const kind of ['gantt', 'units']) {
+      await page.getByLabel('Chart preview').selectOption(kind)
+      await style(page, kind === 'gantt' ? 'East' : 'East · Finish')
+      await refresh(page, [['Region', 'Start', 'Finish'], ['West', 3, 7], ['East', 3, 9]])
+      expect(await revised.count()).toBe(1)
+      expect(await revised.getAttribute('data-value')).toBe(kind === 'gantt' ? '6' : '9')
+      await refresh(page, [['Region', 'Other', 'Finish'], ['East', 2, 5], ['West', 3, 7]])
+      expect(await revised.count()).toBe(0)
+      await refresh(page, original)
+      expect(await revised.count()).toBe(0)
+    }
+  })
+})
+
+test('H07 clears a bridge override on ambiguous or replaced source keys [cap:XL04]', async () => {
+  await review(async (page) => {
+    await page.getByLabel('Chart preview').selectOption('bridge')
+    for (const rows of [
+      [['Region', 'Start', 'Finish'], ['East', 2, 5], ['East', 3, 7]],
+      [['Project', 'Start', 'Finish'], ['East', 2, 5], ['West', 3, 7]],
+    ]) {
+      await style(page, 'East · Finish')
+      await refresh(page, rows)
+      expect(await page.getByRole('button', { name: 'Revised' }).count()).toBe(0)
+      await refresh(page, original)
+      expect(await page.getByRole('button', { name: 'Revised' }).count()).toBe(0)
+    }
+  })
+})
