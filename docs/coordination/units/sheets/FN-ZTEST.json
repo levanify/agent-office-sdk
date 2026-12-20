@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "8aebb50c20c2dbdbd724619adf846c45120d423cf6e467a899285189dbc28e04"
+      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/ztest.ts",
@@ -131,7 +131,7 @@
     "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
     "log": ".local/evidence/zscore-red.log"
   },
-  "build": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
   "results": [
     "Six initial failures at 97bf8eb8. All six passed on first implementation and again after correcting cancellation. Two subsequent failures at 6d0d58b7 both gave 0.5 after the tested mean was lost during subtraction. Both passed on the same command after separately summing the tested mean and observations.",
     "877 focused tests passed. Scoped lint and server types passed."

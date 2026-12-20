@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "8aebb50c20c2dbdbd724619adf846c45120d423cf6e467a899285189dbc28e04"
+      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
     },
     {
       "path": "packages/sheet/src/formulas/maths/seriessum.ts",
@@ -105,7 +105,7 @@
     "log": ".local/evidence/series-red.log",
     "digest": "eefe29be9eccb770abcade835e7cce8a14ca36f4fa0f2c87a987c44aae6d7fa1"
   },
-  "build": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
   "results": [
     "Five expected failures before registration. Five passed on the same focused command."
   ],

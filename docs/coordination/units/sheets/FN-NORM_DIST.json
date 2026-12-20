@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "372b12eb3542cd077dfcc1fdeab4fa85536f44f8aea8471963eed9df173ee4fa"
+      "digest": "95ccc8a00cce2231d09a2b38b2746f32867eead69501846b884f059a74129923"
     },
     {
       "path": "packages/sheet/src/calculator/normal-functions.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "8aebb50c20c2dbdbd724619adf846c45120d423cf6e467a899285189dbc28e04"
+      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/norm-dist.ts",
@@ -93,7 +93,7 @@
     "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
     "log": ".local/evidence/normal-red.log"
   },
-  "build": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
   "results": [
     "Twelve failures at the dedicated test commit. All twelve passed on the same command after implementation.",
     "Existing modern formula returned 1 instead of approximately 0.9772498680518208 for a finite z score of 2."

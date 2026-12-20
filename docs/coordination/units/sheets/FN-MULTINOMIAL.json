@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "372b12eb3542cd077dfcc1fdeab4fa85536f44f8aea8471963eed9df173ee4fa"
+      "digest": "95ccc8a00cce2231d09a2b38b2746f32867eead69501846b884f059a74129923"
     },
     {
       "path": "packages/sheet/src/calculator/math-aggregates.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "8aebb50c20c2dbdbd724619adf846c45120d423cf6e467a899285189dbc28e04"
+      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
     },
     {
       "path": "packages/sheet/src/formulas/maths/multinomial.ts",
@@ -117,7 +117,7 @@
     "log": ".local/evidence/integer-red.log",
     "digest": "f840590e702e1cc4ddca23402b0660495d966093b8383e0c01ba62db9d3839fd"
   },
-  "build": "4a1a877c7e1eb8db540e05bb2072219fd29e2360",
+  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
   "results": [
     "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
   ],

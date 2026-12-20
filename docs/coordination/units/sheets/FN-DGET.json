@@ -1,0 +1,173 @@
+{
+  "id": "FN-DGET",
+  "specification": "docs/coordination/units/sheets/FN-DGET.md",
+  "specificationDigest": "bebe40bde6b94ea1aadc29fbc8cbbf90a2d9182590229ae2af1ad7364e4b61de",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/database-functions.ts",
+      "digest": "7217530a6db30b57960bf4b4a1801d3aa736519ba5c03a49680cd9fa2a62452f"
+    },
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "95ccc8a00cce2231d09a2b38b2746f32867eead69501846b884f059a74129923"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "e0f5b4dc1c035b1e4545576726e2951797b25fc8d8aceacb49c88e187da6cade"
+    },
+    {
+      "path": "packages/sheet/src/formulas/database/dget.ts",
+      "digest": "1fdc6a8169ade58e1027cbffd04d24482bd41a261ffdd706397305d066d8ba82"
+    },
+    {
+      "path": "packages/sheet/src/values/database.ts",
+      "digest": "27b71332e5f2134431bc482b41496e8f3d19f5279b3458b89cb3c6b521cb0465"
+    },
+    {
+      "path": "packages/sheet/src/calculator/records-examples.data.ts",
+      "digest": "a48d5c1b8de7882011f60e0dca557b7e2959078ae556e3fb313860788e880a30"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/records-round-trip.test.ts",
+      "digest": "79fc77a04e568aec29bcb40ebd3547cc0731909ffb406b43fe114cac4801576a",
+      "title": "N05 reopens database field selectors and skipped count arguments in XLSX [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-DCOUNTA] [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/records-round-trip.test.ts",
+      "digest": "79fc77a04e568aec29bcb40ebd3547cc0731909ffb406b43fe114cac4801576a",
+      "title": "N05 T16 deduplicates concurrent database field edits across clients [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-DCOUNTA] [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-records.test.ts",
+      "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+      "title": "N05 compares DGET with independently selected records [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-records.test.ts",
+      "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+      "title": "N05 checks database records boundaries for invalid fields, incomplete criteria and arity [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-DCOUNTA] [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-records.test.ts",
+      "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+      "title": "N02 updates counts, totals and unique records after changing database and criteria cells [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-DCOUNTA] [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/database-records.test.ts",
+      "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+      "title": "N05 distinguishes escaped wildcards, exact equality and empty database fields [cap:FN-DSUM] [cap:FN-DCOUNT] [cap:FN-DCOUNTA] [cap:FN-DGET]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "fb9404ec1b0704fdd0c8f402da98f4fcbfe246ee",
+    "file": "packages/sheet/src/calculator/database-records.test.ts",
+    "title": "N05 compares DGET with independently selected records [cap:FN-DGET]",
+    "assertion": "AssertionError: DGET({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Rank\";1}): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/database-records.test.ts packages/checks/src/server/records-round-trip.test.ts --maxWorkers=1",
+    "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+    "log": ".local/evidence/records-red.log"
+  },
+  "build": "dd90046f97646b688bee28ebc8c14da836e6eff9",
+  "results": [
+    "Nine failures at fb9404ec and nine passes on the same command after implementation.",
+    "876 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "16 independent record selections per formula on synthetic tables with mixed headings, repeated criteria, numeric operators, prefix, exact and wildcard comparisons. Range edits check error isolation, empty conditions, matched errors, nonnumeric fields, blanks and skipped field arguments.",
+    "XLSX preserves skipped field syntax and array constants. SDK reopening changes [5, 1, 1, 7] to [2, 2, 0.5, 2]. Undo, redo, concurrent HTTP and MCP retries, discovery and source isolation verified."
+  ],
+  "logs": [
+    ".local/evidence/records-red.log",
+    ".local/evidence/records-green.log",
+    ".local/evidence/records-regression.log",
+    ".local/evidence/records-lint.log",
+    ".local/evidence/records-types.log",
+    ".local/evidence/database-data.py"
+  ],
+  "limitations": [
+    "Relative formula criteria under unrelated headings return #VALUE!. Native checks pending for blank records, nonnumeric fields, error propagation, mixed criteria and array constants. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "fb9404ec1b0704fdd0c8f402da98f4fcbfe246ee",
+      "file": "packages/sheet/src/calculator/database-records.test.ts",
+      "title": "N05 compares DGET with independently selected records [cap:FN-DGET]",
+      "assertion": "AssertionError: DGET({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Rank\";1}): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/database-records.test.ts packages/checks/src/server/records-round-trip.test.ts --maxWorkers=1",
+      "digest": "023f5975b33774c1d10837dd3e86307892187c8c7963d5c0b011feb6bfa6cca4",
+      "log": ".local/evidence/records-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 876,
+    "logs": [
+      ".local/evidence/records-regression.log",
+      ".local/evidence/records-lint.log",
+      ".local/evidence/records-types.log"
+    ]
+  },
+  "implementationBuild": "dd90046f97646b688bee28ebc8c14da836e6eff9"
+}
