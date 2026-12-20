@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/doc/src/layout/paginate.ts",
-      "digest": "bc729d1d0c942799fdb3119a49ec97bebed6d15e106b31e8ce43a26c2046b69d"
+      "digest": "21fc138317fdf740a931d2d188c5e1f611a6a00cada747848638f155425b839e"
     },
     {
       "path": "packages/doc/src/model/measures.ts",
@@ -60,7 +60,7 @@
   ],
   "redCommit": "42d606e1d48d1b424ce2b543121dac6d6c20154f",
   "assertion": "2 failed, 1 passed. Imported second page body and header x=90 instead of 30. The SDK refused unknown mirror.",
-  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
   "results": [
     "3/3 focused",
     "32/32 with pages and editing",
@@ -90,8 +90,8 @@
     }
   },
   "regression": {
-    "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
-    "result": "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "redProof": {
     "id": "DO-18",

@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/editor/status-line.tsx",
-      "digest": "73937ee23b0fbd66483768d1d0745ef5e66e8e5372a02b8daaaf3d6f4b9fe3ad"
+      "digest": "0336afa87b7ed4e5d3bfa34e9c3763ee68aa37962729c20fd3ca423dae3b173d"
     },
     {
       "path": "packages/doc/src/public.ts",
@@ -69,7 +69,7 @@
   ],
   "redCommit": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
   "assertion": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }. The range ending at table 1 B1 should contain three words and twelve characters.",
-  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
   "results": [
     "Four failed before and four passed after on unchanged test files. 82/82 focused cases with prior font and decoration reads. Focused lint, engine, browser and server types passed."
   ],
@@ -158,7 +158,7 @@
     }
   },
   "regression": {
-    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
-    "result": "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

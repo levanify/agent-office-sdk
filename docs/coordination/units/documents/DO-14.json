@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/editor/doc-view.ts",
-      "digest": "f420bba02615869bb5929a48d344f3e57a2110fd736298985e24a1a06b4fe6a2"
+      "digest": "24b71b5d8299fc19c25036c0c21fa2c86d1316fa1d35e48482d302f3bbcff192"
     },
     {
       "path": "packages/doc/src/editor/editor.css",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/doc/src/editor/page-source.ts",
-      "digest": "2be198f569c82b6fbac7fa25e28951e6fcd452154b3b0d8d55a7d0b337d954e9"
+      "digest": "e075490de1fb113bdd717df6efcaab7c3614705cfaeeca7395994d30a8288002"
     },
     {
       "path": "packages/doc/src/editor/paragraph-order.ts",
@@ -29,11 +29,11 @@
     },
     {
       "path": "packages/doc/src/layout/document-pages.ts",
-      "digest": "76fc2dbc05778a91b6bb259889f6445587cb3df29fd5ccddc793d5fa763995c9"
+      "digest": "c948da2d779df3a2ec86217e7fb5177269878d3a996c0d26a99ef9b5c4820679"
     },
     {
       "path": "packages/doc/src/layout/layout-run.ts",
-      "digest": "add8881e3d1b3fec0e7529735f1d16696da629a4ed0d0c1a28826b18958fdbf0"
+      "digest": "76a1c361492426d9972505dc34e24aaea1bcdfeb024d47ddaa8ab45557ca2c45"
     }
   ],
   "tests": [
@@ -55,7 +55,7 @@
   ],
   "redCommit": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
   "assertion": "The collapsed page still drew SalesWestBudgetAmountsTotalSalesEast instead of SalesSalesEast.",
-  "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
   "results": [
     "One failed before and one passed after on the same file.",
     "142/142 focused cases passed. Engine, browser and server types and focused lint passed.",
@@ -114,7 +114,7 @@
     }
   },
   "regression": {
-    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
-    "result": "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

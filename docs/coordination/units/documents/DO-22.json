@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/doc/src/layout/page-parts.ts",
-      "digest": "56215476e02cb713812d8bbd19c50ef388489a681d3cff548fc97908a20cf5a9"
+      "digest": "cd1a832edabe5dd0da6a765d58b46cf641691f0fb40cdc49f1ac907cd12be933"
     },
     {
       "path": "packages/doc/src/layout/strips.ts",
@@ -64,7 +64,7 @@
   ],
   "redCommit": "227fa621f468fea269024ef53a46ff7694c372cb",
   "assertion": "2 failed. widowControl was unknown in style. Expected a forced split warning on page two, received none.",
-  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
   "results": [
     "2/2 focused",
     "41/41 with pages, editing, doc-edits, raw-edits, stretch-edits",
@@ -82,8 +82,8 @@
   ],
   "next": "Run the shared checks and compare the layout with Word.",
   "regression": {
-    "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
-    "result": "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "firstBuild": {
     "build": "920e43b9578ada233a9f6930646918428694bd2e",
