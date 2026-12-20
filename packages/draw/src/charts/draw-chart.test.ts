@@ -13,7 +13,7 @@ import type { Instruction } from '../model/drawing.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import { makeChart, type Chart } from './chart.ts'
 import { openChart } from './chart-files.ts'
-import { drawChart, type DrawnChart } from './draw-chart.ts'
+import { chartTargetAt, drawChart, type DrawnChart } from './draw-chart.ts'
 import { chartKinds, type ChartKind } from './new-chart.ts'
 import { plainTheme } from './theme-colours.ts'
 
@@ -241,4 +241,44 @@ describe('drawing charts', () => {
       expect(kept.filter((e) => e.name === 'c:trendline')).toEqual(fit === null ? [imported] : [imported, linear])
     }
   })
+})
+
+it('H14 uses painted column and bar rectangles as point targets and identifies their categories and axes', () => {
+  for (const kind of ['column', 'bar', 'stacked_column', 'stacked_bar'] as const) {
+    const data = { labels: ['North', 'South'], series: [{ name: 'Sales', values: [4, 8] }, { name: 'Cost', values: [1, 3] }] }
+    const { bars, drawn } = look(kind, data)
+    expect(drawn.targets).toHaveLength(4)
+    for (const region of drawn.targets) {
+      const { x, y, width, height } = region.frame
+      expect(bars.some((b) => Math.abs(b.left - x) < 0.01 && Math.abs(b.right - x - width) < 0.01 && Math.abs(b.top - y) < 0.01 && Math.abs(b.bottom - y - height) < 0.01)).toBe(true)
+      expect(chartTargetAt(drawn.targets, { x: x + width / 2, y: y + height / 2 })).toEqual(region)
+      expect(region.value).toBe(data.series[region.series - 1]?.values[region.point - 1])
+      expect(region.axis).toBe('first')
+    }
+    expect(chartTargetAt(drawn.targets, { x: -1, y: -1 })).toBeUndefined()
+  }
+  const { drawn } = look('combo', { labels: ['A', 'B', 'C'], series: [{ name: 'Cases', values: [10, 20, 30] }, { name: 'Share', values: [0.2, 0.4, 0.6] }] })
+  expect(drawn.targets.filter((t) => t.axis === 'second').map((t) => t.value)).toEqual([0.2, 0.4, 0.6])
+})
+
+it('H15 picks the front dot and ignores the corners of its bounding square', () => {
+  const { drawn } = look('scatter', { points: [{ name: 'One', x: [2, 4], y: [3, 5] }, { name: 'Two', x: [2], y: [3] }] })
+  const mark = drawn.targets.at(-1)
+  if (mark === undefined) throw new Error('Missing dot')
+  const { x, y, width, height } = mark.frame
+  expect(chartTargetAt(drawn.targets, { x: x + width / 2, y: y + height / 2 })?.series).toBe(2)
+  expect(chartTargetAt(drawn.targets, { x, y })).toBeUndefined()
+})
+
+it('H14 uses the painted sector and leaves the centre of a ring empty', () => {
+  for (const kind of ['pie', 'doughnut'] as const) {
+    const { drawn } = look(kind, { labels: ['A', 'B', 'C'], series: [{ name: 'Values', values: [1, 3, 0] }] })
+    expect(drawn.targets).toHaveLength(2)
+    const first = drawn.targets[0]
+    if (first === undefined) throw new Error('Missing slice')
+    const { x, y, width, height } = first.frame, centre = { x: x + width / 2, y: y + height / 2 }
+    expect(chartTargetAt(drawn.targets, { x: centre.x + width * 0.3, y: centre.y - height * 0.3 })?.point).toBe(1)
+    expect(chartTargetAt(drawn.targets, { x: centre.x - width * 0.3, y: centre.y + height * 0.3 })?.point).toBe(2)
+    if (kind === 'doughnut') expect(chartTargetAt(drawn.targets, centre)).toBeUndefined()
+  }
 })
