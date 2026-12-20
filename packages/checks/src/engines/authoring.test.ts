@@ -110,3 +110,27 @@ it('S06 S07 S26 preserves angled and stacked text, borders, fills, wrapped text,
   copy.dispose()
   book.dispose()
 })
+
+it('S12 moves matching fill and font colours first or last and preserves value tie breakers', () => {
+  const session = workbooks.create('Priorities', author())
+  const range = 'Sheet1!A1:B5'
+  done(session.edit([
+    { edit: 'setCells', at: 'Sheet1!A1', values: [['Team', 'Rank'], ['South', 1], ['East', 3], ['North', 4], ['West', 2]] },
+    { edit: 'setStyle', range: 'Sheet1!A3', fill: '#FFC000' },
+    { edit: 'setStyle', range: 'Sheet1!A5', fill: '#FFC000' },
+    { edit: 'setStyle', range: 'Sheet1!B2', font: { colour: '#118833' } },
+    { edit: 'setStyle', range: 'Sheet1!B5', font: { colour: '#118833' } },
+  ]))
+  const order = (file: Book) => read(file, 'Sheet1!A1:A5').map((r) => r[0]?.value)
+  done(session.edit([{ edit: 'sort', range, by: [{ column: 'Team', fill: '#ffc000' }, { column: 'Rank' }] }]))
+  expect(order(session)).toEqual(['Team', 'West', 'East', 'South', 'North'])
+  const again = reopened(session)
+  expect(order(again)).toEqual(order(session))
+  done(again.edit([{ edit: 'sort', range, by: [{ column: 'Rank', font: '#118833', descending: true }] }]))
+  expect(order(again)).toEqual(['Team', 'East', 'North', 'West', 'South'])
+  done(again.undo())
+  expect(order(again)).toEqual(order(session))
+  expect(again.edit([{ edit: 'sort', range, by: [{ column: 'Rank', fill: '#118833', font: '#888888' }] }])).toHaveProperty('refused', 'invalid')
+  again.dispose()
+  session.dispose()
+})
