@@ -68,7 +68,7 @@ class Writing {
     this.#texts.set(name, text)
     return name
   }
-  #written(shape: Shape): string { return `${this.#bare(shape)}${shape.description === undefined ? '' : this.#isAlone ? ` /* ${shape.description} */` : `/*${shape.description}*/`}` }
+  #written(shape: Shape): string { return `${this.#bare(shape)}${shape.description === undefined ? '' : this.#isAlone ? ` /* ${shape.description} */` : `‹${shape.description}›`}` }
   #bare(s: Shape): string {
     const either = s.anyOf ?? s.oneOf
     if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(this.#isAlone ? ' | ' : '|')
