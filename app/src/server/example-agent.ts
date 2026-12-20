@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { answerAbout, selectedItems } from './selection-chat.ts'
-import { ChatFailure, editsFor, type Plan } from './openai-chat.ts'
+import { ChatFailure, editsFor, type Plan, type Responses } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
 const Reply = z.looseObject({ status: z.string().optional(), text: z.array(z.object({ place: z.string(), text: z.string(), kind: z.string().optional() })).optional(), id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
@@ -27,14 +27,14 @@ export class ExampleAgent {
     else if (/build|make/i.test(text)) await this.#build()
     else await this.#read()
   }
-  async selected(key: string, { selection, mode, text }: Asked, signal: AbortSignal): Promise<void> {
+  async selected(respond: Responses, { selection, mode, text }: Asked, signal: AbortSignal): Promise<void> {
     if (selection === undefined || mode === undefined) throw new ChatFailure('Choose a selection first')
     const { file, place, revision } = selection
     const look = await this.#do('fetch', { id: file, what: 'content', place, limit: 200 })
     if (look.revision !== revision || look.seen === undefined) throw new ChatFailure('The file changed. Select the current version and try again.')
     const items = selectedItems(look)
     signal.throwIfAborted()
-    const { reply, edits } = await answerAbout(key, text, mode, items, signal)
+    const { reply, edits } = await answerAbout(respond, text, mode, items, signal)
     signal.throwIfAborted()
     if (edits.length > 0) {
       await this.#change(file, [look], revision, edits)
@@ -45,7 +45,7 @@ export class ExampleAgent {
   async write({ files, reply }: Plan): Promise<void> {
     for (const file of files) {
       const { title, type } = file, id = await this.#make(type, title)
-      const place = type === 'spreadsheet' ? 'Sheet1!A1' : type === 'deck' ? 'Slide 1/Title 1' : 'paragraph 1'
+      const place = type === 'spreadsheet' ? 'Sheet1!A1' : type === 'deck' ? file.slides[0] !== undefined && 'kind' in file.slides[0] ? 'Slide 1/Chart 1' : 'Slide 1/Title 1' : 'paragraph 1'
       await this.#edit(id, editsFor(file))
       this.#say({ kind: 'file', id, type, title, place, did: 'Created in chat' })
     }

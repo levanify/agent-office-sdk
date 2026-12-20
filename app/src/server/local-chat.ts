@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { parseEnv, promisify } from 'node:util'
 import { z } from 'zod'
 import { localFolder, startLocalDatabase, startServer } from '@office/server'
+import { openAI } from './openai-chat.ts'
 import { startExampleChat } from './example-chat.ts'
 import { OfficeKey } from './example-people.ts'
 import { builtApp, report, tell, whyNotStarted } from './run.ts'
@@ -46,7 +47,7 @@ async function start(): Promise<void> {
   const started = await startServer({ database: await databaseForChat(), files: `${folder}/files`, port: 4101, host: '127.0.0.1', address: office, alsoFrom: [`http://localhost:${port}`], ...(appFolder === undefined ? {} : { appFolder }) })
   const key = await localKey(folder, started.firstLink)
   const chat = await startExampleChat({
-    office, port, key, openAIKey, folder: fileURLToPath(new URL('../../dist-chat/', import.meta.url)),
+    office, port, key, responses: openAI(openAIKey), folder: fileURLToPath(new URL('../../dist-chat/', import.meta.url)),
     person: { id: 'local-user', name: 'You', email: 'user@chat.example' },
     report: (error) => { tell(`Chat request failed (${error instanceof Error ? error.name : 'unknown error'})`) },
   })

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ChatFailure, model, outputOf, respond } from './openai-chat.ts'
+import { ChatFailure, model, outputOf, type Responses } from './openai-chat.ts'
 import { columnOf, lettersOf } from './raised-numbers.ts'
 
 type Mode = 'read' | 'edit'
@@ -57,8 +57,8 @@ export function requestAbout(text: string, mode: Mode, items: readonly Item[]) {
     text: { format: { type: 'json_schema', name: 'office_selection', strict: true, schema: z.toJSONSchema(mode === 'read' ? read : edit) } },
   }
 }
-export async function answerAbout(key: string, text: string, mode: Mode, items: readonly Item[], signal: AbortSignal) {
-  const response = await respond(key, requestAbout(text, mode, items), signal)
+export async function answerAbout(respond: Responses, text: string, mode: Mode, items: readonly Item[], signal: AbortSignal) {
+  const response = await respond(requestAbout(text, mode, items), signal)
   if (mode === 'read') return { ...await outputOf(response, read), edits: [] }
   const { reply, changes } = await outputOf(response, edit)
   return { reply, edits: selectedEdits(items, changes) }

@@ -79,11 +79,11 @@ export class Site {
     return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
   }
   async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
-  async chat(folder: string, pause?: () => Promise<void>): Promise<string> {
+  async chat(folder: string, pause?: () => Promise<void>, responses?: (request: object, signal: AbortSignal) => Promise<Response>): Promise<string> {
     const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office: this.address, key, port, folder, person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office: this.address, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
   }
