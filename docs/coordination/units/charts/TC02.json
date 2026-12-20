@@ -1,0 +1,121 @@
+{
+  "id": "TC02",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC02.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/axis-says.ts",
+      "digest": "56bd38a039678482c3ec328dae02af00fc594a52b870a0c67a95734c46abd99e"
+    },
+    {
+      "path": "packages/draw/src/charts/change-axis.ts",
+      "digest": "c4db1583f32943563e36e05e1c1b6f3e29cb428b4f39acd5f8cbb1d7e0755193"
+    },
+    {
+      "path": "packages/draw/src/charts/change-kind.ts",
+      "digest": "dd30bab7fc0e254187173070098e7f108dbe46a7c04585ba9f635eafe99dd882"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-says.ts",
+      "digest": "5f223d1327941c1ece63d51e19231f90907f37f8ab0a0a4ee0201438c6fffb12"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-scales.ts",
+      "digest": "1578a5e06ef4bc1c2594a6b6e8302ad59e4d75ff1e2380b37d1126bd211ca98d"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/axis-part.tsx",
+      "digest": "786dd0c885819775c94c3c1d9accdae9525a1c4a353c033a6a14ccddef3154e6"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "f5c9f4526947021b4f9aeb31ba9a8f046912cef993325086e213f22ed7c4b387"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-axis.ts",
+      "digest": "9b8655400327a6eef4d1659313a106c7c083387e99469a44dfaf483e2d9fd43b"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/percentage-base.test.ts",
+      "title": "H14 draws raw quantities against a fixed target above and below 100% after rotation [cap:TC02]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "24f3acc7581f804a94735d8077c026aab6d7e767b8fef5fff0a4d4955c884c0f"
+    },
+    {
+      "file": "packages/checks/src/charts/percentage-base.test.ts",
+      "title": "H06 reports clipped targets in display units and rejects invalid bases without mutation [cap:TC02]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "undo",
+        "concurrency",
+        "export",
+        "import"
+      ],
+      "digest": "24f3acc7581f804a94735d8077c026aab6d7e767b8fef5fff0a4d4955c884c0f"
+    },
+    {
+      "file": "packages/checks/src/charts/percentage-base.test.ts",
+      "title": "H05 removes the display denominator when switching to automatic category percentages [cap:TC02]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import"
+      ],
+      "digest": "24f3acc7581f804a94735d8077c026aab6d7e767b8fef5fff0a4d4955c884c0f"
+    },
+    {
+      "file": "packages/checks/src/charts/percentage-base.test.ts",
+      "title": "H09 retains fixed targets in native chart parts after edits and retries across hosts [cap:TC02]",
+      "covers": [
+        "behavior",
+        "retry",
+        "persist",
+        "export",
+        "import"
+      ],
+      "digest": "24f3acc7581f804a94735d8077c026aab6d7e767b8fef5fff0a4d4955c884c0f"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/percentage-base.test.ts",
+      "title": "H06 sets and clears a fixed target from the number axis in Sheets [cap:TC02]",
+      "covers": [
+        "behavior",
+        "editor",
+        "invalid",
+        "persist",
+        "export"
+      ],
+      "digest": "050aac53e79620a5f311681fee32e744688ea319eb9c8281dd86cab0af36a0e1"
+    }
+  ],
+  "redCommit": "22f6612ca8c010d816ba2212232c1a5ba230f044",
+  "assertion": "The fixed-base control and chart note were absent, clipped limits ignored the display unit, and normalizing the stack retained the old display unit and minor step. The resulting normalized axis did not have a 100% tick.",
+  "build": "7ada26b6492e645c6a40613e191f338a1f232437",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts --maxWorkers=1",
+  "results": "5 failed then 5 passed in .local/evidence/TC02-{visible-red,green}.log, including Sheets browser input and download.",
+  "artifactEvidence": "Measured signed bars and rotated columns against the 0% and 100% ticks. 30 + 50 reached 80%, 60 + 70 reached 130%, and the two negative quantities spanned 30%. An axis limit of 100 with a target of 125 reported 80%. Reopened native stacked grouping with display unit hundreds in PPTX, DOCX and XLSX. Keyboard entry, invalid zero recovery and clearing a custom unit verified via the live Sheets panel and XLSX downloads.",
+  "limitations": [
+    "A common fixed base per axis. Per-category targets, mixed quantity and share inputs, and combined labels remain open.",
+    "Independent Office rendering and Edit Data, performance, SDK, discovery, MCP and integration gates remain pending."
+  ],
+  "dependencies": [
+    "Shared chart editing, native axes and number formatting. Main owns full check, integration and native comparisons."
+  ],
+  "nextAction": "Main to aggregate and verify setAxis discovery, integrated and native comparisons. Continue with varying category bases and dual labels.",
+  "initialRed": {
+    "commit": "abdaa0c119d676636ef4051500a1c2f494fafb7e",
+    "results": "5 failed. Directly labelled charts started with hidden number axes, so the final measurement explicitly requests visibility and verifies the shortcut turns it on."
+  },
+  "pending": [
+    "Scheduled post-merge regression, lint and strict types. No qualification until those checks and the integrated gates are complete."
+  ]
+}
