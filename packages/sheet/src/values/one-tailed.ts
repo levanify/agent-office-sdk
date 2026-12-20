@@ -1,8 +1,15 @@
 import { compensatedSum } from './compensated-sum.ts'
 import type { Desk } from './desk.ts'
 import { normalBelow } from './normal.ts'
-import { numbersIn, sampleCenter } from './samples.ts'
+import { numbersIn, sampleCenter, type Numbers } from './samples.ts'
 import { failures, type Value } from './value.ts'
+
+function* differences(numbers: Numbers, hypothesis: number, divisor: number) {
+  for (const value of numbers) {
+    yield hypothesis / divisor
+    yield -value / divisor
+  }
+}
 
 export function oneTailedTest(desk: Desk, input: Value, hypothesis: number, sigma: number | undefined) {
   const numbers = numbersIn(desk, [input])
@@ -14,13 +21,11 @@ export function oneTailedTest(desk: Desk, input: Value, hypothesis: number, sigm
     if (sigma === 0) return failures.zero
     let size = Math.abs(hypothesis)
     for (const x of numbers) size = Math.max(size, Math.abs(x))
-    if (size === 0) return 0.5
-    const distance = compensatedSum(numbers, (x) => {
-      const delta = hypothesis - x
-      return Number.isFinite(delta) ? delta / size : hypothesis / size - x / size
-    }) / Math.sqrt(n)
-    const ratio = size / sigma
-    return normalBelow(Number.isFinite(ratio) ? distance * ratio : distance * size / sigma)
+    let divisor = 1
+    const limit = Number.MAX_VALUE / (2 * n)
+    while (size / divisor > limit) divisor *= 2
+    const distance = compensatedSum(differences(numbers, hypothesis, divisor))
+    return normalBelow((distance / sigma) * (divisor / Math.sqrt(n)))
   }
   if (n < 2) return failures.zero
   const { origin, scale, middle } = sampleCenter(numbers)

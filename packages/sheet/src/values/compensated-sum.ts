@@ -1,6 +1,4 @@
-import type { Numbers } from './samples.ts'
-
-export function compensatedSum(numbers: Numbers, term: (value: number) => number) {
+export function compensatedSum(numbers: Iterable<number>, term: (value: number) => number = (x) => x) {
   let total = 0, correction = 0
   for (const value of numbers) {
     const add = term(value), next = total + add
