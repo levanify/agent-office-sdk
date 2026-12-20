@@ -1,3 +1,4 @@
+import { unitCircle } from './unit-circle.ts'
 import { scaledHyperbolic } from './hyperbolic.ts'
 import { angle } from './angle.ts'
 import { digits15, exponent, logarithm, power } from '@office/core'
@@ -89,20 +90,7 @@ function divided(real: number, imaginary: number, x: number, y: number): Pair | 
 }
 function circle(desk: Desk, radians: number): Pair {
   if (Math.abs(radians) > 1_000_000) return desk.onlyExcelKnows()
-  const quarter = Math.round(radians / (Math.PI / 2))
-  const x = radians - quarter * 1.5707963267341256 - quarter * 6.077100506506192e-11, squared = x * x
-  let sine = 1, cosine = 1
-  for (let n = 20; n >= 2; n -= 2) {
-    sine = 1 - squared * sine / (n * (n + 1))
-    cosine = 1 - squared * cosine / (n * (n - 1))
-  }
-  sine *= x
-  switch ((quarter % 4 + 4) % 4) {
-    case 1: return [-sine, cosine]
-    case 2: return [-cosine, -sine]
-    case 3: return [sine, -cosine]
-    default: return [cosine, sine]
-  }
+  return unitCircle(radians)
 }
 function naturalPower(x: number, y: number, by: number): Pair {
   let r = 1, i = 0

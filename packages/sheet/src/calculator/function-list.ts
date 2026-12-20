@@ -78,6 +78,12 @@ import { asinh } from '../formulas/maths/asinh.ts'
 import { acosh } from '../formulas/maths/acosh.ts'
 import { atanh } from '../formulas/maths/atanh.ts'
 import { acoth } from '../formulas/maths/acoth.ts'
+import { sin } from '../formulas/maths/sin.ts'
+import { cos } from '../formulas/maths/cos.ts'
+import { tan } from '../formulas/maths/tan.ts'
+import { cot } from '../formulas/maths/cot.ts'
+import { csc } from '../formulas/maths/csc.ts'
+import { sec } from '../formulas/maths/sec.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -304,6 +310,12 @@ const functions: readonly SheetFunction[] = [
   acosh,
   atanh,
   acoth,
+  sin,
+  cos,
+  tan,
+  cot,
+  csc,
+  sec,
   abs,
   mround,
   round,
