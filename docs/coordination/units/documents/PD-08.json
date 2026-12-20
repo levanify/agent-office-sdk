@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/pdf/src/edits/text/set-text-box.ts",
-      "digest": "f8e9892fd3a6073d59993e17d93fd2fd711356aedcc6986b2a0b6089c5d084c0"
+      "digest": "d8b8b9360dc3508e4c5d502714001d5375c24e0011f37e988554a9b41c425240"
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "96dce4a49c4ad1d3ea1e0488a7815fb721b9aab84785320003e617fb9174473a"
+      "digest": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3"
     },
     {
       "path": "packages/pdf/src/file/save-pdf.ts",
@@ -17,23 +17,23 @@
     },
     {
       "path": "packages/pdf/src/file/text-boxes.ts",
-      "digest": "c19d11fa971b9e0e791e9db554accb200e2340c8ffae4b4b6a44d2c10819a49b"
+      "digest": "0b6e6738d595485fb88984a9a48536c6f3f609a1639c51d82563cbb571201da5"
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
-      "digest": "13d2b02bba93d7cf0ec632fab0e21440620915b23f09daf896ace86f18a03330"
+      "digest": "02f33838d58b7a76f0e3ee6bc45c4fdd3934340c6d20fd7dae65b9f0bf9cc5f0"
     },
     {
       "path": "packages/pdf/src/layout/thumbnails.ts",
-      "digest": "58eb7ef1e32eb874a4638c846ed790bf3a6ce43873b2004faf32f4a8a26d6e87"
+      "digest": "d3832ba35eb2db3b298a22b8f2d4d5d41ffe128169e5d46a5634ba50e5d44ac9"
     },
     {
       "path": "packages/pdf/src/model/text-box.ts",
-      "digest": "b94c4d7f6fb4f9366483f0a99b2eb0b29fdc96708a545433e0bdc9dadef716bd"
+      "digest": "e61471020ad84341421d1c96533925e9c4f89bc6dbdaaff243ae528e51f112a5"
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "cf71f8eb3b9ec407e798f778c849b6c311353c22a6abc0dad85331e87c30caa0"
+      "digest": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
     }
   ],
   "tests": [
@@ -151,7 +151,7 @@
   ],
   "redCommit": "f0524131a1453dbf5f06bf085fdcd215329c6917",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { id: '4 0 R', …(1) }",
-  "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+  "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
   "results": [
     "Four cases failed before and passed after.",
     "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
@@ -246,5 +246,26 @@
         "packages/pdf/src/file/positioned-text.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-box.ts": "f8e9892fd3a6073d59993e17d93fd2fd711356aedcc6986b2a0b6089c5d084c0",
+      "packages/pdf/src/file/draft.ts": "96dce4a49c4ad1d3ea1e0488a7815fb721b9aab84785320003e617fb9174473a",
+      "packages/pdf/src/file/save-pdf.ts": "302605037bd79721427d7386181c0a4c95a3d57c3db5a717d7435f6b881ac5c5",
+      "packages/pdf/src/file/text-boxes.ts": "c19d11fa971b9e0e791e9db554accb200e2340c8ffae4b4b6a44d2c10819a49b",
+      "packages/pdf/src/layout/render-page.ts": "13d2b02bba93d7cf0ec632fab0e21440620915b23f09daf896ace86f18a03330",
+      "packages/pdf/src/layout/thumbnails.ts": "58eb7ef1e32eb874a4638c846ed790bf3a6ce43873b2004faf32f4a8a26d6e87",
+      "packages/pdf/src/model/text-box.ts": "b94c4d7f6fb4f9366483f0a99b2eb0b29fdc96708a545433e0bdc9dadef716bd",
+      "packages/pdf/src/public.ts": "cf71f8eb3b9ec407e798f778c849b6c311353c22a6abc0dad85331e87c30caa0"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/positioned-text.test.ts": "8e5265e9023d8393f029d47cde2508b6296febc2c4b521b9ba0b99b67fe9a296",
+      "packages/pdf/src/file/text-font.test.ts": "f057d3c1056ae9624a534f39f95f98855210923d4708fd60f82c6821f7639713"
+    }
+  },
+  "regression": {
+    "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+    "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

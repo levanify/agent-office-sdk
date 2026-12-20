@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/pdf/src/file/draft.ts",
-      "digest": "96dce4a49c4ad1d3ea1e0488a7815fb721b9aab84785320003e617fb9174473a"
+      "digest": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3"
     },
     {
       "path": "packages/pdf/src/file/images.ts",
@@ -41,7 +41,7 @@
     },
     {
       "path": "packages/pdf/src/layout/render-page.ts",
-      "digest": "13d2b02bba93d7cf0ec632fab0e21440620915b23f09daf896ace86f18a03330"
+      "digest": "02f33838d58b7a76f0e3ee6bc45c4fdd3934340c6d20fd7dae65b9f0bf9cc5f0"
     },
     {
       "path": "packages/pdf/src/model/layers.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/pdf/src/public.ts",
-      "digest": "cf71f8eb3b9ec407e798f778c849b6c311353c22a6abc0dad85331e87c30caa0"
+      "digest": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
     }
   ],
   "tests": [
@@ -162,7 +162,7 @@
   ],
   "redCommit": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
   "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
-  "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+  "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
   "results": [
     "Four cases failed before and passed after. Two separate malformed draft cases failed before draft validation and passed after.",
     "27/27 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -286,7 +286,11 @@
     }
   },
   "regression": {
-    "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
-    "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
+    "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+    "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+      "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed."
+    }
   }
 }
