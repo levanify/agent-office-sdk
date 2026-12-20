@@ -33,11 +33,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "3fe169b88edf5c313deac70c5ff7a71ff7d9acc67ea8d89dae0a0b7ca0f5c336"
+      "digest": "b21705398cee7a240943cfca9a310228ff57f068d1c422a3aab0f16b419dc38b"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "9b2d1311160ffd8766fc0ea838502dbf716fe669ce38c87aae445f5ec66dcc5e"
+      "digest": "7e6d77ae7fd04a0ac6c12878d24f3465f2b7ea5277f75300a5d943b1e5725274"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -49,7 +49,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "cf429a430fd9bb5c7bf37710148e99e6487c54814a2a1ec9de8588098c848070"
+      "digest": "cae90dbf3f28f2700cf3ee25d9b77399512dbf674c9f5a6738260a2552350112"
     },
     {
       "path": "packages/board/src/edits/connectors/connect-frames.ts",
@@ -148,8 +148,32 @@
       "digest": "78c4bf2cc8ccb04ea65e4ba47540c19df21cf86b3c017a7d077afbbc791677df"
     },
     {
+      "path": "packages/board/src/edits/frames/plot-board-table.ts",
+      "digest": "316ff4d416335c0c5cc74ddecf19151da60fc3d176efde2bf0c6a426b9a12897"
+    },
+    {
+      "path": "packages/board/src/edits/frames/resize-board-row.ts",
+      "digest": "7be0f21a39cbe853730a2ca1b440934390d437f2967fa27594948c6571771fed"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-cell.ts",
+      "digest": "c89a792c3265ea519d3c037ceeb1937ae60275d842d38abb6df5e4e0cc2347c5"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-table.ts",
+      "digest": "e7a2067271ca0474c2592f5e9f83472df47accf480e6e7c1a8ecfaca58c8a40a"
+    },
+    {
+      "path": "packages/board/src/layout/matrix.ts",
+      "digest": "7d48a306859c5aeb31e382ba9aadfa4aaaf0b27614344fbd8784211f1bca379d"
+    },
+    {
       "path": "packages/board/src/model/binding.ts",
       "digest": "272669fe104c272e697a32b67b2e1962a9a28f4b767ca5d15c9c6b7004c275b4"
+    },
+    {
+      "path": "packages/board/src/model/matrix.ts",
+      "digest": "7af43082ebf51e17fdb900e01a6132c0607dc8073c8a4071c06953e756632bf9"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -218,7 +242,7 @@
   "redCommit": "6b752be79135e2d2f2ffe8ba5a8e4a0d27a62e1b",
   "assertion": "AssertionError: expected { kind: 'edit', revision: 2, \u2026(1) } to match object { refused: 'invalid' }",
   "results": {
-    "build": "201adcebcec1f38cd765dbc13d0eda0465f7facb",
+    "build": "146821c2dc44bf710f444ad15b7cb404684c6dd8",
     "passed": 6,
     "failed": 0,
     "types": "focused strict",

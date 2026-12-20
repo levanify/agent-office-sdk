@@ -44,6 +44,10 @@
       "digest": "cdac2a23272a8428ef10e5bef10b3ff35264310d5b8fedcf532b326880450a00"
     },
     {
+      "path": "packages/board/src/edits/frames/plot-board-table.ts",
+      "digest": "316ff4d416335c0c5cc74ddecf19151da60fc3d176efde2bf0c6a426b9a12897"
+    },
+    {
       "path": "packages/board/src/edits/frames/rename-frame.ts",
       "digest": "4428bb07a4b6812b5ee3b7074da6fbce8b8ebbc7275ee389833f7d7c32ee3941"
     },
@@ -52,8 +56,20 @@
       "digest": "0640a4a1532abc20a6403334088ebc6145d96f726cd9893cf126259a7709e4d1"
     },
     {
+      "path": "packages/board/src/edits/frames/resize-board-row.ts",
+      "digest": "7be0f21a39cbe853730a2ca1b440934390d437f2967fa27594948c6571771fed"
+    },
+    {
       "path": "packages/board/src/edits/frames/resize-lane.ts",
       "digest": "cbe830b710b1b0eda18d358ebf25b9ea4b9519e9acb28d756f3acafeba78f7e3"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-cell.ts",
+      "digest": "c89a792c3265ea519d3c037ceeb1937ae60275d842d38abb6df5e4e0cc2347c5"
+    },
+    {
+      "path": "packages/board/src/edits/frames/set-board-table.ts",
+      "digest": "e7a2067271ca0474c2592f5e9f83472df47accf480e6e7c1a8ecfaca58c8a40a"
     },
     {
       "path": "packages/board/src/edits/frames/stack-frame.ts",
@@ -86,6 +102,10 @@
     {
       "path": "packages/board/src/layout/interaction.ts",
       "digest": "f138e37317cd54666ea62aa12ed9f2b020c7634a4e9d732794cea24560610e8c"
+    },
+    {
+      "path": "packages/board/src/layout/matrix.ts",
+      "digest": "7d48a306859c5aeb31e382ba9aadfa4aaaf0b27614344fbd8784211f1bca379d"
     },
     {
       "path": "packages/board/src/layout/presentation.ts",
@@ -121,15 +141,19 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "3fe169b88edf5c313deac70c5ff7a71ff7d9acc67ea8d89dae0a0b7ca0f5c336"
+      "digest": "b21705398cee7a240943cfca9a310228ff57f068d1c422a3aab0f16b419dc38b"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "9b2d1311160ffd8766fc0ea838502dbf716fe669ce38c87aae445f5ec66dcc5e"
+      "digest": "7e6d77ae7fd04a0ac6c12878d24f3465f2b7ea5277f75300a5d943b1e5725274"
     },
     {
       "path": "packages/board/src/model/lane.ts",
       "digest": "5823b09170a2ebc3c13f9cf19b7dfc2c4887d74289a724248468a71e070981e1"
+    },
+    {
+      "path": "packages/board/src/model/matrix.ts",
+      "digest": "7af43082ebf51e17fdb900e01a6132c0607dc8073c8a4071c06953e756632bf9"
     },
     {
       "path": "packages/board/src/model/semantic.ts",
@@ -149,7 +173,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "cf429a430fd9bb5c7bf37710148e99e6487c54814a2a1ec9de8588098c848070"
+      "digest": "cae90dbf3f28f2700cf3ee25d9b77399512dbf674c9f5a6738260a2552350112"
     },
     {
       "path": "packages/board/src/read/embedded.ts",
@@ -169,7 +193,7 @@
   "redCommit": "241a957758a2528024d350495fb7073f0eac660a",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "201adcebcec1f38cd765dbc13d0eda0465f7facb",
+    "build": "146821c2dc44bf710f444ad15b7cb404684c6dd8",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
