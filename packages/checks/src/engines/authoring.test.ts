@@ -134,3 +134,36 @@ it('S12 moves matching fill and font colours first or last and preserves value t
   again.dispose()
   session.dispose()
 })
+
+it('S13 S11 filters by colour on a range or table and exports the matching differential style', () => {
+  for (const table of [false, true]) {
+    const book = workbooks.create('Mask', author())
+    const range = 'Sheet1!A1:B5'
+    done(book.edit([
+      { edit: 'setCells', at: 'Sheet1!A1', values: [['Item', 'Weight'], ['Apple', 3], ['Pear', 5], ['Cherry', 7], ['Orange', 4]] },
+      { edit: 'setStyle', range: 'Sheet1!A2', fill: '#E53346' },
+      { edit: 'setStyle', range: 'Sheet1!A4', fill: '#E53346' },
+      { edit: 'setStyle', range: 'Sheet1!B3', font: { colour: '#137044' } },
+    ]))
+    if (table) done(book.edit([{ edit: 'setTable', name: 'Fruit', range }]))
+    const target = table ? 'Fruit' : range
+    const filter = { edit: 'setFilter', range: target } as const
+    done(book.edit([{ ...filter, columns: [{ column: 'Item', fill: '#e53346' }] }]))
+    const hidden = (b: Book) => [...part(b).matchAll(/<row [^>]*r="(\d+)"[^>]*hidden="1"/g)].map((m) => Number(m[1]))
+    expect(hidden(book)).toEqual([3, 5])
+    const xml = (b: Book) => part(b, table ? 'xl/tables/table1.xml' : 'xl/worksheets/sheet1.xml')
+    expect(xml(book)).toContain('colorFilter')
+    expect(part(book, 'xl/styles.xml')).toContain('FFE53346')
+    const copy = reopened(book)
+    expect(hidden(copy)).toEqual([3, 5])
+    done(copy.edit([{ ...filter, columns: [{ column: 'Weight', font: '#137044' }] }]))
+    expect(hidden(copy)).toEqual([2, 4, 5])
+    expect(xml(copy)).toContain('cellColor="0"')
+    const reloaded = reopened(copy)
+    done(reloaded.edit([{ ...filter, columns: null }]))
+    expect(hidden(reloaded)).toEqual([])
+    done(reloaded.undo())
+    expect(hidden(reloaded)).toEqual([2, 4, 5])
+    for (const b of [book, copy, reloaded]) b.dispose()
+  }
+})
