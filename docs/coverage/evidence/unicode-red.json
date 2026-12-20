@@ -1,0 +1,11 @@
+{
+  "id": "FN-UNICODE",
+  "kind": "red",
+  "build": "2d1793faf5bfa4a1dd59df2061edeb19ccc14aae",
+  "run": "unicode-complete-red",
+  "fixture": "Unicode scalar boundaries and invalid inputs",
+  "expected": "expected [ null, null, null",
+  "actual": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 128640, 101, '#VALUE!', …(2) ]",
+  "file": "packages/sheet/src/calculator/unicode.test.ts",
+  "title": "N05 reads one code point without folding combining characters or exposing lone surrogates [cap:FN-UNICODE]"
+}
