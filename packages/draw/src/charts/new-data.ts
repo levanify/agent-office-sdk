@@ -1,3 +1,4 @@
+import { withHeadings } from './formats-of-values.ts'
 import { refuse, type Refusal } from '@office/core'
 import type { Data, Name, RowLabels, Rows, Value } from './chart-spec.ts'
 import { largest } from './largest.ts'
@@ -42,9 +43,10 @@ const cleanName = (name: Name | undefined): Name | undefined => (name === undefi
 
 const nameOfRow = (labels: RowLabels, i: number): string | undefined => { const all = labels.levels.map((l) => l[i] ?? null); return all.every((v) => v === null) ? undefined : JSON.stringify(all.map((v) => (v === null ? null : String(v)))) }
 export function keptKeys(before: Rows, labels: RowLabels, count: number, next: number): { readonly keys: readonly number[]; readonly next: number } {
+  const prior = withHeadings(before.labels), incoming = withHeadings(labels)
   const known = new Map<string, number>(), twice = new Set<string>()
   for (const [i, key] of before.keys.entries()) {
-    const name = nameOfRow(before.labels, i)
+    const name = nameOfRow(prior, i)
     if (name === undefined) continue
     if (known.has(name)) twice.add(name)
     known.set(name, key)
@@ -52,7 +54,7 @@ export function keptKeys(before: Rows, labels: RowLabels, count: number, next: n
   const named = known.size > 0 && labels.levels.length > 0, used = new Set<number>()
   let free = next
   const keys = Array.from({ length: count }, (_, i) => {
-    const name = nameOfRow(labels, i), same = named ? (name === undefined || twice.has(name) ? undefined : known.get(name)) : before.keys[i]
+    const name = nameOfRow(incoming, i), same = named ? (name === undefined || twice.has(name) ? undefined : known.get(name)) : before.keys[i]
     const key = same === undefined || used.has(same) ? free++ : same
     used.add(key)
     return key

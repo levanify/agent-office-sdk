@@ -9,7 +9,7 @@ import { chartSays } from '../../charts/chart-says.ts'
 import type { Dots, Labels, LabelPlace, Line, Rows } from '../../charts/chart-spec.ts'
 import type { Chart } from '../../charts/chart.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
-import { labelTextsOf } from '../../charts/formats-of-values.ts'
+import { labelTextsOf, withHeadings } from '../../charts/formats-of-values.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
 import { dashNamed, themeNamed } from '../../charts/looks.ts'
 import type { HasCharts } from '../../charts/has-charts.ts'
@@ -105,7 +105,9 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const files = file.charts.files(at), opened = files === undefined ? undefined : openChart(files)
   if (opened === undefined) return undefined
   if (opened.kind === 'kept') return { ...nothing, why: opened.why }
-  const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), names = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => plot.rows.labels.kind === 'none' ? String(i + 1) : labelTextsOf(plot.rows.labels, i, spec.from1904)), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
+  const { chart } = opened, { spec } = chart, { plot, finance, legend } = spec, says = chartSays(chart), derived = derivedNumbers(spec), rows: Rows | undefined = plot.kind === 'dots' ? undefined : plot.rows, row = (key: number): number => (rows?.keys.indexOf(key) ?? -1) + 1
+  const headings = rows === undefined ? undefined : withHeadings(rows.labels)
+  const names = rows === undefined || headings === undefined ? [] : rows.keys.map((_, i) => headings.kind === 'none' ? String(i + 1) : labelTextsOf(headings, i, spec.from1904))
   const pin = plot.kind === 'pie' || plot.kind === 'rings' ? plot.pin : undefined
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }

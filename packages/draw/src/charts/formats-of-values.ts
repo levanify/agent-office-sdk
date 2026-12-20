@@ -31,5 +31,17 @@ export function movedFormats(data: Formats, values: readonly Value[], cameFrom: 
 export const shown = (value: Value, format: string, from1904: boolean): string => (typeof value === 'number' ? formatNumber(value, format, { date1904: from1904 }).text.trim() : value ?? '')
 export const shownAt = (data: Data, row: number, from1904: boolean): string => shown(data.values[row] ?? null, formatAt(data, row) ?? general, from1904)
 export const formatOf = (look: NumberLook | undefined, linked: string | undefined): string => (look === undefined || (look.linked && linked !== undefined) ? linked ?? general : look.code)
+export function withHeadings(labels: RowLabels): RowLabels {
+  if (labels.kind !== 'levels') return labels
+  const levels = labels.levels.map((level, i) => {
+    if (i === 0) return level
+    let heading: Value = null
+    return level.map((value) => {
+      if (value !== null && value !== '') heading = value
+      return heading
+    })
+  })
+  return { ...labels, levels }
+}
 export const labelTextsOf = (labels: RowLabels, row: number, from1904: boolean): string =>
   labels.kind === 'numbers' ? shown(labels.levels[0]?.[row] ?? null, formatAt(labels, row) ?? general, from1904) : labels.levels.toReversed().map((level) => level[row] ?? '').filter((v) => v !== '').join(' ')

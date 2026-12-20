@@ -9,7 +9,7 @@ import { clusterSpacing } from './defaults.ts'
 import { derivedNumbers } from './derived.ts'
 import { bridgeValues, type BridgeValues } from './finance-data.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
-import { formatAt, labelTextsOf, shown, shownAt } from './formats-of-values.ts'
+import { formatAt, labelTextsOf, shown, shownAt, withHeadings } from './formats-of-values.ts'
 import { growthFrom } from './growth-arrow.ts'
 
 export interface ChartSays { readonly kind: string; readonly title: string; readonly columns: readonly string[]; readonly rows: readonly (readonly string[])[]; readonly more: number; readonly notes: readonly string[] }
@@ -53,7 +53,7 @@ export function chartSays(chart: Chart): ChartSays {
     const rows = plot.series.flatMap((s, n) => s.keys.map((_, i) => [nameOf(s, n), s.labels?.cells?.texts[i] ?? '', orMissing(shownAt(s.x, i, spec.from1904)), told(s, i, spec.from1904), ...(plot.sized ? [orMissing(s.size === undefined ? '' : shownAt(s.size, i, spec.from1904))] : [])]))
     return { ...about, columns: ['Series', 'Label', 'x', 'y', ...(plot.sized ? ['Size'] : [])], rows: rows.slice(0, mostRows), more: Math.max(0, rows.length - mostRows), notes: notesOn(chart, new Set()) }
   }
-  const { keys, labels } = plot.rows, label = (i: number): string => { return labels.kind === 'none' ? String(i + 1) : labelTextsOf(labels, i, spec.from1904) }
+  const { keys } = plot.rows, labels = withHeadings(plot.rows.labels), label = (i: number): string => { return labels.kind === 'none' ? String(i + 1) : labelTextsOf(labels, i, spec.from1904) }
   const bridge = finance?.kind === 'bridge' ? bridgeValues(finance.steps, new Set(finance.totals.map((key) => keys.indexOf(key)))) : undefined
   const own = finance?.kind === 'bridge' ? [{ name: 'Step', data: { ...finance.steps, values: finance.steps.values.map((value, row) => value ?? bridge?.parts.total[row] ?? null) } }] : finance?.kind === 'football_field' ? [{ name: 'Low', data: finance.low }, ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]), { name: 'High', data: finance.high }] : undefined, hidden = own === undefined ? new Set<number>() : derivedNumbers(spec)
   const list = shownSeries(spec), columns = own === undefined ? list.map((s, i) => nameOf(s, i)) : [...own.map((o) => o.name), ...(finance?.kind === 'bridge' ? ['Is a total'] : [])], cell = (i: number): readonly string[] => (own === undefined ? list.map((s) => told(s, i, spec.from1904)) : [...own.map(({ data }) => { return (data.values[i] ?? null) === null ? 'missing' : shownAt(data, i, spec.from1904) }), ...(finance?.kind === 'bridge' ? [finance.totals.includes(keys[i] ?? -1) ? 'yes' : ''] : [])])
