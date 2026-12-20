@@ -23,28 +23,28 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          node-version: '22.23.4'
-          package-manager-cache: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check:types
-      - run: pnpm check:lint
-      - run: node packages/checks/run/rules.mjs
-      - run: node packages/checks/run/capabilities.mjs
-      - run: node packages/checks/factory/expanded.ts
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun run check:types
+      - run: bun run check:lint
+      - run: bun --no-env-file --no-install packages/checks/run/rules.mjs
+      - run: bun --no-env-file --no-install packages/checks/run/capabilities.mjs
+      - run: bun --no-env-file --no-install packages/checks/factory/expanded.ts
       - name: Test SDK, app and packaging
         run: >-
-          pnpm exec vitest run packages/core packages/ooxml packages/draw
+          bun run test packages/core packages/ooxml packages/draw
           packages/sheet packages/deck packages/doc packages/server packages/react
+          packages/board packages/table packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
-      - run: pnpm --filter @office/app build
-      - run: node packaging/packages.mjs
+          packages/checks/src/factory/runtime-ci.test.ts
+      - run: bun --bun --filter @office/app run build
+      - run: bun --no-env-file --no-install packaging/packages.mjs
       - name: Check that a fresh server describes its API
         run: |
-          node app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
+          bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; docker compose down --volumes' EXIT
           curl --retry 30 --retry-delay 3 --retry-connrefused --max-time 10 --fail --silent --show-error \
-            http://localhost:4100/v1/description | node -e 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))'
+            http://localhost:4100/v1/description | bun --no-env-file --no-install -e 'JSON.parse(await Bun.stdin.text())'
