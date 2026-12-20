@@ -18,7 +18,7 @@ export function beginShow(view: DeckView, session: PresentationSession, update: 
     if (isRefusal(current)) return
     const action = key === 'Escape' ? 'exit' : current.black ? 'show' : key === 'b' || key === '.' ? 'black' : key === 'ArrowLeft' || key === 'PageUp' ? 'previous' : 'next'
     session.send({ action, revision: current.revision })
-  }, leave, () => { view.say('The audience window could not enter full screen') })
+  }, leave, () => { view.say('The audience window could not enter full screen') }, view.deck.size.width / view.deck.size.height)
   if (audience === undefined) { view.say('Allow the audience window to start Presenter view'); return }
   let last = first
   const life = new Lifetime(), detach = view.lifetime.until(life.close)
@@ -31,7 +31,7 @@ export function beginShow(view: DeckView, session: PresentationSession, update: 
     last = state.slide
     audience.show(view.deck.slides.findIndex((s) => s.id === last) + 1, state.black, presentedOn(view, last))
     update({ state, audience, leave, life })
-  })
+  }, audience.mark)
   life.until(release)
 }
 const time = (ms: number): string => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0')
@@ -56,9 +56,11 @@ export function Presenter({ view, session, show }: { readonly view: DeckView; re
       view.say('Agent control stopped. The presenter still controls the show.')
     }))
   }
+  const [tool, point] = useState<'none' | 'ink' | 'laser'>('none')
+  const choose = (next: 'none' | 'ink' | 'laser'): void => { audience.choose(next); point(next) }
   const [paused, pause] = useState(false)
   const role = usePartOfFile(view.host, (f) => f.role), current = view.deck.slides.find((s) => s.id === state.slide)
-  const move = (action: Exclude<ShowCommand['action'], 'jump'>): void => { session.send({ action, revision: state.revision }) }
+  const move = (action: Exclude<ShowCommand['action'], 'jump' | 'laser' | 'ink'>): void => { session.send({ action, revision: state.revision }) }
   const number = (slide: string): number => view.deck.slides.findIndex((s) => s.id === slide) + 1
   return <div className="ao-presenter" role="dialog" aria-label="Presenter view" onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') leave() }}>
     <div className="ao-row"><strong>Presenter view</strong><Elapsed view={view} audience={audience} />
@@ -74,6 +76,12 @@ export function Presenter({ view, session, show }: { readonly view: DeckView; re
       <Press says="Previous slide" off={state.previous === undefined} look="plain" onPress={() => { move('previous') }} />
       <Press says="Next slide" off={state.next === undefined} look="main" onPress={() => { move('next') }} />
       <Press says={state.black ? 'Show slide' : 'Black screen'} look="plain" onPress={() => { move(state.black ? 'show' : 'black') }} />
+    </div>
+    <div className="ao-row">
+      <Press says={tool === 'laser' ? 'Stop pointing' : 'Laser pointer'} off={state.black} look="plain" onPress={() => { choose(tool === 'laser' ? 'none' : 'laser') }} />
+      <Press says={tool === 'ink' ? 'Stop drawing' : 'Draw on slide'} off={state.black} look="plain" onPress={() => { choose(tool === 'ink' ? 'none' : 'ink') }} />
+      <Press says="Erase ink" off={state.black} look="plain" onPress={() => { move('erase') }} />
+      <small>Marks clear when you leave this slide.</small>
     </div>
     <section><h3>Speaker notes</h3><p>{current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(view.deck, current.path) : ''}</p></section>
     <small>Share only the Audience window. Click inside it to enter full screen.</small>

@@ -1,13 +1,17 @@
+import type { AudienceMark } from '@office/core'
+import { audienceInk } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
 
 export interface Audience {
   readonly show: (number: number, black: boolean, paint: (canvas: HTMLCanvasElement) => Stop) => void
+  readonly mark: (mark: AudienceMark) => void
+  readonly choose: (tool: 'none' | 'ink' | 'laser') => void
   readonly close: Stop
   readonly elapsed: () => number
   readonly pause: (on: boolean) => void
 }
 
-export function audienceWindow(key: (pressed: string) => void, exited: Stop, report: (error: unknown) => void): Audience | undefined {
+export function audienceWindow(key: (pressed: string) => void, exited: Stop, report: (error: unknown) => void, aspect: number): Audience | undefined {
   const other = window.open('', '_blank', 'popup,width=1100,height=680')
   if (other === null) return undefined
   other.opener = null
@@ -16,6 +20,7 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
   body.style.cssText = 'margin:0;background:#000;overflow:hidden'
   canvas.style.cssText = 'width:100vw;height:100vh'
   body.append(canvas)
+  const ink = audienceInk(page, life, aspect)
   let stop: Stop | undefined, since = performance.now(), held: number | undefined
   life.listen<WindowEventMap, 'keydown'>(other, 'keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
@@ -24,12 +29,15 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
   life.listen<WindowEventMap, 'pagehide'>(other, 'pagehide', exited)
   life.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', life.close)
   life.listen<HTMLElementEventMap, 'click'>(body, 'click', () => {
+    if (ink.active()) return
     if (page.fullscreenElement === null) body.requestFullscreen().catch(report)
     else key('ArrowRight')
   })
   life.until(() => { stop?.(); if (!other.closed) other.close() })
   return {
+    mark: ink.mark, choose: ink.choose,
     show: (number, black, paint) => {
+      ink.slide(number, black)
       stop?.()
       canvas.setAttribute('aria-label', 'Slide ' + number)
       canvas.hidden = black

@@ -20,9 +20,9 @@ const lease = 30_000
 
 export type Presenting = (call: Call, id: string, expected: string | undefined) => Answer['body'] | Refusal
 const keyOf = ({ who }: Call, id: string): string => JSON.stringify([who.organisation_id, who.person_id, id])
-const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected'): Answer['body'] => ({
+const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected', live = false): Answer['body'] => ({
   status, session: show.session, sequence: show.sequence, screen: show.screen, expires: new Date(show.until).toISOString(),
-  ...(show.pending === undefined || status !== 'waiting' ? {} : { pending: show.pending }),
+  ...(show.pending === undefined || status !== 'waiting' ? {} : { pending: live ? show.pending : { action: show.pending.action } }),
 })
 export function session(): { readonly control: Carried; readonly presenting: Presenting } {
   const shows = new Map<string, Show>()
@@ -30,7 +30,7 @@ export function session(): { readonly control: Carried; readonly presenting: Pre
     const prior = shows.get(keyOf(call, id))
     if (prior === undefined || prior.until <= Date.now() || call.who.only_reads) return unavailable()
     if (expected !== undefined && prior.session !== expected) return stale()
-    return summary(prior, prior.pending !== undefined ? 'waiting' : prior.rejected === true ? 'rejected' : 'active')
+    return summary(prior, prior.pending !== undefined ? 'waiting' : prior.rejected === true ? 'rejected' : 'active', true)
   }
   const control = carry(actions.session, {
     wants: ({ id }) => [{ artifact: id, branch: 'main', how: 'save' }],

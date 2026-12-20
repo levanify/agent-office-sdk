@@ -1,5 +1,5 @@
 import type { PresentationChannel } from './remote-show.ts'
-import { refuse, type Refusal } from '@office/core'
+import { audienceMark, refuse, type AudienceMark, type Refusal } from '@office/core'
 
 export interface ShowState {
   readonly revision: number
@@ -8,21 +8,23 @@ export interface ShowState {
   readonly next: string | undefined
   readonly black: boolean
 }
-export type ShowCommand = { readonly revision: number } & ({ readonly action: 'jump'; readonly slide: string } | { readonly action: 'next' | 'previous' | 'black' | 'show' | 'exit' })
+export type ShowCommand = { readonly revision: number } & (AudienceMark | { readonly action: 'jump'; readonly slide: string } | { readonly action: 'next' | 'previous' | 'black' | 'show' | 'exit' })
 const inactive = (): Refusal => refuse('not_allowed', 'Start Presenter view in the deck to authorize a show')
 
 export class PresentationSession {
   readonly channel: PresentationChannel | undefined
   constructor(channel?: PresentationChannel) { this.channel = channel }
+  #mark: ((input: AudienceMark) => void) | undefined
   #revision = 0
   #slides: readonly string[] = []
   #state: ShowState | undefined
   #publish: ((state: ShowState | undefined) => void) | undefined
-  begin(slides: readonly string[], slide: string, publish: (state: ShowState | undefined) => void): () => void {
+  begin(slides: readonly string[], slide: string, publish: (state: ShowState | undefined) => void, mark?: (input: AudienceMark) => void): () => void {
     this.#close()
     if (!slides.includes(slide)) return () => undefined
     const push = (state: ShowState | undefined): void => publish(state)
     this.#slides = [...slides]
+    this.#mark = mark
     this.#publish = push
     this.#move(slide, false)
     return () => { if (this.#publish === push) this.#close() }
@@ -33,6 +35,13 @@ export class PresentationSession {
     if (state === undefined) return inactive()
     if (command.revision !== state.revision) return refuse('changed_since', 'Read the current slide before continuing')
     switch (command.action) {
+      case 'laser': case 'ink': case 'erase': {
+        if (state.black || this.#mark === undefined) return refuse('not_allowed', 'Show a slide in a window that supports drawing')
+        const { revision: _, ...input } = command, mark = audienceMark.safeParse(input)
+        if (!mark.success) return refuse('invalid', 'Use points between zero and one inside the slide')
+        this.#mark(mark.data)
+        return this.#move(state.slide, false)
+      }
       case 'exit': this.#close(); return undefined
       case 'black': case 'show': return this.#move(state.slide, command.action === 'black')
       case 'jump': return this.#move(command.slide, false)
@@ -51,6 +60,7 @@ export class PresentationSession {
   }
   #close(): void {
     const publish = this.#publish
+    this.#mark = undefined
     this.#publish = undefined
     this.#state = undefined
     this.#slides = []

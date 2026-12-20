@@ -13,7 +13,7 @@ import { share } from './actions/share.ts'
 import { undo } from './actions/undo.ts'
 import { upload } from './actions/upload.ts'
 
-export { presentationControl } from './define/presentation.ts'
+export { presentationControl, audienceMark, type AudienceMark } from './define/presentation.ts'
 export * from './define/ids.ts'
 export * from './define/place.ts'
 export { partsOf, type TextPart } from './define/long-text.ts'
