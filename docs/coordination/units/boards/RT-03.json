@@ -16,12 +16,20 @@
       "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
     },
     {
+      "path": "packages/table/src/edits/records/collapse-record.ts",
+      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
+    },
+    {
       "path": "packages/table/src/edits/records/create-table.ts",
       "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
     },
     {
       "path": "packages/table/src/edits/records/delete-record.ts",
       "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/move-record.ts",
+      "digest": "337247ddcb6ee2e9e97207f8c52e229b88949db2c615adabdc3e693e27b8baf0"
     },
     {
       "path": "packages/table/src/edits/records/rename-option.ts",
@@ -48,6 +56,10 @@
       "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
     },
     {
+      "path": "packages/table/src/edits/undo/restore-outline.ts",
+      "digest": "eb31c993e254e3b38af0bdf1dc5a85b1b8f8dcbc5e2086a0a02d6658238da20b"
+    },
+    {
       "path": "packages/table/src/edits/undo/restore-record.ts",
       "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
     },
@@ -61,7 +73,7 @@
     },
     {
       "path": "packages/table/src/file/snapshot.ts",
-      "digest": "c27f22e12d61b043444a9a254cb12c261dd97512039fe71483b5cf1942115365"
+      "digest": "7fa7ca0d41e465f1a1d3ffe1ea85b24b5888dfec5169170f0e0383e118c904fe"
     },
     {
       "path": "packages/table/src/model/contact.ts",
@@ -76,12 +88,16 @@
       "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
     },
     {
+      "path": "packages/table/src/model/outline.ts",
+      "digest": "45f7645f3ad1e89c296855f01c12c49562eb09d27c63ea355c7179b562b0c6d4"
+    },
+    {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "d9fae8232ade6c37b0fb53f0baac554b3fe6d4578b6806b0dd2e98223247189e"
+      "digest": "b2502d214bca5c937078f1446f04730262287f1f7a5708c9d776b63e390270ef"
     },
     {
       "path": "packages/table/src/model/records.ts",
-      "digest": "e06473bd94689ddfa309d0e4090dfa4510be3f2dd683e1c0cbbfdf48940dcfda"
+      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
     },
     {
       "path": "packages/table/src/model/relation.ts",
@@ -93,11 +109,11 @@
     },
     {
       "path": "packages/table/src/model/sync.ts",
-      "digest": "788049b2de3cf2c6808bdc9ba8ca896dc19712ee326095070998fddcd916ba7e"
+      "digest": "d530701f7fd8a07b2a41ea8ede2654eb9fcb007b96c966af3c4a0d5633545436"
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "be70400682679a9649740484b0b09452a56d3dc3e7959c8269376be186ea3f90"
+      "digest": "8f6ba73484f8d962f71c664d3fe0aa7d68bed23ea60db9bb0cda92fa5fe82d88"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -157,7 +173,7 @@
   "redCommit": "349b9ae7ae280293c75e9b374a49388624df39e3",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to match object { revision: 1 }",
   "results": {
-    "build": "b32e40c842330553c1e78b121a6d8e48bb424622",
+    "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

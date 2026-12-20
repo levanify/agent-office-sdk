@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/board/src/edits/connectors/reconnect-frames.ts",
-      "digest": "a758d7f5a56fc8749f82f36ab0cbf73c9b4afd65544202a948c58172df24b382"
+      "digest": "1a34b6388d3f859b3883970c8d795b329d98878f21e5add326dab73d5316102f"
     },
     {
       "path": "packages/board/src/edits/frames/add-frame.ts",
@@ -20,8 +20,16 @@
       "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
     },
     {
+      "path": "packages/board/src/edits/frames/import-diagram.ts",
+      "digest": "84cf743013f7f088d9a1de73c3b90df15b6014b5751b766f45e7f3928f9fea6a"
+    },
+    {
       "path": "packages/board/src/edits/frames/import-flow.ts",
       "digest": "451dcb3ac8497ad5f5387935ac00c4752f8de1702d4fb2817313137674311777"
+    },
+    {
+      "path": "packages/board/src/edits/frames/insert-diagram.ts",
+      "digest": "89586562db27c4d81fa591955bf292f17b22caae084258d10c6dceb84449c557"
     },
     {
       "path": "packages/board/src/edits/frames/lock-frame.ts",
@@ -53,11 +61,11 @@
     },
     {
       "path": "packages/board/src/edits/undo/restore-connector.ts",
-      "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
+      "digest": "b402d27616b187b46f77910a4495459d5e84feb7dd4d436c807ea979182c461c"
     },
     {
       "path": "packages/board/src/edits/undo/restore-flow.ts",
-      "digest": "43923721394f74fdda2a15e557ffa2506072564d617cc2b7a5e755cb6b534a37"
+      "digest": "8a2dcc3bb1fdf9890a1ac1c78035299b13238ec914bf9b8fb6ea26ee89e3c0e7"
     },
     {
       "path": "packages/board/src/edits/undo/restore-frame.ts",
@@ -65,7 +73,7 @@
     },
     {
       "path": "packages/board/src/file/snapshot.ts",
-      "digest": "3e76968682f24b81b3f155ce88c84d01d441d2e467e1a23ae7fc372196ff4333"
+      "digest": "7e1523547a30dab6e9fe8ac0aaebce7356842dd39ae93f6c332f170a8376b743"
     },
     {
       "path": "packages/board/src/file/templates.ts",
@@ -81,7 +89,7 @@
     },
     {
       "path": "packages/board/src/layout/routes.ts",
-      "digest": "31e67f7175f85b4689cb78c42d544ac7740e0ab943c9a9dad9a73f6f57f7400b"
+      "digest": "04224bb041d99cfb631a4f9122feeb467e9786f142f668c76b66cce1702cfb6f"
     },
     {
       "path": "packages/board/src/layout/vector.ts",
@@ -89,7 +97,11 @@
     },
     {
       "path": "packages/board/src/model/connector.ts",
-      "digest": "743af6bb02a2c0d8e6cf554daaddcd6b46c303d9d5818d275415c1b1b1f78e97"
+      "digest": "76f8ae77426db35761241a8ac01f4883c60b157252f327491d76414a7a4ac976"
+    },
+    {
+      "path": "packages/board/src/model/diagram.ts",
+      "digest": "858752d8f1e2be921a645dd95270a23a8a98699bc6d7dfdea0db8cc730022911"
     },
     {
       "path": "packages/board/src/model/facilitation.ts",
@@ -105,11 +117,15 @@
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "6543ceae20278f5d52e7a0a9bbec67fdefeb0eca4963dc0075359dcc22767ce4"
+      "digest": "08823ad34705e923bd34274f35bd59eed0786f62bb873abac2b76aaa89d3e73f"
     },
     {
       "path": "packages/board/src/model/lane.ts",
       "digest": "5823b09170a2ebc3c13f9cf19b7dfc2c4887d74289a724248468a71e070981e1"
+    },
+    {
+      "path": "packages/board/src/model/semantic.ts",
+      "digest": "110707fff76d26e86018db9c93bd206b588efbf35f514b654bd28fdaa43a164f"
     },
     {
       "path": "packages/board/src/model/spatial-index.ts",
@@ -125,7 +141,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "ba0e341c454d86e0a16c51d4608e1c17902328488217664fede17a60547878f1"
+      "digest": "3fbfe3e1031477358a3939c07d0eb1918b489900c1bf490d176db485b52d19e6"
     }
   ],
   "tests": [
@@ -170,7 +186,7 @@
   "redCommit": "80808ccdee87708041d22f60bbc6a634ca0344f4",
   "assertion": "AssertionError: expected true to be false // Object.is equality",
   "results": {
-    "build": "b32e40c842330553c1e78b121a6d8e48bb424622",
+    "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",

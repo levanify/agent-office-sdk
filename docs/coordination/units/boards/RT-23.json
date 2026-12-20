@@ -1,0 +1,199 @@
+{
+  "id": "RT-23",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-23.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
+    },
+    {
+      "path": "packages/table/src/edits/records/collapse-record.ts",
+      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/move-record.ts",
+      "digest": "337247ddcb6ee2e9e97207f8c52e229b88949db2c615adabdc3e693e27b8baf0"
+    },
+    {
+      "path": "packages/table/src/edits/records/rename-option.ts",
+      "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "3c9b10c8eb9c913573131d9187db688527e33679ae4e974c7243eb65203e0e70"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/sync/sync-record.ts",
+      "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-outline.ts",
+      "digest": "eb31c993e254e3b38af0bdf1dc5a85b1b8f8dcbc5e2086a0a02d6658238da20b"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-sync.ts",
+      "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "7fa7ca0d41e465f1a1d3ffe1ea85b24b5888dfec5169170f0e0383e118c904fe"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "4384d0f6ed91c80a4207c5da27f46119a713a1a016b7f8be0dbe5830e3261492"
+    },
+    {
+      "path": "packages/table/src/model/form.ts",
+      "digest": "4ca4bd4711c6ee8475ceb70d3be3186267cd693f115ae4de6dcea1f835edee10"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
+      "path": "packages/table/src/model/outline.ts",
+      "digest": "45f7645f3ad1e89c296855f01c12c49562eb09d27c63ea355c7179b562b0c6d4"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "b2502d214bca5c937078f1446f04730262287f1f7a5708c9d776b63e390270ef"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "818ff5b29571f2b15fb2050cc42ed1b5adaced395fdea29e5462ba65ea2c317f"
+    },
+    {
+      "path": "packages/table/src/model/sync.ts",
+      "digest": "d530701f7fd8a07b2a41ea8ede2654eb9fcb007b96c966af3c4a0d5633545436"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "8f6ba73484f8d962f71c664d3fe0aa7d68bed23ea60db9bb0cda92fa5fe82d88"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "65eb53fae7085e21bef2397cb7e0d652e90aa0edebf076a3cf2c1ca1d8c02963"
+    },
+    {
+      "path": "packages/table/src/read/dashboard.ts",
+      "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "8b21fb8c6bf64123ddd0e88f05d298f29abdc28d462284ce02a344b14f5332d9"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "ed508614158d62d82a53818b55006a17e1d894a29233d14db358ceb9f581dc98"
+    },
+    {
+      "path": "packages/table/src/read/sync.ts",
+      "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/outline.test.ts",
+      "title": "A02 persists nested expansion choices while moving a collapsed parent [cap:RT-23] [cap:RT-14]",
+      "digest": "f9b92840a6ccc3ee94101ca70cee05fa48f8063b570edb231edbf48ebf0d30f3",
+      "covers": [
+        "behavior",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/outline.test.ts",
+      "title": "A09 rejects cycles, out of range positions and removal of linked parents atomically [cap:RT-14] [cap:RT-23]",
+      "digest": "f9b92840a6ccc3ee94101ca70cee05fa48f8063b570edb231edbf48ebf0d30f3",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "e88cf1c294d7c25ea686a166108691b15a4d7539",
+  "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "results": {
+    "build": "1e7fb19503d1cab30afdfcb097b535c9705d5477",
+    "passed": 2,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks",
+      "Repeat package lint after main corrections land"
+    ],
+    "structural": "Open first-cut snapshot catches in board and table. Main coordinating corrections.",
+    "oxlint": "21 open typed findings in first-cut viewport, frames and records files. No additional findings."
+  },
+  "artifactEvidence": "Five records in a three-level outline. Reparent a collapsed subtree, preserve child order after reopen, compare flat pages and reject a cycle atomically.",
+  "limitations": "One local ordered outline per table. No shared personal views, service grants, remote editing or native client.",
+  "dependencies": [
+    "Main to verify table lockfile and aggregate partial evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Connect authorized outline projection and grid controls.",
+  "red": [
+    {
+      "commit": "e88cf1c294d7c25ea686a166108691b15a4d7539",
+      "file": "packages/table/src/read/outline.test.ts",
+      "title": "A02 persists nested expansion choices while moving a collapsed parent [cap:RT-23] [cap:RT-14]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "f9b92840a6ccc3ee94101ca70cee05fa48f8063b570edb231edbf48ebf0d30f3"
+    },
+    {
+      "commit": "e88cf1c294d7c25ea686a166108691b15a4d7539",
+      "file": "packages/table/src/read/outline.test.ts",
+      "title": "A09 rejects cycles, out of range positions and removal of linked parents atomically [cap:RT-14] [cap:RT-23]",
+      "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+      "digest": "f9b92840a6ccc3ee94101ca70cee05fa48f8063b570edb231edbf48ebf0d30f3"
+    }
+  ]
+}
