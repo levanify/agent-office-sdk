@@ -1,3 +1,8 @@
+import { chart, range } from './layout/matrix.ts'
+import { plotBoardTable } from './edits/frames/plot-board-table.ts'
+import { resizeBoardRow } from './edits/frames/resize-board-row.ts'
+import { setBoardCell } from './edits/frames/set-board-cell.ts'
+import { setBoardTable } from './edits/frames/set-board-table.ts'
 import { embedded } from './read/embedded.ts'
 export type { RecordSource } from './read/embedded.ts'
 import { bindRecords } from './edits/frames/bind-records.ts'
@@ -29,7 +34,7 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, bindRecords, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addFrame, bindRecords, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
   name: 'board', edits, inverses: [restoreFrame, restoreConnector, restoreFlow],
@@ -50,7 +55,7 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
-  embedded, duplicate, library: () => templateLibrary(duplicate),
+  range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),
   create: (title: string, host: SessionHost) => new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)

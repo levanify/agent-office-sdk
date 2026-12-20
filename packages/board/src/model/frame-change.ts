@@ -1,3 +1,4 @@
+import { matrix, type Matrix } from './matrix.ts'
 import { binding } from './binding.ts'
 import { divider, applyLane, checkLane, laneTouches } from './lane.ts'
 import { style } from './style.ts'
@@ -14,8 +15,20 @@ export const visibility = record({ kind: z.literal('hidden'), id: objectId, befo
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
 export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
 export const rebind = record({ kind: z.literal('binding'), id: objectId, before: binding.nullable(), after: binding.nullable() })
-export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind])
+export const replaceTable = record({ kind: z.literal('matrix'), id: objectId, before: matrix.nullable(), after: matrix.nullable() })
+export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
 export type Change = z.output<typeof change>
+export function tableChange(state: BoardReader, id: string, transform: (before: Matrix | undefined) => z.input<typeof matrix> | undefined) {
+  const key = objectId.safeParse(id)
+  if (!key.success) return refuse('invalid', 'Supply a frame ID')
+  const item = state.frames.get(key.data)
+  if (item === undefined) return refuse('deleted', 'Choose an existing frame')
+  const after = transform(item.matrix)
+  if (after === undefined) return refuse('deleted', 'Choose an existing table, row and column')
+  const next = replaceTable.safeParse({ kind: 'matrix', id, before: item.matrix ?? null, after })
+  return next.success ? next.data : refuse('invalid', 'Use distinct keys, matching cell counts, positive sizes and compatible chart roles')
+}
+
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
   if (isRefusal(chain)) return chain
@@ -52,6 +65,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'matrix':
     case 'binding':
     case 'style':
       if (JSON.stringify(item[edit.kind] ?? null) !== JSON.stringify(edit.before)) return stale()
@@ -114,15 +128,10 @@ export function applyFrame(state: Board, edit: Change): Change {
     state.restack(item.parent, edit.after)
     return { ...edit, before: edit.after, after: edit.before }
   }
-  if (edit.kind === 'binding') {
-    const { binding: _binding, ...rest } = item
-    state.put(frame.parse(edit.after === null ? rest : { ...rest, binding: edit.after }))
-    return { ...edit, before: edit.after, after: edit.before }
-  }
-  if (edit.kind === 'style') {
-    const { style: _style, ...rest } = item
-    state.put(frame.parse(edit.after === null ? rest : { ...rest, style: edit.after }))
-    return { ...edit, before: edit.after, after: edit.before }
+  if (edit.kind === 'matrix' || edit.kind === 'binding' || edit.kind === 'style') {
+    const { [edit.kind]: _prior, ...rest } = item
+    state.put(frame.parse(edit.after === null ? rest : { ...rest, [edit.kind]: edit.after }))
+    return change.parse({ ...edit, before: edit.after, after: edit.before })
   }
   if (edit.kind === 'hidden') {
     const { hidden: _hidden, ...rest } = item
