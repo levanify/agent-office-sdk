@@ -1,0 +1,11 @@
+{
+  "id": "SDK-LOCAL-BATCH",
+  "kind": "red",
+  "build": "01195b36f5400a9695d78ecaebab288955d5ab20",
+  "run": "batch-red",
+  "fixture": "Local session with 1,001 valid setCells calls and one batch",
+  "expected": "expected { kind: 'edit', revision: 1",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, \u2026(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/checks/src/engines/revision-batches.test.ts",
+  "title": "U01 T16 rejects 1,001 edits before reading host state and accepts 1,000 together [cap:SDK-LOCAL-BATCH]"
+}
