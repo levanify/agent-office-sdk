@@ -8,8 +8,9 @@ import { parseArgs, promisify } from 'node:util'
 import { script } from './compile.mjs'
 
 const run = promisify(execFile), out = fileURLToPath(new URL('./dist/', import.meta.url)), from = fileURLToPath(new URL('./container/', import.meta.url)), stage = join(out, 'image')
-const { values } = parseArgs({ options: { platform: { type: 'string', default: `linux/${process.arch === 'x64' ? 'amd64' : process.arch}` }, 'licence-key': { type: 'string' }, offline: { type: 'boolean', default: false }, 'without-pictures': { type: 'boolean', default: false } } })
-const cpu = { 'linux/arm64': 'arm64', 'linux/amd64': 'x64' }[values.platform], names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'], version = '0.1.0', image = `office-server:${version}`, tools = `office-tools:${version}`
+const { values } = parseArgs({ options: { tag: { type: 'string' }, platform: { type: 'string', default: `linux/${process.arch === 'x64' ? 'amd64' : process.arch}` }, 'licence-key': { type: 'string' }, offline: { type: 'boolean', default: false }, 'without-pictures': { type: 'boolean', default: false } } })
+const cpu = { 'linux/arm64': 'arm64', 'linux/amd64': 'x64' }[values.platform], names = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc'], version = '0.1.0', tag = values.tag ?? version, image = `office-server:${tag}`, tools = `office-tools:${tag}`
+if (!/^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$/.test(tag)) throw new Error('Choose a valid local image tag')
 if (cpu === undefined) throw new Error(`There is no image for ${values.platform}. Choose linux/arm64 or linux/amd64`)
 const aloud = async (command, args, cwd) => { const [code] = await once(spawn(command, args, { cwd, stdio: 'inherit' }), 'close'); if (code !== 0) throw new Error(`${command} ${args[0]} did not succeed`) }
 
@@ -24,9 +25,12 @@ if (values['licence-key'] !== undefined) {
   await writeFile(join(stage, 'server/licence-key.pem'), open)
 }
 const archive = (name) => `file:archives/office-${name}-${version}.tgz`, { dependencies } = JSON.parse(await readFile(join(out, 'packages/server/package.json'), 'utf8'))
-await writeFile(join(stage, 'package.json'), JSON.stringify({ name: 'office-server', version, private: true, type: 'module', dependencies: { '@office/server': archive('server'), zod: dependencies.zod } }, undefined, 2))
-await writeFile(join(stage, 'pnpm-workspace.yaml'), JSON.stringify({ nodeLinker: 'hoisted', autoInstallPeers: false, supportedArchitectures: { os: ['linux'], cpu: [cpu], libc: ['glibc'] }, overrides: Object.fromEntries(names.map((name) => [`@office/${name}`, archive(name)])) }))
-await aloud('pnpm', ['install', '--prod', '--ignore-scripts', ...(values.offline ? ['--offline'] : [])], stage)
+const overrides = Object.fromEntries(names.map((name) => [`@office/${name}`, archive(name)]))
+await writeFile(join(stage, 'package.json'), JSON.stringify({
+  name: 'office-server', version, private: true, type: 'module', engines: { bun: '1.5.0' },
+  dependencies: { '@office/server': archive('server'), zod: dependencies.zod }, overrides,
+}, undefined, 2))
+await aloud(process.execPath, ['--no-env-file', 'install', '--production', '--omit=peer', '--linker=hoisted', '--os=linux', '--cpu=' + cpu, '--libc=glibc', '--ignore-scripts', ...(values.offline ? ['--offline'] : [])], stage)
 const hasPictures = await access(join(stage, `node_modules/@napi-rs/canvas-linux-${cpu}-gnu`)).then(() => true, () => false)
 if (!hasPictures && !values['without-pictures']) throw new Error(`@napi-rs/canvas-linux-${cpu}-gnu is not on this computer, and without it the server cannot draw pictures. Leave out --offline to download it, or add --without-pictures`)
 await aloud('docker', ['build', '--platform', values.platform, '--network', 'none', '--pull=false', '--provenance=false', '--tag', image, '--file', join(from, 'Dockerfile'), stage])

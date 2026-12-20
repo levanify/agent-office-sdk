@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "be900d955f4f6ea2c26a917fdecadc2e3e7e6c7b",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-deployment.test.ts",
+  "fixture": "packages/checks/src/server/bun-deployment.test.ts",
+  "expected": "+   \"node\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"bun\",\n-   \"--no-env-file\",\n-   \"--no-install\",\n+   \"node\",\n    \"server/make-secrets.js\",\n  ]\n\n- Expected  - 3\n+ Received  + 1",
+  "file": "packages/checks/src/server/bun-deployment.test.ts",
+  "title": "V01 resolves an offline Bun initializer and retains the server and tool restrictions in Compose [cap:WORK-H4]"
+}

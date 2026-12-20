@@ -1,11 +1,11 @@
-FROM node:22-slim
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
 ENV NODE_ENV=production OFFICE_HOST=0.0.0.0 OFFICE_PORT=4100 OFFICE_FILES=/data/files OFFICE_RECORD=/record
 WORKDIR /app
 COPY package.json THIRD-PARTY-LICENCES.txt ./
 COPY node_modules ./node_modules
 COPY server ./server
-RUN chmod -R a+rX /app && install -d -o node -g node /data /data/files /record /secrets
-USER node
+RUN chmod -R a+rX /app && install -d -o bun -g bun /data /data/files /record /secrets
+USER bun
 EXPOSE 4100
-HEALTHCHECK --interval=5s --timeout=3s --start-period=60s --retries=5 CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.OFFICE_PORT + '/health').then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "server/serve.js"]
+HEALTHCHECK --interval=5s --timeout=3s --start-period=60s --retries=5 CMD ["bun", "--no-env-file", "--no-install", "-e", "fetch('http://127.0.0.1:' + process.env.OFFICE_PORT + '/health').then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))"]
+CMD ["bun", "--no-env-file", "--no-install", "server/serve.js"]

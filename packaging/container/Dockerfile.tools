@@ -1,11 +1,11 @@
 ARG SERVER
 FROM ${SERVER} AS server
 FROM postgres:16
-COPY --from=server /usr/local/bin/node /usr/local/bin/node
+COPY --from=server /usr/local/bin/bun /usr/local/bin/bun
 COPY --from=server /app /app
 RUN install -d -o 1000 -g 1000 /data /data/files /record /secrets /backups
 ENV NODE_ENV=production OFFICE_FILES=/data/files OFFICE_RECORD=/record
 WORKDIR /
 USER 1000:1000
 ENTRYPOINT []
-CMD ["node", "/app/server/restore.js"]
+CMD ["bun", "--no-env-file", "--no-install", "/app/server/restore.js"]

@@ -14,7 +14,7 @@ x-office: &office
 services:
   secrets:
     image: office-server:0.1.0
-    command: ["node", "server/make-secrets.js"]
+    command: ["bun", "--no-env-file", "--no-install", "server/make-secrets.js"]
     healthcheck: { disable: true }
     network_mode: none
     volumes: ["secrets:/secrets"]
