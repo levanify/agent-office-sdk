@@ -1,7 +1,7 @@
 {
   "id": "XLSX-SPILL-ERROR",
   "kind": "native",
-  "build": "a188fe4b1550988e521817975f088de3b1d83129",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
   "run": "excel-local-synthetic",
   "fixture": "blocked",
   "expected": "5 matched",
@@ -10,5 +10,5 @@
   "scope": "SDK reopens the saved dynamic arrays, errors, blockers and control",
   "provider": "Local synthetic workbooks saved by Excel",
   "path": "docs/coverage/evidence/native/xlsx-spill-error-cases.json",
-  "digest": "553ec164cdb0baf3539cbb4b6b037c96955be5eadf67e5e6c7a69f087836a84b"
+  "digest": "22631830fc0b3c8670d187260c6bb2da318947bfb67f7146b3107cfd9c3fa08c"
 }

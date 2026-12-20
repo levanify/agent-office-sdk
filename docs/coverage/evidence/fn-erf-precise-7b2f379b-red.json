@@ -1,0 +1,11 @@
+{
+  "id": "FN-ERF_PRECISE",
+  "kind": "red",
+  "build": "7b2f379bf8b774bf6614a1b4a0462314dca28a72",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gaussian-errors.test.ts packages/checks/src/server/gaussian-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 preserves ERF.PRECISE near zero and in the tails [cap:FN-ERF_PRECISE]",
+  "expected": "ERF.PRECISE(0): expected null to be type of 'number'",
+  "actual": "AssertionError: ERF.PRECISE(0): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+  "title": "N05 preserves ERF.PRECISE near zero and in the tails [cap:FN-ERF_PRECISE]"
+}

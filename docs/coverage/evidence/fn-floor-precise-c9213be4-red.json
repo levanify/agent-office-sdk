@@ -1,0 +1,11 @@
+{
+  "id": "FN-FLOOR_PRECISE",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 compares FLOOR.PRECISE against independent numeric examples [cap:FN-FLOOR_PRECISE]",
+  "expected": "FLOOR.PRECISE(-4.3): expected null to be -5 // Object.is equality",
+  "actual": "AssertionError: FLOOR.PRECISE(-4.3): expected null to be -5 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 compares FLOOR.PRECISE against independent numeric examples [cap:FN-FLOOR_PRECISE]"
+}

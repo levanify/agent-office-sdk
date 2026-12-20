@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { must, run } from '../closed/programs.ts'
 import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
+import { measuredTests, MeasurementError } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
 import { fingerprint } from './catalog.ts'
 
@@ -68,7 +69,13 @@ export async function verifyProof(repository: string, claim: Claim, retained: re
     } else {
       if (result.actual !== result.expected || result.path === report.path) throw new Error(report.path + ' unsuccessful comparison')
       const body = await artifact(repository, result.path, result.digest)
-      if (kind === 'native') for (const reference of references(result, body)) observed.add(reference)
+      if (kind === 'native') {
+        for (const reference of references(result, body)) observed.add(reference)
+      } else {
+        for (const [file, hash] of measuredTests(result, body, claim.tests)) {
+          if (fingerprint(await atBuild(file)) !== hash) throw new MeasurementError('revision', file + ' changed after measured run')
+        }
+      }
       for (const source of claim.sources) if (fingerprint(await atBuild(source.path)) !== source.digest) throw new Error(source.path + ' changed after evidence build')
     }
   }

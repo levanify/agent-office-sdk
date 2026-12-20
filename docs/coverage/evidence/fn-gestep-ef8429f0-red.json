@@ -1,0 +1,11 @@
+{
+  "id": "FN-GESTEP",
+  "kind": "red",
+  "build": "ef8429f06d7328ca03686a5430a9ef73c6db5245",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/thresholds.test.ts packages/checks/src/server/threshold-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 includes equality at the threshold [cap:FN-GESTEP]",
+  "expected": "GESTEP(0): expected null to be 1 // Object.is equality",
+  "actual": "AssertionError: GESTEP(0): expected null to be 1 // Object.is equality",
+  "file": "packages/sheet/src/calculator/thresholds.test.ts",
+  "title": "N05 includes equality at the threshold [cap:FN-GESTEP]"
+}

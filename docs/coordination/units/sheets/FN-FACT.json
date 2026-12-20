@@ -1,0 +1,219 @@
+{
+  "id": "FN-FACT",
+  "specification": "docs/coordination/units/sheets/FN-FACT.md",
+  "specificationDigest": "08e9263aedf61518a6d6a31c63cefaa1897624305b3cfec340493f56dd1af750",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "d7e41748f8e670c575ae9a47c1931781e5daf835548fa60ce23183c4b6d8bea4"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/fact.ts",
+      "digest": "0521b74d049ec9e220ae1beca0edc2cb388fd048cba9ce11d0b40bd627f3edb4"
+    },
+    {
+      "path": "packages/sheet/src/values/descending-product.ts",
+      "digest": "5c64c22a68df05b7e127276070549d2ade198b8ce9f5bf26f59c442e26a3a445"
+    },
+    {
+      "path": "packages/sheet/src/calculator/product-examples.data.ts",
+      "digest": "d3b4e9d3372b186bcef1c2ee37025aa8d54a64fb0b8e150f3d51dca212230ea7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 checks FACT against independent integer products [cap:FN-FACT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/product-round-trip.test.ts",
+      "digest": "61222b6b29508e1fd70bb94624138dc255443550b4c55017fe6213098faa6657",
+      "title": "N05 recalculates factorials and ordered choices on XLSX reopen [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/product-round-trip.test.ts",
+      "digest": "61222b6b29508e1fd70bb94624138dc255443550b4c55017fe6213098faa6657",
+      "title": "N05 T16 discovers and edits ordered choices in independent copies [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/count-products.test.ts",
+      "digest": "c3cbbaa34b212f57de1ed5fd96bccf532a7f4cee2a9d9ad0fb67988a47561ff8",
+      "title": "N05 tests parity, truncation and factorial boundaries [cap:FN-FACT] [cap:FN-FACTDOUBLE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/count-products.test.ts",
+      "digest": "c3cbbaa34b212f57de1ed5fd96bccf532a7f4cee2a9d9ad0fb67988a47561ff8",
+      "title": "N05 spills and recalculates ordered products [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/native-counts.data.ts",
+          "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
+        }
+      ]
+    }
+  ],
+  "red": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A14 =FACT(30): expected 2.6525285981219107e+32 to be 2.652528598121911e+32 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+    "log": ".local/evidence/native-red.log",
+    "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "All 9 selected tests failed before and passed after. Full focused rerun passed all 762 tests in 9 files.",
+    "Server types including tests and focused lint passed.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "Excel count replay changed from 6 differences to zero across 23 cells on both fresh calculation and XLSX reload. All 288 cells across six functions matched exactly.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/product-examples.data.ts uses Python factorials, the odd and even double factorial identities, math.perm and integer exponentiation. Each operation has at least 18 distinct answers.",
+    "Synthetic XLSX contains FACT, FACTDOUBLE, PERMUT and _xlfn.PERMUTATIONA with cached values 24, 8, 12 and 16. Changing A1 from 4 to 5 in the imported workbook produces 120, 15, 20 and 25. Undo and redo restore both sets.",
+    "An HTTP read-only client sees denied operations. Authorized MCP discovery, HTTP editing, XLSX import, replaying the MCP change over HTTP and undo checked separately.",
+    "Reject negative inputs before truncating. Multiply from n down to two. The integer fixtures retain the mathematical value and store an additional Excel value only when different. See 8fdca6e1. The first red commits and the new native regression remain independently available."
+  ],
+  "logs": [
+    ".local/evidence/products-red.log",
+    ".local/evidence/products-green.log",
+    ".local/evidence/products-regression.log",
+    ".local/evidence/products-types.log",
+    ".local/evidence/products-lint.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-red.log",
+    ".local/evidence/native-green.log",
+    ".local/evidence/native-clients.log"
+  ],
+  "limitations": [
+    "Main must confirm native receipts at the integrated revision. No claim for other Excel versions, unseen boundaries, large benchmarks or release."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "593735532046979c3914861faf6c89369bca3fbd",
+  "nativeRegression": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A14 =FACT(30): expected 2.6525285981219107e+32 to be 2.652528598121911e+32 // Object.is equality",
+    "client": "Excel for Mac 16.118",
+    "savedSHA256": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+    "referenceSHA256": "34587b4dcc3e017edc570d7f475910f4244bad5ca11671528713607b7fdbb732",
+    "reference": "packages/checks/src/server/native-counts.data.ts",
+    "cases": 23,
+    "differencesBefore": 6,
+    "differencesAfter": 0,
+    "reopenedDifferencesAfter": 0,
+    "fix": "285256d42e22a5abbc167aa49a8c6b4169b79345"
+  },
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  },
+  "initialRed": {
+    "commit": "8c457a74d790767ec5d96d7f4b09ff0e44ec8ce4",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks FACT against independent integer products [cap:FN-FACT]",
+    "assertion": "FACT(0): expected null to be 1 // Object.is equality"
+  },
+  "requestedSharedEdit": {
+    "fixture": {
+      "path": "packages/checks/src/server/native-counts.data.ts",
+      "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
+    },
+    "reason": "The direct import of native-counts.data.ts cannot be recorded in fixturesOf until main supports this module spelling. Keep the exact protected content and importer."
+  },
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "assertion": "AssertionError: calculated A14 =FACT(30): expected 2.6525285981219107e+32 to be 2.652528598121911e+32 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+      "log": ".local/evidence/native-red.log",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
+    }
+  ],
+  "preflightPending": [
+    "native-counts.data.ts requires factory support"
+  ]
+}

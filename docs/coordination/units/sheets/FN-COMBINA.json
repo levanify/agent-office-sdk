@@ -1,0 +1,240 @@
+{
+  "id": "FN-COMBINA",
+  "specification": "docs/coordination/units/sheets/FN-COMBINA.md",
+  "specificationDigest": "1be4527c04ad0712ff723596cfb6b2e3d7d7799fd5feb2ed427ac94a774410f2",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "d7e41748f8e670c575ae9a47c1931781e5daf835548fa60ce23183c4b6d8bea4"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "af9948dafc12488e327d52834e9dda9aaa5217c86751f50fb45943addc51dd91"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/combina.ts",
+      "digest": "f9c098106dbd7c7f9f4488b5a1996fe02b7f3fa539db457da488d8180980b6d0"
+    },
+    {
+      "path": "packages/sheet/src/values/selections.ts",
+      "digest": "ce4d7b95f49cb2526c26d37135df0eeca3d398af0a6e5162ef8c4f8c36d39025"
+    },
+    {
+      "path": "packages/sheet/src/calculator/selection-examples.data.ts",
+      "digest": "d488f24796f3bf101ba6b65fd9465944a1a2dd3264870c3c0dd471df8d476277"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/selection-picker.test.ts",
+      "digest": "b19282a24964b6177714d261d6c80b5f35fdfdc2b636bb44c1dfb9c83c42e1f3",
+      "title": "N12 finds both selection functions and inserts the repeated choice [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "browser",
+        "editor",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/selection-round-trip.test.ts",
+      "digest": "94f140a26b09a00a33401721aa4feefc0b93107e18e32d583abfa83dc4b6dba2",
+      "title": "N05 recalculates selection results after XLSX re-import and undo [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/selection-round-trip.test.ts",
+      "digest": "94f140a26b09a00a33401721aa4feefc0b93107e18e32d583abfa83dc4b6dba2",
+      "title": "N05 T16 updates selection results through both agent transports and retries once [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/selections.test.ts",
+      "digest": "12199cf22c5e7ca7af86e2daefa9858ea4a4b95de3b3f9e9d2df2e0d37871f27",
+      "title": "N05 handles selection boundaries and propagates errors [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/selections.test.ts",
+      "digest": "12199cf22c5e7ca7af86e2daefa9858ea4a4b95de3b3f9e9d2df2e0d37871f27",
+      "title": "N05 broadcasts selection counts and updates dependent totals [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/editor/selection-functions.test.ts",
+      "digest": "9bc4b079d91cf5d109d185f83182b371a50bf1b03d19cdc105d7d6fcc43910a0",
+      "title": "N05 distinguishes selections with and without repetition [cap:FN-COMBIN] [cap:FN-COMBINA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "editor",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/native-counts.data.ts",
+          "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
+        }
+      ]
+    }
+  ],
+  "red": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A101 =COMBINA(20,10): expected 20030010 to be 20030009.999999993 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+    "log": ".local/evidence/native-red.log",
+    "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
+  },
+  "build": "f07412fbc89251607b8785e27925e371a8637096",
+  "results": [
+    "7 failures before registration, 753 passing after. Separate browser case failed with zero matching options and passed after registration.",
+    "Engine types and focused lint passed.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "Excel count replay changed from 20 differences to zero across 59 cells on both fresh calculation and XLSX reload. All 288 cells across six functions matched exactly.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/selection-examples.data.ts contains 17 Python math.comb examples per function rounded once to binary64.",
+    "Synthetic XLSX worksheet XML stores COMBIN(A1,2) with 6 and _xlfn.COMBINA(A1,2) with 10. A fresh import recalculates to 45 and 55 after changing A1 from 4 to 10. Undo and redo restore each pair.",
+    "Local Chrome lists both functions and inserts COMBINA. MCP edits its precedent and HTTP reads 15.",
+    "A172 is 5 for (2,4.7) instead of the provisional error. Repeated picks also give 4 for (2,3). The ascending ratios use the same order as COMBIN. The integer fixtures retain the mathematical value and store an additional Excel value only when different. See 8fdca6e1. The first red commits and the new native regression remain independently available."
+  ],
+  "logs": [
+    ".local/evidence/comb-red.log",
+    ".local/evidence/comb-final.log",
+    ".local/evidence/picker-red.log",
+    ".local/evidence/picker-green.log",
+    ".local/evidence/engine.log",
+    ".local/evidence/comb-lint.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-red.log",
+    ".local/evidence/native-green.log",
+    ".local/evidence/native-clients.log"
+  ],
+  "limitations": [
+    "Main must confirm native receipts at the integrated revision. No claim for other Excel versions, unseen boundaries, large benchmarks or release."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "c484c19ab7dd7f0eb9e5a75443a0a2e9e9a26506",
+  "nativeRegression": {
+    "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+    "file": "packages/checks/src/server/native-counts.test.ts",
+    "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+    "assertion": "AssertionError: calculated A101 =COMBINA(20,10): expected 20030010 to be 20030009.999999993 // Object.is equality",
+    "client": "Excel for Mac 16.118",
+    "savedSHA256": "839cc96bde60f6ed80bd148bbe4ef9b78147d25da6dad04e7ce4a63840f8fb99",
+    "referenceSHA256": "34587b4dcc3e017edc570d7f475910f4244bad5ca11671528713607b7fdbb732",
+    "reference": "packages/checks/src/server/native-counts.data.ts",
+    "cases": 59,
+    "differencesBefore": 20,
+    "differencesAfter": 0,
+    "reopenedDifferencesAfter": 0,
+    "fix": "285256d42e22a5abbc167aa49a8c6b4169b79345"
+  },
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  },
+  "initialRed": {
+    "commit": "368a12a690570a1e3c7df4156923300ee491bc5c",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]",
+    "assertion": "COMBINA(0,0): expected null to be 1 // Object.is equality"
+  },
+  "requestedSharedEdit": {
+    "fixture": {
+      "path": "packages/checks/src/server/native-counts.data.ts",
+      "digest": "e9910ba37cb5339d6e79c4991fb90def6bb5c18bf47f986f9f03b8889b87c070"
+    },
+    "reason": "The direct import of native-counts.data.ts cannot be recorded in fixturesOf until main supports this module spelling. Keep the exact protected content and importer."
+  },
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+      "file": "packages/checks/src/server/native-counts.test.ts",
+      "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+      "assertion": "AssertionError: calculated A101 =COMBINA(20,10): expected 20030010 to be 20030009.999999993 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+      "log": ".local/evidence/native-red.log",
+      "digest": "5f1cc1b735b2bd1213139e3d97d99bf9e5c1081e286d073c0f5845d2f49b6b60"
+    }
+  ],
+  "preflightPending": [
+    "native-counts.data.ts requires factory support"
+  ]
+}

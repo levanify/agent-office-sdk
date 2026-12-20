@@ -1,0 +1,11 @@
+{
+  "id": "FN-ACOSH",
+  "kind": "red",
+  "build": "c9213be4c3fae352ff5986cabbca4c4fcade9ccd",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/every-function.test.ts --maxWorkers=1",
+  "fixture": "N05 checks ACOSH against independent hyperbolic values [cap:FN-ACOSH]",
+  "expected": "ACOSH(1.000000000001): expected null to be 0.00000141427642318 // Object.is equality",
+  "actual": "AssertionError: ACOSH(1.000000000001): expected null to be 0.00000141427642318 // Object.is equality",
+  "file": "packages/sheet/src/calculator/every-function.test.ts",
+  "title": "N05 checks ACOSH against independent hyperbolic values [cap:FN-ACOSH]"
+}
