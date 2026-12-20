@@ -2,6 +2,7 @@ import { element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { colourIn, highlightColour, highlightNames, type Theme } from './theme.ts'
 import { child } from '@office/ooxml'
+import { sameTabPosition } from './paragraph-format.ts'
 import { language } from './proof-language.ts'
 import { drop, put, setOrDrop, setting, twips, wholeOf } from './tree.ts'
 
@@ -73,7 +74,16 @@ export const BulletInput = z.union([
 export type BulletInput = z.infer<typeof BulletInput>
 export const LineInput = z.union([z.literal('none'), z.strictObject({ colour: ColourInput.optional(), width: z.number().min(0.25).max(12).optional(), dash: z.enum(['solid', 'double', 'dotted', 'dashed']).optional() })])
 export type LineInput = z.infer<typeof LineInput>
+const Tab = z.union([
+  z.strictObject({ at: points, align: z.enum(['left', 'center', 'right', 'decimal']), leader: z.enum(['dot', 'hyphen', 'underscore', 'heavy', 'middleDot']).optional() }),
+  z.strictObject({ at: points, align: z.enum(['bar', 'clear']) }),
+])
+const Tabs = z.array(Tab).max(64).refine((tabs) => {
+  const positions = tabs.map((tab) => twips(tab.at) / 20).sort((a, b) => a - b)
+  return positions.every((at, i) => i === 0 || !sameTabPosition(at, positions[i - 1] ?? at))
+}, 'Choose distinct tab stops at least 0.6 points apart')
 export const ParagraphStyleInput = z.strictObject({
+  tabs: Tabs.nullable().optional().describe('Replace direct tab stops in points from the column edge. A bar draws a rule. A clear removes an inherited stop. Use null to inherit all stops'),
   align: z.enum(['left', 'centre', 'right', 'justified', 'distributed']).nullable().optional(), level: z.int().min(1).max(9).optional().describe('How deep in its list, from 1'),
   spaceBefore: points.nullable().optional(), spaceAfter: points.nullable().optional(),
   lineSpacing: z.union([z.number().min(0.1).max(10), z.strictObject({ points: z.number().min(1).max(1584) })]).nullable().optional().describe('1.5 for one and a half lines, or a fixed height in points'),
@@ -99,6 +109,12 @@ export function withParagraphStyle(settings: Element, style: ParagraphStyleInput
   let next = setOrDrop(settings, 'w:jc', typeof style.align === 'string' ? alignments[style.align] : style.align)
   next = setOrDrop(setOrDrop(setOrDrop(setOrDrop(next, 'w:bidi', style.rightToLeft), 'w:keepNext', style.keepWithNext), 'w:keepLines', style.keepLinesTogether), 'w:pageBreakBefore', style.startOnNewPage)
   next = setOrDrop(next, 'w:widowControl', style.widowControl)
+  if (style.tabs !== undefined) {
+    const tabs = style.tabs?.toSorted((a, b) => a.at - b.at) ?? []
+    next = tabs.length === 0 ? drop(next, 'w:tabs') : put(next, element('w:tabs', {}, tabs.map((tab) => element('w:tab', {
+      'w:val': tab.align, 'w:pos': twips(tab.at), 'w:leader': 'leader' in tab ? tab.leader : undefined,
+    }))))
+  }
   if (style.spaceBefore !== undefined) next = merged(next, 'w:spacing', { 'w:before': wide(style.spaceBefore), 'w:beforeLines': undefined, 'w:beforeAutospacing': undefined })
   if (style.spaceAfter !== undefined) next = merged(next, 'w:spacing', { 'w:after': wide(style.spaceAfter), 'w:afterLines': undefined, 'w:afterAutospacing': undefined })
   if (style.lineSpacing !== undefined) {
