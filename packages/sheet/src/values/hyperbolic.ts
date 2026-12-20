@@ -28,7 +28,7 @@ const indistinguishableFromTwice = 268435456
 export function inverseHyperbolic(x: number, operation: 'asinh' | 'acosh') {
   const size = Math.abs(x)
   if (operation === 'acosh' && x < 1) return failures.number
-  if (size >= indistinguishableFromTwice) return Math.sign(x) * (logarithm(size) + Math.LN2)
+  if (size >= indistinguishableFromTwice) return Math.sign(x) * (logarithm(size) + logarithm(2))
   if (operation === 'acosh') return logOnePlus(x - 1 + Math.sqrt((x - 1) * (x + 1)))
   const square = x * x
   return Math.sign(x) * logOnePlus(size + square / (1 + Math.sqrt(1 + square)))
