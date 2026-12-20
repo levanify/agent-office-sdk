@@ -18,6 +18,7 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  TIMEVALUE: [['TIMEVALUE("2:24 AM")', 0.1], ['TIMEVALUE("22-Aug-2011 6:35 AM")', 395 / 1440]],
   ODDFPRICE: [['ODDFPRICE(DATE(2024,2,15),DATE(2024,10,15),DATE(2024,1,15),DATE(2024,4,15),0.06,0,100,2,0)', 104]],
   ODDFYIELD: [['ODDFYIELD(DATE(2024,2,15),DATE(2024,10,15),DATE(2024,1,15),DATE(2024,4,15),0.06,104,100,2,0)', 0]],
   GETPIVOTDATA: [['GETPIVOTDATA("Sales",A1)', '#REF!'], ['GETPIVOTDATA("Amount",A1:B2,"Team","West")', '#REF!']],
