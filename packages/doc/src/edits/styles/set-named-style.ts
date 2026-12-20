@@ -9,6 +9,7 @@ import { ParagraphStyleInput, TextStyleInput, withParagraphStyle, withTextStyle 
 import { drop, put, setting } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
+const styleName = z.string().min(1).max(200).regex(/\S/, 'A style name cannot be blank')
 const ordered = (style: Element, name: string, change: (e: Element) => Element): Element => {
   const now = child(style, name) ?? element(name), next = change(now)
   return next.children.length === 0 ? drop(style, name) : put(style, next)
@@ -17,8 +18,8 @@ export const setNamedStyle = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setNamedStyle',
   says: 'Changes a named style, and with it all text that has it, or makes a new one. With numbering such as { "numbers": "1.1.1" } and a level, headings number themselves',
   input: z.strictObject({
-    name: z.string().min(1).max(200), kind: z.enum(['paragraph', 'character']).default('paragraph'), basedOn: z.string().min(1).max(200).nullable().optional(), next: z.string().min(1).max(200).nullable().optional().describe('The style of the paragraph after it'),
-    text: TextStyleInput.optional(), style: ParagraphStyleInput.optional(), headingLevel: z.int().min(1).max(9).nullable().optional().describe('Its level in the table of contents'), newName: z.string().min(1).max(200).optional(),
+    name: styleName, kind: z.enum(['paragraph', 'character']).default('paragraph'), basedOn: styleName.nullable().optional(), next: styleName.nullable().optional().describe('The style of the paragraph after it'),
+    text: TextStyleInput.optional(), style: ParagraphStyleInput.optional(), headingLevel: z.int().min(1).max(9).nullable().optional().describe('Its level in the table of contents'), newName: styleName.optional(),
   }),
   resolve: (doc, input, context) => {
     const { sheet } = doc.formatting, making = new Making(doc, context), there = sheet.named(input.name, input.kind), usual = standardStyles.some((s) => s.kind === input.kind && s.name.toLowerCase() === input.name.trim().toLowerCase())
