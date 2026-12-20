@@ -1,0 +1,64 @@
+import { Amount, lastingText, record } from '@office/core'
+import { z } from 'zod'
+import { Target } from './outline.ts'
+
+const offset = z.pipe(z.int().nonnegative(), Amount), length = z.pipe(z.int().positive(), Amount)
+const box = record({ x: offset, y: offset, width: length, height: length })
+const size = z.pipe(z.int().positive().max(144), Amount)
+export const StoryText = lastingText('PdfStory', 4096, /^[ -~\n]+$/).refine((value) => value.trim() !== '' && value.split('\n', 129).length <= 128)
+const insert = z.strictObject({ page: z.int().positive(), box, size, text: StoryText })
+const replace = z.strictObject({ id: Target, text: StoryText })
+const revision = z.int().nonnegative()
+export const BoxChange = z.union([insert.readonly(), replace.readonly()])
+export const SetTextBox = z.union([insert.extend({ revision }).readonly(), replace.extend({ revision }).readonly()])
+export type SetTextBox = z.input<typeof SetTextBox>
+export const Story = record({ box, size, text: StoryText })
+export type Story = z.infer<typeof Story>
+export const BoxUpdate = record({ id: Target, before: Story.nullable(), after: Story.nullable() })
+export type BoxUpdate = z.infer<typeof BoxUpdate>
+type Id = z.infer<typeof Target>
+interface Space { readonly width: number; readonly height: number }
+export type Stories = ReadonlyMap<Id, Story>
+export interface TextReader {
+  readonly targets: readonly Id[]
+  readonly slots: ReadonlyMap<Id, Space>
+  readonly stories: Stories
+}
+export interface TextWriter extends TextReader {
+  readonly changeBox: (update: BoxUpdate) => void
+}
+export interface TextBox extends Story {
+  readonly id: Id
+  readonly page: number
+  readonly font: 'Courier'
+  readonly lines: readonly { readonly start: number; readonly baseline: number; readonly width: number }[]
+}
+
+export function fits(space: Space, story: Story): boolean {
+  const { box: frame, size: points } = story, rows = story.text.split('\n')
+  return frame.x + frame.width <= space.width && frame.y + frame.height <= space.height &&
+    (5 + 6 * (rows.length - 1)) * points <= frame.height * 5 && rows.every((line) => line.length * 3 * points <= frame.width * 5)
+}
+
+export function sameStory(a: Story | null, b: Story | null): boolean {
+  return a === b || (a !== null && b !== null && a.text === b.text && a.size === b.size && a.box.x === b.box.x && a.box.y === b.box.y && a.box.width === b.box.width && a.box.height === b.box.height)
+}
+
+export const baseline = (story: Story, line: number) => story.box.y + (4 + line * 6) * story.size / 5
+export const advance = (story: Story, count: number) => count * story.size * 3 / 5
+
+export function textBoxes({ targets, stories }: TextReader): readonly TextBox[] {
+  const output: TextBox[] = []
+  for (const [index, id] of targets.entries()) {
+    const story = stories.get(id)
+    if (story === undefined) continue
+    let at = 0
+    const lines = story.text.split('\n').map((line, i) => {
+      const start = at
+      at += line.length + 1
+      return { start, baseline: baseline(story, i), width: advance(story, line.length) }
+    })
+    output.push({ ...story, id, page: index + 1, font: 'Courier', lines })
+  }
+  return output
+}

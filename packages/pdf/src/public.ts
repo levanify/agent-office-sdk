@@ -1,4 +1,7 @@
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
+import type { FontFace } from '@office/draw'
+import { textBoxes, type TextBox, type SetTextBox } from './model/text-box.ts'
+import { readTextPages } from './file/text-boxes.ts'
 import type { PageLink, SetLinkTarget } from './model/links.ts'
 import type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
@@ -13,8 +16,9 @@ import { renderPage, type PageRequest, type Rendition } from './layout/render-pa
 import { previews, type Thumbnail } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type { Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
+export type { TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 export interface PdfReader {
+  readonly textBoxes: () => readonly TextBox[]
   readonly layers: () => readonly Layer[]
   readonly links: () => readonly PageLink[]
   readonly bookmarks: () => readonly Bookmark[] | Refusal
@@ -26,16 +30,19 @@ export interface PdfReader {
   readonly navigate: (request: Navigation) => Viewport | Refusal
 }
 
-export function openPdf(bytes: Uint8Array): PdfReader | Refusal {
+export function openPdf(bytes: Uint8Array, face?: FontFace): PdfReader | Refusal {
   const file = openObjects(bytes)
   if (isRefusal(file)) return file
   const groups = readGroups(file)
   if (isRefusal(groups)) return groups
   const pages = pageTree(file.root, file.resolve, groups)
   if (isRefusal(pages)) return pages
+  const text = readTextPages(file, pages)
+  if (isRefusal(text)) return text
   const links = pageLinks(pages, file.resolve)
   if (isRefusal(links)) return links
   return {
+    textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
     links: () => visibleLinks(links),
     count: pages.length,
@@ -43,10 +50,10 @@ export function openPdf(bytes: Uint8Array): PdfReader | Refusal {
       const data = readOutline(file, pages)
       return isRefusal(data) ? data : data.entries
     },
-    edit: (role, context) => draft(file, pages, links, groups, role, context),
+    edit: (role, context) => draft(file, pages, links, groups, text, role, context),
     navigate: (request) => navigate(pages, request),
-    thumbnail: previews(pages, file.resolve),
-    render: (request) => renderPage(pages, file.resolve, request),
+    thumbnail: previews(pages, file.resolve, text.stories, face),
+    render: (request) => renderPage(pages, file.resolve, request, text.stories, face),
     search: (request) => search(pages, file.resolve, request),
   }
 }

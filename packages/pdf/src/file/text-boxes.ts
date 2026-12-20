@@ -1,0 +1,104 @@
+import { isRefusal, type Refusal } from '@office/core'
+import { pageId } from '../model/outline.ts'
+import { fits, Story, type Stories, type TextReader } from '../model/text-box.ts'
+import { invalid, latin, reference, unsupported, type ObjectFile, type PdfObject } from './objects.ts'
+import type { Sheet } from './page-tree.ts'
+
+type Id = ReturnType<typeof pageId>
+interface Slot {
+  readonly width: number
+  readonly height: number
+  readonly prefix: string
+}
+export interface TextPages extends TextReader {
+  readonly slots: ReadonlyMap<Id, Slot>
+}
+
+function slot(page: Sheet, { fields, stream }: PdfObject): Slot | undefined {
+  const parent = reference(fields.get('/Parent'))
+  if (parent === undefined || stream !== undefined || page.groups.size > 0 || page.angle !== 0 || page.unit !== 1) return undefined
+  if (![page.left, page.top, page.bottom, page.right].every(Number.isInteger)) return undefined
+  if (!fields.has('/AOBox')) {
+    const resources = page.resources
+    if (page.contents !== undefined || (resources !== undefined && !(typeof resources === 'object' && resources.kind === 'dictionary' && resources.fields.size === 0))) return undefined
+  }
+  let prefix = `<< /Type /Page /Parent ${parent}`
+  for (const [key, value] of fields) {
+    if (['/Type', '/Parent', '/Contents', '/AOBox', '/Resources'].includes(key)) continue
+    if ((key === '/Rotate' || key === '/UserUnit') && typeof value === 'number' && Number.isSafeInteger(value)) prefix += ` ${key} ${value}`
+    else if (typeof value === 'object' && value.kind === 'array') {
+      const items: (number | string)[] = []
+      for (const item of value.items) {
+        if (key === '/Annots' && typeof item === 'string' && reference(item) !== undefined) items.push(item)
+        else if ((key === '/MediaBox' || key === '/CropBox') && typeof item === 'number' && Number.isInteger(item)) items.push(item)
+        else return undefined
+      }
+      if (items.length === 0 && key !== '/Annots') return undefined
+      prefix += ` ${key} [${items.join(' ')}]`
+    } else return undefined
+  }
+  return { prefix, width: page.right - page.left, height: page.top - page.bottom }
+}
+
+function pageBody(space: Slot, { box, size }: Story, stream: string): string {
+  const font = '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths [' + Array.from({ length: 95 }, () => '600').join(' ') + '] /FontDescriptor << /Type /FontDescriptor /FontName /Courier /Flags 33 /FontBBox [-23 -250 715 805] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 562 /StemV 51 >> >>'
+  return `${space.prefix} /AOBox [${box.x} ${box.y} ${box.width} ${box.height} ${size}] /Resources << /Font << /AO ${font} >> >> /Contents ${stream} >>`
+}
+
+function operators(page: Sheet, story: Story): string {
+  const x = page.left + story.box.x, y = (5 * (page.top - story.box.y) - 4 * story.size) / 5
+  const rows = story.text.split('\n').map((line) => '(' + line.replaceAll(/[()\\]/g, '\\$&') + ') Tj')
+  return `BT /AO ${story.size} Tf ${x} ${y} Td ${rows.join(` 0 -${6 * story.size / 5} Td `)} ET`
+}
+
+export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPages | Refusal {
+  const slots = new Map<Id, Slot>(), stories = new Map<Id, Story>(), targets: Id[] = []
+  const used = new Set<string>(), managed = new Set<string>()
+  for (const page of pages) {
+    const object = file.resolve(page.id)
+    if (isRefusal(object)) return object
+    const id = pageId(page.id), space = slot(page, object), marker = object.fields.get('/AOBox')
+    targets.push(id)
+    if (space !== undefined) slots.set(id, space)
+    const contents = page.contents
+    for (const value of typeof contents === 'object' && contents.kind === 'array' ? contents.items : [contents]) {
+      const ref = reference(value)
+      if (ref === undefined) continue
+      if (managed.has(ref) || (marker !== undefined && used.has(ref))) return invalid()
+      used.add(ref)
+    }
+    if (marker === undefined) continue
+    if (space === undefined || typeof marker !== 'object' || marker.kind !== 'array' || marker.items.length !== 5) return unsupported()
+    const ref = reference(contents), raw = file.raw(page.id)
+    if (ref === undefined || raw === undefined) return invalid()
+    managed.add(ref)
+    const content = file.resolve(ref)
+    if (isRefusal(content)) return content
+    if (content.fields.size !== 1 || content.stream === undefined || content.stream.length > 16384) return unsupported()
+    const body = latin(content.stream), [x, y, width, height, size] = marker.items
+    const text = Array.from(body.matchAll(/\(((?:[^()\\]|\\[()\\])*)\) Tj/g), (m) => m[1]?.replaceAll(/\\([()\\])/g, '$1')).join('\n')
+    const story = Story.safeParse({ box: { x, y, width, height }, size, text })
+    if (!story.success || !fits(space, story.data) || operators(page, story.data) !== body) return invalid()
+    if (latin(raw) !== `${page.id.slice(0, -1)}obj\n${pageBody(space, story.data, ref)}\nendobj`) return unsupported()
+    stories.set(id, story.data)
+  }
+  return { slots, stories, targets }
+}
+
+export function textObjects(pages: readonly Sheet[], source: TextPages, stories: Stories, count: number) {
+  const replacements = new Map<string, string>(), added: string[] = []
+  for (const [i, page] of pages.entries()) {
+    const id = source.targets[i]
+    if (id === undefined) continue
+    const story = stories.get(id), space = source.slots.get(id)
+    if (story === undefined || space === undefined) continue
+    const body = operators(page, story), stream = `<< /Length ${body.length} >>\nstream\n${body}\nendstream`
+    const ref = reference(page.contents)
+    if (ref !== undefined) replacements.set(ref, stream)
+    else {
+      added.push(stream)
+      replacements.set(page.id, pageBody(space, story, `${count + added.length} 0 R`))
+    }
+  }
+  return { replacements, added }
+}
