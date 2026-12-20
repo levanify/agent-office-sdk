@@ -104,6 +104,10 @@
       "digest": "798ee3d9d46d406c497f5fc33532e536f992170195bed62a6449cb1f4de38cab"
     },
     {
+      "path": "packages/table/src/file/workflow.ts",
+      "digest": "22e1181886c235b5649895e3ef6e2a5942563b52ce32c4b5d7f319eca8621be2"
+    },
+    {
       "path": "packages/table/src/model/calculations.ts",
       "digest": "a9534d65f0454754b0ec5b47a1f7abc36742e542cd50e6b61d1de262df3d4338"
     },
@@ -152,8 +156,12 @@
       "digest": "92709f7ea3ac0d6dc9e9da1072cb7dac902aef3d2860a9c01ca08cc02ea18ab6"
     },
     {
+      "path": "packages/table/src/model/workflow.ts",
+      "digest": "d8765bb2bd5936f047fe47243ba3e41cf94338aed3cdaa966fd036ed546613af"
+    },
+    {
       "path": "packages/table/src/public.ts",
-      "digest": "c384b9e33d633db314fa8cbb9e9b6e9b06ce8516d87891e9a408d5f8e106d66c"
+      "digest": "0e74f355e5b05439c6b8f27605028e2fd448433d5d0b50712e55ca1d2fdd6d78"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -218,6 +226,10 @@
     {
       "path": "packages/table/src/read/view-host.ts",
       "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
+    },
+    {
+      "path": "packages/table/src/read/workflow.ts",
+      "digest": "236c2c38a0914569a84b13ad0a803acd2ef850545b2fef1630c8ee5ee15ad0ac"
     }
   ],
   "tests": [
@@ -243,7 +255,7 @@
   "redCommit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "8cb52052311278c56710f52ccb92b6caed0dea2f",
+    "build": "63a9b3f1aadccf43b253407f72e1aac869be4060",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
