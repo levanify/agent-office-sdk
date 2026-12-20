@@ -1,3 +1,13 @@
+import { matrixExamples } from './matrix-examples.data.ts'
+import { seriesExamples } from './series-examples.data.ts'
+import { pairedExamples } from './paired-examples.data.ts'
+import { integerExamples } from './integer-examples.data.ts'
+import { circularExamples } from './circular-examples.data.ts'
+import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
+import { angleExamples } from './angle-examples.data.ts'
+import { roundingExamples } from './rounding-examples.data.ts'
+import { productExamples } from './product-examples.data.ts'
+import { selectionExamples } from './selection-examples.data.ts'
 import { unicodeExamples } from './unicode-examples.data.ts'
 import { financeExamples } from './finance-examples.data.ts'
 import { describe, expect, it } from 'vitest'
@@ -53,4 +63,180 @@ it('N05 compares Unicode scalars with a Calc workbook [cap:FN-UNICHAR]', () => {
 
 it('N05 compares the leading code point with a Calc workbook [cap:FN-UNICODE]', () => {
   for (const [formula, value] of unicodeExamples.UNICODE) expect(result(formula, 'plain')).toBe(value)
+})
+
+it('N05 checks COMBIN against independent integer counts [cap:FN-COMBIN]', () => {
+  for (const [formula, integerCount, excel = integerCount] of selectionExamples.COMBIN) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 checks COMBINA against independent integer counts [cap:FN-COMBINA]', () => {
+  for (const [formula, integerCount, excel = integerCount] of selectionExamples.COMBINA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 checks FACT against independent integer products [cap:FN-FACT]', () => {
+  for (const [formula, integerCount, excel = integerCount] of productExamples.FACT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 checks FACTDOUBLE against independent integer products [cap:FN-FACTDOUBLE]', () => {
+  for (const [formula, integerCount, excel = integerCount] of productExamples.FACTDOUBLE) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 checks PERMUT against independent integer products [cap:FN-PERMUT]', () => {
+  for (const [formula, integerCount, excel = integerCount] of productExamples.PERMUT) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 checks PERMUTATIONA against independent integer products [cap:FN-PERMUTATIONA]', () => {
+  for (const [formula, integerCount, excel = integerCount] of productExamples.PERMUTATIONA) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(excel)
+})
+
+it('N05 compares EVEN against independent numeric examples [cap:FN-EVEN]', () => {
+  for (const [formula, answer] of roundingExamples['EVEN']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares ODD against independent numeric examples [cap:FN-ODD]', () => {
+  for (const [formula, answer] of roundingExamples['ODD']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares CEILING.PRECISE against independent numeric examples [cap:FN-CEILING_PRECISE]', () => {
+  for (const [formula, answer] of roundingExamples['CEILING.PRECISE']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]', () => {
+  for (const [formula, answer] of roundingExamples['ISO.CEILING']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares FLOOR.PRECISE against independent numeric examples [cap:FN-FLOOR_PRECISE]', () => {
+  for (const [formula, answer] of roundingExamples['FLOOR.PRECISE']) expect(worked({ Z400: { formula, kind: 'plain' } }).value('Z400'), formula).toBe(answer)
+})
+
+it('N05 compares DEGREES against independent numeric examples [cap:FN-DEGREES]', () => {
+  for (const [formula, answer] of roundingExamples['DEGREES']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares RADIANS against independent numeric examples [cap:FN-RADIANS]', () => {
+  for (const [formula, answer] of roundingExamples['RADIANS']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SQRTPI against independent numeric examples [cap:FN-SQRTPI]', () => {
+  for (const [formula, answer] of roundingExamples['SQRTPI']) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ACOS with independent radian values [cap:FN-ACOS]', () => {
+  for (const [formula, answer] of angleExamples.ACOS) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ASIN with independent radian values [cap:FN-ASIN]', () => {
+  for (const [formula, answer] of angleExamples.ASIN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ACOT with independent radian values [cap:FN-ACOT]', () => {
+  for (const [formula, answer] of angleExamples.ACOT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ATAN with independent radian values [cap:FN-ATAN]', () => {
+  for (const [formula, answer] of angleExamples.ATAN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares ATAN2 with independent radian values [cap:FN-ATAN2]', () => {
+  for (const [formula, answer] of angleExamples.ATAN2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks SINH against independent hyperbolic values [cap:FN-SINH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.SINH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks COSH against independent hyperbolic values [cap:FN-COSH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.COSH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks TANH against independent hyperbolic values [cap:FN-TANH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.TANH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks COTH against independent hyperbolic values [cap:FN-COTH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.COTH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks CSCH against independent hyperbolic values [cap:FN-CSCH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.CSCH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks SECH against independent hyperbolic values [cap:FN-SECH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.SECH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ASINH against independent hyperbolic values [cap:FN-ASINH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ASINH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ACOSH against independent hyperbolic values [cap:FN-ACOSH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ACOSH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ATANH against independent hyperbolic values [cap:FN-ATANH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ATANH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 checks ACOTH against independent hyperbolic values [cap:FN-ACOTH]', () => {
+  for (const [formula, answer] of hyperbolicExamples.ACOTH) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SIN at axes and large radian arguments [cap:FN-SIN]', () => {
+  for (const [formula, answer] of circularExamples.SIN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares COS at axes and large radian arguments [cap:FN-COS]', () => {
+  for (const [formula, answer] of circularExamples.COS) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares TAN at axes and large radian arguments [cap:FN-TAN]', () => {
+  for (const [formula, answer] of circularExamples.TAN) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares COT at axes and large radian arguments [cap:FN-COT]', () => {
+  for (const [formula, answer] of circularExamples.COT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares CSC at axes and large radian arguments [cap:FN-CSC]', () => {
+  for (const [formula, answer] of circularExamples.CSC) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SEC at axes and large radian arguments [cap:FN-SEC]', () => {
+  for (const [formula, answer] of circularExamples.SEC) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares GCD with exact integer reference calculations [cap:FN-GCD]', () => {
+  for (const [formula, answer] of integerExamples.GCD) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares LCM with exact integer reference calculations [cap:FN-LCM]', () => {
+  for (const [formula, answer] of integerExamples.LCM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]', () => {
+  for (const [formula, answer] of integerExamples.MULTINOMIAL) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMX2MY2 with independent sums of corresponding entries [cap:FN-SUMX2MY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMX2MY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMX2PY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-SUMXMY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMXMY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]', () => {
+  for (const [formula, answer] of seriesExamples.SERIESSUM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MDETERM with independent matrix results [cap:FN-MDETERM]', () => {
+  for (const [formula, answer] of matrixExamples.MDETERM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares MUNIT with independent matrix results [cap:FN-MUNIT]', () => {
+  for (const [formula, answer] of matrixExamples.MUNIT) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
