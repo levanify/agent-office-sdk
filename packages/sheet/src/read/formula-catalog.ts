@@ -1,7 +1,8 @@
 import { functionNamed, functionNames } from '../calculator/function-list.ts'
 
-const argument = (take: string): string => {
-  if (take.endsWith('?')) return '[' + take.replace(/\?+$/, '') + ']'
+type Argument = NonNullable<ReturnType<typeof functionNamed>>['takes'][number]
+const argument = (take: Argument): string => {
+  if (take.endsWith('?')) return '[' + take.slice(0, take.endsWith('??') ? -2 : -1) + ']'
   return take.endsWith('*') ? take.slice(0, -1) + '...' : take
 }
 
