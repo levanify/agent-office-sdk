@@ -137,3 +137,25 @@ describe('a pivot table, which only Excel can work out', () => {
     expect(andBack(file, { edit: 'setCells', at: "'Q1 Notes'!I3", values: [['beside']] }, () => { const book = openSnapshot(file.save()); return [valueAt(book, "'Q1 Notes'!I3"), valueAt(book, "'Q1 Notes'!F3")] })).toEqual(['beside', 'F3'])
   })
 })
+
+it('S22 L04 maps a rectangular source before resolving access and preserves the last number on failed refresh', () => {
+  const file = openSheet(rich)
+  done(ask(file, { edit: 'clearCells', range: 'Model!A8' }))
+  const redirect = { from: 'Plan!A1:C4', to: "'Annual plan'!D6:F9" }
+  const change = { edit: 'setOutsideLinks', workbook: 'Budget.xlsx', become: { artifact: 'a_2', rangeMap: [redirect] } }
+  for (const rangeMap of [[{ ...redirect, to: 'Plan!D1' }], [redirect, redirect], [{ from: 'Else!A1', to: 'Plan!C3' }]]) {
+    expect(refused(file, { ...change, become: { ...change.become, rangeMap } })).toMatch(/^invalid:/)
+  }
+  expect(refused(file, { ...change, become: { ...change.become, artifact: 'a_gone' } })).toMatch(/^missing_number:/)
+  expect(refused(file, { ...change, become: { ...change.become, artifact: 'a_old' } })).toMatch(/^unconfirmed:/)
+  const linked = done(ask(file, change))
+  const link = [...file.reader.margin.links.values()].find((l) => String(l.artifact) === 'a_2')
+  if (link === undefined) throw new Error('Expected a link to the selected workbook')
+  expect(link.address).toBe("'Annual plan'!E7")
+  expect(shown(file, 'Model!A7 Model!A9')).toEqual([41, 42])
+  const offline = file.request([{ edit: 'updateLinks', links: [link.id] }], { ...contextOf(), linked: () => undefined }, atNine)
+  expect(offline).toMatchObject({ refusal: { refused: 'missing_number' } })
+  expect(shown(file, 'Model!A7 Model!A9')).toEqual([41, 42])
+  done(file.accept(linked.undo, atNine, {}, 'undo', [linked.resultsBefore]))
+  expect(shown(file, 'Model!A7 Model!A9')).toEqual([7, 8])
+})
