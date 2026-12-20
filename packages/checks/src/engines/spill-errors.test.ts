@@ -31,7 +31,7 @@ function records(file: Uint8Array) {
   return childrenOf(part('rdrichvalue'), 'xlrd:rv').map((rv) => {
     const structure = structures[Number(attribute(rv, 's'))], keys = childrenOf(structure, 'xlrd:k')
     expect(attribute(structure, 't')).toBe('_error')
-    return Object.fromEntries(childrenOf(rv, 'xlrd:v').map((v, i) => [attribute(keys[i], 'n'), Number(textOf(v))]))
+    return Object.fromEntries(childrenOf(rv, 'xlrd:v').map((v, i): [string, number] => [attribute(keys[i], 'n') ?? '', Number(textOf(v))]))
   })
 }
 it('N12 F02 reopens a blocked array without changing its error and restores the spill after clearing the obstruction [cap:XLSX-SPILL-ERROR]', () => {
@@ -50,7 +50,7 @@ it('N12 F02 reopens a blocked array without changing its error and restores the 
   copy.dispose()
   book.dispose()
 })
-it('N12 F02 preserves horizontal and vertical extents and shares identical rich errors across sheets on another save [cap:XLSX-SPILL-ERROR]', () => {
+it('N12 F02 writes horizontal and vertical offsets for blocked arrays and shares identical rich errors across sheets on another save [cap:XLSX-SPILL-ERROR]', () => {
   const book = blocked(), file = bytes(book)
   const first = [{ errorType: 8, colOffset: 0, rwOffset: 2 }, { errorType: 8, colOffset: 2, rwOffset: 1 }]
   expect(records(file)).toEqual(first)
@@ -63,4 +63,18 @@ it('N12 F02 preserves horizontal and vertical extents and shares identical rich 
   expect(values(back, 'Sheet1!E1')).toEqual([['#SPILL!']])
   expect(values(back, 'Next!A1:C1')).toEqual([['#SPILL!', '#SPILL!', 1]])
   for (const each of [book, copy, back]) each.dispose()
+})
+it('N12 F02 updates a blocked extent when only the row count changes and keeps the other cell intact [cap:XLSX-SPILL-ERROR]', () => {
+  const book = workbooks.create('Resizing', host())
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [['=SEQUENCE(C1)', '=SEQUENCE(3)', 3], [1, 2]] }]))
+  const copy = opened(bytes(book))
+  done(copy.edit([{ edit: 'setCells', at: 'Sheet1!C1', values: [[6]] }]))
+  const output = bytes(copy)
+  const xml = new TextDecoder().decode(unpackFiles(output).get('xl/worksheets/sheet1.xml'))
+  const all = records(output)
+  const dimensions = (ref: string) => all[Number(new RegExp('<c r="' + ref + '"[^>]* vm="([0-9]+)"').exec(xml)?.[1]) - 1]
+  expect(dimensions('A1')).toEqual({ errorType: 8, colOffset: 0, rwOffset: 5 })
+  expect(dimensions('B1')).toEqual({ errorType: 8, colOffset: 0, rwOffset: 2 })
+  book.dispose()
+  copy.dispose()
 })
