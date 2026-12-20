@@ -1,4 +1,6 @@
 export const functionHelp = {
+  ARRAY_CONSTRAIN: ['array, rows, columns', 'Keep the top left of an array, for example ARRAY_CONSTRAIN(A1:C5,2,2). Requires a compatible engine on export.'],
+  FLATTEN: ['range1, [range2], ...', 'List every value by row in one column, for example FLATTEN(A1:B2). Requires a compatible engine on export.'],
   ODDFPRICE: ['settlement, maturity, issue, first, rate, yieldRate, redemption, frequency, [basis]', 'Price of a bond with an irregular first coupon'],
   ODDFYIELD: ['settlement, maturity, issue, first, rate, price, redemption, frequency, [basis]', 'Yield of a bond with an irregular first coupon'],
   ODDLPRICE: ['settlement, maturity, last, rate, yieldRate, redemption, frequency, [basis]', 'Price of a bond with an irregular last coupon'],
