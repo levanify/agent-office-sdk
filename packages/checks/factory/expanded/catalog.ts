@@ -9,9 +9,9 @@ export const fingerprint = (value: string): string => createHash('sha256').updat
 const locked = new Map(Object.entries({
   'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
   'native-history.json': 'fa1d77bbd5ead1ca9ed313667db50707025d0acddd77e6d02fb91965cd8e7f86',
-  'case-history.json': '58e61c47b163c836fdf50d549d9acd0d838a7b2b4a19d58ac9a9df4c6d91fcf5',
+  'case-history.json': 'aa47e63ae79c87c2b00de5293a5ef320a7cd55339130580912ed1aeb0b6f4c22',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': 'dd0d815ef63bb7415c8944e6cda87de5e8c35d0bd8e717a624c320a2c8d0a2d8',
+  'specifications.json': '597aa3ca4a81ef0d1c28c436e3b6ea7f6721f3483ea1700d32fa83010f292226',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',

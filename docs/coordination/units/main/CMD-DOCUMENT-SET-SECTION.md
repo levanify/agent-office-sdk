@@ -1,3 +1,5 @@
 # CMD-DOCUMENT-SET-SECTION · document-wide margins
 
 DO-18 adds a boolean mirror option to setSection on all sections. An editor or authorized agent can switch facing pages on, export the DOCX and undo or redo that change. One accepted batch advances one revision. The exported settings part must have exactly one active w:mirrorMargins when enabled. A batch with a section-local mirror change must refuse atomically, preserving settings, content and revision. Untouched documents keep their current behavior. Do not duplicate section data or perform a layout pass during the edit. Existing document permissions and session isolation apply. Verify the public SDK and exported XML separately from host interoperability, network parity and performance qualification.
+
+The optional mirror boolean is the sole input extension. Removing that property from the exported schema reproduced the prior digest `19d38421d357323ba69df667dc1d24685348357849a203eca18b42cc3c22d739` exactly. The extended schema digest is `f415ee99a2cfefe10690dc7f83f2421ade42c38849816c2e026a916bc63c6359`.
