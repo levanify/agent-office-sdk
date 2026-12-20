@@ -467,5 +467,10 @@
   ],
   "developmentVerified": false,
   "release": "hold",
-  "next": "Review integrated results and regenerate evidence for the combined revision before promotion."
+  "next": "Run the clean combined check. Fast-forward local main only on success and recheck that exact revision before allocating fresh branches to actionable workstreams.",
+  "ledger": "4b83737b",
+  "structuralErrors": 0,
+  "partialRoadmap": 210,
+  "unassessedRoadmap": 196,
+  "readyRoadmap": 0
 }

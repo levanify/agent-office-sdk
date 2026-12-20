@@ -8,14 +8,14 @@ Use the ID in [claims](claims.json) to find implementation files, case titles, t
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
-| Benchmark and additional | 281 + 125 | 89 partial IDs on the integrated branch. See the [dashboard](../coordination/dashboard.md) for branch-specific work. |
+| Benchmark and additional | 281 + 125 | 210 partial IDs on the round 16 candidate. See the [dashboard](../coordination/dashboard.md) for branch-specific work. |
 | Extensions | 36 | Independent obligations under the original product IDs. |
 | Shared groups | 15 | GROUP-U01 through GROUP-U15 avoid collisions with the original test prefixes. |
 | Formula names | 529 | Original 237, unmatched 291 and QUERY. Comparisons use the reference identifiers with underscores. |
 | Plot entries | 43 | B01 through B43. Each variant has a separate entry. |
 | Chart tasks and controls | 72 | Includes TC, CP and DC rows, link, refresh and interoperability requirements. |
 | Add-in and companion | 49 | Host workflows, commands, prototypes and XL01 through XL07. |
-| Registered edits | 198 | Spreadsheet 76, document 58, deck 55, board 5 and records 4. All have named cases. |
+| Registered edits | 243 | Spreadsheet 76, document 58, deck 55, board 33, records 19 and PDF 2. All have named cases. |
 | Lifecycle | 14 | Session joined the original 13 actions. Input and output schemas are fingerprinted. |
 | Local SDK sessions and font measurement | 3 | SDK-LOCAL-EVENTS, SDK-LOCAL-BATCH and DRAW-FONT-METRICS track focused corrections separately from their parents. |
 | Formula discovery and entry | 3 | SDK-FORMULAS, EDITOR-FORMULAS and EDITOR-FORMULA-CARET link the catalog, editor and focus restoration. |
@@ -153,3 +153,13 @@ The merge includes DO-01 through DO-08, DO-18, DO-22, DO-48, DO-60 and PD-01 thr
 | Documents | The document and PDF integration run passed 153 tests in 30 files. The separate command replay at `8b145b22` incorrectly committed an invalid batch as revision 2. The identical test passed on the corrected code, including undo, redo and DOCX reopen. Twelve reviewed document request schemas now include optional language or paragraph controls. Proofreading depends on a host provider. |
 | PDF | The initial catalog examples both failed at `bbbc25f6`. The link case then exposed an outline ordering restriction. At `0f91bc9b` the writer refused interleaved objects and the reader accepted an overlapping free record. Five cases passed after preserving live object numbers and rebuilding the free list. Poppler read two pages in each file. Apple PDFKit independently found the original bookmark on page 1, no bookmark after removal, and the new bookmark on page 2. The link moved from page 2 to page 1 only on request. These observations cover three synthetic files. The local reader supports a limited classic PDF subset, with hosted access and broader viewer verification still open. |
 | Combined | 873 focused tests passed in 42 files on the merged tree. The structural check passed. A complete development run and the separate release checks are still required. |
+
+## Round 16 combined verification
+
+The [six submitted revisions](../coordination/round-16.json) are ancestors of `4b83737b`. Structural validation found zero errors across 1,492 IDs. The ledger retains 3,018 links for 1,039 partial records, including 483 formula names. The benchmark and additional groups contribute 172 and 38 partial roadmap rows respectively. The remaining 196 rows have specifications without an assessed implementation. The dashboard counts automated results only from a successful full run.
+
+The first combined selection passed 2,032 of 2,044 tests. An outline response mismatch affected eleven cases. A generation-specific empty sample affected the workbook comparison. The [regression contract](integration-round-16.md) covers both fixes and the shared PDF object representation. The follow-up passed 104 tests across 28 files. The prior main run also exposed fixture collection and a transport identifier collision in the privacy check. Both were reproduced and repaired with the original hidden value retained.
+
+A retrospective replay against the common pre-merge main failed all 43 new [board and record command cases](command-replay.md) and all 15 additional formula, document and chart cases. All passed on the candidate. This is retrospective integration evidence. It does not establish test-first chronology on the original workstream branches. An additional 29 retained cases passed, including the original chart comparison and the aligned variant.
+
+At `ae581ae7` the SDK replayed 799 comparisons across 26 affected IDs against retained Excel results. It verified the formula values before and after XLSX reopening and inspected the moved note in the Excel-saved workbook. The original references and previous receipts remain in the repository. No new native application trials are claimed. Development checks, native qualification and release approval remain separate.
