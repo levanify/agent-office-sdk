@@ -51,16 +51,24 @@ async function start() {
   const native = document.createElement('select')
   native.setAttribute('aria-label', 'Worksheet chart type')
   for (const [type, choice] of Object.entries(nativeCharts)) native.add(new Option(choice.title, type))
-  insert.before(native)
-  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', () => {
+  const reason = document.createElement('p')
+  reason.setAttribute('aria-live', 'polite')
+  insert.before(native, reason)
+  let reviewed: Selection | undefined
+  const check = () => {
     const type = nativeType(native.value)
     if (type !== undefined) insert.textContent = 'Insert ' + nativeCharts[type].title + ' chart'
-  })
-  let reviewed: Selection | undefined
+    const failure = reviewed && pane.checkInsert(reviewed, native.value)
+    reason.textContent = failure?.message ?? ''
+    reason.hidden = !failure
+    insert.disabled = !reviewed || failure !== undefined
+  }
+  check()
+  lifetime.listen<HTMLElementEventMap, 'change'>(native, 'change', check)
   const review = async () => {
     reviewed = undefined
     read.disabled = true
-    insert.disabled = true
+    check()
     plot()
     publish()
     preview.replaceChildren()
@@ -86,17 +94,18 @@ async function start() {
     if (result.fields.length > 50) summary.append('Showing the first 50 fields.')
     preview.replaceChildren(tableOf(result), summary)
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
-    insert.disabled = !pane.writable
     reviewed = result
+    check()
   }
   const create = async () => {
-    if (!reviewed) return
+    const type = nativeType(native.value)
+    if (!reviewed || type === undefined) return
     const result = reviewed
     reviewed = undefined
     read.disabled = true
-    insert.disabled = true
+    check()
     status.textContent = 'Checking selection…'
-    const chart = await pane.insert(result, nativeType(native.value))
+    const chart = await pane.insert(result, type)
     if (!lifetime.open) return
     status.textContent = isRefusal(chart) ? chart.message : 'Inserted ' + chart.name + ' in this worksheet.'
     read.disabled = false

@@ -50,6 +50,7 @@ export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconcil
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
+  readonly checkInsert: (preview: Selection, name: string) => Refusal | undefined
   readonly insert: (preview: Selection, type?: NativeType) => Promise<Chart | Refusal>
 }
 
@@ -60,8 +61,8 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     const { host, platform } = await office.onReady()
     if (host !== 'Excel' || !office.context.requirements.isSetSupported('ExcelApi', '1.2')) return unavailable
     const writable = () => office.context.document.mode === 'readWrite'
-    let current: Selection | undefined
-    const approved = (preview: Selection) => current !== undefined && preview === current
+    let current: { readonly selection: Selection; readonly canCreate: boolean } | undefined
+    const approved = (preview: Selection) => current !== undefined && preview === current.selection
     let revision = 0
     const visit = async <T>(perform: (selection: Selection, range: SelectedRange, context: Request) => Promise<T | Refusal>): Promise<T | Refusal> => {
       return excel.run(async (context) => {
@@ -71,14 +72,26 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         return isRefusal(selection) ? selection : perform(selection, range, context)
       })
     }
-    const insert = (allowed: () => boolean): ExcelPane['insert'] => async (preview, type = 'ColumnClustered') => {
+    const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
+    const denied = refuse('not_allowed', 'This workbook is read-only.')
+    const unsupported = refuse('unsupported', 'This Excel build cannot create a chart.')
+    const resolveChart = (preview: Selection, type: string) => {
       const requested = nativeType(type)
       if (requested === undefined) return refuse('unsupported', 'Choose an available native Excel chart.')
+      if (!current || preview !== current.selection) return stale
+      if (!writable()) return denied
+      if (!current.canCreate) return unsupported
+      return checkNative(requested, preview) ?? requested
+    }
+    const checkInsert = (preview: Selection, type: string) => {
+      const result = resolveChart(preview, type)
+      return isRefusal(result) ? result : undefined
+    }
+    const insert = (allowed: () => boolean): ExcelPane['insert'] => async (preview, type = 'ColumnClustered') => {
+      const requested = resolveChart(preview, type)
+      if (isRefusal(requested)) return requested
       const request = revision
-      const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
-      if (!current || preview !== current) return stale
       current = undefined
-      const denied = refuse('not_allowed', 'This workbook is read-only.')
       const uncertain = refuse('locked', 'Check the worksheet for a new chart before trying again.')
       try {
         if (!allowed()) return denied
@@ -87,7 +100,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           const problem = checkNative(requested, selection)
           if (problem) return problem
           const charts = range.worksheet.charts
-          if (typeof charts?.add !== 'function') return refuse('unsupported', 'This Excel build cannot create a chart.')
+          if (typeof charts?.add !== 'function') return unsupported
           if (!allowed()) return denied
           const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
           chart.load('name,chartType')
@@ -112,7 +125,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         const view = region === undefined ? snapshot : previewWindow(snapshot, region)
         return isRefusal(view) ? view : pareto(view, input)
       },
-      ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
+      ...excelApproval(() => current?.selection, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, bindings, writable, approved),
       ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),
       ...managed(excel, supports19, writable, approved),
@@ -123,21 +136,26 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
         const request = ++revision
         current = undefined
         try {
-          const result = await visit<Selection>(async (selection) => selection)
+          const result = await visit(async (selection, range) => ({ selection, canCreate: typeof range.worksheet.charts?.add === 'function' }))
           if (revision !== request) return refuse('changed_since', 'A newer selection was requested.')
-          if (!isRefusal(result)) current = result
-          return result
+          if (isRefusal(result)) return result
+          current = result
+          return result.selection
         } catch {
           return refuse('invalid', 'Excel could not read the selection. Select one rectangle and try again.')
         }
       },
-      insert: insert(writable),
+      checkInsert, insert: insert(writable),
       get editChoices() { return writable() ? [...editChoices] : [] },
       approveEdit(snapshot, provider, input) {
         const parsed = edit.safeParse(input)
         if (!parsed.success) return refuse('invalid', 'Check the Excel operation and arguments.')
         const action = parsed.data
         if (!approved(snapshot) || !writable() || !editChoices.includes(action.operation)) return refuse('not_allowed', 'Review this selection in an editable workbook.')
+        if (action.operation === 'excel.insertChart') {
+          const problem = checkInsert(snapshot, action.type)
+          if (problem) return problem
+        }
         const instance = action.operation === 'excel.insertChart' ? undefined : action.operation === 'excel.bindRange' ? action.source.instance
           : action.operation === 'excel.relink' ? action.target.instance : action.definition.instance
         return editLease<Result>(provider, action, instance, async (live) => {
