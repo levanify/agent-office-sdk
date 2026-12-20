@@ -14,7 +14,7 @@ export function intactPng(image: unknown): boolean {
   const picture = uploadedPicture({ upload: () => bytes }, 'preview')
   if (isRefusal(picture) || picture.type !== 'image/png') return false
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), table = checksumTable()
-  let size = 0, ended = false
+  let size: number | undefined, ended = false
   for (let start = 8; start + 12 <= bytes.length;) {
     const length = view.getUint32(start), end = start + 8 + length
     if (end + 4 > bytes.length) return false
@@ -29,10 +29,10 @@ export function intactPng(image: unknown): boolean {
       if (start !== 8 || length !== 13) return false
     } else if (name === 'IDAT') {
       if (ended) return false
-      size += length
+      size = (size ?? 0) + length
     } else if (name === 'IEND') {
-      return size > 0 && length === 0 && end + 4 === bytes.length
-    } else if (size > 0) ended = true
+      return size !== undefined && size > 0 && length === 0 && end + 4 === bytes.length
+    } else if (size !== undefined) ended = true
     start = end + 4
   }
   return false
