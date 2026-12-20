@@ -18,7 +18,7 @@ export function asksOf(sheet: SheetReader, filter: Filter): readonly FilterAsk[]
   return filter.columns.flatMap((c) => {
     const at = sheet.columns.positionOf(c.column), column = at === undefined ? undefined : columnLetters(at)
     if (column === undefined) return []
-    return [{ column, ...(c.top !== undefined ? { top: c.top } : c.conditions !== undefined ? { conditions: c.conditions.map(({ compare, value }) => ({ is: compare, value })), ...(c.both === true ? { both: true } : {}) } : { values: c.values ?? [], ...(c.blanks === true ? { blanks: true } : {}) }) }]
+    return [{ column, ...(c.fill !== undefined ? { fill: c.fill } : c.font !== undefined ? { font: c.font } : c.top !== undefined ? { top: c.top } : c.conditions !== undefined ? { conditions: c.conditions.map(({ compare, value }) => ({ is: compare, value })), ...(c.both === true ? { both: true } : {}) } : { values: c.values ?? [], ...(c.blanks === true ? { blanks: true } : {}) }) }]
   })
 }
 export const compares = [{ value: 'equal', says: 'Is' }, { value: 'notEqual', says: 'Is not' }, { value: 'contains', says: 'Contains' }, { value: 'begins', says: 'Begins with' }, { value: 'ends', says: 'Ends with' }, { value: 'greaterThan', says: 'Is more than' }, { value: 'greaterThanOrEqual', says: 'Is at least' }, { value: 'lessThan', says: 'Is less than' }, { value: 'lessThanOrEqual', says: 'Is at most' }] as const

@@ -7,6 +7,7 @@ import { contentTypes } from './part-kinds.data.ts'
 import type { View } from './places.ts'
 import { tableMeaning, writeTable } from './tables.ts'
 import { sameMeaning } from './write-sheet.ts'
+import type { RuleLooks } from './format-rules.ts'
 
 export class TableNumbers {
   #last: number
@@ -15,13 +16,13 @@ export class TableNumbers {
   }
   next(): number { this.#last++; return this.#last }
 }
-export function writeSheetTables(now: View, before: View, part: string, file: OpenedFile, out: ChangedPackage, numbers: TableNumbers): readonly string[] | undefined {
+export function writeSheetTables(now: View, before: View, part: string, file: OpenedFile, out: ChangedPackage, numbers: TableNumbers, looks: RuleLooks): readonly string[] | undefined {
   const was = new Map(before.sheet.parts.tables.map((t): readonly [string, Table] => [t.id, t])), ids: string[] = []
   let changed = was.size !== now.sheet.parts.tables.length
   for (const table of now.sheet.parts.tables) {
     const old = was.get(table.id), path = old?.part
     if (old !== undefined && path !== undefined && sameMeaning(tableMeaning(now, table), tableMeaning(before, old))) { ids.push(out.relate(part, 'table', path)); continue }
-    const tree = path === undefined ? undefined : file.tree(path), written = writeTable(now, table, tree, numberAt(tree, 'id') ?? numbers.next())
+    const tree = path === undefined ? undefined : file.tree(path), written = writeTable(now, table, tree, numberAt(tree, 'id') ?? numbers.next(), looks)
     changed = true
     if (written === undefined) continue
     const to = path ?? out.freePath('xl/tables/table#.xml')

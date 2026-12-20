@@ -34,16 +34,23 @@ function ByTop({ off, old, column, onApply, onClose }: Asking): ReactNode {
   const [text, setText] = useState(String(old?.top ?? 10)), top = Number(text)
   return <div className="ao-filter-rule"><Entry says="How many of the largest numbers" kind="number" value={text} onChange={setText} /><div className="ao-filter-buttons"><Press says="Cancel" look="plain" onPress={onClose} /><Press says="Apply" look="main" off={off || !Number.isInteger(top) || top < 1 || top > 500} onPress={() => { onApply({ column, top }) }} /></div></div>
 }
-const ways = [{ value: 'values', says: 'The values you choose' }, { value: 'rule', says: 'Values that fit a rule' }, { value: 'top', says: 'The largest numbers' }] as const
+function ByColour({ off, initialColour, column, onApply, part }: Asking & { readonly initialColour: string; readonly part: 'fill' | 'font' }): ReactNode {
+  const [colour, setColour] = useState(initialColour)
+  return <div className="ao-stack">
+    <label className="ao-field">Match colour<input type="color" disabled={off} value={colour} onChange={(event) => { setColour(event.currentTarget.value) }} /></label>
+    <Press says="Apply colour" look="main" off={off} onPress={() => { onApply(part === 'fill' ? { column, fill: colour } : { column, font: colour }) }} />
+  </div>
+}
+const ways = [{ value: 'fill', says: 'Saved fill colour' }, { value: 'font', says: 'Saved font colour' }, { value: 'values', says: 'The values you choose' }, { value: 'rule', says: 'Values that fit a rule' }, { value: 'top', says: 'The largest numbers' }] as const
 function Choices({ view, button, onClose }: { readonly view: SheetView; readonly button: FilterButton; readonly onClose: () => void }): ReactNode {
-  const { spot, filter, table } = button, column = columnLetters(spot.column), asks = useRead(view.host, () => asksOf(view.sheet, filter)), old = asks.find((a) => a.column === column), [way, setWay] = useState<(typeof ways)[number]['value']>(old?.top !== undefined ? 'top' : old?.conditions !== undefined ? 'rule' : 'values')
+  const { spot, filter, table } = button, column = columnLetters(spot.column), asks = useRead(view.host, () => asksOf(view.sheet, filter)), old = asks.find((a) => a.column === column), [way, setWay] = useState<(typeof ways)[number]['value']>(old?.fill !== undefined ? 'fill' : old?.font !== undefined ? 'font' : old?.top !== undefined ? 'top' : old?.conditions !== undefined ? 'rule' : 'values')
   const range = useRead(view.host, () => { const box = boxIn(view.sheet, filter.area); return table ?? (box === undefined ? view.sheet.name : `${quotedSheet(view.sheet.name)}!${writeBox(box)}`) }), off = !usePart(view.followers, 'state', () => view.canEdit)
   const apply = (ask: FilterAsk | undefined): void => { onClose(); view.edit([setFilter(range, [...asks.filter((a) => a.column !== column), ...(ask === undefined ? [] : [ask])])], ask === undefined ? 'Show every row' : 'Filter') }, order = (descending: boolean): void => { onClose(); view.edit([sort(range, [{ column, descending }], true)], 'Sort') }, asking = { off, old, column, onApply: apply, onClose }
   return <>
     <button type="button" className="ao-item" disabled={off} onClick={() => { order(false) }}>Sort from small to large</button><button type="button" className="ao-item" disabled={off} onClick={() => { order(true) }}>Sort from large to small</button>
     <button type="button" className="ao-item" disabled={off || old === undefined} onClick={() => { apply(undefined) }}>Show every value</button><div className="ao-line" />
     <div className="ao-filter-way"><Chosen says="Show" value={way} options={ways} onChoose={setWay} /></div>
-    {way === 'values' ? <ByValue {...asking} view={view} button={button} /> : way === 'rule' ? <ByRule {...asking} /> : <ByTop {...asking} />}
+    {way === 'fill' || way === 'font' ? <ByColour key={way} {...asking} part={way} initialColour={old?.[way] ?? '#ffc000'} /> : way === 'values' ? <ByValue {...asking} view={view} button={button} /> : way === 'rule' ? <ByRule {...asking} /> : <ByTop {...asking} />}
   </>
 }
 export function FilterMenu({ view, menu, onClose }: Open): ReactNode {

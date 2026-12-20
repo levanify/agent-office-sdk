@@ -3,13 +3,15 @@ import { attribute, child, childrenOf, element, flagAt, numberAt, orderOf, textO
 import { columnKey } from '../model/ids.ts'
 import { Table } from '../model/sheet-parts.ts'
 import { readEscaped, writeEscapedName } from './escaped-text.ts'
-import { readFilter, writeFilter } from './filters.ts'
+import type { RuleLook } from './read-styles.ts'
+import type { RuleLooks } from './format-rules.ts'
+import { filterMeaning, readFilter, writeFilter } from './filters.ts'
 import { areaIn, boxIn, refOf, type View } from './places.ts'
 import { writtenFormula, type FormulaReader } from './read-formulas.ts'
 import { given } from './sheet-source.ts'
 import type { Sheet } from '../model/workbook.ts'
 
-export function readTable(tree: Element, part: string, sheet: Sheet, formulas: FormulaReader): Table | undefined {
+export function readTable(tree: Element, part: string, sheet: Sheet, formulas: FormulaReader, styles: readonly RuleLook[]): Table | undefined {
   const area = areaIn(attribute(tree, 'ref')), look = child(tree, 'tableStyleInfo')
   if (area === undefined) return undefined
   const formula = (e: Element | undefined, at: number): unknown => (e === undefined ? undefined : formulas.stored(textOf(e), sheet, { ...area, fromColumn: columnKey(area.fromColumn + at) }))
@@ -19,13 +21,13 @@ export function readTable(tree: Element, part: string, sheet: Sheet, formulas: F
   }))
   return Table.parse({
     id: `b_${numberAt(tree, 'id') ?? 0}`, name: readEscaped(attribute(tree, 'displayName') ?? attribute(tree, 'name') ?? ''), area, headings: (numberAt(tree, 'headerRowCount') ?? 1) > 0, totals: (numberAt(tree, 'totalsRowCount') ?? 0) > 0, columns,
-    ...given('filter', readFilter(child(tree, 'autoFilter'))), ...given('look', attribute(look, 'name')), firstColumn: flagAt(look, 'showFirstColumn') ?? false, lastColumn: flagAt(look, 'showLastColumn') ?? false, rowStripes: flagAt(look, 'showRowStripes') ?? false, columnStripes: flagAt(look, 'showColumnStripes') ?? false, part,
+    ...given('filter', readFilter(child(tree, 'autoFilter'), styles)), ...given('look', attribute(look, 'name')), firstColumn: flagAt(look, 'showFirstColumn') ?? false, lastColumn: flagAt(look, 'showLastColumn') ?? false, rowStripes: flagAt(look, 'showRowStripes') ?? false, columnStripes: flagAt(look, 'showColumnStripes') ?? false, part,
   })
 }
 
 const totalFunctions: ReadonlySet<string> = new Set(['none', 'sum', 'min', 'max', 'average', 'count', 'countNums', 'stdDev', 'var', 'custom'])
 export const tableMeaning = (view: View, table: Table): unknown => ({
-  ...table, id: undefined, part: undefined, area: refOf(view.sheet, table.area), names: headingNames(view, table), filter: table.filter === undefined ? undefined : writeFilter(table.filter, view),
+  ...table, id: undefined, part: undefined, area: refOf(view.sheet, table.area), names: headingNames(view, table), filter: table.filter === undefined ? undefined : filterMeaning(table.filter, view),
   columns: table.columns.map((c) => ({ ...c, column: view.sheet.columns.positionOf(c.column), formula: writtenFormula(c.formula, view), totalFormula: writtenFormula(c.totalFormula, view) })),
 })
 export function headingNames({ sheet }: View, table: Table): readonly string[] {
@@ -39,7 +41,7 @@ export function headingNames({ sheet }: View, table: Table): readonly string[] {
   })
 }
 const order = (): readonly string[] => orderOf('s:CT_Table'), columnOrder = (): readonly string[] => orderOf('s:CT_TableColumn')
-export function writeTable(view: View, table: Table, old: Element | undefined, id: number): Element | undefined {
+export function writeTable(view: View, table: Table, old: Element | undefined, id: number, looks: RuleLooks): Element | undefined {
   const ref = refOf(view.sheet, table.area), box = boxIn(view.sheet, table.area)
   if (ref === undefined || box === undefined) return undefined
   const names = headingNames(view, table), was = childrenOf(child(old, 'tableColumns'), 'tableColumn'), byName = new Map(was.map((c): readonly [string, Element] => [readEscaped(attribute(c, 'name') ?? ''), c]))
@@ -54,7 +56,7 @@ export function writeTable(view: View, table: Table, old: Element | undefined, i
     const withOwn = formula === undefined ? next : withChild(next, element('calculatedColumnFormula', {}, [formula]), columnOrder())
     return total === undefined ? withOwn : withChild(withOwn, element('totalsRowFormula', {}, [total]), columnOrder())
   })
-  const xmlns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', filter = table.filter === undefined ? undefined : writeFilter(table.filter, view)
+  const xmlns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', filter = table.filter === undefined ? undefined : writeFilter(table.filter, view, looks)
   const base = withAttributes(without(old ?? element('table', { xmlns, id }), 'autoFilter'), { id, name: writeEscapedName(table.name), displayName: writeEscapedName(table.name), ref, headerRowCount: table.headings ? undefined : 0, totalsRowCount: table.totals ? 1 : undefined, totalsRowShown: table.totals ? undefined : false })
   const listed = withChild(base, element('tableColumns', { count: columns.length }, columns), order())
   const look = element('tableStyleInfo', { name: table.look === '' ? undefined : table.look, showFirstColumn: table.firstColumn, showLastColumn: table.lastColumn, showRowStripes: table.rowStripes, showColumnStripes: table.columnStripes })

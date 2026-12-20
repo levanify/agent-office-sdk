@@ -1,3 +1,5 @@
+import { inheritedStyle } from '../model/inherited-style.ts'
+import { plainColour } from '../model/plain-colour.ts'
 import { formatNumber } from '@office/draw'
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -36,8 +38,8 @@ export const filtersOn = (sheet: SheetReader): readonly Filtering[] => {
   const own = sheet.parts.filter, box = own === null ? undefined : boxIn(sheet, own.area)
   return [...(own === null || box === undefined ? [] : [{ data: { ...box, fromRow: box.fromRow + 1 }, columns: own.columns }]), ...tableBoxes(sheet).flatMap(({ table, box: whole, firstData, lastData }) => (table.filter === undefined ? [] : [{ table: table.id, data: { ...whole, fromRow: firstData, toRow: lastData }, columns: table.filter.columns }]))]
 }
-const says = (c: Column): boolean => c.values !== undefined || c.blanks === true || c.conditions !== undefined || c.top !== undefined
-const onlyExcelKnows = (c: Column): boolean => c.kept !== undefined && (/<(dateGroupItem|colorFilter|iconFilter|dynamicFilter)\b/.test(c.kept) || c.top === undefined && /<top10\b/.test(c.kept))
+const says = (c: Column): boolean => c.fill !== undefined || c.font !== undefined || c.values !== undefined || c.blanks === true || c.conditions !== undefined || c.top !== undefined
+const onlyExcelKnows = (c: Column): boolean => c.kept !== undefined && c.fill === undefined && c.font === undefined && (/<(dateGroupItem|colorFilter|iconFilter|dynamicFilter)\b/.test(c.kept) || c.top === undefined && /<top10\b/.test(c.kept))
 export function hides(book: WorkbookReader, sheet: SheetReader, { data, columns }: Filtering): (row: number) => boolean {
   const active = columns.filter((c) => says(c) || onlyExcelKnows(c)), inside = (row: number): boolean => row >= data.fromRow && row <= data.toRow
   if (active.length === 0) return () => false
@@ -47,6 +49,13 @@ export function hides(book: WorkbookReader, sheet: SheetReader, { data, columns 
 }
 function fitting(book: WorkbookReader, sheet: SheetReader, box: Box, c: Column): (row: number) => boolean {
   const cell = (row: number): Cell | undefined => { const key = sheet.rows.keyAt(row); return key === undefined ? undefined : sheet.cell(key, c.column) }
+  const colour = c.fill ?? c.font
+  if (colour !== undefined) return (row) => {
+    const key = sheet.rows.keyAt(row)
+    if (key === undefined) return false
+    const style = book.style(cell(row)?.style ?? inheritedStyle(sheet, key, c.column))
+    return plainColour(c.fill === undefined ? style.font.colour : style.fill.colour, book.theme)?.toUpperCase() === colour
+  }
   if (c.top !== undefined) {
     const numbers: number[] = []
     for (let r = box.fromRow; r <= Math.min(box.toRow, sheet.used.rows); r++) { const value = shownValue(cell(r)); if (typeof value === 'number') numbers.push(value) }

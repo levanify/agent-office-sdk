@@ -36,7 +36,7 @@ export const setName = (name: string, means: string, more: StyleChange = {}): Ra
 export const deleteName = (name: string, more: StyleChange = {}): RawEdit => ({ edit: 'deleteName', name, ...more })
 export interface SortBy { readonly column: string; readonly descending: boolean; readonly fill?: string; readonly font?: string }
 export const sort = (range: string, by: readonly SortBy[], headings: boolean): RawEdit => ({ edit: 'sort', range, by, headings })
-export interface FilterAsk { readonly column: string; readonly values?: readonly string[] | undefined; readonly blanks?: boolean | undefined; readonly conditions?: readonly { readonly is: string; readonly value: string }[] | undefined; readonly both?: boolean | undefined; readonly top?: number | undefined }
+export interface FilterAsk { readonly column: string; readonly font?: string; readonly fill?: string; readonly values?: readonly string[] | undefined; readonly blanks?: boolean | undefined; readonly conditions?: readonly { readonly is: string; readonly value: string }[] | undefined; readonly both?: boolean | undefined; readonly top?: number | undefined }
 export const setFilter = (range: string, columns: readonly FilterAsk[] | null): RawEdit => ({ edit: 'setFilter', range, columns })
 export const setHyperlink = (at: string, to: StyleChange | null): RawEdit => ({ edit: 'setHyperlink', at, ...(to ?? { to: null }) })
 export const setNote = (cell: string, text: string | null): RawEdit => ({ edit: 'setNote', cell, text })

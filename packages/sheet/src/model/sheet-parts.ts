@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { Amount, ArtifactId, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
 import { Area, FontChange, StoredFormula } from './cell.ts'
 import { ColumnKey, RowKey, RuleId, SheetId, TableId } from './ids.ts'
-import { Borders, Colour, Fill } from './style.ts'
+import { Borders, Colour, FixedColour, Fill } from './style.ts'
 
 export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingId', 'g_')
 export type DrawingId = z.infer<typeof DrawingId>
@@ -25,7 +25,7 @@ export const FormatRule = record({
 })
 export type FormatRule = z.infer<typeof FormatRule>
 const Condition = record({ compare: z.enum(['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual']), value: UserText })
-export const FilterColumn = record({ column: ColumnKey, values: listOf(UserText).optional(), blanks: z.boolean().optional(), conditions: listOf(Condition).optional(), both: z.boolean().optional(), top: Amount.optional(), kept: KeptXml.optional() })
+export const FilterColumn = record({ column: ColumnKey, fill: FixedColour.optional(), font: FixedColour.optional(), values: listOf(UserText).optional(), blanks: z.boolean().optional(), conditions: listOf(Condition).optional(), both: z.boolean().optional(), top: Amount.optional(), kept: KeptXml.optional() })
 export const Filter = record({ area: Area, columns: listOf(FilterColumn), kept: KeptXml.optional() })
 export type Filter = z.infer<typeof Filter>
 export const TableColumn = record({ column: ColumnKey, name: UserText, total: UserText.optional(), totalFormula: StoredFormula.optional(), formula: StoredFormula.optional() })

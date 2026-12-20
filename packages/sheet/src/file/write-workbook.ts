@@ -124,7 +124,7 @@ class WorkbookWriter {
     if (!before.sliced.open.includes('<worksheet')) return
     const cells = writeCells(now, before.view, before.text, { texts: this.#texts, styleNumber: this.#styles.number, spillMark: this.#spillMark, leaving: this.#cellsOf(now, before.view) })
     if (cells?.formulasMoved === true) this.#formulasMoved = true
-    const tables = writeSheetTables(now, before.view, part, file, out, this.#tables), shapes = writeSheetComments(now, before.view, part, number, this.#leaving.notes.get(sheet.id) ?? [], before.known ? file : undefined, out), drawing = this.#drawing(now, before.view, part, before.known, attribute(treesNamed(before.sliced, 'drawing')[0], 'r:id'))
+    const tables = writeSheetTables(now, before.view, part, file, out, this.#tables, this.#styles), shapes = writeSheetComments(now, before.view, part, number, this.#leaving.notes.get(sheet.id) ?? [], before.known ? file : undefined, out), drawing = this.#drawing(now, before.view, part, before.known, attribute(treesNamed(before.sliced, 'drawing')[0], 'r:id'))
     const written = writeSheet({ now, before: before.view, sliced: before.sliced, cells, looks: this.#styles, links: { hyperlink: (target) => out.relate(part, 'hyperlink', target, true), drawing, shapes, tables } })
     if (written === undefined) return
     out.write(part, written, before.known ? undefined : contentTypes.worksheet)

@@ -78,7 +78,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   const path = file.one(file.workbook, 'sheetMetadata'), metadata = path === undefined ? undefined : file.tree(path)
   const source = { texts, theme, spilling: spillingMarks(metadata), errors: richErrors(file, metadata), date1904: calculation.date1904, formulas }
   const slices = new Map<SheetId, Sliced>(), people = new Map(file.related(file.workbook, 'person').flatMap((r) => [...peopleIn(file.tree(r.target))])), comments: Comment[] = [], inside: string[] = []
-  for (const sheet of sheets) readTables(file, sheet, formulas)
+  for (const sheet of sheets) readTables(file, sheet, formulas, styles)
   for (const [i, sheet] of sheets.entries()) {
     const text = sheet.part === undefined ? undefined : file.text(sheet.part)
     if (sheet.part === undefined || text === undefined) continue
@@ -96,9 +96,9 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   return { book, start, notes: notesOn(file, book, unreadable), file, workbook, sheets: slices, texts, styles, styleTree }
 }
 
-function readTables(file: OpenedFile, sheet: Sheet, formulas: FormulaReader): void {
+function readTables(file: OpenedFile, sheet: Sheet, formulas: FormulaReader, styles: FileStyles): void {
   if (sheet.part === undefined) return
-  const tables = file.related(sheet.part, 'table').flatMap((r) => { const tree = file.tree(r.target); return tree === undefined ? [] : readTable(tree, r.target, sheet, formulas) ?? [] })
+  const tables = file.related(sheet.part, 'table').flatMap((r) => { const tree = file.tree(r.target); return tree === undefined ? [] : readTable(tree, r.target, sheet, formulas, styles.ruleStyles) ?? [] })
   if (tables.length > 0) sheet.putPart('tables', tables)
 }
 interface PartSources { readonly formulas: FormulaReader; readonly names: FileNames; readonly styles: FileStyles; readonly theme: Theme; readonly people: ReadonlyMap<string, string> }
@@ -107,7 +107,7 @@ function readParts(file: OpenedFile, sliced: Sliced, sheet: Sheet, number: numbe
   readColumnSizes(source)
   const notes = noted === undefined ? undefined : file.tree(noted), said = threads === undefined ? undefined : file.tree(threads), drawn = drawing === undefined ? undefined : file.text(drawing)
   const parts = SheetParts.parse({
-    ...readScenarios(source), merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter')) ?? null,
+    ...readScenarios(source), merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter'), styles.ruleStyles) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme), view: readView(source), page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }), protection: readProtection(source, protections, keptXml),
     drawings: withPreviews(file, path, drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), number), sparklines: readSparklines(source), ...readSizes(source, digitOf((styles.styles[0] ?? plainStyle()).font)), ...given('oldFormulaRules', usesOldRules(source)),
   })
