@@ -1,3 +1,4 @@
+import { informationFunctions } from './information-functions.ts'
 import { databaseFunctions } from './database-functions.ts'
 import { timevalue } from '../formulas/dates/timevalue.ts'
 import { extensions } from './extensions.ts'
@@ -242,21 +243,6 @@ import { numbervalue } from '../formulas/text/numbervalue.ts'
 import { textbefore } from '../formulas/text/textbefore.ts'
 import { textafter } from '../formulas/text/textafter.ts'
 import { textsplit } from '../formulas/text/textsplit.ts'
-import { isblank } from '../formulas/information/isblank.ts'
-import { iserr } from '../formulas/information/iserr.ts'
-import { isna } from '../formulas/information/isna.ts'
-import { istext } from '../formulas/information/istext.ts'
-import { isnontext } from '../formulas/information/isnontext.ts'
-import { islogical } from '../formulas/information/islogical.ts'
-import { isref } from '../formulas/information/isref.ts'
-import { iseven } from '../formulas/information/iseven.ts'
-import { isodd } from '../formulas/information/isodd.ts'
-import { isformula } from '../formulas/information/isformula.ts'
-import { na } from '../formulas/information/na.ts'
-import { n } from '../formulas/information/n.ts'
-import { t } from '../formulas/information/t.ts'
-import { type } from '../formulas/information/type.ts'
-import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
   ...engineering,
@@ -393,7 +379,7 @@ const functions: readonly SheetFunction[] = [
   areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, ...extensions, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
-  isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
+  ...informationFunctions,
 ]
 export const functionNamed = (name: string): SheetFunction | undefined => functions.find((f) => f.name === name)
 export const functionNames = (): readonly string[] => [...functions.map((f) => f.name), 'LET', 'LAMBDA']

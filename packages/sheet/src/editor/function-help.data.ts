@@ -184,6 +184,8 @@ export const functionHelp = {
   DSTDEVP: ['database, field, criteria', 'Return the population standard deviation of matching records'],
   DAVERAGE: ['database, field, criteria', 'Average numbers in matching records'],
   DPRODUCT: ['database, field, criteria', 'Multiply numbers in matching records'],
+  SHEET: ['[value]', 'Get the position of a worksheet by name, reference or current tab'],
+  SHEETS: ['[reference]', 'Count worksheets in a reference or the entire workbook'],
   DSUM: ['database, field, criteria', 'Sum numbers in matching records'],
   DGET: ['database, field, criteria', 'Return a field from the only matching record'],
   DCOUNT: ['database, [field], criteria', 'Count matching numbers or omit the field to count matching records'],
