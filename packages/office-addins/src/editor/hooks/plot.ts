@@ -32,7 +32,7 @@ export function previews(life: Lifetime) {
   const kind = document.getElementById('kind'), anchor = document.getElementById('anchor'), output = document.getElementById('plot')
   if (!(kind instanceof HTMLSelectElement) || !(anchor instanceof HTMLInputElement) || !output) throw new Error('Missing preview controls')
   let data: readonly (readonly unknown[])[] = []
-  function draw() {
+  const draw = () => {
     const bridge = kind.value === 'bridge' || kind.value === 'reverse'
     if (anchor.parentElement) anchor.parentElement.hidden = !bridge
     if (!kind.value || !data.length) {

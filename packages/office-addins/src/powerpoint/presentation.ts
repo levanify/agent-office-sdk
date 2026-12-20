@@ -7,7 +7,7 @@ interface Shape {
   readonly id: string
   readonly name: string
   readonly type: string
-  readonly load: (fields: string) => void
+  readonly load: (fields?: string) => void
   readonly fill: { readonly setImage: (data: string) => void }
 }
 interface Collection<T> {

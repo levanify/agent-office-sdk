@@ -46,7 +46,7 @@ export async function showSlides(office: OfficeRuntime) {
   bind.textContent = 'Bind inspected shape'
   refresh.textContent = 'Replace image fill'
   main.append(description, name, bind, file, refresh)
-  async function change(create: boolean) {
+  const change = async (create: boolean) => {
     const snapshot = last, id = name.value.trim(), shape = snapshot && !isRefusal(snapshot) ? snapshot.shapes[0] : undefined
     if (!snapshot || isRefusal(snapshot) || snapshot.shapes.length !== 1 || !shape) return 'Inspect one selected shape first.'
     if (create) {
