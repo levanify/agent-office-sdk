@@ -1,0 +1,103 @@
+{
+  "id": "DO-09",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-09.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/layout/draw-strips.ts",
+      "digest": "043f23a5257f7b73d16143b841b41c1de855d451fc2b46181efe3bfd777fab14"
+    },
+    {
+      "path": "packages/doc/src/model/paragraph-format.ts",
+      "digest": "82d8e6ff5a13e938bd21c5e5f2cb2bf0ff58e94298bb3fb6686c17ac061c21b2"
+    },
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "4c197ec55f4d86e0495f82adcb5c3590aba734c462c9bd8c31e4899bba2e0a7f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+      "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]",
+      "digest": "c6b0fafb3587e7c46418c38f052cf3a2de5fcc0ca546fc77a6d9266a63d870e6",
+      "covers": [
+        "behavior",
+        "import",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+      "title": "W01 keeps decimal digits aligned after an edit with a leader and a vertical rule through DOCX reopen [cap:DO-09]",
+      "digest": "c6b0fafb3587e7c46418c38f052cf3a2de5fcc0ca546fc77a6d9266a63d870e6",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist",
+        "undo",
+        "redo",
+        "retry",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+      "title": "W01 refuses duplicate tab positions after twip rounding without committing an earlier edit [cap:DO-09]",
+      "digest": "c6b0fafb3587e7c46418c38f052cf3a2de5fcc0ca546fc77a6d9266a63d870e6",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "592427014d83a3d12b95642184914567f522d94c",
+  "assertion": "AssertionError: expected [] to deeply equal [ 'M80 20V40' ]. An imported bar was dropped during drawing. The edit case rejected tabs in the paragraph style.",
+  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+  "results": [
+    "Two failed before and one initially passed by refusing all tab lists. Three passed after on the same file.",
+    "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Reopened the edited DOCX after changing 9.25 to 1234.25. Both decimals stayed at x=170 points and the dot leaders remained visible. A synthetic four-paragraph DOCX to SVG probe measured all four alignment anchors at x=170. Clearing an inherited bar removed only the first of four rules. Restoring inheritance brought all four back. All three SVG drawings were identical before and after DOCX reimport."
+  ],
+  "limitations": [
+    "Dot decimal alignment only in the existing shared shaper. Comma decimals, right-to-left layout, editor controls, discovery, HTTP, MCP, native Word and larger performance checks pending."
+  ],
+  "dependencies": [
+    "Public draw APIs handle line layout, glyph metrics, leaders and SVG. Main to coordinate locale-specific decimal alignment, native work and integrated gates. Platform to expose schema and role checks."
+  ],
+  "next": "Compare localized decimal separators in native fixtures and exercise tab edits in the editor.",
+  "artifactDigests": {
+    "DO-09-active.docx": "98233b25947a9f950b4d9018a17b237bf1b2089d8517424053c3f45340fd45f3",
+    "DO-09-active.svg": "6bce291cde1b0aaf522830487ee00b4394b7d08b0ec81de7fe1c558dd3fe4191",
+    "DO-09-cleared.docx": "18a5a024a9b22e7bf248be7e2c08fea174a7da43d71c851b7c6b8557d174b252",
+    "DO-09-cleared.svg": "ff5ba0a3b69ededd4d76e1b71bd6b50296bec703cb7ebfbde03eacfd84016503",
+    "DO-09-inherited.docx": "98233b25947a9f950b4d9018a17b237bf1b2089d8517424053c3f45340fd45f3",
+    "DO-09-inherited.svg": "6bce291cde1b0aaf522830487ee00b4394b7d08b0ec81de7fe1c558dd3fe4191"
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+    "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]"
+  },
+  "redProof": {
+    "id": "DO-09",
+    "commit": "592427014d83a3d12b95642184914567f522d94c",
+    "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+    "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]",
+    "assertion": "AssertionError: expected [] to deeply equal [ 'M80 20V40' ]",
+    "run": {
+      "log": ".local/evidence/DO-09-red.log",
+      "digest": "d81b98a50e7dacf6b347c3fb38575d161b0c1b383508257b3fb434d605f780fb",
+      "started": "19:10:07",
+      "result": "2 failed | 1 passed (3)",
+      "files": [
+        "packages/doc/src/layout/paragraph-tabs.test.ts"
+      ]
+    }
+  }
+}

@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/doc/src/model/style-input.ts",
-      "digest": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f"
+      "digest": "4c197ec55f4d86e0495f82adcb5c3590aba734c462c9bd8c31e4899bba2e0a7f"
     },
     {
       "path": "packages/doc/src/public.ts",
@@ -79,7 +79,7 @@
   ],
   "redCommit": "9502d451dfc9b604d60569b4d1622a7302cc4e21",
   "assertion": "AssertionError: expected undefined to match object { proof: { revision: 1, …(1) } }. Primary spelling range unavailable. The separate style request refused language.",
-  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
   "results": [
     "4/4 passed after all four failed before implementation.",
     "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
@@ -113,5 +113,23 @@
         "packages/doc/src/read/proofread.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "sourceDigests": {
+      "packages/doc/src/model/document-names.ts": "4fc658e6a5c6e3672bf7859c2cbbb83764b92916899a7f947043f75a17021ec3",
+      "packages/doc/src/model/proof-language.ts": "0344235a4dfcb20e5b5231c76de1899b05f5eac2cfc48beffed7e3043ca0548c",
+      "packages/doc/src/model/style-input.ts": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f",
+      "packages/doc/src/public.ts": "0546994b9684213663942ef8be92f1a56b2104a69888f0add5c0720321f3fb78",
+      "packages/doc/src/read/proofread.ts": "5c03a0b20dab1064157e52bfc2b3dec30bab4af786b1a5bb331a49bc6c145f14",
+      "packages/doc/src/read/read-part.ts": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+    },
+    "testDigests": {
+      "packages/doc/src/read/proofread.test.ts": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f"
+    }
+  },
+  "regression": {
+    "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+    "result": "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }
