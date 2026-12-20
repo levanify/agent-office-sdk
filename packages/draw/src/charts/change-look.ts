@@ -1,3 +1,4 @@
+import { sizedBubbles, type BubbleSizing } from './bubble-size.ts'
 import { withAnalysis, type Analysis } from './series-analysis.ts'
 import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
@@ -131,6 +132,8 @@ export function withText(chart: Chart, change: TextChange, house: House): Chart 
 
 export interface StyleChange {
   readonly colours?: readonly Colour[] | undefined
+  readonly bubbleSize?: BubbleSizing['bubbleSize'] | undefined
+  readonly bubbleScale?: number | undefined
   readonly gap?: number | undefined
   readonly overlap?: number | undefined
   readonly gridlines?: Colour | undefined
@@ -150,6 +153,10 @@ export function withStyle(chart: Chart, change: StyleChange, house: House, shown
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
   if (change.gridlines !== undefined && round) return refuse('not_that_kind', 'A pie has no gridlines')
   let { plot } = spec
+  if (change.bubbleSize !== undefined || change.bubbleScale !== undefined) {
+    if (plot.kind !== 'dots' || !plot.sized) return refuse('not_that_kind', 'Only a bubble chart has bubble sizes')
+    plot = sizedBubbles(plot, change.bubbleSize, change.bubbleScale)
+  }
   const bars = (kind: string): boolean => kind === 'column' || kind === 'bar'
   if (plot.kind === 'axes') plot = { ...plot, groups: each(plot.groups, (g) => (bars(g.kind) ? { ...g, gap: change.gap ?? g.gap, overlap: change.overlap ?? g.overlap } : g)) }
   if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole, turned: change.turned ?? plot.turned }

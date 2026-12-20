@@ -1,3 +1,4 @@
+import { bubbleSizing, type BubbleSizing } from '../../charts/bubble-size.ts'
 import { analysisOf, type Analysis } from '../../charts/series-analysis.ts'
 import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
@@ -30,6 +31,8 @@ export interface ChartFacts {
   readonly table: boolean
   readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks: 'gap' | 'zero' | 'joined'
+  readonly bubbleSize?: BubbleSizing['bubbleSize']
+  readonly bubbleScale?: number
   readonly gap: number | undefined
   readonly series: readonly SeriesFacts[]
   readonly axes: Readonly<Partial<Record<AxisName, AxisFacts>>>
@@ -105,6 +108,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
   const bars = plot.kind === 'axes' ? plot.groups.find((g) => g.kind === 'column' || g.kind === 'bar') : undefined, spacing = bars === undefined ? undefined : barSpacing(bars)
   const groupOf = (number: number): { readonly kind: string; readonly on: 'first' | 'second' } => { const g = plot.kind === 'axes' ? plot.groups.find((one) => one.series.some((s) => s.number === number)) : undefined; return { kind: g?.kind ?? '', on: g?.on ?? 'first' } }
   return {
+    ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),
     editable: true, why: '', kind: kindOf(spec), finance: finance?.kind, title: spec.title?.text ?? '', notes: says.notes, legend: legend?.side ?? 'none', table: spec.table !== undefined, blanks: spec.blanks, areaBlanks: plot.kind === 'axes' && plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none') ? areaBlanks(spec.keptInside) : undefined, gap: spacing?.gap,
     series: shownSeries(spec).map((s, i) => { const { kind, on } = groupOf(s.number), count = 'keys' in s ? s.keys.length : plot.kind === 'dots' ? 0 : plot.rows.keys.length
       const canFit = finance === undefined && (plot.kind === 'dots' ? !plot.sized : plot.kind === 'axes' && plot.groups.some((g) => g.stack === 'none' && g.series.some((line) => line.number === s.number)))
