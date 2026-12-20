@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "e6104c6d065f0ea8adc7863d272fac1cd712d1bd2ca5a3c75d6a1a3820760997"
+      "digest": "5f223d1327941c1ece63d51e19231f90907f37f8ab0a0a4ee0201438c6fffb12"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
-      "digest": "4d6d1098d8719d67cef7d59913cc76fda7207ac5460c327a84246aedbfbb65fa"
+      "digest": "1578a5e06ef4bc1c2594a6b6e8302ad59e4d75ff1e2380b37d1126bd211ca98d"
     },
     {
       "path": "packages/draw/src/charts/defaults.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "3fe8ab71a756fa520ad760309a7e8a485f1f8d3367f8e4241dbd6e75fda33710"
+      "digest": "f5c9f4526947021b4f9aeb31ba9a8f046912cef993325086e213f22ed7c4b387"
     },
     {
       "path": "packages/draw/src/charts/find-in-chart.ts",
@@ -366,5 +366,12 @@
     "passed": 188,
     "failed": 0,
     "log": ".local/evidence/aligned-regression.log"
+  },
+  "baseRegression": {
+    "build": "b69ae95a08a7a8be2b15421b9a8e54f79d87e62a",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+    "passed": 219,
+    "failed": 0,
+    "log": ".local/evidence/base-regression.log"
   }
 }
