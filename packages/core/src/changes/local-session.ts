@@ -9,6 +9,9 @@ type Operation = 'edit' | 'undo' | 'redo'
 export interface SessionHost { readonly context: () => Context }
 export interface SessionEvent { readonly kind: Operation | 'disposed'; readonly revision: number; readonly recalculated: number }
 
+type Listener = (event: SessionEvent) => void
+interface Notification { readonly event: SessionEvent; readonly listeners: readonly Listener[] }
+
 const closed = (): Refusal => refuse('deleted', 'This session is closed')
 export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
   readonly notes: readonly string[]
@@ -17,7 +20,8 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
   #revision = 0
   readonly #past: Recorded[] = []
   readonly #future: Recorded[] = []
-  readonly #listeners = new Set<(event: SessionEvent) => void>()
+  readonly #listeners = new Set<Listener>()
+  readonly #pending: Notification[] = []
   constructor(engine: ArtifactType<string, Reader, Writer>, snapshot: Uint8Array, host: SessionHost, notes: readonly string[] = []) {
     this.#opened = new OpenArtifact(engine, snapshot)
     this.#host = host
@@ -27,7 +31,7 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
   get host(): SessionHost | undefined { return this.#host }
   get revision(): number { return this.#revision }
   get disposed(): boolean { return this.#opened === undefined }
-  onChange(listener: (event: SessionEvent) => void): () => void {
+  onChange(listener: Listener): () => void {
     if (!this.disposed) this.#listeners.add(listener)
     return () => { this.#listeners.delete(listener) }
   }
@@ -37,9 +41,19 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
     this.#host = undefined
     this.#past.length = 0
     this.#future.length = 0
-    const listeners = [...this.#listeners]
-    this.#listeners.clear()
-    for (const listener of listeners) listener({ kind: 'disposed', revision: this.#revision, recalculated: 0 })
+    this.#notify({ kind: 'disposed', revision: this.#revision, recalculated: 0 })
+  }
+  #notify(event: SessionEvent): void {
+    this.#pending.push({ event, listeners: [...this.#listeners] })
+    if (event.kind === 'disposed') this.#listeners.clear()
+    if (this.#pending.length > 1) return
+    try {
+      for (const next of this.#pending) {
+        for (const listener of next.listeners) listener(next.event)
+      }
+    } finally {
+      this.#pending.length = 0
+    }
   }
   save(): Uint8Array | Refusal { return this.#opened?.save() ?? closed() }
   readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.applyBatch(edits)
@@ -65,8 +79,7 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
     if (kind === 'undo') this.#future.push(result)
     else this.#past.push(result)
     const event = { kind, revision: ++this.#revision, recalculated: result.moved }
-    const listeners = [...this.#listeners]
-    for (const listener of listeners) listener(event)
+    this.#notify(event)
     return event
   }
 }
