@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "1189af69b0cc465811b63bf781036c39da95d47e43ad853eecc5d3c71e9bbfed"
+      "digest": "f10ea4b5c9ff27edab682b2c707e3fee2e161a2fcf15002d9010b5d34cdd539d"
     },
     {
       "path": "packages/sheet/src/formulas/maths/seriessum.ts",
@@ -102,7 +102,7 @@
     "title": "N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]",
     "assertion": "SERIESSUM(2,0,1,{1,2,3}): expected null to be 17 // Object.is equality"
   },
-  "build": "64b838670c97126f1ef207a00d208ed8f342f8b3",
+  "build": "76f31df2c26b068f5a95b353bba7c466379d9464",
   "results": [
     "Five expected failures before registration. Five passed on the same focused command."
   ],

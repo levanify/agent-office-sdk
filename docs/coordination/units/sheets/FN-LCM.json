@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "f45b6b35e05266922feb9445d7e657dc18d5f189dae1217bb40962160e072086"
+      "digest": "f6a0ba49951650bce64253a2d6a361c6ee0bea169d36284178f74194520bd5ed"
     },
     {
       "path": "packages/sheet/src/calculator/math-aggregates.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "1189af69b0cc465811b63bf781036c39da95d47e43ad853eecc5d3c71e9bbfed"
+      "digest": "f10ea4b5c9ff27edab682b2c707e3fee2e161a2fcf15002d9010b5d34cdd539d"
     },
     {
       "path": "packages/sheet/src/formulas/maths/lcm.ts",
@@ -110,7 +110,7 @@
     "title": "N05 compares LCM with exact integer reference calculations [cap:FN-LCM]",
     "assertion": "LCM(0): expected null to be +0 // Object.is equality"
   },
-  "build": "64b838670c97126f1ef207a00d208ed8f342f8b3",
+  "build": "76f31df2c26b068f5a95b353bba7c466379d9464",
   "results": [
     "Seven expected failures before registration. Six passed on the first run. The original test for argument 256 expected a cell error. The existing parser rejects the entire formula before evaluation. Asserted its exact message at 97efb619 and retained the 255-input calculation and original evidence. All seven passed on the same focused command. Switched the wording assertion to the stable refusal code at 311bf4ac and reran the full targeted regression."
   ],

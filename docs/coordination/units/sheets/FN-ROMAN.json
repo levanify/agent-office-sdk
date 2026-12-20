@@ -1,0 +1,144 @@
+{
+  "id": "FN-ROMAN",
+  "specification": "docs/coordination/units/sheets/FN-ROMAN.md",
+  "specificationDigest": "7f59bb9bf4cc755364c8c118ad4eb450a9f7d74946a66bfc4ff78a9142572ea3",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "f6a0ba49951650bce64253a2d6a361c6ee0bea169d36284178f74194520bd5ed"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "f10ea4b5c9ff27edab682b2c707e3fee2e161a2fcf15002d9010b5d34cdd539d"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/roman.ts",
+      "digest": "bd145e38f4ee61c132ff51985cf0d9ca2a192133110b7b18cee91f504db151b9"
+    },
+    {
+      "path": "packages/sheet/src/values/roman-numerals.ts",
+      "digest": "62239b0da9365dd81931a1128bb94f6490c24a93a186c6953c296e08042be32b"
+    },
+    {
+      "path": "packages/sheet/src/calculator/numeral-examples.data.ts",
+      "digest": "cea577d492cffa4d3bd55feaaa6b1fa3e8d60801d65d81f755ce6e5cc3e58d66"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/numeral-round-trip.test.ts",
+      "digest": "7c623a8335096aeab6bcaaf8f964429bc921fbff2c44dc5377e4bb1107813c62",
+      "title": "N05 recalculates numerals on XLSX reopen [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/numeral-round-trip.test.ts",
+      "digest": "7c623a8335096aeab6bcaaf8f964429bc921fbff2c44dc5377e4bb1107813c62",
+      "title": "N05 T16 deduplicates concurrent numeral edits in an independent copy [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878",
+      "title": "N05 renders classic and concise Roman numerals [cap:FN-ROMAN]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878",
+      "title": "N05 checks numeral argument boundaries [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/numerals.test.ts",
+      "digest": "63c02f999c63ae9db7a7a500942b5d3d4a5773e2f1ce30d66956eb55545bf878",
+      "title": "N12 recalculates numeral arrays across all five forms [cap:FN-ROMAN] [cap:FN-ARABIC]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+    "file": "packages/sheet/src/calculator/numerals.test.ts",
+    "title": "N05 renders classic and concise Roman numerals [cap:FN-ROMAN]",
+    "assertion": "AssertionError: ROMAN(0): expected null to be '' // Object.is equality"
+  },
+  "build": "76f31df2c26b068f5a95b353bba7c466379d9464",
+  "results": [
+    "Six failures at the dedicated test commit. All six passed on the same command after implementation."
+  ],
+  "artifacts": [
+    "Latin numeral reference strings come from separate decimal digit tables. Published forms of 499 use the Microsoft examples linked in the contract. The five full-domain composition checks cover 20000 strings. They prove internal round trips, not independent conformance for every spelling.",
+    "The SDK reopens [4,8] and changes to [2,4] after a precedent update. Worksheet XML uses _xlfn.ARABIC and ROMAN. HTTP and MCP check access discovery, retry one concurrent change and reverse it in an independent import."
+  ],
+  "logs": [
+    ".local/evidence/roman-red.log",
+    ".local/evidence/roman-green.log",
+    ".local/evidence/roman-regression.log",
+    ".local/evidence/roman-lint.log",
+    ".local/evidence/roman-types.log"
+  ],
+  "limitations": [
+    "Native variants of noncanonical notation, fractional styles and dedicated browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "latestRegression": {
+    "tests": 877,
+    "logs": [
+      ".local/evidence/roman-regression.log",
+      ".local/evidence/roman-lint.log",
+      ".local/evidence/roman-types.log"
+    ]
+  },
+  "implementationBuild": "76f31df2c26b068f5a95b353bba7c466379d9464"
+}

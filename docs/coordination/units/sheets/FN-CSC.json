@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "f45b6b35e05266922feb9445d7e657dc18d5f189dae1217bb40962160e072086"
+      "digest": "f6a0ba49951650bce64253a2d6a361c6ee0bea169d36284178f74194520bd5ed"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "1189af69b0cc465811b63bf781036c39da95d47e43ad853eecc5d3c71e9bbfed"
+      "digest": "f10ea4b5c9ff27edab682b2c707e3fee2e161a2fcf15002d9010b5d34cdd539d"
     },
     {
       "path": "packages/sheet/src/formulas/maths/csc.ts",
@@ -110,7 +110,7 @@
     "title": "N05 compares CSC at axes and large radian arguments [cap:FN-CSC]",
     "assertion": "CSC(-134217727): expected null to be 1.0460324041 // Object.is equality"
   },
-  "build": "64b838670c97126f1ef207a00d208ed8f342f8b3",
+  "build": "76f31df2c26b068f5a95b353bba7c466379d9464",
   "results": [
     "10 new cases failed before registration while both existing client harness checks passed. All 12 passed after implementation."
   ],
