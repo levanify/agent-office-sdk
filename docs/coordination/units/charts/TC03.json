@@ -158,6 +158,19 @@
         "persist"
       ],
       "digest": "ecf0ce6b807d449cb9a649db55fdbe22da41db420d4a70fe1152141d4df91e86"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/cluster-panel.test.ts",
+      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11]",
+      "digest": "b31a4a928ee4610e4f1c44759d8fbadedb2560adc129ab5e78b36dcad98c6e95",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "persist",
+        "export",
+        "invalid"
+      ]
     }
   ],
   "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
@@ -167,14 +180,14 @@
   "results": "3 failed and 41 passed before, 44 passed after. Focused lint and engine, browser, server types passed. Logs in .local/evidence/TC03-{red3,green,lint,engine,browser,server}.log",
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
   "limitations": [
-    "Browser checks cover mark selection and labels only. Native Office, performance and integrated checks pending.",
+    "Native Office, performance and integrated checks pending. Browser spacing edits covered in Sheets only.",
     "Comparison label alignment, deeper hierarchy layout and cross-file visibility remain open."
   ],
   "dependencies": [
     "Main runs pnpm check, Office comparison and large benchmarks",
     "Sheets, addins and Documents consume shared controls and notes"
   ],
-  "nextAction": "Aggregate cases and digests. Verify spacing controls in browser and native Office Edit Data.",
+  "nextAction": "Aggregate cases and digests. Verify Decks spacing controls and native Office Edit Data.",
   "additionalFailure": {
     "redCommit": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
     "assertion": "Extra spacing note on the untouched SDK preset in Sheet and Deck reads.",
@@ -229,5 +242,15 @@
       "failed": 0
     },
     "browserScope": "Existing untagged bar selection and saved point label edits in Decks and Sheets."
+  },
+  "browserEvidence": {
+    "build": "191b39ad6df4dea816b3975499bb83d6e2dc1059",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/cluster-panel.test.ts --maxWorkers=1",
+    "run": ".local/evidence/panel-columns.log",
+    "passed": 1,
+    "failed": 0,
+    "scope": "Retrospective Sheets Playwright case. Initial wide table inferred row series. Declared seriesIn columns and asserted the three headers before editing.",
+    "artifact": "501 reverted to 80. XLSX contained gap 45 and overlap -25 after adding the average and moving Margin to the second axis. The panel confirmed the same axis for Average of Margin. The workbook contained two value axes and one line group.",
+    "static": ".local/evidence/panel-static.log"
   }
 }
