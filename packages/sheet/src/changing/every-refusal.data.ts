@@ -60,6 +60,12 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'setSize', proves: 'S08', cases: { invalid: { input: { rows: 'Gone!1:1', size: 20 } }, not_allowed: { input: { rows: 'Input!1:1', size: 20 } } } },
   { edit: 'setHidden', proves: 'S08', cases: { invalid: { input: { rows: 'Gone!1:1', hidden: true } }, not_allowed: { input: { columns: 'Input!A:A', hidden: true } } } },
   { edit: 'setGroup', proves: 'S08', cases: { invalid: { input: { rows: 'Gone!1:1', level: 1 } }, not_allowed: { input: { rows: 'Input!1:1', level: 1 } }, too_deep: { input: { rows: 'Revenue!3:4', level: 8 } } } },
+  { edit: 'moveAxes', proves: 'S04', cases: {
+    invalid: { input: { range: 'Revenue!A:A', before: 'Revenue!B:B' } },
+    would_split: { input: { range: 'Revenue!8:8', before: 'Revenue!10:10' } },
+    not_allowed: { input: { range: 'Input!1:1', before: 'Input!4:4' } },
+  } },
+  { edit: 'setTextStyle', proves: 'S07', cases: { invalid: { input: { at: 'Revenue!A2', from: 0, to: 26, font: { bold: true } } } } },
   { edit: 'setStyle', proves: 'S07', cases: { invalid: { input: { ...locked.deleted, font: { bold: true } } }, not_allowed: { input: { range: 'Revenue!B3', font: { bold: true } }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
   { edit: 'setPivot', proves: 'S11', cases: {
     in_the_way: { input: { at: 'Deals!A1', source: 'Deals', rows: 'Company', columns: 'Units', values: 'Value' } },

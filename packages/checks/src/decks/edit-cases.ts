@@ -19,6 +19,8 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'moveSlides', proves: 'D06', inputs: [{ slides: ['Slide 3', 'Slide 1'], where: 'end' }] },
   { edit: 'setBackground', proves: 'D03', inputs: [{ slides: ['Slide 1', 'Slide 2'], background: { upload: 'u_logo' } }, { slides: ['Slide 1'], background: { theme: 'dark1' } }] },
   { edit: 'setFooter', proves: 'D06', inputs: [{ number: true, date: true, text: 'Confidential' }, { slides: ['Slide 2'], date: '1 May' }] },
+  { edit: 'addMekko', proves: 'D04', inputs: [{ slide: 'Slide 1', mode: 'percent', position: { x: 80, y: 140, width: 600, height: 250 }, series: ['Base', 'New'], columns: [{ label: 'East', values: [30, 10] }, { label: 'West', values: [10, 50] }] }] },
+  { edit: 'setPrintMaster', proves: 'D11', inputs: [{ kind: 'handout', header: 'Board meeting', slots: 2 }, { kind: 'notes', footer: 'Private' }] },
   { edit: 'setNotes', proves: 'D11', inputs: [{ slide: 'Slide 1', text: '' }, { slide: 'Slide 2', text: 'New\nnotes' }] },
   { edit: 'setSlide', proves: 'D06', inputs: [{ slide: 'Slide 2', hidden: true, section: 'Second' }, { slide: 'Slide 1', layout: 'Two Content' }] },
   { edit: 'addTable', proves: 'D09', inputs: [{ slide: 'Slide 1', position: { x: 10, y: 10, width: 200 }, content: [['1', null], ['', 'x']], style: 'Light Style 2' }] },

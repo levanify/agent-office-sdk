@@ -4,10 +4,10 @@ import { besideOthers, openPeople, sentTwice, withoutItsRole, withWrongInput, ty
 
 const beside: Beside = {
   fitsBeside: new Set(['addSlide', 'duplicateSlide', 'addComment', 'replyToComment']),
-  fitsBesideTyping: new Set(['copyShapes', 'addSlide', 'duplicateSlide', 'addChart', 'copyChart', 'linkTo', 'addComment', 'citeSource', 'replyToComment']),
+  fitsBesideTyping: new Set(['copyShapes', 'addSlide', 'duplicateSlide', 'setPrintMaster', 'addChart', 'copyChart', 'linkTo', 'addComment', 'citeSource', 'replyToComment']),
   fitsWhereItsPlaceWas: new Set(),
-  hasNothingToTypeIn: new Set(['rename', 'addPicture', 'addShape', 'arrangeShapes', 'setPosition', 'moveSlides', 'setBackground', 'setFooter', 'setAxis', 'setChartStyle', 'resolveComment']),
-  hasNoTarget: new Set(['rename', 'addSlide', 'setFooter', 'replaceText', 'updateLinks']),
+  hasNothingToTypeIn: new Set(['rename', 'addPicture', 'addShape', 'addMekko', 'arrangeShapes', 'setPosition', 'moveSlides', 'setBackground', 'setFooter', 'setAxis', 'setChartStyle', 'resolveComment']),
+  hasNoTarget: new Set(['rename', 'addSlide', 'setFooter', 'setPrintMaster', 'replaceText', 'updateLinks']),
 }
 describe('every edit of a deck, with other people in the file', () => {
   let people: People, every: EveryEdit
