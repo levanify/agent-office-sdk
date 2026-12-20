@@ -76,7 +76,8 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       if (isRefusal(data)) return data
       const visible = new Set(data.index.visible(camera).map(item => item.id))
       const hit = data.frames.findLast(item => visible.has(item.id) && item.paint !== null &&
-        world.x >= item.paint.left && world.y >= item.paint.top && world.x <= item.paint.right && world.y <= item.paint.bottom)
+        world.x >= item.paint.left && world.y >= item.paint.top && world.x <= item.paint.right && world.y <= item.paint.bottom &&
+        (item.style?.preset !== 'diamond' || Math.abs((world.x - item.x) / item.width - 0.5) + Math.abs((world.y - item.y) / item.height - 0.5) <= 0.5))
       if (hit === undefined) return refuse('deleted', 'Choose a visible frame')
       if (hit.locked) return refuse('locked', 'Unlock the frame before dragging')
       return drag(session, camera, at, hit.id, hit.x, hit.y)

@@ -1,3 +1,4 @@
+import { style } from './style.ts'
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
 import { ancestry, frame, siblings, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
@@ -9,7 +10,8 @@ export const rename = record({ kind: z.literal('label'), id: objectId, before: l
 export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const visibility = record({ kind: z.literal('hidden'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
-export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility])
+export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
+export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle])
 export type Change = z.output<typeof change>
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
@@ -46,6 +48,9 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (edit.after.length !== current.length || others(current) !== others(edit.after)) return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'style':
+      if (JSON.stringify(item.style ?? null) !== JSON.stringify(edit.before)) return stale()
+      break
     case 'hidden':
       if ((item.hidden ?? false) !== edit.before) return stale()
       break
@@ -100,6 +105,11 @@ export function applyFrame(state: Board, edit: Change): Change {
   if (item === undefined) throw new Error('Missing checked frame')
   if (edit.kind === 'stack') {
     state.restack(item.parent, edit.after)
+    return { ...edit, before: edit.after, after: edit.before }
+  }
+  if (edit.kind === 'style') {
+    const { style: _style, ...rest } = item
+    state.put(frame.parse(edit.after === null ? rest : { ...rest, style: edit.after }))
     return { ...edit, before: edit.after, after: edit.before }
   }
   if (edit.kind === 'hidden') {
