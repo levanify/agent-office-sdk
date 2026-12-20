@@ -37,6 +37,7 @@ export class LayoutRun {
   readonly #stories: ReadonlyMap<string, readonly Node[]>
   readonly #sections: readonly Section[]
   readonly #blocks: readonly Element[]
+  readonly #hidden: ReadonlySet<Element> | undefined
   readonly #feet = new Map<string, readonly Foot[]>()
   readonly #separators = new Map<boolean, number>()
   readonly #asked = new Map<string, Asked>()
@@ -44,10 +45,11 @@ export class LayoutRun {
   #seen: BlocksOnPages
   #count = '1'
   #bookmarks: ReadonlyMap<string, BlockId> | undefined
-  constructor(doc: DocReader, memory: LayoutMemory, typed: Typed | undefined) {
+  constructor(doc: DocReader, memory: LayoutMemory, typed: Typed | undefined, hidden?: ReadonlySet<Element>) {
     this.doc = doc
     this.#memory = memory
     this.#typed = typed
+    this.#hidden = hidden
     this.#rules = rulesOf(doc, memory.rules)
     this.#notes = notesOf(doc)
     this.#stories = new Map(doc.stories.map((s) => [s.path, s.nodes]))
@@ -132,7 +134,8 @@ export class LayoutRun {
       doc: this.doc, memory: this.#memory,
       stripsFor: (section, width) => {
         const { ends } = this.#notes, work = this.#work(this.doc.main, gridOf(section.properties))
-        return new StripSource(this.#blocks.slice(section.from, section.to), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))))
+        const blocks = this.#blocks.slice(section.from, section.to), hidden = this.#hidden
+        return new StripSource(hidden === undefined ? blocks : blocks.filter((b) => !hidden.has(b)), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))))
       },
       edges: (section, shape, first, number) => {
         const page = { first, number, label: { page: String(number), section: String(section.number), sectionPages: this.#count, pages: this.#count } }, head = this.#edge(section, 'header', shape, page), foot = this.#edge(section, 'footer', shape, page)?.height ?? 0

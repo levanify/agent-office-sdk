@@ -1,4 +1,5 @@
 import { ParagraphCache, type FontBook, type PageDrawing, type Pages } from '@office/draw'
+import type { Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import type { BlockId } from '../model/ids.ts'
 import { Kept, type LayoutMemory, type PageParts } from './layout-work.ts'
@@ -49,12 +50,12 @@ class Steps implements PagesInSteps {
   #work: Generator<LaidPage, undefined> | undefined
   #passes = 1
   #places: TextPlaces | undefined
-  constructor(doc: DocReader, fonts: FontBook, before: DocumentPages | undefined, typing: Typing | undefined) {
+  constructor(doc: DocReader, fonts: FontBook, before: DocumentPages | undefined, typing: Typing | undefined, hidden?: ReadonlySet<Element>) {
     this.memory = before?.memory.cache.fonts === fonts ? before.memory : newMemory(fonts)
     this.media = doc.media
     this.#version = doc.version
     this.#earlier = before?.seats ?? []
-    this.#run = new LayoutRun(doc, this.memory, typing === undefined ? undefined : typedIn(doc, typing))
+    this.#run = new LayoutRun(doc, this.memory, typing === undefined ? undefined : typedIn(doc, typing), hidden)
     this.#work = this.#run.pages()
   }
   get done(): boolean { return this.#work === undefined }
@@ -113,7 +114,7 @@ class Steps implements PagesInSteps {
   readonly textsOn = (index: number): readonly PageText[] => { const seat = this.#seat(index), parts = this.parts(index); return seat === undefined || parts === undefined ? [] : textsOfPage(seat.page, parts) }
   readonly cellsOn = (index: number): readonly PageCell[] => { const parts = this.parts(index); return parts === undefined ? [] : cellsOfPage(parts) }
 }
-export const layOutInSteps = (doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing): PagesInSteps => new Steps(doc, fonts, before, typing)
+export const layOutInSteps = (doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing, hidden?: ReadonlySet<Element>): PagesInSteps => new Steps(doc, fonts, before, typing, hidden)
 export function documentPages(doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing): DocumentPages {
   const pages = layOutInSteps(doc, fonts, before, typing)
   pages.go()
