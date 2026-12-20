@@ -35,6 +35,7 @@ import { rename } from './edits/file/rename.ts'
 import { setGroup } from './edits/look/set-group.ts'
 import { setHidden } from './edits/look/set-hidden.ts'
 import { setSize } from './edits/look/set-size.ts'
+import { setTextStyle } from './edits/look/set-text-style.ts'
 import { setStyle } from './edits/look/set-style.ts'
 import { deleteShapes } from './edits/drawings/delete-shapes.ts'
 import { placeOnSheet } from './edits/drawings/place-on-sheet.ts'
@@ -64,7 +65,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
     confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
-    deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
+    deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ]

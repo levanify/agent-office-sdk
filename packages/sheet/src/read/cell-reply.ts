@@ -24,5 +24,5 @@ function resultReply(result: Result | undefined): CellReply {
 export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot)): CellReply {
   if (cell === undefined || cell.formula === undefined && cell.spilledFrom === undefined && cell.typed === null) return { state: 'empty' }
   const formula = formulaText(book, spot, cell), reply: CellReply = formula === undefined && cell.spilledFrom === undefined ? { state: 'typed', ...said(cell.typed) } : resultReply(cell.result), value = shownValue(cell), shown = typeof value === 'number' ? shownText(book, cell) : undefined, plain = typeof value === 'number' ? String(value) : undefined
-  return { ...reply, ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }), ...(formula === undefined ? {} : { formula }) }
+  return { ...reply, ...cell.rich === undefined ? {} : { runs: [...cell.rich] }, ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }), ...(formula === undefined ? {} : { formula }) }
 }
