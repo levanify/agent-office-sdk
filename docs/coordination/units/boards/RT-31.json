@@ -129,7 +129,11 @@
     },
     {
       "path": "packages/table/src/read/access.ts",
-      "digest": "fbc1481be0abc890671f9385da4bc13813f57ecae313ff3f56d4f569879929d0"
+      "digest": "7b8a4c20cc22f82067d06fbb79bb5d28cdfea23ccdd7913ea2d59a1701f94b02"
+    },
+    {
+      "path": "packages/table/src/read/cards.ts",
+      "digest": "3120aaee710d67956ffc03c2f12432297834a95665e9139d5e9da4c47238645d"
     },
     {
       "path": "packages/table/src/read/dashboard.ts",
@@ -183,7 +187,7 @@
   "redCommit": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to match object { revision: 1 }",
   "results": {
-    "build": "441e5d998938dfb3b0e9035c8f64a30b1428cda8",
+    "build": "c4618a4472786dbcd422c2a61ebd9ba2905ddd17",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",

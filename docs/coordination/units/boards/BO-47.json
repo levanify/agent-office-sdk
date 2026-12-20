@@ -16,6 +16,10 @@
       "digest": "2fb8ffbb9e3b85713250d68e318e5b595f53a43452c788653b2b7c5c410c3e6a"
     },
     {
+      "path": "packages/board/src/edits/frames/bind-records.ts",
+      "digest": "78c4bf2cc8ccb04ea65e4ba47540c19df21cf86b3c017a7d077afbbc791677df"
+    },
+    {
       "path": "packages/board/src/edits/frames/hide-frame.ts",
       "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
     },
@@ -96,6 +100,10 @@
       "digest": "236b9a04bd6fea809786ad31ab88e2ebe753a21b5fc81d94a2db3ce65c5d6c18"
     },
     {
+      "path": "packages/board/src/model/binding.ts",
+      "digest": "272669fe104c272e697a32b67b2e1962a9a28f4b767ca5d15c9c6b7004c275b4"
+    },
+    {
       "path": "packages/board/src/model/connector.ts",
       "digest": "76f8ae77426db35761241a8ac01f4883c60b157252f327491d76414a7a4ac976"
     },
@@ -113,11 +121,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "06ee8e0cb25666264fe9eb622e3526f3d72e68699eba33a251297bf674a118bd"
+      "digest": "3fe169b88edf5c313deac70c5ff7a71ff7d9acc67ea8d89dae0a0b7ca0f5c336"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "08823ad34705e923bd34274f35bd59eed0786f62bb873abac2b76aaa89d3e73f"
+      "digest": "9b2d1311160ffd8766fc0ea838502dbf716fe669ce38c87aae445f5ec66dcc5e"
     },
     {
       "path": "packages/board/src/model/lane.ts",
@@ -141,7 +149,11 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "3fbfe3e1031477358a3939c07d0eb1918b489900c1bf490d176db485b52d19e6"
+      "digest": "cf429a430fd9bb5c7bf37710148e99e6487c54814a2a1ec9de8588098c848070"
+    },
+    {
+      "path": "packages/board/src/read/embedded.ts",
+      "digest": "5bdc2e794e35d5a62073f42a35a97505350a08178b0be851579019cadacba86d"
     }
   ],
   "tests": [
@@ -160,7 +172,7 @@
   "redCommit": "495ebb1acfdf9e2251bfefcce9f701d8768b0317",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "441e5d998938dfb3b0e9035c8f64a30b1428cda8",
+    "build": "c4618a4472786dbcd422c2a61ebd9ba2905ddd17",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
