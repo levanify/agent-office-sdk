@@ -58,6 +58,7 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
   const pageTree = reference(catalog.fields.get('/Pages'))
   if (pageTree === undefined || !/^%PDF-[12]\.\d[\r\n]/.test(String.fromCharCode(...file.bytes.subarray(0, 9)))) return unsupported()
   const boxes = textObjects(pages, text, stories, bodies.length)
+  if (isRefusal(boxes)) return boxes
   const root = bodies.length + boxes.added.length + 1, outlines = outlineObjects(entries, pages, root)
   const size = root + outlines.length
   if (size > 50000) return unsupported()

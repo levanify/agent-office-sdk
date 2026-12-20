@@ -11,6 +11,7 @@ interface Slot {
   readonly prefix: string
 }
 export interface TextPages extends TextReader {
+  readonly courier: string | undefined
   readonly slots: ReadonlyMap<Id, Slot>
 }
 
@@ -40,8 +41,11 @@ function slot(page: Sheet, { fields, stream }: PdfObject): Slot | undefined {
   return { prefix, width: page.right - page.left, height: page.top - page.bottom }
 }
 
-function pageBody(space: Slot, { box, size }: Story, stream: string): string {
-  const font = '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths [' + Array.from({ length: 95 }, () => '600').join(' ') + '] /FontDescriptor << /Type /FontDescriptor /FontName /Courier /Flags 33 /FontBBox [-23 -250 715 805] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 562 /StemV 51 >> >>'
+function courierFont(): string {
+  return '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 126 /Widths [' + Array.from({ length: 95 }, () => '600').join(' ') + '] /FontDescriptor << /Type /FontDescriptor /FontName /Courier /Flags 33 /FontBBox [-23 -250 715 805] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 562 /StemV 51 >> >>'
+}
+
+function pageBody(space: Slot, { box, size }: Story, stream: string, font: string): string {
   return `${space.prefix} /AOBox [${box.x} ${box.y} ${box.width} ${box.height} ${size}] /Resources << /Font << /AO ${font} >> >> /Contents ${stream} >>`
 }
 
@@ -53,6 +57,7 @@ function operators(page: Sheet, story: Story): string {
 
 export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPages | Refusal {
   const slots = new Map<Id, Slot>(), stories = new Map<Id, Story>(), targets: Id[] = []
+  let courier: string | undefined
   const used = new Set<string>(), managed = new Set<string>()
   for (const page of pages) {
     const object = file.resolve(page.id)
@@ -79,14 +84,29 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
     const text = Array.from(body.matchAll(/\(((?:[^()\\]|\\[()\\])*)\) Tj/g), (m) => m[1]?.replaceAll(/\\([()\\])/g, '$1')).join('\n')
     const story = Story.safeParse({ box: { x, y, width, height }, size, text })
     if (!story.success || !fits(space, story.data) || operators(page, story.data) !== body) return invalid()
-    if (latin(raw) !== `${page.id.slice(0, -1)}obj\n${pageBody(space, story.data, ref)}\nendobj`) return unsupported()
+    const resources = page.resources
+    if (typeof resources !== 'object' || resources.kind !== 'dictionary') return unsupported()
+    const fonts = resources.fields.get('/Font')
+    if (typeof fonts !== 'object' || fonts.kind !== 'dictionary') return unsupported()
+    const font = reference(fonts.fields.get('/AO'))
+    if (font !== undefined && font !== courier) {
+      const resolved = file.resolve(font)
+      if (isRefusal(resolved)) return resolved
+      const definition = file.raw(font)
+      if (definition === undefined || latin(definition) !== `${font.slice(0, -1)}obj\n${courierFont()}\nendobj`) return unsupported()
+      courier = font
+    }
+    if (latin(raw) !== `${page.id.slice(0, -1)}obj\n${pageBody(space, story.data, ref, font ?? courierFont())}\nendobj`) return unsupported()
     stories.set(id, story.data)
   }
-  return { slots, stories, targets }
+  return { slots, stories, targets, courier }
 }
 
 export function textObjects(pages: readonly Sheet[], source: TextPages, stories: Stories, count: number) {
   const replacements = new Map<string, string>(), added: string[] = []
+  const font = source.courier ?? `${count + 1} 0 R`
+  if (stories.size > 0 && source.courier === undefined) added.push(courierFont())
+  let remaining = 16 * 1024 * 1024
   for (const [i, page] of pages.entries()) {
     const id = source.targets[i]
     if (id === undefined) continue
@@ -95,10 +115,11 @@ export function textObjects(pages: readonly Sheet[], source: TextPages, stories:
     const body = operators(page, story), stream = `<< /Length ${body.length} >>\nstream\n${body}\nendstream`
     const ref = reference(page.contents)
     if (ref !== undefined) replacements.set(ref, stream)
-    else {
-      added.push(stream)
-      replacements.set(page.id, pageBody(space, story, `${count + added.length} 0 R`))
-    }
+    else added.push(stream)
+    const dictionary = pageBody(space, story, ref ?? `${count + added.length} 0 R`, font)
+    remaining -= dictionary.length + stream.length
+    if (remaining < 0) return unsupported()
+    replacements.set(page.id, dictionary)
   }
   return { replacements, added }
 }
