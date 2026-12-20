@@ -27,3 +27,7 @@ Use the selected place as returned by the editor. A bare drawing ID and a qualif
 ## Atomic revision check
 
 Use [ACTION-EDIT](ACTION-EDIT.md) with exactRevision true for selection replacements only. Preserve creation and existing scripted behavior. A person who edits a different cell after provider completion but before the server starts saving must see a reselection request. Never emit the proposed reply or a success card in that case. Keep the original revision, tokens and request. Use the existing bounded recheck for answers without edits. Validate the error code before presenting a conflict and do not relay server content to the provider. Require a fresh user decision after a refusal.
+
+## Existing numbered text
+
+A selected numbered paragraph or numbered heading in a document has editable text and a generated label. The provider may replace the text only. Keep the label, paragraph style, sequence and adjacent blocks. Use the authorized document content reply, an indexed string replacement and the normal setText batch at the original main revision. Continue to reject numeric replacements, unrelated object kinds and unsupported containers. Do not treat a rendered list label as part of replacement text. Verify the result after DOCX export and import, and verify that request undo restores the text. A separate slide case must preserve the body, other slides and speaker notes on PPTX reopen. Keep the same limits, approval checks and refusal paths.
