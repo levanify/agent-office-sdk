@@ -54,7 +54,8 @@ test('T01 returns only intersecting world bounds in paint order across distant t
 test('A09 rejects pixel data that would silently coerce to a number [cap:BO-01]', async () => {
   const { viewport } = await import('../public.ts')
   const view = value(viewport(initial))
-  const bad = JSON.parse('{"space":"pixel","x":"20","y":0}')
+  const bad: import('../public.ts').PixelPoint = { space: 'pixel', x: 20, y: 0 }
+  Object.defineProperty(bad, 'x', { value: '20' })
   expect(view.pan(bad)).toMatchObject({ refused: 'invalid' })
   expect(view.unproject(bad)).toMatchObject({ refused: 'invalid' })
   expect(view.zoomAt(bad, 2)).toMatchObject({ refused: 'invalid' })

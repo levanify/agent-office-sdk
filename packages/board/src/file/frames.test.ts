@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { OpenArtifact, isRefusal, type Context, type Refusal } from '@office/core'
 import { bytesOfText, textOfBytes } from '@office/ooxml'
 import { expect, test } from 'vitest'
@@ -8,6 +9,10 @@ function value<T>(result: T | Refusal): T {
   return result
 }
 
+const savedScene = z.object({
+  version: z.number(), title: z.string(),
+  frames: z.array(z.object({ id: z.string(), label: z.string(), x: z.number(), y: z.number(), width: z.number(), height: z.number(), parent: z.string().nullable(), locked: z.boolean(), clip: z.boolean() })),
+})
 const now = '2026-01-01T00:00:00Z'
 function host() {
   let id = 0
@@ -65,7 +70,7 @@ test('A02 reopens an editable frame hierarchy in an independent session [cap:BO-
   const first = boards.create('遠', host())
   value(first.edit([frame, child, attach]))
   const saved = value(first.save())
-  expect(JSON.parse(textOfBytes(saved))).toMatchObject({ version: 1, title: '遠', frames: [{ id: 'b_1' }, { id: 'b_2', parent: 'b_1', x: 90 }] })
+  expect(savedScene.parse(JSON.parse(textOfBytes(saved)))).toMatchObject({ version: 1, title: '遠', frames: [{ id: 'b_1' }, { id: 'b_2', parent: 'b_1', x: 90 }] })
   const second = value(boards.open(saved, host()))
   expect(second.save()).toEqual(saved)
   value(second.edit([{ ...move, id: 'b_2' }]))
@@ -78,8 +83,9 @@ test('F03 refuses cyclic, duplicate, truncated and foreign snapshots [cap:BO-43]
   const session = boards.create('Bad', host())
   value(session.edit([frame]))
   const saved = value(session.save())
-  const data = JSON.parse(textOfBytes(saved))
+  const data = savedScene.parse(JSON.parse(textOfBytes(saved)))
   const one = data.frames[0]
+  if (one === undefined) throw new Error('Expected one frame')
   for (const malformed of [{ ...data, version: 2 }, { ...data, frames: [one, one] }, { ...data, frames: [{ ...one, parent: one.id }] }]) {
     expect(boards.open(bytesOfText(JSON.stringify(malformed)), host())).toMatchObject({ refused: 'invalid' })
   }
