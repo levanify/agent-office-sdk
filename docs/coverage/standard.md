@@ -27,3 +27,7 @@ Run `node packages/checks/factory/expanded.ts` for a structural audit. The full 
 ## Unicode reference
 
 The contracts for FN-UNICHAR and FN-UNICODE use the [Excel UNICHAR rules](https://support.microsoft.com/en-us/excel/functions/unichar-function) and [Excel UNICODE rules](https://support.microsoft.com/en-us/excel/functions/unicode-function). LibreOffice Calc serves as an independent check on valid inputs. In the synthetic workbook it handled zero and isolated surrogate numbers differently. Keep these cases separate and require native Excel evidence before qualification.
+
+## Array extensions
+
+The FN-FLATTEN contract uses the [Sheets ordering and blank rules](https://support.google.com/docs/answer/10307761?hl=en-GB). FN-ARRAY_CONSTRAIN follows the [Sheets clipping operation](https://support.google.com/docs/answer/3267036?hl=en). Invalid count and capacity refusals follow the local array policy. Test the two extensions against literal reference matrices and exported formula text. Native desktop Excel evaluation remains outside the verified results.
