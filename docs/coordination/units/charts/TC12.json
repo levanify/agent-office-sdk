@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "8f678d42438662eadfe736cc372e280c04f9606e9749ed940f40e33435f0f480"
+      "digest": "b5374b2e9c220d2b1cb3fb07d243d299a4a6b9804911c2faec384cee77ab6f31"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
@@ -95,10 +95,10 @@
   ],
   "nextAction": "Main to register and verify the slicePin schema, test Office preservation of the extension and run the integrated gates.",
   "regressionRun": {
-    "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
-    "passed": 156,
+    "build": "24f599b1985246b3a6ad8d53afcda4aa7394ef02",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 160,
     "failed": 0,
-    "log": ".local/evidence/round-regression.log"
+    "log": ".local/evidence/clusters-all-green.log"
   }
 }

@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "d34891f6b5d4c65aaaa0a821838cfaf7b372d14582bddd0f8744672a598edcbc"
+      "digest": "68b49d0b80a998b6c11ae4b7d9f4a6fcf2a0aa682446b1dd00e265a0a9e7f8bb"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
@@ -25,7 +25,19 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "8f678d42438662eadfe736cc372e280c04f9606e9749ed940f40e33435f0f480"
+      "digest": "b5374b2e9c220d2b1cb3fb07d243d299a4a6b9804911c2faec384cee77ab6f31"
+    },
+    {
+      "path": "packages/draw/src/charts/find-in-chart.ts",
+      "digest": "16e2ccaf140bac73ff96266be4f00cf201d8bb60d4137b32901af7abae8c367e"
+    },
+    {
+      "path": "packages/draw/src/charts/formats-of-values.ts",
+      "digest": "a66321dca9629ee00994bbdb562b2115e2f65359ee6a0676e6b48d0966eaacaa"
+    },
+    {
+      "path": "packages/draw/src/charts/new-data.ts",
+      "digest": "d398a264a05dfbe9243d2c892d7955ec35019b04b8c54a8ac4d3a009b73a6685"
     }
   ],
   "tests": [
@@ -71,6 +83,48 @@
         "editor"
       ],
       "digest": "afa9edf63015b8afe9b824a739316c8aa762beb141a464cbda2692ed0dc5afcf"
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H07 expands sparse year headings for inspecting and selecting repeated quarters [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "invalid",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H16 keeps a mark with the complete category path when year groups swap [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H14 keeps a hidden cluster series out of zero targets and restores the marked row [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "regression",
+        "export",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-categories.test.ts",
+      "title": "H07 repeats headings only when a leaf name needs disambiguation [cap:TC03]",
+      "digest": "c48095381e7f1a58f1f6d096f5a9885af4fdc2e452af3baa1fabb46eeb93a035",
+      "covers": [
+        "behavior",
+        "invalid",
+        "persist"
+      ]
     }
   ],
   "redCommit": "e592d3dd15d047107a490f6a4658ab918f2e9e39",
@@ -81,13 +135,13 @@
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
   "limitations": [
     "No independent Office, browser, SDK, transport, performance or integrated gate result",
-    "Repeated levels, comparison labels and hidden series remain open"
+    "Comparison label alignment, deeper hierarchy layout and cross-file visibility remain open."
   ],
   "dependencies": [
     "Main runs pnpm check, Office comparison and large benchmarks",
     "Sheets, addins and Documents consume shared controls and notes"
   ],
-  "nextAction": "Verify native Edit Data and comparison labels. Aggregate the four cases and source digests.",
+  "nextAction": "Aggregate cases and digests. Verify host integration and native Office Edit Data.",
   "additionalFailure": {
     "redCommit": "9a08393bbabcb2e4d5531be08b72b3db0c576ecb",
     "assertion": "Extra spacing note on the untouched SDK preset in Sheet and Deck reads.",
@@ -96,10 +150,31 @@
   },
   "regression": "Original H01 sheet outline unchanged. Both compact cases failed before the correction and passed afterwards. See .local/evidence/compact-green.log and .local/evidence/rotation-green.log.",
   "regressionRun": {
-    "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
-    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
-    "passed": 156,
+    "build": "24f599b1985246b3a6ad8d53afcda4aa7394ef02",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 160,
     "failed": 0,
-    "log": ".local/evidence/round-regression.log"
+    "log": ".local/evidence/clusters-all-green.log"
+  },
+  "categoryEvidence": {
+    "redCommit": "b46324021531110539c45ef058e3ce8ab6165f5e",
+    "assertion": "Both repeated Q2 values lacked their year and the manual label and color disappeared on reorder.",
+    "results": "2 failed and 1 passed before. All 3 passed after. Hidden series coverage was already passing.",
+    "artifact": "PPTX sparse headings preserved after reorder and undo. XLSX hidden series produced no targets. Visible zero remained in the chart read. The label returned on unhide.",
+    "logs": [
+      ".local/evidence/levels-corrected-red.log",
+      ".local/evidence/levels-green.log",
+      ".local/evidence/levels-static.log"
+    ]
+  },
+  "captionEvidence": {
+    "redCommit": "cde98ad96a8be0f45caba5892ae21ea41cf4080b",
+    "assertion": "Unique Q3 printed with an extra year after deleting the source label columns.",
+    "results": "2 failed then 12 passed in the same two files.",
+    "logs": [
+      ".local/evidence/leaf-red.log",
+      ".local/evidence/leaf-green.log",
+      ".local/evidence/leaf-static.log"
+    ]
   }
 }
