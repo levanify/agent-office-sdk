@@ -1,3 +1,5 @@
+import { importFlow } from './edits/frames/import-flow.ts'
+import { restoreFlow } from './edits/undo/restore-flow.ts'
 import { resizeLane } from './edits/frames/resize-lane.ts'
 import { styleFrame } from './edits/frames/style-frame.ts'
 export { vector } from './layout/vector.ts'
@@ -22,10 +24,10 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([addFrame, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
+const edits = Object.freeze([addFrame, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
 export type BoardEdit = EditCommand<typeof edits[number]>
 export const board = defineType<BoardReader, Board>()({
-  name: 'board', edits, inverses: [restoreFrame, restoreConnector],
+  name: 'board', edits, inverses: [restoreFrame, restoreConnector, restoreFlow],
   empty: title => saveBoard({ title, frames: new Map(), children: new Map(), edges: new Map() }),
   open: bytes => {
     const result = readBoard(bytes)
