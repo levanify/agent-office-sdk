@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { loadFonts, pageAsSvg } from '@office/draw'
+import { loadFonts, pageAsSvg, type Matrix } from '@office/draw'
 import { isRefusal, type Refusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { openPdf } from '../public.ts'
@@ -9,12 +9,12 @@ function done<T>(value: T | Refusal): T {
   return value
 }
 const stream = (body: string, attrs = ''): string => `<< /Length ${body.length} ${attrs} >>\nstream\n${body}\nendstream`
-function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid'): Uint8Array {
+function fixture(second = 'BT ET', kids = '4 0 R 3 0 R', trailer = '', image = 'invalid', rotation = 90): Uint8Array {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     `<< /Type /Pages /Count 2 /Kids [${kids}] /MediaBox [0 0 200 100] >>`,
     '<< /Type /Page /Parent 2 0 R /Contents 6 0 R /Resources << /XObject << /Scan 7 0 R >> >> >>',
-    '<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate 90 /Resources << >> /Contents 5 0 R >>',
+    `<< /Type /Page /Parent 2 0 R /CropBox [10 20 190 90] /Rotate ${rotation} /Resources << >> /Contents 5 0 R >>`,
     stream('0 0 1 rg 10 20 30 40 re f'),
     stream(second),
     stream(image, '/Type /XObject /Subtype /Image /Filter /DCTDecode /Width 12 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8'),
@@ -102,4 +102,29 @@ it('L09 evicts old previews and keeps caller edits out of cached scan bytes [cap
   const rebuilt = done(pdf.thumbnail(request))
   expect(rebuilt.drawing).not.toBe(first.drawing)
   expect(rebuilt.drawing).toEqual(first.drawing)
+})
+it('L09 holds a chosen PDF point under the pointer across zoom, rotation and navigation [cap:PD-03]', () => {
+  const position = { x: 40, y: 30 }, anchor = { x: 110, y: 80 }
+  const project = ([a, b, c, d, e, f]: Matrix, { x, y }: { readonly x: number; readonly y: number }) => ({ x: a * x + c * y + e, y: b * x + d * y + f })
+  for (const [rotation, x, y, width, height] of [[0, 30, 60, 180, 70], [90, 10, 30, 70, 180], [180, 150, 10, 180, 70], [270, 60, 150, 70, 180]] as const) {
+    const pdf = done(openPdf(fixture(undefined, undefined, undefined, undefined, rotation)))
+    const home = done(pdf.navigate({ page: 1, zoom: 1 }))
+    expect(home.frame).toEqual({ x: 0, y: 0, width, height })
+    expect(project(home.matrix, position)).toEqual({ x, y })
+    expect(home.matrix).toEqual(done(pdf.render({ page: 1 })).matrix)
+    for (const zoom of [0.5, 2, 4]) {
+      const view = done(pdf.navigate({ page: 1, zoom, position, anchor }))
+      expect(view.frame).toEqual({ x: anchor.x - zoom * x, y: anchor.y - zoom * y, width: width * zoom, height: height * zoom })
+      expect(project(view.matrix, position)).toEqual(anchor)
+      expect(project(view.inverse, anchor)).toEqual(position)
+    }
+    expect(done(pdf.navigate({ page: 2, zoom: 2 }))).toMatchObject({ id: '3 0 R', frame: { x: 0, y: 0, width: 400, height: 200 } })
+  }
+})
+it('L09 refuses invalid navigation before changing the current view [cap:PD-03]', () => {
+  const pdf = done(openPdf(fixture())), first = done(pdf.navigate({ page: 1, zoom: 1 }))
+  for (const zoom of [0, 17, Infinity, Number.NaN]) expect(pdf.navigate({ page: 1, zoom })).toHaveProperty('refused', 'invalid')
+  expect(pdf.navigate({ page: 0, zoom: 1 })).toHaveProperty('refused', 'invalid')
+  expect(pdf.navigate({ page: 1, zoom: 1, position: { x: 1, y: 50 }, anchor: { x: 5, y: 5 } })).toHaveProperty('refused', 'invalid')
+  expect(done(pdf.navigate({ page: 1, zoom: 1 }))).toEqual(first)
 })
