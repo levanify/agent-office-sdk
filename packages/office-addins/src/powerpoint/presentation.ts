@@ -59,7 +59,6 @@ export interface Companion {
 const changed = () => refuse('changed_since', 'Check the slide, shape and binding again.')
 const denied = () => refuse('not_allowed', 'The presentation is read-only.')
 const missing = () => refuse('unsupported', 'Shape binding requires PowerPointApi 1.8.')
-const blocked = () => refuse('locked', 'Check the presentation before retrying.')
 
 async function resolve(context: Request) {
   const slides = context.presentation.getSelectedSlides(), shapes = context.presentation.getSelectedShapes()
@@ -86,7 +85,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       try {
         return await runtime.run(fn)
       } catch {
-        return blocked()
+        return refuse('locked', 'Check the presentation before retrying.')
       }
     }
     const operation = 'powerpoint.inspect'
@@ -98,7 +97,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
     const actions = (allowed: () => boolean): Pick<Companion, 'select' | 'bind' | 'refresh'> => ({
       select: (snapshot) => run<Selected>(async (context) => {
         const parsed = selection.safeParse(snapshot)
-        if (!parsed.success || !parsed.data.shapes.length) return refuse('invalid', 'Choose shapes to select.')
+        if (!parsed.success || parsed.data.shapes.length === 0) return refuse('invalid', 'Choose shapes to select.')
         const current = await resolve(context)
         if (isRefusal(current)) return current
         if (current.slide.id !== parsed.data.slide) return changed()
@@ -142,7 +141,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         shape.load('id,type')
         await context.sync()
         if (shape.id !== expected.shape || shape.type !== 'GeometricShape') return changed()
-        if (typeof shape.fill?.setImage !== 'function') return missing()
+        if (typeof shape.fill !== 'object' || typeof shape.fill.setImage !== 'function') return missing()
         if (!allowed()) return denied()
         shape.fill.setImage(image)
         await context.sync()
@@ -179,6 +178,6 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
       },
     }
   } catch {
-    return unsupported
+    return refuse('unsupported', 'PowerPoint could not initialize this companion.')
   }
 }

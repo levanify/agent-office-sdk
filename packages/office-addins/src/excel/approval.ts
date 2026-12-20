@@ -16,17 +16,18 @@ export function excelApproval(current: () => Selection | undefined, read: () => 
   return {
     readChoices: [inspect, preview],
     approveRead(snapshot, provider, grants) {
-      if (!snapshot || snapshot !== current()) return refuse('changed_since', 'Read the selection again before approval.')
+      const reviewed = current()
+      if (reviewed === undefined || snapshot !== reviewed) return refuse('changed_since', 'Read the selection again before approval.')
       const parsed = choices.safeParse(grants)
       if (!parsed.success) return refuse('invalid', 'Choose a valid read scope.')
       const { columns } = parsed.data, operations = new Map<string, (source: Selection) => Review | Refusal>()
       if (parsed.data.inspect) operations.set(inspect, (source) => source)
-      if (columns.length) {
+      if (columns.length > 0) {
         const data = publicationData(snapshot, columns)
         if (isRefusal(data)) return data
         operations.set(preview, (source) => publicationData(source, columns))
       }
-      if (!operations.size) return refuse('not_allowed', 'Choose at least one operation.')
+      if (operations.size === 0) return refuse('not_allowed', 'Choose at least one operation.')
       return readLease(provider, snapshot, read, operations)
     },
   }

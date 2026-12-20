@@ -56,7 +56,7 @@ function bridge(rows: readonly Row[], titles: readonly string[], anchor: number,
     return { id: idOf(row.label, title), label: row.label + ' · ' + title, series, value, left: (i + 0.1) / rows.length,
       width: 0.8 / rows.length, end: Math.max(level, before) }
   }))
-  const scale = high - low || 1
+  const scale = high === low ? 1 : high - low
   const marks = bars.map(({ end, ...bar }) => ({ ...bar, top: (high - end) / scale, height: Math.abs(bar.value) / scale }))
   return { summary: String(start) + ' → ' + String(level), marks }
 }

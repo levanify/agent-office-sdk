@@ -60,7 +60,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     }
     const insert = (allowed: () => boolean): ExcelPane['insert'] => async (preview, type = 'ColumnClustered') => {
       const requested = nativeType(type)
-      if (!requested) return refuse('unsupported', 'Choose an available native Excel chart.')
+      if (requested === undefined) return refuse('unsupported', 'Choose an available native Excel chart.')
       const request = revision
       const stale = refuse('changed_since', 'The preview has changed. Read the selection again.')
       if (!current || preview !== current) return stale
@@ -79,11 +79,11 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
           const chart = charts.add(requested, range, requested === 'Bubble' || requested === 'XYScatter' ? 'Columns' : 'Auto')
           chart.load('name,chartType')
           await context.sync()
-          if (typeof chart.name !== 'string' || !chart.name || chart.chartType !== requested) return uncertain
+          if (typeof chart.name !== 'string' || chart.name.trim() === '' || chart.chartType !== requested) return uncertain
           return { name: chart.name, chartType: requested }
         })
       } catch {
-        return uncertain
+        return refuse('locked', 'Check the worksheet for a new chart before trying again.')
       }
     }
     const bindings = office.context.requirements.isSetSupported('ExcelApi', '1.4')
@@ -129,6 +129,6 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       },
     }
   } catch {
-    return unavailable
+    return refuse('unsupported', 'Excel could not initialize this pane.')
   }
 }

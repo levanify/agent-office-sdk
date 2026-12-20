@@ -38,7 +38,7 @@ export function planTitle(change: Change, value: unknown, empty: boolean): Chart
     const parsed = saved.safeParse(JSON.parse(value))
     if (!parsed.success || JSON.stringify(parsed.data) !== JSON.stringify(change.expected)) return conflict()
   } catch {
-    return conflict()
+    return refuse('changed_since', 'The saved chart revision cannot be read.')
   }
   const { expected } = change
   if (expected.title === change.title || !Number.isSafeInteger(expected.revision + 1)) return refuse('invalid', 'Choose a new title and a valid revision.')

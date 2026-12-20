@@ -23,26 +23,29 @@ function authority(provider: HostProvider) {
     const parsed = scope.safeParse(provider.current())
     return parsed.success ? parsed.data : undefined
   } catch {
-    return undefined
+    return refuse('host_unavailable', 'The host could not confirm this session.')
   }
 }
 const unavailable = () => refuse('host_unavailable', 'Connect and approve the selection again.')
 
 export function access(provider: HostProvider, editing: boolean) {
   const initial = authority(provider)
-  if (!initial || !Number.isSafeInteger(provider.expires) || initial.now >= provider.expires) return unavailable()
+  if (!initial || isRefusal(initial) || !Number.isSafeInteger(provider.expires) || initial.now >= provider.expires) return unavailable()
   const expires = provider.expires
   let active = true
+  let observed = initial.now
   if (editing && !initial.editor) return unavailable()
   const live = () => {
     if (!active) return false
     const next = authority(provider)
-    active = next !== undefined && (!editing || next.editor === true) && next.tenant === initial.tenant && next.principal === initial.principal
+    if (next === undefined || isRefusal(next)) { active = false; return false }
+    active = (!editing || next.editor === true) && next.tenant === initial.tenant && next.principal === initial.principal
       && next.instance === initial.instance && next.selection === initial.selection && next.revision === initial.revision
-      && next.now >= initial.now && next.now < expires
+      && next.now >= observed && next.now < expires
+    observed = next.now
     return active
   }
-  return { live, instance: initial.instance, selection: initial.selection, revoke() { active = false } }
+  return { live, instance: initial.instance, selection: initial.selection, revoke: () => { active = false } }
 }
 
 export function readLease<T, V>(provider: HostProvider, snapshot: T, read: () => Promise<T | Refusal>, operations: ReadonlyMap<string, (source: T) => V | Refusal>): ReadLease<V> | Refusal {

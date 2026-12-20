@@ -18,7 +18,7 @@ export interface NativeObject {
   readonly chartType: unknown
   readonly name: unknown
   readonly load: (properties: string) => void
-  readonly title: {
+  readonly title?: {
     readonly text: unknown
     readonly visible: unknown
     readonly load: (properties: string) => void
@@ -51,17 +51,18 @@ async function apply(context: Request, change: Change, key: string, check: () =>
   if (isRefusal(plan)) return plan
   const { title } = chart
   if (typeof title?.load !== 'function' || typeof title.set !== 'function') return unsupported()
+  const shown = (text: string) => title.visible === true && title.text === text
   title.load('text,visible')
   chart.load('id,name,chartType')
   await context.sync()
-  if (!same() || title.visible !== true || title.text !== expected.title) return conflict()
+  if (!same() || !shown(expected.title)) return conflict()
   if (!check()) return unsupported()
   if (change.operation === 'excel.applyChartEdit') {
     title.set({ text: change.title })
     title.load('text,visible')
     chart.load('id,name,chartType')
     await context.sync()
-    if (!same() || title.visible !== true || title.text !== change.title || !check()) return uncertain()
+    if (!same() || !shown(change.title) || !check()) return uncertain()
   }
   const encoded = JSON.stringify(plan.chart)
   settings.add(key, encoded)

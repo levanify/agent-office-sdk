@@ -38,7 +38,6 @@ const page = z.array(identity).min(1).max(100).refine((ids) => new Set(ids).size
 const changed = () => refuse('changed_since', 'Review the workbook, source mapping and binding before continuing.')
 const denied = () => refuse('not_allowed', 'This workbook is read-only.')
 const unsupported = () => refuse('unsupported', 'Source bindings require ExcelApi 1.4 and workbook settings.')
-const unavailable = () => refuse('locked', 'Check the binding and settings in Excel before retrying.')
 const nameOf = (binding: string) => 'AgentOffice.' + binding
 
 function parseDefinition(value: unknown): Definition | Refusal {
@@ -81,13 +80,13 @@ export async function settled(context: Request, saved: Definition): Promise<Mapp
   if (isRefusal(slot)) return slot
   if (slot.state !== 'bound' || JSON.stringify(saved) !== JSON.stringify(slot.saved)) return changed()
   if (!ready()) return 'stale'
-  let stale = false
+  const states: boolean[] = []
   const fresh = await readRange(slot.item.getRange(), async () => {
     application.load('calculationMode,calculationState')
     await context.sync()
-    if (!ready()) stale = true
+    states.push(ready())
   })
-  if (stale) return 'stale'
+  if (states.includes(false)) return 'stale'
   return isRefusal(fresh) ? fresh : mapSource(saved, fresh)
 }
 
@@ -97,7 +96,7 @@ export function excelSources(runtime: ExcelRuntime, supported: boolean, writable
     try {
       return await runtime.run(action)
     } catch {
-      return unavailable()
+      return refuse('locked', 'Check the binding and settings in Excel before retrying.')
     }
   }
   function bind(preview: Selection, input: Source, prior?: Definition) {
