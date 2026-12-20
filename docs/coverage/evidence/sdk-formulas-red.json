@@ -1,0 +1,11 @@
+{
+  "id": "SDK-FORMULAS",
+  "kind": "red",
+  "build": "18b448a5527c5df0841102d2381ea8985cef928b",
+  "run": "catalog-red",
+  "fixture": "Formula discovery before creation and on a file using an authorized agent",
+  "expected": "to have property \"formulas\"",
+  "actual": "AssertionError: expected WorkbookFactory{} to have property \"formulas\"",
+  "file": "packages/checks/src/server/formula-discovery.test.ts",
+  "title": "U01 N05 exposes installed functions and binding forms without executable values [cap:SDK-FORMULAS]"
+}

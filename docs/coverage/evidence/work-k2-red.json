@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "18b448a5527c5df0841102d2381ea8985cef928b",
+  "run": "catalog-red",
+  "fixture": "Formula discovery before creation and on a file using an authorized agent",
+  "expected": "place \"formulas\"",
+  "actual": "AssertionError: expected 'Write values and formulas, beginning …' to contain 'place \"formulas\"'",
+  "file": "packages/checks/src/server/formula-discovery.test.ts",
+  "title": "T16 N05 discovers installed formula operations across authorized clients and applies a returned command [cap:SDK-FORMULAS] [cap:WORK-K2]"
+}
