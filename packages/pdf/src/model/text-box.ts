@@ -5,7 +5,8 @@ import { Styles, sameStyles, validStyles } from './text-style.ts'
 import { Target } from './outline.ts'
 
 const offset = z.pipe(z.int().nonnegative(), Amount), length = z.pipe(z.int().positive(), Amount)
-const box = record({ x: offset, y: offset, width: length, height: length })
+export const Frame = record({ x: offset, y: offset, width: length, height: length })
+const box = Frame
 const size = z.pipe(z.int().positive().max(144), Amount)
 export const StoryText = lastingText('PdfStory', 4096, /^[ -~\n]+$/).refine((value) => value.trim() !== '' && value.split('\n', 129).length <= 128)
 const insert = z.strictObject({ page: z.int().positive(), box, size, text: StoryText })
@@ -30,7 +31,8 @@ export interface TextReader {
   readonly slots: ReadonlyMap<Id, Space>
   readonly stories: Stories
 }
-export interface TextWriter extends TextReader {
+export interface BoxReader extends TextReader { readonly hasImages: (id: Id) => boolean }
+export interface TextWriter extends BoxReader {
   readonly changeBox: (update: BoxUpdate) => void
 }
 export interface TextBox extends Story {

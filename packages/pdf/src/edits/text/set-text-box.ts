@@ -1,8 +1,8 @@
 import { Amount, defineEdit, placeOf, refuse, undoWith, type Edit } from '@office/core'
 import type { z } from 'zod'
-import { BoxChange, BoxUpdate, fits, sameStory, StoryText, type TextReader, type TextWriter } from '../../model/text-box.ts'
+import { BoxChange, BoxUpdate, fits, sameStory, StoryText, type BoxReader, type TextWriter } from '../../model/text-box.ts'
 
-export const setTextBox: Edit<TextReader, TextWriter, 'setTextBox', z.infer<typeof BoxChange>, BoxUpdate> = defineEdit<TextReader, TextWriter>()({
+export const setTextBox: Edit<BoxReader, TextWriter, 'setTextBox', z.infer<typeof BoxChange>, BoxUpdate> = defineEdit<BoxReader, TextWriter>()({
   name: 'setTextBox', role: 'editor', version: 1, input: BoxChange, stored: BoxUpdate,
   says: 'Insert Courier text on a blank PDF page in points from the top left or replace its text by ID',
   refuses: ['invalid', 'deleted', 'unsupported', 'changed_since'],
@@ -21,7 +21,7 @@ export const setTextBox: Edit<TextReader, TextWriter, 'setTextBox', z.infer<type
   },
   check: (state, { id, before, after }) => {
     const space = state.slots.get(id)
-    if (space === undefined) return refuse('unsupported', 'Use a blank unrotated page without other resources')
+    if (space === undefined || state.hasImages(id)) return refuse('unsupported', 'Use a blank unrotated page without other resources')
     if (!sameStory(state.stories.get(id) ?? null, before)) return refuse('changed_since', 'The text box changed')
     if (after !== null && !fits(space, after)) return refuse('invalid', 'Fit every line inside the box and the box inside the page')
     return undefined

@@ -1,7 +1,8 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { importedRuns } from './imported-runs.ts'
 import { textObjects, type TextPages } from './text-boxes.ts'
-import type { Stories } from '../model/text-box.ts'
+import { pictureObjects, type PageData } from './placed-images.ts'
+import type { ImageReader } from '../model/placed-image.ts'
 import type { Layer } from '../model/layers.ts'
 import { layerObjects, type Groups } from './optional-content.ts'
 import type { Bookmark } from '../model/outline.ts'
@@ -33,7 +34,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
   const owners = new Map<string, string>()
   for (const [i, id] of text.targets.entries()) {
     const page = pages[i], stream = reference(page?.contents)
-    if (page !== undefined && stream !== undefined && text.stories.has(id)) owners.set(page.id, stream)
+    if (page !== undefined && stream !== undefined && (text.stories.has(id) || text.imagePages.has(id))) owners.set(page.id, stream)
   }
   const reserved = new Set(owners.values())
   const bodies: Uint8Array[] = [], references = new Map<string, number>()
@@ -55,14 +56,16 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
   return { bodies, ...importedRuns(pages, file.resolve, text, references) }
 }
 
-export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[], text: TextPages, stories: Stories): Uint8Array | Refusal {
+export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Uint8Array[], entries: readonly Bookmark[], changed: readonly Annotation[], groups: Groups, layers: readonly Layer[], text: PageData, state: ImageReader): Uint8Array | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
   const pageTree = reference(catalog.fields.get('/Pages'))
   if (pageTree === undefined || !/^%PDF-[12]\.\d[\r\n]/.test(String.fromCharCode(...file.bytes.subarray(0, 9)))) return unsupported()
-  const boxes = textObjects(pages, text, stories, bodies.length)
+  const boxes = textObjects(pages, text, state.stories, bodies.length)
   if (isRefusal(boxes)) return boxes
-  const root = bodies.length + boxes.added.length + 1, outlines = outlineObjects(entries, pages, root)
+  const pictures = pictureObjects(pages, text, state, bodies.length + boxes.added.length)
+  const added = [...boxes.added, ...pictures.added]
+  const root = bodies.length + added.length + 1, outlines = outlineObjects(entries, pages, root)
   const size = root + outlines.length
   if (size > 50000) return unsupported()
   const newline = Uint8Array.of(10), chunks: Uint8Array[] = [file.bytes.subarray(0, 8), newline]
@@ -77,7 +80,7 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
   const replacements = new Map(changed.map((item) => [item.ref, item]))
   for (const [i, body] of bodies.entries()) {
     const ref = `${i + 1} 0 R`
-    const item = replacements.get(ref), group = optional.objects.get(ref), replacement = boxes.replacements.get(ref)
+    const item = replacements.get(ref), group = optional.objects.get(ref), replacement = boxes.replacements.get(ref) ?? pictures.replacements.get(ref)
     if (replacement !== undefined) add(ascii(`${i + 1} 0 obj\n${replacement}\nendobj`))
     else if (group !== undefined) add(ascii(`${i + 1} 0 obj\n${group}\nendobj`))
     else if (item !== undefined) {
@@ -87,7 +90,7 @@ export function savePdf(file: ObjectFile, pages: readonly Sheet[], bodies: reado
     } else if (ref === file.root) add(ascii(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog} >>\nendobj`))
     else add(body)
   }
-  for (const [i, body] of boxes.added.entries()) add(ascii(`${bodies.length + i + 1} 0 obj\n${body}\nendobj`))
+  for (const [i, body] of added.entries()) add(ascii(`${bodies.length + i + 1} 0 obj\n${body}\nendobj`))
   for (const [i, body] of outlines.entries()) add(ascii(`${root + i} 0 obj\n${body}\nendobj`))
   const end = ascii(`xref\n0 ${size}\n${offsets}trailer\n<< /Size ${size} /Root ${file.root} >>\nstartxref\n${length}\n%%EOF\n`)
   if (length + end.length > 16 * 1024 * 1024) return unsupported()

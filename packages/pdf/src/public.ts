@@ -1,5 +1,7 @@
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
+import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
+import { readPictures } from './file/placed-images.ts'
 import type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
 import type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
 import type { EditText, ImportedRun } from './model/imported-run.ts'
@@ -20,8 +22,9 @@ import { renderPage, type PageRequest, type Rendition } from './layout/render-pa
 import { previews, type Thumbnail } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type { HistoryStep, PdfHistory, PdfChange, ReplacePlan, ReplaceQuery, EditText, ImportedRun, SetTextBounds, SetTextStyle, TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
+export type { InsertImage, SetImageBounds, PlacedImage, HistoryStep, PdfHistory, PdfChange, ReplacePlan, ReplaceQuery, EditText, ImportedRun, SetTextBounds, SetTextStyle, TextBox, SetTextBox, Layer, SetLayer, PageLink, SetLinkTarget, Bookmark, SetBookmarks, PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 export interface PdfReader {
+  readonly images: () => readonly PlacedImage[]
   readonly textBoxes: () => readonly TextBox[]
   readonly layers: () => readonly Layer[]
   readonly links: () => readonly PageLink[]
@@ -43,9 +46,12 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   if (isRefusal(pages)) return pages
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
+  const source = readPictures(file, pages, text)
+  if (isRefusal(source)) return source
   const links = pageLinks(pages, file.resolve)
   if (isRefusal(links)) return links
   return {
+    images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
     links: () => visibleLinks(links),
@@ -54,7 +60,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
       const data = readOutline(file, pages)
       return isRefusal(data) ? data : data.entries
     },
-    edit: (role, context) => draft(file, pages, links, groups, text, role, context),
+    edit: (role, context) => draft(file, pages, links, groups, source, role, context),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, text.stories, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, text.stories, face, bold),

@@ -13,6 +13,7 @@ interface Slot {
   readonly prefix: string
 }
 export interface TextPages extends TextReader {
+  readonly imagePages: ReadonlySet<Id>
   readonly bold: string | undefined
   readonly courier: string | undefined
   readonly slots: ReadonlyMap<Id, Slot>
@@ -22,13 +23,13 @@ function slot(page: Sheet, { fields, stream }: PdfObject): Slot | undefined {
   const parent = reference(fields.get('/Parent'))
   if (parent === undefined || stream !== undefined || page.groups.size > 0 || page.angle !== 0 || page.unit !== 1) return undefined
   if (![page.left, page.top, page.bottom, page.right].every(Number.isInteger)) return undefined
-  if (!fields.has('/AOBox')) {
+  if (!fields.has('/AOBox') && !fields.has('/AOImages')) {
     const resources = page.resources
     if (page.contents !== undefined || (resources !== undefined && !(typeof resources === 'object' && resources.kind === 'dictionary' && resources.fields.size === 0))) return undefined
   }
   let prefix = `<< /Type /Page /Parent ${parent}`
   for (const [key, value] of fields) {
-    if (['/Type', '/Parent', '/Contents', '/AOBox', '/AOWrap', '/Resources'].includes(key)) continue
+    if (['/Type', '/Parent', '/Contents', '/AOBox', '/AOWrap', '/AOImages', '/Resources'].includes(key)) continue
     if ((key === '/Rotate' || key === '/UserUnit') && typeof value === 'number' && Number.isSafeInteger(value)) prefix += ` ${key} ${value}`
     else if (typeof value === 'object' && value.kind === 'array') {
       const items: (number | string)[] = []
@@ -59,22 +60,31 @@ function pageBody(space: Slot, story: Story, stream: string, font: string, bold:
 export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPages | Refusal {
   const slots = new Map<Id, Slot>(), stories = new Map<Id, Story>(), targets: Id[] = []
   let courier: string | undefined, bold: string | undefined
+  const imagePages = new Set<Id>()
   const used = new Set<string>(), managed = new Set<string>()
   for (const page of pages) {
     const object = file.resolve(page.id)
     if (isRefusal(object)) return object
     const id = pageId(page.id), space = slot(page, object), marker = object.fields.get('/AOBox')
+    const images = object.fields.has('/AOImages')
+    if (images && (marker !== undefined || space === undefined)) return invalid()
     targets.push(id)
     if (space !== undefined) slots.set(id, space)
     const contents = page.contents
     for (const value of typeof contents === 'object' && contents.kind === 'array' ? contents.items : [contents]) {
       const ref = reference(value)
       if (ref === undefined) continue
-      if (managed.has(ref) || (marker !== undefined && used.has(ref))) return invalid()
+      if (managed.has(ref) || ((marker !== undefined || images) && used.has(ref))) return invalid()
       used.add(ref)
     }
     const wrap = object.fields.get('/AOWrap')
     if (wrap !== undefined && (marker === undefined || typeof wrap !== 'object' || wrap.kind !== 'array' || wrap.items.length >= 128)) return invalid()
+    if (images) {
+      const ref = reference(page.contents)
+      if (ref === undefined) return invalid()
+      managed.add(ref)
+      imagePages.add(id)
+    }
     if (marker === undefined) continue
     if (space === undefined || typeof marker !== 'object' || marker.kind !== 'array' || marker.items.length !== 5) return unsupported()
     const ref = reference(contents), raw = file.raw(page.id)
@@ -112,7 +122,7 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
     if (latin(raw) !== `${page.id.slice(0, -1)}obj\n${pageBody(space, story.data, ref, font ?? courierFont(), heavy)}\nendobj`) return unsupported()
     stories.set(id, story.data)
   }
-  return { slots, stories, targets, courier, bold }
+  return { slots, stories, targets, courier, bold, imagePages }
 }
 
 export function textObjects(pages: readonly Sheet[], source: TextPages, stories: Stories, count: number) {
