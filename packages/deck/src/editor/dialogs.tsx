@@ -6,7 +6,7 @@ import type { DeckView, DialogName } from './deck-view.ts'
 import { FileLinkDialog } from './file-link-dialog.tsx'
 import { linkTargetOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
-import { pastedMekko } from './mekko-input.ts'
+import { pastedMekko, type MekkoOrder } from './mekko-input.ts'
 import { placeInMiddle } from './placing.ts'
 import { addChart, addMekko, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
 
@@ -28,9 +28,10 @@ function ChartDialog({ view }: Open): ReactNode {
   const shares = useState('Region,Base,New\nEast,30,10\nWest,10,50')
   const weighted = useState('Region,Width,Base,New\nEast,1,30,10\nWest,1,10,50')
   const [basis, setBasis] = useState<'totals' | 'column'>('totals'), [direction, setDirection] = useState('vertical')
+  const [order, setOrder] = useState<MekkoOrder>('input'), [cutoff, setCutoff] = useState('')
   const source = kind === 'mekko' ? 'units' : basis, [data, setData] = source === 'units' ? units : source === 'column' ? weighted : shares
   const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'pareto', says: 'Pareto' } as const, { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
-  const input = kind === 'mekko' || kind === 'marimekko' ? pastedMekko(data, source) : undefined
+  const input = kind === 'mekko' ? pastedMekko(data, 'units', order, cutoff) : kind === 'marimekko' ? pastedMekko(data, basis) : undefined
   const go = (): void => {
     if (kind === 'pareto') {
       if (typeof ranking !== 'object') return
@@ -61,6 +62,10 @@ function ChartDialog({ view }: Open): ReactNode {
         <Entry says="Group name" value={title} hint="Mekko" onChange={setTitle} />
         <Chosen says="Orientation" value={direction} options={[{ value: 'vertical', says: 'Vertical' }, { value: 'horizontal', says: 'Horizontal' }]} onChoose={setDirection} />
         {kind === 'marimekko' ? <Chosen says="Widths from" value={basis} options={[{ value: 'totals', says: 'Category totals' }, { value: 'column', says: 'Second column' }]} onChoose={setBasis} /> : null}
+        {kind === 'mekko' ? <div className="ao-pair">
+          <Chosen says="Category order" value={order} options={[{ value: 'input', says: 'As pasted' }, { value: 'width', says: 'Widest first' }, { value: 'total', says: 'Highest total first' }]} onChoose={setOrder} />
+          <Entry says="Categories before Other" kind="number" value={cutoff} hint="Keep all" onChange={setCutoff} />
+        </div> : null}
         <p>Paste cells with headings. Put categories first, {source === 'totals' ? '' : 'then widths, '}then one column per series. This creates editable shapes with no live data link.</p>
         <label className="ao-stack">Chart data<textarea rows={6} spellCheck={false} value={data} onChange={(event) => { setData(event.currentTarget.value) }} /></label>
         {typeof input === 'string' ? <p role="alert">{input}</p> : null}
