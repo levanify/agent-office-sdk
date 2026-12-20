@@ -39,7 +39,8 @@ function madeStrips(e: Element, { previous, next, carry, width }: Around, work: 
   const own = format.contextual && styleOf(previous) === style && above !== undefined ? 0 : format.beforeAuto ? (previous === undefined ? 0 : automatic) : format.before
   const behind = above?.contextual === true && styleOf(previous) === style ? 0 : after
   const gap = previous === undefined || (format.pageBreakBefore && !work.cell) ? own : work.rules.gapsAdd ? own + behind : Math.max(own, behind)
-  const opens = !(sameBox(above, format, sameTree(settingsOf(previous, 'w:pBdr'), settingsOf(e, 'w:pBdr')))), closes = !(sameBox(below, format, sameTree(settingsOf(next, 'w:pBdr'), settingsOf(e, 'w:pBdr'))))
+  const opens = (format.pageBreakBefore && !work.cell) || !sameBox(above, format, sameTree(settingsOf(previous, 'w:pBdr'), settingsOf(e, 'w:pBdr')))
+  const closes = (below?.pageBreakBefore === true && !work.cell) || !sameBox(below, format, sameTree(settingsOf(next, 'w:pBdr'), settingsOf(e, 'w:pBdr')))
   const dressed = format.fill !== undefined || Object.values(borders).some((l) => l !== undefined), dress: Dress | undefined = dressed ? { fill: format.fill, borders, from: format.left + Math.min(0, format.first), to: width - format.right } : undefined
   const upper = opens ? borders.top : borders.between, lead = upper === undefined ? 0 : upper.space + upper.width, tail = closes && borders.bottom !== undefined ? borders.bottom.space + borders.bottom.width : 0
   const across: FloatPlace[] = []
