@@ -8,6 +8,10 @@
       "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
     },
     {
+      "path": "packages/table/src/edits/forms/revise-form.ts",
+      "digest": "be2510b7d13a91bde4cfa35adcfd7912c6446115381deff4a8b378a7ef04392d"
+    },
+    {
       "path": "packages/table/src/edits/forms/submit-form.ts",
       "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
     },
@@ -81,11 +85,11 @@
     },
     {
       "path": "packages/table/src/model/contact.ts",
-      "digest": "21745b8441f0b6d1b83b8b94ce5b15e83f572b8655039aa5cd562af1777a13a0"
+      "digest": "6e0be8af0ec8840c883dba91071421621a9a025a2ed353770cce0591ddf2834c"
     },
     {
       "path": "packages/table/src/model/form.ts",
-      "digest": "4ca4bd4711c6ee8475ceb70d3be3186267cd693f115ae4de6dcea1f835edee10"
+      "digest": "18f5d02b8e2a2342f81fdb68c03fe716745660b777a8d765b51d040a4d7a7c4b"
     },
     {
       "path": "packages/table/src/model/intervals.ts",
@@ -101,7 +105,7 @@
     },
     {
       "path": "packages/table/src/model/record-change.ts",
-      "digest": "b2502d214bca5c937078f1446f04730262287f1f7a5708c9d776b63e390270ef"
+      "digest": "8b2e6246c4fb4ea7c5ed47a62048b9a2e8ecfb704f7a74f1118c88e2dfd27fe7"
     },
     {
       "path": "packages/table/src/model/records.ts",
@@ -125,7 +129,7 @@
     },
     {
       "path": "packages/table/src/public.ts",
-      "digest": "09157cb1ff972e82bff2ddfccfd38c74343710bff4815195e2dde43531e02dc9"
+      "digest": "8dd73777b460529588cb05cdd41b3ac00dd083246a726ace9c22183c07255392"
     },
     {
       "path": "packages/table/src/read/access.ts",
@@ -141,11 +145,19 @@
     },
     {
       "path": "packages/table/src/read/grid.ts",
-      "digest": "9ee99f95685bfa173d8ff68dcd8a1ffc0604240acbf9a8a9731017dc5fab2cbd"
+      "digest": "95c1cc94c941f321ae6b2b85b72b157d04fc0e37308a45d3c03cac53b17ccfa2"
+    },
+    {
+      "path": "packages/table/src/read/intake.ts",
+      "digest": "0591ac272f4be3d886212b53786b15437a697f92586874a0cae3402fe8ba9505"
     },
     {
       "path": "packages/table/src/read/kanban.ts",
       "digest": "206d8f9d62d14fc4dcc6772a1003713847e6af2c1bd24f9ff62a397229e445d2"
+    },
+    {
+      "path": "packages/table/src/read/publication.ts",
+      "digest": "87ec742584de04f5fbf2732afe91245fb70eafd3e8e7f2dd7baeab4d129852a8"
     },
     {
       "path": "packages/table/src/read/query.ts",
@@ -205,7 +217,7 @@
   "redCommit": "344503b63e6cef525758d5000ad2191254e6c2bd",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "c4618a4472786dbcd422c2a61ebd9ba2905ddd17",
+    "build": "201adcebcec1f38cd765dbc13d0eda0465f7facb",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",

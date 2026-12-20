@@ -1,0 +1,277 @@
+{
+  "id": "RT-30",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-30.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/revise-form.ts",
+      "digest": "be2510b7d13a91bde4cfa35adcfd7912c6446115381deff4a8b378a7ef04392d"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
+    },
+    {
+      "path": "packages/table/src/edits/records/collapse-record.ts",
+      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/move-record.ts",
+      "digest": "337247ddcb6ee2e9e97207f8c52e229b88949db2c615adabdc3e693e27b8baf0"
+    },
+    {
+      "path": "packages/table/src/edits/records/rename-option.ts",
+      "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "ccc1319f48badf9dd3a156aa428ea5a1baeb56a9d08469bc772bf0173d92cec3"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/sync/sync-record.ts",
+      "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-outline.ts",
+      "digest": "eb31c993e254e3b38af0bdf1dc5a85b1b8f8dcbc5e2086a0a02d6658238da20b"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-sync.ts",
+      "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
+    },
+    {
+      "path": "packages/table/src/file/grid.ts",
+      "digest": "e17c1edfed758a00744666fd17bd3952cd53d5845d68242449ef085864948b0c"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "8155e2ce523b8f74fbf29d8466d820f7277be1b7626d1280e44f7fbd5870c5e1"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "6e0be8af0ec8840c883dba91071421621a9a025a2ed353770cce0591ddf2834c"
+    },
+    {
+      "path": "packages/table/src/model/form.ts",
+      "digest": "18f5d02b8e2a2342f81fdb68c03fe716745660b777a8d765b51d040a4d7a7c4b"
+    },
+    {
+      "path": "packages/table/src/model/intervals.ts",
+      "digest": "0e7d4efc807a77a41383609d056af1d2691733bd03ea83d12c05e652f846aeb6"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "31208c7c83f7bf7425b2fec26e8bbc42629c52aa3a339b33ee10b32bdfd22e12"
+    },
+    {
+      "path": "packages/table/src/model/outline.ts",
+      "digest": "45f7645f3ad1e89c296855f01c12c49562eb09d27c63ea355c7179b562b0c6d4"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "8b2e6246c4fb4ea7c5ed47a62048b9a2e8ecfb704f7a74f1118c88e2dfd27fe7"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "02b8d6106892962a1b5394469e7dc3624cd6a205a00625e12e48bf5de64c53a6"
+    },
+    {
+      "path": "packages/table/src/model/reference.ts",
+      "digest": "ebb7e5635d7510289acd4b8630e83a6ad2ea3db0e6ec2d2c0997c8dacbeaac4c"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "26211e4fa552ea1253feb1ba62d6e6ec1afb73f26bac5772a9280962efb82277"
+    },
+    {
+      "path": "packages/table/src/model/sync.ts",
+      "digest": "d530701f7fd8a07b2a41ea8ede2654eb9fcb007b96c966af3c4a0d5633545436"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "8dd73777b460529588cb05cdd41b3ac00dd083246a726ace9c22183c07255392"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "7b8a4c20cc22f82067d06fbb79bb5d28cdfea23ccdd7913ea2d59a1701f94b02"
+    },
+    {
+      "path": "packages/table/src/read/cards.ts",
+      "digest": "3120aaee710d67956ffc03c2f12432297834a95665e9139d5e9da4c47238645d"
+    },
+    {
+      "path": "packages/table/src/read/dashboard.ts",
+      "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
+    },
+    {
+      "path": "packages/table/src/read/grid.ts",
+      "digest": "95c1cc94c941f321ae6b2b85b72b157d04fc0e37308a45d3c03cac53b17ccfa2"
+    },
+    {
+      "path": "packages/table/src/read/intake.ts",
+      "digest": "0591ac272f4be3d886212b53786b15437a697f92586874a0cae3402fe8ba9505"
+    },
+    {
+      "path": "packages/table/src/read/kanban.ts",
+      "digest": "206d8f9d62d14fc4dcc6772a1003713847e6af2c1bd24f9ff62a397229e445d2"
+    },
+    {
+      "path": "packages/table/src/read/publication.ts",
+      "digest": "87ec742584de04f5fbf2732afe91245fb70eafd3e8e7f2dd7baeab4d129852a8"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "8b21fb8c6bf64123ddd0e88f05d298f29abdc28d462284ce02a344b14f5332d9"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "ed508614158d62d82a53818b55006a17e1d894a29233d14db358ceb9f581dc98"
+    },
+    {
+      "path": "packages/table/src/read/resources.ts",
+      "digest": "727cd7b6ec16b54ecdf7ce399cae05afefbafcc90471142422300d229810aa6b"
+    },
+    {
+      "path": "packages/table/src/read/schedule.ts",
+      "digest": "3dbfe4f6c2f549817460b033b81a8c3f6b640cc161a46c1e57514bc25572efb1"
+    },
+    {
+      "path": "packages/table/src/read/sync.ts",
+      "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    },
+    {
+      "path": "packages/table/src/read/view-host.ts",
+      "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A08 rejects hidden, private and missing conditional answers without consuming a request [cap:RT-29-EXT] [cap:RT-30]",
+      "digest": "a64b27c5a365440f5f0cd7a44b85365f45439d8daf3a766150f0253b1149d0b3",
+      "covers": [
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A06 rechecks audience, publication, tenant, revocation and exclusive expiry before intake [cap:RT-30] [cap:RT-30-EXT]",
+      "digest": "a64b27c5a365440f5f0cd7a44b85365f45439d8daf3a766150f0253b1149d0b3",
+      "covers": [
+        "behavior",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A07 scopes duplicate guest requests by subject and rechecks revoked retries [cap:RT-30] [cap:RT-30-EXT]",
+      "digest": "a64b27c5a365440f5f0cd7a44b85365f45439d8daf3a766150f0253b1149d0b3",
+      "covers": [
+        "behavior",
+        "retry",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/typed-questions.test.ts",
+      "title": "A08 checks supplied guest values during preview while accepting omitted answers [cap:RT-29-EXT] [cap:RT-30] [cap:RT-30-EXT]",
+      "digest": "b3174a095cf7f369155a0617f31b1b7773f2c0ff679a57509b01db8bf673d17f",
+      "covers": [
+        "invalid"
+      ]
+    }
+  ],
+  "redCommit": "38a4da457cde370fa6420cb7c61f1bca55625486",
+  "assertion": "AssertionError: expected { version: 1, label: 'Request', \u2026(1) } to match object { refused: 'invalid' }",
+  "results": {
+    "build": "201adcebcec1f38cd765dbc13d0eda0465f7facb",
+    "passed": 4,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "passed focused package lint",
+    "oxlint": "passed type-aware"
+  },
+  "artifactEvidence": "A saved three-field table with a two-question conditional form. Updated guest prompt, stale version, both conditional branches, invalid flag conditions and typed previews, private field rejection, audience and expiry checks, scoped duplicate receipts and reopened editor rows.",
+  "limitations": "Host-supplied identity, deployment and publication authority. Receipt cache only in one open session. No cross-process transaction, resource uploads, network, browser editor or native application proof. Historical intake.test.ts has one readonly-only type change. Current byte-identical failure proof is typed-questions.test.ts.",
+  "dependencies": [
+    "Main to verify table lockfile and aggregate partial evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop"
+  ],
+  "next": "Bind publication authority and request receipts to platform transactions and expose the versioned question editor.",
+  "red": [
+    {
+      "commit": "38a4da457cde370fa6420cb7c61f1bca55625486",
+      "file": "packages/table/src/read/typed-questions.test.ts",
+      "title": "A08 checks supplied guest values during preview while accepting omitted answers [cap:RT-29-EXT] [cap:RT-30] [cap:RT-30-EXT]",
+      "assertion": "AssertionError: expected { version: 1, label: 'Request', \u2026(1) } to match object { refused: 'invalid' }",
+      "digest": "b3174a095cf7f369155a0617f31b1b7773f2c0ff679a57509b01db8bf673d17f"
+    },
+    {
+      "commit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A08 rejects hidden, private and missing conditional answers without consuming a request [cap:RT-29-EXT] [cap:RT-30]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "05af12999c8d239c3420803c7ce8062630a4d91519b602b55bd5f4005ed1f3aa"
+    },
+    {
+      "commit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A06 rechecks audience, publication, tenant, revocation and exclusive expiry before intake [cap:RT-30] [cap:RT-30-EXT]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "05af12999c8d239c3420803c7ce8062630a4d91519b602b55bd5f4005ed1f3aa"
+    },
+    {
+      "commit": "4411787510b3a9b6f4609b2a5091b671573f9e85",
+      "file": "packages/table/src/read/intake.test.ts",
+      "title": "A07 scopes duplicate guest requests by subject and rechecks revoked retries [cap:RT-30] [cap:RT-30-EXT]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "05af12999c8d239c3420803c7ce8062630a4d91519b602b55bd5f4005ed1f3aa"
+    }
+  ]
+}
