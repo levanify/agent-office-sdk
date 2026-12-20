@@ -22,6 +22,9 @@ export function checkRecord(state: BaseReader, edit: Change) {
     const table = state.tables.get(edit.definition.id)
     if (edit.kind === 'create') return table === undefined ? undefined : stale()
     if (table === undefined) return missing()
+    for (const { spec } of state.relations.values()) {
+      if (spec.sourceTable === edit.definition.id || spec.targetTable === edit.definition.id) return stale()
+    }
     return table.rows.size === 0 && JSON.stringify(table.definition) === JSON.stringify(edit.definition) ? undefined : stale()
   }
   const table = state.tables.get(edit.table)
@@ -29,7 +32,14 @@ export function checkRecord(state: BaseReader, edit: Change) {
   const row = table.rows.get(edit.kind === 'patch' ? edit.id : edit.row.id)
   if (edit.kind === 'add') return row === undefined ? validateRow(table.schema, edit.row) : stale()
   if (row === undefined) return missing()
-  if (edit.kind === 'delete') return JSON.stringify(row) === JSON.stringify(edit.row) ? undefined : stale()
+  if (edit.kind === 'delete') {
+    for (const { spec, forward, reverse } of state.relations.values()) {
+      if ((spec.sourceTable === edit.table && forward.has(row.id)) || (spec.targetTable === edit.table && reverse.has(row.id))) {
+        return refuse('invalid', 'Remove links to or from this record before deleting it')
+      }
+    }
+    return JSON.stringify(row) === JSON.stringify(edit.row) ? undefined : stale()
+  }
   const prior = row.values.find(v => v.field === edit.field)
   if (prior === undefined) return missing()
   return prior.display === edit.before ? validateRow(table.schema, updated(row, edit)) : stale()

@@ -1,3 +1,7 @@
+import { createRelation } from './edits/relations/create-relation.ts'
+import { setLinks } from './edits/relations/set-links.ts'
+import { restoreLinks } from './edits/undo/restore-links.ts'
+import { links, related } from './read/related.ts'
 export { contactSchema, type ContactSchema, type ContactValue } from './model/contact.ts'
 import { defineType, isRefusal, LocalSession, refuse, type EditCommand, type Refusal, type SessionHost } from '@office/core'
 import { createTable } from './edits/records/create-table.ts'
@@ -11,11 +15,11 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, type Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, createRelation, setLinks, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
-  name: 'records', edits, inverses: [restoreRecord],
-  empty: title => saveBase({ title, tables: new Map() }),
+  name: 'records', edits, inverses: [restoreRecord, restoreLinks],
+  empty: title => saveBase({ title, tables: new Map(), relations: new Map() }),
   open: bytes => {
     const parsed = readBase(bytes)
     if (isRefusal(parsed)) throw new Error(parsed.message)
@@ -66,6 +70,8 @@ class TableSession {
     this.#cursors.add(next)
     return { rows, next }
   }
+  links(relation: string, id: string, direction: 'forward' | 'reverse') { return links(this.reader, relation, id, direction) }
+  related(relation: string, id: string, field: string) { return related(this.reader, relation, id, field) }
   query(id: string, input: Query) {
     const table = this.#table(id)
     return isRefusal(table) ? table : query(table, input)

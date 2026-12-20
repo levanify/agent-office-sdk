@@ -1,3 +1,4 @@
+import type { Relation, RelationReader, RelationSpec } from './relation.ts'
 import { isRefusal, lastingId, lastingText, listOf, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { assignment, contactSchema, fields, type ContactSchema } from './contact.ts'
@@ -28,9 +29,13 @@ export class Table implements TableReader {
   put(row: Row): void { this.#rows.set(row.id, row) }
   remove(id: Row['id']): void { this.#rows.delete(id) }
 }
-export interface BaseReader { readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
+export interface BaseReader { readonly relations: ReadonlyMap<RelationSpec['id'], RelationReader>; readonly title: string; readonly tables: ReadonlyMap<Definition['id'], TableReader> }
 export class Base implements BaseReader {
   readonly title: string
+  readonly #relations = new Map<RelationSpec['id'], Relation>()
+  get relations(): ReadonlyMap<RelationSpec['id'], Relation> { return this.#relations }
+  addRelation(relation: Relation): void { this.#relations.set(relation.spec.id, relation) }
+  dropRelation(id: RelationSpec['id']): void { this.#relations.delete(id) }
   readonly #tables = new Map<Definition['id'], Table>()
   constructor(title: string) { this.title = title }
   get tables(): ReadonlyMap<Definition['id'], Table> { return this.#tables }
