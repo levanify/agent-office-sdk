@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "fc08d7cf34eed9cb6bbe0f50c644caab833e74c68ad3b992cd6753173794c934"
+      "digest": "dfad21bea4d4f9dcb3dba0cab5dd04b7cdfda7afa8f6af45cdac9a24d78db074"
     },
     {
       "path": "packages/office-addins/src/model/png.ts",
@@ -68,10 +68,31 @@
         "boundary",
         "regression"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/parent.test.ts",
+      "title": "L07 refuses a PowerPoint binding with the same shape ID on a different slide [cap:POWERPOINT-REFRESH]",
+      "digest": "7691b7ffa0ea95c60a30ab97aab8591ec6b044ae1483be65cf7c65bd87743a2d",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/parent.test.ts",
+      "title": "L07 rechecks the active PowerPoint slide during binding lookup before any fill [cap:POWERPOINT-REFRESH]",
+      "digest": "7691b7ffa0ea95c60a30ab97aab8591ec6b044ae1483be65cf7c65bd87743a2d",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 4,
+    "passed": 6,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
@@ -79,6 +100,7 @@
   "artifacts": [
     "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
     "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
+    "A binding resolved to a shape with an identical ID on another slide. Refused a mismatched parent, an unverified proxy, duplicate binding IDs and a slide change at lookup. One verified local fill succeeded.",
     "PowerPoint approval and direct refresh refuse damaged local images. A checksummed one-pixel PNG with two IDAT chunks was delivered unchanged. Compressed stream framing only, no native rendering claim.",
     "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
@@ -109,6 +131,10 @@
     {
       "commit": "cfbd7b83b1642d848c0d6ee71327dbe5130bb884",
       "assertion": "AssertionError: expected true to be false for a note inside IDAT after a leading empty chunk."
+    },
+    {
+      "commit": "db81d36d69eaa3d051aaa00a90126c7072802beb",
+      "assertion": "AssertionError: expected { slide: '256', shape: '7', …(1) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
