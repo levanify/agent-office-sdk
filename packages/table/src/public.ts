@@ -1,3 +1,6 @@
+import { createForm } from './edits/forms/create-form.ts'
+import { submitForm } from './edits/forms/submit-form.ts'
+import { preview } from './model/form.ts'
 import { createRelation } from './edits/relations/create-relation.ts'
 import { setLinks } from './edits/relations/set-links.ts'
 import { restoreLinks } from './edits/undo/restore-links.ts'
@@ -15,11 +18,11 @@ import { query, group, type Query, type RecordView } from './read/query.ts'
 export type { Query, Predicate, RecordView, Group } from './read/query.ts'
 import { ordered, tableId, type Base, type BaseReader, type TableReader } from './model/records.ts'
 
-const edits = Object.freeze([createTable, createRelation, setLinks, addRecord, deleteRecord, setField])
+const edits = Object.freeze([createTable, createForm, submitForm, createRelation, setLinks, addRecord, deleteRecord, setField])
 export type TableEdit = EditCommand<typeof edits[number]>
 export const records = defineType<BaseReader, Base>()({
   name: 'records', edits, inverses: [restoreRecord, restoreLinks],
-  empty: title => saveBase({ title, tables: new Map(), relations: new Map() }),
+  empty: title => saveBase({ title, tables: new Map(), relations: new Map(), forms: new Map() }),
   open: bytes => {
     const parsed = readBase(bytes)
     if (isRefusal(parsed)) throw new Error(parsed.message)
@@ -70,6 +73,7 @@ class TableSession {
     this.#cursors.add(next)
     return { rows, next }
   }
+  preview(id: string, answers: Parameters<typeof preview>[2]) { return preview(this.reader, id, answers) }
   links(relation: string, id: string, direction: 'forward' | 'reverse') { return links(this.reader, relation, id, direction) }
   related(relation: string, id: string, field: string) { return related(this.reader, relation, id, field) }
   query(id: string, input: Query) {

@@ -1,4 +1,5 @@
-import { placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
+import { form, formId, evaluate, validForm } from './form.ts'
+import { isRefusal, type Context, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
 import { displayText, fieldId } from './contact.ts'
 import { definition, Table, recordId, rowData, tableId, validateRow, type Base, type BaseReader, type Row } from './records.ts'
@@ -7,7 +8,10 @@ export const create = record({ kind: z.literal('create'), definition })
 export const add = record({ kind: z.literal('add'), table: tableId, row: rowData })
 export const remove = record({ kind: z.literal('delete'), table: tableId, row: rowData })
 export const patch = record({ kind: z.literal('patch'), table: tableId, id: recordId, field: fieldId, before: displayText, after: displayText })
-export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
+export const createIntake = record({ kind: z.literal('createForm'), spec: form })
+export const submission = record({ kind: z.literal('submission'), form: formId, version: z.literal(1), table: tableId, row: rowData })
+export const answerList = z.array(z.strictObject({ field: z.string(), display: z.string().nullable() })).readonly()
+export const change = z.discriminatedUnion('kind', [createIntake, record({ kind: z.literal('removeForm'), spec: form }), submission, create, record({ kind: z.literal('drop'), definition }), add, remove, patch])
 export type Change = z.output<typeof change>
 type Patch = z.output<typeof patch>
 
@@ -17,11 +21,32 @@ function updated(row: Row, edit: Patch): Row {
 
 const stale = () => refuse('changed_since', 'Read the current record before editing')
 export const missing = () => refuse('deleted', 'Choose an existing table, record and field')
+export function newRow(state: BaseReader, key: string, input: z.output<typeof answerList>, context: Context) {
+  const id = tableId.safeParse(key)
+  if (!id.success) return refuse('invalid', 'Supply a table ID')
+  const table = state.tables.get(id.data)
+  if (table === undefined) return missing()
+  const cells = table.schema.row(input)
+  if (isRefusal(cells)) return refuse('invalid', cells.message)
+  const row = { id: 'r_' + context.ids.next().replace(/[^a-zA-Z0-9]/g, ''), values: cells.map(({ field, display }) => ({ field, display })) }
+  const result = add.safeParse({ kind: 'add', table: id.data, row })
+  return result.success ? result.data : refuse('invalid', 'Use a valid record identifier')
+}
+
 export function checkRecord(state: BaseReader, edit: Change) {
+  if ('spec' in edit) {
+    const table = state.tables.get(edit.spec.table)
+    if (table === undefined) return missing()
+    if (!validForm(table, edit.spec)) return refuse('invalid', 'Include required fields and reference earlier questions')
+    const existing = state.forms.get(edit.spec.id)
+    if (edit.kind === 'createForm') return existing === undefined ? undefined : stale()
+    return JSON.stringify(existing) === JSON.stringify(edit.spec) ? undefined : stale()
+  }
   if ('definition' in edit) {
     const table = state.tables.get(edit.definition.id)
     if (edit.kind === 'create') return table === undefined ? undefined : stale()
     if (table === undefined) return missing()
+    for (const spec of state.forms.values()) if (spec.table === edit.definition.id) return stale()
     for (const { spec } of state.relations.values()) {
       if (spec.sourceTable === edit.definition.id || spec.targetTable === edit.definition.id) return stale()
     }
@@ -30,7 +55,13 @@ export function checkRecord(state: BaseReader, edit: Change) {
   const table = state.tables.get(edit.table)
   if (table === undefined) return missing()
   const row = table.rows.get(edit.kind === 'patch' ? edit.id : edit.row.id)
-  if (edit.kind === 'add') return row === undefined ? validateRow(table.schema, edit.row) : stale()
+  if (edit.kind === 'submission') {
+    const spec = state.forms.get(edit.form)
+    if (spec === undefined || spec.table !== edit.table || spec.version !== edit.version) return stale()
+    const visible = evaluate(spec, edit.row.values.filter(v => v.display !== null), true)
+    if (isRefusal(visible)) return visible
+  }
+  if (edit.kind === 'add' || edit.kind === 'submission') return row === undefined ? validateRow(table.schema, edit.row) : stale()
   if (row === undefined) return missing()
   if (edit.kind === 'delete') {
     for (const { spec, forward, reverse } of state.relations.values()) {
@@ -46,12 +77,19 @@ export function checkRecord(state: BaseReader, edit: Change) {
 }
 
 export function recordTouches(_state: BaseReader, edit: Change): NonEmpty<Touch> {
+  if ('spec' in edit) return [{ writes: placeFrom(edit.spec.id), what: 'existence' }, { uses: placeFrom(edit.spec.table), what: 'existence' }]
+  if (edit.kind === 'submission') return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }, { uses: placeFrom(edit.form), what: 'existence' }]
   if ('definition' in edit) return [{ writes: placeFrom(edit.definition.id), what: 'existence' }]
   if (edit.kind === 'patch') return [{ writes: placeFrom([edit.table, edit.id, edit.field].join('/')), what: 'content' }]
   return [{ writes: placeFrom(edit.table + '/' + edit.row.id), what: 'existence' }]
 }
 
 export function applyRecord(state: Base, edit: Change): Change {
+  if ('spec' in edit) {
+    if (edit.kind === 'createForm') state.putForm(edit.spec)
+    else state.removeForm(edit.spec.id)
+    return { kind: edit.kind === 'createForm' ? 'removeForm' : 'createForm', spec: edit.spec }
+  }
   if ('definition' in edit) {
     if (edit.kind === 'create') state.put(new Table(edit.definition))
     else state.remove(edit.definition.id)
@@ -65,7 +103,10 @@ export function applyRecord(state: Base, edit: Change): Change {
     table.put(updated(row, edit))
     return { ...edit, before: edit.after, after: edit.before }
   }
-  if (edit.kind === 'add') table.put(edit.row)
-  else table.remove(edit.row.id)
-  return { ...edit, kind: edit.kind === 'add' ? 'delete' : 'add' }
+  if (edit.kind === 'delete') {
+    table.remove(edit.row.id)
+    return { ...edit, kind: 'add' }
+  }
+  table.put(edit.row)
+  return { kind: 'delete', table: edit.table, row: edit.row }
 }
