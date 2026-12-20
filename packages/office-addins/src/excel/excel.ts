@@ -1,3 +1,4 @@
+import { reconciliation, type Reconciliation } from './reconcile.ts'
 import { z } from 'zod'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
 import type { HostProvider } from '../model/read-lease.ts'
@@ -12,6 +13,11 @@ import type { Selection } from '../model/selection.ts'
 import { readRange, type SelectedRange } from './range.ts'
 
 export interface Request {
+  readonly application?: {
+    readonly load: (properties: string) => void
+    readonly calculationMode: unknown
+    readonly calculationState: unknown
+  }
   readonly workbook: Storage & { readonly getSelectedRange: () => SelectedRange }
   readonly sync: () => Promise<unknown>
 }
@@ -24,7 +30,7 @@ const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('excel.detach'), request: identity, definition }),
 ])
 type Result = Chart | Definition | Source
-export interface ExcelPane extends Sources, ExcelApproval, Projections {
+export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation {
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
@@ -80,11 +86,13 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       }
     }
     const bindings = office.context.requirements.isSetSupported('ExcelApi', '1.4')
+    const supports19 = office.context.requirements.isSetSupported('ExcelApi', '1.9')
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => bindings || name === 'excel.insertChart')
     return {
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, bindings, writable, approved),
-      ...managed(excel, office.context.requirements.isSetSupported('ExcelApi', '1.9'), writable, approved),
+      ...managed(excel, supports19, writable, approved),
+      ...reconciliation(excel, bindings && supports19),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
         const request = ++revision

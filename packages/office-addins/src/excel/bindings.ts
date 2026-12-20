@@ -72,6 +72,25 @@ async function resolve(context: Request, binding: string): Promise<Slot | Refusa
   return { state: 'bound', saved, item, record }
 }
 
+export async function settled(context: Request, saved: Definition): Promise<Mapped | Refusal | 'stale'> {
+  const application = context.application
+  if (typeof application?.load !== 'function') return refuse('unsupported', 'Excel cannot check calculation status.')
+  const ready = () => application.calculationMode === 'Automatic' && application.calculationState === 'Done'
+  application.load('calculationMode,calculationState')
+  const slot = await resolve(context, saved.binding)
+  if (isRefusal(slot)) return slot
+  if (slot.state !== 'bound' || JSON.stringify(saved) !== JSON.stringify(slot.saved)) return changed()
+  if (!ready()) return 'stale'
+  let stale = false
+  const fresh = await readRange(slot.item.getRange(), async () => {
+    application.load('calculationMode,calculationState')
+    await context.sync()
+    if (!ready()) stale = true
+  })
+  if (stale) return 'stale'
+  return isRefusal(fresh) ? fresh : mapSource(saved, fresh)
+}
+
 export function excelSources(runtime: ExcelRuntime, supported: boolean, writable: () => boolean, approved: (preview: Selection) => boolean, reviewed?: Selection): Sources {
   async function run<T>(action: (context: Request) => Promise<T | Refusal>): Promise<T | Refusal> {
     if (!supported) return unsupported()
