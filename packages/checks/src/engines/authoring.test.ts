@@ -192,3 +192,27 @@ it('S25 stores two custom checkbox values and recalculates totals after toggling
   expect(file.edit([{ edit: 'setInputRule', range, rule: { ...rule, checked: 'waiting' } }])).toHaveProperty('refused', 'invalid')
   for (const item of [book, file]) item.dispose()
 })
+
+it('S01 previews quoted fields, protects occupied cells and reopens formula-like fields as text', () => {
+  const book = workbooks.create('Survey', author()), range = 'Sheet1!A2:A3', split = { delimiter: ',' }
+  const change = { edit: 'splitText', range, ...split } as const
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A2', values: [['"Lee, Mae","said ""yes""",=2+2', 'Existing'], ['009,,end']] }]))
+  const first = done(book.objects(range, { split, limit: 2 }))
+  expect(first.objects).toMatchObject([{ place: 'Sheet1!A2', text: 'Lee, Mae', kind: 'field' }, { place: 'Sheet1!B2', text: 'said "yes"', kind: 'collision', cell: { value: 'Existing' } }])
+  expect(done(book.objects(range, { split, after: first.next ?? '' })).objects.map((x) => x.text)).toEqual(['=2+2', '009', '', 'end'])
+  expect(book.edit([change])).toHaveProperty('refused', 'invalid')
+  expect(read(book, 'Sheet1!B2')[0]?.[0]?.value).toBe('Existing')
+  done(book.edit([{ ...change, overwrite: true }]))
+  const copy = reopened(book)
+  for (const file of [book, copy]) {
+    expect(read(file, 'Sheet1!A2:C3')).toMatchObject([[{ value: 'Lee, Mae' }, { value: 'said "yes"' }, { state: 'typed', value: '=2+2' }], [{ value: '009' }, { state: 'empty' }, { value: 'end' }]])
+  }
+  done(book.undo())
+  expect(read(book, 'Sheet1!B2')[0]?.[0]?.value).toBe('Existing')
+  done(book.edit([{ ...change, destination: 'Sheet1!D2' }]))
+  expect(read(book, 'Sheet1!F2')[0]?.[0]?.value).toBe('=2+2')
+  done(book.edit([{ edit: 'setCells', at: 'Sheet1!A3', values: [['"incomplete']] }]))
+  expect(book.objects(range, { split })).toHaveProperty('refused', 'invalid')
+  expect(book.edit([{ ...change, overwrite: true }])).toHaveProperty('refused', 'invalid')
+  for (const file of [book, copy]) file.dispose()
+})

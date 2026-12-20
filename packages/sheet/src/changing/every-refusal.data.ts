@@ -4,6 +4,12 @@ const locked = { deleted: { range: 'Gone!A1' }, not_allowed: { range: 'Input!A2'
 const open = true
 
 export const everyRefusal: readonly RefusalCases[] = [
+  { edit: 'splitText', proves: 'S01', cases: {
+    invalid: { input: { range: 'Revenue!A8', delimiter: ' ' } },
+    part_of_array: { input: { range: 'Revenue!J4', delimiter: ',', destination: 'Revenue!H4', overwrite: true } },
+    linked: { input: { range: 'Revenue!A8', delimiter: ' ', destination: 'Revenue!B8', overwrite: true } },
+    covered: { input: { range: 'Revenue!J2', delimiter: ',', destination: 'Revenue!G2', overwrite: true } },
+  } },
   { edit: 'setCells', proves: 'S01', cases: {
     not_allowed: { input: { at: 'Input!A2', values: [[1]] } }, part_of_array: { input: { at: 'Revenue!H4', values: [[1]] } }, part_of_sensitivity: { input: { at: 'Model!F3', values: [[1]] } },
     covered: { input: { at: 'Revenue!G2', values: [[1]] } }, pivot: { input: { at: "'Q1 Notes'!F3", values: [[1]] }, in: 'pivot' }, linked: { input: { at: 'Revenue!B8', values: [[1]] } }, unsupported: { input: { at: 'Revenue!J1', values: [['=WEBSERVICE("x")']] } },

@@ -77,6 +77,36 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
 
+  it('S01 checks a split collision over HTTP and MCP and writes to an empty destination', async () => {
+    const id = await model('Contacts'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
+    const place = 'Sheet1!D4', split = { delimiter: ',' }, ask = { what: 'object', id, place, split }
+    await mcp.edit(id, [{ edit: 'setCells', at: place, values: [['"Lee, Mae",009', 'Existing']] }])
+    for (const caller of [http, mcp]) expect(await caller.do('fetch', ask)).toMatchObject({ objects: [{ kind: 'field', text: 'Lee, Mae' }, { kind: 'collision', text: '009', place: 'Sheet1!E4' }] })
+    await mcp.edit(id, [{ edit: 'splitText', range: place, ...split, destination: 'Sheet1!G4' }])
+    await until(() => cellsOf(http, id, 'Sheet1!G4:H4'), [['Lee, Mae', '009']], 10)
+    expect(await cellsOf(http, id, 'Sheet1!E4')).toEqual([['Existing']])
+  })
+
+  it('S01 requires approval of collisions in an editor with splitText announced', async () => {
+    const preview = await Site.open({ announced: { announced: { 'edit spreadsheet splitText': '2026-12-20', 'edit spreadsheet setCells': '2026-12-20' }, able: {} } })
+    try {
+      const company = await preview.found(), http = company.boss
+      const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Contacts', in: company.shared }))
+      await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!D4', values: [['"Lee, Mae",009', 'Existing']] }])
+      const { page } = await preview.as(http, `/files/${id}`)
+      await page.getByRole('grid').waitFor()
+      await page.getByRole('status').filter({ hasText: /Saved/ }).waitFor()
+      await toCell(page, 'D4')
+      await page.getByRole('button', { name: 'Data', exact: true }).click({ timeout: 5000 })
+      await page.getByRole('menuitem', { name: 'Split text into columns' }).click({ timeout: 5000 })
+      const apply = page.getByRole('button', { name: 'Split', exact: true })
+      expect(await apply.isDisabled({ timeout: 5000 })).toBe(true)
+      await page.getByRole('checkbox', { name: /Overwrite.*E4/ }).check({ timeout: 5000 })
+      await apply.click({ timeout: 5000 })
+      await until(() => cellsOf(http, id, 'Sheet1!D4:E4'), [['Lee, Mae', '009']], 10)
+    } finally { await preview.close() }
+  })
+
   it('S25 toggles a custom checkbox from the grid and exposes the recalculated result to an agent', async () => {
     const id = await model('Checklist'), auth = await agentOf(boss), http = overHttp(auth, site.address).caller, mcp = overMcp(auth, site.address)
     const range = 'Sheet1!D4:D6', place = 'Sheet1!D4:E4'
