@@ -41,7 +41,7 @@ async function start() {
   read.disabled = false
   const lifetime = new Lifetime()
   lifetime.listen<WindowEventMap, 'pagehide'>(window, 'pagehide', lifetime.close)
-  const plot = previews(lifetime), parent = document.querySelector('main')
+  const plot = previews(lifetime, pane.compose), parent = document.querySelector('main')
   if (!parent) return
   lifetime.until(() => parent.replaceChildren('Reopen the add-in to review a new selection.'))
   const publish = publication(lifetime, parent)

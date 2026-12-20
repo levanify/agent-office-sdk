@@ -1,3 +1,4 @@
+import { pareto } from '../model/pareto.ts'
 import { reporting, type Reporting } from './group.ts'
 import { ownership, type Ownership } from './ownership.ts'
 import { reconciliation, type Reconciliation } from './reconcile.ts'
@@ -33,6 +34,8 @@ const edit = z.discriminatedUnion('operation', [
 ])
 type Result = Chart | Definition | Source
 export interface ExcelPane extends Sources, ExcelApproval, Projections, Reconciliation, Ownership, Reporting {
+  readonly recipes: readonly string[]
+  readonly compose: typeof pareto
   readonly editChoices: readonly string[]
   readonly approveEdit: (snapshot: Selection, provider: HostProvider, input: unknown) => EditLease<Result> | Refusal
   readonly platform: string
@@ -91,6 +94,8 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
     const supports19 = office.context.requirements.isSetSupported('ExcelApi', '1.9')
     const editChoices = edit.options.map((option) => option.shape.operation.value).filter((name) => bindings || name === 'excel.insertChart')
     return {
+      recipes: ['CP04'],
+      compose: (snapshot, input) => approved(snapshot) ? pareto(snapshot, input) : refuse('changed_since', 'Read the selection again.'),
       ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, bindings, writable, approved),
       ...ownership(excel, office.context.requirements.isSetSupported('ExcelApi', '1.7'), writable),

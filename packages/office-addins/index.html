@@ -21,6 +21,7 @@
       <label>Chart preview
         <select id="kind" disabled>
           <option value="">Choose a chart</option>
+          <option value="CP04">Pareto</option>
           <option value="bridge">Bridge</option>
           <option value="reverse">Reverse bridge</option>
           <option value="units">Mekko with widths</option>
@@ -29,7 +30,7 @@
         </select>
       </label>
       <label hidden>Anchor <input type="number" id="anchor" value="0"></label>
-      <p>Use a header row and unique labels in the first column. For Mekko with widths, put widths second. For Gantt, use start and finish dates. Previews include hidden cells and stay in this pane.</p>
+      <p>Use a header row and unique labels in the first column. For Mekko with widths, put widths second. For Gantt, use start and finish dates. Pareto uses visible rows and columns. Other previews include hidden cells. All previews stay in this pane.</p>
       <div id="plot" aria-live="polite"></div>
     </details>
     <p role="status" id="status"></p>
