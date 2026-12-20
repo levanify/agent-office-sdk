@@ -1,3 +1,4 @@
+import type { RangeMapping } from '../changing/outside-books.ts'
 import type { DuplicateKeys, RawEdit, SplitFields } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
 import type { Typed } from '../changing/typed-text.ts'
@@ -63,7 +64,7 @@ export const removeTable = (table: string): RawEdit => ({ edit: 'removeTable', t
 export const protectWorkbook = (on: boolean, allowed: readonly string[]): RawEdit => ({ edit: 'protectWorkbook', on, allowed })
 export const protectSheet = (sheet: string, to: To): RawEdit => ({ edit: 'protectSheet', sheet, ...to })
 export const setCalculation = (to: To): RawEdit => ({ edit: 'setCalculation', ...to })
-export const setOutsideLinks = (workbook: string, become: 'values' | { readonly artifact: string }): RawEdit => ({ edit: 'setOutsideLinks', workbook, become })
+export const setOutsideLinks = (workbook: string, become: 'values' | { readonly artifact: string; readonly rangeMap?: readonly RangeMapping[] }): RawEdit => ({ edit: 'setOutsideLinks', workbook, become })
 export const replaceText = (to: To): RawEdit => ({ edit: 'replaceText', ...to })
 export const linkTo = (at: string, artifact: string, address: string): RawEdit => ({ edit: 'linkTo', at, artifact, address })
 export const updateLinks = (links: 'all' | readonly string[]): RawEdit => ({ edit: 'updateLinks', links })

@@ -5,7 +5,7 @@ import { OldIsFine, LinksMayGo } from '../../changing/inputs.ts'
 import { linkedTouches, putLinks, whyNotLinked } from '../../changing/linked-cells.ts'
 import { mayGo } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
-import { cellsOfReader, linksInstead, outsideNamed, readersOf, stillUsed } from '../../changing/outside-books.ts'
+import { cellsOfReader, linksInstead, maximumMappings, outsideNamed, readersOf, stillUsed } from '../../changing/outside-books.ts'
 import { BecameValues, whyNotFrozen } from '../../changing/became-values.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { saysNo } from '../../changing/refusing.ts'
@@ -24,7 +24,7 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
     workbook: z.string().min(1).max(300).describe('Its name, such as Budget.xlsx, or its number in formulas, such as 1 for [1]'),
     become: z.union([z.literal('values'), z.strictObject({
       artifact: z.string().min(1).max(200),
-      rangeMap: z.array(z.strictObject({ from: z.string().min(1).max(256), to: z.string().min(1).max(256) })).min(1).max(200).optional(),
+      rangeMap: z.array(z.strictObject({ from: z.string().min(1).max(256), to: z.string().min(1).max(256) })).min(1).max(maximumMappings).optional(),
     })]),
     oldIsFine: OldIsFine, linksMayGo: LinksMayGo,
   }),

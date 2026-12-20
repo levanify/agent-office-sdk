@@ -70,7 +70,9 @@ function redirected(address: string, redirects: readonly Redirect[]): string | u
   const { from, to } = match
   return quotedSheet(to.sheet) + '!' + columnLetters(to.box.fromColumn + cell.box.fromColumn - from.box.fromColumn) + String(to.box.fromRow + cell.box.fromRow - from.box.fromRow)
 }
-export function linksInstead(context: Pick<Context, 'ids' | 'linked' | 'author'>, readers: readonly Reader[], artifact: string, oldIsFine: boolean, rangeMap: readonly { readonly from: string; readonly to: string }[] = []): readonly Link[] | Refusal<'mixed' | 'missing_number' | 'unconfirmed' | 'invalid'> {
+export interface RangeMapping { readonly from: string; readonly to: string }
+export const maximumMappings = 200
+export function mappedRegions(rangeMap: readonly RangeMapping[]): readonly Redirect[] | Refusal<'invalid'> {
   const redirects: Redirect[] = []
   for (const mapping of rangeMap) {
     const from = region(mapping.from), to = region(mapping.to)
@@ -78,6 +80,11 @@ export function linksInstead(context: Pick<Context, 'ids' | 'linked' | 'author'>
     if (redirects.some((r) => r.from.sheet.toLowerCase() === from.sheet.toLowerCase() && crosses(r.from.box, from.box))) return refuse('invalid', 'Source rectangles must not overlap')
     redirects.push({ from, to })
   }
+  return redirects
+}
+export function linksInstead(context: Pick<Context, 'ids' | 'linked' | 'author'>, readers: readonly Reader[], artifact: string, oldIsFine: boolean, rangeMap: readonly RangeMapping[] = []): readonly Link[] | Refusal<'mixed' | 'missing_number' | 'unconfirmed' | 'invalid'> {
+  const redirects = mappedRegions(rangeMap)
+  if (isRefusal(redirects)) return redirects
   const links: Link[] = []
   for (const { sheet, row, column, formula } of readers) {
     const direct = onlyCell(formula)
