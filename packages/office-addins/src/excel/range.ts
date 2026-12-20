@@ -1,3 +1,4 @@
+import type { NativeObject } from './ownership.ts'
 import type { Shapes } from './shapes.ts'
 import type { NativeType } from '../model/native-chart.ts'
 import { fieldsOf } from '../model/fields.ts'
@@ -11,7 +12,11 @@ export interface SelectedRange extends Loadable {
     readonly id: unknown
     readonly name: unknown
     readonly shapes?: Shapes
-    readonly charts?: { readonly add: (type: NativeType, source: SelectedRange, by: 'Auto' | 'Columns') => Loadable & { readonly name: unknown; readonly chartType: unknown } }
+    readonly charts?: {
+      readonly load?: (properties: string) => void
+      readonly items?: readonly NativeObject[]
+      readonly add: (type: NativeType, source: SelectedRange, by: 'Auto' | 'Columns') => Loadable & { readonly name: unknown; readonly chartType: unknown }
+    }
   }
   readonly address: unknown
   readonly rowCount: unknown
