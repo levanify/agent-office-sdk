@@ -3,6 +3,7 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { mekko } from '@office/draw'
 import type { Element } from '@office/ooxml'
 import type { Deck, DeckReader } from '../../model/deck.ts'
+import { toPoints, toUnits } from '../../model/ids.ts'
 import { newGroup, newPresetShape, newTextBox } from '../../model/new-shape.ts'
 import { withBody } from '../../model/new-slide.ts'
 import { keptXml } from '../../model/parts.ts'
@@ -16,13 +17,14 @@ import { changeParagraphs, changeRuns, replaceWhole } from '../../model/text-bod
 import { asChanges } from '../undo/put-back.ts'
 
 const colours = ['#174664', '#007F74', '#934531', '#60548D', '#385991', '#785819'] as const
+const edge = (points: number): number => toPoints(toUnits(points))
 const short = (number: number) => String(Number(number.toPrecision(5)))
 const percentage = (share: number) => short(share * 100) + '%'
 const label = z.string().trim().min(1).max(80)
 
 export const addMekko = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'addMekko', role: 'editor', refuses: ['invalid', 'deleted'],
-  says: 'Draw an editable PowerPoint shape group with variable-width stacks. Units require widths. Percent uses column totals unless widths are supplied. Values are a snapshot.',
+  says: 'Draw an editable PowerPoint shape group with variable-width stacks. Units require widths. Percent uses column totals unless every category supplies a width. Values are a snapshot.',
   input: z.strictObject({
     slide: At, name: ShapeName.optional(), position: PlaceInput, mode: z.enum(['units', 'percent']),
     series: z.array(label).min(1).max(6),
@@ -57,19 +59,24 @@ export const addMekko = defineEdit<DeckReader, Deck>()({
     const keyWidth = width / legend.length
     legend.forEach((text, i) => { part('key ' + (i + 1), { x: x + i * keyWidth, y, width: keyWidth, height: 24 }, i < series.length ? colours[i] : undefined, text) })
     const plot = { x: horizontal ? x + 110 : x, y: y + 34, width: horizontal ? width - 110 : width, height: height - (horizontal ? 34 : 60) }
+    const span = horizontal ? plot.height : plot.width, origin = horizontal ? plot.y : plot.x
+    let start = edge(origin)
     for (const [i, c] of plan.columns.entries()) {
-      const across = (horizontal ? plot.height : plot.width) * c.width
-      if (across < 1) return refuse('invalid', 'A category is narrower than one point. Increase the chart size or combine smaller categories into Other')
-      const offset = (horizontal ? plot.height : plot.width) * c.left
-      const tag = horizontal ? { x, y: plot.y + offset, width: 110, height: across } : { x: plot.x + offset, y: plot.y + plot.height, width: across, height: 26 }
+      if (span * c.width < 1) return refuse('invalid', 'A category is narrower than one point. Increase the chart size or combine smaller categories into Other')
+      const end = edge(origin + span * (c.left + c.width)), across = end - start
+      const tag = horizontal ? { x, y: start, width: 110, height: across } : { x: start, y: plot.y + plot.height, width: across, height: 26 }
       part('width ' + (i + 1), tag, undefined, c.label + ' · ' + (mode === 'percent' ? percentage(c.width) : short(c.basis)))
+      let base = edge(horizontal ? plot.x : plot.y + plot.height)
       for (const [j, segment] of c.segments.entries()) {
         if (segment.height === 0) continue
+        const top = edge(horizontal ? plot.x + (1 - segment.top) * plot.width : plot.y + segment.top * plot.height)
         const box = horizontal
-          ? { x: plot.x + (1 - segment.top - segment.height) * plot.width, y: plot.y + offset, width: segment.height * plot.width, height: across }
-          : { x: plot.x + offset, y: plot.y + segment.top * plot.height, width: across, height: segment.height * plot.height }
+          ? { x: base, y: start, width: top - base, height: across }
+          : { x: start, y: top, width: across, height: base - top }
         part('segment ' + (i + 1) + '.' + (j + 1), box, colours[j], mode === 'percent' ? percentage(segment.height) : short(segment.value))
+        base = top
       }
+      start = end
     }
     const group = newGroup({ ...identity(), name, position }, shapes)
     return changes(deck, [{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(group) }])

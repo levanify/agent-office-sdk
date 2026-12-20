@@ -24,11 +24,13 @@ function ChartDialog({ view }: Open): ReactNode {
   const [kind, setKind] = useState<ChartKind | 'mekko' | 'marimekko' | 'pareto'>('column'), [title, setTitle] = useState('')
   const [categories, setCategories] = useState('Issue,Cases\nDelivery,2\nQuality,5\nBilling,3'), [percent, setPercent] = useState('')
   const ranking = kind === 'pareto' ? pastedPareto(categories, percent) : undefined
-  const [units, setUnits] = useState('Region,Width,Price\nNorth,2,5\nSouth,3,10')
-  const [shares, setShares] = useState('Region,Base,New\nEast,30,10\nWest,10,50')
-  const [direction, setDirection] = useState('vertical')
+  const units = useState('Region,Width,Price\nNorth,2,5\nSouth,3,10')
+  const shares = useState('Region,Base,New\nEast,30,10\nWest,10,50')
+  const weighted = useState('Region,Width,Base,New\nEast,1,30,10\nWest,1,10,50')
+  const [basis, setBasis] = useState<'totals' | 'column'>('totals'), [direction, setDirection] = useState('vertical')
+  const source = kind === 'mekko' ? 'units' : basis, [data, setData] = source === 'units' ? units : source === 'column' ? weighted : shares
   const options = [...chartKinds.map((value) => ({ value, says: chartKindNames[value] })), { value: 'pareto', says: 'Pareto' } as const, { value: 'mekko', says: 'Mekko with units' } as const, { value: 'marimekko', says: 'Marimekko · percentage' } as const]
-  const input = kind === 'mekko' ? pastedMekko(units, 'units') : kind === 'marimekko' ? pastedMekko(shares, 'percent') : undefined
+  const input = kind === 'mekko' || kind === 'marimekko' ? pastedMekko(data, source) : undefined
   const go = (): void => {
     if (kind === 'pareto') {
       if (typeof ranking !== 'object') return
@@ -58,8 +60,9 @@ function ChartDialog({ view }: Open): ReactNode {
       </> : input === undefined ? <><Entry says="Title" value={title} hint="No title" onChange={setTitle} /><p className="ao-quiet">It starts with example numbers. Type yours in the panel, or take them from a spreadsheet there</p></> : <>
         <Entry says="Group name" value={title} hint="Mekko" onChange={setTitle} />
         <Chosen says="Orientation" value={direction} options={[{ value: 'vertical', says: 'Vertical' }, { value: 'horizontal', says: 'Horizontal' }]} onChoose={setDirection} />
-        <p>Paste cells with headings. Put categories first, {kind === 'mekko' ? 'then widths, ' : ''}then one column per series. This creates editable shapes with no live data link.</p>
-        <label className="ao-stack">Chart data<textarea rows={6} spellCheck={false} value={kind === 'mekko' ? units : shares} onChange={(event) => { (kind === 'mekko' ? setUnits : setShares)(event.currentTarget.value) }} /></label>
+        {kind === 'marimekko' ? <Chosen says="Widths from" value={basis} options={[{ value: 'totals', says: 'Category totals' }, { value: 'column', says: 'Second column' }]} onChoose={setBasis} /> : null}
+        <p>Paste cells with headings. Put categories first, {source === 'totals' ? '' : 'then widths, '}then one column per series. This creates editable shapes with no live data link.</p>
+        <label className="ao-stack">Chart data<textarea rows={6} spellCheck={false} value={data} onChange={(event) => { setData(event.currentTarget.value) }} /></label>
         {typeof input === 'string' ? <p role="alert">{input}</p> : null}
       </>}
     </div>
