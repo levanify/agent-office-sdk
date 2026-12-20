@@ -86,14 +86,18 @@ export class FontFace {
 
 type Tables = Pick<Face, 'upem' | 'referenceTable'>
 export function readMetrics(face: Tables): FontMetrics {
-  const unit = face.upem, os2 = view(face, 'OS/2'), hhea = view(face, 'hhea'), post = view(face, 'post')
+  const unit = face.upem, os2 = view(face, 'OS/2')
   const typo = (os2.getUint16(62) & 0x80) !== 0
   const ascent = typo ? os2.getInt16(68) : os2.getUint16(74), descent = typo ? -os2.getInt16(70) : os2.getUint16(76)
-  const gap = typo ? os2.getInt16(72) : Math.max(0, hhea.getInt16(8) - (ascent + descent - (hhea.getInt16(4) - hhea.getInt16(6))))
+  const strike = { up: os2.getInt16(28) / unit, thick: os2.getInt16(26) / unit }
+  const capital = (os2.byteLength >= 90 ? os2.getInt16(88) : ascent * 0.75) / unit
+  const typoGap = typo ? os2.getInt16(72) : undefined
+  const hhea = view(face, 'hhea')
+  const gap = typoGap ?? Math.max(0, hhea.getInt16(8) - (ascent + descent - (hhea.getInt16(4) - hhea.getInt16(6))))
+  const post = view(face, 'post')
   return {
     ascent: ascent / unit, descent: descent / unit, gap: gap / unit,
-    underline: { down: -post.getInt16(8) / unit, thick: post.getInt16(10) / unit }, strike: { up: os2.getInt16(28) / unit, thick: os2.getInt16(26) / unit },
-    capital: (os2.byteLength >= 90 ? os2.getInt16(88) : ascent * 0.75) / unit,
+    underline: { down: -post.getInt16(8) / unit, thick: post.getInt16(10) / unit }, strike, capital,
   }
 }
 function view(face: Tables, table: string): DataView {
