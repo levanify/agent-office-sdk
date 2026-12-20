@@ -33,7 +33,7 @@
     },
     {
       "path": "packages/doc/src/layout/layout-run.ts",
-      "digest": "46ccb20fb7ab4a3f72a4f6ed07b9c59ceeb77960e0cb7cced4f8fe2f07a05501"
+      "digest": "add8881e3d1b3fec0e7529735f1d16696da629a4ed0d0c1a28826b18958fdbf0"
     }
   ],
   "tests": [
@@ -55,7 +55,7 @@
   ],
   "redCommit": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
   "assertion": "The collapsed page still drew SalesWestBudgetAmountsTotalSalesEast instead of SalesSalesEast.",
-  "build": "b5ced7c49b5d78166da469935248a6d6d9d5192f",
+  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
   "results": [
     "One failed before and one passed after on the same file.",
     "142/142 focused cases passed. Engine, browser and server types and focused lint passed.",
@@ -96,5 +96,25 @@
         "packages/doc/src/editor/folded-headings.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "b5ced7c49b5d78166da469935248a6d6d9d5192f",
+    "sourceDigests": {
+      "packages/doc/src/editor/doc-view.ts": "f420bba02615869bb5929a48d344f3e57a2110fd736298985e24a1a06b4fe6a2",
+      "packages/doc/src/editor/editor.css": "4b50c905b1e4798d5b4bfb1dac9bc00b6bc50edb7bf8829c01310272a84bfb13",
+      "packages/doc/src/editor/outline-facts.ts": "9fecb8198d0bba1b1bfcc4172edc92a9e3ba409e5481cce5ee979f91356f7e0f",
+      "packages/doc/src/editor/outline-panel.tsx": "a3c0799839d378081633c6391ae371b6fe150c887c8395ea8a4d309cea3cfe34",
+      "packages/doc/src/editor/page-source.ts": "2be198f569c82b6fbac7fa25e28951e6fcd452154b3b0d8d55a7d0b337d954e9",
+      "packages/doc/src/editor/paragraph-order.ts": "23f7b6043fac1069b35388d466d06edf173e5dde6d4e368917dccf2dbc63d85f",
+      "packages/doc/src/layout/document-pages.ts": "93db43adc75f4210bba4c666aedcf1d4e0bf042bf273c8a9dc1f1e2dc2aab3ea",
+      "packages/doc/src/layout/layout-run.ts": "46ccb20fb7ab4a3f72a4f6ed07b9c59ceeb77960e0cb7cced4f8fe2f07a05501"
+    },
+    "testDigests": {
+      "packages/doc/src/editor/folded-headings.test.ts": "73fb5ae2a871463913caa4e905a1fa1022bc0c05fb6fef6c3cfd56890af5471e"
+    }
+  },
+  "regression": {
+    "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+    "result": "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

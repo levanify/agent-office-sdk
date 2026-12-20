@@ -1,0 +1,160 @@
+{
+  "id": "DO-20",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-20.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/sections/set-section.ts",
+      "digest": "77400504a775b71610d651e05cda419dbd33844408ad9c48702c8cc30ce40b4a"
+    },
+    {
+      "path": "packages/doc/src/layout/layout-run.ts",
+      "digest": "add8881e3d1b3fec0e7529735f1d16696da629a4ed0d0c1a28826b18958fdbf0"
+    },
+    {
+      "path": "packages/doc/src/layout/paginate.ts",
+      "digest": "bc729d1d0c942799fdb3119a49ec97bebed6d15e106b31e8ce43a26c2046b69d"
+    },
+    {
+      "path": "packages/doc/src/layout/strip-source.ts",
+      "digest": "f9bf6c5c280b3c08361018b9c1bf299095add4dab03da8ce25e7bdc543a15054"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/unequal-columns.test.ts",
+      "title": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]",
+      "digest": "f1823dcb8341dcb304f79a01ad4b66b33d9f9fa94a46613f5dddbc60815d68b8",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/doc/src/layout/section-widths.cases.ts",
+          "digest": "52a55cfddd490b43f9a3c7732b8518d92a59172bfd8839e3d69b3e56b20fd3d1"
+        }
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/unequal-columns.test.ts",
+      "title": "W04 places a forced column break across a visible rule and retains explicit widths through reopen [cap:DO-20]",
+      "digest": "f1823dcb8341dcb304f79a01ad4b66b33d9f9fa94a46613f5dddbc60815d68b8",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/doc/src/layout/section-widths.cases.ts",
+          "digest": "52a55cfddd490b43f9a3c7732b8518d92a59172bfd8839e3d69b3e56b20fd3d1"
+        }
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/column-line-width.test.ts",
+      "title": "W04 wraps the same monospaced text in the narrow column only, including after DOCX reimport [cap:DO-20]",
+      "digest": "febb357022b10872154cf558044695257c69efc7d17324a258729445611ecfc0",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/doc/src/layout/section-widths.cases.ts",
+          "digest": "52a55cfddd490b43f9a3c7732b8518d92a59172bfd8839e3d69b3e56b20fd3d1"
+        }
+      ]
+    }
+  ],
+  "redCommit": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "results": [
+    "2 of 2 failed before implementation. All passed in the seven-case rerun.",
+    "149/149 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "The separate width case failed with two lines in both columns. The identical case passed with two lines in the narrow column and one in the wide column before and after reopen."
+  ],
+  "artifacts": [
+    "A spacing-only edit refused the loss of explicit widths. A forced break placed ink at 54 and 258 points with a rule at 246. DOCX retained widths of 3600 and 6000 twips. An explicit request for two equal columns reset both to 240 points.",
+    "All 36 paragraphs accounted for across four pages. SVG output matched on all four pages after reopening the 5118-byte DOCX. Retained first-page SVG and DOCX locally."
+  ],
+  "limitations": [
+    "New blocks remeasure when the width changes. A paragraph or table spanning unequal columns still keeps its initial width. Note areas use the initial width. Unequal columns bypass single-width fill reuse.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Measure split paragraphs, tables, note areas and incremental performance in unequal columns.",
+  "originalFailures": [
+    {
+      "id": "DO-20",
+      "commit": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+      "file": "packages/doc/src/layout/unequal-columns.test.ts",
+      "title": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'"
+    },
+    {
+      "id": "DO-20",
+      "commit": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+      "file": "packages/doc/src/layout/unequal-columns.test.ts",
+      "title": "W04 places a forced column break across a visible rule and retains explicit widths through reopen [cap:DO-20]",
+      "assertion": "AssertionError: expected false to be true // Object.is equality"
+    }
+  ],
+  "wrapRed": {
+    "id": "DO-20",
+    "commit": "01f67ec17b1eb5c3973fadf8208b0c7dd8d340c3",
+    "file": "packages/doc/src/layout/column-line-width.test.ts",
+    "title": "W04 wraps the same monospaced text in the narrow column only, including after DOCX reimport [cap:DO-20]",
+    "assertion": "AssertionError: expected [ 2, 2 ] to deeply equal [ 2, 1 ]",
+    "run": {
+      "log": ".local/evidence/DO-20-wrap-red.log",
+      "digest": "1c7be90f3bc31b427934a8021e5b4d16f44eca433251b7881449e4ba64972bdf",
+      "started": "21:57:51",
+      "result": "1 failed (1)",
+      "files": [
+        "packages/doc/src/layout/column-line-width.test.ts"
+      ]
+    }
+  },
+  "artifactDigests": {
+    "D2-columns.docx": "003d6f2b49d677de18c9b88c570f970c5b36bcbbdb9b028fdad881e254cf7bf7",
+    "D2-columns.svg": "9857736886ffe77917445c5c5e797bd735329168a07c4611a1dc4fea0101655e"
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/unequal-columns.test.ts",
+    "title": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]"
+  },
+  "redProof": {
+    "id": "DO-20",
+    "commit": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+    "file": "packages/doc/src/layout/unequal-columns.test.ts",
+    "title": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D2-sections-red.log",
+      "digest": "55cda969af17224a52c81f7bff3e605be659b619e67b87b4bbb2f309439e27b4",
+      "started": "21:56:24",
+      "result": "6 failed | 1 passed (7)",
+      "files": [
+        "packages/doc/src/layout/first-running-head.test.ts",
+        "packages/doc/src/layout/break-kinds.test.ts",
+        "packages/doc/src/layout/unequal-columns.test.ts",
+        "packages/doc/src/layout/print-area.test.ts"
+      ]
+    }
+  }
+}

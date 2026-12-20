@@ -1,0 +1,125 @@
+{
+  "id": "DO-17",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-17.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/sections/set-section.ts",
+      "digest": "77400504a775b71610d651e05cda419dbd33844408ad9c48702c8cc30ce40b4a"
+    },
+    {
+      "path": "packages/doc/src/layout/layout-run.ts",
+      "digest": "add8881e3d1b3fec0e7529735f1d16696da629a4ed0d0c1a28826b18958fdbf0"
+    },
+    {
+      "path": "packages/doc/src/layout/paginate.ts",
+      "digest": "bc729d1d0c942799fdb3119a49ec97bebed6d15e106b31e8ce43a26c2046b69d"
+    },
+    {
+      "path": "packages/doc/src/layout/strip-source.ts",
+      "digest": "f9bf6c5c280b3c08361018b9c1bf299095add4dab03da8ce25e7bdc543a15054"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/print-area.test.ts",
+      "title": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]",
+      "digest": "794fa267d1916a9b9731c6c677e10cf825a46df103793462f5539a429d156b17",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/doc/src/layout/section-widths.cases.ts",
+          "digest": "52a55cfddd490b43f9a3c7732b8518d92a59172bfd8839e3d69b3e56b20fd3d1"
+        }
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/print-area.test.ts",
+      "title": "W05 changes paper orientation and returns to the exact fixed print width through DOCX reopen [cap:DO-17]",
+      "digest": "794fa267d1916a9b9731c6c677e10cf825a46df103793462f5539a429d156b17",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/doc/src/layout/section-widths.cases.ts",
+          "digest": "52a55cfddd490b43f9a3c7732b8518d92a59172bfd8839e3d69b3e56b20fd3d1"
+        }
+      ]
+    }
+  ],
+  "redCommit": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "results": [
+    "2 of 2 failed before implementation. All passed in the seven-case rerun.",
+    "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Refused a one-twip printable width overflow and rolled back earlier text. Letter landscape wrote 15840 by 12240 twips and preserved the 1080 twip horizontal margins. Portrait after reopen restored both fixed widths.",
+    "All 36 paragraphs accounted for across four pages. SVG output matched on all four pages after reopening the 5118-byte DOCX. Retained first-page SVG and DOCX locally."
+  ],
+  "limitations": [
+    "Imported explicit widths on Letter with a measured gap. Native paper handling and more complex sections remain open.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Compare native print margins, gutter and fixed width handling.",
+  "originalFailures": [
+    {
+      "id": "DO-17",
+      "commit": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+      "file": "packages/doc/src/layout/print-area.test.ts",
+      "title": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'"
+    },
+    {
+      "id": "DO-17",
+      "commit": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+      "file": "packages/doc/src/layout/print-area.test.ts",
+      "title": "W05 changes paper orientation and returns to the exact fixed print width through DOCX reopen [cap:DO-17]",
+      "assertion": "AssertionError: expected [ [ 54, 240 ], [ 318, 240 ] ] to deeply equal [ [ 54, 180 ], [ 258, 300 ] ]"
+    }
+  ],
+  "artifactDigests": {
+    "D2-columns.docx": "003d6f2b49d677de18c9b88c570f970c5b36bcbbdb9b028fdad881e254cf7bf7",
+    "D2-columns.svg": "9857736886ffe77917445c5c5e797bd735329168a07c4611a1dc4fea0101655e"
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/print-area.test.ts",
+    "title": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]"
+  },
+  "redProof": {
+    "id": "DO-17",
+    "commit": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+    "file": "packages/doc/src/layout/print-area.test.ts",
+    "title": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D2-sections-red.log",
+      "digest": "55cda969af17224a52c81f7bff3e605be659b619e67b87b4bbb2f309439e27b4",
+      "started": "21:56:24",
+      "result": "6 failed | 1 passed (7)",
+      "files": [
+        "packages/doc/src/layout/first-running-head.test.ts",
+        "packages/doc/src/layout/break-kinds.test.ts",
+        "packages/doc/src/layout/unequal-columns.test.ts",
+        "packages/doc/src/layout/print-area.test.ts"
+      ]
+    }
+  }
+}
