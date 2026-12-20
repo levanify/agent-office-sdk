@@ -459,3 +459,29 @@ Use `{edit: 'protectWorkbook', on: true, allowed: ['move']}` to allow only reord
 Use `protectSheet` for worksheet actions and editable cells. Inspect a cell with an object fetch. Active rules appear in `cell.structure` and `cell.protection`. A locked cell in a protected sheet prevents value writes. A file role can still deny an operation on an unlocked cell. An editable range applies to all editors. Neither lock provides file encryption.
 
 After the operations are announced, the editor offers Insert and delete → Sparklines and Data → Workbook structure. Check which edits your server advertises before using those menus.
+
+## Moving and querying a pivot
+
+Use a named table or a bounded range with unique text headings. For example, send `{edit: 'setPivot', source: 'Sheet1!A1:C41', at: 'Sheet1!G2', rows: 'Region', columns: 'Quarter', values: 'Sales'}`. A second pivot on the same range can share the XLSX cache. To move it, send `{edit: 'setPivot', at: 'Sheet1!G2', moveTo: 'Summary!B4'}`. The destination must fit and all affected sheets must allow the change. Linked filters follow the pivot.
+
+In the Tables panel choose Pivot tables, then Change fields or move. Swap rows and columns with the keyboard, choose a field from a list or drag a field to its selector. The top left cell can include a sheet name.
+
+Use `=GETPIVOTDATA("Sales",Summary!B4,"Region","East")` for the visible East subtotal. The referenced cell must be inside the pivot. Use its new location after moving it. Refresh the report after editing source data.
+
+Inside Analyze, select a date field and move either handle with the arrow keys. The controls snap to available days in the source. The text fields accept inclusive dates. Use `dateWindow: {field: 'Date', from: '2024-12-31', through: '2025-01-01'}` on the controlling pivot or supply null to clear both boundaries.
+
+## Reusing a named function
+
+Call `source.namedFunctions()` to list the visible ordinary LAMBDA definitions of an open workbook. A workbook must already be accessible to the caller. Call `destination.importFunction(source, 'PlusTax', { sheets: { Rates: 'Local rates' } })` to bind references to the corresponding cells in another workbook. A missing target sheet is refused. Choose the original local scope with `sheet` when the function is local to a tab. The destination refuses a duplicate by default. Set `onConflict: 'replace'` for an intentional replacement. Undo restores the previous definition.
+
+For HTTP or MCP, supply a formula and `onConflict: 'refuse'` to `setName` for creation without overwriting a previous definition. The Names panel also checks for duplicates when creating names. Choose Change to edit an existing one. Keep typed, versioned registrations separate. Import does not copy other named dependencies, source cell values or external workbooks.
+
+### Redirect a workbook source
+
+When an imported formula points directly to another workbook, use `setOutsideLinks` with the workbook name and an accessible local spreadsheet. Omit the map to keep the original addresses. Include every referenced cell in the map if sheets or addresses changed. Each pair must have the same dimensions and the source rectangles must be disjoint.
+
+```json
+{"edit":"setOutsideLinks","workbook":"Budget.xlsx","become":{"artifact":"a_2","rangeMap":[{"from":"Plan!A1:C4","to":"Forecast!D6:F9"}]}}
+```
+
+Use `updateLinks` with the link IDs or `"links":"all"` to refresh. A failed refresh leaves the previous numbers in place. Check the refusal before relying on them.

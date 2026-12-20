@@ -34,27 +34,27 @@ SH-32,Conditions and dates,F1,Implemented,partial,unassessed,unassessed,unassess
 SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1 F1 spill metadata,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-34,Dynamic arrays,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-35,Query expressions,F4,Missing,partial,partial,partial,partial,partial,partial,partial,F4 QUERY,"Test native fallback, linked ranges, empty cells and additional clauses"
-SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-36,Local functions and folds,F1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,F1 names,Test service authoring and independently recalculate nested closures in Excel.
+SH-37,Scoped names,F1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,F1 names,"Verify cross-sheet moves, local cycles and multi-user shadowing in the editor."
 SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests F1 spill metadata,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-40,Generated matrices,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 seeded matrices,Verify native Excel recalculation and measure large matrix limits
 SH-41,Fixed array regions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 fixed arrays,Measure large fixed ranges and verify legacy formulas in desktop Excel and permission changes during editing
 SH-42,Cash flows and returns,F2,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F2 coupon dates,Verify further schedules and IRR error inputs against native Excel and keep XIRR residual checks
 SH-43,Units and complex numbers,F3,Missing,partial,unassessed,unassessed,partial,partial,partial,partial,F3 engineering · F3 complex,Verify 747 probes in Excel and test extreme inputs
-SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-44,Reusable functions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 names,"Add service-side import of dependency bundles, typed registrations and cross-sheet collision resolution."
+SH-45,Cycle convergence,F1,Implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,F1 names,Check alternate starting roots against desktop Excel and qualify iteration after native exchange.
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
-SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-47,Linked workbook refresh,F4,Partially implemented,partial,unassessed,unassessed,partial,unassessed,partial,partial,F4 workbook sources,"SDK freshness report, editor mapping, scheduled refresh policy and Office validation"
 SH-48,Registered functions,F4,Missing,partial,partial,partial,partial,partial,partial,partial,F4 registration,"Provider approval policy, arrays and native lambda compatibility"
-SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1 S4,"Verify Excel-saved reimport, bounded input ranges, incremental invalidation and keyboard field movement"
-SH-50,Date buckets and drill,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 X1,"Preserve native grouped dates and subtotal ordering, test Excel refresh and reimport"
+SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1 S4 S3 placement,"Verify Excel-saved reimport, incremental changes within affected groups and larger layouts. Extend pivot formulas beyond single-axis pairs."
+SH-50,Date buckets and drill,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 X1 S3 placement,"Preserve native grouped dates and subtotal ordering, test Excel refresh and reimport"
 SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add parent hierarchy measures, native export and broader subtotal comparisons"
-SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
-SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add period handles, 1904 fixtures and native Excel timelines"
+SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 S3 placement,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
+SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 timeline,Add native Excel timelines and verify desktop Office exchange.
 SH-54,Calculated pivot members,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add derived members, native exchange and independent calculation fixtures"
 SH-55,Editable charts,C1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,DC02 TC02/08/09,Extend point role selection to Sheets and test exports and refresh after row changes
-SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
+SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4 S3 placement,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-59,Inline trends,S2,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S2 SH-59,Compare shared scales and missing values in Excel. Support editing a subset of a shared group without losing its scale.

@@ -12,6 +12,8 @@ At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs co
 
 At c6089bf the customer run passed 6,633 of 6,635 tests. C07 and R07 timed out. They passed separately with one worker. The release record remains red. Local packages passed 70 smoke, 21 restore and 5 guide checks. Subsequent work through 4a4c213 added editable sparklines and workbook structure rules and fixed a missing worksheet permission check for linked pivots. A focused run passed 516 tests in 10 files. The new commands still require owner review before announcement.
 
+At a62c355 all 6,671 tests in 521 files passed with rules, types, lint and known gap checks. The local packages passed 70 smoke, 21 restore and 5 guide checks. Subsequent targeted checks covered moving pivots, range sources, reusable results, GETPIVOTDATA, linked timelines, scoped names, function import and linked workbook refresh. See the [run record](coverage/README.md) for separate verification and known limits. The extended ledger currently has one implemented row, 90 partial and 315 unassessed.
+
 The 073f720 local packages passed 70 smoke, 21 restore and 5 guide cases. Later work covers duplicate removal and range validation. Check the expanded ledger separately from the original release gates.
 
 The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites passed after fixes. The [verification record](coverage/README.md) lists subsequent fixes and focused checks for deck downloads, chart calculations, new sheet edits and workbook search. Release remains on hold pending an integrated run, contract review, Office validation and the remaining scope.

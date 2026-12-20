@@ -410,3 +410,39 @@ The inline trend commits span b51544d through 5c5f117. The protection commits sp
 `packages/checks/src/beside-chat/selection-rules.test.ts` reproduced the move from B2 into a locked B3 with only unlocked cells selectable. `packages/sheet/src/editor/sheet-view.ts` now checks selection requests through `selection-rules.ts`. Large rectangular selections count inherited styles and sparse overrides. The browser stayed at B2. With the opposite rule it stayed at C2. Both this test and the structure editor test passed, including mixed selections of 13,000 cells. Initial focus, pointer dragging and changes to the policy during selection still need coverage.
 
 Next continue SH-49 pivot field placement and source-range handling. Keep the remaining S2 gaps on their individual rows.
+
+### S3 and S4 · SH-49 SH-50 SH-52 SH-56
+
+The initial SDK edit refused moveTo as unknown. `packages/sheet/src/edits/tables/set-pivot.ts` now moves a report and its filter links in one operation. `editor/pivot-panel.tsx` supports changing fields, swapping axes by keyboard and dragging a field to a selector. Chrome initially dispatched a mouse press and release without starting a drag. Explicit drag styling in `editor/editor.css` made the same browser interaction work. `packages/checks/src/beside-chat/pivot-placement.test.ts` verifies both axes, overlapping placement, the cleared area, totals after HTTP and MCP moves, a range-based report and a switch from sum to average.
+
+A plain range was originally refused as an unknown table. `model/pivot-source.ts` now resolves a bounded rectangle using permanent row and column keys. `model/pivot-status.ts`, `file/read-pivots.ts`, `file/write-pivots.ts` and `editor/pivot-analysis.tsx` use the same source. The range-pivot and pivot-session engine fixtures cover a shared native cache for two views, no extra Excel table, independent freshness of sum and count, rename, overlap, undo and reimport. Inputs require unique literal text headings. The range limit is 500,000 cells and 100,000 data rows. Outputs are limited to 10,000 cells.
+
+`model/recent-pivots.ts` keeps up to four reports per source sheet. `model/pivot-report.ts` checks the configuration, axes and touched source fields. A changed field rebuilds a report. Partial updates within an affected group remain open. A local timing exercise used 20,000 rows, 20 teams and four quarters, with 15 inspections per state. Median repeated current inspection dropped from 12.00 to 0.07 ms. The first inspection after a source change took 14.65 ms and correctly returned stale. The pivot-refresh test compares 24 seeded edit steps against independent sums and counts and fresh sessions. It also covers recalculated inputs, heading changes, distinct sheets and undo. These local timings are not a release benchmark.
+
+`formulas/lookup/getpivotdata.ts` and `calculator/pivot-value.ts` add field and member reads for the supported single-measure row and column layout. The earlier fixture refused to write the formula. The new one checks subtotals, missing fields, sorting, filter changes, refresh, XLSX reopen, removal and undo. The [Microsoft function reference](https://support.microsoft.com/en-us/excel/functions/getpivotdata-function) describes the argument order and visible-result requirement. Multiple matching reports and arbitrary third-party pivot layouts remain unsupported. No new independent Excel verdict was recorded.
+
+### S3 placement · candidate verification
+
+The integrated focused run passed 1,224 tests in 15 files in 109.84 seconds. It included formula answer sets, public workbook edits, history reopen, service examples and the placement browser workflow. Lint, three type checks and the contract comparison passed with zero breaks and 250 review items. The preceding a62c355 packages passed 70 smoke, 21 restore and 5 guide checks.
+
+### S4 · SH-50 SH-52 SH-53
+
+The timeline test could not find a slider. The two controls in `editor/pivot-analysis.tsx` step through distinct dates from the source with the keyboard. The browser and engine `pivot-dates.test.ts` fixtures apply a window across December 2024 and January 2025. The [Excel date systems](https://support.microsoft.com/en-us/excel/date-systems-in-excel) differ by 1,462 days. Both fixtures returned a total of 24 and a linked count of two, then restored all four rows. The 1904 test also verifies drill-through to C3 and C4. This is an app control. Native Excel timeline export remains open.
+
+The integrated pivot candidate ran `packages/checks/src/engines/{pivot-session,pivot-refresh,pivot-values,range-pivot}.test.ts`, the placement browser, calculator suites, operation catalog, service conflict and history tests. Date controllers were added afterward and passed the separate two-test run. Next qualify SH-36, SH-37, SH-44 and SH-45 against workbook exchange.
+
+### F1 · SH-36 SH-37 SH-44 SH-45
+
+The engine and browser `named-calculations.test.ts` fixtures cover nested LET, MAP, REDUCE and SCAN, function calls after XLSX exchange and a change of input, sheet shadowing, rename, deletion, undo, and iteration settings. Two seven-step cycles returned 1.984375 and 7. The existing loop tests also exercise alternate starting points. The first import test found no SDK method. The browser initially enabled Add for a duplicate.
+
+`sdk/workbook-session.ts` and `read/named-functions.ts` list ordinary visible LAMBDAs and import a chosen definition with a sheet map. The `setName` edit can now refuse creation when a local or workbook name already exists in the requested scope. The Names panel uses it after an inline collision check. The service test refused a case-insensitive duplicate in HTTP and MCP. Editing the existing function changed the calculated result from 20 to 30. In the SDK fixture, the new sheet supplied 17 instead of 5. The result was 25. An extra argument produced #VALUE! and undo restored the preceding definition.
+
+The combined focused run passed 517 tests in 11 files in 79.50 seconds. Types and lint passed. The contract check found zero breaking changes and 251 items requiring review. This import is for two sessions already open through the SDK. It does not recursively import dependencies, copy typed registrations, or support three-dimensional references. Full programmatic import over HTTP and MCP and independent desktop Excel validation remain open.
+
+### F4 · SH-47 workbook sources
+
+At a62c355, before the pivot, name and link changes above and below, `pnpm check` passed 6,671 tests in 521 files in 1,842.3 seconds along with rules, types, lint and known gaps. That result does not replace the customer gate.
+
+The first mapped edit failed on an unknown rangeMap. The sheet edit in `edits/data/set-outside-links.ts` and mapping in `changing/outside-books.ts` now resolve direct external cell references against accessible local sources. The 19 cases in `changing/awkward-cells.test.ts` include a moved rectangle, coverage, conflicting rectangles, unconfirmed and missing values, failed refresh and undo. The focused run passed 513 tests in eight files. In `checks/src/beside-chat/workbook-source.test.ts`, MCP remapped an imported XLSX reference to C6. HTTP read 57 and 58, refreshed after a source edit and MCP read 81 and 82. Types and lint passed. The contract check found zero breaks and 252 review items.
+
+Next expose source freshness through the local SDK and test offline reads. Editor mapping, automatic jobs, mixed external formulas and independent Office validation remain open. Only eligible local artifacts are resolved. There is no external network fetch.
