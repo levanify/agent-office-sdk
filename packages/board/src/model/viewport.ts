@@ -31,14 +31,22 @@ export function viewport(input: z.input<typeof camera>): Viewport | Refusal {
   const left = center.x - cx / zoom, right = center.x + cx / zoom
   const top = center.y - cy / zoom, bottom = center.y + cy / zoom
   if (![left, right, top, bottom].every(Number.isFinite) || left >= right || top >= bottom) return invalid()
+  const project = (value: number, origin: number) => {
+    const distance = value - origin
+    return Number.isFinite(distance) ? distance * zoom : value * zoom - origin * zoom
+  }
+  const translate = (origin: number, pixels: number) => {
+    const distance = pixels / zoom
+    return Number.isFinite(distance) ? origin + distance : (origin * zoom + pixels) / zoom
+  }
   const shift = (dx: number, dy: number, scale: number) =>
     viewport({ width, height, center: { x: center.x + dx, y: center.y + dy }, zoom: scale })
   const view: Viewport = {
     camera: result.data,
     region: Object.freeze({ left, right, top, bottom }),
-    project: p => p?.space === 'world' && finite(p) ? point({ space: 'pixel', x: (p.x - center.x) * zoom + cx, y: (p.y - center.y) * zoom + cy }) : invalid(),
-    unproject: p => p?.space === 'pixel' && finite(p) ? point({ space: 'world', x: center.x + (p.x - cx) / zoom, y: center.y + (p.y - cy) / zoom }) : invalid(),
-    pan: p => p?.space === 'pixel' && finite(p) ? shift(-p.x / zoom, -p.y / zoom, zoom) : invalid(),
+    project: p => p?.space === 'world' && finite(p) ? point({ space: 'pixel', x: project(p.x, center.x) + cx, y: project(p.y, center.y) + cy }) : invalid(),
+    unproject: p => p?.space === 'pixel' && finite(p) ? point({ space: 'world', x: translate(center.x, p.x - cx), y: translate(center.y, p.y - cy) }) : invalid(),
+    pan: p => p?.space === 'pixel' && finite(p) ? viewport({ width, height, zoom, center: { x: translate(center.x, -p.x), y: translate(center.y, -p.y) } }) : invalid(),
     zoomAt: (p, scale) => {
       if (!Number.isFinite(scale) || scale <= 0) return invalid()
       const change = 1 / zoom - 1 / scale

@@ -1,7 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import { bytesOfText, textOfBytes } from '@office/ooxml'
 import { z } from 'zod'
-import { frame, type Board, type BoardReader, type FrameId } from '../model/frame.ts'
+import { frame, Board, snapshotBounds, type BoardReader, type FrameId } from '../model/frame.ts'
 
 const snapshot = z.strictObject({ version: z.literal(1), title: z.string(), frames: z.array(frame) })
 export function saveBoard(state: BoardReader): Uint8Array {
@@ -10,11 +10,11 @@ export function saveBoard(state: BoardReader): Uint8Array {
 
 export function readBoard(bytes: Uint8Array): Board | Refusal {
   const invalid = () => refuse('invalid', 'Supply a version 1 board with unique frames and an acyclic parent tree')
-  let raw: unknown
-  try { raw = JSON.parse(textOfBytes(bytes)) } catch { return invalid() }
-  const parsed = snapshot.safeParse(raw)
+  let parsed
+  try { parsed = snapshot.safeParse(JSON.parse(textOfBytes(bytes))) } catch { return invalid() }
   if (!parsed.success) return invalid()
-  const frames = new Map(parsed.data.frames.map(item => [item.id, item]))
+  const state = new Board(parsed.data.title, parsed.data.frames)
+  const frames = state.frames
   if (frames.size !== parsed.data.frames.length) return invalid()
   const done = new Set<FrameId>()
   for (const id of frames.keys()) {
@@ -29,5 +29,5 @@ export function readBoard(bytes: Uint8Array): Board | Refusal {
     }
     for (const key of path) done.add(key)
   }
-  return { title: parsed.data.title, frames }
+  return snapshotBounds(state) ? state : invalid()
 }

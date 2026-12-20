@@ -10,7 +10,7 @@ interface Entry { readonly item: Bounds; readonly order: number }
 type Tile = Region & ({ readonly entries: readonly Entry[] } | { readonly first: Tile; readonly second: Tile })
 export interface SpatialIndex { readonly visible: (view: Viewport) => readonly Bounds[] }
 
-function split(entries: Entry[]): Tile {
+function split(entries: readonly Entry[]): Tile {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
   for (const { item } of entries) {
     left = Math.min(left, item.x)
@@ -20,21 +20,21 @@ function split(entries: Entry[]): Tile {
   }
   if (entries.length <= 8) return { left, top, right, bottom, entries }
   const axis = right - left >= bottom - top ? 'x' : 'y'
-  entries.sort((a, b) => a.item[axis] - b.item[axis])
+  const sorted = entries.toSorted((a, b) => a.item[axis] - b.item[axis])
   const middle = Math.floor(entries.length / 2)
-  return { left, top, right, bottom, first: split(entries.slice(0, middle)), second: split(entries.slice(middle)) }
+  return { left, top, right, bottom, first: split(sorted.slice(0, middle)), second: split(sorted.slice(middle)) }
 }
 
-function collect(tile: Tile, region: Region, found: Entry[]): void {
+function collect(tile: Tile, region: Region, add: (entry: Entry) => void): void {
   if (tile.left > region.right || tile.right < region.left || tile.top > region.bottom || tile.bottom < region.top) return
   if ('entries' in tile) {
     for (const entry of tile.entries) {
       const { x, y, width, height } = entry.item
-      if (x <= region.right && x + width >= region.left && y <= region.bottom && y + height >= region.top) found.push(entry)
+      if (x <= region.right && x + width >= region.left && y <= region.bottom && y + height >= region.top) add(entry)
     }
   } else {
-    collect(tile.first, region, found)
-    collect(tile.second, region, found)
+    collect(tile.first, region, add)
+    collect(tile.second, region, add)
   }
 }
 
@@ -47,7 +47,7 @@ export function spatialIndex(objects: readonly z.input<typeof bounds>[]): Spatia
   return {
     visible: view => {
       const found: Entry[] = []
-      collect(root, view.region, found)
+      collect(root, view.region, entry => found.push(entry))
       return found.sort((a, b) => a.order - b.order).map(entry => entry.item)
     },
   }

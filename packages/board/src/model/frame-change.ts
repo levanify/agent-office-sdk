@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ancestry, frame, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
+import { ancestry, frame, representable, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
 import { objectId } from './spatial-index.ts'
 
 export const create = record({ kind: z.literal('create'), item: frame })
@@ -23,6 +23,7 @@ const stale = () => refuse('changed_since', 'Read the current frame before chang
 export function checkFrame(state: BoardReader, edit: Change) {
   if (edit.kind === 'create') {
     if (edit.item.parent !== null || edit.item.locked) return refuse('invalid', 'Create an unlocked root frame')
+    if (!representable(edit.item, edit.item.x, edit.item.y)) return refuse('invalid', 'Use larger frame dimensions at this position')
     if (state.frames.has(edit.item.id)) return stale()
     return undefined
   }
@@ -44,6 +45,8 @@ export function checkFrame(state: BoardReader, edit: Change) {
       if (item.parent !== edit.before.parent || item.x !== edit.before.x || item.y !== edit.before.y) return stale()
       const parents = ancestry(state, edit.after.parent, id)
       if (isRefusal(parents)) return parents
+      const offset = origin(parents)
+      if (!representable(item, offset.x + edit.after.x, offset.y + edit.after.y)) return refuse('invalid', 'Move closer or increase frame dimensions')
       if (parents.some(p => p.locked)) return refuse('locked', 'Unlock the new parent first')
     }
   }
@@ -58,26 +61,29 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
     let id = start
     while (id !== undefined && id !== null && !parents.has(id)) {
       parents.add(id)
-      touches.push({ uses: placeFrom(id + '/position'), what: 'content' }, { uses: placeFrom(id + '/locked'), what: 'content' })
+      const dependency = edit.kind === 'position' ? '/position' : '/parent'
+      touches.push({ uses: placeFrom(id + dependency), what: 'content' }, { uses: placeFrom(id + '/locked'), what: 'content' })
       id = state.frames.get(id)?.parent
     }
   }
+  if (edit.kind === 'position' && edit.before.parent !== edit.after.parent) touches.push({ writes: placeFrom(edit.id + '/parent'), what: 'content' })
+  else touches.push({ uses: placeFrom(edit.id + '/parent'), what: 'content' })
   if (edit.kind !== 'locked') touches.push({ uses: placeFrom(edit.id + '/locked'), what: 'content' })
   return [{ writes: placeFrom(edit.id + '/' + edit.kind), what: 'content' }, ...touches]
 }
 
 export function applyFrame(state: Board, edit: Change): Change {
   if (edit.kind === 'create') {
-    state.frames.set(edit.item.id, edit.item)
+    state.put(edit.item)
     return { kind: 'remove', item: edit.item }
   }
   if (edit.kind === 'remove') {
-    state.frames.delete(edit.item.id)
+    state.remove(edit.item.id)
     return { kind: 'create', item: edit.item }
   }
   const item = state.frames.get(edit.id)
   if (item === undefined) throw new Error('Missing checked frame')
   const patch = edit.kind === 'position' ? edit.after : { [edit.kind]: edit.after }
-  state.frames.set(item.id, Object.freeze({ ...item, ...patch }))
+  state.put(Object.freeze({ ...item, ...patch }))
   return change.parse({ ...edit, before: edit.after, after: edit.before })
 }
