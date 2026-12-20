@@ -8,10 +8,12 @@ import { merge } from './actions/merge.ts'
 import { open } from './actions/open.ts'
 import { restore } from './actions/restore.ts'
 import { search } from './actions/search.ts'
+import { session } from './actions/session.ts'
 import { share } from './actions/share.ts'
 import { undo } from './actions/undo.ts'
 import { upload } from './actions/upload.ts'
 
+export { presentationControl } from './define/presentation.ts'
 export * from './define/ids.ts'
 export * from './define/place.ts'
 export { partsOf, type TextPart } from './define/long-text.ts'
@@ -41,6 +43,6 @@ export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
 export { cell, type CellReply, fileKinds, fileFormats, fileKindForName, type FileKind, kinds, stateWords } from './define/fields.ts'
 
-export const actions = Object.freeze({ search, fetch, download, open, upload, create, edit, undo, restore, merge, share, delete: delete_, decide })
+export const actions = Object.freeze({ search, fetch, download, open, upload, create, edit, undo, restore, merge, share, delete: delete_, decide, session })
 export type ActionName = keyof typeof actions
 export { LocalSession, type EditCommand, type SessionHost, type SessionEvent } from './changes/local-session.ts'

@@ -1,3 +1,4 @@
+import type { Presenting } from './session.ts'
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { needs, notThere } from '../access/roles.ts'
@@ -27,7 +28,7 @@ import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks; readonly isOnlyALook?: true }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'object' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'object' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'presentation' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
@@ -136,12 +137,17 @@ async function readingOf(work: Work, call: Call, about: About, input: Input, wha
   if (isRefusal(traced)) return traced
   return { revision, marks, body: { ...part, ...(comments === undefined ? {} : { comments: await named(work, comments) }), ...(traced !== undefined ? { sources: traced } : what === 'comments' ? {} : await staleIn(work, call, intoOf(about, revision), links)) } }
 }
-async function found(work: Work, call: Call, about: About, role: Role, input: Input): Promise<Found | Refusal> {
+async function found(work: Work, call: Call, about: About, role: Role, input: Input, presenting: Presenting): Promise<Found | Refusal> {
   const here = (body: Answer['body'] | Refusal): Found | Refusal => (isRefusal(body) ? body : { revision: now(about), body })
   switch (input.what) {
     case 'items': return refuse('invalid', 'This is a file. Only a workspace or a folder has items')
     case 'approval': return refuse('invalid', 'Name the ID of the approval')
     case 'draft': return here(await readDraft(work, call, about, input))
+    case 'presentation': {
+      if (about.draft !== undefined || input.revision !== undefined || about.row.gone) return refuse('invalid', 'Choose the current deck')
+      const screen = needs(role, 'editor') ?? presenting(call, input.id, input.place)
+      return isRefusal(screen) ? screen : { revision: now(about), body: { presentation: screen }, isOnlyALook: true }
+    }
     case 'capabilities': return here(operationsOf(about.type, role, call.who.only_reads || about.row.gone, about.draft !== undefined, input.place, input.after, input.limit))
     case 'edits': {
       const listed = editListing(about.type, input.place)
@@ -188,7 +194,7 @@ function continuations() {
   }
   return { cursor, continuing }
 }
-export const fetch = ({ cursor, continuing } = continuations()): Carried => carry(actions.fetch, {
+export const fetch = (presenting: Presenting, { cursor, continuing } = continuations()): Carried => carry(actions.fetch, {
   wants: (input: Input, isOpen) => (input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main') ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }] : []),
   run: async (work, call, asked: Input) => {
     const input = fromAddress(call.desk.origin, asked)
@@ -217,11 +223,11 @@ export const fetch = ({ cursor, continuing } = continuations()): Carried => carr
       const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only])
       const after = cursor(input.after, scope)
       if (isRefusal(after)) return after
-      const answer = await found(work, call, about, role, { ...input, after })
+      const answer = await found(work, call, about, role, { ...input, after }, presenting)
       if (isRefusal(answer)) return answer
       return continuing(scope, { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, answer.marks)
     }
-    const answer = await found(work, call, about, role, input)
+    const answer = await found(work, call, about, role, input, presenting)
     return isRefusal(answer) ? answer : { body: { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, marks: answer.marks ?? [], ...(answer.isOnlyALook === true ? { isOnlyALook: true } : {}) }
   },
 })

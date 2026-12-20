@@ -11,7 +11,7 @@ type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply
 export type ReplyOf<Name extends ActionName> = Replies[Name]
 const replies: Readonly<{ readonly [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
   search: actions.search.reply, fetch: actions.fetch.reply, download: actions.download.reply, open: actions.open.reply, upload: actions.upload.reply, create: actions.create.reply, edit: actions.edit.reply,
-  undo: actions.undo.reply, restore: actions.restore.reply, merge: actions.merge.reply, share: actions.share.reply, delete: actions.delete.reply, decide: actions.decide.reply,
+  undo: actions.undo.reply, restore: actions.restore.reply, merge: actions.merge.reply, share: actions.share.reply, delete: actions.delete.reply, decide: actions.decide.reply, session: actions.session.reply,
 }
 
 const Refused = z.looseObject({ refused: z.string().optional(), reason: z.string().optional(), code: z.string().optional(), message: z.string().optional() })

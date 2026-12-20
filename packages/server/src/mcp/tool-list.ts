@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 const ActionSchema = z.looseObject({ type: z.literal('object') })
 export interface Tool { readonly name: ActionName; readonly inputSchema: z.infer<typeof ActionSchema>; readonly [field: string]: unknown }
-export const toolNames = (who: Entered): readonly ActionName[] => Object.values(z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide']).enum).filter((name) => !who.only_reads || actions[name].kind === 'reads')
+export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] => Object.values(z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session']).enum).filter((name) => (name !== 'session' || doors.types.has('deck')) && (!who.only_reads || actions[name].kind === 'reads'))
 
 function editsInWords(doors: Doors): string {
   const each = [...doors.types].map(([name, type]) => `${name}: ${commonEdits(type).map((e) => `${e.does}: ${JSON.stringify(e.example)}`).join('; ')}`)
@@ -16,7 +16,7 @@ function editsInWords(doors: Doors): string {
 }
 export function toolList(doors: Doors, who: Entered): readonly Tool[] {
   const view = doors.inChat === undefined ? undefined : addressOfView(doors.inChat)
-  return toolNames(who).flatMap((name) => {
+  return toolNames(who, doors).flatMap((name) => {
     const words = toolWords[name], action = actions[name], isRead = action.kind === 'reads'
     if (words === undefined) return []
     return [{
