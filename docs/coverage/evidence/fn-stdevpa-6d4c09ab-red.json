@@ -1,0 +1,11 @@
+{
+  "id": "FN-STDEVPA",
+  "kind": "red",
+  "build": "6d4c09abda81d5b47cc62a786ca0de612b9d586b",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-spread.test.ts packages/checks/src/server/spread-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares STDEVPA with exact rational samples [cap:FN-STDEVPA]",
+  "expected": "STDEVPA(1,3,5): expected null to be type of 'number'",
+  "actual": "AssertionError: STDEVPA(1,3,5): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+  "title": "N05 compares STDEVPA with exact rational samples [cap:FN-STDEVPA]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-14",
+  "kind": "red",
+  "build": "e88cf1c294d7c25ea686a166108691b15a4d7539",
+  "run": "pnpm exec vitest run packages/table/src/read/outline.test.ts --maxWorkers=1",
+  "fixture": "A01 moves a subtree across parents without changing sibling order or row data [cap:RT-14]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/outline.test.ts",
+  "title": "A01 moves a subtree across parents without changing sibling order or row data [cap:RT-14]"
+}

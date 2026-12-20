@@ -1,0 +1,11 @@
+{
+  "id": "RT-56",
+  "kind": "red",
+  "build": "114fe8f86b9a3beb69c42bd8134080b78cbf8655",
+  "run": "pnpm exec vitest run packages/table/src/read/workflow.test.ts --maxWorkers=1",
+  "fixture": "E03 emits only for the net committed transition into a watched value [cap:RT-56]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/workflow.test.ts",
+  "title": "E03 emits only for the net committed transition into a watched value [cap:RT-56]"
+}

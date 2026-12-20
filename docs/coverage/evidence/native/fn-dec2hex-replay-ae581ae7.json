@@ -1,0 +1,14 @@
+{
+  "id": "FN-DEC2HEX",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-dec2hex-cases-replay-ae581ae7.json",
+  "digest": "2c97c2979e36b836ab4dc79dab01ecd9f0cf8dfb4e9d10c41cb6f8ba72b8e496"
+}

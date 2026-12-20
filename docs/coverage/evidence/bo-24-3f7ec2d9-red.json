@@ -1,0 +1,11 @@
+{
+  "id": "BO-24",
+  "kind": "red",
+  "build": "3f7ec2d9ff5152edf4d430a4ccb64d0eedf77c7b",
+  "run": "pnpm exec vitest run packages/board/src/layout/matrix.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens a native plot using just its selected fields and shared chart model [cap:BO-24]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/matrix.test.ts",
+  "title": "A02 reopens a native plot using just its selected fields and shared chart model [cap:BO-24]"
+}

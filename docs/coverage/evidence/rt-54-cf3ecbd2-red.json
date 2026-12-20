@@ -1,0 +1,11 @@
+{
+  "id": "RT-54",
+  "kind": "red",
+  "build": "cf3ecbd250863580e4422d420fc5f3131611b5cd",
+  "run": "pnpm exec vitest run packages/table/src/read/sync.test.ts --maxWorkers=1",
+  "fixture": "T01 reports conflicting sources, field provenance and duplicate external keys [cap:RT-54]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/sync.test.ts",
+  "title": "T01 reports conflicting sources, field provenance and duplicate external keys [cap:RT-54]"
+}

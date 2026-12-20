@@ -1,0 +1,11 @@
+{
+  "id": "TC09",
+  "kind": "red",
+  "build": "925bbe0343e024276325b97ec736c2684bec83eb",
+  "run": ".local/evidence/TC09-red.log",
+  "fixture": "H14 positions area layers against the same target after reordering and reversing the axis [cap:TC09]",
+  "expected": "expected [ …(2) ] to include '100% on the value axis represents 100'",
+  "actual": "AssertionError: expected [ …(2) ] to include '100% on the value axis represents 100'",
+  "file": "packages/checks/src/charts/area-base.test.ts",
+  "title": "H14 positions area layers against the same target after reordering and reversing the axis [cap:TC09]"
+}

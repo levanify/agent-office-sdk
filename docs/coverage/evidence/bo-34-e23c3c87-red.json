@@ -1,0 +1,11 @@
+{
+  "id": "BO-34",
+  "kind": "red",
+  "build": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
+  "run": "pnpm exec vitest run packages/board/src/layout/interaction.test.ts --maxWorkers=1",
+  "fixture": "R01 follows core presence until local pan and projects the remote pointer locally [cap:BO-26] [cap:BO-34]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/layout/interaction.test.ts",
+  "title": "R01 follows core presence until local pan and projects the remote pointer locally [cap:BO-26] [cap:BO-34]"
+}

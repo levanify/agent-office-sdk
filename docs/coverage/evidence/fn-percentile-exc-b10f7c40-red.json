@@ -1,0 +1,11 @@
+{
+  "id": "FN-PERCENTILE_EXC",
+  "kind": "red",
+  "build": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares PERCENTILE.EXC with independent ordered positions [cap:FN-PERCENTILE_EXC]",
+  "expected": "PERCENTILE.EXC({5,1,2,11,19,-4,9},0.125): expected null to be -4 // Object.is equality",
+  "actual": "AssertionError: PERCENTILE.EXC({5,1,2,11,19,-4,9},0.125): expected null to be -4 // Object.is equality",
+  "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+  "title": "N05 compares PERCENTILE.EXC with independent ordered positions [cap:FN-PERCENTILE_EXC]"
+}

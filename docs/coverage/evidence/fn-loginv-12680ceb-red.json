@@ -1,0 +1,11 @@
+{
+  "id": "FN-LOGINV",
+  "kind": "red",
+  "build": "12680ceb3cec1a4f191d5a1ee83b6effd123b3f1",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/statistical-transforms.test.ts packages/checks/src/server/transforms-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares LOGINV with independent statistical values [cap:FN-LOGINV]",
+  "expected": "LOGINV(1e-100,2,3): expected null to be type of 'number'",
+  "actual": "AssertionError: LOGINV(1e-100,2,3): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/statistical-transforms.test.ts",
+  "title": "N05 compares LOGINV with independent statistical values [cap:FN-LOGINV]"
+}

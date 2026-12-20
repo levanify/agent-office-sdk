@@ -1,0 +1,14 @@
+{
+  "id": "FN-DECIMAL",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "13 matched",
+  "actual": "13 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-decimal-cases-replay-ae581ae7.json",
+  "digest": "d8a262da0f09f82b4e45b8a3bd07617a619959a20b90700225fcc4dc17e3037b"
+}

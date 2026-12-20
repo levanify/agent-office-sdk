@@ -1,0 +1,11 @@
+{
+  "id": "DO-20",
+  "kind": "red",
+  "build": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+  "run": ".local/evidence/D2-sections-red.log",
+  "fixture": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/layout/unequal-columns.test.ts",
+  "title": "W04 refuses to discard unequal column widths on a spacing-only request [cap:DO-20]"
+}

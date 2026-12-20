@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-SHAPE",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-round-trip.test.ts --maxWorkers=1",
+  "fixture": "D04 persists a leap day milestone in a native timeline [cap:CMD-DECK-ADD-SHAPE]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to have property \"recorded\"",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to have property \"recorded\"",
+  "file": "packages/checks/src/charts/host-round-trip.test.ts",
+  "title": "D04 persists a leap day milestone in a native timeline [cap:CMD-DECK-ADD-SHAPE]"
+}

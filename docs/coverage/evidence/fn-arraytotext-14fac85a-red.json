@@ -1,0 +1,11 @@
+{
+  "id": "FN-ARRAYTOTEXT",
+  "kind": "red",
+  "build": "14fac85a9bb25f6e53154e688a8f55e57fceded4",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/typed-text.test.ts packages/checks/src/server/render-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 renders ARRAYTOTEXT preserving shape and strict formula syntax [cap:FN-ARRAYTOTEXT]",
+  "expected": "ARRAYTOTEXT({TRUE,FALSE}): expected null to be 'TRUE, FALSE' // Object.is equality",
+  "actual": "AssertionError: ARRAYTOTEXT({TRUE,FALSE}): expected null to be 'TRUE, FALSE' // Object.is equality",
+  "file": "packages/sheet/src/calculator/typed-text.test.ts",
+  "title": "N05 renders ARRAYTOTEXT preserving shape and strict formula syntax [cap:FN-ARRAYTOTEXT]"
+}

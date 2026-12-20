@@ -1,0 +1,11 @@
+{
+  "id": "RT-53",
+  "kind": "red",
+  "build": "cf3ecbd250863580e4422d420fc5f3131611b5cd",
+  "run": "pnpm exec vitest run packages/table/src/read/sync.test.ts --maxWorkers=1",
+  "fixture": "A01 merges disjoint changes and avoids an echo on remote acknowledgement [cap:RT-53]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/sync.test.ts",
+  "title": "A01 merges disjoint changes and avoids an echo on remote acknowledgement [cap:RT-53]"
+}

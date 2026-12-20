@@ -1,0 +1,11 @@
+{
+  "id": "FN-PROB",
+  "kind": "red",
+  "build": "03d07ada58cf62202f77eb1701c87c8ee8643e60",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/discrete-probability.test.ts packages/checks/src/server/prob-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares PROB with enumerated point and interval frequencies [cap:FN-PROB]",
+  "expected": "PROB({2,2,5},{0.125,0.5,0.375}): expected null to be type of 'number'",
+  "actual": "AssertionError: PROB({2,2,5},{0.125,0.5,0.375}): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+  "title": "N05 compares PROB with enumerated point and interval frequencies [cap:FN-PROB]"
+}

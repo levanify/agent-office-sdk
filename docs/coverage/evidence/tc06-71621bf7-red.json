@@ -1,0 +1,11 @@
+{
+  "id": "TC06",
+  "kind": "red",
+  "build": "71621bf725f24bbdfab16e83786578500060ea74",
+  "run": ".local/evidence/TC06-red.log",
+  "fixture": "D12 orders unit Mekko widths and folds weighted heights into Other through undo and redo [cap:TC06]",
+  "expected": "expected +0 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+  "file": "packages/checks/src/beside-chat/mekko-order.test.ts",
+  "title": "D12 orders unit Mekko widths and folds weighted heights into Other through undo and redo [cap:TC06]"
+}

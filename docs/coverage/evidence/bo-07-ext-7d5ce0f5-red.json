@@ -1,0 +1,11 @@
+{
+  "id": "BO-07-EXT",
+  "kind": "red",
+  "build": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
+  "run": "pnpm exec vitest run packages/board/src/file/templates.test.ts --maxWorkers=1",
+  "fixture": "A07 publishes once to a local library and instantiates isolated searchable templates [cap:BO-07-EXT]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/file/templates.test.ts",
+  "title": "A07 publishes once to a local library and instantiates isolated searchable templates [cap:BO-07-EXT]"
+}

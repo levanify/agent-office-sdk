@@ -1,0 +1,11 @@
+{
+  "id": "RT-46",
+  "kind": "red",
+  "build": "e992af8a4dcfa248fdd7e138ec5d7c612962e753",
+  "run": "pnpm exec vitest run packages/table/src/read/access.test.ts --maxWorkers=1",
+  "fixture": "A06 filters linked records before aggregation, predicates and CSV after reopen [cap:RT-46]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/access.test.ts",
+  "title": "A06 filters linked records before aggregation, predicates and CSV after reopen [cap:RT-46]"
+}

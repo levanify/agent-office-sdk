@@ -1,0 +1,11 @@
+{
+  "id": "DO-11",
+  "kind": "red",
+  "build": "a4cec3a924349807ec98eacf9d2cc6b2b1eafcf3",
+  "run": ".local/evidence/D1-edits-red.log",
+  "fixture": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/heading-inheritance.test.ts",
+  "title": "W01 refuses a blank style rename and keeps the named heading and earlier text unchanged [cap:DO-11]"
+}

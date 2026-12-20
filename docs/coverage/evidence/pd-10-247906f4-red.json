@@ -1,0 +1,11 @@
+{
+  "id": "PD-10",
+  "kind": "red",
+  "build": "247906f46021b8f65f86135f28d90f8392b8fad0",
+  "run": ".local/evidence/PD-10-search-red.log",
+  "fixture": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]",
+  "expected": "expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]",
+  "actual": "AssertionError: expected undefined to deeply equal [ [ 6, 24 ], [ +0, 36 ], …(2) ]",
+  "file": "packages/pdf/src/file/wrapped-rows.test.ts",
+  "title": "L09 keeps search inside logical PDF lines after empty rows and several wraps [cap:PD-10]"
+}

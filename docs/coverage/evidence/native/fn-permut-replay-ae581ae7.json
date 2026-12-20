@@ -1,0 +1,14 @@
+{
+  "id": "FN-PERMUT",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "counts",
+  "expected": "61 matched",
+  "actual": "61 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-permut-cases-replay-ae581ae7.json",
+  "digest": "f670fd648dce42b5f53a06adc69ae785730b76290ebe051cd2c553ded36f9dea"
+}

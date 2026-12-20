@@ -1,0 +1,11 @@
+{
+  "id": "DO-15",
+  "kind": "red",
+  "build": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+  "run": ".local/evidence/D1-edits-red.log",
+  "fixture": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/contents-destinations.test.ts",
+  "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:DO-15]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-61",
+  "kind": "red",
+  "build": "f3553f76d800ede3df6dca2af937d21efaea65b4",
+  "run": "pnpm exec vitest run packages/table/src/read/effects.test.ts --maxWorkers=1",
+  "fixture": "A01 applies a bounded reviewed transformation once and restores the field on undo [cap:RT-61]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/effects.test.ts",
+  "title": "A01 applies a bounded reviewed transformation once and restores the field on undo [cap:RT-61]"
+}

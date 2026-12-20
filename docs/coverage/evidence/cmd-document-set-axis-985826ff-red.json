@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-AXIS",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-round-trip.test.ts --maxWorkers=1",
+  "fixture": "H09 preserves the raw target behind percentage labels in all three Office hosts [cap:TC02] [cap:CMD-DECK-SET-AXIS] [cap:CMD-SPREADSHEET-SET-AXIS] [cap:CMD-DOCUMENT-SET-AXIS]",
+  "expected": "expected [] to include '100% on the value axis represents 100'",
+  "actual": "AssertionError: expected [] to include '100% on the value axis represents 100'",
+  "file": "packages/checks/src/charts/host-round-trip.test.ts",
+  "title": "H09 preserves the raw target behind percentage labels in all three Office hosts [cap:TC02] [cap:CMD-DECK-SET-AXIS] [cap:CMD-SPREADSHEET-SET-AXIS] [cap:CMD-DOCUMENT-SET-AXIS]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "FN-BITOR",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "bits",
+  "expected": "19 matched",
+  "actual": "19 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bitor-cases-replay-ae581ae7.json",
+  "digest": "0b0e71f769160f936364b0dbf5b33139bdac0a111ccbea0a3fb21b8f3749c6af"
+}

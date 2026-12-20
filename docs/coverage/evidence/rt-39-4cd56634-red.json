@@ -1,0 +1,11 @@
+{
+  "id": "RT-39",
+  "kind": "red",
+  "build": "4cd5663410feebdf74c0473952ee5037229e9c75",
+  "run": "pnpm exec vitest run packages/table/src/read/grid.test.ts --maxWorkers=1",
+  "fixture": "R01 separates record detail order from another open grid [cap:RT-39] [cap:RT-19]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/grid.test.ts",
+  "title": "R01 separates record detail order from another open grid [cap:RT-39] [cap:RT-19]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-29-EXT",
+  "kind": "red",
+  "build": "38a4da457cde370fa6420cb7c61f1bca55625486",
+  "run": "pnpm exec vitest run packages/table/src/read/typed-questions.test.ts --maxWorkers=1",
+  "fixture": "A09 rejects an unreachable typed flag condition when editing questions [cap:RT-28-EXT] [cap:RT-29-EXT]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to match object { refused: 'invalid' }",
+  "file": "packages/table/src/read/typed-questions.test.ts",
+  "title": "A09 rejects an unreachable typed flag condition when editing questions [cap:RT-28-EXT] [cap:RT-29-EXT]"
+}

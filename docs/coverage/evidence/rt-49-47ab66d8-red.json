@@ -1,0 +1,11 @@
+{
+  "id": "RT-49",
+  "kind": "red",
+  "build": "47ab66d854d3dff96b97e4b35d5616797bcbd3ee",
+  "run": "pnpm exec vitest run packages/table/src/file/xlsx.test.ts --maxWorkers=1",
+  "fixture": "A01 previews inferred XLSX types and conversion warnings then appends once with undo and redo [cap:RT-49]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/file/xlsx.test.ts",
+  "title": "A01 previews inferred XLSX types and conversion warnings then appends once with undo and redo [cap:RT-49]"
+}

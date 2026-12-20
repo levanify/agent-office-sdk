@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-ADD-MEKKO",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/checks/src/charts/host-round-trip.test.ts --maxWorkers=1",
+  "fixture": "D04 refuses a partially weighted Marimekko and accepts a balanced retry [cap:TC07] [cap:CMD-DECK-ADD-MEKKO]",
+  "expected": "expected { recorded: { …(6) }, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { recorded: { …(6) }, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/checks/src/charts/host-round-trip.test.ts",
+  "title": "D04 refuses a partially weighted Marimekko and accepts a balanced retry [cap:TC07] [cap:CMD-DECK-ADD-MEKKO]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-DSUM",
+  "kind": "red",
+  "build": "fb9404ec1b0704fdd0c8f402da98f4fcbfe246ee",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/database-records.test.ts packages/checks/src/server/records-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares DSUM with independently selected records [cap:FN-DSUM]",
+  "expected": "DSUM({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Group\";\"Ea\"}): expected null to be type of 'number'",
+  "actual": "AssertionError: DSUM({\"Group\",\"Rank\",\"Value\";\"East\",1,2;\"Eagle\",2,4;\"West\",3,-1;\"West\",4,8;\"North\",5,0;\"East\",6,5;\"West\",7,3;\"South\",8,12},\"value\",{\"Group\";\"Ea\"}): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/database-records.test.ts",
+  "title": "N05 compares DSUM with independently selected records [cap:FN-DSUM]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2228",
+  "kind": "red",
+  "build": "b6b948856990cc4b36a46bb7c6b52a57e5d1e068",
+  "run": "recovery-red",
+  "fixture": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]",
+  "expected": "expected { object: 'shape3', …(4) } to match object { revision: 1, object: 'shape2', …(1) }",
+  "actual": "AssertionError: expected { object: 'shape3', …(4) } to match object { revision: 1, object: 'shape2', …(1) }",
+  "file": "packages/office-addins/src/excel/recovery.test.ts",
+  "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]"
+}

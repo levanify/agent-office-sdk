@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2230",
+  "kind": "red",
+  "build": "30f37ca3728138c215d507bf44ae50597673b938",
+  "run": "revert-red",
+  "fixture": "L04 omits local role headings from a revert and never reads worksheet cells [cap:EXCEL-REVERT] [cap:HOST-2230]",
+  "expected": "expected { Object (tenant, deck, ...) } to deeply equal { operation: 'excel.revert', …(9) }",
+  "actual": "AssertionError: expected { Object (tenant, deck, ...) } to deeply equal { operation: 'excel.revert', …(9) }",
+  "file": "packages/office-addins/src/excel/revert.test.ts",
+  "title": "L04 omits local role headings from a revert and never reads worksheet cells [cap:EXCEL-REVERT] [cap:HOST-2230]"
+}

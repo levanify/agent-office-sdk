@@ -1,0 +1,11 @@
+{
+  "id": "BO-05",
+  "kind": "red",
+  "build": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
+  "run": "pnpm exec vitest run packages/board/src/file/templates.test.ts --maxWorkers=1",
+  "fixture": "A01 selects by sibling stack before and after reordering nested frames [cap:BO-05]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/file/templates.test.ts",
+  "title": "A01 selects by sibling stack before and after reordering nested frames [cap:BO-05]"
+}

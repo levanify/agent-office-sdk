@@ -1,0 +1,11 @@
+{
+  "id": "RT-36",
+  "kind": "red",
+  "build": "fe4b707c0b37ea27095e8f019d2fdecebd9f5c25",
+  "run": "pnpm exec vitest run packages/table/src/read/dashboard.test.ts --maxWorkers=1",
+  "fixture": "F09 reconciles permitted duration bars and metric at one revision [cap:RT-35] [cap:RT-36]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/dashboard.test.ts",
+  "title": "F09 reconciles permitted duration bars and metric at one revision [cap:RT-35] [cap:RT-36]"
+}

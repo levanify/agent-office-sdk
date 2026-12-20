@@ -1,0 +1,11 @@
+{
+  "id": "TC04",
+  "kind": "red",
+  "build": "cef5ce70d301c41f98eaf296ea7aa7da21add23d",
+  "run": ".local/evidence/TC04-red.log",
+  "fixture": "H07 refuses invalid bridge line styles atomically and distinguishes other chart kinds [cap:TC04]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "file": "packages/checks/src/charts/bridge-connectors.test.ts",
+  "title": "H07 refuses invalid bridge line styles atomically and distinguishes other chart kinds [cap:TC04]"
+}

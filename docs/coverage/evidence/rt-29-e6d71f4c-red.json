@@ -1,0 +1,11 @@
+{
+  "id": "RT-29",
+  "kind": "red",
+  "build": "e6d71f4c36c326db20db4b52709b4ddd21a2df86",
+  "run": "pnpm exec vitest run packages/table/src/read/forms.test.ts --maxWorkers=1",
+  "fixture": "A02 previews the same visible questions after reopen and accepts the hidden branch [cap:RT-28] [cap:RT-29]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/forms.test.ts",
+  "title": "A02 previews the same visible questions after reopen and accepts the hidden branch [cap:RT-28] [cap:RT-29]"
+}

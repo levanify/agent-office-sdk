@@ -1,0 +1,11 @@
+{
+  "id": "RT-60",
+  "kind": "red",
+  "build": "7fbddfaf300fd683be96b071bac7ff778b6e7406",
+  "run": "pnpm exec vitest run packages/table/src/read/workflow-scope.test.ts --maxWorkers=1",
+  "fixture": "A06 refuses retained webhook effects after switching tables with the same record IDs [cap:RT-55] [cap:RT-58] [cap:RT-60]",
+  "expected": "expected { node: 'go', action: 'mark', …(2) } to match object { refused: 'not_allowed' }",
+  "actual": "AssertionError: expected { node: 'go', action: 'mark', …(2) } to match object { refused: 'not_allowed' }",
+  "file": "packages/table/src/read/workflow-scope.test.ts",
+  "title": "A06 refuses retained webhook effects after switching tables with the same record IDs [cap:RT-55] [cap:RT-58] [cap:RT-60]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-12",
+  "kind": "red",
+  "build": "65a69af9eeab38161c0f790742deae2f89c0138a",
+  "run": ".local/evidence/D1-edits-red.log",
+  "fixture": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/layout/list-continuation.test.ts",
+  "title": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]"
+}

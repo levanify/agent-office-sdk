@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-REFRESH",
+  "kind": "red",
+  "build": "30f37ca3728138c215d507bf44ae50597673b938",
+  "run": "revert-red",
+  "fixture": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]",
+  "expected": "expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+  "actual": "AssertionError: expected { discover: [Function discover], …(3) } to match object { refused: 'not_allowed' }",
+  "file": "packages/office-addins/src/excel/revert.test.ts",
+  "title": "L04 denies approval after losing a destination during publication review [cap:EXCEL-PUBLISH] [cap:EXCEL-REFRESH]"
+}

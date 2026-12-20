@@ -1,0 +1,11 @@
+{
+  "id": "BO-27",
+  "kind": "red",
+  "build": "2c87e7ec7c1588133031d698e3884c3c41b5140a",
+  "run": "pnpm exec vitest run packages/board/src/read/discussions.test.ts --maxWorkers=1",
+  "fixture": "A01 follows a local comment through parent motion, replies and reversible resolution [cap:BO-27]",
+  "expected": "expected undefined to be 'commenter' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'commenter' // Object.is equality",
+  "file": "packages/board/src/read/discussions.test.ts",
+  "title": "A01 follows a local comment through parent motion, replies and reversible resolution [cap:BO-27]"
+}

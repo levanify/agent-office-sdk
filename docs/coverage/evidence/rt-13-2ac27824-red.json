@@ -1,0 +1,11 @@
+{
+  "id": "RT-13",
+  "kind": "red",
+  "build": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+  "run": "pnpm exec vitest run packages/table/src/read/relations.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens ordered links and rebuilds reverse membership without copying rows [cap:RT-12] [cap:RT-13]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/relations.test.ts",
+  "title": "A02 reopens ordered links and rebuilds reverse membership without copying rows [cap:RT-12] [cap:RT-13]"
+}

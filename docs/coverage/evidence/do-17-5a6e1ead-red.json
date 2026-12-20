@@ -1,0 +1,11 @@
+{
+  "id": "DO-17",
+  "kind": "red",
+  "build": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+  "run": ".local/evidence/D2-sections-red.log",
+  "fixture": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/layout/print-area.test.ts",
+  "title": "W05 refuses a paper size that pushes an imported fixed column outside the print area by one twip [cap:DO-17]"
+}

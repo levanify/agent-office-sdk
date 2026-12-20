@@ -1,0 +1,11 @@
+{
+  "id": "DO-09",
+  "kind": "red",
+  "build": "592427014d83a3d12b95642184914567f522d94c",
+  "run": ".local/evidence/DO-09-red.log",
+  "fixture": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]",
+  "expected": "expected [] to deeply equal [ 'M80 20V40' ]",
+  "actual": "AssertionError: expected [] to deeply equal [ 'M80 20V40' ]",
+  "file": "packages/doc/src/layout/paragraph-tabs.test.ts",
+  "title": "W04 paints an imported bar relative to the paragraph column without moving the following text [cap:DO-09]"
+}

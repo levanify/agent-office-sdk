@@ -1,0 +1,11 @@
+{
+  "id": "RT-28",
+  "kind": "red",
+  "build": "e6d71f4c36c326db20db4b52709b4ddd21a2df86",
+  "run": "pnpm exec vitest run packages/table/src/read/forms.test.ts --maxWorkers=1",
+  "fixture": "A01 submits a versioned form through core and undoes just its record [cap:RT-28]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/forms.test.ts",
+  "title": "A01 submits a versioned form through core and undoes just its record [cap:RT-28]"
+}

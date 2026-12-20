@@ -1,0 +1,11 @@
+{
+  "id": "BO-07",
+  "kind": "red",
+  "build": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
+  "run": "pnpm exec vitest run packages/board/src/file/templates.test.ts --maxWorkers=1",
+  "fixture": "A02 remaps frame parents and connector identities in a detached editable copy [cap:BO-07]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/file/templates.test.ts",
+  "title": "A02 remaps frame parents and connector identities in a detached editable copy [cap:BO-07]"
+}

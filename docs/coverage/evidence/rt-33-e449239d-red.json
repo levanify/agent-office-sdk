@@ -1,0 +1,11 @@
+{
+  "id": "RT-33",
+  "kind": "red",
+  "build": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
+  "run": "pnpm exec vitest run packages/table/src/read/views.test.ts --maxWorkers=1",
+  "fixture": "F09 reconciles grouped elapsed seconds beyond one day and separates null from false [cap:RT-33] [cap:RT-10]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "file": "packages/table/src/read/views.test.ts",
+  "title": "F09 reconciles grouped elapsed seconds beyond one day and separates null from false [cap:RT-33] [cap:RT-10]"
+}

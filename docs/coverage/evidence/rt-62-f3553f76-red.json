@@ -1,0 +1,11 @@
+{
+  "id": "RT-62",
+  "kind": "red",
+  "build": "f3553f76d800ede3df6dca2af937d21efaea65b4",
+  "run": "pnpm exec vitest run packages/table/src/read/effects.test.ts --maxWorkers=1",
+  "fixture": "A07 reconciles a lost HTTP reply with the original destination receipt after timeout [cap:RT-62]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/effects.test.ts",
+  "title": "A07 reconciles a lost HTTP reply with the original destination receipt after timeout [cap:RT-62]"
+}

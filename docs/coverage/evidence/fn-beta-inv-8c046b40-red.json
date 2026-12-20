@@ -1,0 +1,11 @@
+{
+  "id": "FN-BETA_INV",
+  "kind": "red",
+  "build": "8c046b40cf03de961add25397adbcb79f0d132fa",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-quantiles.test.ts packages/checks/src/server/betaq-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares BETA.INV with polynomial roots and analytic quantiles [cap:FN-BETA_INV]",
+  "expected": "BETA.INV(0.6875,2,3): expected null to be type of 'number'",
+  "actual": "AssertionError: BETA.INV(0.6875,2,3): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+  "title": "N05 compares BETA.INV with polynomial roots and analytic quantiles [cap:FN-BETA_INV]"
+}

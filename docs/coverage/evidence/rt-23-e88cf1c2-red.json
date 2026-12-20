@@ -1,0 +1,11 @@
+{
+  "id": "RT-23",
+  "kind": "red",
+  "build": "e88cf1c294d7c25ea686a166108691b15a4d7539",
+  "run": "pnpm exec vitest run packages/table/src/read/outline.test.ts --maxWorkers=1",
+  "fixture": "A02 persists nested expansion choices while moving a collapsed parent [cap:RT-23] [cap:RT-14]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/outline.test.ts",
+  "title": "A02 persists nested expansion choices while moving a collapsed parent [cap:RT-23] [cap:RT-14]"
+}

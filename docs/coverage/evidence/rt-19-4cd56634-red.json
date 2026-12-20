@@ -1,0 +1,11 @@
+{
+  "id": "RT-19",
+  "kind": "red",
+  "build": "4cd5663410feebdf74c0473952ee5037229e9c75",
+  "run": "pnpm exec vitest run packages/table/src/read/grid.test.ts --maxWorkers=1",
+  "fixture": "T01 edits an anchored row among two thousand records without changing the grid viewport [cap:RT-19]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/grid.test.ts",
+  "title": "T01 edits an anchored row among two thousand records without changing the grid viewport [cap:RT-19]"
+}

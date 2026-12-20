@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "kind": "native",
+  "run": "SDK replay of moved-note",
+  "fixture": "moved-note",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "provider": "Local SDK workbook saved by Excel",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Reopened the original Excel-saved workbook and checked B3.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-ae581ae7.json",
+  "digest": "7cbab5db6e477ac62ba6e91720bf0504789561236bdf39f28a44ee5979d1e4c7"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-CONFIDENCE_T",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/analytical-identities.test.ts --maxWorkers=1",
+  "fixture": "N05 matches one degree Student quartiles to the Cauchy distribution [cap:FN-CONFIDENCE_T] [cap:FN-TINV] [cap:FN-T_INV] [cap:FN-T_INV_2T]",
+  "expected": "expected [ null, null, null, null ] to deeply equal [ NumberCloseTo{…}, …(3) ]",
+  "actual": "AssertionError: expected [ null, null, null, null ] to deeply equal [ NumberCloseTo{…}, …(3) ]",
+  "file": "packages/sheet/src/calculator/analytical-identities.test.ts",
+  "title": "N05 matches one degree Student quartiles to the Cauchy distribution [cap:FN-CONFIDENCE_T] [cap:FN-TINV] [cap:FN-T_INV] [cap:FN-T_INV_2T]"
+}

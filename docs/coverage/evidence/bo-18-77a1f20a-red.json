@@ -1,0 +1,11 @@
+{
+  "id": "BO-18",
+  "kind": "red",
+  "build": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
+  "run": "pnpm exec vitest run packages/board/src/read/embedded.test.ts --maxWorkers=1",
+  "fixture": "A06 intersects board and child permission on every card action [cap:BO-18] [cap:BO-28]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/read/embedded.test.ts",
+  "title": "A06 intersects board and child permission on every card action [cap:BO-18] [cap:BO-28]"
+}

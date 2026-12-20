@@ -1,0 +1,11 @@
+{
+  "id": "BO-16",
+  "kind": "red",
+  "build": "66c8da7682ba2caa9c85c3c8c4eac8c40b7060e3",
+  "run": "pnpm exec vitest run packages/board/src/file/diagram.test.ts --maxWorkers=1",
+  "fixture": "A01 orders directed messages down lifelines and undoes a complete diagram [cap:BO-16]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/file/diagram.test.ts",
+  "title": "A01 orders directed messages down lifelines and undoes a complete diagram [cap:BO-16]"
+}

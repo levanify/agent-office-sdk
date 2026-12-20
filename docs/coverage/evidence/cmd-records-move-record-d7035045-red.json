@@ -1,0 +1,11 @@
+{
+  "id": "CMD-RECORDS-MOVE-RECORD",
+  "kind": "red",
+  "build": "d7035045223e1050d1da0d1dedf959ec4a3a01c9",
+  "run": "pnpm exec vitest run packages/checks/src/engines/board-record-edits.test.ts --maxWorkers=1",
+  "fixture": "A02 guards, saves, reopens and reverses records moveRecord [cap:CMD-RECORDS-MOVE-RECORD]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/checks/src/engines/board-record-edits.test.ts",
+  "title": "A02 guards, saves, reopens and reverses records moveRecord [cap:CMD-RECORDS-MOVE-RECORD]"
+}

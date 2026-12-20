@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-CONTENTS",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/doc/src/read/command-guards.test.ts --maxWorkers=1",
+  "fixture": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:CMD-DOCUMENT-UPDATE-CONTENTS]",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/command-guards.test.ts",
+  "title": "W06 refuses a refresh that would erase unrelated words after the last field end [cap:CMD-DOCUMENT-UPDATE-CONTENTS]"
+}

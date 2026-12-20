@@ -1,0 +1,11 @@
+{
+  "id": "PD-07",
+  "kind": "red",
+  "build": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+  "run": ".local/evidence/PD-07-red.log",
+  "fixture": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]",
+  "expected": "expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
+  "actual": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ '#0000FF', '#FF0000' ]",
+  "file": "packages/pdf/src/file/layer-visibility.test.ts",
+  "title": "L09 shows the selected screen layer in previews and honors independent print visibility [cap:PD-07]"
+}

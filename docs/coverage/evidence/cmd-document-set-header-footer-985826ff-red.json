@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/doc/src/read/command-guards.test.ts --maxWorkers=1",
+  "fixture": "W04 retains a decimal tab stop in a header [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 2 }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 2 }",
+  "file": "packages/doc/src/read/command-guards.test.ts",
+  "title": "W04 retains a decimal tab stop in a header [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}
