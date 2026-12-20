@@ -35,7 +35,7 @@ export interface Tasks {
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks & { readonly faults: readonly Fault[] }>
   readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
-  readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
+  readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role; readonly image?: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined } | undefined }, Picture>
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
   readonly goBack: Task<{ readonly of: Paper; readonly edits: readonly StoredEdit[]; readonly startsFrom: readonly unknown[]; readonly settle: SettleContext }, Recorded>
@@ -50,6 +50,7 @@ export interface Workshop {
   readonly close: () => Promise<void>
 }
 export interface Painter {
+  readonly still?: (pages: Pages, index: number, image: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined }) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
@@ -106,10 +107,10 @@ export class Workbench {
       const made = await this.#painter?.pdf(pages, of.title) ?? noPictures()
       return isRefusal(made) ? made : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
     },
-    picture: async ({ of, place, index, role }) => {
+    picture: async ({ of, place, index, role, image }) => {
       const file = this.#opened(of), shown = await this.#asSeenBy(of, role), pages = shown.pages(place, of.title)
       if (isRefusal(pages)) return pages
-      const made = await this.#painter?.picture(pages, index) ?? noPictures()
+      const made = image === undefined ? await this.#painter?.picture(pages, index) ?? noPictures() : await this.#painter?.still?.(pages, index, image) ?? refuse('unsupported', 'This renderer does not offer custom image exports')
       if (isRefusal(made)) return made
       const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
       return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()), links: file.linksShown(role, place) }

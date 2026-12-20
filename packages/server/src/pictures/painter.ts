@@ -6,6 +6,7 @@ import type { DrawnForChat } from './page-for-chat.ts'
 import { pagesToPdf } from './pages-to-pdf.ts'
 
 interface PicturePainter {
+  readonly still: (pages: Pages, index: number, image: { readonly format: 'png' | 'jpeg'; readonly width: number | undefined }) => Promise<Drawn | Refusal>
   readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<Drawn | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<Drawn | Refusal>
@@ -26,6 +27,15 @@ export async function picturePainter(fontFolder: URL): Promise<PicturePainter> {
   const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), drawing = await import('./page-to-png.ts').catch(withoutCanvas), cutting = drawing === undefined ? undefined : await import('./cut-picture.ts'), chat = drawing === undefined ? undefined : await import('./page-for-chat.ts')
   return {
     ...(drawing === undefined || cutting === undefined ? {} : { cut: (bytes: Uint8Array, cut: Cut) => cutting.cutPicture(bytes, cut, fonts) }),
+    still: async (pages, index, { format, width }) => {
+      if (drawing === undefined) return noPictures()
+      const page = pages.page(index)
+      if (page === undefined) return refuse('invalid', 'Choose a page to export')
+      const scale = width === undefined ? sharpness : width / page.width
+      if (!Number.isFinite(scale) || scale <= 0 || page.height * scale > 16000 || page.width * page.height * scale * scale > drawing.pixelBudget) return refuse('invalid', 'Choose a smaller picture or a smaller part of this page')
+      const made = await drawing.pageImage(pages, index, scale, fonts, format)
+      return made ?? noPictures()
+    },
     picture: async (pages, index) => {
       if (drawing === undefined) return noPictures()
       const made = await drawing.pageToPng(pages, index, sharpness, fonts)

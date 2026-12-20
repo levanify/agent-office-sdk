@@ -7,7 +7,7 @@ import { startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
-interface Wanted { readonly format: DownloadFormat; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly place?: string }
+interface Wanted { readonly encoding?: 'jpeg' | 'png'; readonly width?: number; readonly format: DownloadFormat; readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly place?: string }
 interface Asked { readonly wanted: Wanted; readonly ready: DownloadReady; readonly skipped: readonly string[]; readonly start: number }
 const titleOf = ({ notCurrent, notCheckable, notExact }: DownloadReady): string => notCurrent.length > 0 ? 'Some numbers in it are not current' : notCheckable > 0 ? 'Some numbers in it could not be checked' : notExact.length > 0 ? 'Some of it looks different in this file' : 'Before you download'
 const inWords = ({ state, lastKnown, now, formulaRemoved }: DownloadReady['notCurrent'][number]): string =>
@@ -43,6 +43,9 @@ export function Downloads({ id, kind, full, uploaded, place }: { readonly id: st
     { says: fileFormats[kind].office, icon: fileFormats[kind].icon, onPress: () => { get({ format: 'office' }) } },
     ...kind === 'spreadsheet' ? [{ says: 'Excel file with numbers instead of formulas', onPress: () => { get({ format: 'office', numbersOnly: true }) } }] : [],
     { says: 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
+    ...kind === 'deck' && place !== undefined ? (['png', 'jpeg'] as const).flatMap((format) => [960, 1920].map((width) => ({
+      says: 'This slide as ' + format.toUpperCase() + ' · ' + width + ' px', onPress: () => { get({ format: 'png', encoding: format, width, place }) },
+    }))) : [],
     ...fileFormats[kind].csv ? [{ says: 'This sheet as CSV', onPress: () => { get({ format: 'csv', ...(place === undefined ? {} : { place: sheetOf(place) }) }) } }] : [],
     ...full && uploaded ? [{ says: 'The file as it was uploaded', lineAbove: true, onPress: () => { get({ format: 'original' }) } }] : [],
   ]

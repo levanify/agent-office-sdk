@@ -17,7 +17,7 @@ import { authorOf } from './edit.ts'
 import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
 
-interface Input { readonly id: string; readonly format: 'office' | 'pdf' | 'png' | 'csv' | 'original'; readonly place?: string | undefined; readonly numbersOnly: boolean; readonly toRefresh: boolean; readonly revision?: number | undefined; readonly draft?: string | undefined; readonly limit: number; readonly after?: string | undefined }
+interface Input { readonly id: string; readonly format: 'office' | 'pdf' | 'png' | 'jpeg' | 'csv' | 'original'; readonly place?: string | undefined; readonly width?: number | undefined; readonly numbersOnly: boolean; readonly toRefresh: boolean; readonly revision?: number | undefined; readonly draft?: string | undefined; readonly limit: number; readonly after?: string | undefined }
 interface Made { readonly bytes: Uint8Array; readonly type: string; readonly name: string; readonly notCurrent: readonly NotCurrent[]; readonly links: readonly PlacedLink[]; readonly revision: number; readonly notExact?: readonly string[] }
 const ofADraft = 'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
 const asUploaded = 'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
@@ -53,8 +53,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const printed = await work.apart('pdf', role, async () => ({ takes: { of: await gather(), place, role }, revision }))
     return isRefusal(printed) ? printed : { ...printed.made, type: 'application/pdf', name: `${title}.${format}`, notCurrent: [], revision: printed.revision }
   }
-  const drawn = await work.apart('picture', role, async () => ({ takes: { of: await gather(), place, index: 0, role }, revision }))
-  return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: 'image/png', name: `${title}.${format}`, notExact: drawn.made.notExact, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
+  const image = format === 'jpeg' || input.width !== undefined ? { format, width: input.width } : undefined
+  const drawn = await work.apart('picture', role, async () => ({ takes: { of: await gather(), place, index: 0, role, image }, revision }))
+  return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: format === 'jpeg' ? 'image/jpeg' : 'image/png', name: `${title}.${format}`, notExact: drawn.made.notExact, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
 }
 interface Inspection { readonly scope: string; readonly expires: number; readonly warnings: readonly Doubt[]; readonly body: Readonly<Record<string, unknown>> }
 const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit: number) => ({
@@ -70,10 +71,11 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
     const { role, row } = opened, older = (input.revision !== undefined && input.revision !== row.revision) || input.format === 'original', no = older ? needs(role, 'editor') : undefined
     if (role === undefined || no !== undefined) return no ?? notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin')
+    if (input.width !== undefined && input.format !== 'png' && input.format !== 'jpeg') return refuse('invalid', 'Set a pixel width only for a PNG or JPEG')
     const notToRefresh = input.toRefresh ? whyNotToRefresh(call, opened, input, branch === 'main' && !older) : undefined
     if (notToRefresh !== undefined) return notToRefresh
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
-    const scope = JSON.stringify([call.who.organisation_id, call.who.session_id, call.who.person_id, role, row.id, row.revision, branch, opened.draft?.revision, input.format, input.place, input.numbersOnly, input.toRefresh, input.revision])
+    const scope = JSON.stringify([call.who.organisation_id, call.who.session_id, call.who.person_id, role, row.id, row.revision, branch, opened.draft?.revision, input.format, input.place, input.width, input.numbersOnly, input.toRefresh, input.revision])
     for (const [key, entry] of inspections) if (entry.expires <= Date.now()) inspections.delete(key)
     if (input.after?.startsWith('review_') === true) {
       const [key = '', offset] = input.after.split(':'), entry = inspections.get(key), start = Number(offset)
