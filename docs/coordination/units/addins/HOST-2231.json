@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "b81188cae5570769cc0238507f0f48c21409163b4969cefe7f3e298a2318e345"
+      "digest": "1c45b4aba0b42859aae226ce63170f299b28388b7b32314f34238c82e8c87d96"
     },
     {
       "path": "packages/office-addins/src/model/source.ts",

@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "b81188cae5570769cc0238507f0f48c21409163b4969cefe7f3e298a2318e345"
+      "digest": "1c45b4aba0b42859aae226ce63170f299b28388b7b32314f34238c82e8c87d96"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/excel/approval.ts",
-      "digest": "14e412e2a5f7845a00140e939a1775929c6e63f41504bc5de1734efab3f040c6"
+      "digest": "b4cc7a844a35744b82a8b28d9a9d56759f0150bb459a791108c057f0d2c4599a"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
@@ -25,6 +25,29 @@
     }
   ],
   "tests": [
+    {
+      "file": "packages/office-addins/src/excel/review.test.ts",
+      "title": "P03 retires both Excel read operations when the same selection is reviewed again [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
+      "digest": "f87548a4fc758c045f47df126e90b5076bee028d178c10d4fc3c4f59486de4ae",
+      "covers": [
+        "behavior",
+        "permissions",
+        "concurrency",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/review.test.ts",
+      "title": "P03 consumes Excel preview access on insertion while preserving the edit receipt [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
+      "digest": "f87548a4fc758c045f47df126e90b5076bee028d178c10d4fc3c4f59486de4ae",
+      "covers": [
+        "behavior",
+        "permissions",
+        "retry",
+        "discover"
+      ]
+    },
     {
       "file": "packages/office-addins/src/model/commands.test.ts",
       "title": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
@@ -49,13 +72,14 @@
     }
   ],
   "results": {
-    "passed": 2,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
     "Ephemeral synthetic authorized host. No external caller, persisted credentials or native Office profile.",
+    "Both Excel read operations closed during an identical reread and after a chart insertion. A second pane retained its own approval and the same request returned the original chart receipt after one write.",
     "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
   ],
   "limitations": [
@@ -81,6 +105,10 @@
     {
       "commit": "e9fa289cf8e50d38de820b5281d510f1e891b134",
       "assertion": "No read discovery or scoped approval."
+    },
+    {
+      "commit": "9bc05d1baf6804c853df516f512fbf0f96db0171",
+      "assertion": "AssertionError: expected [ 'excel.inspectSelection', …(1) ] to deeply equal []"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
