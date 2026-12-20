@@ -1,3 +1,4 @@
+import { pairedExamples } from './paired-examples.data.ts'
 import { integerExamples } from './integer-examples.data.ts'
 import { circularExamples } from './circular-examples.data.ts'
 import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
@@ -212,4 +213,16 @@ it('N05 compares LCM with exact integer reference calculations [cap:FN-LCM]', ()
 
 it('N05 compares MULTINOMIAL with exact integer reference calculations [cap:FN-MULTINOMIAL]', () => {
   for (const [formula, answer] of integerExamples.MULTINOMIAL) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMX2MY2 with independent sums of corresponding entries [cap:FN-SUMX2MY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMX2MY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN-SUMX2PY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMX2PY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-SUMXMY2]', () => {
+  for (const [formula, answer] of pairedExamples.SUMXMY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })

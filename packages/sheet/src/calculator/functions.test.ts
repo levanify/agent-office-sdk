@@ -1,3 +1,4 @@
+import { pairedExamples } from './paired-examples.data.ts'
 import { integerExamples } from './integer-examples.data.ts'
 import { circularExamples } from './circular-examples.data.ts'
 import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
@@ -162,7 +163,7 @@ it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
   for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
 })
 
-const proven = new Set([integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
