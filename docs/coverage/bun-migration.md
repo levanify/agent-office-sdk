@@ -138,3 +138,7 @@ Serve /live only for WebSocket requests from permitted origins or clients with n
 ### V01 and WORK-H4 — static pages on the native listener
 
 Keep the same authorized application extension points, cache lifetimes, content policy, asset and font roots, MIME types, HEAD, partial requests and missing-file behavior. A complete asset advertises byte ranges and a Last-Modified validator. Return the requested bytes and a 206 only when an optional If-Range matches the current modification date. Return the whole representation for a stale validator. Report an unsatisfiable range with 416 and the full size. Keep assets on disk until requested. Use the existing Hono routing and path validation. The server must no longer import the Node listener or ws package. Retain dependencies required transitively by other installed libraries.
+
+### M04 — removing vendor declarations
+
+A server runtime replacement may retire an ambient dependency declaration only when the exact `.d.ts` path and SHA-256 digest are in the protected original inventory, the file is really gone, and the same claim links a changed live implementation, a behavioral test and a verified red receipt. Record each retirement once under retiredDeclarations. Keep deleted paths in the change set and in the ledger. Reject a missing claim, mismatched hash, duplicate retirement, restored file, unchanged replacement or attempt to retire a test or implementation. Continue rejecting a missing original implementation, test, fixture or reference. Do not edit the protected source inventory.
