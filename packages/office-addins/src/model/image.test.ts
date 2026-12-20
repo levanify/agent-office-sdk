@@ -86,10 +86,11 @@ test('H09 refuses incomplete or corrupt images before Excel settings or staging 
     numberFormat: [['General', 'General'], ['General', 'General']],
     getRow: () => ({ rowHidden: false, load() {} }), getColumn: () => ({ columnHidden: false, load() {} }),
   }
+  const settings = new Map<string, string>()
   const workbook = {
     getSelectedRange: () => range, settings: {
-      getItemOrNullObject: () => ({ isNullObject: true, load() {}, value: undefined, delete() {} }),
-      add() { writes.push('settings') },
+      getItemOrNullObject: (key: string) => ({ isNullObject: !settings.has(key), load() {}, value: settings.get(key), delete() { settings.delete(key) } }),
+      add(key: string, text: string) { writes.push('settings'); settings.set(key, text) },
     },
   }
   const runtime: ExcelRuntime = { run: async (fn) => fn({ workbook, sync: async () => {} }) }
@@ -100,4 +101,6 @@ test('H09 refuses incomplete or corrupt images before Excel settings or staging 
   expect(writes).toEqual([])
   expect(accepted(await pane.project(snapshot, request, () => valid)).object).toBe('1')
   expect(writes.filter((item) => item !== 'settings')).toEqual([valid])
+  const reopened = accepted(await openExcel(office('Excel'), runtime))
+  expect(await reopened.stored('growth')).toMatchObject({ object: '1', revision: 1, interrupted: false })
 })
