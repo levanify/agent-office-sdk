@@ -13,11 +13,15 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
-      "digest": "eeb346547fca8c2926694d8e226ca65dee14db94d95a3ea0566d4f629ea722ad"
+      "digest": "80101916f1bf55cb9700be1ea54ad6ed8a8b8c1a49210a5b8faf43432d74a0ad"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "9ce3d15c5f56167d1288429b4c86a81ffd6a20f0ae77dc692f6c65e6630fd21f"
+      "digest": "4ba198780a2238e89d5b5d435955218355e025e6fd4e99b61bfe79f72b47cd3d"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
+      "digest": "ed635ff45525419ee69dc122d48e6c99c43bd0e3506b9a154689bf5cce93e424"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
@@ -65,16 +69,30 @@
         "invalid",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/retention.test.ts",
+      "title": "H07 preserves a ranked highlight by key on refresh but clears it on sheet replacement [cap:HOST-2243] [cap:XL04]",
+      "digest": "5167453b133acc776956af05b53828f0f722cfea961b541e447248f6cbeef73a",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
+        "isolation"
+      ]
     }
   ],
   "results": {
-    "passed": 3,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Built Vite pane in isolated Chrome with synthetic read-only Excel, 2 5 3 Pareto counts and a hidden fourth record. A separate typed check confirms 50%, 80% and 100%, tied ordering and invalid inputs."
+    "Built Vite pane in isolated Chrome with synthetic read-only Excel, 2 5 3 Pareto counts and a hidden fourth record. A separate typed check confirms 50%, 80% and 100%, tied ordering and invalid inputs.",
+    "Built Pareto pane in Chrome. Changing A from 3 to 12 moved the highlighted bar to the first rank. Undo and redo worked and replacing the worksheet cleared the highlight."
   ],
   "limitations": [
     "CP04 preview only, via the public Draw contract. No native creation, persistent manual styling, MCP or other nine recipe controls verified."
@@ -83,7 +101,7 @@
     "Main aggregates claims and runs pnpm check, native Office and performance gates.",
     "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
   ],
-  "next": "Wire additional recipes to shared chart contracts and check highlight retention and saved worksheets on actual hosts.",
+  "next": "Wire additional recipes to shared chart contracts and check persisted highlights and saved worksheets on actual hosts.",
   "redProof": {
     "id": "HOST-2243",
     "kind": "red",
@@ -103,6 +121,10 @@
     {
       "commit": "504e7735df2d1c7d1f4073f63696a37fdd925b91",
       "assertion": "Serialized recipe returned invalid after host boundary check."
+    },
+    {
+      "commit": "afb7d9a759e97c6c119ddefc81af9eb94a007e24",
+      "assertion": "Refreshing a Pareto selection reset New to Original."
     }
   ],
   "red": {
