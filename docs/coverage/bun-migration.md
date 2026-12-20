@@ -150,3 +150,11 @@ Keep Bun runtime capabilities out of deterministic engines and browser component
 ### V05 and WORK-H4 — PostgreSQL owner and verification sessions
 
 Use dedicated Bun SQL connections for installation, migration, consistent backup snapshots, restore and disposable verification databases. Identify them to PostgreSQL with the stable application names office-maintenance and office-verification without user, tenant or credential data. Each operation that uses a transaction or advisory lock must keep one physical connection until it finishes. Always close it on success and failure. Allow multiple statements only for the existing trusted parameter-free programs. Keep values as parameters and preserve row counts, dates, byte arrays, nullable values, typed arrays and PostgreSQL error codes. No automatic retry of an ambiguous commit. Check a real local database, failed statements, repeatability, migration refusal and backup and restore. Keep ordinary role-restricted transactions and live notifications separate until their privileges, explicit revocation recording and lost-connection recovery are verified.
+
+### V10 and WORK-H4 — role transactions and revocations
+
+Reserve a physical SQL connection for each app, door or work transaction. Use only its restricted account, with a stable office-app, office-door or office-work application name. Preserve row policies, typed values, statements with bound JSON, transaction-local identity, fair admission, timeouts, deadlock reporting and ambiguous commit handling. Discard broken connections. Do not retry an uncertain write.
+
+When external recovery records are configured, removing a member must append the revocation and advance the stored recovery position before returning success even if notices are muted. A failed append must roll back the membership change. A subsequent read must not write a recovery entry or acquire the exclusive recovery lock. Keep existing backup formats and migration history. Exercise real restricted accounts on a disposable database, then repeat the restore and multi-server suites.
+
+The native maintenance and verification clients passed all 31 tests in the eight-file maintenance group on the second trial. The first trial exposed four restore failures from double-encoded JSON. The second trial bound the original structures directly.
