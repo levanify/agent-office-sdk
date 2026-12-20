@@ -1,3 +1,4 @@
+import { bridgeParts } from './data-columns.ts'
 import { blockOf, kindNames, codesIn, marker, titles, typedIn, type DataBlock } from './data-formulas.ts'
 import type { Average, DataPlan, Given, PlanKind, SourceRun } from './data-plan.ts'
 import type { Value } from './chart-spec.ts'
@@ -43,7 +44,7 @@ export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
   }
   const named = (): PlanKind | undefined => {
     switch (kind) {
-      case 'bridge': return { kind, totals: rows.flatMap((r, i) => (text(at(r, start + numbers.length)) === 'total' ? [i] : [])) }
+      case 'bridge': return { kind, opening: text(at(row, start + numbers.length + 4 + bridgeParts.length)) === 'Back from total', totals: rows.flatMap((r, i) => (text(at(r, start + numbers.length)) === 'total' ? [i] : [])) }
       case 'football_field': return { kind, middle: numbers.length > 2 }
       case 'stacked_totals': return { kind, stacked: numbers.flatMap((s, i) => (s.title === titles.stacked ? [i] : [])) }
       case 'growth': return { kind, series: (about.get('series') ?? 0) - 1, from: (about.get(titles.from) ?? 0) - 1, to: (about.get(titles.to) ?? 0) - 1, periods: about.get(titles.periods) }

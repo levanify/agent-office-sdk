@@ -4,7 +4,7 @@ import type { Chart } from './chart.ts'
 import { drawnAs } from './chart.ts'
 import type { ChartSpec, Dots, Line } from './chart-spec.ts'
 import { derivedNumbers } from './derived.ts'
-import { bridgeValues } from './finance-data.ts'
+import { bridgeValues, type BridgeValues } from './finance-data.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import { formatAt, labelTextsOf, shown, shownAt } from './formats-of-values.ts'
 import { growthFrom } from './growth-arrow.ts'
@@ -15,14 +15,19 @@ const words = (spec: ChartSpec): string => { const { plot, finance } = spec; if 
 const told = (s: Line | Dots, i: number, from1904: boolean): string => { const data = 'keys' in s ? s.y : s.values; return (data.values[i] ?? null) === null ? 'missing' : shownAt(data, i, from1904) }
 
 const orMissing = (text: string): string => (text === '' ? 'missing' : text)
-function notesOn(chart: Chart, parts: ReadonlySet<number>): readonly string[] {
+function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues): readonly string[] {
   const { spec } = chart, { plot, finance } = spec, notes: string[] = [], keys = plot.kind === 'dots' ? [] : plot.rows.keys, list = shownSeries(spec).filter((s) => !parts.has(s.number)), name = (key: number): string => (plot.kind === 'dots' ? '' : labelTextsOf(plot.rows.labels, keys.indexOf(key), spec.from1904))
   const below = leftOutOnLog(chart)
   notes.push(...missingNotes(spec, list), ...axisNotes(spec))
   if (below > 0) notes.push(`${below} ${below === 1 ? 'point is' : 'points are'} zero or less, and cannot be shown on a log scale`)
   if (plot.kind === 'pie' && plot.notShown.length > 0) notes.push(`A pie shows one series. ${plot.notShown.length} more ${plot.notShown.length === 1 ? 'is' : 'are'} kept and not shown`)
   if (plot.kind === 'axes' && plot.second !== undefined) notes.push(`On the second axis: ${shownSeries(spec).flatMap((s, i) => (plot.groups.some((g) => g.on === 'second' && g.series.some((x) => x.number === s.number)) ? [nameOf(s, i)] : [])).join(', ')}`)
-  if (finance?.kind === 'bridge') for (const miss of bridgeValues(finance.steps, new Set(finance.totals.map((key) => keys.indexOf(key)))).misses) notes.push(`The total "${name(keys[miss.row] ?? -1)}" says ${shown(miss.says, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}, but the steps before it add up to ${shown(miss.adds, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}`)
+  if (finance?.kind === 'bridge' && bridge !== undefined) {
+    for (const [i, value] of bridge.parts.total.entries()) {
+      if (finance.steps.values[i] === null && typeof value === 'number') notes.push('The total "' + name(keys[i] ?? -1) + '" is calculated from the other bars. The source cell is blank.')
+    }
+    for (const miss of bridge.misses) notes.push(`The total "${name(keys[miss.row] ?? -1)}" says ${shown(miss.says, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}, but the steps before it add up to ${shown(miss.adds, formatAt(finance.steps, miss.row) ?? 'General', spec.from1904)}`)
+  }
   if (finance?.kind === 'growth') { const ends = growthFrom(spec, finance); notes.push(ends === undefined ? 'The growth arrow is left out, because it needs two numbers above zero' : `Growth from ${name(finance.fromRow)} to ${name(finance.toRow)}: ${(ends.rate * 100).toFixed(1)}% a year`) }
   return notes
 }
@@ -33,7 +38,8 @@ export function chartSays(chart: Chart): ChartSays {
     return { ...about, columns: ['Series', 'Label', 'x', 'y', ...(plot.sized ? ['Size'] : [])], rows: rows.slice(0, mostRows), more: Math.max(0, rows.length - mostRows), notes: notesOn(chart, new Set()) }
   }
   const { keys, labels } = plot.rows, label = (i: number): string => { return labels.kind === 'none' ? String(i + 1) : labelTextsOf(labels, i, spec.from1904) }
-  const own = finance?.kind === 'bridge' ? [{ name: 'Step', data: finance.steps }] : finance?.kind === 'football_field' ? [{ name: 'Low', data: finance.low }, ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]), { name: 'High', data: finance.high }] : undefined, hidden = own === undefined ? new Set<number>() : derivedNumbers(spec)
+  const bridge = finance?.kind === 'bridge' ? bridgeValues(finance.steps, new Set(finance.totals.map((key) => keys.indexOf(key)))) : undefined
+  const own = finance?.kind === 'bridge' ? [{ name: 'Step', data: { ...finance.steps, values: finance.steps.values.map((value, row) => value ?? bridge?.parts.total[row] ?? null) } }] : finance?.kind === 'football_field' ? [{ name: 'Low', data: finance.low }, ...(finance.middle === undefined ? [] : [{ name: 'Middle', data: finance.middle }]), { name: 'High', data: finance.high }] : undefined, hidden = own === undefined ? new Set<number>() : derivedNumbers(spec)
   const list = shownSeries(spec), columns = own === undefined ? list.map((s, i) => nameOf(s, i)) : [...own.map((o) => o.name), ...(finance?.kind === 'bridge' ? ['Is a total'] : [])], cell = (i: number): readonly string[] => (own === undefined ? list.map((s) => told(s, i, spec.from1904)) : [...own.map(({ data }) => { return (data.values[i] ?? null) === null ? 'missing' : shownAt(data, i, spec.from1904) }), ...(finance?.kind === 'bridge' ? [finance.totals.includes(keys[i] ?? -1) ? 'yes' : ''] : [])])
-  return { ...about, columns: ['Label', ...columns], rows: keys.slice(0, mostRows).map((_, i) => [label(i), ...cell(i)]), more: Math.max(0, keys.length - mostRows), notes: notesOn(chart, hidden) }
+  return { ...about, columns: ['Label', ...columns], rows: keys.slice(0, mostRows).map((_, i) => [label(i), ...cell(i)]), more: Math.max(0, keys.length - mostRows), notes: notesOn(chart, hidden, bridge) }
 }

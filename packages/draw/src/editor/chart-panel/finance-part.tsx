@@ -5,7 +5,7 @@ import type { Charted } from './chart-panel.tsx'
 
 export function FinancePart({ facts, chart, off, send }: Charted): ReactNode {
   const { finance, points, totals, growth, series } = facts, named = points.map((point, i) => ({ value: String(i + 1), says: point === '' ? `Bar ${i + 1}` : point }))
-  if (finance === 'bridge') return <Part title="Bars that are totals"><div>{named.map(({ value, says }) => <Tick key={value} says={says} on={totals.includes(Number(value))} off={off} onTurn={(on) => { send([setFinanceParts(chart, { totals: on ? [...totals, Number(value)].toSorted((a, b) => a - b) : totals.filter((t) => t !== Number(value)) })], 'Totals of a bridge') }} />)}</div></Part>
+  if (finance === 'bridge') return <Part title="Bars that are totals"><p className="ao-quiet">Leave the start blank to work back from a later total. Leave other totals blank to add up the steps.</p><div>{named.map(({ value, says }) => <Tick key={value} says={says} on={totals.includes(Number(value))} off={off} onTurn={(on) => { send([setFinanceParts(chart, { totals: on ? [...totals, Number(value)].toSorted((a, b) => a - b) : totals.filter((t) => t !== Number(value)) })], 'Totals of a bridge') }} />)}</div></Part>
   if (finance !== 'growth' || growth === undefined) return null
   const set = (to: Readonly<Record<string, unknown>>): void => { send([setFinanceParts(chart, { growth: to })], 'Growth arrow') }
   return <Part title="Growth arrow">

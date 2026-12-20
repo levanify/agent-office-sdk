@@ -8,7 +8,7 @@ export type PlacesAt = (from: string) => PlacesOf | undefined
 export interface SourceRun { readonly all: string; readonly hidden: readonly string[] | 'many'; readonly cells: readonly (string | undefined)[] }
 export interface Given { readonly name: string; readonly run: SourceRun | undefined; readonly values: readonly Value[]; readonly formats: readonly (string | undefined)[] }
 export type PlanKind =
-  | { readonly kind: 'bridge'; readonly totals: readonly number[] }
+  | { readonly kind: 'bridge'; readonly opening?: boolean; readonly totals: readonly number[] }
   | { readonly kind: 'football_field'; readonly middle: boolean }
   | { readonly kind: 'stacked_totals'; readonly stacked: readonly number[] }
   | { readonly kind: 'growth'; readonly series: number; readonly from: number; readonly to: number; readonly periods: number | undefined }

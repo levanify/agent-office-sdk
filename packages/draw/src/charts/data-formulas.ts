@@ -1,6 +1,6 @@
 import { liftShare, growthFormat, middleOf } from './growth-arrow.ts'
 import type { Value } from './chart-spec.ts'
-import { columnsOf, sameRole, through, type Role } from './data-columns.ts'
+import { columnsOf, sameRole, solvesOpening, through, type Role } from './data-columns.ts'
 import type { DataPlan, Given, SourceRun } from './data-plan.ts'
 import { letters } from './table-layout.ts'
 
@@ -96,8 +96,14 @@ class Block {
       case 'given': { const g = given[role.at]; return g === undefined ? {} : this.#slot(g, i, kind.kind === 'bridge' || kind.kind === 'football_field' ? '""' : 'NA()') }
       case 'flag': return { value: kind.kind === 'bridge' && kind.totals.includes(i) ? 'total' : null }
       case 'from': return i === 0 ? { value: 0, format: steps?.formats[i] } : { formula: `IF(${this.#cell({ is: 'flag' }, i)}="total",0,${this.#cell({ is: 'level' }, i - 1)})`, format: steps?.formats[i] }
+      case 'opening': {
+        const step = this.#cell({ is: 'given', at: 0 }, i), flag = this.#cell({ is: 'flag' }, i), next = this.#cell({ is: 'opening' }, i + 1)
+        const prior = i + 1 < this.#plan.count ? 'IF(ISNUMBER(' + next + '),' + next + '-N(' + step + '),"")' : '""'
+        return { formula: 'IF(AND(' + flag + '="total",ISNUMBER(' + step + ')),' + step + ',' + prior + ')', format: steps?.formats[i] }
+      }
       case 'level': {
-        const step = this.#cell({ is: 'given', at: 0 }, i), next = i === 0 ? `N(${step})` : `IF(AND(${this.#cell({ is: 'flag' }, i)}="total",${step}<>""),${step},${this.#cell({ is: 'level' }, i - 1)}+N(${step}))`
+        const opening = this.#cell({ is: 'opening' }, 0), flag = this.#cell({ is: 'flag' }, 0)
+        const step = this.#cell({ is: 'given', at: 0 }, i), next = i === 0 ? solvesOpening(this.#plan) ? 'IF(' + flag + '="total",IF(ISNUMBER(' + opening + '),' + opening + ',NA()),N(' + step + '))' : 'N(' + step + ')' : `IF(AND(${this.#cell({ is: 'flag' }, i)}="total",${step}<>""),${step},${this.#cell({ is: 'level' }, i - 1)}+N(${step}))`
         return { formula: `IF(OR(${this.left}<>0,ISERROR(${step})),NA(),${next})`, format: steps?.formats[i] }
       }
       case 'bridge': return this.#bridge(role.part, i)
