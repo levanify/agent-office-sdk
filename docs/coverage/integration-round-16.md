@@ -11,3 +11,9 @@ On a workbook carrying the generation 15 calculator flag, the public reference w
 ## PD-05 and PD-11
 
 The imported text writer must accept the same live and vacant PDF object slots as the outline writer. Replacing a validated stream may only overwrite the stream's object. Keep other object IDs, free generations, outlines, links and page references stable. A missing checked run remains a bug. Preserve the existing byte and object limits and the existing authorization, revision, undo and refusal checks.
+
+## M04 and P05
+
+The ordinary test run must collect every test module, including test-bearing cases modules. A pure input builder directly imported by a collected suite is not a standalone suite. Limit this distinction to reviewed fixture content. Any change to such content must restore collection pending review. The inventory check must preserve the existing 200 commands and separately require all additions with exact product parent mappings.
+
+For ACTION-FETCH, retain the visible and hidden source addresses and the literal hidden value 88 in the privacy test. Inspect the full payload for disclosure including unanticipated fields. Opaque request, seen and generation strings identify the envelope only. Matching digits there cannot establish a content leak. Exercise the same digits both in envelope identifiers and in the payload.
