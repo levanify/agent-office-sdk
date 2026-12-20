@@ -43,7 +43,7 @@ export function compareDecimal(left: string, right: string): number {
   if (negative !== right.startsWith('-')) return negative ? -1 : 1
   const placesLeft = left.indexOf('.') < 0 ? left.length : left.indexOf('.')
   const placesRight = right.indexOf('.') < 0 ? right.length : right.indexOf('.')
-  const order = placesLeft - placesRight || (left < right ? -1 : left > right ? 1 : 0)
+  const order = placesLeft !== placesRight ? placesLeft - placesRight : left < right ? -1 : left > right ? 1 : 0
   return negative ? -order : order
 }
 

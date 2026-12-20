@@ -58,7 +58,7 @@ export function checkRecord(state: BaseReader, edit: Change) {
   const row = table.rows.get(edit.kind === 'patch' ? edit.id : edit.row.id)
   if (edit.kind === 'submission') {
     const spec = state.forms.get(edit.form)
-    if (spec === undefined || spec.table !== edit.table || spec.version !== edit.version) return stale()
+    if (spec === undefined || spec.table !== edit.table) return stale()
     const visible = evaluate(spec, edit.row.values.filter(v => v.display !== null), true)
     if (isRefusal(visible)) return visible
   }

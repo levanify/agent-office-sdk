@@ -116,7 +116,10 @@ export function interact(session: BoardSession, initial: Viewport, local: string
       for (const person of parsed.data.people) {
         if (person.connection === local || person.place === undefined || person.place.length > 20_000) continue
         let result
-        try { result = presence.safeParse(JSON.parse(person.place)) } catch { continue }
+        try { result = presence.safeParse(JSON.parse(person.place)) } catch (error) {
+          if (error instanceof SyntaxError) continue
+          throw error
+        }
         if (!result.success) continue
         const { center, zoom, pointer } = result.data
         const view = viewport({ center, zoom, width, height })

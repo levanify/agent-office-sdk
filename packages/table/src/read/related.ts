@@ -1,4 +1,5 @@
 import { isRefusal, refuse } from '@office/core'
+import { z } from 'zod'
 import { recordId, type BaseReader } from '../model/records.ts'
 import { relationId } from '../model/relation.ts'
 import type { ContactValue } from '../model/contact.ts'
@@ -14,12 +15,14 @@ function resolve(base: BaseReader | undefined, relation: string, id: string) {
   return { link, source, target, row: row.data }
 }
 
+const linkDirection = z.enum(['forward', 'reverse'])
+
 export function links(base: BaseReader | undefined, relation: string, id: string, direction: 'forward' | 'reverse') {
   const data = resolve(base, relation, id)
   if (isRefusal(data)) return data
   const { link, source, target, row } = data
+  if (!linkDirection.safeParse(direction).success) return refuse('invalid', 'Choose forward or reverse links')
   if (direction === 'forward') return source.rows.has(row) ? Array.from(link.forward.get(row) ?? []) : missing()
-  if (direction !== 'reverse') return refuse('invalid', 'Choose forward or reverse links')
   return target.rows.has(row) ? Array.from(link.reverse.get(row) ?? []).sort() : missing()
 }
 
