@@ -92,6 +92,10 @@
       "digest": "e7a2067271ca0474c2592f5e9f83472df47accf480e6e7c1a8ecfaca58c8a40a"
     },
     {
+      "path": "packages/board/src/edits/frames/set-calendar.ts",
+      "digest": "eee32d10217f533ac5baf3439dbc9e993e4e30d309e371260b63ecab50101752"
+    },
+    {
       "path": "packages/board/src/edits/frames/set-ink-point.ts",
       "digest": "438160fe88dd08e3254ed278717578469cdae90f64910bd971c1c22b4fe7cfd7"
     },
@@ -121,7 +125,7 @@
     },
     {
       "path": "packages/board/src/file/history.ts",
-      "digest": "ed3089fa96bf09e9e32625694ca6d8d8ba46b56715d036310c301d4b8b13daa9"
+      "digest": "990e1a58a59c2cb0dbb89c36976b43ab913c3ffc92b5ad850dd97791c1afc4ba"
     },
     {
       "path": "packages/board/src/file/offline.ts",
@@ -176,6 +180,10 @@
       "digest": "16f0d44dce83404f6d838e55601a3f37297f8b8c3170f88c03f06534d69fae81"
     },
     {
+      "path": "packages/board/src/model/calendar.ts",
+      "digest": "5668e0b87e9d71bd30a01308a47d1e69927fd13b5d49033538be8190812c2b05"
+    },
+    {
       "path": "packages/board/src/model/connector.ts",
       "digest": "76f8ae77426db35761241a8ac01f4883c60b157252f327491d76414a7a4ac976"
     },
@@ -193,11 +201,11 @@
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
-      "digest": "c2f44d744424a0aed75ddb5b3ec5d67eeccf120412cd0da968d327deb0050748"
+      "digest": "ac423b708140d11e8e1468dd71ab94edcf2b40bffc592bc0f9269eabf5b3670f"
     },
     {
       "path": "packages/board/src/model/frame.ts",
-      "digest": "eaf9b22534951f99357ae8370987c3e309ea1c2d75c60f1c7832cee874e8a4d9"
+      "digest": "fde9d08c75cf24ecc7f4f1e8de836c230c966626bed4a757963144080690dab0"
     },
     {
       "path": "packages/board/src/model/lane.ts",
@@ -229,7 +237,11 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "afadff09e9ec52eb3e6effae845e971a55f9c496cc250b0774393153aeb44980"
+      "digest": "03a3875547134d4d97ef4e5b4a5f4d7c8f1de8cf9b4f3d9891a02a6d507f5738"
+    },
+    {
+      "path": "packages/board/src/read/calendar.ts",
+      "digest": "566a51d616de5243ae3c36efb19232725448e11be1e377b1b1ed13caf02ca563"
     },
     {
       "path": "packages/board/src/read/discussions.ts",
@@ -254,7 +266,7 @@
   "redCommit": "7d5ce0f52bd2ba7b4cadadfd3bc7e8c13e4a63e5",
   "assertion": "AssertionError: expected undefined to be type of 'function'",
   "results": {
-    "build": "61dbe5f8fb85467e361dcb592efb1b342f3eed05",
+    "build": "8cb52052311278c56710f52ccb92b6caed0dea2f",
     "passed": 1,
     "failed": 0,
     "types": "focused strict",
