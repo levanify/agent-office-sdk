@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ancestry, frame, representable, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
+import { ancestry, frame, subtreeSize, label, origin, position, type Board, type BoardReader, type Frame, type FrameId } from './frame.ts'
 import { objectId } from './spatial-index.ts'
 
 export const create = record({ kind: z.literal('create'), item: frame })
@@ -23,7 +23,7 @@ const stale = () => refuse('changed_since', 'Read the current frame before chang
 export function checkFrame(state: BoardReader, edit: Change) {
   if (edit.kind === 'create') {
     if (edit.item.parent !== null || edit.item.locked) return refuse('invalid', 'Create an unlocked root frame')
-    if (!representable(edit.item, edit.item.x, edit.item.y)) return refuse('invalid', 'Use larger frame dimensions at this position')
+    if (subtreeSize(state, edit.item, edit.item.x, edit.item.y) === undefined) return refuse('invalid', 'Use larger frame dimensions at this position')
     if (state.frames.has(edit.item.id)) return stale()
     return undefined
   }
@@ -35,7 +35,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
   if ((item.locked && edit.kind !== 'locked') || chain.some(p => p.locked)) return refuse('locked', 'Unlock the containing frame first')
   switch (edit.kind) {
     case 'remove':
-      if (JSON.stringify(item) !== JSON.stringify(edit.item) || Array.from(state.frames.values()).some(p => p.parent === id)) return stale()
+      if (JSON.stringify(item) !== JSON.stringify(edit.item) || state.children.has(id)) return stale()
       break
     case 'locked':
     case 'label':
@@ -46,7 +46,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
       const parents = ancestry(state, edit.after.parent, id)
       if (isRefusal(parents)) return parents
       const offset = origin(parents)
-      if (!representable(item, offset.x + edit.after.x, offset.y + edit.after.y)) return refuse('invalid', 'Move closer or increase frame dimensions')
+      if (subtreeSize(state, item, offset.x + edit.after.x, offset.y + edit.after.y) === undefined) return refuse('invalid', 'Move closer or increase frame dimensions')
       if (parents.some(p => p.locked)) return refuse('locked', 'Unlock the new parent first')
     }
   }

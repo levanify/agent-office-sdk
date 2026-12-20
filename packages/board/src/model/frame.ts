@@ -13,17 +13,39 @@ export const frame = record({
 })
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
-export interface BoardReader { readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame> }
+export interface BoardReader { readonly title: string; readonly frames: ReadonlyMap<FrameId, Frame>; readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>> }
 export class Board implements BoardReader {
   readonly title: string
   readonly #frames = new Map<FrameId, Frame>()
+  readonly #children = new Map<FrameId, Set<FrameId>>()
   constructor(title: string, frames: readonly Frame[]) {
     this.title = title
     for (const item of frames) this.put(item)
   }
   get frames(): ReadonlyMap<FrameId, Frame> { return this.#frames }
-  put(item: Frame): void { this.#frames.set(item.id, item) }
-  remove(id: FrameId): void { this.#frames.delete(id) }
+  get children(): ReadonlyMap<FrameId, ReadonlySet<FrameId>> { return this.#children }
+  put(item: Frame): void {
+    if (this.#frames.get(item.id)?.parent !== item.parent) {
+      this.#unlink(item.id)
+      if (item.parent !== null) {
+        const siblings = this.#children.get(item.parent) ?? new Set<FrameId>()
+        siblings.add(item.id)
+        this.#children.set(item.parent, siblings)
+      }
+    }
+    this.#frames.set(item.id, item)
+  }
+  #unlink(id: FrameId): void {
+    const parent = this.#frames.get(id)?.parent
+    if (parent === undefined || parent === null) return
+    const siblings = this.#children.get(parent)
+    siblings?.delete(id)
+    if (siblings?.size === 0) this.#children.delete(parent)
+  }
+  remove(id: FrameId): void {
+    this.#unlink(id)
+    this.#frames.delete(id)
+  }
 }
 
 export function ancestry(state: BoardReader, id: FrameId | null, exclude?: FrameId): readonly Frame[] | Refusal<'deleted' | 'invalid'> {
@@ -80,10 +102,28 @@ export function scene(state: BoardReader | undefined) {
   })
 }
 
-export function representable(item: Frame, x: number, y: number): boolean {
-  return x + item.width > x && y + item.height > y
+export function subtreeSize(state: BoardReader, item: Frame, x: number, y: number): number | undefined {
+  const pending = [{ item, x, y }]
+  let count = 0
+  for (const current of pending) {
+    if (current.x + current.item.width <= current.x || current.y + current.item.height <= current.y) return undefined
+    count++
+    for (const id of state.children.get(current.item.id) ?? []) {
+      const child = state.frames.get(id)
+      if (child === undefined) return undefined
+      pending.push({ item: child, x: current.x + child.x, y: current.y + child.y })
+    }
+  }
+  return count
 }
 
-export function snapshotBounds(state: BoardReader): boolean {
-  return scene(state).every(item => representable(item, item.x, item.y))
+export function validTree(state: BoardReader): boolean {
+  let reached = 0
+  for (const root of state.frames.values()) {
+    if (root.parent !== null) continue
+    const count = subtreeSize(state, root, root.x, root.y)
+    if (count === undefined) return false
+    reached += count
+  }
+  return reached === state.frames.size
 }
