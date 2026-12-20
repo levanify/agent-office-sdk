@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/draw/src/charts/finance-data.ts",
-      "digest": "c45dbbf7614bec668d86cf4055de07449e1be76eb939ed4eb26129097e7d07d2"
+      "digest": "3d285163d8adf0366509dfda6091ee97a59d00fd747cf79c678749d2e0657799"
     }
   ],
   "tests": [
@@ -104,5 +104,12 @@
     "passed": 238,
     "failed": 0,
     "log": ".local/evidence/anchors-regression.log"
+  },
+  "cacheRegression": {
+    "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-anchor.test.ts packages/sheet/src/file/chart-data.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/office-cache-undo.test.ts packages/sheet/src/file/what-leaves.test.ts packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+    "passed": 260,
+    "failed": 0,
+    "log": ".local/evidence/cache-regression.log"
   }
 }

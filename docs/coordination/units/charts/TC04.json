@@ -1,0 +1,119 @@
+{
+  "id": "TC04",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC04.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/changing/chart-words.ts",
+      "digest": "56381d339fb9fde776a87571e36fcc53113d4590120db00ba2571939feca2f39"
+    },
+    {
+      "path": "packages/draw/src/charts/change-finance.ts",
+      "digest": "27be7ee699548c5673994888da66001ee0d1e6576d80b174d3592275c2cda13f"
+    },
+    {
+      "path": "packages/draw/src/charts/finance-data.ts",
+      "digest": "3d285163d8adf0366509dfda6091ee97a59d00fd747cf79c678749d2e0657799"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "4e39fc675bed454623dfd459023735072bd1faa9468b9a17e5be51e504e62d0f"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-ink.ts",
+      "digest": "976c0513c641a3a5adae8edcf0ebb2811f8e4b6bc5cb50c88a20ac41060973be"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/finance-part.tsx",
+      "digest": "a5794cae4a8dc91ccde713fb295faa62aec35b43e1065a13649f84619e5fe4df"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
+      "digest": "cc5684b551d848264239e03cc8d0b470dd9845cc45c7f80f6172242e348d9e82"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-finance-parts.ts",
+      "digest": "f05626b6849b603821ff08d120addc038d1c364049d94be75395f39fd09ccb91"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-series.ts",
+      "digest": "04778951010515f5ece3428152146baf0524f9985b4b2afbe49269b2f7d15302"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/bridge-connectors.test.ts",
+      "title": "H14 applies the same connector ink across all bridge steps without moving bars [cap:TC04]",
+      "covers": [
+        "behavior",
+        "undo",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "d38bb952a9aff178485e936f06b0c247e0135848231a3d6ca3e3b9adac3d5c91"
+    },
+    {
+      "file": "packages/checks/src/charts/bridge-connectors.test.ts",
+      "title": "H09 retains connector styles by identity on renamed and refreshed native bridge lines [cap:TC04]",
+      "covers": [
+        "behavior",
+        "editor",
+        "retry",
+        "persist",
+        "export",
+        "import"
+      ],
+      "digest": "d38bb952a9aff178485e936f06b0c247e0135848231a3d6ca3e3b9adac3d5c91"
+    },
+    {
+      "file": "packages/checks/src/charts/bridge-connectors.test.ts",
+      "title": "H07 refuses invalid bridge line styles atomically and distinguishes other chart kinds [cap:TC04]",
+      "covers": [
+        "behavior",
+        "invalid"
+      ],
+      "digest": "d38bb952a9aff178485e936f06b0c247e0135848231a3d6ca3e3b9adac3d5c91"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/bridge-connectors.test.ts",
+      "title": "H07 edits bridge connectors in Sheets and retains native line styles after source changes [cap:TC04]",
+      "covers": [
+        "behavior",
+        "editor",
+        "export",
+        "persist"
+      ],
+      "digest": "fdaf406cf6c01a7198dfa27f7e1f9dd0b6995ca4ab16acca3f12f5ca449836ff"
+    }
+  ],
+  "redCommit": "cef5ce70d301c41f98eaf296ea7aa7da21add23d",
+  "assertion": "setFinanceParts refused connectors as unknown, including on bridges. Other kinds returned invalid instead of not_that_kind.",
+  "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts --maxWorkers=1",
+  "results": "3 failed then 3 passed on the same cases. Additional post-implementation browser replay ran with those cases. Logs in .local/evidence/TC04-{red,green,panel-green}.log.",
+  "artifactEvidence": "The calculated close was 110. Four joins rendered in the chosen colour with unchanged targets, including the connector reused after three steps. A subsequent zero crossing closed at -30. All three native PPTX connector lines retained colour, 3 point width and dash style after a rename and totals change. The Sheets panel changed the width to 2 points and selected a dotted line. Rechecked downloaded XLSX after changing the source and deriving an opening of 110.",
+  "limitations": [
+    "One connector style edit per bridge. Multi-segment steps, split flows, independent connector endpoints and horizontal layout remain open.",
+    "Native desktop Excel and PowerPoint, SDK, MCP, integration and performance checks are pending."
+  ],
+  "dependencies": [
+    "Shared bridge model, line style schema and finance panel. Sheets and Decks provide native host packages. Main owns integrated gates."
+  ],
+  "nextAction": "Main to aggregate and verify setFinanceParts discovery and combined and native checks. Continue with individual step semantics.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems"
+  ],
+  "browserRegression": {
+    "commit": "c56f770667ef9f4a0f643a981d02b9db7ce81a64",
+    "role": "Additional regression after connector implementation, no historical red claimed."
+  },
+  "joinsRegression": {
+    "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-anchor.test.ts packages/sheet/src/file/chart-data.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/office-cache-undo.test.ts packages/sheet/src/file/what-leaves.test.ts packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+    "passed": 260,
+    "failed": 0,
+    "log": ".local/evidence/joins-regression.log"
+  }
+}
