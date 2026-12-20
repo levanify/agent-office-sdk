@@ -1,3 +1,4 @@
+import { divider, applyLane, checkLane, laneTouches } from './lane.ts'
 import { style } from './style.ts'
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { z } from 'zod'
@@ -11,7 +12,7 @@ export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.
 export const visibility = record({ kind: z.literal('hidden'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
 export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
-export const change = z.discriminatedUnion('kind', [create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle])
+export const change = z.discriminatedUnion('kind', [divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle])
 export type Change = z.output<typeof change>
 export function locate(state: BoardReader, item: Frame, parent: FrameId | null, world: { readonly x: number; readonly y: number }) {
   const chain = ancestry(state, parent, item.id)
@@ -25,6 +26,7 @@ export function locate(state: BoardReader, item: Frame, parent: FrameId | null, 
 
 const stale = () => refuse('changed_since', 'Read the current frame before changing it')
 export function checkFrame(state: BoardReader, edit: Change) {
+  if (edit.kind === 'divider') return checkLane(state, edit)
   if (edit.kind === 'create') {
     if (edit.item.parent !== null || edit.item.locked) return refuse('invalid', 'Create an unlocked root frame')
     if (subtreeSize(state, edit.item, edit.item.x, edit.item.y) === undefined) return refuse('invalid', 'Use larger frame dimensions at this position')
@@ -71,6 +73,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
 }
 
 export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> {
+  if (edit.kind === 'divider') return laneTouches(state, edit)
   if ('item' in edit) return [{ writes: placeFrom(edit.item.id), what: 'existence' }]
   const touches: Touch[] = []
   if (edit.kind === 'stack') {
@@ -93,6 +96,7 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
 }
 
 export function applyFrame(state: Board, edit: Change): Change {
+  if (edit.kind === 'divider') return applyLane(state, edit)
   if (edit.kind === 'create') {
     state.put(edit.item)
     return { kind: 'remove', item: edit.item }
