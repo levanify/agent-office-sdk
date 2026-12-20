@@ -42,6 +42,10 @@
     {
       "path": "packages/draw/src/edits/chart/set-chart-style.ts",
       "digest": "b60b410ab8a57635cf4cc6477504fcaad1607297f3931e1677cd9fe42462fbb7"
+    },
+    {
+      "path": "packages/draw/src/charts/change-kind.ts",
+      "digest": "53500f75784c737a8bc082a4050fa29082bc1566183341e061b9a26c71ea5dbe"
     }
   ],
   "tests": [
@@ -57,7 +61,7 @@
         "import",
         "persist"
       ],
-      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
     },
     {
       "file": "packages/checks/src/charts/slice-pin.test.ts",
@@ -68,7 +72,7 @@
         "persist",
         "boundary"
       ],
-      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
     },
     {
       "file": "packages/checks/src/charts/slice-pin.test.ts",
@@ -77,7 +81,39 @@
         "behavior",
         "invalid"
       ],
-      "digest": "4ae71c760976eda282172896424a634ebfdf69d45706ba2115c622bc3ad6ac0c"
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H05 retains the hole and pin on reselection and applies a simultaneous point edit [cap:TC12]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "retry"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H16 follows the visible sector through pie and doughnut conversions and subsequent refresh [cap:TC12]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H05 releases a hidden ring pin on pie conversion and restores the original ring on undo [cap:TC12]",
+      "covers": [
+        "behavior",
+        "undo",
+        "regression"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
     }
   ],
   "redCommit": "8fc87fd7a9ae71f3a1ee1e6b4db2852b60bfd000",
@@ -100,5 +136,24 @@
     "passed": 160,
     "failed": 0,
     "log": ".local/evidence/clusters-all-green.log"
+  },
+  "conversion": {
+    "build": "4cab392558442733065e7b0de5a3db2b611398a1",
+    "redCommit": "2043993f525e212ea023eff8aa91d0e72a461b64",
+    "assertion": "Reselection reset a 37% hole to 60% and removed the pin. After conversion and refresh firstSliceAng was 0 instead of 180.",
+    "results": "2 failed and 4 passed before, 6 passed after. Hidden ring undo already passed. Lint and server types passed.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/roundtrip-red.log",
+      ".local/evidence/roundtrip-green.log",
+      ".local/evidence/roundtrip-static.log"
+    ]
+  },
+  "conversionRegression": {
+    "build": "4cab392558442733065e7b0de5a3db2b611398a1",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 163,
+    "failed": 0,
+    "log": ".local/evidence/clusters-conversion.log"
   }
 }

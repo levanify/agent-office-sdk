@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/change-kind.ts",
-      "digest": "6e478137348210601b77ba783a88f7f596cf801067baeaa986632ab5969622cf"
+      "digest": "53500f75784c737a8bc082a4050fa29082bc1566183341e061b9a26c71ea5dbe"
     }
   ],
   "tests": [
@@ -52,5 +52,12 @@
     "passed": 100,
     "failed": 0,
     "log": ".local/evidence/rotation-green.log"
+  },
+  "conversionRegression": {
+    "build": "4cab392558442733065e7b0de5a3db2b611398a1",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 163,
+    "failed": 0,
+    "log": ".local/evidence/clusters-conversion.log"
   }
 }
