@@ -68,3 +68,7 @@ Use the Excel compatibility prefix on BASE and DECIMAL in XLSX. The independent 
 ## Command dependencies in the original audit
 
 Each exact edit name from the CSV column “Current edits or actions” is a prerequisite for that product feature when an edit of the same name exists in the corresponding spreadsheet, document or deck registry. The [command parent map](command-parents.json) freezes those links, keyed by command ID. Generate the map by splitting that column at the middle dot, trimming each name, then matching the registered operation for that file type. Keep every match when an edit serves several features. Store new obligations alongside this floor in the specification parents. Do not infer equivalence for prose, combined descriptions, absent providers or non-edit actions. A prerequisite records work required for release. It supplies no evidence for the parent acceptance scenario.
+
+### Complete execution and capability references
+
+M04 applies to every result in the full run, including legacy cases awaiting expanded mapping. An explicitly failed, skipped, pending or otherwise unexecuted case blocks the development check and the release. A structural audit without a run may show backlog and cannot certify execution. Each expanded reference must be a complete, nonempty `[cap:ID]` token. A valid reference cannot mask a truncated, misspelled or repeated marker in the same title. Validate both discovered and executed titles and use the same parser at the change gate. Multiple distinct capabilities may share one case when each claim links to it.
