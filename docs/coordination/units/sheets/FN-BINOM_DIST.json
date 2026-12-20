@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/count-functions.ts",
-      "digest": "30ee6b989031d50b657738e4c687fef037627827c9a45234a20c3e07378a1a82"
+      "digest": "b7f855c8a223170f2baf054b6ef130814c19e226d40a7d61eb5fdff4a4897532"
     },
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "00490dbb547453089ba78433c78277c18e6ab18a1123667f2504a28ffb058314"
+      "digest": "2fb308b693dd8562f995aa64852d3a0dfd542456b4160f7439a09980fbd6939a"
     },
     {
       "path": "packages/sheet/src/formulas/statistics/binom-dist.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/sheet/src/values/binomial.ts",
-      "digest": "b8d439f064217b057df76d29348eed3f6bccb4e4579f98a6d5fa7c9b76da57bb"
+      "digest": "abfa74a0af4b856951a98dddbb168fe92eefdd970e4531e18404c8ac88310549"
     },
     {
       "path": "packages/sheet/src/calculator/binomial-examples.data.ts",
@@ -117,7 +117,7 @@
     "digest": "5a8de0d8e338b6d7e7d038a9073ee623e7b19e646490197fdff4f4c9e5a9d5bc",
     "log": ".local/evidence/binomial-red.log"
   },
-  "build": "d4d0b10563b7d243d2c777e16f2b8707351a02d1",
+  "build": "971d3906d9bc3eabeea670df71e83442949108d1",
   "results": [
     "Seven initial failures at f87811f9 and seven passes on the same command after implementation.",
     "855 focused tests passed. Scoped lint and server types passed."

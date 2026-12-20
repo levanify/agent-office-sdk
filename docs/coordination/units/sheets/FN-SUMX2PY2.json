@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "00490dbb547453089ba78433c78277c18e6ab18a1123667f2504a28ffb058314"
+      "digest": "2fb308b693dd8562f995aa64852d3a0dfd542456b4160f7439a09980fbd6939a"
     },
     {
       "path": "packages/sheet/src/formulas/maths/sumx2py2.ts",
@@ -109,7 +109,7 @@
     "log": ".local/evidence/paired-red.log",
     "digest": "9a5c463f83e4f06741b5bfb228a515a6f7544234e3eb184417eb709252a21de1"
   },
-  "build": "d4d0b10563b7d243d2c777e16f2b8707351a02d1",
+  "build": "971d3906d9bc3eabeea670df71e83442949108d1",
   "results": [
     "Seven expected failures before registration. Seven passed on the same focused command. Reran after using the scanned side directly."
   ],
