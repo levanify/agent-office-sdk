@@ -61,7 +61,17 @@ async function start() {
     }
     plot(result)
     publish(result)
-    preview.replaceChildren(tableOf(result))
+    const summary = document.createElement('details'), heading = document.createElement('summary')
+    heading.textContent = 'Field hints · first row as headers'
+    summary.append(heading)
+    for (const [index, field] of result.fields.slice(0, 50).entries()) {
+      const line = document.createElement('p')
+      const label = field.heading ?? 'Column ' + String(index + 1) + ' needs a unique header'
+      line.textContent = [label, field.unit, field.possibleKey ? 'possible key' : '', field.formulas ? String(field.formulas) + ' formulas' : '', result.hiddenColumns[index] ? 'hidden' : ''].filter(Boolean).join(' · ')
+      summary.append(line)
+    }
+    if (result.fields.length > 50) summary.append('Showing the first 50 fields.')
+    preview.replaceChildren(tableOf(result), summary)
     status.textContent = result.rows.length + ' rows × ' + result.hiddenColumns.length + ' columns. Preview up to 10 × 6. Shaded cells are hidden in Excel.'
     insert.disabled = !pane.writable
     reviewed = result

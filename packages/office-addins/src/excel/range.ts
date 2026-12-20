@@ -1,3 +1,4 @@
+import { fieldsOf } from '../model/fields.ts'
 import { frozen, refuse, type Refusal } from '@office/core'
 import type { Selection, Value, Cell } from '../model/selection.ts'
 import { z } from 'zod'
@@ -75,5 +76,5 @@ export async function readRange(range: SelectedRange, sync: () => Promise<unknow
     cells.push(result)
   }
   return frozen({ sheetId: sheet.id, sheetName: sheet.name, address, row: rowIndex, column: columnIndex, dateSystem: 'unknown',
-    rows: cells, shown: text, hiddenRows: hiddenRows.data, hiddenColumns: hiddenColumns.data })
+    fields: fieldsOf(cells), rows: cells, shown: text, hiddenRows: hiddenRows.data, hiddenColumns: hiddenColumns.data })
 }

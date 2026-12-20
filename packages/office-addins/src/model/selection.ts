@@ -1,7 +1,9 @@
+import type { Field } from './fields.ts'
 import type { ShownCell } from '@office/draw'
 import type { ValueAt } from '@office/sheet'
 
 export interface Selection {
+  readonly fields: readonly Field[]
   readonly sheetId: string
   readonly sheetName: string
   readonly address: string
