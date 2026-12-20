@@ -1,0 +1,80 @@
+{
+  "id": "WORK-K2",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/WORK-K2.md",
+  "sources": [
+    {
+      "path": "packages/server/src/contract/published.ts",
+      "digest": "f5e7336fad8ffeb4966f8dcefbbae33e4485dd08bbb4a9970e4572f9c6009df9"
+    },
+    {
+      "path": "packages/server/src/mcp/tool-list.ts",
+      "digest": "420b69f28eedcc2d1b246825c68ad5259f5232db20e596d15a7ea5cf17939050"
+    },
+    {
+      "path": "packages/server/src/mcp/tools.data.ts",
+      "digest": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/installed-products.test.ts",
+      "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
+      "digest": "2ec87166f53baf0320c3d75161ed909873ea9bf2b79da03e7b005f848036d63c",
+      "covers": [
+        "behavior",
+        "discover",
+        "sdk",
+        "isolation",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/installed-products.test.ts",
+      "title": "T13 T20 advertises only installed choices to agents and applies a discovered document operation [cap:WORK-K2]",
+      "digest": "2ec87166f53baf0320c3d75161ed909873ea9bf2b79da03e7b005f848036d63c",
+      "covers": [
+        "behavior",
+        "discover",
+        "agent",
+        "http",
+        "mcp",
+        "permissions",
+        "invalid",
+        "export",
+        "persist"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4b87c09b3e7ace10af8027443c18713b760b328f",
+    "file": "packages/checks/src/server/installed-products.test.ts",
+    "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
+    "assertion": "AssertionError: expected [ 'spreadsheet', 'deck', \u2026(2) ] to deeply equal [ 'document', 'folder' ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "7f7233e63af1ca765ea166c10830fca61ab62251",
+    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed.",
+    "integrated": "pending via main",
+    "logs": [
+      "k2-installed-red",
+      "k2-installed-green",
+      "k2-installed-reg",
+      "k2-installed-types",
+      "k2-installed-lint"
+    ]
+  },
+  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent.",
+  "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification.",
+  "dependencies": [
+    "core fileKinds, actions and fileFormats",
+    "server provider registry",
+    "main for new kind, storage and compatibility decisions"
+  ],
+  "nextAction": "Exercise stored content after provider removal and restoration.",
+  "requestedSharedEdits": [
+    "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main."
+  ]
+}
