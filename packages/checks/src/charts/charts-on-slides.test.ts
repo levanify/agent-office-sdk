@@ -170,3 +170,29 @@ describe('charts on slides', () => {
     expect(slides.says()).toEqual(before)
   })
 })
+
+it('H09 preserves cluster settings in native PPTX parts through undo redo and retry [cap:TC03]', () => {
+  for (const kind of ['bar', 'column']) {
+    const slides = withChart(kind), before = slides.says(), book = cells(slides.files(1)), ids = numbers(slides)
+    const style = { chart: one, gap: 0, overlap: -35 }
+    for (const invalid of [{ gap: 501 }, { overlap: -101 }, { gap: 1.5 }, { overlap: 101 }, { gap: -1 }]) {
+      expect(slides.ask('setChartStyle', { ...style, ...invalid })).toHaveProperty('refused')
+    }
+    expect(slides.says()).toEqual(before)
+    const undo = slides.run('setChartStyle', style), redo = undo()
+    expect(slides.again().says()).toEqual(before)
+    redo()
+    slides.run('setChartStyle', style)
+    const pack = OfficePackage.open(slides.saved()), xml = pack.paths.filter((p) => p.endsWith('.xml')).map((p) => pack.text(p)).find((part) => part?.includes('<c:barChart'))
+    expect(xml).toContain(`<c:barDir val="${kind === 'bar' ? 'bar' : 'col'}"`)
+    expect(xml).toContain('<c:grouping val="clustered"')
+    expect(xml).toContain('<c:gapWidth val="0"')
+    expect(xml).toContain('<c:overlap val="-35"')
+    const reopened = slides.again()
+    expect(numbers(reopened)).toEqual(ids)
+    expect(cells(reopened.files(1))).toEqual(book)
+    expect(reopened.says().rows).toEqual(before.rows)
+    expect.soft(reopened.says().notes).toContain(`Clustered ${kind}s on the first axis · gap 0% · overlap -35%`)
+  }
+  expect(withChart('line').ask('setChartStyle', { chart: one, gap: 0 })).toMatchObject({ refused: 'not_that_kind' })
+})

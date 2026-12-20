@@ -8,6 +8,7 @@ import type { Axes, Axis, ChartSpec, Data, Dots, Group, Plot } from './chart-spe
 import { extensionIn } from './extensions.ts'
 import { bounded, extentOf, type Extent } from './scale.ts'
 
+export const barSpacing = (group: Group): { readonly gap: number; readonly overlap: number } => ({ gap: group.gap ?? 150, overlap: group.overlap ?? 0 })
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
 export interface Blanks { readonly area?: AreaBlanks; readonly shown: ChartSpec['blanks']; readonly errorsToo: boolean }

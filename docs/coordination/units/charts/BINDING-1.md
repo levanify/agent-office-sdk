@@ -1,0 +1,22 @@
+# BINDING-1 · Shared category data and identity
+
+[Registered BINDING-1 and REFRESH-1 through REFRESH-7](../../../coverage/specifications.json) · [Appendix C.5](../../../coverage/expanded-plan.md#c5-sheet-linking-and-refresh) · SH-55, SL-32, SL-33, GROUP-U01 · H03, H04, H09, H16
+
+## Contract for Sheets, Documents, Decks and addins
+
+A person or agent selects a permitted range, checks the role mapping and previews changes before refresh. Keep the existing Link and LinkFeeds records and the LinkedRange provider. Addins resolve the destination using the host chart anchor and discover the host edits. A workbook embedded on download is a copy. It cannot grant access or establish a live binding.
+
+| Owner | Input and output |
+| --- | --- |
+| Main | Authorize organization, source artifact and destination for each read and commit. Supply one calculated revision per source, mark, freshness and resolved address via Context.linked. Extend LinkedRange with stable sheet and range or table identity, ordered row and column keys, visibility and typed error information for cross-file use. |
+| Sheets | Provide values, displayed strings and formats at the same revision. Keep stable row and column keys through moves. Identify fixed, structural, growing and calculated ranges. Keep hidden or filtered entries distinct from blank, numeric zero and error. |
+| Charts | Map feeds by part, series number, orientation and level. Bind categories by source row key and series by column key, swapping for across. For explicit ids use a unique nonempty key per point. Persist the chart's row key and series number independently of source order. Match manual names, fills, labels and anchors by those identities. |
+| Host and addins | Present role, hierarchy, dates, values, unit, percentage base, formatting ownership and visibility. Keep A1 and captions for display. Preview ambiguity, dropped keys and changed units before replacement. Report revision, freshness, warnings and status through the authorized object. |
+
+## Acceptance and failure
+
+Reorder duplicate captions with unique IDs, then refresh and reopen. The highlighted mark follows its key and manual series formatting survives. Exclusion removes the mark from layout without fabricating a zero. Preserve holes and report errors distinctly. Refuse duplicate or absent required keys, inconsistent lengths, stale authority, unsupported roles and incompatible mappings atomically. Never guess identity from a repeated caption. Existing unkeyed files retain their original interpretation. New cross-file mappings require stable identities or review.
+
+Refresh manually by default. Recheck binding version and source revisions before one undoable change per reporting group. Deduplicate retries. Reject conflicting changes and preserve independent edits. Revert restores the previous snapshot and pauses automatic updates. Read only once per source revision and index keys in linear time. Refresh never writes upstream. Apply host redaction to cached values, history, exports, thumbnails and source names. Never use an inaccessible cache. Native Office verifies the editable local copy separately.
+
+This is the integration contract. Provider extensions, authorization and group transactions require main. Sheet key and visibility propagation require Sheets. The existing feed fields alone do not certify those obligations.
