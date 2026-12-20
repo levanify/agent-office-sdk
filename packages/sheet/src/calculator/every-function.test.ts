@@ -1,3 +1,4 @@
+import { seriesExamples } from './series-examples.data.ts'
 import { pairedExamples } from './paired-examples.data.ts'
 import { integerExamples } from './integer-examples.data.ts'
 import { circularExamples } from './circular-examples.data.ts'
@@ -225,4 +226,8 @@ it('N05 compares SUMX2PY2 with independent sums of corresponding entries [cap:FN
 
 it('N05 compares SUMXMY2 with independent sums of corresponding entries [cap:FN-SUMXMY2]', () => {
   for (const [formula, answer] of pairedExamples.SUMXMY2) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
+})
+
+it('N05 compares SERIESSUM with independent decimal power sums [cap:FN-SERIESSUM]', () => {
+  for (const [formula, answer] of seriesExamples.SERIESSUM) expect(result(formula, 'plain'), formula).toBe(rounded(answer))
 })
