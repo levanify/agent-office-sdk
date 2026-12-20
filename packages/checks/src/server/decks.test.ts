@@ -2,8 +2,8 @@ import { unpackFiles } from '@office/ooxml'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { readFile } from 'node:fs/promises'
-import type { Refusal } from '@office/core'
-import { readDeck, shapesOn, writeDeck, emptyDeck, notesOf } from '@office/deck'
+import { isRefusal, type Refusal } from '@office/core'
+import { pages, readDeck, shapesOn, writeDeck, emptyDeck, notesOf } from '@office/deck'
 import { loadFonts } from '@office/draw'
 import { decks, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -86,6 +86,40 @@ describe('a deck on the real server', () => {
     for (const change of [{ width: -1 }, { width: 20000 }, { format: 'pdf' }]) {
       expect(await mcp.send('download', { ...request, ...change })).toHaveProperty('refused', 'invalid')
     }
+  })
+  it('R01 edits and reads independent print masters, saves them to PowerPoint and undoes one', async () => {
+    const id = await pitch(acme.boss, 'Paper'), auth = await agentOf(acme.boss)
+    const http = overHttp(auth, origin).caller, mcp = overMcp(auth, origin)
+    await http.edit(id, [{ edit: 'setPrintMaster', kind: 'notes', header: 'Presenter only', footer: 'Rehearsal' }])
+    const handouts = await mcp.edit(id, [{ edit: 'setPrintMaster', kind: 'handout', header: 'Team reading', slots: 2 }])
+    const master = async (place: string) => (await mcp.do('fetch', { id, what: 'object', place }))['objects']
+    expect(await master('Notes Master')).toEqual(holding({ text: saying('Presenter only') }))
+    expect(await master('Handout Master')).toEqual(holding({ text: saying('Team reading') }))
+    await http.edit(id, [{ edit: 'setNotes', slide: 'Slide 1', text: 'Remember this' }])
+    const guest = await joins(office, acme, 'handoutguest', 'viewer')
+    expect(await guest.send('fetch', { id, what: 'object', place: 'Notes Master' })).toHaveProperty('refused', 'not_allowed')
+    const clean = readDeck(await bytesAt(await guest.do('download', { id, format: 'office' })), 'clean').deck
+    expect(clean.related(clean.main, 'notesMaster')).toBeUndefined()
+    const deck = readDeck(await bytesAt(await http.do('download', { id, format: 'office' })), 'paper').deck
+    const notes = deck.related(deck.main, 'notesMaster'), handout = deck.related(deck.main, 'handoutMaster')
+    expect(deck.related(deck.related(deck.slides[0]?.path ?? '', 'notesSlide') ?? '', 'notesMaster')).toBe(notes)
+    expect(JSON.stringify(deck.tree(notes ?? ''))).toContain('Rehearsal')
+    expect(JSON.stringify(deck.tree(handout ?? ''))).toContain('Team reading')
+    const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)))
+    for (const layout of ['notes', 'handouts'] as const) {
+      const output = pages(deck, undefined, fonts, { layout })
+      if (isRefusal(output)) throw new Error(output.message)
+      expect(output.count).toBe(layout === 'notes' ? 2 : 1)
+      for (let i = 0; i < output.count; i++) {
+        const text = output.page(i)?.instructions.flatMap((item) => item.kind === 'glyphs' ? [item.text] : []).join('')
+        expect(text).toContain(layout === 'notes' ? 'Presenter only' : 'Team reading')
+        expect(text?.includes('Remember this')).toBe(layout === 'notes' && i === 0)
+        expect(text?.includes('Rehearsal')).toBe(layout === 'notes')
+      }
+    }
+    await mcp.do('undo', { of: [idIn(handouts, 'change')] })
+    expect(await master('Handout Master')).not.toEqual(holding({ text: saying('Team reading') }))
+    expect(await master('Notes Master')).toEqual(holding({ text: saying('Presenter only') }))
   })
   it('R01 prints visible slides, compact handouts and private speaker pages over HTTP and MCP', async () => {
     const id = await pitch(acme.boss, 'Print'), auth = await agentOf(acme.boss)
