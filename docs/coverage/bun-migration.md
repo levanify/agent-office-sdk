@@ -92,3 +92,7 @@ Invoking the chat example, licence tool, installation trial or restore trial wit
 ### V01 and WORK-H4 — isolated deployment bundles
 
 A local verification build must select exactly the same image tag for the server, initializer, tools, export and rendering check. The manifest inside the archive must use those tags so a restore trial never starts older or unrelated images. Keep PostgreSQL 16 and the default version unchanged. A named trial must write to a separate archive and staging folder, retaining existing packages. Reject invalid tags before resolving paths, invoking Docker or writing output. Require matching architectures and retain the rendering warning. Stream large image archives from disk to keep memory bounded. Verify the actual compressed archive and execute backup and restore against only disposable projects.
+
+### M04 and M07 — workspace environment isolation
+
+A normal invocation of the workspace check and each subprocess it starts must ignore project environment files. Preserve explicit environment values supplied by the caller, including the isolated test database settings. Never print private variables. Exercise both the package command and the direct coordinator in a disposable copy using only synthetic markers. Confirm that a failed stage still fails the command and that the private report folder is removed. The chat application may still deliberately read its own key when requested.
