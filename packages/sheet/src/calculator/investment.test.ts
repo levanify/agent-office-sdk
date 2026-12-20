@@ -21,3 +21,29 @@ it('N05 checks discount and maturity quotes against the inverse yield using each
     expect(book.values('C3', 'C4', 'D1', 'D2', 'D3', 'D4')).toEqual(Array(6).fill('#NUM!'))
   }
 })
+
+it('N05 prices the published short first coupon and recovers the quoted yield', () => {
+  const book = worked({
+    A1: '=DATE(2008,11,11)', A2: '=DATE(2021,3,1)', A3: '=DATE(2008,10,15)', A4: '=DATE(2009,3,1)',
+    B1: '=ODDFPRICE(A1,A2,A3,A4,0.0785,0.0625,100,2,1)', B2: '=ODDFYIELD(A1,A2,A3,A4,0.0575,84.5,100,2,0)',
+    C1: '=ODDFYIELD(A1,A2,A3,A4,0.0785,B1,100,2,1)', C2: '=ODDFPRICE(A1,A2,A3,A4,0.0575,B2,100,2,0)',
+  })
+  expect(book.value('B1')).toBeCloseTo(113.60, 2)
+  expect(book.value('B2')).toBeCloseTo(0.0772, 4)
+  expect(book.value('C1')).toBeCloseTo(0.0625, 10)
+  expect(book.value('C2')).toBeCloseTo(84.5, 9)
+})
+it('N05 values a long first or last coupon and rejects dates outside the schedule', () => {
+  for (const basis of [0, 1, 2, 3, 4]) {
+    const book = worked({
+      A1: '=DATE(2023,5,1)', A2: '=DATE(2025,9,1)', A3: '=DATE(2023,3,1)', A4: '=DATE(2024,3,1)', A5: basis,
+      B1: '=ODDFPRICE(A1,A2,A3,A4,0.05,0.03,100,2,A5)', B2: '=ODDFYIELD(A1,A2,A3,A4,0.05,B1,100,2,A5)',
+      C1: '=ODDLPRICE(A1,A4,A3,0.06,0.04,100,2,A5)', C2: '=ODDLYIELD(A1,A4,A3,0.06,C1,100,2,A5)',
+      D1: '=ODDFPRICE(A1,A2,A3,A4+1,0.05,0.03,100,2,A5)', D2: '=ODDLPRICE(A1,A2,A4,0.05,0.03,100,2,A5)',
+      E1: '=AMORDEGRC(100,A1,A4,10,0,0.23)', E2: '=AMORLINC(100,A4,A1,10,1,0.1)',
+    })
+    expect(book.value('B2')).toBeCloseTo(0.03, 10)
+    expect(book.value('C2')).toBeCloseTo(0.04, 10)
+    expect(book.values('D1', 'D2', 'E1', 'E2')).toEqual(['#NUM!', '#NUM!', '#NUM!', '#NUM!'])
+  }
+})
