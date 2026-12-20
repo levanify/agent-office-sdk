@@ -1,9 +1,10 @@
-import { Worker } from 'node:worker_threads'
+import { fork, type ChildProcess } from 'node:child_process'
 import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
 import { limits } from '../access/limits.data.ts'
 import { FairLine, sharesOf } from '../store/db/fair-line.ts'
-import { after, every } from './lifetime.ts'
+import { after } from './lifetime.ts'
+import { workerEntry } from './worker-entry.ts'
 import type { Ready, Told } from './work-for.ts'
 
 export interface PoolOptions {
@@ -18,10 +19,11 @@ export interface PoolOptions {
 }
 interface Limits { readonly seconds: number; readonly secondsToStart: number; readonly megabytes: number; readonly report: (error: unknown) => void }
 type Ended<T> = Told<T> | { readonly kind: 'stopped'; readonly by: 'time' | 'memory' | 'closing' } | { readonly kind: 'died'; readonly error: unknown } | { readonly kind: 'starting' }
-const million = 1024 * 1024, lookEvery = 500, triesToStart = 10
+const triesToStart = 10
 
 class Hand {
-  readonly #worker: Worker
+  readonly #worker: ChildProcess
+  readonly #exited: Promise<void>
   readonly #limits: Limits
   #end: ((ended: Ended<never>) => void) | undefined
   readonly #ready: Promise<Ended<never> | Ready>
@@ -30,33 +32,43 @@ class Hand {
   #waitedToStart = 0
   constructor({ entry, gives }: PoolOptions, limits: Limits) {
     this.#limits = limits
-    this.#worker = new Worker(entry, { workerData: gives, resourceLimits: { maxOldGenerationSizeMb: limits.megabytes } })
+    this.#worker = fork(new URL('./worker-process.ts', import.meta.url), [], {
+      execArgv: ['--no-env-file', '--no-install'], serialization: 'advanced', env: {}, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    })
     this.#worker.unref()
-    this.#worker.on('error', (error: Error & { readonly code?: string }) => { this.#over(error.code === 'ERR_WORKER_OUT_OF_MEMORY' ? { kind: 'stopped', by: 'memory' } : { kind: 'died', error }) })
-    this.#worker.on('exit', (code) => { this.#over({ kind: 'died', error: new Error(`A worker ended by itself with ${code}`) }) })
+    this.#worker.on('error', (error) => { this.#over({ kind: 'died', error }) })
+    this.#exited = new Promise((done) => {
+      this.#worker.once('close', (code) => {
+        this.#over(code === 78 ? { kind: 'stopped', by: 'memory' } : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) })
+        done()
+      })
+    })
     const { promise, resolve } = Promise.withResolvers<Ended<never> | Ready>()
     this.#worker.once('message', (its: Ready) => { resolve(its) })
     this.#end = resolve
     this.#ready = promise
+    this.#worker.send({ entry: entry.href, gives, megabytes: limits.megabytes })
   }
   get isGone(): boolean { return this.#isGone }
   get lastPaper(): string { return this.#lastPaper }
   #over(ended: Ended<never>): void { this.#isGone = true; this.#end?.(ended) }
-  async stop(by: 'time' | 'memory' | 'closing'): Promise<void> { this.#over({ kind: 'stopped', by }); await this.#worker.terminate() }
+  async stop(by: 'time' | 'closing'): Promise<void> {
+    this.#over({ kind: 'stopped', by })
+    if (this.#worker.exitCode === null) this.#worker.kill('SIGKILL')
+    await this.#exited
+  }
 
   async carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes']): Promise<Ended<Tasks[K]['gives']>> {
-    const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(), worker = this.#worker, { seconds, megabytes } = this.#limits
+    const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(), worker = this.#worker, { seconds } = this.#limits
     this.#lastPaper = paperIn(takes)
     worker.ref()
     const began = await this.#started()
     if (began.kind !== 'ready') { worker.unref(); return began }
     if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
-    const stopLooking = every(lookEvery, () => { void this.#weigh(megabytes) })
     this.#end = resolve
     worker.once('message', resolve)
-    worker.postMessage({ name, takes })
+    worker.send({ name, takes })
     const made = await this.#within(seconds, promise)
-    stopLooking()
     this.#end = undefined
     worker.off('message', resolve)
     worker.unref()
@@ -73,13 +85,6 @@ class Hand {
     const stopClock = after(seconds * 1000, () => { void this.stop('time') })
     try { return await its } finally { stopClock() }
   }
-  async #weigh(megabytes: number): Promise<void> {
-    const { report } = this.#limits
-    try {
-      const { used_heap_size: used, external_memory: outside } = await this.#worker.getHeapStatistics()
-      if (used + outside > megabytes * million && !this.isGone) await this.stop('memory')
-    } catch (error) { if (error instanceof Error && 'code' in error && error.code === 'ERR_WORKER_NOT_RUNNING') return; report(error) }
-  }
 }
 
 const paperIn = (takes: Tasks[TaskName]['takes']): string => ('of' in takes ? takes.of.name : 'after' in takes ? takes.after.name : '')
@@ -90,6 +95,7 @@ export class WorkerPool implements Workshop {
   readonly #busy = new Set<Hand>()
   readonly #line: FairLine
   #isClosed = false
+  #entry: Promise<URL> | undefined
   constructor(options: PoolOptions) {
     const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
     this.#options = options
@@ -98,17 +104,27 @@ export class WorkerPool implements Workshop {
   }
 
   readonly run = async <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]): Promise<Tasks[K]['gives'] | Refusal> => {
+    if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
     const { mayWait = limits.atOnce.waitingForWorkers } = this.#options, paper = paperIn(takes)
     if (this.#line.waiting() >= mayWait || this.#line.waiting(whose[0]) >= limits.atOnce.waitingForWorkersOfOneOrganisation) return refuse('again', 'This server is busy with many large files. Try again in a minute')
     const done = await this.#line.turn(whose)
     try { return await this.#carryOut(name, takes, paper, this.#limits) } finally { done() }
   }
   async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, secondsToStart, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
+    this.#entry ??= workerEntry(this.#options.entry)
+    const entry = await this.#entry
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
-    const hand = this.#pick(paper)
+    const hand = this.#pick(paper, entry)
     this.#busy.add(hand)
-    const ended = await hand.carryOut(name, takes)
-    this.#busy.delete(hand)
+    let ended: Ended<Tasks[K]['gives']>
+    try {
+      ended = await hand.carryOut(name, takes)
+    } catch (error) {
+      await hand.stop('closing')
+      throw error
+    } finally {
+      this.#busy.delete(hand)
+    }
     if (!hand.isGone) this.#idle.push(hand)
     if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
     switch (ended.kind) {
@@ -125,9 +141,9 @@ export class WorkerPool implements Workshop {
     this.#line.letAllGo()
     await Promise.all([...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')))
   }
-  #pick(paper: string): Hand {
+  #pick(paper: string, entry: URL): Hand {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone), at = Math.max(0, ready.findIndex((h) => paper !== '' && h.lastPaper === paper)), [hand] = ready.splice(at, 1)
     this.#idle.push(...ready)
-    return hand ?? new Hand(this.#options, this.#limits)
+    return hand ?? new Hand({ ...this.#options, entry }, this.#limits)
   }
 }

@@ -1,0 +1,33 @@
+import { Worker } from 'node:worker_threads'
+import { z } from 'zod'
+import { every } from './lifetime.ts'
+
+const setup = z.strictObject({ entry: z.url({ protocol: /^(file|data)$/ }), gives: z.unknown().optional(), megabytes: z.number().positive().finite() })
+const task = z.strictObject({ name: z.string().min(1), takes: z.unknown() })
+
+function start(input: unknown): void {
+  const { megabytes, entry, gives } = setup.parse(input)
+  const ceiling = megabytes * 1024 * 1024
+  const check = (): void => {
+    const peak = process.resourceUsage().maxRSS * 1024
+    if (Math.max(peak, process.memoryUsage.rss()) > ceiling) process.exit(78)
+  }
+  check()
+  const stop = every(5, check)
+  const worker = new Worker(new URL(entry), { workerData: gives })
+  process.on('message', (request: unknown) => {
+    check()
+    worker.postMessage(task.parse(request))
+  })
+  worker.on('message', (reply: unknown) => {
+    check()
+    if (process.send === undefined || typeof reply !== 'object' || reply === null) throw new Error('Broken worker channel')
+    process.send(reply)
+  })
+  worker.once('exit', () => {
+    stop()
+    process.exit(1)
+  })
+}
+process.once('disconnect', () => { process.exit(0) })
+process.once('message', start)
