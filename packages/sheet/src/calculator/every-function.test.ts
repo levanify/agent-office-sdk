@@ -1,3 +1,4 @@
+import { unicodeExamples } from './unicode-examples.data.ts'
 import { financeExamples } from './finance-examples.data.ts'
 import { describe, expect, it } from 'vitest'
 import { datesCases } from './dates-cases.data.ts'
@@ -44,4 +45,12 @@ describe('functions against answers from outside', () => {
   it('N05 finds the true rate, or none, where XIRR of Excel gives almost 0 as the answer', () => {
     expect(['ROUND(XIRR({0,-100,110},{40000,40100,40465}),6)', 'XIRR({-100,90,-200},{40000,40100,40465})'].map((formula) => result(formula, 'dynamic'))).toEqual([0.1, '#NUM!'])
   })
+})
+
+it('N05 compares Unicode scalars with a Calc workbook [cap:FN-UNICHAR]', () => {
+  for (const [formula, value] of unicodeExamples.UNICHAR) expect(result(formula, 'plain')).toBe(value)
+})
+
+it('N05 compares the leading code point with a Calc workbook [cap:FN-UNICODE]', () => {
+  for (const [formula, value] of unicodeExamples.UNICODE) expect(result(formula, 'plain')).toBe(value)
 })
