@@ -523,3 +523,11 @@ In a slide, choose Chart, Pareto. Paste a header row followed by one category an
 The bars show B, C and A in order. The line reaches 50%, 80% and 100%. Change the input amounts with `setChartData`. For a linked chart replace the data object with a spreadsheet reference such as `{"artifact":"a_1","range":"Sheet1!A1:B4","seriesIn":"columns"}` using the actual spreadsheet ID and permissions. Use `updateLinks` to refresh it. Apply formatting by category name so it follows the category through a change of rank. PowerPoint receives an editable combination chart. Use Agent Office to recalculate ranks after changing the inputs.
 
 Double-click a bar, line point, dot, bubble or slice in Sheets or Decks to open its series and mark controls. The panel shows the selected value. Change the label under One mark or One slice and press Enter to save. On a chart with more than 200 categories type the mark number.
+
+### Chart shortcuts and chat
+
+After selecting a chart in Sheets or Decks, hold Option on Mac or Alt on other keyboards. Left and right move between plotted points. Up and down move between series, keeping the closest point number. The outline and the chart panel show the current mark.
+
+In local Office chat try “Create an Excel workbook with a column chart of sales in Q1 and Q2, 4 and 7. Create a PowerPoint deck with a Pareto chart of late delivery, price and quality complaints, 2, 5 and 3.” The Excel chart reads its table on the first sheet. Each chart in the deck has its own slide.
+
+To ask about a chart, select the chart in the editor, choose Read selection and send a question. To change its title choose Edit selection and ask for the new title. The selection is shared for that message. The model receives a chart description and the displayed data in the chart preview, up to 200 rows. Chat accepts a plain title. Use the chart panel for series, scale and point edits. Undo all of this reverses the request.

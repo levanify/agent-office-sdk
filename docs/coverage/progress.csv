@@ -40,7 +40,7 @@ SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,p
 SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-40,Generated matrices,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 seeded matrices,Verify native Excel recalculation and measure large matrix limits
 SH-41,Fixed array regions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 fixed arrays,Measure large fixed ranges and verify legacy formulas in desktop Excel and permission changes during editing
-SH-42,Cash flows and returns,F2,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F2 coupon dates,Verify further schedules and IRR error inputs against native Excel and keep XIRR residual checks
+SH-42,Cash flows and returns,F2,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F2 coupon dates F2 twenty names,"Obtain desktop samples for all twenty names, verify date conventions, rate limits and independent yield residuals."
 SH-43,Units and complex numbers,F3,Missing,partial,unassessed,unassessed,partial,partial,partial,partial,F3 engineering · F3 complex,Verify 747 probes in Excel and test extreme inputs
 SH-44,Reusable functions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 names,"Add service-side import of dependency bundles, typed registrations and cross-sheet collision resolution."
 SH-45,Cycle convergence,F1,Implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,F1 names,Check alternate starting roots against desktop Excel and qualify iteration after native exchange.
@@ -53,7 +53,7 @@ SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,bl
 SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 S3 placement,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
 SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 timeline,Add native Excel timelines and verify desktop Office exchange.
 SH-54,Calculated pivot members,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add derived members, native exchange and independent calculation fixtures"
-SH-55,Editable charts,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 TC02/08/09 C1 C2 DC04,"Check native point edits after Excel save, linked role changes and label layout at scale."
+SH-55,Editable charts,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 TC02/08/09 C1 C2 DC04 Chart chat and keyboard,"Check native point edits after Excel save, linked role changes and label layout at scale."
 SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4 S3 placement,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,partial,partial,partial,partial,partial,partial,partial,C2 sample distributions,"Live distribution charts, editable box plots, outlier labels and desktop Office"
@@ -186,7 +186,7 @@ SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05 TC06–07 TC02/08/09 CP04 DC04,"Check native group editing, resize and linked data updates. Add ridges and multi-series grouping."
+SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02 DC03 TC04–05 TC06–07 TC02/08/09 CP04 DC04 Chart chat and keyboard,"Check native group editing, resize and linked data updates. Add ridges and multi-series grouping."
 SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02 DC03 TC04–05 TC02/08/09 CP04,"Verify remapping and growth, source access changes, automatic refresh and Office round trips"
 SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
