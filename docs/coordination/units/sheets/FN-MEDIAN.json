@@ -29,7 +29,7 @@
     "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
     "log": ".local/evidence/modes-red.log"
   },
-  "build": "92c3aefcc1675a78d9edce48d8c35cd490a03bbf",
+  "build": "a6651b824ea1d019c400626f912bcfe8c5a820dc",
   "results": [
     "Ten failures at 4b44b001 and ten passes on the same command after implementation.",
     "874 focused tests passed. Scoped lint and server types passed."
