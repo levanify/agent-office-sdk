@@ -100,6 +100,7 @@ export const commands = {
   unfreeze: { says: 'Unfreeze', run: (v: SheetView) => { freeze(v, { rows: 0, columns: 0 }) } },
   sortUp: { says: 'Sort from small to large', needs: 'sort', icon: 'sort', run: (v: SheetView) => { sortBy(v, 'up') } },
   sortDown: { says: 'Sort from large to small', needs: 'sort', run: (v: SheetView) => { sortBy(v, 'down') } },
+  splitText: { says: 'Split text into columns', needs: 'splitText', run: (v: SheetView) => { v.openDialog('splitText') } },
   sortMore: { says: 'Sort by several columns', needs: 'sort', run: (v: SheetView) => { v.openDialog('sort') } },
   filter: { says: 'Filter', needs: 'setFilter', icon: 'filter', keys: ['Mod+Shift+L'], run: toggleFilter },
   total: { says: 'Sum', icon: 'sum', keys: ['Alt+='], run: total },

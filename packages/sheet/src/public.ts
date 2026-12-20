@@ -17,6 +17,7 @@ import { fillCells } from './edits/cells/fill-cells.ts'
 import { insertCells } from './edits/cells/insert-cells.ts'
 import { mergeCells } from './edits/cells/merge-cells.ts'
 import { moveCells } from './edits/cells/move-cells.ts'
+import { splitText } from './edits/cells/split-text.ts'
 import { setCells } from './edits/cells/set-cells.ts'
 import { replaceText } from './edits/cells/replace-text.ts'
 import { setHyperlink } from './edits/cells/set-hyperlink.ts'
@@ -68,7 +69,7 @@ import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
-    confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
+    confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, splitText, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet, addPicture, addShape,

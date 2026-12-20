@@ -14,7 +14,7 @@ interface Work { readonly kind: 'follow' | 'scan' | 'users'; readonly go: () => 
 const nothing = { unsure: 0, formulas: 0 } as const
 const order = { follow: 0, scan: 1, users: 2 } as const
 const mostCells = 20_000
-const changesValues: ReadonlySet<string> = new Set(['setCells', 'clearCells', 'copyCells', 'moveCells', 'fillCells', 'insertCells', 'deleteCells', 'deleteRows', 'deleteColumns', 'sort', 'putBack', 'goalSeek', 'setReferences'])
+const changesValues: ReadonlySet<string> = new Set(['setCells', 'splitText', 'clearCells', 'copyCells', 'moveCells', 'fillCells', 'insertCells', 'deleteCells', 'deleteRows', 'deleteColumns', 'sort', 'putBack', 'goalSeek', 'setReferences'])
 
 export function changedBy(book: WorkbookReader, edits: readonly RawEdit[]): readonly Changed[] {
   const changed: Changed[] = []

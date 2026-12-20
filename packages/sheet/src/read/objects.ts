@@ -1,4 +1,5 @@
-import { refuse, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
+import { planSplit } from '../model/split-fields.ts'
+import { isRefusal, refuse, type SplitFields, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
 import { placeOfCell } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { cellAt, cellReply } from './cell-reply.ts'
@@ -8,7 +9,8 @@ import { cellName, filledBox, notThere, spotAt } from './places.ts'
 
 interface CellObject {
   readonly id: Place
-  readonly kind: 'cell'
+  readonly kind: 'cell' | 'field' | 'collision'
+  readonly text?: string
   readonly place: string
   readonly cell: CellReply
   readonly numberFormat: string
@@ -26,7 +28,23 @@ function matches(cell: CellReply, find: CellFind): boolean {
   const a = find.matchCase ? text : text.toLowerCase(), b = find.matchCase ? find.text : find.text.toLowerCase()
   return find.wholeCell ? a === b : a.includes(b)
 }
-export function objectsOf(book: WorkbookReader, { place, after, limit, find }: ContentAsk & { readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+export function objectsOf(book: WorkbookReader, { place, after, limit, find, split }: ContentAsk & { readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+  if (split !== undefined) {
+    if (place === undefined || find !== undefined) return refuse('invalid', 'Select one column without find')
+    const where = spotAt(book, place)
+    if (where === undefined) return notThere(book, place)
+    const plan = planSplit(where.sheet, where.box, split)
+    if (isRefusal(plan)) return plan
+    const { sheet, fields } = plan, offset = Number(after ?? 0)
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset >= fields.length || !Number.isSafeInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Check the page limit and cursor')
+    const marks = new Map<Place, string>(), making = new Marks(book), objects: CellObject[] = []
+    for (const { row, column, r, c, text, collision } of fields.slice(offset, offset + limit)) {
+      const id = placeOfCell(sheet.id, r, c), mark = making.of(id), spot = { sheet, row, column }, current = cellAt(spot)
+      if (mark !== undefined) marks.set(id, mark)
+      objects.push({ id, place: cellName(sheet, row, column), kind: collision ? 'collision' : 'field', text, cell: cellReply(book, spot, current), numberFormat: book.style(current?.style ?? 0).numberFormat })
+    }
+    return { objects, marks, ...offset + limit < fields.length ? { next: String(offset + limit) } : {} }
+  }
   const first = book.sheets.find((s) => s.visibility === 'visible') ?? book.sheets[0]
   const spot = place === undefined ? first === undefined ? undefined : { sheet: first, box: filledBox(first), whole: 'cells' } : spotAt(book, place)
   if (spot === undefined) return notThere(book, place ?? 'the first sheet')

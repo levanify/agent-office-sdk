@@ -1,3 +1,5 @@
+import { isRefusal } from '@office/core'
+import { planSplit } from '../model/split-fields.ts'
 import { largest } from '../model/extremes.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
@@ -9,7 +11,7 @@ import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
 import { CalculationDialog, FixedArrayDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
 import { useBegun, useEditAsOpened, type Open } from './panel-fields.tsx'
-import { setSize, sort, type LineKind, type PasteHow } from './raw-edits.ts'
+import { setSize, sort, splitText, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 import type { DialogName } from './sheet-view.ts'
 import { boxOfPick, currentPick } from './states/choosing.ts'
@@ -18,6 +20,30 @@ import { fieldOf } from './states/sheet-editor.ts'
 const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 interface Level { readonly id: number; readonly column: string; readonly way: 'up' | 'down'; readonly part?: 'value' | 'fill' | 'font'; readonly colour?: string }
+function SplitDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
+  const [box] = useState(() => boxOfPick(currentPick(view.state.choice)))
+  const [delimiter, setDelimiter] = useState(','), [quote, setQuote] = useState('"'), [destination, setDestination] = useState(''), [overwrite, setOverwrite] = useState(false)
+  const options = { delimiter, quote, ...destination === '' ? {} : { destination } }
+  const plan = useRead(view.host, () => planSplit(view.sheet, box, options))
+  const blocked = isRefusal(plan) ? [] : plan.fields.filter((f) => f.collision)
+  const go = (): void => {
+    if (edit([splitText(addressOfBox(view, box), options, overwrite)], 'Split text into columns')) close(view)
+  }
+  const at = (f: { readonly column: number; readonly row: number }): string => columnLetters(f.column) + f.row
+  return <Question title={`Split ${writeBox(box)} into columns`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Split" off={isRefusal(plan) || blocked.length > 0 && !overwrite} look="main" onPress={go} /></>}>
+    <div className="ao-pair">
+      <Entry says="Delimiter" value={delimiter} onChange={(value) => { setDelimiter(value); setOverwrite(false) }} />
+      <Entry says="Quote character" value={quote} onChange={(value) => { setQuote(value); setOverwrite(false) }} />
+    </div>
+    <Entry says="Destination cell (blank for in place)" value={destination} onChange={(value) => { setDestination(value); setOverwrite(false) }} />
+    {isRefusal(plan) ? <p role="alert">{plan.message}</p> : <>
+      <p>{plan.fields.length} fields · Preview of the first {Math.min(8, plan.fields.length)}</p>
+      <table><tbody>{plan.fields.slice(0, 8).map((f) => <tr key={at(f)}><th>{at(f)}</th><td>{f.text === '' ? '(empty)' : f.text.slice(0, 80)}</td><td>{f.collision ? 'Occupied' : ''}</td></tr>)}</tbody></table>
+      {blocked.length > 0 ? <Tick says={`Overwrite ${blocked.length} occupied cells (${blocked.slice(0, 6).map(at).join(', ')}${blocked.length > 6 ? '…' : ''})`} on={overwrite} onTurn={setOverwrite} /> : null}
+    </>}
+  </Question>
+}
 function SortDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const [box] = useState(() => dataBox(view)), [headings, setHeadings] = useState(() => hasHeadings(view, box)), columns = Array.from({ length: Math.min(200, box.toColumn - box.fromColumn + 1) }, (_, i) => box.fromColumn + i)
@@ -72,6 +98,7 @@ function SizeDialog({ view }: Open): ReactNode {
 }
 function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode {
   switch (name) {
+    case 'splitText': return <SplitDialog view={view} />
     case 'sort': return <SortDialog view={view} />
     case 'functions': return <FunctionsDialog view={view} />
     case 'pasteSpecial': return <PasteDialog view={view} />

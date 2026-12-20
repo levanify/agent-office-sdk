@@ -42,7 +42,7 @@ export * from './messages/live.ts'
 export * from './maths/round.ts'
 export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
-export { cell, type CellFind, type CellReply, fileKinds, fileFormats, fileKindForName, type FileKind, kinds, stateWords } from './define/fields.ts'
+export { cell, type CellFind, splitFields, type SplitFields, type CellReply, fileKinds, fileFormats, fileKindForName, type FileKind, kinds, stateWords } from './define/fields.ts'
 
 export const actions = Object.freeze({ search, fetch, download, open, upload, create, edit, undo, restore, merge, share, delete: delete_, decide, session })
 export type ActionName = keyof typeof actions

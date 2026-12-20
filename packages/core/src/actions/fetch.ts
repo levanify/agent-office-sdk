@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { viewOfPart } from '../define/view-of-part.ts'
-import { answer, basis, cell, cellFind, dependents, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
+import { answer, basis, cell, cellFind, splitFields, dependents, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
 
 const parts = ['outline', 'content', 'object', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'dependents', 'edits', 'capabilities', 'presentation', 'items', 'draft', 'approval'] as const
 
@@ -15,6 +15,7 @@ export const fetch = reads({
   input: taking({
     id: id.describe('An ID we gave you, or the address of a file, review or approval. For capabilities before creation use spreadsheet, document or deck'), what: z.enum(parts).default('outline').describe('object reads cells or text with IDs. capabilities lists registered operations and permissions. Supply one operation ID in place for its input schema. dependents lists the files whose linked numbers are not what this file says now. view is for our own display inside a chat. Read content or picture instead'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
     places: z.array(z.string().max(2_000)).min(1).max(8).optional().describe('For picture: several slides, pages or ranges at once, instead of "place"'),
+    split: splitFields.optional().describe('Spreadsheet object read on a single column. Preview splitText without changing cells. Each field has its proposed text, destination and current cell. A collision needs overwrite permission.'),
     find: cellFind.optional().describe('For spreadsheet object reads. Match a value, formatted text or formula in the specified range. By default match part of a cell and ignore case.'),
     only: z.enum(['linked', 'cited', 'no_source']).optional().describe('For trace. no_source lists only the numbers that nobody can check. Look at them before a file goes out'),
     draft: id.optional(), revision: version.optional(), since: version.optional().describe('Everything after this revision'), ...page, ...basis,

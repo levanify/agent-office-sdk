@@ -55,6 +55,10 @@ export const cell = giving({
   error: z.string().optional(),
   formula: z.string().optional(),
 }).meta(forms('state', { empty: [], typed: ['value/error', 'runs?'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?', 'checkbox?']))
+export const splitFields = taking({
+  delimiter: z.string().min(1).max(32), quote: z.string().max(1).optional(), destination: z.string().min(1).max(500).optional(),
+})
+export type SplitFields = z.infer<typeof splitFields>
 export const cellFind = taking({
   text: z.string().min(1).max(10_000), inside: z.enum(['value', 'shown', 'formula']),
   matchCase: z.boolean().optional(), wholeCell: z.boolean().optional(),
