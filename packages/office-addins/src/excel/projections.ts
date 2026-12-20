@@ -38,6 +38,7 @@ async function resolve(context: Request, chart: string) {
   await context.sync()
   const saved: Journal | Refusal = item.isNullObject ? { version: 1, current: null, pending: null } : decode(item.value)
   if (isRefusal(saved)) return saved
+  if (saved.staged && (saved.staged.model.chart !== chart || saved.staged.model.sheet !== sheet.id)) return conflict()
   const previous = saved.current
   if (previous && (previous.model.chart !== chart || previous.model.sheet !== sheet.id)) return conflict()
   const old = previous ? shapes.getItemOrNullObject(previous.object) : undefined
@@ -45,11 +46,14 @@ async function resolve(context: Request, chart: string) {
     old.load(properties)
     await context.sync()
     if (old.isNullObject) return refuse('deleted', 'The saved chart object is missing.')
-    if (!matches(old, previous)) return conflict()
+    if (!matches(old, previous) || old.visible !== true) return conflict()
   }
   const save = async (record: Journal) => {
-    settings.add(key, JSON.stringify(record))
+    const text = JSON.stringify(record)
+    if (text.length > 32768) return false
+    settings.add(key, text)
     await context.sync()
+    return true
   }
   return { range, shapes, saved, old, save }
 }
@@ -82,8 +86,21 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       if (isRefusal(slot)) return slot
       if (slot.saved.pending !== request) return conflict()
       if (!writable()) return denied()
-      const restored: Journal = { ...slot.saved, pending: null }
-      await slot.save(restored)
+      const { staged, current } = slot.saved
+      if (staged) {
+        const candidate = slot.shapes.getItemOrNullObject(staged.object)
+        candidate.load(properties)
+        await context.sync()
+        if (!candidate.isNullObject) {
+          if (!matches(candidate, staged)) return conflict()
+          if (!writable()) return denied()
+          candidate.delete()
+          await context.sync()
+        }
+      }
+      if (!writable()) return denied()
+      const restored: Journal = { version: 1, current, pending: null }
+      if (!await slot.save(restored)) return unsupported()
       return recovered(restored)
     }),
     project: (preview, request, render) => run(true, async (context) => {
@@ -104,11 +121,11 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       const png = definition.strategy === 'image' ? render(plot) : ''
       if (definition.strategy === 'image' && (png.length > 4000000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png))) return refuse('invalid', 'Render the preview as a PNG up to 3 MB.')
       if (!writable()) return denied()
-      await save({ ...saved, pending: definition.request })
+      if (!await save({ ...saved, pending: definition.request })) return unsupported()
       if (!writable() || !approved(preview)) return interrupted()
       const candidate = stage(shapes, definition, plot, png)
       if (isRefusal(candidate)) {
-        await save(saved)
+        if (!await save(saved)) return interrupted()
         return candidate
       }
       candidate.set({ visible: false })
@@ -119,11 +136,16 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       await context.sync()
       const current = { object: candidate.id, model: definition }
       if (!writable() || !approved(preview) || !matches(candidate, current)) return interrupted()
-      const complete: Journal = { version: 1, current, pending: null }
-      await save(complete)
-      if (!writable()) return interrupted()
+      const { chart, sheet, strategy, bounds } = definition
+      const staged = { object: candidate.id, model: { chart, sheet, strategy, bounds, request: definition.request } }
+      if (!await save({ ...saved, pending: definition.request, staged })) return interrupted()
+      if (!writable() || !approved(preview)) return interrupted()
       candidate.set({ visible: true })
+      candidate.load(properties)
       await context.sync()
+      if (!writable() || !approved(preview) || candidate.visible !== true || !matches(candidate, current)) return interrupted()
+      const complete: Journal = { version: 1, current, pending: null }
+      if (!await save(complete)) return interrupted()
       if (old && saved.current && writable()) {
         old.load(properties)
         await context.sync()

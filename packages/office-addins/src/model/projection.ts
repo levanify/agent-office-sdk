@@ -8,18 +8,22 @@ export const bounds = z.strictObject({
   left: z.number().nonnegative(), top: z.number().nonnegative(), width: z.number().positive(), height: z.number().positive(),
 }).readonly()
 export type Bounds = z.infer<typeof bounds>
-const request = z.strictObject({
-  chart: identity, request: identity, expected: z.int().nonnegative(), kind: z.enum(['bridge', 'reverse', 'units', 'percent', 'gantt']),
-  anchor: z.number(), strategy: z.enum(['image', 'group']), bounds,
+const location = z.strictObject({ chart: identity, request: identity, strategy: z.enum(['image', 'group']), bounds })
+const request = location.extend({
+  expected: z.int().nonnegative(), kind: z.enum(['bridge', 'reverse', 'units', 'percent', 'gantt']), anchor: z.number(),
 })
 const model = request.extend({
   sheet: z.string().min(1), cells: z.array(z.array(z.union([z.number(), z.string()])).readonly()).readonly(),
 }).readonly()
 const owned = z.strictObject({ object: z.string().min(1), model }).readonly()
-export const journal = z.strictObject({ version: z.literal(1), current: owned.nullable(), pending: identity.nullable() }).readonly()
+const placement = location.extend({ sheet: z.string().min(1) }).readonly()
+const candidate = z.strictObject({ object: z.string().min(1), model: placement }).readonly()
+export type Placement = z.infer<typeof candidate>
+export const journal = z.strictObject({
+  version: z.literal(1), current: owned.nullable(), pending: identity.nullable(), staged: candidate.optional(),
+}).refine(({ current, pending, staged }) => staged === undefined || staged.model.request === pending && staged.object !== current?.object).readonly()
 export type Journal = z.infer<typeof journal>
 export type Model = z.infer<typeof model>
-export type Owned = z.infer<typeof owned>
 export interface Projection {
   readonly object: string
   readonly revision: number

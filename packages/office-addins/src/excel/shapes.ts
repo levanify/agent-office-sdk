@@ -1,9 +1,10 @@
 import { refuse } from '@office/core'
 import type { Plot } from '../model/advanced.ts'
-import type { Bounds, Model, Owned } from '../model/projection.ts'
+import type { Bounds, Model, Placement } from '../model/projection.ts'
 
 interface Shape extends Bounds {
   readonly id: string
+  readonly visible?: boolean
   readonly type: string
   readonly name: string
   readonly load: (fields: string) => void
@@ -18,10 +19,10 @@ export interface Shapes {
   readonly getItemOrNullObject: (key: string) => Shape & { readonly isNullObject: boolean }
 }
 
-const nameOf = (model: Model, id: string) => 'AgentOffice.' + model.chart + '.' + model.request + '.' + id
-export const properties = 'id,name,type,left,top,width,height'
+const nameOf = (model: Placement['model'], id: string) => 'AgentOffice.' + model.chart + '.' + model.request + '.' + id
+export const properties = 'id,name,type,left,top,width,height,visible'
 
-export function matches(shape: Shape, saved: Owned) {
+export function matches(shape: Shape, saved: Placement) {
   const { object, model } = saved
   const equal = (a: number, b: number) => Math.abs(a - b) < 0.01
   return shape.id === object && shape.name === nameOf(model, object)
