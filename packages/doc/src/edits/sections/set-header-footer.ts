@@ -1,5 +1,5 @@
 import { defineEdit, isRefusal } from '@office/core'
-import type { Element } from '@office/ooxml'
+import { child, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { BlockInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -9,7 +9,7 @@ import { pageShape } from '../../model/measures.ts'
 import { newEdge } from '../../model/new-edge.ts'
 import { edgeKinds, edgeRelation, evenPages, hasEdge, sectionAt, sectionStep, withEdge, type EdgePages } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
-import { put, setting, switchOf } from '../../model/tree.ts'
+import { put, setting, switchOf, valueOf, wholeOf } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const setHeaderFooter = defineEdit<DocReader, Doc>()({
@@ -32,7 +32,9 @@ export const setHeaderFooter = defineEdit<DocReader, Doc>()({
     }
     for (const s of doc.sections) {
       if (pages === 'first' && (one === undefined || one === s) && switchOf(s.properties, 'w:titlePg') !== true) {
-        for (const k of edgeKinds) if (!hasEdge(s.properties, k, 'first')) { const usual = edgeRelation(doc, s, k, 'default'); if (usual !== undefined) change(s, (p) => withEdge(p, k, 'first', usual)) }
+        const start = wholeOf(child(s.properties, 'w:pgNumType')?.attributes['w:start']), mode = valueOf(s.properties, 'w:type')
+        const opening = even && (s.number > 1 && (mode === 'evenPage' || mode === 'oddPage') ? mode === 'evenPage' : start !== undefined && start % 2 === 0) ? 'even' : 'default'
+        for (const k of edgeKinds) if (!hasEdge(s.properties, k, 'first')) { const usual = edgeRelation(doc, s, k, opening); if (usual !== undefined) change(s, (p) => withEdge(p, k, 'first', usual)) }
         change(s, (p) => put(p, setting('w:titlePg', true)))
       }
       if (pages === 'even' && !even) for (const k of edgeKinds) { const usual = edgeRelation(doc, s, k, 'default'); if (usual !== undefined) change(s, (p) => withEdge(p, k, 'even', usual)) }
