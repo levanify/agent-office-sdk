@@ -29,7 +29,7 @@
     },
     {
       "path": "packages/draw/src/charts/find-in-chart.ts",
-      "digest": "16e2ccaf140bac73ff96266be4f00cf201d8bb60d4137b32901af7abae8c367e"
+      "digest": "8a3b8c293afe4a7be5e7579777e054d711f7db68b9e62229958076a8f20be1db"
     },
     {
       "path": "packages/draw/src/charts/formats-of-values.ts",
@@ -252,5 +252,12 @@
     "scope": "Retrospective Sheets Playwright case. Initial wide table inferred row series. Declared seriesIn columns and asserted the three headers before editing.",
     "artifact": "501 reverted to 80. XLSX contained gap 45 and overlap -25 after adding the average and moving Margin to the second axis. The panel confirmed the same axis for Average of Margin. The workbook contained two value axes and one line group.",
     "static": ".local/evidence/panel-static.log"
+  },
+  "scatterRegression": {
+    "build": "e4e64d14f3553eaebee81a8b8d492d34937734b8",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/scatter-regression.log"
   }
 }
