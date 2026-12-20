@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/public.ts",

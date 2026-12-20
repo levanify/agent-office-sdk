@@ -57,11 +57,11 @@
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "1fd1b716bc38435f6746a40063664f4f3a8e027e63a621d3cbb52868e97723b1"
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
     },
     {
       "path": "packages/office-addins/src/model/activity.ts",
@@ -81,6 +81,16 @@
         "behavior",
         "browser",
         "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/host/delivery.test.ts",
+      "title": "P03 withholds the PowerPoint receipt after withdrawal without repeating the completed write [cap:XL06]",
+      "digest": "637ea91fe924f4bd252cf97d303cc7f6b300d8d8ccb6399db8a3788a6b2f1026",
+      "covers": [
+        "behavior",
+        "permissions",
+        "regression"
       ]
     },
     {
@@ -152,13 +162,13 @@
     }
   ],
   "results": {
-    "passed": 7,
+    "passed": 8,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Verified a single PowerPoint edit outcome for concurrent callers and a bounded history of one hundred approved reads without private fields. Disconnected Vite-built Chromium activity panel cleared on pagehide.",
+    "Verified a single PowerPoint edit outcome for concurrent callers and a bounded history of one hundred approved reads without private fields. Withheld results on revocation from the activity listener. Disconnected Vite-built Chromium activity panel cleared on pagehide.",
     "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill.",
     "Real standalone PPTX created, exported, imported, updated with setChartData, undone, redone and reimported via public Decks SDK. Monthly results contains May 125 and June 98. Independent note preserved. Hidden data excluded."
   ],
@@ -182,6 +192,10 @@
     "run": "companions-red"
   },
   "redHistory": [
+    {
+      "commit": "9dee651e2565c5ea2ca9a342f7f771037632c348",
+      "assertion": "AssertionError: expected host_unavailable after withdrawal during result notification."
+    },
     {
       "commit": "aa37dca4c48fb24e5deb00687c1ba907ae6d3c3a",
       "assertion": "AssertionError: expected undefined to be defined for the pane agent control. No activity panel in Chromium."

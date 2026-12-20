@@ -21,11 +21,11 @@
     },
     {
       "path": "packages/office-addins/src/model/read-lease.ts",
-      "digest": "8ca6f2b20543233604e77d7c74e75b02d5ce0e2e7d5e7df5ed28119de29ff241"
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
     },
     {
       "path": "packages/office-addins/src/model/edit-lease.ts",
-      "digest": "1fd1b716bc38435f6746a40063664f4f3a8e027e63a621d3cbb52868e97723b1"
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
     },
     {
       "path": "packages/office-addins/src/excel/excel.ts",
