@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "3bf2a0cf4ac626efa6146a56d85d79d868ecfc0bfa96182085c1be3b7510a6e0"
+      "digest": "8f363e5121d1aa8ff46af61b23a9db9b5d57fc8693f38b78ce004ba5409c4353"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
-      "digest": "c4e9643ad138566f4d186acb4bdcbb7beca9db4d7bcc927359751bb7c45285fd"
+      "digest": "6309601a3112a9a432031fa0e9224948653a501138defa1bb233de9053e6f7db"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
-      "digest": "e58486bf844ce4b80b1a062e445630909c60d2efea8fb5050890e7475faa49d1"
+      "digest": "5f67cd7d65e59a9798287797977961c86387a74b32de762a43873a80579e1cfd"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -38,16 +38,50 @@
         "persist",
         "isolation"
       ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H02 reopens a reordered shape group and refuses replaced or missing members before writing [cap:HOST-2215]",
+      "digest": "a19e0604a575cfca9a05cb7b7cd42b316628678d20fe007361fbd98a792376af",
+      "covers": [
+        "behavior",
+        "persist",
+        "isolation",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H02 refuses a foreign group member during staging and distinguishes unverified older adapters [cap:HOST-2215]",
+      "digest": "a19e0604a575cfca9a05cb7b7cd42b316628678d20fe007361fbd98a792376af",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 protects an edited staged group while recovering the prior drawing [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "a19e0604a575cfca9a05cb7b7cd42b316628678d20fe007361fbd98a792376af",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "regression"
+      ]
     }
   ],
   "results": {
-    "passed": 1,
+    "passed": 4,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
-    "Mekko geometry with user image"
+    "Mekko geometry with user image",
+    "Synthetic GroupShapeCollection reordered the same IDs, replaced a geometric member, duplicated and removed IDs, inserted foreign shapes, changed types and lost navigation. Reordered marks survived. Invalid membership blocked replacement. Legacy adapters with no child view report unverified membership.",
+    "Fresh pane refused to delete a hidden staged group containing a foreign member. Recovery succeeded after the original identities were restored. Legacy outer-shape adapters cannot inspect membership."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
@@ -73,6 +107,10 @@
     {
       "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
       "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "6c51f974bc2d7a5d3656b7466ae4f5e9f05bee8a",
+      "assertion": "AssertionError: expected { object: 'shape5', …(4) } to match object { refused: 'changed_since' }"
     }
   ],
   "red": {

@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/office-addins/src/excel/projections.ts",
-      "digest": "3bf2a0cf4ac626efa6146a56d85d79d868ecfc0bfa96182085c1be3b7510a6e0"
+      "digest": "8f363e5121d1aa8ff46af61b23a9db9b5d57fc8693f38b78ce004ba5409c4353"
     },
     {
       "path": "packages/office-addins/src/excel/shapes.ts",
-      "digest": "c4e9643ad138566f4d186acb4bdcbb7beca9db4d7bcc927359751bb7c45285fd"
+      "digest": "6309601a3112a9a432031fa0e9224948653a501138defa1bb233de9053e6f7db"
     },
     {
       "path": "packages/office-addins/src/excel/range.ts",
@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/office-addins/src/model/projection.ts",
-      "digest": "e58486bf844ce4b80b1a062e445630909c60d2efea8fb5050890e7475faa49d1"
+      "digest": "5f67cd7d65e59a9798287797977961c86387a74b32de762a43873a80579e1cfd"
     },
     {
       "path": "packages/office-addins/src/public.ts",
@@ -118,6 +118,17 @@
       ]
     },
     {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 protects an edited staged group while recovering the prior drawing [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "a19e0604a575cfca9a05cb7b7cd42b316628678d20fe007361fbd98a792376af",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "regression"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/excel/recovery.test.ts",
       "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]",
       "digest": "e6d59b3de888ab86b72a5423c88aca9277a6e56f1135de75578f9f345344a177",
@@ -140,7 +151,7 @@
     }
   ],
   "results": {
-    "passed": 10,
+    "passed": 11,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
@@ -148,7 +159,8 @@
   "artifacts": [
     "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
     "Contested staging stayed hidden. A replaced journal blocked both final commit and restore receipts. The known visible prior drawing survived recovery.",
-    "A competing reservation blocked initial staging. The original drawing survived journal replacement at reveal and a hidden staging candidate survived removal of its reservation. Mode downgrade blocked mutation and another chart stayed independent. Simulated read and write remain separate operations without atomicity across coauthors."
+    "A competing reservation blocked initial staging. The original drawing survived journal replacement at reveal and a hidden staging candidate survived removal of its reservation. Mode downgrade blocked mutation and another chart stayed independent. Simulated read and write remain separate operations without atomicity across coauthors.",
+    "Fresh pane refused to delete a hidden staged group containing a foreign member. Recovery succeeded after the original identities were restored. Legacy outer-shape adapters cannot inspect membership."
   ],
   "limitations": [
     "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
@@ -187,6 +199,10 @@
     {
       "commit": "2b627dccadc57cd2113c75d1ea1695292a6499cb",
       "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "6c51f974bc2d7a5d3656b7466ae4f5e9f05bee8a",
+      "assertion": "AssertionError: expected { object: 'shape5', …(4) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "a9d805f9eeda2ac547be9a36541029d977e6026b",
