@@ -60,6 +60,8 @@ export const functionHelp = {
   CEILING: ['number, significance', 'Rounds up to a multiple'],
   'CEILING.MATH': ['number, [significance], [mode]', 'Rounds up to a multiple, with a choice for negative numbers'],
   CELL: ['info_type, [reference]', 'Something about a cell, such as its address or format'],
+  UNICHAR: ['number', 'The character at a Unicode code point, for example UNICHAR(8364) gives €'],
+  UNICODE: ['text', 'The first Unicode code point, for example UNICODE("€") gives 8364'],
   CHAR: ['number', 'The character with this number'],
   CHOOSE: ['index_num, value1, [value2], ...', 'One value from a list, by its position'],
   CLEAN: ['text', 'Text without characters that cannot be printed'],

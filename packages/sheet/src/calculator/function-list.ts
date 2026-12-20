@@ -188,6 +188,8 @@ import { upper } from '../formulas/text/upper.ts'
 import { lower } from '../formulas/text/lower.ts'
 import { proper } from '../formulas/text/proper.ts'
 import { rept } from '../formulas/text/rept.ts'
+import { unichar } from '../formulas/text/unichar.ts'
+import { unicode } from '../formulas/text/unicode.ts'
 import { char } from '../formulas/text/char.ts'
 import { code } from '../formulas/text/code.ts'
 import { fixed } from '../formulas/text/fixed.ts'
@@ -308,7 +310,7 @@ const functions: readonly SheetFunction[] = [
   and, or, xor, ifs, switch_, ifna, true_, false_,
   areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
-  text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
+  text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
 ]
 export const functionNamed = (name: string): SheetFunction | undefined => functions.find((f) => f.name === name)
