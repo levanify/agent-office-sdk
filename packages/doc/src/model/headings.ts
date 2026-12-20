@@ -17,12 +17,18 @@ export function headingsOf(doc: DocReader): readonly Heading[] {
   }
   return out
 }
-const reserved = /^(?:(?:paragraph|table|section|picture|chart|footnote)\s+\d|change\s|k_[a-z0-9]+(?:$|[/:]))|[,>]\s*(?:paragraph|table)\s+\d+$|\/\s*link\s+\d+$|["“].+["”]$/i
+const reserved = /^(?:(?:paragraph|table|section|picture|chart|footnote)\s+\d|change\s|k_[a-z0-9]+(?:$|[/:]))|[,>]\s*(?:paragraph|table)\s+\d+$|\/\s*link\s+\d+$/i
+function reservedPlace(path: string): boolean {
+  if (reserved.test(path)) return true
+  if (!path.endsWith('"') && !path.endsWith('”')) return false
+  const opening = path.search(/["“]/)
+  return opening >= 0 && opening < path.length - 2
+}
 export function headingPlaces(all: readonly Heading[]): ReadonlyMap<string, string> {
   const places = new Map<string, string>(), first = new Map<string, BlockId>()
   for (const { block, above, text } of all) {
     const parts = [...above, text], path = parts.join(' > ')
-    if (path.length > 2_000 || parts.some((part) => part.includes('>')) || reserved.test(path)) {
+    if (path.length > 2_000 || parts.some((part) => part.includes('>')) || reservedPlace(path)) {
       places.set(block, block)
       continue
     }

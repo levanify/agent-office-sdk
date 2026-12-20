@@ -76,7 +76,8 @@ export const LineInput = z.union([z.literal('none'), z.strictObject({ colour: Co
 export type LineInput = z.infer<typeof LineInput>
 const Tab = z.union([
   z.strictObject({ at: points, align: z.enum(['left', 'center', 'right', 'decimal']), leader: z.enum(['dot', 'hyphen', 'underscore', 'heavy', 'middleDot']).optional() }),
-  z.strictObject({ at: points, align: z.enum(['bar', 'clear']) }),
+  z.strictObject({ at: points, align: z.literal('bar') }),
+  z.strictObject({ at: points, align: z.literal('clear') }),
 ])
 const Tabs = z.array(Tab).max(64).refine((tabs) => {
   const positions = tabs.map((tab) => twips(tab.at) / 20).sort((a, b) => a - b)
