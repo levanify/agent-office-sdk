@@ -11,17 +11,34 @@ export function argumentsFor(files: readonly string[], workers: number, output: 
 }
 
 const groupSize = 32
+const highMemory = (file: string): boolean => file === 'packages/checks/src/access/hostile-files.test.ts' || file === 'packages/checks/src/access/slow-patterns.test.ts'
+
+function* groupsOf(files: readonly string[]): Generator<readonly string[]> {
+  let group: string[] = []
+  for (const file of files) {
+    if (highMemory(file)) {
+      if (group.length > 0) yield group
+      yield [file]
+      group = []
+    } else {
+      group.push(file)
+      if (group.length === groupSize) { yield group; group = [] }
+    }
+  }
+  if (group.length > 0) yield group
+}
+
 export async function execute(root: string, files: readonly string[], workers: number, shows: boolean) {
   if (files.length === 0 || new Set(files).size !== files.length) throw new InvalidRun('Choose a nonempty set of distinct test files')
   const folder = await mkdtemp(join(tmpdir(), 'office-test-')), deadline = performance.now() + 240 * 60_000
   const suites: Element[] = []
   let tests = 0, failures = 0
   try {
-    for (let index = 0; index < files.length; index += groupSize) {
-      const group = files.slice(index, index + groupSize), output = join(folder, String(index) + '.xml')
+    for (const group of groupsOf(files)) {
+      const output = join(folder, String(suites.length) + '.xml')
       const seconds = Math.floor((deadline - performance.now()) / 1000)
       if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, workers, output), { in: root, minutes: seconds / 60, shows })
+      const result = await run(process.execPath, argumentsFor(group, Math.min(group.length, workers), output), { in: root, minutes: seconds / 60, shows })
       if (result.tookTooLong) throw new InvalidRun('Test process timed out')
       const raw = await readFile(output, 'utf8'), report = nativeResults(raw)
       const failed = report.tests.filter((one) => one.state !== 'passed').length
