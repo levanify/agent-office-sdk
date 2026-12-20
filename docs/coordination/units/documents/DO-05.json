@@ -21,7 +21,7 @@
     },
     {
       "path": "packages/doc/src/model/style-input.ts",
-      "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
+      "digest": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f"
     },
     {
       "path": "packages/doc/src/layout/stack.ts",
@@ -79,7 +79,7 @@
   ],
   "redCommit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
   "assertion": "AssertionError: expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
-  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
   "results": [
     "3/3 focused, 65/65 across indentation, spacing, keeps, document controls, pages and changing text. Focused lint, browser and server types passed.",
     "Local DOCX to SVG round trips through the public drawing API were identical before and after reimport for both visible and hidden sides.",
@@ -111,8 +111,8 @@
     }
   },
   "regression": {
-    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "originalRed": {
     "redCommit": "5b42f91c46e54b3cad7ea5e34cbc68ff0ac0be6b",

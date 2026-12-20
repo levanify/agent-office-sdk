@@ -9,11 +9,11 @@
     },
     {
       "path": "packages/doc/src/public.ts",
-      "digest": "0c9b5d949983c5c0c9e0eb1b2c761369b368b1abfe2fa3b9c14eedac807e074f"
+      "digest": "0546994b9684213663942ef8be92f1a56b2104a69888f0add5c0720321f3fb78"
     },
     {
       "path": "packages/doc/src/read/read-part.ts",
-      "digest": "dea07eed26c3216f7ff6ca4b24b7d7d5f72a18cca930652650e94c2f3e59c030"
+      "digest": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
     },
     {
       "path": "packages/doc/src/read/statistics.ts",
@@ -69,7 +69,7 @@
   ],
   "redCommit": "f00308de14a7214b1a043b48f5fab8dd4f3d6304",
   "assertion": "AssertionError: expected undefined to deeply equal { marks: Map{}, statistics: { …(3) } }. The range ending at table 1 B1 should contain three words and twelve characters.",
-  "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
+  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
   "results": [
     "Four failed before and four passed after on unchanged test files. 82/82 focused cases with prior font and decoration reads. Focused lint, engine, browser and server types passed."
   ],
@@ -143,5 +143,22 @@
         "packages/doc/src/read/count-cells.test.ts"
       ]
     }
+  },
+  "firstBuild": {
+    "build": "056682ef44e5f300dffd56b4b5d710595e0a7527",
+    "sourceDigests": {
+      "packages/doc/src/editor/status-line.tsx": "73937ee23b0fbd66483768d1d0745ef5e66e8e5372a02b8daaaf3d6f4b9fe3ad",
+      "packages/doc/src/public.ts": "0c9b5d949983c5c0c9e0eb1b2c761369b368b1abfe2fa3b9c14eedac807e074f",
+      "packages/doc/src/read/read-part.ts": "dea07eed26c3216f7ff6ca4b24b7d7d5f72a18cca930652650e94c2f3e59c030",
+      "packages/doc/src/read/statistics.ts": "acba3dc4dbc98b590bd034d5a5a10f2c93280d06e96e42a9c326d42c3ab54eaa"
+    },
+    "testDigests": {
+      "packages/doc/src/read/count-cells.test.ts": "f9119aa34e0e0faab153309dcd83814f4cca4cadaf010b98e0b753f7c9723fb5",
+      "packages/doc/src/read/statistics.test.ts": "9017e52c6a940b27b07a8dccba9459868ec7d7e46adb7af5681fd39d30214ddc"
+    }
+  },
+  "regression": {
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
   }
 }

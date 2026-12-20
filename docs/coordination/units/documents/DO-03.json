@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/doc/src/model/style-input.ts",
-      "digest": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
+      "digest": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f"
     }
   ],
   "tests": [
@@ -49,7 +49,7 @@
   ],
   "redCommit": "8e07a0e48a23f64f3b399483621a5161c5f8e5a8",
   "assertion": "2 failed before. The first line began at x=50 instead of 35 when setting hanging with firstLine null, and 50 instead of 62 when clearing hanging alone. Invalid input case passed.",
-  "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+  "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
   "results": [
     "3/3 focused, 64/64 across paragraph keeps, decoration paste, font ranges, changing text and pages. Focused lint and server types passed."
   ],
@@ -65,8 +65,8 @@
   ],
   "next": "Verify RTL and numbered-list geometry and compare Word reopen.",
   "regression": {
-    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
-    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates."
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "result": "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
   },
   "firstBuild": {
     "build": "3a08f53e166a792b723c5be8ed4723b39a614152",
