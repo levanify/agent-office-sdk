@@ -1,0 +1,11 @@
+{
+  "id": "EXCEL-PREVIEWPUBLISH",
+  "kind": "red",
+  "build": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+  "run": "lease-red",
+  "fixture": "P04 keeps formula and unrelated fields out of a preview grant [cap:EXCEL-PREVIEWPUBLISH]",
+  "expected": "expected { canBind: true, …(8) } to match object { readChoices: ArrayContaining{…} }",
+  "actual": "AssertionError: expected { canBind: true, …(8) } to match object { readChoices: ArrayContaining{…} }",
+  "file": "packages/office-addins/src/model/lease.test.ts",
+  "title": "P04 keeps formula and unrelated fields out of a preview grant [cap:EXCEL-PREVIEWPUBLISH]"
+}

@@ -1,3 +1,4 @@
+import { bubbleSizing } from './bubble-size.ts'
 import type { Element } from '@office/ooxml'
 import { attribute, child } from '@office/ooxml'
 import { headKinds, withHeads, type Head, type HeadSize } from '../layout/arrow-heads.ts'
@@ -97,10 +98,11 @@ const outline = (run: readonly Edge[]): string => {
   return `${[...wide.map((e) => e.top), ...wide.toReversed().map((e) => e.bottom)].map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join('')}Z`
 }
 const middleInside = (a: number, b: number, { frame }: PlotSpace): number => { const held = (y: number): number => Math.min(frame.y + frame.height, Math.max(frame.y, y)); return (held(a) + held(b)) / 2 }
-export function drawDots({ series, sized, style, scale: share = 100, varied, kept }: Extract<Plot, { readonly kind: 'dots' }>, plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
+export function drawDots(group: Extract<Plot, { readonly kind: 'dots' }>, plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
+  const { series, sized, style, varied } = group, { bubbleSize, bubbleScale } = bubbleSizing(group)
   const { across, scale } = side, isVaried = varied && series.length === 1
-  if (across === undefined) return { instructions: [], marks: [] }
-  const most = extentOf(series.flatMap((s) => (s.size?.values ?? []).filter((v) => typeof v === 'number')))?.most ?? 0, widest = Math.min(plot.frame.width, plot.frame.height) * 0.25 * share / 100, byWidth = kept.some((e) => e.name === 'c:sizeRepresents' && e.attributes['val'] === 'w')
+  if (across === undefined || sized && bubbleScale === 0) return { instructions: [], marks: [] }
+  const most = extentOf(series.flatMap((s) => (s.size?.values ?? []).filter((v) => typeof v === 'number')))?.most ?? 0, widest = Math.min(plot.frame.width, plot.frame.height) * 0.25 * bubbleScale / 100
   return together(series.map((s) => {
     const spots = s.keys.flatMap((key, row): readonly (Spot | undefined)[] => { const dot = dotAt(s, row, blanks); return dot === 'joined' ? [] : dot === 'gap' || (across.log && dot.x <= 0) || (scale.log && dot.y <= 0) ? [undefined] : [{ ...at(plot, across.place(dot.x), scale.place(dot.y)), row, key }] })
     if (!sized) return drawSeries({ series: s, spots, lined: hasLine(s.look, style !== 'lineMarker' || s.look !== undefined), marked: true, varied: isVaried, width: 2.25 }, looks, plot)
@@ -108,7 +110,7 @@ export function drawDots({ series, sized, style, scale: share = 100, varied, kep
     for (const p of spots) {
       const size = p === undefined ? undefined : numberAt(s.size, p.row)
       if (p === undefined || size === undefined || size <= 0 || !inFrame(plot)(p)) continue
-      const r = (byWidth ? size / most : Math.sqrt(size / most)) * widest / 2, { look, usual } = painted.point(p.key, p.row)
+      const r = (bubbleSize === 'diameter' ? size / most : Math.sqrt(size / most)) * widest / 2, { look, usual } = painted.point(p.key, p.row)
       instructions.push(...looks.shape(circle(p.x, p.y, r), { x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r }, look, { fill: usual }))
       marks.push({ region: { x: p.x, y: p.y, radius: r }, series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, r, place) })
     }

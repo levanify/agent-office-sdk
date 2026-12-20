@@ -1,0 +1,34 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { z } from 'zod'
+import { publicationData } from '../model/publication.ts'
+import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
+import type { Selection } from '../model/selection.ts'
+
+const choices = z.strictObject({ inspect: z.boolean(), columns: z.array(z.int().nonnegative()).max(10000).readonly() })
+type Review = Selection | Exclude<ReturnType<typeof publicationData>, Refusal>
+export interface ExcelApproval {
+  readonly readChoices: readonly string[]
+  readonly approveRead: (snapshot: Selection, provider: HostProvider, grants: z.infer<typeof choices>) => ReadLease<Review> | Refusal
+}
+
+export function excelApproval(current: () => Selection | undefined, read: () => Promise<Selection | Refusal>): ExcelApproval {
+  const inspect = 'excel.inspectSelection', preview = 'excel.previewPublish'
+  return {
+    readChoices: [inspect, preview],
+    approveRead(snapshot, provider, grants) {
+      const reviewed = current()
+      if (reviewed === undefined || snapshot !== reviewed) return refuse('changed_since', 'Read the selection again before approval.')
+      const parsed = choices.safeParse(grants)
+      if (!parsed.success) return refuse('invalid', 'Choose a valid read scope.')
+      const { columns } = parsed.data, operations = new Map<string, (source: Selection) => Review | Refusal>()
+      if (parsed.data.inspect) operations.set(inspect, (source) => source)
+      if (columns.length > 0) {
+        const data = publicationData(snapshot, columns)
+        if (isRefusal(data)) return data
+        operations.set(preview, (source) => publicationData(source, columns))
+      }
+      if (operations.size === 0) return refuse('not_allowed', 'Choose at least one operation.')
+      return readLease(provider, snapshot, read, operations)
+    },
+  }
+}

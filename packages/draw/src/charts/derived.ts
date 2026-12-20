@@ -1,3 +1,4 @@
+import { aligned } from './slice-pin.ts'
 import { each, some, type NonEmpty, type Refusal } from '@office/core'
 import { attribute, child, type Element } from '@office/ooxml'
 import { linesOf, makeChart, rowsOf, seriesOf, type Chart, type Wrong } from './chart.ts'
@@ -29,6 +30,7 @@ export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   const numbers = new Set(seriesOf(spec).map((s) => s.number)), straights = spec.straights.filter((s) => numbers.has(s.series)).map((s) => (s.averageOf === undefined || numbers.has(s.averageOf) ? s : { series: s.series }))
   const finance = (spec.finance?.kind === 'stacked_totals' && !numbers.has(spec.finance.total)) || (spec.finance?.kind === 'growth' && !(numbers.has(spec.finance.series) && numbers.has(spec.finance.arrow))) ? undefined : spec.finance
   let plot = cleanPlot(spec.plot)
+  if (plot.kind === 'pie' || plot.kind === 'rings') plot = aligned(plot)
   if (plot.kind === 'axes') {
     const count = plot.rows.keys.length
     if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count), stackedLines({ plot })[0]) }

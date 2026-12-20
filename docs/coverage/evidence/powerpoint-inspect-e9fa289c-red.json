@@ -1,0 +1,11 @@
+{
+  "id": "POWERPOINT-INSPECT",
+  "kind": "red",
+  "build": "e9fa289cf8e50d38de820b5281d510f1e891b134",
+  "run": "lease-red",
+  "fixture": "U05 inspects only the approved PowerPoint selection while connected [cap:POWERPOINT-INSPECT]",
+  "expected": "expected Promise{…} to match object { Object (readChoices) }",
+  "actual": "AssertionError: expected Promise{…} to match object { Object (readChoices) }",
+  "file": "packages/office-addins/src/model/lease.test.ts",
+  "title": "U05 inspects only the approved PowerPoint selection while connected [cap:POWERPOINT-INSPECT]"
+}

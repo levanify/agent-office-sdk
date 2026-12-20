@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "4b87c09b3e7ace10af8027443c18713b760b328f",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1",
+  "fixture": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
+  "expected": "expected [ 'spreadsheet', 'deck', …(2) ] to deeply equal [ 'document', 'folder' ]",
+  "actual": "AssertionError: expected [ 'spreadsheet', 'deck', …(2) ] to deeply equal [ 'document', 'folder' ]",
+  "file": "packages/checks/src/server/installed-products.test.ts",
+  "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]"
+}

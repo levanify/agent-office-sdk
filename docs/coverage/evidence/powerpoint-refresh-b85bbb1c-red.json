@@ -1,0 +1,11 @@
+{
+  "id": "POWERPOINT-REFRESH",
+  "kind": "red",
+  "build": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+  "run": "commands-red",
+  "fixture": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+  "expected": "expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
+  "actual": "AssertionError: expected Promise{…} to match object { editChoices: ArrayContaining{…} }",
+  "file": "packages/office-addins/src/model/commands.test.ts",
+  "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
+}

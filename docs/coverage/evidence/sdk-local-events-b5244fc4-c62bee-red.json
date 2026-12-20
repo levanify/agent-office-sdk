@@ -1,0 +1,11 @@
+{
+  "id": "SDK-LOCAL-EVENTS",
+  "kind": "red",
+  "build": "b5244fc461fd4bcea3d4c4f6bb7be61c3f118895",
+  "run": "pnpm exec vitest run packages/checks/src/engines/write-policy.test.ts --maxWorkers=1",
+  "fixture": "U01 rolls back a denied workbook batch without publishing a revision [cap:SDK-LOCAL-BATCH] [cap:SDK-LOCAL-EVENTS]",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to match object { refused: 'not_allowed' }",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to match object { refused: 'not_allowed' }",
+  "file": "packages/checks/src/engines/write-policy.test.ts",
+  "title": "U01 rolls back a denied workbook batch without publishing a revision [cap:SDK-LOCAL-BATCH] [cap:SDK-LOCAL-EVENTS]"
+}

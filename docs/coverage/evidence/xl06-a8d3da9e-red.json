@@ -1,0 +1,11 @@
+{
+  "id": "XL06",
+  "kind": "red",
+  "build": "a8d3da9e9565998af13f1415a1bc730221f31370",
+  "run": "companions-red",
+  "fixture": "D12 inspects a shape in the separate PowerPoint companion [cap:XL06]",
+  "expected": "expected +0 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+  "file": "packages/office-addins/src/excel/companions.test.ts",
+  "title": "D12 inspects a shape in the separate PowerPoint companion [cap:XL06]"
+}

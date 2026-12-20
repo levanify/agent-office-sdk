@@ -1,0 +1,123 @@
+{
+  "id": "XL06",
+  "specification": "docs/coordination/units/addins/XL06.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/office.ts",
+      "digest": "c956f845385226a77f68fb8a387bd8c48881e89ceed8cbe50aadfd58e518aa29"
+    },
+    {
+      "path": "packages/office-addins/src/powerpoint/presentation.ts",
+      "digest": "ccbfb5cf92f994956e3c82abcd8e1acffa23267b36971af6183f244ac76f600a"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/slides.ts",
+      "digest": "219c8956c07dac5e000b5b09ee2ac26ae30945ee62a060d23ebbbfa93bcc128d"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/office.ts",
+      "digest": "c9f879f7d73333e6a0fe25f9f630eb4472c45a876bd20a318380de5fdae84d54"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "e9999f338328ccb8a609858d0ab7b74feeadcf2a0a3a649862b37506cc75468b"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "e4a01844cc9857c45817034f99bc0fbaeb1ca22e1e14831cda479f585f918323"
+    },
+    {
+      "path": "packages/office-addins/powerpoint.xml",
+      "digest": "6f567e068fe43ce4b7d1ff9ee27ccfac46c5672adbd082e43fb240a57e28148b"
+    },
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "6f1534db779575aeb7f697f8780d47f16f84c1149a6db81a828c904984c13cc9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/companions.test.ts",
+      "title": "D12 inspects a shape in the separate PowerPoint companion [cap:XL06]",
+      "digest": "b416f140fa351f810e774d38b40b1263e013e9907394fda77e817b4507d85b04",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/presentation.test.ts",
+      "title": "D12 restores the selected shape only on the same slide [cap:XL06]",
+      "digest": "72b8f6e2e2e17b9d129cb5b88173132e3adb29eb8974401551e9608be9c71502",
+      "covers": [
+        "behavior",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/presentation.test.ts",
+      "title": "L07 refreshes only the approved bound image after reopening PowerPoint [cap:XL06]",
+      "digest": "72b8f6e2e2e17b9d129cb5b88173132e3adb29eb8974401551e9608be9c71502",
+      "covers": [
+        "behavior",
+        "permissions",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/presentation.test.ts",
+      "title": "L07 keeps inspection available when PowerPoint lacks bindings [cap:XL06]",
+      "digest": "72b8f6e2e2e17b9d129cb5b88173132e3adb29eb8974401551e9608be9c71502",
+      "covers": [
+        "boundary",
+        "discover"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 4,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Built pane with synthetic PowerPoint PC and isolated Chrome. Selected shape Sales on slide 256. Simulated host retains a shape binding across requests and accepts one PNG fill."
+  ],
+  "limitations": [
+    "No native PowerPoint, standalone PPTX, transport, distributed conflict, full PNG decoding or Office undo proof. Image fills remain static. Binding creation and collision checks are separate calls."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Main to run real PowerPoint with the isolated fixture. Coordinate standalone chart export and reimport with Charts and Deck.",
+  "redProof": {
+    "id": "XL06",
+    "kind": "red",
+    "build": "a8d3da9e9565998af13f1415a1bc730221f31370",
+    "file": "packages/office-addins/src/excel/companions.test.ts",
+    "title": "D12 inspects a shape in the separate PowerPoint companion [cap:XL06]",
+    "actual": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "expected": "expected +0 to be 1",
+    "fixture": "PowerPoint shape Sales on slide 256 in the built pane",
+    "run": "companions-red"
+  },
+  "redHistory": [
+    {
+      "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
+      "assertion": "Expected one PowerPoint inspection button, found none."
+    }
+  ],
+  "red": {
+    "commit": "a8d3da9e9565998af13f1415a1bc730221f31370",
+    "assertion": "AssertionError: expected +0 to be 1 // Object.is equality",
+    "file": "packages/office-addins/src/excel/companions.test.ts",
+    "title": "D12 inspects a shape in the separate PowerPoint companion [cap:XL06]"
+  }
+}
