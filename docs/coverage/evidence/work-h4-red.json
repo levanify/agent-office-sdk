@@ -1,0 +1,11 @@
+{
+  "kind": "red",
+  "id": "WORK-H4",
+  "build": "ceafd558dc6dfad64f7599baf4112aee0d76ebb7",
+  "run": "vitest run packages/checks/src/server/packing-a-copy.test.ts -t WORK-H4",
+  "fixture": "Build eight minimal packages and read their license metadata and notices from the resulting tarballs.",
+  "expected": "expected 'UNLICENSED' to be 'MIT'",
+  "actual": "AssertionError: expected 'UNLICENSED' to be 'MIT' // Object.is equality",
+  "file": "packages/checks/src/server/packing-a-copy.test.ts",
+  "title": "V01 ships the MIT license and separate third-party notices in every SDK archive [cap:WORK-H4]"
+}
