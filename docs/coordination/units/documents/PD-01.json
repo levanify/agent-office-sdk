@@ -1,0 +1,99 @@
+{
+  "id": "PD-01",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-01.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/file/content.ts",
+      "digest": "ec1f03916aba23aee2d7a5ee3d3c86cbb3a84068194a7709ce4cc49055442ee1"
+    },
+    {
+      "path": "packages/pdf/src/file/images.ts",
+      "digest": "720f2c4a7a6df6af25aff0e4b5d161af31a02856af141d489d6e3349010c7772"
+    },
+    {
+      "path": "packages/pdf/src/file/objects.ts",
+      "digest": "2c4c482256ce4974c2e656c8d0dc3223f850576c7f1cc6071926553dc07a0ee9"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "850eb023ab0e3ffe7045b484ab1659962fd5b5cf43fc523bfdb089ae23f650df"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "81fb26b1820ef961ad0023adc31269b0d6865908f5d51dd95c060088141c7ad1"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "0f9ac90dff44d36856ce2b7d6be2733bc512bde687900b8e6b0edbeaeafbc1bb"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 renders the cited rotated crop in page tree order without decoding the next page [cap:PD-01]",
+      "digest": "766b7f3dcf4124118881e7515a869d75c030dfc38fa5b5e1f7d53e61ebc6ca51",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "import",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses a missing or excessive region, cyclic page tree and encrypted input [cap:PD-01]",
+      "digest": "766b7f3dcf4124118881e7515a869d75c030dfc38fa5b5e1f7d53e61ebc6ca51",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 paints only the cited embedded scan and keeps JPEG bytes isolated across reads [cap:PD-01]",
+      "digest": "766b7f3dcf4124118881e7515a869d75c030dfc38fa5b5e1f7d53e61ebc6ca51",
+      "covers": [
+        "behavior",
+        "import",
+        "sdk",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "6e55deb39a83f5f2dbb78b702c15895376238f62",
+  "assertion": "The mixed PDF opened and its vector page rendered. Rendering the second page refused unsupported drawing commands. 1 failed, 2 passed.",
+  "build": "6e46ad748c0822e7d00ce010f3df18d71cbf8b40",
+  "results": [
+    "3/3 focused after scan support and after type fixes",
+    "Scoped strict tsc passed. Package lint reported 7 known-place and 11 import-map failures because pdf is absent from the central layers. No other lint failures."
+  ],
+  "artifacts": [
+    "Synthetic two-page fixture and comparison outputs in local evidence.",
+    "At 72 dpi the SDK SVG and Poppler agreed on rotated crop 70x180 and vector blue area 1200 with center 19.5,14.5.",
+    "JPEG page 200x100. Red channel ink equivalent area 3515.706 vs Poppler 3359.616. Centroids 97.926,53.725 vs 97.407,53.475. Approximate match only."
+  ],
+  "limitations": [
+    "Classic single cross-reference table, direct lengths, uncompressed content, selected vector fills and RGB JPEG only. No text, annotations, forms, encrypted documents or save support.",
+    "SDK read slice only. No artifact creation, host access, search, HTTP, MCP, editor or release proof. Central checks and corpus performance pending."
+  ],
+  "dependencies": [
+    "Main to register pdf alongside doc in layers, tsconfig and lockfile with workspace core, draw and zod 4.6.7. Local ignored node_modules links point at the installed worktree dependencies.",
+    "Platform to register authorized reads when integrated. No additional rendering dependency."
+  ],
+  "next": "Verify the integrated gates and broaden retained input support before enabling creation.",
+  "bootstrap": {
+    "commit": "e8c59ce8cd34caf977df923e46421060ca30af7d",
+    "result": "Module missing before first provider. Zero tests executed. No first-failure credit for the first two cases."
+  },
+  "artifactDigests": {
+    "PD-01-1.svg": "c016352fc40e7984f78edbe690e1ac3d871c84d64f389375608d6dc143910700",
+    "PD-01-2.svg": "7dc18a6a26b7d1ee1c5d781df064e786243d283e18f8e9dacedf5b71f2e4b1f6",
+    "PD-01-poppler-1.png": "ee329265590ac755c492d28fcf827a7e4dc27eb877387bc3f9793e6802e34b2c",
+    "PD-01-poppler-2.png": "9b985c811b903f59ff8b36876401f371428e43bc588f3512a1a0c67b51e4979d",
+    "PD-01.pdf": "a013845d588694e464e9144d926ce86d57fe48037d3c5028de2bee475ab83dca"
+  }
+}
