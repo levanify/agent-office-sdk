@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { viewOfPart } from '../define/view-of-part.ts'
-import { answer, basis, cell, cellFind, filterView, duplicateKeys, splitFields, dependents, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
+import { answer, basis, cell, inspectedCell, cellFind, filterView, duplicateKeys, splitFields, dependents, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
 
 const parts = ['outline', 'content', 'object', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'dependents', 'edits', 'capabilities', 'presentation', 'items', 'draft', 'approval'] as const
 
@@ -26,7 +26,7 @@ export const fetch = reads({
     id, type, what: word(parts), title: z.string().optional(), revision: z.int(), next,
     outline: z.array(giving({ place: z.string(), title: z.string(), id: z.string().optional() })).optional(),
     cells: z.array(z.array(cell)).optional(),
-    objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), cell: cell.optional(), numberFormat: z.string().optional() })).optional(),
+    objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), cell: inspectedCell.optional(), numberFormat: z.string().optional() })).optional(),
     range: z.string().optional(),
     text: z.array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() })).optional(),
     picture: z.string().optional().describe('A PNG as base64'),
