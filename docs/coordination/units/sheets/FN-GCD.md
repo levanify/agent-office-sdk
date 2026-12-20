@@ -6,7 +6,7 @@
 
 Users choose `GCD(number1, [number2], ...)` from formula suggestions. Agents discover the same arity via workbooks.formulas() or the formulas capabilities page and enter it through setCells. Find the greatest common divisor of the truncated values, including zero. Reject any operand at or above 2^53. See the [Excel reference](https://support.microsoft.com/en-us/excel/functions/gcd-function).
 
-Accept 1 to 255 arguments, including ranges and arrays. Reduce the entire input to one number. Follow the workbook aggregate rules for direct numeric text and logical values, skipping blanks and nonnumeric entries inside ranges. Propagate cell errors. Reject unconvertible direct text and invalid arity with #VALUE!. Reject negatives before truncation and nonfinite results with #NUM!. Check these conventions separately with native inputs.
+Accept 1 to 255 arguments, including ranges and arrays. Reduce the entire input to one number. Follow the workbook aggregate rules for direct numeric text and logical values, skipping blanks and nonnumeric entries inside ranges. Propagate cell errors. Reject unconvertible direct text and missing arguments with #VALUE!. The formula parser refuses a 256th argument before calculation. Reject negatives before truncation and nonfinite results with #NUM!. Check these conventions separately with native inputs.
 
 ## Acceptance and boundaries
 
