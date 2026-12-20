@@ -94,4 +94,17 @@ describe('everything that one request did, taken back as one', () => {
     await undoing.drop()
     expect([await stands(acme.boss, quick), await acme.boss.lines(late)]).toEqual([before, ['before']])
   }, 900_000)
+
+  it('E20 verifies both files and the restored folder past the first item page [cap:WORK-H4]', async () => {
+    const who = acme.boss
+    for (let i = 0; i < 100; i++) await who.do('create', { type: 'folder', title: 'Earlier ' + i, in: acme.shared })
+    const work = await did(who, 'Zebra')
+    good(await undoes(who, work.request))
+    const page = await who.do('fetch', { id: acme.shared, what: 'items' })
+    expect(listIn(page, 'items', Item).some((item) => item.id === work.folder)).toBe(false)
+    const next = z.string().parse(page['next'])
+    const later = await who.do('fetch', { id: acme.shared, what: 'items', after: next, limit: 500 })
+    expect(listIn(later, 'items', Item)).toContainEqual({ id: work.folder, title: 'Zebra before' })
+    expect(await stands(who, work)).toEqual(before)
+  }, 60_000)
 })
