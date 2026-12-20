@@ -1,5 +1,6 @@
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
+import type { Mekko } from '@office/draw'
 import type { Box } from '../model/position.ts'
 
 export interface Placing { readonly x?: number; readonly y?: number; readonly moveX?: number; readonly moveY?: number; readonly width?: number; readonly height?: number; readonly rotation?: number; readonly flipH?: boolean; readonly flipV?: boolean }
@@ -49,6 +50,7 @@ export const setParagraphStyle = (at: string, style: Readonly<Record<string, unk
 export const replaceText = (find: string, replacement: string, how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean }): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
 export const setHyperlink = (at: string, to: string | null, how: { readonly part?: Part; readonly whole?: boolean; readonly tip?: string } = {}): RawEdit => ({ edit: 'setHyperlink', at, to, ...how })
 
+export const addMekko = (slide: string, data: Mekko, position: Box, horizontal: boolean, name: string): RawEdit => ({ edit: 'addMekko', slide, ...data, position, horizontal, ...name.trim() === '' ? {} : { name: name.trim() } })
 export const addChart = (on: string, kind: string, data: unknown, title: string, place: Partial<Box> = {}): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }), ...(Object.keys(place).length === 0 ? {} : { position: rounded({ ...place }) }) })
 
 export const linkTo = (at: string, from: { readonly artifact: string; readonly address: string; readonly format?: string }, part?: Part): RawEdit => ({ edit: 'linkTo', at, ...from, ...within(part) })

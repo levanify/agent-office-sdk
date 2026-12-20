@@ -6,7 +6,7 @@ import { run } from './commands.ts'
 import { borderSides, fontNames, lineNames, numberCodes, numberFormats } from './number-formats.data.ts'
 import type { Open } from './panel-fields.tsx'
 import { isOneCell } from './states/choosing.ts'
-import { setStyle } from './raw-edits.ts'
+import { setStyle, setTextStyle } from './raw-edits.ts'
 import { inkSaid } from './rule-ink.ts'
 import { shownText } from './read-aloud.ts'
 
@@ -26,7 +26,7 @@ function TextSelection({ view, at, text }: Open & { readonly at: string; readonl
   const [range, setRange] = useState({ from: 0, to: 0 })
   const off = range.from === range.to
   const apply = (font: Readonly<Record<string, unknown>> | null) => {
-    if (!off) view.edit([{ edit: 'setTextStyle', at, ...range, font }], 'Format selected text')
+    if (!off) view.edit([setTextStyle(at, range.from, range.to, font)], 'Format selected text')
   }
   return <Part title="Part of this cell">
     <label className="ao-stack">Select the text to format<textarea readOnly rows={3} value={text} onSelect={(event) => {

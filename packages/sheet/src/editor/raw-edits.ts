@@ -12,6 +12,8 @@ export const copyCells = (from: string, to: string, how: PasteHow = {}): RawEdit
 export const moveCells = (from: string, to: string): RawEdit => ({ edit: 'moveCells', from, to })
 export const fillCells = (range: string, direction: 'down' | 'up' | 'right' | 'left', mode: 'copy' | 'series', from: number): RawEdit => ({ edit: 'fillCells', range, direction, mode, from })
 export const setReferences = (range: string, fixed: 'all' | 'none' | 'row' | 'column'): RawEdit => ({ edit: 'setReferences', range, fixed })
+export const moveAxes = (range: string, before: string): RawEdit => ({ edit: 'moveAxes', range, before })
+export const setTextStyle = (at: string, from: number, to: number, font: StyleChange | null): RawEdit => ({ edit: 'setTextStyle', at, from, to, font })
 export const setStyle = (range: string, style: StyleChange): RawEdit => ({ edit: 'setStyle', range, ...style })
 export const mergeCells = (range: string, merge: boolean): RawEdit => ({ edit: 'mergeCells', range, how: merge ? 'merge' : 'split' })
 export const insertRows = (before: string, count: number): RawEdit => ({ edit: 'insertRows', before, count })

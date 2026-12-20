@@ -7,7 +7,7 @@ import { linkTargetOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
 import { pastedMekko } from './mekko-input.ts'
 import { placeInMiddle } from './placing.ts'
-import { addChart, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
+import { addChart, addMekko, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
 
 export const close = (view: DeckView): void => { view.openDialog(undefined) }
 const cancel = (view: DeckView): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
@@ -31,7 +31,7 @@ function ChartDialog({ view }: Open): ReactNode {
       if (typeof input !== 'object') return
       const { width, height } = view.deck.size
       const position = { x: width * 0.06, y: height * 0.2, width: width * 0.88, height: height * 0.72 }
-      if (view.editNew([{ edit: 'addMekko', slide: view.choice.slide, ...input, position, horizontal: direction === 'horizontal', ...title.trim() === '' ? {} : { name: title.trim() } }], 'Add a Mekko')) close(view)
+      if (view.editNew([addMekko(view.choice.slide, input, position, direction === 'horizontal', title)], 'Add a Mekko')) close(view)
       return
     }
     close(view)

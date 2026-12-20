@@ -5,7 +5,7 @@ import { shownValue } from '../model/cell.ts'
 import { regionAround } from './moves.ts'
 import { changeDigits } from './more-digits.ts'
 import { withinUsed } from './ground.ts'
-import { deleteCells, deleteColumns, deleteRows, fillCells, insertCells, insertColumns, insertRows, setFilter, setGroup, setHidden, setSheetView, setStyle, sort, type StyleChange } from './raw-edits.ts'
+import { deleteCells, deleteColumns, deleteRows, fillCells, insertCells, insertColumns, insertRows, moveAxes, setFilter, setGroup, setHidden, setSheetView, setStyle, sort, type StyleChange } from './raw-edits.ts'
 import { boxOfPick, currentPick, isInside, isOneCell, type Pick } from './states/choosing.ts'
 import { inkSaid } from './rule-ink.ts'
 import type { SheetView } from './sheet-view.ts'
@@ -30,7 +30,7 @@ export function moveLines(view: SheetView, of: 'rows' | 'columns', direction: 1 
   const before = direction === 1 ? end + 2 : start - 1
   if (before < 1 || before > view.sheet[of].length) { view.say('This move reaches the edge of the sheet'); return }
   const dest = rows ? { ...box, fromRow: before, toRow: before } : { ...box, fromColumn: before, toColumn: before }
-  view.edit([{ edit: 'moveAxes', range: addressOfBox(view, box, of), before: addressOfBox(view, dest, of) }], 'Move ' + of)
+  view.edit([moveAxes(addressOfBox(view, box, of), addressOfBox(view, dest, of))], 'Move ' + of)
 }
 export function insertLines(view: SheetView, of: 'rows' | 'columns'): void {
   const edits = [...view.state.choice.picks].map(boxOfPick).sort((a, b) => (of === 'rows' ? b.fromRow - a.fromRow : b.fromColumn - a.fromColumn)).map((box): RawEdit => (of === 'rows' ? insertRows(addressOfBox(view, { ...box, toRow: box.fromRow }, 'rows'), count(box, of)) : insertColumns(addressOfBox(view, { ...box, toColumn: box.fromColumn }, 'columns'), count(box, of))))
