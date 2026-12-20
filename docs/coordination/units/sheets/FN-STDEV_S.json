@@ -33,7 +33,7 @@
     "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
     "log": ".local/evidence/spread-red.log"
   },
-  "build": "d4db37639d9ce9f6b0f41666aa252f4f4ca18959",
+  "build": "d4d0b10563b7d243d2c777e16f2b8707351a02d1",
   "results": [
     "18 failing tests at 6d4c09ab, then 18 passed with the same command on the implementation.",
     "853 focused tests passed. Scoped lint and server types passed."

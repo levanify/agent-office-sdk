@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "6d51ea3fa973382b6ca341a2056c3e3c19238bc26739095beab428c33904f285"
+      "digest": "00490dbb547453089ba78433c78277c18e6ab18a1123667f2504a28ffb058314"
     },
     {
       "path": "packages/sheet/src/formulas/maths/acosh.ts",
@@ -109,7 +109,7 @@
     "log": ".local/evidence/hyper-red.log",
     "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
   },
-  "build": "d4db37639d9ce9f6b0f41666aa252f4f4ca18959",
+  "build": "d4d0b10563b7d243d2c777e16f2b8707351a02d1",
   "results": [
     "14 focused failures before registration then 14 passing cases. All 799 tests passed without a title filter. Server types passed. After replacing Math.LN2 with the core logarithm the 14 selected tests and focused lint passed."
   ],
