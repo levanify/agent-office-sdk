@@ -1,0 +1,162 @@
+{
+  "id": "FN-NORMSINV",
+  "specification": "docs/coordination/units/sheets/FN-NORMSINV.md",
+  "specificationDigest": "5e69a799159287a6c9f718761cc3d0e12a0bf3b5f9471711e3195ee47b471fc8",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "573f32acefb509641b33724bb028c59e9963eac83641fa6950a66036a8c03f7a"
+    },
+    {
+      "path": "packages/sheet/src/calculator/normal-functions.ts",
+      "digest": "b0b9dcb873541585daad5d38f271af333a9018266c57c366d81e808555357e4f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "c2f8434df0d62e012d855f1accb1c1f6fd0c649ed59699edeadafaddcc575bf3"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/normsinv.ts",
+      "digest": "32ed5220045cecb97bf53a186e44bf3fc9e8d530ff1b1a5f4e86f227d847886f"
+    },
+    {
+      "path": "packages/sheet/src/values/normal.ts",
+      "digest": "c212cf2365b5138bed517422b54c03d028afefa91a2944235832a26a61e48584"
+    },
+    {
+      "path": "packages/sheet/src/calculator/normal-examples.data.ts",
+      "digest": "cf9033ce8685b3473479bd5aa541d026d23cf9286630380a1b4b2f2e2484e8cf"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/normal-round-trip.test.ts",
+      "digest": "35ceb1f6dddf6685869878332bdcb2a4b4bcbf0345e1bf34b89c7d66300b2e68",
+      "title": "N05 recalculates normal probabilities on XLSX reopen [cap:FN-GAUSS] [cap:FN-PHI] [cap:FN-STANDARDIZE] [cap:FN-NORMDIST] [cap:FN-NORMINV] [cap:FN-NORMSINV] [cap:FN-NORM_DIST] [cap:FN-NORM_INV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/normal-round-trip.test.ts",
+      "digest": "35ceb1f6dddf6685869878332bdcb2a4b4bcbf0345e1bf34b89c7d66300b2e68",
+      "title": "N05 T16 deduplicates concurrent normal edits in an independent copy [cap:FN-GAUSS] [cap:FN-PHI] [cap:FN-STANDARDIZE] [cap:FN-NORMDIST] [cap:FN-NORMINV] [cap:FN-NORMSINV] [cap:FN-NORM_DIST] [cap:FN-NORM_INV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+      "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
+      "title": "N05 compares NORMSINV with independent normal references [cap:FN-NORMSINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+      "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
+      "title": "N05 checks normal function boundaries [cap:FN-GAUSS] [cap:FN-PHI] [cap:FN-STANDARDIZE] [cap:FN-NORMDIST] [cap:FN-NORMINV] [cap:FN-NORMSINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+      "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
+      "title": "N12 updates normal functions and compatibility names after a spill source edit [cap:FN-GAUSS] [cap:FN-PHI] [cap:FN-STANDARDIZE] [cap:FN-NORMDIST] [cap:FN-NORMINV] [cap:FN-NORMSINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "ffe6e5080ce68c9cb8badb02c29b4501ccb5eb35",
+    "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+    "title": "N05 compares NORMSINV with independent normal references [cap:FN-NORMSINV]",
+    "assertion": "AssertionError: NORMSINV(1e-100): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/normal-probabilities.test.ts packages/checks/src/server/normal-round-trip.test.ts --maxWorkers=1",
+    "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
+    "log": ".local/evidence/normal-red.log"
+  },
+  "build": "569f27bcb70cbb359c017824f1a0b785d466d375",
+  "results": [
+    "Twelve failures at the dedicated test commit. All twelve passed on the same command after implementation."
+  ],
+  "artifacts": [
+    "Python NormalDist, math.erf and math.erfc supply independent probabilities, densities and quantiles. Signed tiny probabilities, both tails and opposing 1E308 magnitudes cover cancellation and overflow. Test modern spellings before compatibility names.",
+    "The exported sheet holds ordinary and _xlfn formulas. Change the probability from 0.5 to 0.25 in a separate copy, compare eight results, then check undo, redo, concurrent HTTP and MCP retries and role-limited discovery."
+  ],
+  "logs": [
+    ".local/evidence/normal-red.log",
+    ".local/evidence/normal-green.log",
+    ".local/evidence/normal-regression.log",
+    ".local/evidence/normal-lint.log",
+    ".local/evidence/normal-types.log"
+  ],
+  "limitations": [
+    "Native Excel comparisons for extreme magnitudes and separate browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "ffe6e5080ce68c9cb8badb02c29b4501ccb5eb35",
+      "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+      "title": "N05 compares NORMSINV with independent normal references [cap:FN-NORMSINV]",
+      "assertion": "AssertionError: NORMSINV(1e-100): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/normal-probabilities.test.ts packages/checks/src/server/normal-round-trip.test.ts --maxWorkers=1",
+      "digest": "60c98ae3f27d7d8d5bb24699613095b29c6648802ca52c1492cbb0db5330f189",
+      "log": ".local/evidence/normal-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 836,
+    "logs": [
+      ".local/evidence/normal-regression.log",
+      ".local/evidence/normal-lint.log",
+      ".local/evidence/normal-types.log"
+    ]
+  },
+  "implementationBuild": "569f27bcb70cbb359c017824f1a0b785d466d375"
+}
