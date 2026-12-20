@@ -16,7 +16,7 @@ it('S09 keeps original and copied formulas independent when tabs change order [c
   const retained = accepted(book.range('Plan!A1'))
   accepted(book.edit([{ edit: 'moveSheet', sheet: 'Plan', position: 1 }]))
   accepted(retained.set([[8]]))
-  expect(book.outline()).toMatchObject({ outline: expect.arrayContaining([expect.objectContaining({ place: 'Plan' })]) })
+  expect(accepted(book.outline()).outline.filter((entry) => entry.place === 'Plan')).toHaveLength(1)
   expect(accepted(book.outline()).outline[0]?.place).toBe('Plan')
   expect(book.edit([{ edit: 'copySheet', sheet: 'Sheet1', name: 'Plan' }])).toHaveProperty('refused')
   const copy = accepted(workbooks.importOffice(accepted(book.exportOffice()).bytes, 'Budget.xlsx', host))
