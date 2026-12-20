@@ -36,6 +36,7 @@ function notesOn(chart: Chart, parts: ReadonlySet<number>, bridge?: BridgeValues
   const below = leftOutOnLog(chart)
   notes.push(...missingNotes(spec, list), ...axisNotes(spec))
   if (below > 0) notes.push(`${below} ${below === 1 ? 'point is' : 'points are'} zero or less, and cannot be shown on a log scale`)
+  if (plot.kind === 'rings' && plot.hole === 0) notes.push('Closed centre · Office shows a 1% hole')
   if (plot.kind === 'pie' && plot.notShown.length > 0) notes.push(`A pie shows one series. ${plot.notShown.length} more ${plot.notShown.length === 1 ? 'is' : 'are'} kept and not shown`)
   if (plot.kind === 'axes' && plot.second !== undefined) notes.push(`On the second axis: ${shownSeries(spec).flatMap((s, i) => (plot.groups.some((g) => g.on === 'second' && g.series.some((x) => x.number === s.number)) ? [nameOf(s, i)] : [])).join(', ')}`)
   if (finance?.kind === 'bridge' && bridge !== undefined) {

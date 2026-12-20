@@ -103,7 +103,7 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   if (rows.labels.levels.some((level) => level.length > rows.keys.length)) return refuse('different_lengths', 'There are more labels than rows')
   if (plot.kind !== 'axes') {
     const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
-    if (!fits('c:firstSliceAng', plot.turned) || (plot.kind === 'rings' && !fits('c:holeSize', plot.hole))) return bad('The turn is a whole number between 0 and 360 degrees, and the hole one between 1 and 90%')
+    if (!fits('c:firstSliceAng', plot.turned) || (plot.kind === 'rings' && plot.hole !== 0 && !fits('c:holeSize', plot.hole))) return bad('The turn is a whole number between 0 and 360 degrees, and the hole one between 0 and 90%')
     for (const s of linesOf(spec)) { const fault = lineFault(s, rule, rows, keys); if (fault !== undefined) return fault }
     return groupFault(rule.element, plot.kept)
   }

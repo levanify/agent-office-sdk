@@ -77,7 +77,9 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
   const rows = rowsFrom([group], memory, doubts), series: NonEmpty<Line> | undefined = some(rawSeries(group, doubts).map((s) => ({ ...readLine(s, rows.keys, rows.labels, shared, doubts), before: memory.looks.get(s.number) }))), turned = numberIn(group, 'c:firstSliceAng') ?? 0
   if (series === undefined) return doubts.add('It has no series')
   const [shown, ...notShown] = series
-  return aligned(group.name === kindRules.pie.element ? { kind: 'pie', rows, shown, notShown, turned, pin: memory.pin, varied, kept } : { kind: 'rings', rows, series, hole: numberIn(group, 'c:holeSize') ?? 10, turned, pin: memory.pin, varied, kept })
+  if (group.name === kindRules.pie.element) return aligned({ kind: 'pie', rows, shown, notShown, turned, pin: memory.pin, varied, kept })
+  const hole = numberIn(group, 'c:holeSize') ?? 10
+  return aligned({ kind: 'rings', rows, series, hole: hole === 1 && memory.closedCentre ? 0 : hole, turned, pin: memory.pin, varied, kept })
 }
 function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
   if (e === undefined) return undefined
@@ -92,8 +94,11 @@ function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
 export function readChart(root: Element): OpenedChart {
   const kept = (why: string): OpenedChart => ({ kind: 'kept', why })
   if (root.name !== 'c:chartSpace') return kept(root.name === 'cx:chartSpace' ? 'It is one of the newer kinds that Office 2016 added' : 'It is not a chart that we know')
-  const { tree: said, prefixes, clash } = undeclared(root), tree = withWholeNumbers(said), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
+  const { tree: said, prefixes, clash } = undeclared(root)
   if (clash) return kept('Its file uses one short name for two things')
+  const doughnut = child(child(child(said, 'c:chart'), 'c:plotArea'), 'c:doughnutChart')
+  if (numberIn(doughnut, 'c:holeSize') === 0) return kept('The Office hole size must be between 1 and 90%')
+  const tree = withWholeNumbers(said), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
   if (chart === undefined || plotArea === undefined) return kept('It has nothing to draw')
   if (child(tree, 'c:pivotSource') !== undefined) return kept('It draws a pivot table')
   const memory = readMemory(extension(child(tree, 'c:extLst'), uris.ours)), plot = plotIn(plotArea, memory, doubts)

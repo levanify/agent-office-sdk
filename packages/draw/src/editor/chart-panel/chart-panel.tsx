@@ -41,7 +41,7 @@ function Look({ facts, chart, off, theme, send }: Charted): ReactNode {
       <Amount says="Bubble scale" unit="%" value={facts.bubbleScale} off={off} least={0} most={300} onDone={(bubbleScale) => { set({ bubbleScale }, 'Scale bubbles') }} />
     </div>}
     {facts.gap === undefined ? null : <div className="ao-pair"><Amount says="Between the bars" unit="%" value={facts.gap} off={off} least={0} most={500} onDone={(gap) => { set({ gap }, 'Room between the bars') }} /><Amount says="Overlap" unit="%" value={facts.overlap ?? 0} off={off} least={-100} most={100} onDone={(overlap) => { set({ overlap }, 'Overlap of the bars') }} /></div>}
-    {facts.turned === undefined ? null : <div className="ao-pair"><Amount says="First slice starts at" unit="°" value={facts.turned} off={off} least={0} most={360} onDone={(turned) => { set({ turned }, 'Turn the chart') }} />{facts.hole === undefined ? null : <Amount says="Hole" unit="%" value={facts.hole} off={off} least={1} most={90} onDone={(hole) => { set({ hole }, 'Hole of the ring') }} />}</div>}
+    {facts.turned === undefined ? null : <div className="ao-pair"><Amount says="First slice starts at" unit="°" value={facts.turned} off={off} least={0} most={360} onDone={(turned) => { set({ turned }, 'Turn the chart') }} />{facts.hole === undefined ? null : <Amount says="Hole" unit="%" value={facts.hole} off={off} least={0} most={90} onDone={(hole) => { set({ hole }, 'Hole of the ring') }} />}</div>}
   </Part>
 }
 export interface ChartPanelGiven extends Charted { readonly numbers?: ReactNode; readonly source?: ReactNode }

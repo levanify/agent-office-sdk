@@ -21,7 +21,7 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
     gridlines: GridLook.optional(), background: z.union([z.literal('none'), ChartColour]).optional(), size: z.number().min(1).max(400).optional().describe('The size of the text in points'), font: z.string().min(1).max(200).optional(),
     areaBlanks: z.enum(['office', 'gap', 'interpolate']).optional().describe('Stacked areas only. Leave a whole-stack gap or interpolate interior blanks before normalization. Office may display blanks as zero.'),
     slicePin: z.strictObject({ series: SeriesRef, point: PointRef, endAt: z.literal(quadrants) }).nullable().optional().describe('Keep the clockwise end of a slice at 0, 90, 180 or 270 degrees from the top. Use null to release it.'),
-    hole: z.int().min(1).max(90).optional(), turned: z.int().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'), blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
+    hole: z.int().min(0).max(90).optional().describe('Doughnut hole as a percentage of the radius. Zero closes the centre. Office shows a 1% hole'), turned: z.int().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'), blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
   }),
   resolve: (file, { chart: address, slicePin, ...change }) => {
     const found = chartAt(file, address)
