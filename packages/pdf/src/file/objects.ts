@@ -73,6 +73,7 @@ export interface ObjectFile {
   readonly bytes: Uint8Array
   readonly trailer: Dictionary
   readonly count: number
+  readonly free: ReadonlyMap<number, number>
   readonly raw: (ref: string) => Uint8Array | undefined
 }
 
@@ -85,6 +86,7 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
   const start = Number(end[1]), reader = new Reader(source, start)
   if (reader.take(/xref\s+/y) === undefined) return unsupported()
   const offsets = new Map<string, number>()
+  const seen = new Set<number>(), free = new Map<number, number>()
   let budget = 50000
   while (reader.take(/trailer\b/y) === undefined) {
     const first = Number(reader.take(/\d{1,10}\s+/y)), count = Number(reader.take(/\d{1,10}\s+/y))
@@ -92,10 +94,17 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
     budget -= count
     for (let i = 0; i < count; i++) {
       const entry = reader.take(/\d{10} \d{5} [nf]\s+/y)
-      if (entry === undefined) return invalid()
-      if (entry[17] === 'f') continue
-      const key = `${first + i} ${Number(entry.slice(11, 16))} R`, offset = Number(entry.slice(0, 10))
-      if (offset >= start || offsets.has(key)) return invalid()
+      const id = first + i
+      if (entry === undefined || seen.has(id)) return invalid()
+      seen.add(id)
+      const generation = Number(entry.slice(11, 16))
+      if (generation > 65535) return invalid()
+      if (entry[17] === 'f') {
+        if (id !== 0) free.set(id, generation)
+        continue
+      }
+      const key = `${id} ${generation} R`, offset = Number(entry.slice(0, 10))
+      if (id === 0 || offset >= start) return invalid()
       offsets.set(key, offset)
     }
   }
@@ -134,7 +143,7 @@ export function openObjects(input: Uint8Array): ObjectFile | Refusal {
     objects.set(ref, result)
     return result
   }
-  return { root, resolve, trailer: trailer.fields, count: offsets.size, raw: (ref) => raw.get(ref), bytes }
+  return { root, resolve, trailer: trailer.fields, count: offsets.size + free.size, free, raw: (ref) => raw.get(ref), bytes }
 }
 
 export function dictionary(value: Value | undefined, resolve: Resolve): Dictionary | Refusal {
