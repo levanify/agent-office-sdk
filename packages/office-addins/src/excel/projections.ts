@@ -1,3 +1,4 @@
+import { intactPng } from '../model/png.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Plot } from '../model/advanced.ts'
 import { journal, placementOf, projectModel, recovered, type Placement, type Journal, type Projection } from '../model/projection.ts'
@@ -123,7 +124,7 @@ export function managed(runtime: ExcelRuntime, supported: boolean, writable: () 
       if (isRefusal(fresh)) return fresh
       if (!approved(preview) || JSON.stringify(preview) !== JSON.stringify(fresh)) return conflict()
       const png = definition.strategy === 'image' ? render(plot) : ''
-      if (definition.strategy === 'image' && (png.length > 4000000 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(png))) return refuse('invalid', 'Render the preview as a PNG up to 3 MB.')
+      if (definition.strategy === 'image' && !intactPng(png)) return refuse('invalid', 'Render the preview as a PNG up to 3 MB.')
       if (!writable()) return denied()
       if (!await save({ ...saved, pending: definition.request })) return unsupported()
       if (!writable() || !approved(preview)) return interrupted()

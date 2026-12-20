@@ -1,3 +1,4 @@
+import { intactPng } from '../model/png.ts'
 import { editLease, type EditLease } from '../model/edit-lease.ts'
 import { duringReview, readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
@@ -42,7 +43,7 @@ type Bound = z.infer<typeof link>
 const edit = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('powerpoint.select'), request: identity }),
   z.strictObject({ operation: z.literal('powerpoint.repair'), request: identity, binding: identity }),
-  z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().max(4000000) }),
+  z.strictObject({ operation: z.literal('powerpoint.refresh'), request: identity, binding: identity, image: z.string().refine(intactPng) }),
 ])
 export interface Companion {
   readonly editChoices: readonly string[]
@@ -131,7 +132,7 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         if (!supportsBindings || !context.presentation.bindings) return missing()
         if (!allowed()) return denied()
         const parsed = link.safeParse(target)
-        if (!parsed.success || typeof image !== 'string' || image.length > 4000000 || image.length % 4 !== 0 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
+        if (!parsed.success || !intactPng(image)) return refuse('invalid', 'Choose a bound shape and a PNG up to 3 MB.')
         const expected = parsed.data, key = 'AgentOffice.' + expected.binding, bindings = context.presentation.bindings
         bindings.load('items/id')
         const current = await resolve(context)
