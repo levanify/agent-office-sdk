@@ -9,7 +9,7 @@ import type { Lifetime } from '@office/draw/editor'
 import { advanced, type Plot } from '../../model/advanced.ts'
 import type { Selection } from '../../model/selection.ts'
 
-function picture(plan: Plot, kind: string, styles: MarkStyles) {
+function picture(plan: Plot, kind: string, styles: MarkStyles, selected: string | undefined) {
   const figure = document.createElement('figure'), caption = document.createElement('figcaption')
   caption.textContent = plan.summary
   const ns = 'http://www.w3.org/2000/svg', graph = document.createElementNS(ns, 'svg')
@@ -22,6 +22,7 @@ function picture(plan: Plot, kind: string, styles: MarkStyles) {
     rect.setAttribute('role', 'button')
     rect.setAttribute('tabindex', '0')
     rect.setAttribute('aria-label', label)
+    rect.setAttribute('aria-pressed', String(mark.id === selected))
     rect.dataset['id'] = mark.id
     rect.dataset['value'] = String(mark.value)
     title.textContent = label + ' · ' + String(mark.value)
@@ -71,9 +72,9 @@ export function previews(life: Lifetime, pane: Pick<ExcelPane, 'compose' | 'prev
     }
     const result = ranked && source ? pane.compose(source, options.read(), region.read()) : undefined
     const plan = result === undefined ? advanced(kind.value, data, anchor.valueAsNumber) : isRefusal(result) ? result : columns(result)
-    const styles = panel.show(isRefusal(plan) ? undefined : plan, refreshed)
+    const { styles, selected } = panel.show(isRefusal(plan) ? undefined : plan, refreshed)
     if (isRefusal(plan)) return zoom.show(plan.message)
-    const figure = picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles)
+    const figure = picture(plan, kind.selectedOptions[0]?.text ?? 'Chart', styles, selected)
     if (result && !isRefusal(result)) addCurve(figure, result)
     zoom.show(figure)
   }

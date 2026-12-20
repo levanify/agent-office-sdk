@@ -12,20 +12,32 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   panel.hidden = true
   container.after(panel)
   let styles = new MarkStyles(), plan: Plot | undefined, selected: string | undefined
+  const active = () => container.querySelector<SVGRectElement>('rect[aria-pressed="true"]')
+  const clear = () => {
+    active()?.setAttribute('aria-pressed', 'false')
+    selected = undefined
+    warning.textContent = ''
+    heading.textContent = ''
+    label.value = ''
+    color.value = ''
+    panel.hidden = true
+  }
   const inspect = () => {
     const mark = plan?.marks.find((item) => item.id === selected)
-    panel.hidden = !mark
-    if (!mark) return
+    if (!mark) return clear()
+    panel.hidden = false
     const current = styles.appearance(mark)
     label.value = current.label
     color.value = current.color
-    heading.textContent = 'Value ' + String(mark.value)
+    heading.textContent = mark.label + ' · Value ' + String(mark.value)
     warning.textContent = ''
   }
   const activate = (node: EventTarget | null) => {
     if (!(node instanceof SVGElement)) return
     const target = node.closest('rect'), id = target?.dataset['id']
     if (!target || id === undefined || id === '') return
+    active()?.setAttribute('aria-pressed', 'false')
+    target.setAttribute('aria-pressed', 'true')
     selected = id
     inspect()
     label.focus()
@@ -35,6 +47,13 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
     if (event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     activate(event.target)
+  })
+  life.listen<HTMLElementEventMap, 'keydown'>(panel, 'keydown', (event) => {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    const target = active()
+    clear()
+    target?.focus()
   })
   const button = (text: string, action: () => void) => {
     const element = document.createElement('button')
@@ -57,12 +76,7 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
   return {
     reset(keepStyles = false) {
       if (!keepStyles) styles = new MarkStyles()
-      warning.textContent = ''
-      heading.textContent = ''
-      label.value = ''
-      color.value = ''
-      selected = undefined
-      panel.hidden = true
+      clear()
     },
     show(plot: Plot | undefined, refreshed = false) {
       if (refreshed) styles.retain(plot)
@@ -70,7 +84,7 @@ export function markPanel(life: Lifetime, container: HTMLElement, redraw: () => 
       undo.disabled = !styles.canUndo
       redo.disabled = !styles.canRedo
       inspect()
-      return styles
+      return { styles, selected }
     },
   }
 }

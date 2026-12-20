@@ -34,3 +34,5 @@ main > select { width: 100%; margin-bottom: 8px; }
 .chart-zoom span { text-align: center; font-variant-numeric: tabular-nums; }
 .chart-canvas { overflow: auto; max-height: 46vh; margin-bottom: 6px; }
 .chart-canvas svg { display: block; width: var(--chart-scale, 100%); }
+.chart-canvas rect[aria-pressed=true] { stroke: #102c25; stroke-width: 3; vector-effect: non-scaling-stroke; }
+legend { overflow-wrap: anywhere; }
