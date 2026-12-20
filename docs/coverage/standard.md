@@ -113,3 +113,9 @@ Use the common formula execution, authorization, persistence and parity requirem
 ### Replaying native scalar formulas
 
 M04 must run each self-contained native formula on the current public workbook engine. Recalculate in a fresh file, export to XLSX and independently reopen before comparing each typed result with the native value under its fixed comparison rule. Refuse a formula for a different function even if it produces the same value. A matching pair of stale stored values cannot certify changed engine behavior. This deterministic replay requires no installed Office application or external service. A new native capture is still required when the applicable product sources change.
+
+### Plain cell notes
+
+SH-65 extends the existing setNote command. A workbook owner or editor may inspect a cell through WorkbookSession.objects or fetch with what set to object over HTTP and MCP. Return the optional string cell.note on the corresponding stable cell even when its value is empty. Do not expose internal author or origin identifiers. Use the existing filtered workbook for role checks. Viewers, commenters and clean copies must omit the note. A different organization must not be able to inspect the file. Keep private text out of ordinary value reads, comments and calculations.
+
+Reject a threaded comment on a noted cell and vice versa. Preserve notes through undo, redo, row insertion and full XLSX export and import. Removing a note with null must leave the cell value intact. Check the same operation after a retry, reject a stale continuation and preserve the existing page limit of 500 objects. Do not scan all sheet coordinates to find a note. Native Excel display and broader performance checks remain separate requirements.
