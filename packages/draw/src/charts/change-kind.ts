@@ -4,7 +4,7 @@ import { drawnAs, linesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, ChartSpec, Data, Dots, Group, GroupKind, Line, Plot, RowLabels, Rows, Source, Stack } from './chart-spec.ts'
 import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
-import { dotAxes, legendAt, plainLabels, secondAxes, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
+import { dotAxes, legendAt, plainLabels, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -138,12 +138,31 @@ export function withSeriesKind(chart: Chart, number: number, to: { readonly kind
   if (derived.has(number) && !spec.straights.some((s) => s.series === number)) return refuse('not_that_kind', 'That series is a part of the finance chart, and keeps its kind')
   const kind = to.kind ?? home.kind, on = to.on ?? home.on, stack = kind === home.kind ? home.stack : stackFor(plot, kind)
   if (kind === home.kind && on === home.on) return chart
-  const lost = wouldLose(lostPieces(line, drawnAs({ kind, stack })), mayLose), rest = plot.groups.flatMap((g): readonly Group[] => { const series = some(g.series.filter((s) => s.number !== number)); return series === undefined ? [] : [{ ...g, series }] })
+  const lost = wouldLose(lostPieces(line, drawnAs({ kind, stack })), mayLose)
   if (lost !== undefined) return lost
+  const moving = new Set([number])
+  if (on !== home.on) {
+    const lines = new Set(plot.groups.filter((g) => g.kind === 'line' && g.on === home.on).flatMap((g) => g.series.map((s) => s.number)))
+    for (const source of moving) {
+      for (const s of spec.straights) if (s.averageOf === source && lines.has(s.series)) moving.add(s.series)
+    }
+  }
+  const rest = plot.groups.flatMap((g): readonly Group[] => {
+    const series = some(g.series.filter((s) => !moving.has(s.number)))
+    return series === undefined ? [] : [{ ...g, series }]
+  })
   if (on === 'second' && !rest.some((g) => g.on === 'first')) return refuse('no_first_axis', 'Something has to stay on the first axis')
-  const styled = styledFor(line, drawnAs(home), drawnAs({ kind, stack })), others = some(rest), straights = spec.straights
-  const base: Extract<Plot, { readonly kind: 'axes' }> = others === undefined ? { ...plot, groups: [newGroup(kind, stack, 'first', [styled])], second: undefined, first: (kind === 'bar') === (plot.first.x.side === 'left') ? plot.first : kind === 'bar' ? flat(plot.first) : upright(plot.first) } : { ...plot, groups: others.some((g) => g.on === 'first') || on === 'first' ? others : each(others, (g) => ({ ...g, on: 'first' })) }
-  const next = others === undefined ? base : seated({ ...base, second: base.second ?? (on === 'second' ? secondAxes(base.first, line.values.format) : undefined) }, styled, { kind, stack, on })
+  const styled = styledFor(line, drawnAs(home), drawnAs({ kind, stack })), others = some(rest)
+  let next: Extract<Plot, { readonly kind: 'axes' }> | Refusal<Wrong> = others === undefined
+    ? { ...plot, groups: [newGroup(kind, stack, 'first', [styled])], second: undefined, first: (kind === 'bar') === (plot.first.x.side === 'left') ? plot.first : kind === 'bar' ? flat(plot.first) : upright(plot.first) }
+    : seated({ ...plot, groups: others }, styled, { kind, stack, on })
   if (isRefusal(next)) return next
-  return withPlot(settled({ ...spec, straights, plot: next.groups.some((g) => g.on === 'first') ? next : { ...next, first: next.second ?? next.first, groups: each(next.groups, (g) => ({ ...g, on: 'first' })) } }), (made) => fromZero(made, plot))
+  if (moving.size > 1) {
+    for (const s of linesOf(spec)) {
+      if (s.number === number || !moving.has(s.number)) continue
+      next = seated(next, s, { kind: 'line', stack: 'none', on })
+      if (isRefusal(next)) return next
+    }
+  }
+  return withPlot(settled({ ...spec, plot: next }), (made) => fromZero(made, plot))
 }
