@@ -1,6 +1,6 @@
 import { exponent, logarithm } from '@office/core'
 import type { Desk } from './desk.ts'
-import { logGammaPositive, stirlingCorrection } from './gamma.ts'
+import { logGammaPositive, nearLogDistance, stirlingCorrection } from './gamma.ts'
 import { logOnePlus } from './hyperbolic.ts'
 import { failures } from './value.ts'
 
@@ -10,21 +10,13 @@ function logBeta(small: number, large: number) {
     + stirlingCorrection(large) - stirlingCorrection(large + small)
 }
 
-function logRemainder(offset: number) {
-  if (Math.abs(offset) > 0.5) return logOnePlus(offset) - offset
-  const t = offset / (2 + offset), square = t * t
-  let series = 0
-  for (let k = 33; k >= 3; k -= 2) series = 1 / k + square * series
-  return t * (2 * square * series - offset)
-}
-
 function kernel(a: number, b: number, x: number, y: number, logX: number, logY: number) {
   const small = Math.min(a, b), large = Math.max(a, b)
   if (small < 12) return a * logX + b * logY - logBeta(small, large)
   const center = (logarithm(small) - logOnePlus(small / large)) / 2 - 0.9189385332046728
     + stirlingCorrection(a + b) - stirlingCorrection(a) - stirlingCorrection(b)
   const change = b * x - a * y
-  if (Math.abs(change) <= small / 2) return center + a * logRemainder(change / a) + b * logRemainder(-change / b)
+  if (Math.abs(change) <= small / 2) return center - a * nearLogDistance(change / a) - b * nearLogDistance(-change / b)
   return center + a * (logX + logOnePlus(b / a)) + b * (logY + logOnePlus(a / b))
 }
 

@@ -1,6 +1,6 @@
 import { exponent, logarithm } from '@office/core'
 import type { Desk } from './desk.ts'
-import { logGammaPositive, stirlingCorrection } from './gamma.ts'
+import { logGammaPositive, nearLogDistance, stirlingCorrection } from './gamma.ts'
 import { normalBelow, normalDensity } from './normal.ts'
 import { failures } from './value.ts'
 
@@ -11,10 +11,7 @@ const leastNormal = 2.2250738585072014e-308
 function distance(shape: number, x: number, logX: number): number {
   const offset = (x - shape) / shape
   if (Math.abs(offset) > 0.5) return offset - (logX - logarithm(shape))
-  const t = offset / (2 + offset), squared = t * t
-  let terms = 0
-  for (let k = 33; k >= 3; k -= 2) terms = 1 / k + squared * terms
-  return t * (offset - 2 * squared * terms)
+  return nearLogDistance(offset)
 }
 
 function logKernel(shape: number, x: number, logX: number): number {

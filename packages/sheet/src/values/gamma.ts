@@ -10,6 +10,13 @@ function logGammaNearTwo(offset: number): number {
   return offset * logGammaSeries.reduceRight<number>((sum, term) => term + offset * sum, 0)
 }
 
+export function nearLogDistance(offset: number) {
+  const t = offset / (2 + offset), squared = t * t
+  let terms = 0
+  for (let k = 33; k >= 3; k -= 2) terms = 1 / k + squared * terms
+  return t * (offset - 2 * squared * terms)
+}
+
 export function stirlingCorrection(x: number): number {
   const inverse = 1 / x, square = inverse * inverse
   return inverse * (1 / 12 + square * (-1 / 360 + square * (1 / 1260 + square * (-1 / 1680 + square / 1188))))
