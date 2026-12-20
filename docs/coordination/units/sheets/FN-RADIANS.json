@@ -5,11 +5,11 @@
   "sources": [
     {
       "path": "packages/sheet/src/calculator/function-list.ts",
-      "digest": "f6a0ba49951650bce64253a2d6a361c6ee0bea169d36284178f74194520bd5ed"
+      "digest": "d7e41748f8e670c575ae9a47c1931781e5daf835548fa60ce23183c4b6d8bea4"
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "f10ea4b5c9ff27edab682b2c707e3fee2e161a2fcf15002d9010b5d34cdd539d"
+      "digest": "4dde3d091dfc44b5a5a3ab568ae5d7c1303a86300c59d74db1e41b4e031340bb"
     },
     {
       "path": "packages/sheet/src/formulas/maths/radians.ts",
@@ -77,7 +77,7 @@
     "title": "N05 compares RADIANS against independent numeric examples [cap:FN-RADIANS]",
     "assertion": "RADIANS(0): expected null to be +0 // Object.is equality"
   },
-  "build": "76f31df2c26b068f5a95b353bba7c466379d9464",
+  "build": "25a67b68545f6b789bbe837cac790c1cafad52f9",
   "results": [
     "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully.",
     "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
