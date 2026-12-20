@@ -164,6 +164,14 @@
       "digest": "18e4c1c163ed6e027d889f6c707af82bfe16bbf6d8f224e6a75f1bc3b6e6220d"
     },
     {
+      "path": "packages/board/src/layout/output.ts",
+      "digest": "6dfa1ca15dd0c9fee2a633339550ff3c6ada7d735d54d1b664101f81e7887055"
+    },
+    {
+      "path": "packages/board/src/layout/pages.ts",
+      "digest": "a8eeae414f41fc6005a6aa5373d76efeeb9da890b29a34f4509d489eb91d785f"
+    },
+    {
       "path": "packages/board/src/layout/presentation.ts",
       "digest": "3eee468917709f17f3228452ea90896ecbc8ed7de34d8dc831893a7467ce6dda"
     },
@@ -173,7 +181,7 @@
     },
     {
       "path": "packages/board/src/layout/vector.ts",
-      "digest": "9678081253127630904617c283a9648e5a0cc8752106e41a8b6614ca0ee1942c"
+      "digest": "090f81eb22c821860b275790b88dc9d0255fce1333b850e095f0b3dc0110aef4"
     },
     {
       "path": "packages/board/src/model/arrangement.ts",
@@ -253,7 +261,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "42b3c478b5dcf9e3d1ca1d8103f4fbfee74fe9f139debafa3bceef42ed933e2c"
+      "digest": "acb75969eec4ec05f2340ab3873dbc6b67c86d4254ff8f65911aceab0bba2d05"
     },
     {
       "path": "packages/board/src/read/calendar.ts",
@@ -330,7 +338,7 @@
   "redCommit": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "9237b6d828972d1918deda243883ae97bc99e8d4",
+    "build": "4f4b9c973582a58992e876d16c64b160256e1c4f",
     "passed": 4,
     "failed": 0,
     "types": "focused strict",

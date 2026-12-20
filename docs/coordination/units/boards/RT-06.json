@@ -272,7 +272,7 @@
   "redCommit": "01b205818075526ff4ba81348b7243124ac4bced",
   "assertion": "AssertionError: expected Refused{ refused: 'invalid', \u2026(3) } to match object { revision: 1 }",
   "results": {
-    "build": "9237b6d828972d1918deda243883ae97bc99e8d4",
+    "build": "4f4b9c973582a58992e876d16c64b160256e1c4f",
     "passed": 2,
     "failed": 0,
     "types": "focused strict",
