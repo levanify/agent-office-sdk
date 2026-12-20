@@ -21,7 +21,7 @@ export interface ContactSchema {
 
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
-const calendarDay = z.iso.date()
+const calendarDay = z.string().date()
 function normalize(spec: Field, display: string): ContactValue['value'] | undefined {
   switch (spec.kind) {
     case 'date': return calendarDay.safeParse(display).success ? display : undefined
