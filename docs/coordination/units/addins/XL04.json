@@ -17,15 +17,15 @@
     },
     {
       "path": "packages/office-addins/src/model/mark-style.ts",
-      "digest": "25a349820f56b087b4ac669e69af7f2a358b63238cfe51bdc6c73208f115fed8"
+      "digest": "54e455185f62b9c9f9f0b6aea7b8f2190e5831ee4e490849717a5abed0aec470"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "8f04d0429c55b3f6d0f8de8d3a057c1ed498bfd37290caf4866102096923fd7a"
+      "digest": "c9741dc29e620f951718f5e1930cf4b5c85d0f2260d19390af31236ffb8bae7d"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
-      "digest": "b995b98eebce84d7bde6a7fde392fd643c21c9c500bb58ce10838c10d6757500"
+      "digest": "26ae532dabaaab213e47281895801d2a5929bd5ffbaee7daf29ae0df5be0fa94"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/pareto.ts",
@@ -67,7 +67,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 follows reordered series and drops deleted mark history on bridge and percentage Mekko refresh [cap:XL04]",
-      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "digest": "83152d5125a6570954a13c215fba9cdc93cc1f51fb1a725001c588a9c65c2845",
       "covers": [
         "behavior",
         "browser",
@@ -80,7 +80,7 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 keeps tasks and weighted segments through edits but separates different width and date roles [cap:XL04]",
-      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "digest": "83152d5125a6570954a13c215fba9cdc93cc1f51fb1a725001c588a9c65c2845",
       "covers": [
         "behavior",
         "browser",
@@ -91,13 +91,27 @@
     {
       "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
       "title": "H07 clears a bridge override on ambiguous or replaced source keys [cap:XL04]",
-      "digest": "c10dfac00782134dd45307e196dfb22614adc65b66a48906fecbb92d307c87da",
+      "digest": "83152d5125a6570954a13c215fba9cdc93cc1f51fb1a725001c588a9c65c2845",
       "covers": [
         "behavior",
         "browser",
         "editor",
         "invalid",
         "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/mark-refresh.test.ts",
+      "title": "H07 keeps the form aligned with undo and reset before a one-field change [cap:XL04]",
+      "digest": "83152d5125a6570954a13c215fba9cdc93cc1f51fb1a725001c588a9c65c2845",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
+        "invalid",
+        "regression"
       ]
     },
     {
@@ -115,12 +129,13 @@
     }
   ],
   "results": {
-    "passed": 6,
+    "passed": 7,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
   },
   "artifacts": [
+    "A colour-only change after undo kept the original mark label, cleared the rejected colour warning and retired redo.",
     "Bridge, reverse, percentage Mekko, weighted Mekko and Gantt followed a reordered East mark in the built pane. Reintroduced or ambiguous keys and changed roles had no stale styles or history.",
     "Isolated Chrome with synthetic PC host, Enter selects East, apply style changes fill to #654321. Undo, redo and reset leave source value 30 unchanged.",
     "Simulated host regression. V01 clears mark and publication data when the development pane closes",
@@ -146,6 +161,10 @@
     "run": "strict-red"
   },
   "redHistory": [
+    {
+      "commit": "8105c86cd6e233631e40bc327845c7cc1f20494c",
+      "assertion": "AssertionError: expected 'Revised' to be 'East · Finish' after undo."
+    },
     {
       "commit": "d8793ef33ee529757d08c5277cd8311743827aca",
       "assertion": "AssertionError: expected +0 to be 1 for both reordered bridge series and refreshed tasks."
