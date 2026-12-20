@@ -37,7 +37,7 @@ function paragraphHtml({ doc, lostIn }: Copying, p: Element, from: number, to: n
   }).join('')
   const format = formatting.paragraph(p), id = readBlockId(idOf(p)), label = id === undefined ? undefined : doc.label(id), style = formatting.sheet.style(formatting.styleOf(p)), own = child(p, 'w:pPr'), numbered = label !== undefined && label.level.format !== 'bullet'
   const look: ParagraphStyleInput = { ...(child(own, 'w:jc') === undefined ? {} : { align: alignments[format.align] }), ...(label === undefined ? {} : { bullet: numbered ? { numbers: '1.' } : 'bullet', level: label.depth + 1 }), ...(child(own, 'w:spacing') === undefined ? {} : { spaceBefore: format.before, spaceAfter: format.after }) }
-  const tag = format.outline !== undefined && format.outline < 6 ? `h${format.outline + 1}` : 'p', css = [`text-align:${format.align === 'both' || format.align === 'distribute' ? 'justify' : format.align}`].join(';')
+  const tag = format.outline !== undefined && format.outline < 6 ? `h${format.outline + 1}` : 'p', css = `text-align:${format.align === 'both' || format.align === 'distribute' ? 'justify' : format.align}${runs === '' ? '' : ';white-space:pre-wrap'}`
   const inner = `<${tag} data-ao-paragraph="${escaped(JSON.stringify(look))}"${style === undefined || style.standard ? '' : ` data-ao-style="${escaped(style.name)}"`} style="${css}">${runs === '' ? '<br>' : runs}</${tag}>`
   return label === undefined ? inner : `<${numbered ? 'ol' : 'ul'}><li>${inner}</li></${numbered ? 'ol' : 'ul'}>`
 }

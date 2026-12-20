@@ -38,8 +38,8 @@ class Reading {
   get blocks(): readonly BlockInput[] { return this.#blocks }
   put(block: BlockInput): void { this.end(false); this.#blocks.push(block) }
   begin(look: { readonly style?: ParagraphStyleInput; readonly named?: string }): void { this.end(false); this.#look = look; this.#open = true }
-  end(keepEmpty: boolean): void {
-    const runs = trimmed(this.#runs), { style, named } = this.#look
+  end(keepEmpty: boolean, preserve = false): void {
+    const runs = preserve ? this.#runs : trimmed(this.#runs), { style, named } = this.#look
     if (runs.length > 0 || (keepEmpty && this.#open)) { const made: ParagraphInput = { paragraph: runs.length === 0 ? '' : [...runs], ...(named === undefined ? {} : { named }), ...(style === undefined || Object.keys(style).length === 0 ? {} : { style }) }; this.#blocks.push(made) }
     this.#runs = []
     this.#open = false
@@ -64,7 +64,7 @@ function read(into: Reading, node: Node, around: Around, list: List | undefined)
   const link = linkOf(node) ?? around.link, next: Around = { style: styleIn(node, around), link, own: around.own }, inner = node.tagName === 'UL' || node.tagName === 'OL' ? { ordered: node.tagName === 'OL', level: (list?.level ?? 0) + 1 } : list, block = breaks.has(node.tagName)
   if (block) into.begin(paragraphLook(node, node.tagName === 'LI' || node.closest('li') === null ? node.tagName === 'LI' ? list : undefined : list, around.own))
   for (const c of node.childNodes) read(into, c, next, inner)
-  if (block) into.end(node.tagName === 'P' && node.closest('li') === null)
+  if (block) into.end(node.tagName === 'P' && node.closest('li') === null, around.own && node.style.whiteSpace === 'pre-wrap')
 }
 function tableRows(table: HTMLTableElement, own: boolean): Extract<BlockInput, { readonly table: unknown }>['table']['content'] {
   const rows = [...table.rows].slice(0, 2_000).map((row) => [...row.cells].slice(0, 63).map((cell) => {
