@@ -310,3 +310,57 @@ it('H16 follows a renamed category through rotation and refuses to lose IDs on X
   update(work)
   expect(work.says().rows[0]?.at(-1)).toBe('11')
 })
+
+it('H16 follows linked XY identities through group and row replacement, undo and retry [cap:BINDING-1]', () => {
+  const source = new Source([['n', 'Same', 1, 2], ['s', 'Same', 3, 4], ['n', 'Same', 5, 6], ['s', 'Same', 7, 8]])
+  const first = { name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2' }
+  const second = { name: 'B', ids: 'S!A3:A4', texts: 'S!B3:B4', x: 'S!C3:C4', y: 'S!D3:D4' }
+  const work = chartIn.deck({ kind: 'scatter', data: { artifact, points: [first, second] } }, source.linked)
+  work.run('setSeries', mark(1))
+  work.run('setSeries', { ...mark(2), series: 'B' })
+  source.set([['s', 'Same', 11, 12], ['n', 'Same', 13, 14], ['n', 'Same', 15, 16], ['s', 'Same', 17, 18]])
+  const data = { artifact, points: [second, first] }, change = work.run('setChartData', { data })
+  expect(marks(work.again())).toEqual(['1 colour label'])
+  expect(marks(work.again(), 'B')).toEqual(['1 colour label'])
+  expect(change.undo()).toBeUndefined()
+  expect(marks(work)).toEqual(['0 colour label'])
+  work.run('setChartData', { data })
+  work.run('setChartData', { data })
+  expect(marks(work)).toEqual(['1 colour label'])
+  source.set([['n', 'Same', 11, 12], ['s', 'Same', 13, 14], ['s', 'Same', 15, 16], ['n', 'Same', 17, 18]])
+  update(work)
+  expect(marks(work.again())).toEqual(['0 colour label'])
+  expect(marks(work.again(), 'B')).toEqual(['0 colour label'])
+})
+
+it('H03 retires bubble marks on replacement of an ID range or file with coincident names and IDs [cap:BINDING-1]', () => {
+  const source = new Source([['n', 'Same', 2, 3, 4, 'n'], ['s', 'Same', 4, 5, 6, 's']])
+  const group = { name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2', size: 'S!E1:E2' }
+  const work = chartIn.deck({ kind: 'bubble', data: { artifact, points: [group] } }, source.linked)
+  work.run('setSeries', mark(1))
+  for (const data of [{ artifact: 'a_other', points: [group] }, { artifact, points: [{ ...group, ids: 'S!F1:F2' }] }]) {
+    const copy = work.twin()
+    copy.run('setChartData', { data })
+    expect.soft(marks(copy.again())).toEqual([])
+  }
+  source.set([['n', 'Same', 2, 3, 4], ['n', 'Same', 4, 5, 6]])
+  expect(work.ask('setChartData', { data: { artifact, points: [group] } })).toHaveProperty('refused', 'invalid')
+  expect(marks(work)).toEqual(['0 colour label'])
+})
+
+it('H03 compares gaps by bubble ID for X, Y and size when the source order changes [cap:BINDING-1]', () => {
+  for (const role of [1, 2, 3]) {
+    const row = (id: string, missing: boolean) => [id, ...[1, 2, 3].map((i) => i !== role ? 5 : missing ? null : 0)]
+    const source = new Source([row('n', false), row('s', true)])
+    const data = { artifact, points: [{ name: 'A', ids: 'S!A1:A2', x: 'S!B1:B2', y: 'S!C1:C2', size: 'S!D1:D2' }] }
+    const work = chartIn.deck({ kind: 'bubble', data }, source.linked)
+    work.run('setSeries', mark(1))
+    const before = work.says()
+    source.set([row('s', false), row('n', true)])
+    expect(work.ask('updateLinks', { links: 'all' })).toHaveProperty('message', expect.stringContaining('empty'))
+    expect(work.says()).toEqual(before)
+    source.set([row('s', true), row('n', false)])
+    update(work)
+    expect(marks(work.again())).toEqual(['1 colour label'])
+  }
+})
