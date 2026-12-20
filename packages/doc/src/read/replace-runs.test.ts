@@ -43,7 +43,7 @@ it('W01 refuses all paragraph break encodings in a cross-run replacement before 
   for (const separator of ['\n', '\r\n', '\r']) {
     expect(file.edit([
       { edit: 'setTextStyle', at, style: { highlight: '#ABCD00' } },
-      { edit: 'replaceText', in: [at], find: 'abcd', replacement: 'A' + separator + 'B' },
+      { edit: 'replaceText', in: [at], find: 'abcd', matchCase: true, wholeWords: false, replacement: 'A' + separator + 'B' },
     ])).toHaveProperty('refused', 'invalid')
     expect(file.revision).toBe(base)
     expect(inspect(file)).toEqual(before)
