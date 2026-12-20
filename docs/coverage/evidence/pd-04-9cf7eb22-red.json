@@ -1,0 +1,11 @@
+{
+  "id": "PD-04",
+  "kind": "red",
+  "build": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "run": ".local/evidence/preflight-pdf-red.log",
+  "fixture": "L09 reports adjacent run glyphs in physical points of a rotated PDF crop [cap:PD-04]",
+  "expected": "expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { id: '3 0 R', page: 1, …(2) } ]",
+  "actual": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to deeply equal [ { id: '3 0 R', page: 1, …(2) } ]",
+  "file": "packages/pdf/src/file/physical-search.test.ts",
+  "title": "L09 reports adjacent run glyphs in physical points of a rotated PDF crop [cap:PD-04]"
+}

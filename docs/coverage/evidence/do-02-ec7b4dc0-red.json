@@ -1,0 +1,11 @@
+{
+  "id": "DO-02",
+  "kind": "red",
+  "build": "ec7b4dc0115657752d8672a72935c2c2303a99da",
+  "run": ".local/evidence/DO-02-red.log",
+  "fixture": "W08 copies the custom and palette backgrounds of adjacent struck and lowered text [cap:DO-02]",
+  "expected": "expected '<div data-ao=\"document\"><p data-ao-pa…' to contain 'background-color:#ABCDEF'",
+  "actual": "AssertionError: expected '<div data-ao=\"document\"><p data-ao-pa…' to contain 'background-color:#ABCDEF'",
+  "file": "packages/doc/src/editor/decorated-paste.test.ts",
+  "title": "W08 copies the custom and palette backgrounds of adjacent struck and lowered text [cap:DO-02]"
+}
