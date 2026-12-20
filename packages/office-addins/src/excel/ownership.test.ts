@@ -11,7 +11,7 @@ test('H07 guards native titles through adoption, reopen, undo and manual edits [
   const identity = { instance: 'book', sheet: 'tab', id: '42' }
   const expected = { ...identity, name: 'Chart 3', kind: 'Line', title: 'Revenue' }
   const writes: string[] = [], settings = new Map<string, string>()
-  const title = { text: 'Revenue', visible: true, load() {}, set(data: { text: string }) {
+  const title = { text: 'Revenue', visible: true, load() {}, set(data: { readonly text: string }) {
     title.text = data.text
     writes.push(data.text)
   } }
