@@ -1,3 +1,4 @@
+import { timingOf } from '../model/transition.ts'
 import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
 import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@office/draw/editor'
@@ -20,6 +21,7 @@ export function beginShow(view: DeckView, session: PresentationSession, update: 
     session.send({ action, revision: current.revision })
   }, leave, () => { view.say('The audience window could not enter full screen') }, view.deck.size.width / view.deck.size.height)
   if (audience === undefined) { view.say('Allow the audience window to start Presenter view'); return }
+  const timings = new Map(view.deck.slides.map((s) => [String(s.id), timingOf(view.deck.tree(s.path))]))
   let last = first
   const life = new Lifetime(), detach = view.lifetime.until(life.close)
   life.follow(view.host.subscribe, () => {
@@ -29,9 +31,10 @@ export function beginShow(view: DeckView, session: PresentationSession, update: 
   const release = session.begin(slides, first, (state) => {
     if (state === undefined) { detach(); audience.close(); update(undefined); if (view.lifetime.open && view.deck.slides.some((s) => s.id === last)) view.showSlide(last); return }
     last = state.slide
-    audience.show(view.deck.slides.findIndex((s) => s.id === last) + 1, state.black, presentedOn(view, last))
+    const timing = timings.get(last)
+    audience.show(view.deck.slides.findIndex((s) => s.id === last) + 1, state.black, timing?.transition, timing?.transitionSpeed === 'slow' ? 1000 : timing?.transitionSpeed === 'med' ? 650 : 350, presentedOn(view, last))
     update({ state, audience, leave, life })
-  }, audience.mark)
+  }, audience.mark, { now: audience.now, after: life.after, duration: (slide) => timings.get(slide)?.advanceMs ?? undefined })
   life.until(release)
 }
 const time = (ms: number): string => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0')
@@ -61,6 +64,8 @@ export function Presenter({ view, session, show }: { readonly view: DeckView; re
   const [paused, pause] = useState(false)
   const role = usePartOfFile(view.host, (f) => f.role), current = view.deck.slides.find((s) => s.id === state.slide)
   const move = (action: Exclude<ShowCommand['action'], 'jump' | 'laser' | 'ink'>): void => { session.send({ action, revision: state.revision }) }
+  const timed = current === undefined ? undefined : timingOf(view.deck.tree(current.path)).advanceMs
+  const playing = state.playback === 'looping' || state.playback === 'playing'
   const number = (slide: string): number => view.deck.slides.findIndex((s) => s.id === slide) + 1
   return <div className="ao-presenter" role="dialog" aria-label="Presenter view" onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') leave() }}>
     <div className="ao-row"><strong>Presenter view</strong><Elapsed view={view} audience={audience} />
@@ -68,6 +73,13 @@ export function Presenter({ view, session, show }: { readonly view: DeckView; re
       {session.channel === undefined ? null : <Press says={remote === undefined ? 'Allow my agents to control this show' : 'Stop agent control'} look="plain" onPress={toggle} />}
       <Press says="End show" look="plain" onPress={leave} />
     </div>
+    {timed === undefined || timed === null ? null : <div className="ao-row">
+      <small>{timed / 1000} seconds · {state.playback}</small>
+      {playing ? <Press says="Pause playback" look="plain" onPress={() => { move('pause') }} /> : <>
+        <Press says={state.playback === 'paused' ? 'Resume playback' : 'Play timings'} off={state.black} look="plain" onPress={() => { move('play') }} />
+        <Press says="Loop visible slides" off={state.black} look="plain" onPress={() => { move('loop') }} />
+      </>}
+    </div>}
     <div className="ao-preview-pair">
       <div><h3>Slide {number(state.slide)}{state.black ? ' · Black screen' : ''}</h3><canvas ref={presentedOn(view, state.slide)} /></div>
       <div>{state.next === undefined ? <h3>Last slide</h3> : <><h3>Next · Slide {number(state.next)}</h3><canvas ref={presentedOn(view, state.next)} /></>}</div>

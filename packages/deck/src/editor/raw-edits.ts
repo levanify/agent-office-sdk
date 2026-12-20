@@ -1,3 +1,4 @@
+import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Box } from '../model/position.ts'
 
@@ -25,7 +26,7 @@ export const addSlide = (layout: string, where: SlideSpot): RawEdit => ({ edit: 
 export const duplicateSlide = (slide: string, where?: SlideSpot): RawEdit => ({ edit: 'duplicateSlide', slide, ...(where === undefined ? {} : { where }) })
 export const moveSlides = (slides: readonly string[], where: SlideSpot): RawEdit => ({ edit: 'moveSlides', slides, where })
 export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'deleteSlides', slides })
-export const setSlide = (slide: string, to: { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null }): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setSlide = (slide: string, to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null }): RawEdit => ({ edit: 'setSlide', slide, ...to })
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({ edit: 'setBackground', slides, background })
 export const setFooter = (to: { readonly slides?: readonly string[]; readonly number?: boolean; readonly date?: boolean | string; readonly text?: string | null }): RawEdit => ({ edit: 'setFooter', ...to })
 export const setNotes = (slide: string, text: string): RawEdit => ({ edit: 'setNotes', slide, text })

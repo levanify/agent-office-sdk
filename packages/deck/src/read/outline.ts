@@ -1,3 +1,4 @@
+import { timingOf } from '../model/transition.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -20,7 +21,8 @@ export function positionInWords(deck: DeckReader, slide: SlideEntry, shape: Shap
 }
 function slideEntry(deck: DeckReader, slide: SlideEntry): OutlineEntry {
   const layout = deck.related(slide.path, 'slideLayout'), named = layoutsOf(deck).find((l) => l.path === layout)?.name, section = deck.sections.find((s) => s.id === slide.section)?.name, title = outlineTitle(deck, slide)
-  const more = [...(named === undefined ? [] : [`layout ${named}`]), ...(section === undefined ? [] : [`section ${section}`]), ...(deck.tree(slide.path)?.attributes['show'] === '0' ? ['hidden'] : [])]
+  const { transition, transitionSpeed, advanceMs } = timingOf(deck.tree(slide.path))
+  const more = [...(advanceMs === undefined || advanceMs === null ? [] : ['advance after ' + advanceMs + ' ms']), ...(transition === 'none' ? [] : [(transitionSpeed ?? 'fast') + ' ' + (transition ?? 'imported effect')]), ...(named === undefined ? [] : [`layout ${named}`]), ...(section === undefined ? [] : [`section ${section}`]), ...(deck.tree(slide.path)?.attributes['show'] === '0' ? ['hidden'] : [])]
   return { place: slideAddress(deck, slide), id: slide.id, title: `${title === '' ? 'No title' : shorter(title, 200)}${more.length === 0 ? '' : ` (${more.join(', ')})`}` }
 }
 function shapeEntry(deck: DeckReader, slide: SlideEntry, shape: ShapeView): OutlineEntry {

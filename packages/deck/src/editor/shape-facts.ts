@@ -1,3 +1,4 @@
+import { timingOf, type SlideTiming } from '../model/transition.ts'
 import { at, child, elementsOf } from '@office/ooxml'
 import { paletteOf, type Palette } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -45,7 +46,7 @@ export function shapeFacts(deck: DeckReader, entry: SlideEntry, id: string): Sha
   }
   function on(flag: TableFlag): boolean { const value = settings?.attributes[flagNames[flag]]; return value === '1' || value === 'true' }
 }
-export interface SlideFacts { readonly layout: string; readonly layouts: readonly string[]; readonly hidden: boolean; readonly background: string | undefined; readonly number: boolean; readonly date: string | undefined; readonly footer: string | undefined; readonly section: string | undefined; readonly begins: boolean }
+export interface SlideFacts extends SlideTiming { readonly layout: string; readonly layouts: readonly string[]; readonly hidden: boolean; readonly background: string | undefined; readonly number: boolean; readonly date: string | undefined; readonly footer: string | undefined; readonly section: string | undefined; readonly begins: boolean }
 const footText = (deck: DeckReader, path: string, type: string): string | undefined => { const shape = shapeElements(treeRoot(deck.tree(path))).find((s) => { const ph = placeholderOf(s); return ph !== undefined && placeholderType(ph) === type }); return shape === undefined ? undefined : bodyText(child(shape, 'p:txBody')) }
 export function layoutNames(deck: DeckReader, entry: SlideEntry | undefined): readonly string[] {
   const all = layoutsOf(deck), master = all.find((l) => l.path === (entry === undefined ? undefined : deck.related(entry.path, 'slideLayout')))?.master ?? all[0]?.master
@@ -54,7 +55,7 @@ export function layoutNames(deck: DeckReader, entry: SlideEntry | undefined): re
 export function slideFacts(deck: DeckReader, entry: SlideEntry): SlideFacts {
   const layout = layoutsOf(deck).find((l) => l.path === deck.related(entry.path, 'slideLayout')), tree = deck.tree(entry.path), around = surroundings(deck, entry.path), own = at(tree, 'p:cSld', 'p:bg', 'p:bgPr'), section = deck.sections.find((s) => s.id === entry.section)
   const found = own === undefined || around === undefined ? undefined : elementsOf(own)[0], fill = found === undefined || around === undefined ? undefined : readFill(found, paletteOf(around))
-  return { layout: layout?.name ?? '', layouts: layoutNames(deck, entry), hidden: tree?.attributes['show'] === '0', background: fill?.kind === 'solid' ? colour(fill.ink.colour) : fill === undefined ? undefined : 'other', number: footText(deck, entry.path, 'sldNum') !== undefined, date: footText(deck, entry.path, 'dt'), footer: footText(deck, entry.path, 'ftr'), section: section?.name, begins: section !== undefined && deck.slides.find((s) => s.section === section.id)?.id === entry.id }
+  return { ...timingOf(tree), layout: layout?.name ?? '', layouts: layoutNames(deck, entry), hidden: tree?.attributes['show'] === '0', background: fill?.kind === 'solid' ? colour(fill.ink.colour) : fill === undefined ? undefined : 'other', number: footText(deck, entry.path, 'sldNum') !== undefined, date: footText(deck, entry.path, 'dt'), footer: footText(deck, entry.path, 'ftr'), section: section?.name, begins: section !== undefined && deck.slides.find((s) => s.section === section.id)?.id === entry.id }
 }
 const themeNames = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const, inFile = ['tx1', 'bg1', 'tx2', 'bg2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
 export interface ThemeColour { readonly name: (typeof themeNames)[number]; readonly colour: string }

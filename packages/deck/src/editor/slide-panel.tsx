@@ -16,6 +16,20 @@ export function SlidePanel({ view }: Open): ReactNode {
       <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>Picture as background<input type="file" accept="image/*" disabled={off} onChange={(event) => { const [file] = event.currentTarget.files ?? []; if (file !== undefined) view.putBackground(file); event.currentTarget.value = '' }} /></label>
       <Tick says="Leave out when presenting" on={facts.hidden} off={off} onTurn={(hidden) => { each({ hidden }, hidden ? 'Leave a slide out' : 'Show a slide again') }} />
     </Part>
+    <Part title="Slide show">
+      <Chosen says="Transition" value={facts.transition ?? 'custom'} off={off} options={[...(facts.transition === undefined ? [{ value: 'custom', says: 'Imported effect' }] : []), { value: 'none', says: 'None' }, { value: 'fade', says: 'Fade' }, { value: 'push', says: 'Push' }, { value: 'wipe', says: 'Wipe' }]} onChoose={(transition) => {
+        if (transition === 'none' || transition === 'fade' || transition === 'push' || transition === 'wipe') each({ transition }, 'Change transition')
+      }} />
+      <Chosen says="Transition speed" value={facts.transitionSpeed ?? 'fast'} off={off || facts.transition === 'none'} options={[{ value: 'slow', says: 'Slow' }, { value: 'med', says: 'Medium' }, { value: 'fast', says: 'Fast' }]} onChoose={(transitionSpeed) => {
+        each({ transitionSpeed }, 'Change transition speed')
+      }} />
+      <Written says="Advance after seconds" value={facts.advanceMs === undefined || facts.advanceMs === null ? '' : String(facts.advanceMs / 1000)} off={off} hint="Manual" onDone={(value) => {
+        const ms = Math.round(Number(value) * 1000)
+        if (value.trim() === '') each({ advanceMs: null }, 'Advance manually')
+        else if (Number.isSafeInteger(ms) && ms >= 100 && ms <= 86400000) each({ advanceMs: ms }, 'Set slide time')
+        else view.say('Enter 0.1 to 86400 seconds or clear the field to advance manually')
+      }} />
+    </Part>
     <Part title="Footer">
       <Tick says="Slide number" on={facts.number} off={off} onTurn={(on) => { foot({ number: on }, false, 'Slide number') }} />
       <Tick says="Date" on={facts.date !== undefined} off={off} onTurn={(on) => { foot({ date: on }, false, 'Date') }} />

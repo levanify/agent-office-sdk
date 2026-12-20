@@ -7,7 +7,7 @@ export interface PresentationChannel {
   readonly write: (command: Command) => Promise<{ readonly session: string }>
   readonly poll: (session: string) => Promise<{ readonly session: string; readonly sequence: number; readonly pending?: unknown } | undefined>
 }
-const screenOf = ({ slide, next, previous, black }: ShowState) => ({ slide, next, previous, black })
+const screenOf = ({ slide, next, previous, black, playback }: ShowState) => ({ slide, next, previous, black, playback })
 export function followShow(local: PresentationSession, channel: PresentationChannel, schedule: (tick: () => Promise<void>) => void, report: (error: unknown) => void): () => void {
   const initial = local.read()
   if (isRefusal(initial)) { report(initial); return () => undefined }

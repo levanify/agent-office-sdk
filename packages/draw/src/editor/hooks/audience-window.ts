@@ -3,10 +3,11 @@ import { audienceInk } from './audience-ink.ts'
 import { Lifetime, type Stop } from './lifetime.ts'
 
 export interface Audience {
-  readonly show: (number: number, black: boolean, paint: (canvas: HTMLCanvasElement) => Stop) => void
+  readonly show: (number: number, black: boolean, effect: 'fade' | 'push' | 'wipe' | 'none' | undefined, duration: number, paint: (canvas: HTMLCanvasElement) => Stop) => void
   readonly mark: (mark: AudienceMark) => void
   readonly choose: (tool: 'none' | 'ink' | 'laser') => void
   readonly close: Stop
+  readonly now: () => number
   readonly elapsed: () => number
   readonly pause: (on: boolean) => void
 }
@@ -36,7 +37,13 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
   life.until(() => { stop?.(); if (!other.closed) other.close() })
   return {
     mark: ink.mark, choose: ink.choose,
-    show: (number, black, paint) => {
+    show: (number, black, effect, duration, paint) => {
+      const changed = canvas.getAttribute('aria-label') !== 'Slide ' + number
+      if (changed || black) for (const animation of canvas.getAnimations()) animation.cancel()
+      if (changed && !black && effect !== undefined && effect !== 'none' && !other.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const start = effect === 'fade' ? { opacity: 0 } : effect === 'push' ? { transform: 'translateX(100%)' } : { clipPath: 'inset(0 0 0 100%)' }
+        canvas.animate([start, { opacity: 1, transform: 'none', clipPath: 'inset(0)' }], duration)
+      }
       ink.slide(number, black)
       stop?.()
       canvas.setAttribute('aria-label', 'Slide ' + number)
@@ -44,6 +51,7 @@ export function audienceWindow(key: (pressed: string) => void, exited: Stop, rep
       stop = black ? undefined : paint(canvas)
     },
     close: life.close,
+    now: () => performance.now(),
     elapsed: () => (held ?? performance.now()) - since,
     pause: (on) => {
       if (on) held ??= performance.now()
