@@ -174,3 +174,7 @@ Exercise sequential and concurrent access on the real server. Measure physical s
 ### E20 and WORK-H4 — verifying undo past the first page
 
 Keep every existing crash point and response expectation when replaying interrupted undo. More database messages can result in more than 100 saved folders in this suite. The verification client must follow item cursors to identify the exact restored folder, fail on a repeated cursor, and distinguish a missing folder from a folder listed later. Check both file texts and the restored folder title after a real request undo beyond page one. Leave the service page size, file contents, stored expectations and all deadlines unchanged.
+
+### E06 and WORK-H4 — making progress after connection loss
+
+A fresh app session must fetch an outline and commit an ordinary one-line edit within the existing 60-message fault window after the server has subscribed. Verify with the local PostgreSQL wire harness, a released file lease and a new server. Check the returned status, exactly one saved revision and re-read the actual line. Preserve bound values, validated rows, the full connection deadline, and all three interrupted-connection seeds. Never retry an unacknowledged commit in the driver. Save and undo must retain their existing crash coverage. The first trial recorded 81 total client writes including listener startup and 42 then 38 for warm edits.
