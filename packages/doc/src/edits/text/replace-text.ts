@@ -17,6 +17,7 @@ export const replaceText = defineEdit<DocReader, Doc>()({
   says: 'Finds words in the text, tables, headers, footers and footnotes, or in some places only, and replaces them. Their look stays',
   input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Paragraphs, tables or cells. Left out means the whole document'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
+    if (!input.replacement.isWellFormed()) return refuse('invalid', 'Use complete Unicode characters for the replacement')
     const text = cleanText(input.replacement)
     if (text.includes('\n')) return refuse('invalid', 'The replacement stays in one paragraph, so it cannot hold a new line')
     const places: Element[] = []
