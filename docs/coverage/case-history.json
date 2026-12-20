@@ -299,6 +299,7 @@
 {"id": "FN-ISOWEEKNUM", "file": "packages/sheet/src/calculator/every-function.test.ts", "title": "N05 works out ISOWEEKNUM as Excel did in the workbook that a person saved", "covers": ["behavior", "regression"]},
 {"id": "FN-ISPMT", "file": "packages/sheet/src/calculator/every-function.test.ts", "title": "N05 works out ISPMT in a file as LibreOffice does", "covers": ["behavior", "regression"]},
 {"id": "FN-ISPMT", "file": "packages/checks/src/server/investment-functions.test.ts", "title": "N05 S10 keeps twenty financial formulas live across an SDK export, XLSX import, MCP edit and HTTP download", "covers": ["import", "export", "persist", "http", "mcp"]},
+{"id": "FN-ISPMT", "file": "packages/sheet/src/calculator/principal-interest.test.ts", "title": "N05 preserves whole interest payments near the end of a loan [cap:FN-ISPMT]", "covers": ["behavior", "regression", "boundary", "invalid"]},
 {"id": "FN-ISREF", "file": "packages/sheet/src/calculator/every-function.test.ts", "title": "N05 works out ISREF in a file as LibreOffice does", "covers": ["behavior", "regression"]},
 {"id": "FN-ISREF", "file": "packages/sheet/src/calculator/every-function.test.ts", "title": "N05 works out ISREF as Excel did in the workbook that a person saved", "covers": ["behavior", "regression"]},
 {"id": "FN-ISTEXT", "file": "packages/sheet/src/calculator/every-function.test.ts", "title": "N05 works out ISTEXT in a file as LibreOffice does", "covers": ["behavior", "regression"]},
