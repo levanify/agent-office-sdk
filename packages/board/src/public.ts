@@ -33,3 +33,4 @@ export const boards = Object.freeze({
     return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
   },
 })
+export { interact } from './layout/interaction.ts'
