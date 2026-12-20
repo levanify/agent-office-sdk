@@ -24,7 +24,7 @@ export interface ContactSchema {
 
 const mailbox = z.email()
 const website = z.url({ protocol: /^https?$/, hostname: z.regexes.domain })
-const calendarDay = z.string().date()
+export const calendarDay = z.string().date()
 function normalize(spec: Exclude<Field, { readonly kind: 'choice' }>, display: string): ContactValue['value'] | undefined {
   switch (spec.kind) {
     case 'file':
