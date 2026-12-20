@@ -9,7 +9,7 @@ import { Site } from './site.ts'
 
 const chatPage = await builtPage('chat')
 
-it('U01 H14 writes chat charts through an agent request and downloads native Excel and PowerPoint parts', async () => {
+it('U01 H14 writes chat charts through an agent request and downloads native Excel and PowerPoint parts [cap:CHAT-CHART]', async () => {
   const site = await Site.open()
   try {
     await site.found()
@@ -56,8 +56,11 @@ it('U01 H14 writes chat charts through an agent request and downloads native Exc
     await page.locator('.ao-grid-scroll').click({ position: { x: 130, y: 193 } })
     const access = page.getByLabel('Selection access')
     const ask = async (mode: string, question: string, answer: string): Promise<void> => {
+      expect(await page.locator('.agent-selection span').innerText()).toBe('Sheet1!Chart 1')
       await access.selectOption(mode)
+      expect(await access.inputValue()).toBe(mode)
       await page.getByLabel('Message').fill(question)
+      expect(await access.inputValue()).toBe(mode)
       await page.getByRole('button', { name: 'Send', exact: true }).click()
       await page.getByText(answer, { exact: true }).first().waitFor({ timeout: 10000 })
       expect(await access.inputValue()).toBe('none')
