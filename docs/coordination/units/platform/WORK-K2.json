@@ -14,6 +14,10 @@
     {
       "path": "packages/server/src/mcp/tools.data.ts",
       "digest": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67"
+    },
+    {
+      "path": "packages/server/src/artifacts/keeper.ts",
+      "digest": "5008e99ffc54139f7ca1e38f2c52c26055c2026898f8da8cc46c19d076170e01"
     }
   ],
   "tests": [
@@ -45,36 +49,72 @@
         "export",
         "persist"
       ]
+    },
+    {
+      "file": "packages/checks/src/server/provider-recovery.test.ts",
+      "title": "T13 T06 T21 protects a stored workbook during a provider outage and replays its committed edit once [cap:WORK-K2]",
+      "digest": "cbca1778a3660a66c228145c10973234ca2b701c05dc6260d8b04481f7a53af5",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "permissions",
+        "persist",
+        "isolation",
+        "retry",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "regression",
+        "invalid"
+      ]
     }
   ],
   "red": {
     "commit": "4b87c09b3e7ace10af8027443c18713b760b328f",
     "file": "packages/checks/src/server/installed-products.test.ts",
     "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
-    "assertion": "AssertionError: expected [ 'spreadsheet', 'deck', \u2026(2) ] to deeply equal [ 'document', 'folder' ]",
+    "assertion": "AssertionError: expected [ 'spreadsheet', 'deck', …(2) ] to deeply equal [ 'document', 'folder' ]",
     "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "7f7233e63af1ca765ea166c10830fca61ab62251",
-    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed.",
+    "build": "aa028a702077d4ad7682ec647669f5339babc2bb",
+    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed.",
     "integrated": "pending via main",
     "logs": [
       "k2-installed-red",
       "k2-installed-green",
       "k2-installed-reg",
       "k2-installed-types",
-      "k2-installed-lint"
+      "k2-installed-lint",
+      "k2-missing-red",
+      "k2-missing-green-2",
+      "k2-missing-reg",
+      "k2-missing-reg-verified",
+      "k2-missing-types",
+      "k2-missing-lint"
     ]
   },
-  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent.",
+  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23.",
   "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification.",
   "dependencies": [
     "core fileKinds, actions and fileFormats",
     "server provider registry",
     "main for new kind, storage and compatibility decisions"
   ],
-  "nextAction": "Exercise stored content after provider removal and restoration.",
+  "nextAction": "Align server discovery with available renderers and verify conditional view reads.",
   "requestedSharedEdits": [
     "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "4612d73f2d834b28e37a7a50379f1451b7f4c4d8",
+      "file": "packages/checks/src/server/provider-recovery.test.ts",
+      "title": "T13 T06 T21 protects a stored workbook during a provider outage and replays its committed edit once [cap:WORK-K2]",
+      "assertion": "AssertionError: expected Refused{ refused: 'server', …(3) } to have property \"refused\" with value 'unsupported'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/provider-recovery.test.ts --maxWorkers=1"
+    }
   ]
 }
