@@ -44,3 +44,10 @@ it('H14 keeps a hidden cluster series out of zero targets and restores the marke
   expect(seriesPoints(opened.again().chart(), 'A')).toEqual(['0 label'])
   expect(opened.says().rows[0]).toEqual(['a', '10', '0'])
 })
+
+it('H07 repeats headings only when a leaf name needs disambiguation [cap:TC03]', () => {
+  const work = chartIn.deck({ data: { ...quarters('FY24', 'FY25'), labels: ['Start', 'Q2', 'Budget', 'Q2'] } })
+  expect(work.says().rows.map((r) => r[0])).toEqual(['FY24 Start', 'FY24 Q2', 'FY25 Budget', 'FY25 Q2'])
+  const single = chartIn.deck({ data: { ...quarters('FY24', 'FY25'), labels: ['Start', 'Middle', 'Budget', 'End'] } })
+  expect(single.again().says().rows.map((r) => r[0])).toEqual(['FY24 Start', 'Middle', 'FY25 Budget', 'End'])
+})
