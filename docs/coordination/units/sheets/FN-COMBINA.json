@@ -8,10 +8,6 @@
       "digest": "bf2eab8df3ef18e8ac84f45ba733a19aefd807d584c7dcf5884d41011de04edd"
     },
     {
-      "path": "packages/sheet/src/calculator/selections.test.ts",
-      "digest": "4e85c7e5478abe5dba461fdc453a26493f0419c1953da8fe9de70c3fe7ed3950"
-    },
-    {
       "path": "packages/sheet/src/editor/function-help.data.ts",
       "digest": "613d741e9c18f5e979fa3856e5db1f22a6a9520a148ab47c37f3e6fa029dae25"
     },
