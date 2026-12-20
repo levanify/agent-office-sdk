@@ -14,19 +14,21 @@ function counts(node: Element, results: readonly TestResult[]): void {
   }
 }
 
-function cases(suite: Element, file: string, path: readonly string[]): readonly TestResult[] {
+function cases(suite: Element, file: string, path: readonly string[], diagnostic: boolean): readonly TestResult[] {
   const results: TestResult[] = []
   for (const child of elementsOf(suite)) {
     if (child.name === 'properties' && elementsOf(child).every((one) => one.name === 'property' && elementsOf(one).length === 0)) continue
     const name = child.attributes['name']
     if (name === undefined || name === '' || child.attributes['file'] !== file) throw new InvalidRun('Unidentified test in ' + file)
-    if (child.name === 'testsuite') results.push(...cases(child, file, [...path, name]))
+    if (child.name === 'testsuite') results.push(...cases(child, file, [...path, name], diagnostic))
     else if (child.name === 'testcase') {
       const elements = elementsOf(child), [failure] = elements
       const identity = { file, title: name, ...(path.length === 0 ? {} : { suite: path }) }
       if (elements.length === 0) results.push({ ...identity, state: 'passed' })
-      else if (elements.length === 1 && failure?.name === 'failure' && failure.attributes['type'] === 'AssertionError' && elementsOf(failure).length === 0) {
-        results.push({ ...identity, state: 'failed', failure: textOf(failure) })
+      else if (elements.length === 1 && failure?.name === 'failure' && (diagnostic || failure.attributes['type'] === 'AssertionError') && elementsOf(failure).length === 0) {
+        const kind = failure.attributes['type'], message = failure.attributes['message'] ?? ''
+        const reason = kind === 'AssertionError' ? textOf(failure) : 'Error: ' + message
+        results.push({ ...identity, state: 'failed', failure: reason })
       } else throw new InvalidRun('Unexpected test result in ' + file)
     } else throw new InvalidRun('Unexpected test entry in ' + file)
   }
@@ -45,7 +47,7 @@ export function inventoryOf(results: readonly TestResult[]): Inventory {
   return names
 }
 
-export function nativeResults(raw: string) {
+export function nativeResults(raw: string, diagnostic = false) {
   const root = readXml(raw)
   if (root.name !== 'testsuites') throw new InvalidRun('Expected a native test report')
   const details: TestResult[] = [], seen = new Set<string>()
@@ -55,7 +57,7 @@ export function nativeResults(raw: string) {
       throw new InvalidRun('Unexpected or duplicate test file')
     }
     seen.add(file)
-    details.push(...cases(suite, file, []))
+    details.push(...cases(suite, file, [], diagnostic))
   }
   counts(root, details)
   const tests = details.map(({ file, title, state }) => ({ file, title, state }))
