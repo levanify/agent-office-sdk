@@ -1,3 +1,4 @@
+import { readLease, type HostProvider, type ReadLease } from '../model/read-lease.ts'
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { identity } from '../model/source.ts'
@@ -38,6 +39,8 @@ const link = z.strictObject({ slide: objectId, shape: objectId, binding: identit
 type Selected = z.infer<typeof selection>
 type Bound = z.infer<typeof link>
 export interface Companion {
+  readonly readChoices: readonly string[]
+  readonly approveRead: (selection: Selected, provider: HostProvider) => ReadLease<Selected> | Refusal
   readonly platform: string
   readonly supportsBindings: boolean
   readonly inspect: () => Promise<Selected | Refusal>
@@ -78,12 +81,23 @@ export async function openPowerPoint(office?: OfficeRuntime, runtime?: PowerPoin
         return blocked()
       }
     }
+    const operation = 'powerpoint.inspect'
+    let reviewed: Selected | undefined
+    const inspect = () => run<Selected>(async (context) => {
+      const current = await resolve(context)
+      return isRefusal(current) ? current : current.snapshot
+    })
     return {
-      platform: platform ?? 'Unknown platform', supportsBindings,
-      inspect: () => run<Selected>(async (context) => {
-        const current = await resolve(context)
-        return isRefusal(current) ? current : current.snapshot
-      }),
+      platform: platform ?? 'Unknown platform', supportsBindings, readChoices: [operation],
+      async inspect() {
+        const result = await inspect()
+        reviewed = isRefusal(result) ? undefined : result
+        return result
+      },
+      approveRead(snapshot, provider) {
+        if (!reviewed || reviewed !== snapshot) return changed()
+        return readLease(provider, snapshot, inspect, new Map([[operation, (source: Selected) => source]]))
+      },
       select: (snapshot) => run<Selected>(async (context) => {
         const parsed = selection.safeParse(snapshot)
         if (!parsed.success || !parsed.data.shapes.length) return refuse('invalid', 'Choose shapes to select.')

@@ -1,3 +1,4 @@
+import { excelApproval, type ExcelApproval } from './approval.ts'
 import type { OfficeRuntime } from '../model/office.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { excelSources, type Storage, type Sources } from './bindings.ts'
@@ -10,7 +11,7 @@ export interface Request {
 }
 export interface ExcelRuntime { readonly run: <T>(perform: (context: Request) => Promise<T>) => Promise<T> }
 interface Chart { readonly name: string; readonly chartType: 'ColumnClustered' }
-export interface ExcelPane extends Sources {
+export interface ExcelPane extends Sources, ExcelApproval {
   readonly platform: string
   readonly writable: boolean
   readonly read: () => Promise<Selection | Refusal>
@@ -35,6 +36,7 @@ export async function openExcel(office?: OfficeRuntime, excel?: ExcelRuntime): P
       })
     }
     return {
+      ...excelApproval(() => current, () => visit<Selection>(async (value) => value)),
       ...excelSources(excel, office.context.requirements.isSetSupported('ExcelApi', '1.4'), writable, (preview) => current !== undefined && preview === current),
       platform: platform ?? 'Unknown platform', get writable() { return writable() },
       async read() {
