@@ -7,7 +7,7 @@ import { InvalidRun, nativeResults } from './junit.ts'
 
 export function argumentsFor(files: readonly string[], workers: number, output: string): readonly string[] {
   if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6) throw new InvalidRun('Choose test files and one to six workers')
-  return ['test', '--no-env-file', '--no-install', '--isolate', '--parallel=' + String(workers), '--timeout=30000', '--reporter=junit', '--reporter-outfile=' + output, ...files.map((file) => './' + file)]
+  return ['test', '--no-env-file', '--no-install', '--isolate', '--parallel=' + String(Math.min(files.length, workers)), '--timeout=30000', '--reporter=junit', '--reporter-outfile=' + output, ...files.map((file) => './' + file)]
 }
 
 const groupSize = 32
@@ -38,7 +38,7 @@ export async function execute(root: string, files: readonly string[], workers: n
       const output = join(folder, String(suites.length) + '.xml')
       const seconds = Math.floor((deadline - performance.now()) / 1000)
       if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, Math.min(group.length, workers), output), { in: root, minutes: seconds / 60, shows })
+      const result = await run(process.execPath, argumentsFor(group, workers, output), { in: root, minutes: seconds / 60, shows })
       if (result.tookTooLong) throw new InvalidRun('Test process timed out')
       const raw = await readFile(output, 'utf8'), report = nativeResults(raw)
       const failed = report.tests.filter((one) => one.state !== 'passed').length
