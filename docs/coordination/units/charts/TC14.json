@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/draw/src/charts/change-look.ts",
-      "digest": "88a95b58abf115b247214bc8f8e7abcaf6369aefa5b7e6048b51431de4ae3ec7"
+      "digest": "c0f995ddd3b1a1d4faa8dbe365f2855b259207ca99167890cc6e937c19d174a9"
     },
     {
       "path": "packages/draw/src/charts/draw-lines.ts",
@@ -17,15 +17,15 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
+      "digest": "3fe8ab71a756fa520ad760309a7e8a485f1f8d3367f8e4241dbd6e75fda33710"
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
-      "digest": "60775b92cca0c6cbc7534770cec395956a92d14a70b14de29c42910a55b58661"
+      "digest": "1ddbe50dfdf636c24576abf0033a783e6e58c82be9135269a615f5f9d2511a27"
     },
     {
       "path": "packages/draw/src/edits/chart/set-chart-style.ts",
-      "digest": "32662213398af07dc4baf55227e1d46b3e49643b695f124ff762632b10a2cc89"
+      "digest": "a0123725aa171d22b497b1f2dc00e27c33e93d054cd5a629042d34de56c7f874"
     }
   ],
   "tests": [
@@ -96,5 +96,12 @@
     "passed": 185,
     "failed": 0,
     "log": ".local/evidence/lines-regression.log"
+  },
+  "alignmentRegression": {
+    "build": "915af877163fa1ee5ba8d54686d98f24fb934408",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts --maxWorkers=1",
+    "passed": 188,
+    "failed": 0,
+    "log": ".local/evidence/aligned-regression.log"
   }
 }

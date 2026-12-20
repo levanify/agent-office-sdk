@@ -5,7 +5,7 @@
   "sources": [
     {
       "path": "packages/draw/src/charts/chart-says.ts",
-      "digest": "107b8534836b8af08db4a1d74cf78111c367f682fd72c36021e194f4e14c51ba"
+      "digest": "e6104c6d065f0ea8adc7863d272fac1cd712d1bd2ca5a3c75d6a1a3820760997"
     },
     {
       "path": "packages/draw/src/charts/chart-scales.ts",
@@ -25,7 +25,7 @@
     },
     {
       "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
-      "digest": "b4f93e6a9e2198a6a8382efd911482da9ac37b0f5cdd1e05ec27aa03ddddcba9"
+      "digest": "3fe8ab71a756fa520ad760309a7e8a485f1f8d3367f8e4241dbd6e75fda33710"
     },
     {
       "path": "packages/draw/src/charts/find-in-chart.ts",
@@ -38,6 +38,42 @@
     {
       "path": "packages/draw/src/charts/new-data.ts",
       "digest": "d398a264a05dfbe9243d2c892d7955ec35019b04b8c54a8ac4d3a009b73a6685"
+    },
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "c0f995ddd3b1a1d4faa8dbe365f2855b259207ca99167890cc6e937c19d174a9"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-spec.ts",
+      "digest": "23e22ace5f01705496c89cbc7f5e9a3165b0b3d0ecb03f7f5b8e95036b33ac53"
+    },
+    {
+      "path": "packages/draw/src/charts/chart.ts",
+      "digest": "cde9d6e757718da4f29db20e159cb41977909bbd6d073277e713ca0d00cfe649"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-chart.ts",
+      "digest": "732a97c83e3ac71918fa17c1cf8bcae1cf760e2fb86f36d5ae4cee9d09484cab"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-data-labels.ts",
+      "digest": "c7e7aa4081814e81e286de69e0eb98edaba482e5386d3b5dbe3a12be5da59ce1"
+    },
+    {
+      "path": "packages/draw/src/charts/memory.ts",
+      "digest": "4a8e92542dfb902dffda64bd5c571bfd442e1ce2bed3d2a28af2ebe4ac975c66"
+    },
+    {
+      "path": "packages/draw/src/charts/read-chart.ts",
+      "digest": "6e32cd2bd8e3b4873ed43e74305d34ace60614e60ba86fb6467e4e99d21cdf93"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
+      "digest": "1ddbe50dfdf636c24576abf0033a783e6e58c82be9135269a615f5f9d2511a27"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-style.ts",
+      "digest": "a0123725aa171d22b497b1f2dc00e27c33e93d054cd5a629042d34de56c7f874"
     }
   ],
   "tests": [
@@ -161,8 +197,8 @@
     },
     {
       "file": "packages/checks/src/beside-chat/cluster-panel.test.ts",
-      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11]",
-      "digest": "b31a4a928ee4610e4f1c44759d8fbadedb2560adc129ab5e78b36dcad98c6e95",
+      "title": "H14 S22 H06 edits spacing and moves a margin comparison to a second scale in the grid [cap:TC03] [cap:TC11] [cap:TC10]",
+      "digest": "fe1eec3ed2fbec2dfa464462ed2057651502c6aeabd9253335c11c6b667a19e6",
       "covers": [
         "behavior",
         "editor",
@@ -170,6 +206,40 @@
         "persist",
         "export",
         "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-labels.test.ts",
+      "title": "H14 aligns signed comparisons within each cluster on normal and reversed scales [cap:TC03]",
+      "digest": "81d745132351bb027baf09435aeb809ef8b6abf366f81cf5aa249d32065f9a1a",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "undo",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-labels.test.ts",
+      "title": "H09 preserves label positions in Office and exposes the cluster preference after rotation [cap:TC03]",
+      "digest": "81d745132351bb027baf09435aeb809ef8b6abf366f81cf5aa249d32065f9a1a",
+      "covers": [
+        "behavior",
+        "import",
+        "export",
+        "persist",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/checks/src/charts/cluster-labels.test.ts",
+      "title": "H07 keeps inside label positions and refuses alignment without a comparison group [cap:TC03]",
+      "digest": "81d745132351bb027baf09435aeb809ef8b6abf366f81cf5aa249d32065f9a1a",
+      "covers": [
+        "behavior",
+        "invalid",
+        "regression"
       ]
     }
   ],
@@ -181,11 +251,12 @@
   "artifactEvidence": "Synthetic PPTX contained clustered grouping, correct directions, gap 0 and overlap -35. Reopened rows, embedded worksheet XML and series IDs matched. Both orientations measured after axis reversal at (125,-50), (0,25), (500,100), (50,-100).",
   "limitations": [
     "Native Office, performance and integrated checks pending. Browser spacing edits covered in Sheets only.",
-    "Comparison label alignment, deeper hierarchy layout and cross-file visibility remain open."
+    "Native readers place comparison labels individually. Deeper hierarchy layout, collisions on overlapping bars and cross-file visibility remain open."
   ],
   "dependencies": [
     "Main runs pnpm check, Office comparison and large benchmarks",
-    "Sheets, addins and Documents consume shared controls and notes"
+    "Sheets, addins and Documents consume shared controls and notes",
+    "Main to review discovery of alignClusterLabels and surface the fallback in export reporting."
   ],
   "nextAction": "Aggregate cases and digests. Verify Decks spacing controls and native Office Edit Data.",
   "additionalFailure": {
@@ -273,5 +344,27 @@
     "passed": 185,
     "failed": 0,
     "log": ".local/evidence/lines-regression.log"
+  },
+  "alignment": {
+    "build": "915af877163fa1ee5ba8d54686d98f24fb934408",
+    "redCommit": "c650ebb286b10e4143e6e7ee6aacb946e537ec35",
+    "assertion": "setChartStyle rejected alignClusterLabels as an unknown field before checking for a cluster.",
+    "results": "3 failed before, 3 passed after, 3 passed after indexing. Lint and server types passed.",
+    "artifact": "Signed bars and columns measured before and after reversing value scales. Positive, negative and mixed-sign clusters stayed separate. Targets and inside labels unchanged. Rotation preserved native outEnd and removing chart memory removed the alignment setting. Replacing 11 with 91 moved the shared anchor.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/cluster-labels.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/align-red.log",
+      ".local/evidence/align-green.log",
+      ".local/evidence/align-indexed-green.log",
+      ".local/evidence/align-static.log"
+    ]
+  },
+  "combinedPanel": "Browser verified the cluster alignment and per-line blank policy in a mixed chart after axis changes. Both controls and downloaded XLSX extension matched. See alignmentRegression.",
+  "alignmentRegression": {
+    "build": "915af877163fa1ee5ba8d54686d98f24fb934408",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts --maxWorkers=1",
+    "passed": 188,
+    "failed": 0,
+    "log": ".local/evidence/aligned-regression.log"
   }
 }
