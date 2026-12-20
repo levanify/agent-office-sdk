@@ -1,0 +1,118 @@
+{
+  "id": "XL01",
+  "specification": "docs/coordination/units/addins/XL01.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/package.json",
+      "digest": "64ea43e5134ca9fe3c9a435d8a0ecd5d55f12d0dd853231862dda6a539b14454"
+    },
+    {
+      "path": "packages/office-addins/excel.xml",
+      "digest": "a8ed9495beb3fcf451fa7f3191bd6c470e6c6bb1fa3abba337b12cf3bbaa3bb0"
+    },
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "2a1a24c776fd75e592ea68f3a6dcbb5590393b8e194cb1d54a6c398d2146ca0b"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "ddfdaf09528ffed8102a8a2ae0b52c800248bb685dd5b5690413333ca38e77d7"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "f77f14c68643569ed7529aa2d409ec9c0b23344ce579a39247275df59f23189a"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "05434af7f638462041099f2aa529ed1e2311a34da703a13f61bf4dfe7869cfe4"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "b37f3788aa148dbe1855824b18ef595c3d2a8544829743ecbdc5401358ef3095"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "15c3b8513d83e09da0822ee452700b2968c7507aba1052c30abadb7120e5d949"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/pane.test.ts",
+      "title": "H01 opens the Excel manifest and inserts a chart from a local preview [cap:XL01]",
+      "digest": "632e0e364ef04b804f8cd8986bd30e872abaf90377da6a21af11867db8bd40f1",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/selection.test.ts",
+      "title": "H03 preserves formulas, literals, visibility and date serials outside the host request [cap:XL01]",
+      "digest": "d25d6fcaace3643c535cf5beeedb51f5de24b923f3e4b621a4d18a931bb044e6",
+      "covers": [
+        "behavior",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/selection.test.ts",
+      "title": "H03 refuses unavailable hosts, oversized ranges and incomplete matrices [cap:XL01]",
+      "digest": "d25d6fcaace3643c535cf5beeedb51f5de24b923f3e4b621a4d18a931bb044e6",
+      "covers": [
+        "invalid",
+        "boundary",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/selection.test.ts",
+      "title": "H01 rejects another pane, changed sources, revoked edits and repeated insertion [cap:XL01]",
+      "digest": "d25d6fcaace3643c535cf5beeedb51f5de24b923f3e4b621a4d18a931bb044e6",
+      "covers": [
+        "permissions",
+        "isolation",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/selection.test.ts",
+      "title": "H03 refuses an older preview that finishes after a newer request [cap:XL01]",
+      "digest": "d25d6fcaace3643c535cf5beeedb51f5de24b923f3e4b621a4d18a931bb044e6",
+      "covers": [
+        "concurrency"
+      ]
+    }
+  ],
+  "red": [
+    {
+      "commit": "a736e6fe83b49c2d26b7bfa65e9694b6ff583c53",
+      "assertion": "Expected excel.xml among discoverable manifest files, received node_modules and src."
+    },
+    {
+      "commit": "7adedcb13a935bec1c70b023f81863ddb18060f3",
+      "assertion": "Expected changed_since after a newer preview, received the old selection."
+    }
+  ],
+  "results": {
+    "passed": 5,
+    "failed": 0,
+    "command": "node .local/run.mjs exec vitest run packages/office-addins/src/excel/pane.test.ts packages/office-addins/src/excel/selection.test.ts --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Vite production build opened from manifest URL via intercepted Chrome requests. Synthetic Mac host returned Sales!A1:B2, $42 and Chart 7. No external requests.",
+    "XML well-formedness via xmllint. Focused strict TypeScript and Oxlint passed."
+  ],
+  "limitations": [
+    "No native sideload, managed chart, ribbon, installed SDK, transport, performance, undo or Office save/reopen proof.",
+    "Date system unknown. Selection and native write are separate host calls. Superseded preview detection is pane-local."
+  ],
+  "dependencies": [
+    "Main registers packages/office-addins in lint layers with src/excel, src/powerpoint, src/model, src/editor/hooks (page), public and tests. Update workspace lock and aggregate claims, run pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Run isolated Mac and Windows Office probes and save/reopen from trusted development HTTPS. Verify native change handling and web separately."
+}
