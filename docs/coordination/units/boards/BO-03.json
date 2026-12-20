@@ -20,6 +20,10 @@
       "digest": "da05145145299354d00c7be7f212d5341b2b4fa17f57e0607f4ebff68448f966"
     },
     {
+      "path": "packages/board/src/edits/frames/import-flow.ts",
+      "digest": "451dcb3ac8497ad5f5387935ac00c4752f8de1702d4fb2817313137674311777"
+    },
+    {
       "path": "packages/board/src/edits/frames/lock-frame.ts",
       "digest": "810e3f2ed6f1e52ae2d4d34778c0dab1c9e6b5ea155b59734308167c7e085f5f"
     },
@@ -52,6 +56,10 @@
       "digest": "eca6e5e90f375a1f8e659f20b62faca9b5b44a7dfc9bdd97d7b6b0775e91c001"
     },
     {
+      "path": "packages/board/src/edits/undo/restore-flow.ts",
+      "digest": "43923721394f74fdda2a15e557ffa2506072564d617cc2b7a5e755cb6b534a37"
+    },
+    {
       "path": "packages/board/src/edits/undo/restore-frame.ts",
       "digest": "50f11034f0667b99c5428bdc89b0e06c93355d5630b0bcaf7e676a856f311e84"
     },
@@ -81,11 +89,15 @@
     },
     {
       "path": "packages/board/src/model/connector.ts",
-      "digest": "b6fafe203481deeb63c723b52a3fb3d277060f6c7a83bad3504b64d683cc7724"
+      "digest": "743af6bb02a2c0d8e6cf554daaddcd6b46c303d9d5818d275415c1b1b1f78e97"
     },
     {
       "path": "packages/board/src/model/facilitation.ts",
       "digest": "5c400210c38dcd9c0a5b0127830f86bd538ae5d55cd6b08ae117561340ba6244"
+    },
+    {
+      "path": "packages/board/src/model/flow.ts",
+      "digest": "c8e97597db01f00c87d346db8a9c157eb83086a8c78abdda84ed4e34441554b9"
     },
     {
       "path": "packages/board/src/model/frame-change.ts",
@@ -113,7 +125,7 @@
     },
     {
       "path": "packages/board/src/public.ts",
-      "digest": "30d8fa6605cc5457c383baba9e8a0289455934a222d5df627af06249501c9995"
+      "digest": "ba0e341c454d86e0a16c51d4608e1c17902328488217664fede17a60547878f1"
     }
   ],
   "tests": [
@@ -149,7 +161,7 @@
   "redCommit": "ef7411ed35e2928bec65a8f8ac2ed1b402117e54",
   "assertion": "AssertionError: expected undefined to be 'editor' // Object.is equality",
   "results": {
-    "build": "51b9b76c2dfe5602877c1a70d6b923a03b5d9ddd",
+    "build": "b32e40c842330553c1e78b121a6d8e48bb424622",
     "passed": 3,
     "failed": 0,
     "types": "focused strict",
