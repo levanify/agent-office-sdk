@@ -1,6 +1,8 @@
-import { ArtifactId, lastingId, record } from '@office/core'
+import { ArtifactId, lastingText, lastingId, record } from '@office/core'
 import { z } from 'zod'
 
+export const sheetLink = record({ source: ArtifactId, range: lastingText('SheetRangeKey', 128, /^[A-Za-z0-9_-]+$/) })
+export type SheetLink = z.input<typeof sheetLink>
 const table = lastingId('Table', 't_')
 const field = lastingId('Field', 'f_')
 export const binding = record({

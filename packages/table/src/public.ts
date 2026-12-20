@@ -1,3 +1,5 @@
+import { importXlsx } from './file/xlsx.ts'
+export type { WorkbookGrant, ImportPreview } from './file/xlsx.ts'
 export type { ModuleReview, TransformTicket } from './read/transform.ts'
 export type { DeliveryHost, DeliveryPreview } from './read/delivery.ts'
 import { recurrence, openRecurrence } from './file/recurrence.ts'
@@ -133,7 +135,7 @@ class TableSession {
 export const tables = Object.freeze({
   workflow, openWorkflow, recurrence, openRecurrence,
   auditFields: (input: Sequence, source: () => AuditHistory | undefined) => auditFields(records, input, source),
-  history,
+  importXlsx, history,
   authorize,
   publish: (session: TableSession, ...input: Parameters<TableSession['publish']>) => session.publish(...input),
   create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),

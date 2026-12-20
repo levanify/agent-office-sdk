@@ -2,7 +2,7 @@ import { calendar } from './calendar.ts'
 import { replaceBranches } from './branch-change.ts'
 import { artwork, fits } from './media.ts'
 import { matrix, type Matrix } from './matrix.ts'
-import { binding } from './binding.ts'
+import { binding, sheetLink } from './binding.ts'
 import { divider, applyLane, checkLane, laneTouches } from './lane.ts'
 import { style } from './style.ts'
 import { isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
@@ -17,13 +17,14 @@ export const lock = record({ kind: z.literal('locked'), id: objectId, before: z.
 export const visibility = record({ kind: z.literal('hidden'), id: objectId, before: z.boolean(), after: z.boolean() })
 export const stack = record({ kind: z.literal('stack'), id: objectId, before: listOf(objectId), after: listOf(objectId) })
 export const restyle = record({ kind: z.literal('style'), id: objectId, before: style.nullable(), after: style.nullable() })
+export const bindRange = record({ kind: z.literal('sheet'), id: objectId, before: sheetLink.nullable(), after: sheetLink.nullable() })
 export const rebind = record({ kind: z.literal('binding'), id: objectId, before: binding.nullable(), after: binding.nullable() })
 export const replaceCalendar = record({ kind: z.literal('calendar'), id: objectId, before: calendar.nullable(), after: calendar.nullable() })
 export const replaceTable = record({ kind: z.literal('matrix'), id: objectId, before: matrix.nullable(), after: matrix.nullable() })
 const dimensions = record({ width: extent, height: extent })
 export const resize = record({ kind: z.literal('size'), id: objectId, before: dimensions, after: dimensions })
 export const redraw = record({ kind: z.literal('artwork'), id: objectId, before: artwork, after: artwork })
-export const change = z.discriminatedUnion('kind', [replaceCalendar, replaceBranches, resize, redraw, divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
+export const change = z.discriminatedUnion('kind', [bindRange, replaceCalendar, replaceBranches, resize, redraw, divider, create, record({ kind: z.literal('remove'), item: frame }), relocate, rename, lock, stack, visibility, restyle, rebind, replaceTable])
 export type Change = z.output<typeof change>
 export function tableChange(state: BoardReader, id: string, transform: (before: Matrix | undefined) => z.input<typeof matrix> | undefined) {
   const key = objectId.safeParse(id)
@@ -88,6 +89,7 @@ export function checkFrame(state: BoardReader, edit: Change) {
       }
       if (JSON.stringify(item.artwork) !== JSON.stringify(edit.before)) return stale()
       break
+    case 'sheet':
     case 'calendar':
     case 'branches':
     case 'matrix':
@@ -154,7 +156,7 @@ export function applyFrame(state: Board, edit: Change): Change {
     state.restack(item.parent, edit.after)
     return { ...edit, before: edit.after, after: edit.before }
   }
-  if (edit.kind === 'calendar' || edit.kind === 'branches' || edit.kind === 'matrix' || edit.kind === 'binding' || edit.kind === 'style') {
+  if (edit.kind === 'sheet' || edit.kind === 'calendar' || edit.kind === 'branches' || edit.kind === 'matrix' || edit.kind === 'binding' || edit.kind === 'style') {
     const { [edit.kind]: _prior, ...rest } = item
     state.put(frame.parse(edit.after === null ? rest : { ...rest, [edit.kind]: edit.after }))
     return change.parse({ ...edit, before: edit.after, after: edit.before })

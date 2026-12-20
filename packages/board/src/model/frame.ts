@@ -3,7 +3,7 @@ import { branches } from './branches.ts'
 import { Margin, type Comment, type HasMargin } from '@office/draw'
 import { artwork, fits } from './media.ts'
 import { matrix } from './matrix.ts'
-import { binding } from './binding.ts'
+import { binding, sheetLink } from './binding.ts'
 import { compatible, entity } from './semantic.ts'
 import { style } from './style.ts'
 import { UserText, lastingNumber, lastingText, record, refuse, type Refusal } from '@office/core'
@@ -19,7 +19,7 @@ export const position = record({ parent: objectId.nullable(), x: distance, y: di
 export const frame = record({
   id: objectId, parent: objectId.nullable(), x: distance, y: distance,
   width: extent, height: extent, label, clip: z.boolean(), locked: z.boolean(), hidden: z.literal(true).optional(), style: style.optional(), entity: entity.optional(), binding: binding.optional(), matrix: matrix.optional(),
-  calendar: calendar.optional(), artwork: artwork.optional(), branches: branches.optional(),
+  sheet: sheetLink.optional(), calendar: calendar.optional(), artwork: artwork.optional(), branches: branches.optional(),
 }).refine(f => fits(f.artwork, f.width, f.height))
 export type Frame = z.output<typeof frame>
 export type FrameId = Frame['id']
