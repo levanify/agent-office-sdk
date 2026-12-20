@@ -1,3 +1,4 @@
+import { readSpot } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { lower } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
@@ -16,7 +17,8 @@ const key = (member: Member) => JSON.stringify(typeof member === 'string' ? lowe
 function optionsIn(book: WorkbookReader, table: Table, field: string, selected: readonly Member[]): readonly Member[] {
   const column = table.columns.find((c) => c.name === field)?.column
   if (column === undefined) return []
-  const source = book.sheets.find((s) => s.parts.tables.some((t) => t.id === table.id))
+  const rangeSheet = readSpot(table.name)?.sheet
+  const source = rangeSheet !== undefined ? book.sheetNamed(rangeSheet) : book.sheets.find((s) => s.parts.tables.some((t) => t.id === table.id))
   if (source === undefined) return []
   const data = tableBox(source, table)
   if (data === undefined) return []

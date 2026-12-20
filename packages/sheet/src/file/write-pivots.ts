@@ -1,6 +1,7 @@
 import { mostCacheCells } from '../model/pivot-status.ts'
 import { lower } from '@office/draw'
 import { attribute, childrenOf, element, withChildren, writeXml, type Element } from '@office/ooxml'
+import { pivotSource } from '../model/pivot-source.ts'
 import { writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
@@ -47,7 +48,7 @@ function shared(values: readonly Scalar[]): Element {
     containsSemiMixedTypes: kinds.size > 1 || !numbers || blank, containsInteger: numbers && values.every((v) => typeof v !== 'number' || Number.isInteger(v)),
   }, values.map(item))
 }
-function cacheFor(out: ChangedPackage, source: SheetReader, table: Table, id: number): Cache | undefined {
+function cacheFor(out: ChangedPackage, source: SheetReader, table: Table, id: number, byRange: boolean): Cache | undefined {
   const box = tableBox(source, table)
   if (box === undefined || box.lastData < box.firstData || (box.lastData - box.firstData + 1) * table.columns.length > mostCacheCells) return undefined
   const columns = new Map<ColumnKey, Dictionary>()
@@ -66,7 +67,7 @@ function cacheFor(out: ChangedPackage, source: SheetReader, table: Table, id: nu
   out.write(data, writeXml(element('pivotCacheRecords', { xmlns, count: records.length }, records)), mime + 'pivotCacheRecords+xml')
   const fields = table.columns.map((field) => element('cacheField', { name: writeEscapedName(field.name) }, [shared(columns.get(field.column)?.values ?? [])]))
   const cache = element('pivotCacheDefinition', { ...namespaces, 'r:id': out.relate(path, 'pivotCacheRecords', data), recordCount: records.length, createdVersion: 6, refreshedVersion: 6, minRefreshableVersion: 3 }, [
-    element('cacheSource', { type: 'worksheet' }, [element('worksheetSource', { name: writeEscapedName(table.name), sheet: writeEscapedName(source.name) })]),
+    element('cacheSource', { type: 'worksheet' }, [element('worksheetSource', { ...(byRange ? { ref: writeBox(box.box) } : { name: writeEscapedName(table.name) }), sheet: writeEscapedName(source.name) })]),
     counted('cacheFields', fields),
   ])
   out.write(path, writeXml(cache), mime + 'pivotCacheDefinition+xml')
@@ -118,11 +119,11 @@ export function writePivots(book: WorkbookReader, parts: ReadonlyMap<SheetId, st
   const old = prior === undefined ? [] : childrenOf(prior, 'pivotCache'), caches = new Map<string, Cache>(), added: Element[] = []
   let id = old.reduce((largest, e) => Math.max(largest, Number(attribute(e, 'cacheId') ?? 0)), 0)
   for (const sheet of book.sheets) for (const pivot of sheet.parts.pivots ?? []) {
-    const source = book.sheet(pivot.source), table = source?.parts.tables.find((t) => t.id === pivot.table), part = parts.get(sheet.id)
+    const source = book.sheet(pivot.source), table = pivotSource(book, pivot)?.table, part = parts.get(sheet.id)
     if (source === undefined || table === undefined || part === undefined) continue
     let cache = caches.get(table.id)
     if (cache === undefined) {
-      cache = cacheFor(out, source, table, ++id)
+      cache = cacheFor(out, source, table, ++id, pivot.sourceArea !== undefined)
       if (cache === undefined) continue
       caches.set(table.id, cache)
       added.push(element('pivotCache', { cacheId: cache.id, 'r:id': out.relate(workbook, 'pivotCacheDefinition', cache.path) }))

@@ -5,6 +5,7 @@ import { boxIn } from './boxes.ts'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { Pivot } from './sheet-parts.ts'
+import { pivotSource } from './pivot-source.ts'
 import { tableBox } from './table-area.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 import { fieldsOfMeasure, formulaOf } from './pivot-expression.ts'
@@ -40,7 +41,7 @@ export function filterOwner(book: WorkbookReader, link: NonNullable<Pivot['filte
 function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspection {
   const owner = stored.filtersFrom === undefined ? undefined : filterOwner(book, stored.filtersFrom)
   const pivot = owner === undefined ? stored : { ...stored, filter: owner.pivot.filter, dateWindow: owner.pivot.dateWindow }
-  const box = boxIn(sheet, pivot.area), source = book.sheet(pivot.source), table = source?.parts.tables.find((t) => t.id === pivot.table)
+  const box = boxIn(sheet, pivot.area), source = book.sheet(pivot.source), table = pivotSource(book, pivot)?.table
   const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
   const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
   const info = {

@@ -12,9 +12,10 @@ import { pivotFormula } from '../../changing/pivot-formula.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { same } from '../../changing/same.ts'
-import { tableById, tableNamed } from '../../changing/table-shape.ts'
+import { pivotSource, rangeSource } from '../../model/pivot-source.ts'
+import { tableNamed } from '../../changing/table-shape.ts'
 import { coming, Touches } from '../../changing/touching.ts'
-import { locateCell } from '../../changing/where.ts'
+import { locate, locateCell } from '../../changing/where.ts'
 import { type Write, Writes } from '../../changing/writes.ts'
 import { whyProtected, whyNotWrite, writeReasons } from '../../changing/writing.ts'
 import { areaIn, boxIn, contains, crosses } from '../../model/boxes.ts'
@@ -74,7 +75,11 @@ function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes, plot 
   const previous = old === undefined ? undefined : boxIn(sheet, old.area)
   if (next === undefined) return undefined
   const box = boxIn(sheet, next.area)
-  if (box === undefined || tableById(book, next.source, next.table) === undefined) return missing('The source or destination')
+  if (box === undefined || pivotSource(book, next) === undefined) return missing('The source or destination')
+  if (next.sourceArea !== undefined && next.source === id) {
+    const source = boxIn(sheet, next.sourceArea)
+    if (source === undefined || crosses(box, source) || previous !== undefined && crosses(previous, source)) return refuse('in_the_way', 'Move the pivot outside its source range')
+  }
   if (tableBoxes(sheet).some((table) => crosses(table.box, box))) return refuse('in_the_way', 'Move the pivot outside the data table')
   for (const { row, column } of writes) {
     const cell = sheet.cell(row, column), r = sheet.rows.positionOf(row), c = sheet.columns.positionOf(column)
@@ -93,7 +98,7 @@ function applyOutput(to: Recording, { sheet, old, next, writes, plot }: Change):
 }
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a table. Refresh at its corner. Use filtersFrom to link pivots or null to detach',
+  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a table or range. Link filtersFrom or use null to detach',
   input: z.strictObject({ ...pivotGrouping, chart: z.string().min(1).max(2000).nullable().optional().describe('Bind an existing chart by name or ID to the pivot body. Set null to detach it'), expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, moveTo: CellAddress.optional(), source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
   stored: record({ ...outputFields, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
@@ -107,8 +112,13 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const followers = old === undefined ? [] : linkedTo(book, sheet.id, area)
     if (followers.length > 0 && remove) return refuse('in_the_way', 'Detach the pivots that use these filters before removing this pivot')
     if (remove) return old === undefined ? missing('The pivot') : { sheet: sheet.id, old, writes: output(sheet, old.area, []) }
-    const from = source === undefined ? old === undefined ? undefined : tableById(book, old.source, old.table) : tableNamed(book, source)
-    if (from === undefined) return source === undefined && old !== undefined ? missing('The source table') : refuse('invalid', 'Name an existing source table')
+    const region = source?.includes('!') === true ? locate(book, source) : undefined
+    if (isRefusal(region)) return region
+    const sourceArea = source === undefined ? old?.sourceArea : region?.area
+    const range = region?.whole === 'cells' ? rangeSource(region.sheet, region.area) : undefined
+    if (region !== undefined && range === undefined) return refuse('invalid', 'Use a bounded range of at most 500,000 cells with unique text headings and data rows')
+    const from = source === undefined ? old === undefined ? undefined : pivotSource(book, old) : region !== undefined && range !== undefined ? { sheet: region.sheet, table: range } : tableNamed(book, source)
+    if (from === undefined) return source === undefined && old !== undefined ? missing('The source table') : refuse('invalid', 'Give a table name or a source like Sales!A1:C40')
     let link = filtersFrom === null ? undefined : old?.filtersFrom
     if (typeof filtersFrom === 'string') {
       const anchor = locateCell(book, filtersFrom)
@@ -140,6 +150,7 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       if (book.sheets.some((s) => s.parts.pivots?.some((p) => p !== old && p.chart === bound))) return refuse('invalid', 'This chart already follows a different pivot')
     }
     const fields = {
+      ...(sourceArea === undefined ? {} : { sourceArea }),
       ...(bound === undefined ? {} : { chart: bound }),
       ...(measure === undefined ? {} : { expression: measure }),
       ...(link === undefined ? {} : { filtersFrom: link }),
@@ -211,10 +222,10 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     }
     const owner = next?.filtersFrom === undefined ? undefined : filterOwner(book, next.filtersFrom)
     if (owner !== undefined && next?.filtersFrom !== undefined) touches.uses(placeOfArea(next.filtersFrom.sheet, owner.pivot.area), 'content')
-    const source = next === undefined ? undefined : tableById(book, next.source, next.table)
+    const source = next === undefined ? undefined : pivotSource(book, next)
     if (source !== undefined) {
       touches.uses(placeOfArea(source.sheet.id, source.table.area), 'content')
-      touches.uses(placeOfTable(source.sheet.id, source.table.id), 'existence')
+      if (next?.sourceArea === undefined) touches.uses(placeOfTable(source.sheet.id, source.table.id), 'existence')
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },

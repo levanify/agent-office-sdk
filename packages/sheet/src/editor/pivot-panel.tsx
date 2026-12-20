@@ -1,6 +1,9 @@
 import { isRefusal } from '@office/core'
 import { rowsBehind, type PivotPage } from '../read/pivot-rows.ts'
-import { writeBox } from '../model/address.ts'
+import { areaIn } from '../model/boxes.ts'
+import { rangeSource } from '../model/pivot-source.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { readSpot, writeBox } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
@@ -78,20 +81,31 @@ function SourceRows({ view }: Open): ReactNode {
   </>
 }
 
+function fromRange(reader: WorkbookReader, address: string) {
+  const spot = readSpot(address)
+  if (spot?.whole !== 'cells' || spot.sheet === undefined || spot.box === undefined) return undefined
+  const sheet = reader.sheetNamed(spot.sheet)
+  if (sheet?.visibility !== 'visible') return undefined
+  const area = areaIn(sheet, spot.box)
+  return area === undefined ? undefined : rangeSource(sheet, area)
+}
+
 export function PivotPanel({ view }: Open): ReactNode {
-  const [source, setSource] = useState('')
+  const [source, setSource] = useState(''), [range, setRange] = useState('')
   const allowed = usePart(view.followers, 'state', () => view.canEdit && view.can('setPivot'))
-  const { tables, pivots } = useRead(view.host, ({ reader }) => {
+  const { tables, pivots, selected, ranges } = useRead(view.host, ({ reader }) => {
     const sheets = reader.sheets.filter((sheet) => sheet.visibility === 'visible')
     const tables = sheets.flatMap((sheet) => sheet.parts.tables)
     const pivots = sheets.flatMap((sheet) => pivotsOn(reader, sheet))
-    return { tables, pivots }
+    const ranges = new Map(pivots.flatMap(({ source }) => source?.includes('!') === true ? [[source, fromRange(reader, source)] as const] : []))
+    return { tables, pivots, ranges, selected: range.trim() === '' ? undefined : fromRange(reader, withSheet(view, range)) }
   })
-  const table = tables.find((t) => t.id === source) ?? tables[0]
-  if (!allowed || table === undefined && pivots.length === 0) return null
+  const useRange = tables.length === 0 || source === 'range'
+  const table = useRange ? selected : tables.find((t) => t.id === source) ?? tables[0]
+  if (!allowed) return null
   return <Part title="Pivot tables">
     {pivots.map((pivot) => {
-      const { at, source: name, aggregate, state, nativeProblem } = pivot, sourceTable = tables.find((t) => t.name === name)
+      const { at, source: name, aggregate, state, nativeProblem } = pivot, sourceTable = name === undefined ? undefined : ranges.get(name) ?? tables.find((t) => t.name === name)
       return <div key={at}>
       <p>{name ?? 'Missing source'} · {words[aggregate]} · {at}</p>
       <p role="status">{state === 'current' ? nativeProblem ?? 'Pivot is current' : state === 'stale' ? 'Source changed. Refresh this pivot.' : 'Check the source and fields before refreshing.'}</p>
@@ -104,10 +118,9 @@ export function PivotPanel({ view }: Open): ReactNode {
     </div>
     })}
     {pivots.length === 0 ? null : <SourceRows view={view} />}
-    {table === undefined ? null : <>
-      <Chosen says="Source table" options={tables.map((t) => ({ value: String(t.id), says: t.name }))} value={String(table.id)} onChoose={setSource} />
-      <Fields key={table.id} view={view} table={table} />
-    </>}
+    {tables.length === 0 ? null : <Chosen says="Pivot source" options={[...tables.map((t) => ({ value: String(t.id), says: t.name })), { value: 'range', says: 'Cell range' }]} value={useRange ? 'range' : String(table?.id)} onChoose={setSource} />}
+    {useRange ? <Entry says="Source range" hint="A1:C20" value={range} onChange={setRange} /> : null}
+    {table === undefined ? <p className="ao-quiet">Include a row of unique text headings and at least one data row. Limit the range to 500,000 cells.</p> : <Fields key={table.id} view={view} table={table} />}
     <p>Refresh after changing the source. Numbers-only copies keep the displayed values.</p>
   </Part>
 }

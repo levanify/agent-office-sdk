@@ -1,6 +1,7 @@
 import { attribute, child, childrenOf, numberAt, relationsPath, writeXml, type Element } from '@office/ooxml'
 import { readSpot } from '../model/address.ts'
 import { areaIn, cellsIn, crosses, boxIn } from '../model/boxes.ts'
+import { rangeSource } from '../model/pivot-source.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
 import { aggregations, type Pivot } from '../model/sheet-parts.ts'
 import type { Sheet, WorkbookStart } from '../model/workbook.ts'
@@ -16,7 +17,9 @@ function definition(book: Workbook, sheet: Sheet, file: OpenedFile, path: string
   if (tree === undefined || cache === undefined || !/^OfficePivot\d+$/.test(attribute(tree, 'name') ?? '')) return undefined
   const records = file.one(cache, 'pivotCacheRecords'), origin = child(child(file.tree(cache), 'cacheSource'), 'worksheetSource')
   if (records === undefined || origin === undefined || file.parts.relations(records).length > 0) return undefined
-  const source = book.sheetNamed(readEscaped(attribute(origin, 'sheet') ?? '')), table = source?.parts.tables.find((t) => t.name === readEscaped(attribute(origin, 'name') ?? ''))
+  const source = book.sheetNamed(readEscaped(attribute(origin, 'sheet') ?? ''))
+  const ref = readSpot(attribute(origin, 'ref') ?? ''), sourceArea = ref?.whole === 'cells' && ref.box !== undefined && source !== undefined ? areaIn(source, ref.box) : undefined
+  const table = source !== undefined && sourceArea !== undefined ? rangeSource(source, sourceArea) : source?.parts.tables.find((t) => t.name === readEscaped(attribute(origin, 'name') ?? ''))
   const box = readSpot(attribute(child(tree, 'location'), 'ref') ?? '')?.box
   if (box === undefined || cellsIn(box) > 10_000 || source === undefined || table === undefined) return undefined
   const at = areaIn(sheet, box), data = child(child(tree, 'dataFields'), 'dataField')
@@ -32,7 +35,7 @@ function definition(book: Workbook, sheet: Sheet, file: OpenedFile, path: string
     const cell = sheet.cell(row, column)
     if (cell?.formula !== undefined || cell?.spilledFrom !== undefined) return undefined
   }
-  return { pivot: { area: at, source: source.id, table: table.id, rows, columns, values, aggregate }, cache, records }
+  return { pivot: { ...(sourceArea === undefined ? {} : { sourceArea }), area: at, source: source.id, table: table.id, rows, columns, values, aggregate }, cache, records }
 }
 
 export function restoredPivots(book: Workbook, start: WorkbookStart, file: OpenedFile, caches: Element | undefined): WorkbookStart {
