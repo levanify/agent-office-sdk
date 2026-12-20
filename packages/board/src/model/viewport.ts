@@ -18,8 +18,9 @@ export interface Viewport {
 }
 
 const invalid = () => refuse('invalid', 'Use finite coordinates and a positive zoom with a representable visible region')
+function finite(p: PixelPoint | WorldPoint): boolean { return Number.isFinite(p.x) && Number.isFinite(p.y) }
 function point<T extends PixelPoint | WorldPoint>(p: T): T | Refusal {
-  return Number.isFinite(p.x) && Number.isFinite(p.y) ? p : invalid()
+  return finite(p) ? p : invalid()
 }
 
 export function viewport(input: z.input<typeof camera>): Viewport | Refusal {
@@ -35,12 +36,13 @@ export function viewport(input: z.input<typeof camera>): Viewport | Refusal {
   const view: Viewport = {
     camera: result.data,
     region: Object.freeze({ left, right, top, bottom }),
-    project: p => p?.space === 'world' ? point({ space: 'pixel', x: (p.x - center.x) * zoom + cx, y: (p.y - center.y) * zoom + cy }) : invalid(),
-    unproject: p => p?.space === 'pixel' ? point({ space: 'world', x: center.x + (p.x - cx) / zoom, y: center.y + (p.y - cy) / zoom }) : invalid(),
-    pan: p => p?.space === 'pixel' ? shift(-p.x / zoom, -p.y / zoom, zoom) : invalid(),
+    project: p => p?.space === 'world' && finite(p) ? point({ space: 'pixel', x: (p.x - center.x) * zoom + cx, y: (p.y - center.y) * zoom + cy }) : invalid(),
+    unproject: p => p?.space === 'pixel' && finite(p) ? point({ space: 'world', x: center.x + (p.x - cx) / zoom, y: center.y + (p.y - cy) / zoom }) : invalid(),
+    pan: p => p?.space === 'pixel' && finite(p) ? shift(-p.x / zoom, -p.y / zoom, zoom) : invalid(),
     zoomAt: (p, scale) => {
+      if (!Number.isFinite(scale) || scale <= 0) return invalid()
       const change = 1 / zoom - 1 / scale
-      return p?.space === 'pixel' ? shift((p.x - cx) * change, (p.y - cy) * change, scale) : invalid()
+      return p?.space === 'pixel' && finite(p) ? shift((p.x - cx) * change, (p.y - cy) * change, scale) : invalid()
     },
   }
   return Object.freeze(view)

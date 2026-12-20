@@ -26,7 +26,7 @@ function normalize(type: Field['kind'], display: string): string | undefined {
   switch (type) {
     case 'text': return display
     case 'phone': {
-      if (!/^\+?[0-9 ()-]+$/.test(display)) return undefined
+      if (!/^\+?(?:[0-9 -]|\(\d+\))+$/.test(display)) return undefined
       const digits = display.replace(/[ ()-]/g, '')
       return /^\+?\d{7,15}$/.test(digits) ? digits : undefined
     }
