@@ -1,3 +1,4 @@
+import { visiblePivotValue } from './pivot-value.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { columnLetters, readSpot } from '../model/address.ts'
 import { kindsBesideCells, type BesideCells } from '../model/beside-cells.ts'
@@ -210,6 +211,7 @@ export class Desktop implements Workplace {
     if (block === undefined) return typeof first === 'object' && first !== null && first.error === '#SPILL!' ? failures.reference : value
     return this.range(value.sheet, value.fromRow, value.fromColumn, value.fromRow + block.rows - 1, value.fromColumn + block.columns - 1)
   }
+  readonly pivotValue = (where: Range, measure: string, pairs: readonly (readonly [string, Scalar])[]): Scalar => visiblePivotValue(this, this.#book, this.#sheetAt(where.sheet), where, measure, pairs)
   readonly about = (range: Range, down: number, right: number): CellFacts => {
     return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right, (kind) => { this.#ask(kind) })
   }

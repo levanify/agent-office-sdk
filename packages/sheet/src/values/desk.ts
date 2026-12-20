@@ -23,6 +23,7 @@ export interface Desk {
   readonly onlyExcelKnows: () => never
   readonly spend: (work: number) => void
   readonly rangeNamed: (address: string, style: 'A1' | 'R1C1') => Value
+  readonly pivotValue: (where: Range, measure: string, pairs: readonly (readonly [string, Scalar])[]) => Scalar
   readonly about: (range: Range, down: number, right: number) => CellFacts
   readonly sheetName: (sheet: number) => string
   readonly title: string

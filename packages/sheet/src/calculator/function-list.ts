@@ -1,3 +1,4 @@
+import { getpivotdata } from '../formulas/lookup/getpivotdata.ts'
 import { query } from '../formulas/lookup/query.ts'
 import { engineering } from './engineering.ts'
 import type { SheetFunction } from '../values/define-function.ts'
@@ -247,25 +248,8 @@ import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
   ...engineering,
-  month,
-  today,
-  year,
-  date,
-  datedif,
-  datevalue,
-  day,
-  days,
-  days360,
-  edate,
-  eomonth,
-  hour,
-  isoweeknum,
-  minute,
-  networkdaysIntl,
-  networkdays,
-  now,
-  second,
-  time,
+  month, today, year, date, datedif, datevalue, day, days, days360, edate, eomonth,
+  hour, isoweeknum, minute, networkdaysIntl, networkdays, now, second, time,
   weekday,
   weeknum,
   workdayIntl,
@@ -390,7 +374,7 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, query, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
