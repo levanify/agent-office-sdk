@@ -1,7 +1,7 @@
 import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
 import { fieldName, type Field, type Piece } from '../model/inline.ts'
-import { bookmarkAsked } from '../model/page-fields.ts'
+import { bookmarkAsked, fieldLocked } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { ListLabel } from '../model/numbering.ts'
 import type { ParagraphFormat } from '../model/paragraph-format.ts'
@@ -30,6 +30,7 @@ const alignments = { left: 'left', center: 'center', right: 'right', both: 'just
 export const noteKey = (node: Element): string => `${node.name === 'w:endnoteReference' ? 'e' : 'f'}${node.attributes['w:id'] ?? ''}`
 
 function fieldShown(field: Field, stored: string, { values }: LayoutWork, block: BlockId | undefined): string {
+  if (fieldLocked(field)) return stored
   switch (fieldName(field.code)) {
     case 'PAGE': return values.at(block).page
     case 'NUMPAGES': return values.pages()
