@@ -1,4 +1,4 @@
-import { placeFrom, type FileHost, type RawEdit } from '@office/core'
+import { placeFrom, refuse, type Refusal, type FileHost, type RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, plainMessage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
 import { everyElement, type Element } from '@office/ooxml'
@@ -30,6 +30,7 @@ import { reached, spotAfter, type After } from './stretch-edits.ts'
 import { StyleNames, type StyleFacts } from './style-names.ts'
 import { styleEdits } from './style-edits.ts'
 
+const flowModes: ReadonlySet<string> = new Set(['print', 'continuous'])
 export type PanelName = 'styles' | 'paragraph' | 'outline' | 'find' | 'comments' | 'changes' | 'links' | 'sources' | 'checks' | 'page' | 'edges' | 'table' | 'picture' | 'notes'
 export type DialogName = 'picture' | 'chart' | 'chartCells' | 'link' | 'numberLink' | 'table' | 'publication' | 'reference' | 'caption' | 'contents' | 'footnote' | 'source' | 'special' | 'section'
 export interface MenuShown { readonly of: 'text' | 'picture'; readonly x: number; readonly y: number }
@@ -63,6 +64,8 @@ export class DocView {
   #scroller: HTMLDivElement | undefined
   #spacer: HTMLDivElement | undefined
   #desk: Desk | undefined
+  #flowWidth: number | undefined
+  #fixedWidth: number | undefined
   #zoom: number | 'fit' = 'fit'
   #panel: PanelName | undefined
   #dialog: DialogName | undefined
@@ -98,7 +101,7 @@ export class DocView {
   get lifetime(): Lifetime { return this.#lifetime }
   get desk(): Desk | undefined { return this.#desk }
   get live(): Desk | undefined { return this.#desk === undefined || this.#scroller === undefined ? this.#desk : { ...this.#desk, ...scrolledTo(this.#scroller) } }
-  get pages(): LaidPages { return this.#source.pages(this.doc, this.writing.typing, this.#lastSeen, this.#folded) }
+  get pages(): LaidPages { return this.#source.pages(this.doc, this.writing.typing, this.#lastSeen, this.#folded, this.#flowWidth) }
   get styles(): StyleFacts { return this.#names.read(this.doc.formatting.sheet) }
   get pageNumbers(): ReadonlyMap<string, string> { return this.#outline.numbers(this) }
   get headingNow(): string | undefined { return this.#outline.headingAt(this) }
@@ -120,10 +123,10 @@ export class DocView {
   get over(): Stretch { return this.writing.writer.over }
   get canEdit(): boolean { const { role } = this.host.view(); return role === 'editor' || role === 'owner' }
   get canSay(): boolean { return this.host.view().role !== 'viewer' }
-  get zoom(): number { return this.#zoom === 'fit' ? this.#fits(1) : this.#zoom }
+  get zoom(): number { return this.#zoom === 'fit' ? this.continuous ? 1 : this.#fits(1) : this.#zoom }
   get look(): Look { return this.#looks.read(this) }
   get lookShown(): Look { return this.#looks.shown(this) }
-  get isLaid(): boolean { return this.#desk === undefined || this.#source.has(this.doc, this.writing.typing, this.#folded) }
+  get isLaid(): boolean { return this.#desk === undefined || this.#source.has(this.doc, this.writing.typing, this.#folded, this.#flowWidth) }
   readonly can = (edit: string): boolean => this.host.canDo?.(edit) ?? true
   readonly flowOf = (block: string): Flow | undefined => this.#order.flowOf(this.doc, block, this.hidden)
   get body(): Flow { return this.#order.body(this.doc, this.hidden) }
@@ -147,6 +150,23 @@ export class DocView {
     for (let parent = hidden.get(block); parent !== undefined; parent = hidden.get(parent)) next.delete(parent)
     this.#folded = next
     this.writingChanged()
+  }
+  get continuous(): boolean { return this.#flowWidth !== undefined }
+  #available(width: number): number {
+    const scale = (this.#zoom === 'fit' ? 1 : this.#zoom) * pixelsPerPoint
+    return Math.max(12, Math.floor((width - 2 * deskEdge) / scale))
+  }
+  readonly setFlowMode = (mode: 'print' | 'continuous', viewport?: number): Refusal | undefined => {
+    if (!flowModes.has(mode)) return refuse('invalid', 'Choose print or continuous layout')
+    if (viewport !== undefined && (!Number.isFinite(viewport) || viewport < 12 || viewport > 16384)) return refuse('invalid', 'Choose a viewport from 12 to 16384 points')
+    if (mode === 'continuous' && this.flowOf(this.writing.writer.state.head.block)?.where !== 'body') return refuse('invalid', 'Return to the body before switching to continuous layout')
+    this.writing.writer.settle()
+    this.#fixedWidth = mode === 'continuous' ? viewport : undefined
+    this.#flowWidth = mode === 'continuous' ? viewport ?? this.#available(this.#scroller === undefined ? 1200 : scrolledTo(this.#scroller).width) : undefined
+    this.#notExact = []
+    this.reveal(this.writing.writer.state.head)
+    this.followers.tell('state')
+    return undefined
   }
   #fits(most: number): number {
     const widest = this.#desk?.pages.reduce((wide, p) => Math.max(wide, p.width / (this.#desk?.scale ?? 1)), 0) ?? 595, room = this.#scroller === undefined ? 1200 : scrolledTo(this.#scroller).width
@@ -199,7 +219,8 @@ export class DocView {
     if (this.#scroller === undefined) return undefined
     const room = scrolledTo(this.#scroller)
     if (room.width === 0 || room.height === 0) return undefined
-    const make = (laid: LaidPages): Desk => deskOf({ sizes: sizesOf(laid), zoom: this.zoom, room, sharpness: this.#scroller?.ownerDocument.defaultView?.devicePixelRatio ?? 1 })
+    if (this.continuous) this.#flowWidth = this.#fixedWidth ?? this.#available(room.width)
+    const make = (laid: LaidPages): Desk => deskOf({ continuous: this.continuous, sizes: sizesOf(laid), zoom: this.zoom, room, sharpness: this.#scroller?.ownerDocument.defaultView?.devicePixelRatio ?? 1 })
     const first = this.#desk === undefined
     this.#desk = make(this.pages)
     if (first && this.#zoom === 'fit') this.#desk = make(this.pages)
@@ -294,7 +315,10 @@ export class DocView {
     if (at === undefined) { this.say('That place is not in the file any more'); return }
     this.choose(at)
   }
-  readonly choose = ({ from, to }: Stretch): void => { this.#expand(from.block); this.#expand(to.block); this.send({ kind: 'choosePicture', picture: undefined }); this.writing.writer.choose(from, to); this.reveal(from) }
+  readonly choose = ({ from, to }: Stretch): void => {
+    if (this.continuous && this.flowOf(from.block)?.where !== 'body') this.setFlowMode('print')
+    this.#expand(from.block); this.#expand(to.block); this.send({ kind: 'choosePicture', picture: undefined }); this.writing.writer.choose(from, to); this.reveal(from)
+  }
 
   readonly #hostChanged = (): void => {
     const view = this.host.view()
