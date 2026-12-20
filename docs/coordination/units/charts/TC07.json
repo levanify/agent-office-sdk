@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/deck/src/edits/shapes/add-mekko.ts",
-      "digest": "65eee70adc7524dc1703b6244051039568cc9c9d61e1f7a0116c97e07cff2103"
+      "digest": "9eb0273db60b98934c453877d4aee2326c4f257d7245cd71c82b2d6cced6add9"
     },
     {
       "path": "packages/draw/src/charts/mekko.ts",
@@ -93,5 +93,12 @@
     "passed": 67,
     "failed": 0,
     "log": ".local/evidence/ordering-regression.log"
+  },
+  "calendarRegression": {
+    "build": "75e4d4e81c47229bb1cc75a5cb384f3dbbea30e9",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts --maxWorkers=1",
+    "passed": 170,
+    "failed": 0,
+    "log": ".local/evidence/calendar-regression.log"
   }
 }
