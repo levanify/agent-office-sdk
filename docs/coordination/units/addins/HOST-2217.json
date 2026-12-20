@@ -37,7 +37,7 @@
     },
     {
       "path": "packages/office-addins/src/editor/hooks/plot.ts",
-      "digest": "c9741dc29e620f951718f5e1930cf4b5c85d0f2260d19390af31236ffb8bae7d"
+      "digest": "e517124dbe2965d5f394065604fe40d32957120cb852b9ceba1a37b7471e8054"
     },
     {
       "path": "packages/office-addins/src/excel/named.ts",
