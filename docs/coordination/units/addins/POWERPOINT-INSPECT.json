@@ -13,7 +13,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "400c30b9b82afd2e6022e701b6a2d323d5381a2972011e75bebc110feb0381ed"
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
     },
     {
       "path": "packages/office-addins/src/editor/hooks/slides.ts",

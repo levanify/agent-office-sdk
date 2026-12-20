@@ -17,7 +17,7 @@
     },
     {
       "path": "packages/office-addins/src/powerpoint/presentation.ts",
-      "digest": "400c30b9b82afd2e6022e701b6a2d323d5381a2972011e75bebc110feb0381ed"
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
     },
     {
       "path": "packages/office-addins/src/model/png.ts",
@@ -70,6 +70,18 @@
       ]
     },
     {
+      "file": "packages/office-addins/src/powerpoint/confirmation.test.ts",
+      "title": "L07 blocks image fills after a PowerPoint binding disappears or duplicates during lookup [cap:POWERPOINT-REFRESH]",
+      "digest": "c0d77b9e42ec859692584193ea18409e7fb2dc6bb5cc1a3d722b22411b8ac522",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
       "file": "packages/office-addins/src/powerpoint/parent.test.ts",
       "title": "L07 refuses a PowerPoint binding with the same shape ID on a different slide [cap:POWERPOINT-REFRESH]",
       "digest": "7691b7ffa0ea95c60a30ab97aab8591ec6b044ae1483be65cf7c65bd87743a2d",
@@ -92,7 +104,7 @@
     }
   ],
   "results": {
-    "passed": 6,
+    "passed": 7,
     "failed": 0,
     "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
     "fullCheck": "queued through main"
@@ -102,6 +114,7 @@
     "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
     "A binding resolved to a shape with an identical ID on another slide. Refused a mismatched parent, an unverified proxy, duplicate binding IDs and a slide change at lookup. One verified local fill succeeded.",
     "PowerPoint approval and direct refresh refuse damaged local images. A checksummed one-pixel PNG with two IDAT chunks was delivered unchanged. Compressed stream framing only, no native rendering claim.",
+    "Synthetic repair checked fresh binding IDs and parent slide after adding. No receipt on missing, duplicate or redirected link. A fresh pane refreshed a confirmed link. Missing and duplicate IDs at lookup prevented a fill.",
     "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
   ],
   "limitations": [
@@ -139,6 +152,10 @@
     {
       "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
       "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'invalid' }"
+    },
+    {
+      "commit": "cb2ecf7306a3d4bf3f799e4c8c2cf8c6f43e1a46",
+      "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'changed_since' }"
     },
     {
       "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
