@@ -4,6 +4,7 @@ import { trackedChanges, type ChangeThere } from '../model/change-list.ts'
 import type { DocReader } from '../model/doc.ts'
 import { rowsOf, type Block } from '../model/flow.ts'
 import { headingPlaces, headingsOf } from '../model/headings.ts'
+import type { CountersAt } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import { pageShape } from '../model/measures.ts'
 import { columnCount } from '../model/table-grid.ts'
@@ -12,7 +13,7 @@ import { pictureWords, shorter, styleSaid, tableRows } from './block-words.ts'
 import { reachOf } from './reach.ts'
 
 export interface OutlineEntry { readonly place: string; readonly title: string; readonly id?: string; readonly depth?: number; readonly parent?: string }
-export interface PageNumbers { readonly count: number; readonly numberOf: (block: BlockId) => string | undefined }
+export interface PageNumbers { readonly countersAt?: CountersAt; readonly count: number; readonly numberOf: (block: BlockId) => string | undefined }
 const change: Readonly<Record<ChangeThere['kind'], string>> = { insert: 'added', delete: 'deleted', 'move-from': 'moved away', 'move-to': 'moved here', format: 'formatted' }
 
 export function outlineOf(doc: DocReader, place: string | undefined, pages: PageNumbers | undefined): readonly OutlineEntry[] | Refusal<'invalid'> {

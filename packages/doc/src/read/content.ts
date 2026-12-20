@@ -6,7 +6,7 @@ import { paragraphsIn, type Block } from '../model/flow.ts'
 import type { BlockId } from '../model/ids.ts'
 import { fieldName } from '../model/inline.ts'
 import { fieldSeats } from '../model/field-results.ts'
-import { livePages, type LiveField } from '../model/page-fields.ts'
+import { fieldLocked, livePages, type LiveField } from '../model/page-fields.ts'
 import { idOf } from '../model/tree.ts'
 import { isSeparator } from '../model/what-is-drawn.ts'
 import { kindOfBlock, pictureWords, tableRows, textInside, textOfBlock, wordsIn } from './block-words.ts'
@@ -40,8 +40,22 @@ export function notesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] 
   ]
 }
 const paged: ReadonlySet<string> = new Set(['NUMPAGES', 'PAGEREF'])
-export const countsPages = (doc: DocReader): boolean => doc.stories.some((s) => s.blocks.some((b) => doc.holds(b).fields && [...paragraphsIn([b])].some((p) => doc.holds(p).fields && fieldSeats(p).some((f) => paged.has(fieldName(f.code))))))
-const liveIn = (doc: DocReader, pages: PageNumbers | undefined): LiveField | undefined => (pages === undefined ? undefined : livePages(doc, pages.numberOf, pages.count))
+const bodyCounters: ReadonlySet<string> = new Set(['PAGE', 'SECTIONPAGES'])
+export function countsPages(doc: DocReader): boolean {
+  for (const story of doc.stories) for (const block of story.blocks) {
+    if (!doc.holds(block).fields) continue
+    for (const paragraph of paragraphsIn([block])) {
+      if (!doc.holds(paragraph).fields) continue
+      for (const field of fieldSeats(paragraph)) {
+        if (fieldLocked(field)) continue
+        const name = fieldName(field.code)
+        if (paged.has(name) || (story.path === doc.main && bodyCounters.has(name))) return true
+      }
+    }
+  }
+  return false
+}
+const liveIn = (doc: DocReader, pages: PageNumbers | undefined): LiveField | undefined => (pages === undefined ? undefined : livePages(doc, pages.numberOf, pages.count, pages.countersAt))
 const referredTo = (doc: DocReader): ReadonlySet<string | undefined> => new Set(doc.sections.flatMap((s) => elementsOf(s.properties).flatMap((e) => (e.name === 'w:headerReference' || e.name === 'w:footerReference' ? [doc.relation(doc.main, e.attributes['r:id'])?.target] : []))))
 export function edgesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] {
   const shown = referredTo(doc)

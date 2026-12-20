@@ -2,7 +2,7 @@ import { ParagraphCache, type FontBook, type PageDrawing, type Pages } from '@of
 import type { Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import type { BlockId } from '../model/ids.ts'
-import { Kept, type LayoutMemory, type PageParts } from './layout-work.ts'
+import { Kept, type LayoutMemory, type PageParts, type Whereabouts } from './layout-work.ts'
 import { LayoutRun, unknownYet } from './layout-run.ts'
 import { drawParts, notExactIn, sameParts } from './page-parts.ts'
 import type { LaidPage } from './paginate.ts'
@@ -15,6 +15,7 @@ export interface PageSeat { readonly run: LayoutRun; readonly page: LaidPage }
 export interface DocumentPages extends Pages {
   readonly sizeOf: (index: number) => PageSize | undefined
   readonly pageOf: (block: BlockId) => number | undefined
+  readonly countersAt: (block: BlockId) => Whereabouts | undefined
   readonly numberOf: (block: BlockId) => string | undefined
   readonly placeAt: (page: number, x: number, y: number) => BlockPlace | undefined
   readonly caretAt: (place: BlockPlace, page?: number) => BlockCaret | undefined
@@ -103,6 +104,7 @@ class Steps implements PagesInSteps {
   readonly sizeOf = (index: number): PageSize | undefined => { const shape = this.#seat(index)?.page.shape; return shape === undefined ? undefined : { width: shape.width, height: shape.height } }
   get #text(): TextPlaces { return this.#places ??= new TextPlaces(this.seats.map((s) => s.page), this.memory, this.parts) }
   readonly pageOf = (block: BlockId): number | undefined => this.#text.pageOf(block)
+  readonly countersAt = (block: BlockId): Whereabouts | undefined => this.#text.countersAt(block)
   readonly numberOf = (block: BlockId): string | undefined => { const at = this.pageOf(block); return at === undefined ? undefined : this.#seat(at)?.page.label }
   readonly placeAt = (page: number, x: number, y: number): BlockPlace | undefined => this.#text.placeAt(page, x, y)
   readonly caretAt = (place: BlockPlace, page?: number): BlockCaret | undefined => this.#text.caretAt(place, page)
