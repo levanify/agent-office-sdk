@@ -1,0 +1,163 @@
+{
+  "id": "FN-STDEVPA",
+  "specification": "docs/coordination/units/sheets/FN-STDEVPA.md",
+  "specificationDigest": "464c9382683a99e4063727348fb546d3d3f2d496ebbe48fd69a92dc972faa96e",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/dispersion.ts",
+      "digest": "66e6d310143913e32d668ecdf0e74b9ab6a1c4f5223d3c752228ff788834a63d"
+    },
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "102c18af6ca0a810df67194b59597f91d007a580b6f1dbdeac20c32295866f9b"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "fd7da58184bfb37953a97d8d92e5a1ee2d4253c7e564857ca94e598d74ba0b97"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/stdevpa.ts",
+      "digest": "dbef5d321f87bf6f33bf2575974f4872b2e894104bf895348f85366a1feed37d"
+    },
+    {
+      "path": "packages/sheet/src/values/samples.ts",
+      "digest": "1d032ed8e03a1c41022fdd198075f54cb9f81b31ccdb596689fdf84185eeefa4"
+    },
+    {
+      "path": "packages/sheet/src/calculator/spread-examples.data.ts",
+      "digest": "1d80caf6e6259e935ae67ca777dd37b4261693478f2b8dddca57a29c61e6ffc8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/spread-round-trip.test.ts",
+      "digest": "38cbfa58cae6376a4805e7e63f1107bedf5e8c07bedd0dd378f5b96a93812d77",
+      "title": "N05 recalculates sample spread on XLSX reopen [cap:FN-AVEDEV] [cap:FN-DEVSQ] [cap:FN-VARA] [cap:FN-VARPA] [cap:FN-STDEVA] [cap:FN-STDEVPA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/spread-round-trip.test.ts",
+      "digest": "38cbfa58cae6376a4805e7e63f1107bedf5e8c07bedd0dd378f5b96a93812d77",
+      "title": "N05 T16 deduplicates concurrent sample edits in an independent copy [cap:FN-AVEDEV] [cap:FN-DEVSQ] [cap:FN-VARA] [cap:FN-VARPA] [cap:FN-STDEVA] [cap:FN-STDEVPA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+      "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
+      "title": "N05 compares STDEVPA with exact rational samples [cap:FN-STDEVPA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+      "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
+      "title": "N05 checks mixed sample boundaries [cap:FN-AVEDEV] [cap:FN-DEVSQ] [cap:FN-VARA] [cap:FN-VARPA] [cap:FN-STDEVA] [cap:FN-STDEVPA]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+      "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
+      "title": "N05 observes text, logical and blank cells in deviation ranges [cap:FN-AVEDEV] [cap:FN-DEVSQ] [cap:FN-VARA] [cap:FN-VARPA] [cap:FN-STDEVA] [cap:FN-STDEVPA]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "6d4c09abda81d5b47cc62a786ca0de612b9d586b",
+    "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+    "title": "N05 compares STDEVPA with exact rational samples [cap:FN-STDEVPA]",
+    "assertion": "AssertionError: STDEVPA(1,3,5): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-spread.test.ts packages/checks/src/server/spread-round-trip.test.ts --maxWorkers=1",
+    "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
+    "log": ".local/evidence/spread-red.log"
+  },
+  "build": "d165973390558a4a555e5b0af598227c27beea9b",
+  "results": [
+    "18 failing tests at 6d4c09ab, then 18 passed with the same command on the implementation.",
+    "853 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Exact rational arithmetic provides 18 samples per new function. Values from 1E-90 to 1E90, repeated observations and signed offsets distinguish sample from population denominators. The cases include boolean, text, error and blank cells.",
+    "The six formulas reopen and recalculate in an independent workbook. XLSX preserves unprefixed spellings. SDK undo and redo restore the reference row. HTTP and MCP check limited discovery, retry the same change concurrently, undo it once and verify the original workbook is untouched."
+  ],
+  "logs": [
+    ".local/evidence/spread-red.log",
+    ".local/evidence/spread-green.log",
+    ".local/evidence/spread-regression.log",
+    ".local/evidence/spread-lint.log",
+    ".local/evidence/spread-types.log"
+  ],
+  "limitations": [
+    "Native Excel comparison of mixed cells, large offsets and extreme scales and direct browser insertion are still pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "6d4c09abda81d5b47cc62a786ca0de612b9d586b",
+      "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+      "title": "N05 compares STDEVPA with exact rational samples [cap:FN-STDEVPA]",
+      "assertion": "AssertionError: STDEVPA(1,3,5): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-spread.test.ts packages/checks/src/server/spread-round-trip.test.ts --maxWorkers=1",
+      "digest": "4262d712544c708f3131737365f1d3c9cca48a25253442d2444427b97cdc4934",
+      "log": ".local/evidence/spread-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 853,
+    "logs": [
+      ".local/evidence/spread-regression.log",
+      ".local/evidence/spread-lint.log",
+      ".local/evidence/spread-types.log"
+    ]
+  },
+  "implementationBuild": "d165973390558a4a555e5b0af598227c27beea9b"
+}

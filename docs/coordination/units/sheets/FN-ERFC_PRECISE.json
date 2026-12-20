@@ -9,7 +9,7 @@
     },
     {
       "path": "packages/sheet/src/editor/function-help.data.ts",
-      "digest": "c2f8434df0d62e012d855f1accb1c1f6fd0c649ed59699edeadafaddcc575bf3"
+      "digest": "fd7da58184bfb37953a97d8d92e5a1ee2d4253c7e564857ca94e598d74ba0b97"
     },
     {
       "path": "packages/sheet/src/formulas/engineering/erfc-precise.ts",
@@ -109,7 +109,7 @@
     "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
     "log": ".local/evidence/gaussian-red.log"
   },
-  "build": "569f27bcb70cbb359c017824f1a0b785d466d375",
+  "build": "d165973390558a4a555e5b0af598227c27beea9b",
   "results": [
     "Eight failures at the dedicated test commit. All eight passed on the same command after implementation."
   ],
