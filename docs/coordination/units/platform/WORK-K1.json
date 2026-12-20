@@ -14,6 +14,10 @@
     {
       "path": "packages/react/src/connection/library.ts",
       "digest": "3c825026de57b97cd1c62c285ad3c76a3113ea52c5ecfec9b47b35c7a9188023"
+    },
+    {
+      "path": "packages/react/src/in-chat/session/chat-session.ts",
+      "digest": "959c6f2e4a04cdee1f4993d793a9d102f14c33503af86c39e4fc45517be2d67a"
     }
   ],
   "tests": [
@@ -106,6 +110,30 @@
         "import",
         "boundary"
       ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 never starts the missing-result fallback after cancellation or refusal [cap:WORK-K1]",
+      "digest": "72047b9beabbcf236730ca686aaca87ae7e1024b6a801da8ce83aaaca51c7371",
+      "covers": [
+        "behavior",
+        "browser",
+        "mcp",
+        "boundary",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+      "digest": "72047b9beabbcf236730ca686aaca87ae7e1024b6a801da8ce83aaaca51c7371",
+      "covers": [
+        "behavior",
+        "browser",
+        "mcp",
+        "isolation",
+        "concurrency"
+      ]
     }
   ],
   "red": {
@@ -116,20 +144,25 @@
     "run": "node .local/run.mjs exec vitest run packages/react/src/connection/call-lifetime.test.ts --maxWorkers=1"
   },
   "results": {
-    "build": "498cb749fe468bc99be712a905e689e0def9be1a",
-    "focused": "All five interruption cases passed after reproducing the failures on b1c494a9. The related run passed 59 of 59 cases in 16 files. Server and browser types and changed-file lint passed.",
-    "integrated": "pending via main"
+    "build": "c464edc201e7257bbbce3d597ce1ced929ccabbd",
+    "focused": "Both browser cases passed. The related run passed all eight cases including those two. Strict browser and server types and changed-file lint passed.",
+    "integrated": "pending via main",
+    "previousBuild": "498cb749fe468bc99be712a905e689e0def9be1a",
+    "previousFocused": "All five interruption cases passed after reproducing the failures on b1c494a9. The related run passed 59 of 59 cases in 16 files. Server and browser types and changed-file lint passed."
   },
-  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description. A deterministic host returned CSV bytes after the caller changed. The old transfer and create no longer run, the current import completes once, and the library records only the current title. Held headers, 401 text, binary data and local reads settle on close before host completion. Late errors do not sign out the new user.",
-  "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write.",
+  "artifactEvidence": "Deterministic clock and offline transport. Observed cancelled timer, no additional calls, stable serialized create and sign-out rejection. A delayed 401 cannot end a replacement session, while current 401 ends it once. A delayed invalid failure sends no compatibility calls after sign-out. Prior discovery completing after a new search does not evict the current cached description. A deterministic host returned CSV bytes after the caller changed. The old transfer and create no longer run, the current import completes once, and the library records only the current title. Held headers, 401 text, binary data and local reads settle on close before host completion. Late errors do not sign out the new user. The MCP bridge observed no delayed fetch from the canceled or refused frames after nine seconds. Delivering a real success after cancellation triggered no request. A fresh frame fetched the authorized workbook and displayed the original formatted value at F6. Teardown was acknowledged and the owner saw the original revision.",
+  "limitations": "Internal transport lifecycle. No claim of packaged SDK parity or cancellation of an already transmitted write. MCP cancellation covers pending opens before the first view. It does not withdraw a running edit.",
   "dependencies": [
     "core action registry",
-    "draw Lifetime"
+    "draw Lifetime",
+    "T22",
+    "MCP Apps bridge"
   ],
   "nextAction": "Review the internal caller lifetime with main. Verify the packaged workbook lifecycle across browser, React and Node separately.",
   "requestedSharedEdits": [
     "Aggregate claims and first-failure receipts, run pnpm check, native Office and large benchmarks via main.",
-    "Refresh central links and digests for packages/react/src/connection/calls.ts, packages/react/src/connection/wire.ts, packages/react/src/connection/library.ts. Keep earlier red receipts and partial stage."
+    "Refresh central links and digests for packages/react/src/connection/calls.ts, packages/react/src/connection/wire.ts, packages/react/src/connection/library.ts. Keep earlier red receipts and partial stage.",
+    "Link packages/react/src/in-chat/session/chat-session.ts and its T22 cases in WORK-K1. Run the packaged MCP resource and size checks in the integrated gate."
   ],
   "additionalFailures": [
     {
@@ -159,6 +192,20 @@
       "title": "U08 closes a pending host import before the byte reader returns [cap:WORK-K1]",
       "assertion": "AssertionError: expected 'pending' to match object [ { status: 'rejected', …(1) } ]",
       "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/creation-revision.test.ts packages/react/src/connection/pending-import.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "f00d6c805224c87573c0202d0692ab77515bba18",
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 never starts the missing-result fallback after cancellation or refusal [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ [ 'fetch' ], [ 'fetch' ] ] to deeply equal [ [], [] ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/stopped-open.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "f00d6c805224c87573c0202d0692ab77515bba18",
+      "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+      "title": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+      "assertion": "AssertionError: expected [ 'fetch' ] to deeply equal []",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/stopped-open.test.ts --maxWorkers=1"
     }
   ]
 }
