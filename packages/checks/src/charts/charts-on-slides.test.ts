@@ -196,3 +196,12 @@ it('H09 preserves cluster settings in native PPTX parts through undo redo and re
   }
   expect(withChart('line').ask('setChartStyle', { chart: one, gap: 0 })).toMatchObject({ refused: 'not_that_kind' })
 })
+
+it('H01 keeps standard cluster reads compact and reports deviations until reset [cap:TC03]', () => {
+  const slides = withChart()
+  expect(slides.says().notes).toEqual([])
+  slides.run('setChartStyle', { chart: one, overlap: 0 })
+  expect(slides.says().notes).toContain('Clustered columns on the first axis · gap 80% · overlap 0%')
+  slides.run('setChartStyle', { chart: one, overlap: -5 })
+  expect(slides.again().says().notes).toEqual([])
+})
