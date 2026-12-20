@@ -6,6 +6,9 @@ import { answer, basis, cell, inspectedCell, cellFind, filterView, duplicateKeys
 
 const parts = ['outline', 'content', 'object', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'dependents', 'edits', 'capabilities', 'presentation', 'items', 'draft', 'approval'] as const
 
+const fontRange = giving({
+  from: z.int().nonnegative(), to: z.int().nonnegative(), font: z.string(), size: z.number(), bold: z.boolean(), italic: z.boolean(), colour: z.string().optional(),
+})
 const decision = giving({ place: z.string(), choice: z.string(), choices: z.array(z.string()).describe('What there was to choose from. With only one, somebody looked at it and went on'), by: z.string(), via: word(['web', 'agent']), why: z.string().optional(), handedOverBy: z.string().optional().describe('Who let the agent decide') })
 export const fetch = reads({
   role: 'viewer',
@@ -26,7 +29,7 @@ export const fetch = reads({
     id, type, what: word(parts), title: z.string().optional(), revision: z.int(), next,
     outline: z.array(giving({ place: z.string(), title: z.string(), id: z.string().optional() })).optional(),
     cells: z.array(z.array(cell)).optional(),
-    objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), cell: inspectedCell.optional(), numberFormat: z.string().optional() })).optional(),
+    objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), runs: z.array(fontRange).optional(), cell: inspectedCell.optional(), numberFormat: z.string().optional() })).optional(),
     range: z.string().optional(),
     text: z.array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() })).optional(),
     picture: z.string().optional().describe('A PNG as base64'),
