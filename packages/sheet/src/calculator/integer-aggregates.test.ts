@@ -1,12 +1,15 @@
 import { expect, it } from 'vitest'
+import { readFormula } from './formula-text.ts'
 import { resultOfFormula, worked } from './worked-workbook.ts'
 
 it('N05 checks integer aggregate boundaries [cap:FN-GCD] [cap:FN-LCM] [cap:FN-MULTINOMIAL]', () => {
+  const { book } = worked({}), [sheet] = book.sheets
+  if (sheet === undefined) throw new Error('Missing worksheet')
   for (const name of ['GCD', 'LCM', 'MULTINOMIAL']) {
     const result = (args: string) => resultOfFormula(name + '(' + args + ')')
     expect(result('')).toBe('#VALUE!')
     expect(result(Array(255).fill(0).join(','))).toBe(result('0'))
-    expect(() => result(Array(256).fill(0).join(','))).toThrow('Excel allows 255 inputs in a function')
+    expect(readFormula('=' + name + '(' + Array(256).fill(0).join(',') + ')', { book, sheet })).toMatchObject({ refused: 'invalid' })
     expect(result('"4",TRUE')).toBe(result('4,1'))
     expect(result('2,FALSE')).toBe(result('2,0'))
     expect(result('0,1/0')).toBe('#DIV/0!')
