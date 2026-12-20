@@ -1,0 +1,91 @@
+import { atLeast, isRefusal, listOf, record, refuse, roles, type Refusal, type SessionEvent } from '@office/core'
+import { z } from 'zod'
+import { csv } from '../file/csv.ts'
+import { fieldId } from '../model/contact.ts'
+import { Base, Table, recordId, tableId, type BaseReader } from '../model/records.ts'
+import { Relation } from '../model/relation.ts'
+import { query, type Query } from './query.ts'
+import { related } from './related.ts'
+
+const scope = record({ table: tableId, rows: listOf(recordId), read: listOf(fieldId), write: listOf(fieldId) })
+const permission = record({ role: z.enum(roles), tables: listOf(scope) })
+const patch = record({ table: tableId, record: recordId, field: fieldId, display: z.string().nullable() })
+export type Access = z.input<typeof permission>
+interface Host {
+  readonly reader: BaseReader | undefined
+  readonly editAt: (revision: number, changes: readonly (z.output<typeof patch> & { readonly edit: 'setField' })[]) => SessionEvent | Refusal
+}
+const denied = () => refuse('not_allowed', 'Choose a permitted table, record and field')
+
+function project(source: BaseReader, grants: z.output<typeof permission>) {
+  const base = new Base(source.title)
+  for (const grant of grants.tables) {
+    if (base.tables.has(grant.table)) return denied()
+    const original = source.tables.get(grant.table)
+    if (original === undefined) return denied()
+    const read = new Set(grant.read)
+    const fields = original.definition.fields.filter(field => read.has(field.id))
+    if (fields.length === 0 || fields.length !== grant.read.length || grant.write.some(id => !read.has(id))) return denied()
+    const table = new Table({ ...original.definition, fields })
+    for (const id of grant.rows) {
+      const row = original.rows.get(id)
+      if (row !== undefined) table.put({ id, values: row.values.filter(value => read.has(value.field)) })
+    }
+    base.put(table)
+  }
+  for (const link of source.relations.values()) {
+    const from = base.tables.get(link.spec.sourceTable), to = base.tables.get(link.spec.targetTable)
+    if (from === undefined || to === undefined) continue
+    const filtered = new Relation(link.spec)
+    for (const id of from.rows.keys()) {
+      const destinations = link.forward.get(id)
+      if (destinations !== undefined) filtered.replace(id, destinations.filter(key => to.rows.has(key)))
+    }
+    base.addRelation(filtered)
+  }
+  return base
+}
+
+export function authorize(session: Host, access: () => Access | undefined) {
+  function current() {
+    const grants = permission.safeParse(access())
+    if (!grants.success || session.reader === undefined) return denied()
+    const base = project(session.reader, grants.data)
+    if (isRefusal(base)) return base
+    return { base, grants: grants.data }
+  }
+  function permittedTable(id: string) {
+    const result = current()
+    if (isRefusal(result)) return result
+    const key = tableId.safeParse(id)
+    return key.success ? result.base.tables.get(key.data) ?? denied() : denied()
+  }
+  return Object.freeze({
+    query: (id: string, input: Query) => {
+      const table = permittedTable(id)
+      return isRefusal(table) ? table : query(table, input)
+    },
+    related: (relation: string, id: string, field: string) => {
+      const result = current()
+      return isRefusal(result) ? result : related(result.base, relation, id, field)
+    },
+    csv: (id: string, columns: readonly string[]) => {
+      const table = permittedTable(id)
+      if (isRefusal(table)) return table
+      const selected = listOf(fieldId).safeParse(columns)
+      if (!selected.success || selected.data.some(key => !table.definition.fields.some(f => f.id === key))) return denied()
+      return csv(table, Array.from(table.rows.keys()), selected.data)
+    },
+    patch: (revision: number, changes: readonly z.input<typeof patch>[]) => {
+      const result = current()
+      if (isRefusal(result) || !atLeast(result.grants.role, 'editor')) return denied()
+      const parsed = z.array(patch).min(1).max(1000).safeParse(changes)
+      if (!parsed.success) return refuse('invalid', 'Supply up to 1,000 field assignments')
+      for (const change of parsed.data) {
+        const grant = result.grants.tables.find(g => g.table === change.table)
+        if (!grant?.write.includes(change.field) || !result.base.tables.get(change.table)?.rows.has(change.record)) return denied()
+      }
+      return session.editAt(revision, parsed.data.map(change => ({ ...change, edit: 'setField' })))
+    },
+  })
+}

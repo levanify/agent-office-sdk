@@ -1,3 +1,5 @@
+import { authorize } from './read/access.ts'
+export type { Access } from './read/access.ts'
 import { syncRecord } from './edits/sync/sync-record.ts'
 import { restoreSync } from './edits/undo/restore-sync.ts'
 import { outgoing } from './read/sync.ts'
@@ -96,6 +98,7 @@ class TableSession {
 }
 
 export const tables = Object.freeze({
+  authorize,
   create: (title: string, host: SessionHost) => new TableSession(records.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBase(bytes)
