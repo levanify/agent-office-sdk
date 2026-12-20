@@ -43,7 +43,7 @@ async function rest() {
     }
     const page = await tab(served.address), other = await tab('about:blank'); await page.front(); await page.send('Performance.enable')
     for (let i = 0; i < 100 && await page.run('globalThis.ready') !== true; i++) await pause(100)
-    await page.run("open('small')"); await pause(1_000)
+    await page.run("openFixture('small')"); await pause(1_000)
     await page.run('{ globalThis.drawn = 0; const pen = CanvasRenderingContext2D.prototype, { fillRect } = pen; pen.fillRect = function (...box) { globalThis.drawn++; return fillRect.apply(this, box) } }')
     const work = async () => { const now = async () => (await page.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value, before = await now(), drawn = await page.run('globalThis.drawn'); await pause(4_000); return { ms: (await now() - before) * 250, drawn: await page.run('globalThis.drawn') - drawn } }
     const press = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }) }, says = ({ ms, drawn }) => `${ms.toFixed(1)} ms of work in a second, ${drawn} things drawn`

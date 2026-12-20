@@ -81,7 +81,7 @@ describe('what a person decides about a file while others change it', () => {
     await slides.page.getByRole('textbox', { name: 'Slide 1' }).focus()
     await slides.page.keyboard.press('Tab')
     await until(() => copied(slides.page), ['Debt of [number missing] now', 'Debt of [number missing] now'])
-    await slides.page.getByRole('button', { name: 'Present' }).click()
+    await slides.page.getByRole('button', { name: 'Present', exact: true }).click()
     await slides.page.getByRole('document', { name: 'Slide 1' }).waitFor()
     await until(() => bars(slides.page, '.ao-present canvas'), 0)
     good(await boss.send('undo', { of: [idIn(gone, 'change')], changeId: boss.changeId() }))
