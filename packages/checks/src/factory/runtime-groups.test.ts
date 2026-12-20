@@ -2,7 +2,8 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { run } from '../../factory/closed/programs.ts'
-import { successfulRun } from '../../factory/runtime/junit.ts'
+import { argumentsFor } from '../../factory/runtime/execute.ts'
+import { InvalidRun, successfulRun } from '../../factory/runtime/junit.ts'
 import { ourRepository, SmallRepository } from './small-repository.ts'
 
 it('M07 recycles the Bun test process and retains every repeated case in one report', async () => {
@@ -47,3 +48,9 @@ it('M07 gives each high-memory suite a fresh process and releases it before the 
     await repo.remove()
   }
 }, 60_000)
+
+it('M07 validates the requested worker budget before capping it at the number of test files', () => {
+  const files = ['packages/checks/src/access/slow-patterns.test.ts']
+  expect(argumentsFor(files, 6, 'one.xml')).toContain('--parallel=1')
+  expect(() => argumentsFor(files, 7, 'one.xml')).toThrow(InvalidRun)
+})
