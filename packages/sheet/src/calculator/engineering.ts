@@ -1,3 +1,17 @@
+import { bin2oct } from '../formulas/engineering/bin2oct.ts'
+import { bin2hex } from '../formulas/engineering/bin2hex.ts'
+import { bin2dec } from '../formulas/engineering/bin2dec.ts'
+import { oct2bin } from '../formulas/engineering/oct2bin.ts'
+import { oct2hex } from '../formulas/engineering/oct2hex.ts'
+import { oct2dec } from '../formulas/engineering/oct2dec.ts'
+import { hex2bin } from '../formulas/engineering/hex2bin.ts'
+import { hex2oct } from '../formulas/engineering/hex2oct.ts'
+import { hex2dec } from '../formulas/engineering/hex2dec.ts'
+import { dec2bin } from '../formulas/engineering/dec2bin.ts'
+import { dec2oct } from '../formulas/engineering/dec2oct.ts'
+import { dec2hex } from '../formulas/engineering/dec2hex.ts'
+import { base } from '../formulas/engineering/base.ts'
+import { decimal } from '../formulas/engineering/decimal.ts'
 import { imsqrt } from '../formulas/engineering/imsqrt.ts'
 import { imln } from '../formulas/engineering/imln.ts'
 import { imlog10 } from '../formulas/engineering/imlog10.ts'
@@ -26,4 +40,6 @@ import { improduct } from '../formulas/engineering/improduct.ts'
 import { imsub } from '../formulas/engineering/imsub.ts'
 import { imdiv } from '../formulas/engineering/imdiv.ts'
 
-export const engineering = [convert, complex, imabs, imaginary, imreal, imargument, imconjugate, imsum, improduct, imsub, imdiv, imsqrt, imln, imlog10, imlog2, impower, imexp, imsin, imcos, imsinh, imcosh, imtan, imcot, imsec, imcsc, imsech, imcsch] as const
+export const engineering = [
+  bin2oct, bin2hex, bin2dec, oct2bin, oct2hex, oct2dec, hex2bin, hex2oct, hex2dec, dec2bin, dec2oct, dec2hex, base, decimal,
+  convert, complex, imabs, imaginary, imreal, imargument, imconjugate, imsum, improduct, imsub, imdiv, imsqrt, imln, imlog10, imlog2, impower, imexp, imsin, imcos, imsinh, imcosh, imtan, imcot, imsec, imcsc, imsech, imcsch] as const
