@@ -1,3 +1,4 @@
+import { createElement, useState, type ComponentProps } from 'react'
 import type { FontBook } from '@office/draw'
 import type { OpenerOf, Openers } from '../connection/connection.ts'
 import { oldPage } from '../connection/failure.ts'
@@ -14,7 +15,20 @@ export function openersFor(wire: Wire): Openers {
     return book
   }
   const spreadsheet = async (): Promise<OpenerOf> => { const [{ sheet }, { SpreadsheetEditor }, loaded] = await Promise.all([partOf(import('@office/sheet')), partOf(import('@office/sheet/editor')), fonts()]); return openerOf(sheet, SpreadsheetEditor, loaded, sheetFaces) }
-  const deck = async (): Promise<OpenerOf> => { const [its, { DeckEditor }, loaded] = await Promise.all([partOf(import('@office/deck')), partOf(import('@office/deck/editor')), fonts()]); return openerOf(its.deck, DeckEditor, loaded, deckFaces) }
+  const deck = async (): Promise<OpenerOf> => {
+    const [its, { DeckEditor, PresentationSession }, loaded] = await Promise.all([partOf(import('@office/deck')), partOf(import('@office/deck/editor')), fonts()])
+    function Connected(input: ComponentProps<typeof DeckEditor>) {
+      const [presentation] = useState(() => {
+        const id = input.host.view().id
+        return new PresentationSession({
+          write: (command) => wire.calls.act('session', { id, command }),
+          poll: async (session) => (await wire.calls.act('fetch', { id, what: 'presentation', place: session })).presentation,
+        })
+      })
+      return createElement(DeckEditor, { ...input, presentation })
+    }
+    return openerOf(its.deck, Connected, loaded, deckFaces)
+  }
   const writing = async (): Promise<OpenerOf> => { const [{ doc }, { DocumentEditor }, loaded] = await Promise.all([partOf(import('@office/doc')), partOf(import('@office/doc/editor')), fonts()]); return openerOf(doc, DocumentEditor, loaded, documentFaces) }
   return { spreadsheet, deck, document: writing }
 }

@@ -4,9 +4,10 @@ import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@
 import { notesOf } from '../model/notes.ts'
 import type { DeckView } from './deck-view.ts'
 import type { PresentationSession, ShowCommand, ShowState } from './presentation-session.ts'
+import { followShow } from './remote-show.ts'
 import { presentedOn } from './presenting.ts'
 
-export interface Showing { readonly audience: Audience; readonly state: ShowState; readonly leave: () => void }
+export interface Showing { readonly life: Lifetime; readonly audience: Audience; readonly state: ShowState; readonly leave: () => void }
 export function beginShow(view: DeckView, session: PresentationSession, update: (show: Showing | undefined) => void): void {
   const slides = view.deck.slides.filter((s) => view.deck.tree(s.path)?.attributes['show'] !== '0').map((s) => String(s.id))
   const first = slides.includes(view.choice.slide) ? view.choice.slide : slides[0]
@@ -29,7 +30,7 @@ export function beginShow(view: DeckView, session: PresentationSession, update: 
     if (state === undefined) { detach(); audience.close(); update(undefined); if (view.lifetime.open && view.deck.slides.some((s) => s.id === last)) view.showSlide(last); return }
     last = state.slide
     audience.show(view.deck.slides.findIndex((s) => s.id === last) + 1, state.black, presentedOn(view, last))
-    update({ state, audience, leave })
+    update({ state, audience, leave, life })
   })
   life.until(release)
 }
@@ -41,6 +42,20 @@ function Elapsed({ audience, view }: { readonly audience: Audience; readonly vie
 }
 export function Presenter({ view, session, show }: { readonly view: DeckView; readonly session: PresentationSession; readonly show: Showing }): ReactNode {
   const { state, audience, leave } = show
+  const [remote, setRemote] = useState<Lifetime>()
+  const toggle = (): void => {
+    if (remote !== undefined) { remote.close(); setRemote(undefined); return }
+    if (session.channel === undefined) return
+    const link = new Lifetime()
+    link.until(show.life.until(link.close))
+    setRemote(link)
+    link.until(followShow(session, session.channel, (tick) => { link.after(1_000, () => { void tick() }) }, () => {
+      if (!link.open) { if (show.life.open) view.say('Agent control stopped locally. The server will end the session within 30 seconds.'); return }
+      link.close()
+      setRemote(undefined)
+      view.say('Agent control stopped. The presenter still controls the show.')
+    }))
+  }
   const [paused, pause] = useState(false)
   const role = usePartOfFile(view.host, (f) => f.role), current = view.deck.slides.find((s) => s.id === state.slide)
   const move = (action: Exclude<ShowCommand['action'], 'jump'>): void => { session.send({ action, revision: state.revision }) }
@@ -48,6 +63,7 @@ export function Presenter({ view, session, show }: { readonly view: DeckView; re
   return <div className="ao-presenter" role="dialog" aria-label="Presenter view" onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') leave() }}>
     <div className="ao-row"><strong>Presenter view</strong><Elapsed view={view} audience={audience} />
       <Press says={paused ? 'Resume timer' : 'Pause timer'} look="plain" onPress={() => { audience.pause(!paused); pause(!paused) }} />
+      {session.channel === undefined ? null : <Press says={remote === undefined ? 'Allow my agents to control this show' : 'Stop agent control'} look="plain" onPress={toggle} />}
       <Press says="End show" look="plain" onPress={leave} />
     </div>
     <div className="ao-preview-pair">

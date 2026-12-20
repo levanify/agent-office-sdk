@@ -1,3 +1,4 @@
+import type { PresentationChannel } from './remote-show.ts'
 import { refuse, type Refusal } from '@office/core'
 
 export interface ShowState {
@@ -11,6 +12,8 @@ export type ShowCommand = { readonly revision: number } & ({ readonly action: 'j
 const inactive = (): Refusal => refuse('not_allowed', 'Start Presenter view in the deck to authorize a show')
 
 export class PresentationSession {
+  readonly channel: PresentationChannel | undefined
+  constructor(channel?: PresentationChannel) { this.channel = channel }
   #revision = 0
   #slides: readonly string[] = []
   #state: ShowState | undefined
