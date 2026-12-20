@@ -1,5 +1,6 @@
 import { planSplit } from '../model/split-fields.ts'
-import { isRefusal, refuse, type DuplicateKeys, type SplitFields, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
+import { isRefusal, refuse, type FilterView, type DuplicateKeys, type SplitFields, type CellFind, type CellReply, type Place, type Refusal } from '@office/core'
+import { privateRows } from '../calculator/filtering.ts'
 import { quotedSheet } from '../model/address.ts'
 import { duplicateRows } from '../model/duplicate-rows.ts'
 import { placeOfCell, placeOfRows } from '../model/place.ts'
@@ -17,9 +18,9 @@ interface CellObject {
   readonly cell: CellReply
   readonly numberFormat: string
 }
-interface DuplicateObject { readonly kind: 'duplicate'; readonly id: Place; readonly place: string; readonly text: string; readonly cell?: never; readonly numberFormat?: never }
+interface RowObject { readonly kind: 'duplicate' | 'visibleRow'; readonly id: Place; readonly place: string; readonly text: string; readonly cell?: never; readonly numberFormat?: never }
 export interface ObjectPage {
-  readonly objects: readonly (CellObject | DuplicateObject)[]
+  readonly objects: readonly (CellObject | RowObject)[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
@@ -31,7 +32,22 @@ function matches(cell: CellReply, find: CellFind): boolean {
   const a = find.matchCase ? text : text.toLowerCase(), b = find.matchCase ? find.text : find.text.toLowerCase()
   return find.wholeCell ? a === b : a.includes(b)
 }
-export function objectsOf(book: WorkbookReader, { place, after, limit, find, split, duplicates }: ContentAsk & { readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+export function objectsOf(book: WorkbookReader, { place, after, limit, find, split, duplicates, filterView }: ContentAsk & { readonly filterView?: FilterView | undefined; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined }): ObjectPage | Refusal {
+  if (filterView !== undefined) {
+    if (place === undefined || duplicates !== undefined || split !== undefined || find !== undefined) return refuse('invalid', 'Use a private view on a single range')
+    const where = spotAt(book, place)
+    if (where === undefined) return notThere(book, place)
+    const { sheet, box } = where, rows = privateRows(book, sheet, box, filterView)
+    if (isRefusal(rows)) return rows
+    const offset = Number(after ?? 0)
+    if (!Number.isSafeInteger(offset) || offset < 0 || offset >= Math.max(1, rows.length) || !Number.isSafeInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Check the page limit and cursor')
+    const objects: RowObject[] = []
+    for (const row of rows.slice(offset, offset + limit)) {
+      const id = sheet.rows.keyAt(row)
+      if (id !== undefined) objects.push({ kind: 'visibleRow', id: placeOfRows(sheet.id, id), place: quotedSheet(sheet.name) + '!' + row + ':' + row, text: filterView.name })
+    }
+    return { objects, marks: new Map(), ...offset + limit < rows.length ? { next: String(offset + limit) } : {} }
+  }
   if (duplicates !== undefined) {
     if (place === undefined || split !== undefined || find !== undefined) return refuse('invalid', 'Choose one range without split or find')
     const where = spotAt(book, place)
@@ -41,7 +57,7 @@ export function objectsOf(book: WorkbookReader, { place, after, limit, find, spl
     const offset = Number(after ?? 0), count = plan.removed.length
     if (!Number.isSafeInteger(offset) || offset < 0 || offset >= Math.max(1, count) || !Number.isSafeInteger(limit) || limit < 1 || limit > 500) return refuse('invalid', 'Check the page limit and cursor')
     const address = (row: number): string => quotedSheet(sheet.name) + '!' + row + ':' + row
-    const objects = plan.removed.slice(offset, offset + limit).map(({ row, id, kept }): DuplicateObject => ({ kind: 'duplicate', id: placeOfRows(sheet.id, id), place: address(row), text: address(kept) }))
+    const objects = plan.removed.slice(offset, offset + limit).map(({ row, id, kept }): RowObject => ({ kind: 'duplicate', id: placeOfRows(sheet.id, id), place: address(row), text: address(kept) }))
     return { objects, marks: new Map(), ...offset + limit < count ? { next: String(offset + limit) } : {} }
   }
   if (split !== undefined) {

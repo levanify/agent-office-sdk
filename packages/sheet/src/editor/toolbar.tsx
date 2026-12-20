@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { BarGap, Choice, Colours, IconPress, Menu, isApple, usePart, usePartOfFile, useRead, type MenuItem } from '@office/draw/editor'
+import { BarGap, Press, Choice, Colours, IconPress, Menu, isApple, usePart, usePartOfFile, useRead, type MenuItem } from '@office/draw/editor'
 import { command, run, type CommandName } from './commands.ts'
 import { recolour, refont, restyle } from './command-edits.ts'
 import { cellReply } from '../read/cell-reply.ts'
@@ -12,6 +12,10 @@ import { fontNames, fontSizes, numberFormats } from './number-formats.data.ts'
 import type { SheetView } from './sheet-view.ts'
 
 interface Open { readonly view: SheetView }
+function CurrentFilter({ view }: Open): ReactNode {
+  const active = usePart(view.followers, 'state', () => view.personal.active(view.sheet))
+  return active === undefined ? null : <Press says={'Clear my filter · ' + active.view.name} look="plain" onPress={() => { view.applyView(undefined) }} />
+}
 function Checkbox({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look)
   const active = look.choice.active
@@ -61,12 +65,13 @@ export function Toolbar({ view }: Open): ReactNode {
   const show = (says: string, on: boolean, change: Readonly<Record<string, boolean>>): MenuItem => ({ says, on, off: !look.canEdit, onPress: () => { view.edit([{ edit: 'setSheetView', sheet: look.sheetName, ...change }], says) } })
   const still = frozenRows > 0 || frozenColumns > 0
   return <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
+    <CurrentFilter view={view} />
     <Checkbox view={view} /><History view={view} /><BarGap /><Looks view={view} /><BarGap />
     <Shapes view={view} off={!look.canEdit} />
     <PictureFile view={view} off={!look.canEdit} />
     <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'rowsUp', 'rowsDown', 'columnsLeft', 'columnsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'table', 'link', 'comment', 'fileLink', 'source'])} />
     <Menu says="Formulas" shown="Formulas" items={itemsOf(view, look, ['total', 'functions', 'names', 'line', 'trace', 'checks', 'line', 'goalSeek', 'fixedArray', 'sensitivity', 'calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate'])} />
-    <Menu says="Data" shown="Data" items={itemsOf(view, look, ['sortUp', 'sortDown', 'sortMore', 'splitText', 'duplicates', 'filter', 'line', 'rules', 'input', 'files', 'protect', 'line', 'groupRows', 'ungroupRows', 'groupColumns', 'ungroupColumns', 'line', 'clear', 'clearFormats', 'clearAll'])} />
+    <Menu says="Data" shown="Data" items={itemsOf(view, look, ['sortUp', 'sortDown', 'sortMore', 'splitText', 'duplicates', 'personal', 'filter', 'line', 'rules', 'input', 'files', 'protect', 'line', 'groupRows', 'ungroupRows', 'groupColumns', 'ungroupColumns', 'line', 'clear', 'clearFormats', 'clearAll'])} />
     <Menu says="View" shown="View" items={[...itemsOf(view, look, still ? ['unfreeze'] : ['freezeHere', 'freezeRow', 'freezeColumn']), { ...show('Grid lines', gridLines, { gridLines: !gridLines }), lineAbove: true }, show('Headings', headings, { headings: !headings }), show('Formulas in place of results', formulas, { formulas: !formulas }), { says: 'Page breaks', on: breaks, onPress: () => { view.showBreaks(!breaks) } }, ...itemsOf(view, look, ['line', 'page', 'zoomIn', 'zoomOut'])]} />
     <BarGap /><Do view={view} name="find" /><Do view={view} name="format" />
     <span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }, i) => itemsOf(view, look, names).map((item, k) => ({ ...item, until, ...(i > 0 && k === 0 ? { lineAbove: true } : {}) })))} /></span>

@@ -1,3 +1,4 @@
+import { PersonalFilters, type PersonalFilter } from './personal-filters.ts'
 import type { Draft, FileHost, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, NamesShown, oncePerFrame, onPage, PageFonts, plainMessage, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
@@ -30,7 +31,7 @@ import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor
 import { mayPoint } from './states/typing.ts'
 
 export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
-export type DialogName = 'fixedArray' | 'goalSeek' | 'duplicates' | 'splitText' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
+export type DialogName = 'fixedArray' | 'goalSeek' | 'duplicates' | 'splitText' | 'personal' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
 export interface Begun { readonly since: number; readonly shape: string }
 interface Asks { readonly says: string; readonly yes: string; readonly message: string; readonly edits: readonly RawEdit[] }
 interface Sending extends Partial<Begun> { readonly lands?: Choice | undefined }
@@ -54,6 +55,7 @@ export class SheetView {
   readonly #draw: Draw
   readonly #pictures: Pictures
   readonly #kept = new Map<SheetId, Kept>()
+  readonly personal: PersonalFilters
   readonly #measured = new Map<SheetId, Measured>()
   #lifetime = new Lifetime()
   #ask: () => void = () => undefined
@@ -87,6 +89,7 @@ export class SheetView {
   readonly drawings = new DrawingsHere(this)
   readonly #names = new NamedCells()
   constructor(host: FileHost<WorkbookReader>, fonts: FontBook, draw: Draw, pictures: Pictures, place: string | undefined) {
+    this.personal = new PersonalFilters(host)
     this.host = host
     this.fonts = fonts
     this.#draw = draw
@@ -122,7 +125,20 @@ export class SheetView {
   readonly sheetOf = (id: string): SheetReader => {
     const { sheets } = this.book, found = sheets.find((s) => s.id === id) ?? sheets.find((s) => s.visibility === 'visible') ?? sheets[0]
     if (found === undefined) throw new Error('A workbook has at least one sheet')
-    return found
+    return this.personal.showing(found, this.version)
+  }
+  readonly applyView = (filter: PersonalFilter | undefined): void => {
+    const sheet = this.sheet
+    this.personal.apply(sheet, filter)
+    this.#measured.delete(sheet.id)
+    this.#look = undefined
+    const { active } = this.state.choice
+    if (!this.ground.shownRow(active.row)) {
+      const visible = firstShown(this.ground, active)
+      this.choose({ from: visible, to: visible, whole: 'cells' })
+    }
+    this.openDialog(undefined)
+    this.ask()
   }
   readonly measured = (sheet: SheetReader = this.sheet): Measured => {
     const known = this.#measured.get(sheet.id), { version } = this

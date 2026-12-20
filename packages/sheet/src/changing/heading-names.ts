@@ -1,12 +1,11 @@
 import { span } from '../model/boxes.ts'
-import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import type { Scalar } from '../model/cell.ts'
 import type { ColumnKey } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import { freeHeading, uniqueName } from '../model/table-area.ts'
-import { generalText } from '../values/reading.ts'
+import { asText } from '../calculator/heading-text.ts'
+export { headingText } from '../calculator/heading-text.ts'
 
-const asText = (value: Scalar): string => (value === null ? '' : typeof value === 'number' ? generalText(value) : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : typeof value === 'object' ? value.error : value)
-export const headingText = (cell: Cell | undefined): string => asText(shownValue(cell)).trim()
 export const wantedHeading = ({ typed, formula }: { readonly typed?: Scalar | undefined; readonly formula?: unknown }): string => (formula === undefined ? asText(typed ?? null).trim() : '')
 export interface Given { readonly name: string; readonly tried: readonly string[] }
 export function nameGiven(wanted: string, taken: readonly string[]): Given {
