@@ -20,3 +20,11 @@ Rescaling a single predictor and the requested coordinates by the same factor mu
 ## FN-CONCAT and FN-TEXTJOIN · sparse calculated arrays
 
 Join cells in row order over the entire logical array. A physical blank in a direct range is omitted when skipping blanks. A transposed blank that yields zero, a computed false value or an error is a real output even beyond the last used row. Adding an unrelated cell outside the range cannot change the join. Update the output after an edit inside the range. Count the repeated values against the same 32,767-character limit without building an oversized string. Retain empty input handling and the existing separator order. This does not settle the native error identity disagreement above.
+
+## FN-DATEDIF · YD across February
+
+Use the number of whole months left after removing complete years. When the end day is earlier than the start day, borrow the length of the month before the actual end date. Only then apply the remaining months and days to the start date. Do not normalize a February 29 ending in a different year before comparing month and day. Exercise both directions across March, a February 29 end, a January wrap and an invalid interval in both date systems.
+
+A fresh Excel for Mac 16.118 application-level evaluation used only literal arguments. The 97 YD probes combined starts in 2010–2012 with ends in 2023–2024, including leap days and both sides of March 1. The prior calculation matched 55 and the last-anniversary alternative matched 94. Borrowing from the actual preceding month matched all 97. The separate normalized and explicit March 1 forms both produced 245.
+
+The same read-only diagnostic gave a near-zero XIRR with a leading zero for two guesses, and about 10% without that opening flow. A horizontal TREND gave the same small negative residual. The vertical literal was unavailable. ERROR.TYPE gave 14 for two different 32,768-character CONCAT results and 3 for REPT and the concatenation operator. The 32,767-character control succeeded. Keep those three disagreements open. These are scoped diagnostic observations. No workbook was opened, saved or recertified.
