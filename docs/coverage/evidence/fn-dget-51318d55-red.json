@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "51318d5505df95462940bb712319cc6a50d2c9e2",
+  "run": "bun run test packages/sheet/src/calculator/record-comparisons.test.ts",
+  "fixture": "packages/sheet/src/calculator/record-comparisons.test.ts",
+  "expected": "Received: \"#VALUE!\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Green\"\nReceived: \"#VALUE!\"",
+  "file": "packages/sheet/src/calculator/record-comparisons.test.ts",
+  "title": "N05 moves relative DGET comparisons while keeping fixed rows and tracking edits [cap:FN-DGET]"
+}
