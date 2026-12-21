@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "6081cae9a514fe64352d30d6a3e286666bf5e7b9",
+  "run": "bun run test --workers 1 packages/server/src/deploy/board-worker.test.ts packages/checks/src/server/board-start.test.ts",
+  "fixture": "packages/checks/src/server/board-start.test.ts",
+  "file": "packages/checks/src/server/board-start.test.ts",
+  "title": "T16 scopes Board operation discovery to host announcements and reopens frames after a production worker restart [cap:WORK-K2] [cap:BO-01] [cap:BO-02]",
+  "expected": "-   \"operations\": []",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"operations\": [],\n+ Refused {\n+   \"message\": \"Choose an installed file kind or an accessible file ID\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5"
+}

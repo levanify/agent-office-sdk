@@ -144,3 +144,39 @@ The shared published list and the three default Office readers stay intact.
 A default worker also refuses a Board snapshot passed for a read, copy or
 comparison. A provider choice inside a task payload must not grant access
 to a provider. Only host configuration selects the registry.
+
+### Host configuration
+
+For `createServer`, include `boardFrames()` in `types`. If you supply
+`fileWorkers`, pass `{ boardFrames: true }` in its third argument. Keep
+the configured worker sockets and limits. For `startServer`, the single
+`boardFrames: true` option configures the host and the worker pool.
+The existing `announced` policy controls which installed edits appear.
+
+The following host example assumes an approved set of host announcements.
+It preserves the built-in promises. Listing a new promise persists it in
+the host's record and database. Use the host's actual announcement date.
+
+```ts
+import { ownList, startServer, type StartOptions } from '@office/server'
+
+async function hostBoards(options: StartOptions, on: string) {
+  const prior = options.announced ?? await ownList()
+  const names = ['addFrame', 'lockFrame', 'moveFrame', 'renameFrame', 'reparentFrame']
+  const edits = Object.fromEntries(names.map(name => ['edit board ' + name, on]))
+  return startServer({
+    ...options,
+    boardFrames: true,
+    announced: { ...prior, announced: { ...edits, ...prior.announced } },
+  })
+}
+```
+
+On HTTP or MCP, fetch `{ id: "board", what: "capabilities" }` and check
+the returned operation IDs. A host with only these five Board announcements
+returns `board.addFrame`, `board.lockFrame`, `board.moveFrame`,
+`board.renameFrame` and `board.reparentFrame`. An installed host without
+Board announcements and with the built-in list returns no Board operations.
+Fetch again with a file ID and the operation ID in `place` for the schema,
+example and effective permission. Keep the file's request, seen and revision
+values for an edit. The provider flag does not grant any user an editor role.
