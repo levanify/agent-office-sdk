@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "ba9ed027148a65deb3cad6aeca615a07004cff5d",
+  "run": "bun run test --workers=1 packages/sheet/src/layout/scroll-rows.test.ts",
+  "fixture": "packages/sheet/src/layout/scroll-rows.test.ts",
+  "expected": "Received: 9",
+  "actual": "AssertionError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 2\nReceived: 9",
+  "file": "packages/sheet/src/layout/scroll-rows.test.ts",
+  "title": "R03 scrolling limits whole row reads and follows edits to values and conditional formats [cap:GATE-530]"
+}
