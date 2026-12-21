@@ -180,3 +180,24 @@ Board announcements and with the built-in list returns no Board operations.
 Fetch again with a file ID and the operation ID in `place` for the schema,
 example and effective permission. Keep the file's request, seen and revision
 values for an edit. The provider flag does not grant any user an editor role.
+
+## BO-01 and BO-02 workspace camera
+
+An announced Board can be opened from a file link, the workspace list or an
+artifact card. Show Board in New only when the server advertises addFrame
+for Board. Keep the existing Office import suffixes and editor paths. Do
+not offer Office downloads or comments for a frame-only Board.
+
+Use the existing live file connection for permissions, local changes,
+undo, redo and reconnect. A viewer can navigate but cannot edit. A failed
+discovery cannot enable editing. A user can add, select, label, lock, move
+and reparent a frame. Preserve the world position on reparent. Moving a
+parent moves its descendants. Locked frames and cycles preserve the last
+saved state. A refused operation explains why.
+
+Keep the camera in the user's editor session. A distant selection can be
+brought into view by name. Support pan and zoom without changing the
+shared revision. Use the spatial index to cull offscreen geometry and
+honour ancestor clipping. A selected frame exposes its world coordinates.
+Check that a distant child, a parent move and undo agree with an agent's
+fresh read, and that a viewer can navigate the same saved Board.
