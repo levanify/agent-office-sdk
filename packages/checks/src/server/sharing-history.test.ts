@@ -91,3 +91,52 @@ it('P07 records only approved sharing changes and the recovery of a last-owner d
     await place.drop()
   }
 }, 60000)
+
+it('P07 attributes team, workspace role and file move records to the acting session [cap:ACTION-SHARE]', async () => {
+  const place = await makePlace()
+  const office = openOffice(place)
+  try {
+    const companyA = await company(office, 'first')
+    const { boss } = companyA
+    const user = await joins(office, companyA, 'member')
+    const person = good(await office.settings.me(user.key)).person.id
+    const actor = good(await office.settings.me(boss.key)).person.id
+    const workspace = good(await office.settings.addWorkspace(boss.key, 'Review', 'UTC')).id
+    const team = good(await office.settings.addTeam(boss.key, 'Readers')).id
+    const file = await boss.note('Notes', ['Before'], companyA.shared)
+    const share = async (id: string, change: Readonly<Record<string, unknown>>) => {
+      const asked = await boss.send('share', { id, change, changeId: boss.changeId() })
+      const approval = idIn(good(asked), 'approvalUrl').split('/').at(-1)
+      good(await boss.approve(asked))
+      return { target: id, approval, what: change }
+    }
+    const role = await share(workspace, { kind: 'give', to: team, role: 'viewer' })
+    good(await office.settings.putInTeam(boss.key, team, person, true))
+    expect(await user.send('fetch', { id: file })).toMatchObject({ refused: 'not_found' })
+    const move = await share(file, { kind: 'move', to: workspace })
+    expect(await user.lines(file)).toEqual(['Before'])
+    expect(await user.tryEdit(file, [{ edit: 'rename', title: 'Forbidden' }])).toMatchObject({ refused: 'not_allowed' })
+    const change = await share(workspace, { kind: 'give', to: team, role: 'editor' })
+    await user.edit(file, [{ edit: 'rename', title: 'Allowed' }])
+    good(await office.settings.putInTeam(boss.key, team, person, false))
+    expect(await user.send('fetch', { id: file })).toMatchObject({ refused: 'not_found' })
+    const remove = await share(workspace, { kind: 'remove', from: team })
+    const rows = await place.database.ask(
+      'select c.about as target, c.approval_id as approval, c.what, c.person_id as actor, c.organisation_id as tenant, (c.person_id=s.person_id and c.at<=now() and c.at>=lag(c.at,1,s.started_at) over (order by c.number)) as valid from access_change c join session s on c.session_id=s.id and c.organisation_id=s.organisation_id where c.about in ($1,$2,$3) order by c.number',
+      [workspace, team, file],
+    )
+    expect(rows).toMatchObject(
+      [
+        role,
+        { target: team, approval: null, what: { kind: 'joined', person } },
+        move,
+        change,
+        { target: team, approval: null, what: { kind: 'left', person } },
+        remove,
+      ].map((item) => ({ ...item, actor, tenant: companyA.id, valid: true })),
+    )
+  } finally {
+    await office.close()
+    await place.drop()
+  }
+}, 60000)
