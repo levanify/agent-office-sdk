@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import { worked } from './worked-workbook.ts'
 
-const legacy = (formula: string): { formula: string; kind: 'plain' } => ({ formula, kind: 'plain' })
+const legacy = (formula: string): { readonly formula: string; readonly kind: 'plain' } => ({ formula, kind: 'plain' })
 const bins = 'FREQUENCY(A1:A4,A1:A4)'
 const data = { A1: 2, A2: 2, A3: 2, A4: 3 }
 
-it('N05 retains the overflow bin in nested ordinary formulas [cap:FN-FREQUENCY]', () => {
+it('N05 counts the overflow bin through ABS in ordinary formulas [cap:FN-FREQUENCY]', () => {
   const book = worked({
     ...data,
     B1: legacy('COUNT(ABS(' + bins + '))'),
@@ -20,12 +20,12 @@ it('N05 retains the overflow bin in nested ordinary formulas [cap:FN-FREQUENCY]'
   expect(book.value('B2')).toBe(3)
 })
 
-it('N05 binds the count of transformed bins in ordinary formulas [cap:FN-LET]', () => {
+it('N05 binds the full FREQUENCY count to a local name [cap:FN-LET]', () => {
   const book = worked({ ...data, B1: legacy('LET(size,COUNT(ABS(' + bins + ')),size)') })
   expect(book.value('B1')).toBe(5)
 })
 
-it('N05 passes the count of transformed bins into a local function [cap:FN-LAMBDA]', () => {
+it('N05 passes the full FREQUENCY count to a local lambda [cap:FN-LAMBDA]', () => {
   const book = worked({ ...data, B1: legacy('LET(f,LAMBDA(n,n*2),f(COUNT(ABS(' + bins + '))))') })
   expect(book.value('B1')).toBe(10)
 })
