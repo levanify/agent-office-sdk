@@ -123,3 +123,20 @@ operations and validation on the production worker path. RT-01 and PD-01
 still require separate providers. The seven action contracts require
 the coordinator's reviewed addendum. Full combined checks, native holds
 and release evidence remain separate.
+
+## WORK-K2 production worker selection
+
+An explicit `boardFrames: true` on `startServer` installs the frame provider
+beside the three Office readers and selects it for production work. A host
+that uses `createServer` with a separate `fileWorkers` workshop must pass the
+same option to that workshop. The host selection stays outside action inputs.
+A default worker refuses Board creation. A worker selected for Boards must
+serve ordinary frames, return stable world bounds and preserve their bytes.
+Verify both capped child processes and private socket workers. A missing
+isolated service must keep refusing work. Never fall back to a local worker.
+
+Preserve existing announcement filtering. Installing a provider does not
+publish any of its edits. A host can supply its own announcement list.
+Verify hidden Board edits before announcement, the exact five after host
+announcement and the same frame position after a worker and server restart.
+The shared published list and the three default Office readers stay intact.
