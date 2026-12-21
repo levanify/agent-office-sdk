@@ -85,3 +85,9 @@ Charge the logical input dimensions before expanding sparse references. Charge e
 ## SH-42 and FN-IRR · periodic payments
 
 Use the same workbook budget for periodic and dated returns. Charge every payment used to test a candidate rate. Keep the direct result for two periodic payments. Check a long series that doubles the initial outlay after 250 periods and a two-payment control. An exhausted search must report unfinished. Recalculate after a guess change and verify the compounded result independently.
+
+## N05 · XLSX persistence
+
+Recheck FN-DATEDIF, FN-XIRR, FN-IRR, FN-TREND, FN-CONCAT and FN-DGET using generated workbook packages under both date systems. Verify stored expressions and cached results before restarting the calculator. Edit the inputs after reopening and recheck the changed values, spreadsheet errors and expressions after a second save. Inspect the generated packages for structural errors. This is retrospective internal persistence coverage only.
+
+Three comparison holds also have pre-existing test constraints. The XIRR true-rate case in every-function.test.ts requires the leading-zero example to round to 0.1. The TREND entry in statistics-cases.data.ts for the second fitted value of L1:L10 against K1:K10 requires zero. Both published-cases.data.ts and excel-cases.data.ts require #VALUE! for CONCAT over the length limit. Resolving the competing native expectations requires a reference decision.
