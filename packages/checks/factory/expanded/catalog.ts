@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'edit-revisions.json': 'e5941c30ac3748e715730a4d856fc006aec1ee8d385aa8b4f67c1166c8f71f1d',
     'action-revisions.json': '156e3d5f2ef6b4a02cd4bdf5a5fee328161a84ecf17a195574854aa25b4dcedd',
     'v1-baseline.json': '32ae486f4720d45972e54d097be17d125d982692abcbe7c5aa56ae3d3ebd943e',
     'speed-inventory.json': '53325898067dc5ee53aef2e1277450c33bfb8491adda9557223cb24c46ccba9a',
@@ -95,7 +96,11 @@ export async function scopeAt(repository: string) {
       .array(specification)
       .nonempty()
       .parse(JSON.parse(raw ?? ''))
-  const entries = evolve(starting, await original(repository, 'action-revisions.json'))
+  const entries = evolve(
+    starting,
+    await original(repository, 'action-revisions.json'),
+    await original(repository, 'edit-revisions.json'),
+  )
   const errors = drift(
     commands(),
     entries.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'),
