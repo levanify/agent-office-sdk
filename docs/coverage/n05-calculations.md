@@ -71,3 +71,9 @@ The targeted public replay used the original Excel caches, the converted input p
 | 47–49 | The original binary formula tokens reference the names glasses, age and size. The converted package has no defined names and has #NAME? in each criterion instead. | Exercise named criteria with the original expressions preserved. The direct comparison support covers individual cell references and arithmetic. It cannot infer missing names or evaluate arbitrary formulas. |
 
 This replay covers two workbooks. The broader public comparison, including its 227 insufficient-sample holds, and the remaining release checks stay open.
+
+## FN-XIRR · discounted residuals
+
+A small net present value relative to an undiscounted maturity payment does not establish a root. Compare the residual against the discounted size of the flows before accepting a guess. Keep existing limits on iterative searches and the previous stricter checks when discounting increases the scale.
+
+One unit growing to 10¹⁴ units in fourteen 365-day years grows tenfold each year. Its annual rate is 9. A starting guess of 12 discounts the maturity payment to less than 0.03 units, leaving almost the whole initial payment uncovered. Recalculate for different guesses, reverse the payment signs and split the final payment into same-day installments. Use a second annual rate verified independently by repeated doubling.
