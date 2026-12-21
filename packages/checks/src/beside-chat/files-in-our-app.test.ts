@@ -1,6 +1,6 @@
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
 import { agentOf, emailOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
@@ -39,8 +39,12 @@ describe('working in a file in our own app', () => {
   }
   const asks = (page: Page, title: string | RegExp) =>
     page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: title }) })
+  let offset = 0
+  beforeEach(() => {
+    const minute = 60_000
+    offset += minute - ((Date.now() + offset) % minute)
+  })
   beforeAll(async () => {
-    const offset = 60_000 - (Date.now() % 60_000)
     site = await Site.open({}, () => new Date(Date.now() + offset))
     acme = await site.found()
     boss = acme.boss
