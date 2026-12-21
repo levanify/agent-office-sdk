@@ -4,8 +4,19 @@ import { type Board, type BoardReader, type Frame, frame } from '../../model/fra
 import { create } from '../../model/frame-change.ts'
 import { frameChange } from '../undo/restore-frame.ts'
 
-export function ordinaryFrame({ id, parent, x, y, width, height, label, clip, locked, ...extra }: Frame): boolean {
-  return Object.keys(extra).length === 0
+const ordinaryKeys: ReadonlySet<string> = new Set<keyof Frame>([
+  'id',
+  'parent',
+  'x',
+  'y',
+  'width',
+  'height',
+  'label',
+  'clip',
+  'locked',
+])
+export function ordinaryFrame(item: Frame): boolean {
+  return Object.keys(item).every((key) => ordinaryKeys.has(key))
 }
 
 export const addFrame = defineEdit<BoardReader, Board>()({
@@ -13,7 +24,9 @@ export const addFrame = defineEdit<BoardReader, Board>()({
   name: 'addFrame',
   role: 'editor',
   says: 'Create a root frame in world coordinates',
-  stored: create.refine(({ item }) => ordinaryFrame(item), 'Create a plain frame before adding content'),
+  stored: create
+    .describe('A new root frame with geometry, clipping and a label')
+    .refine(({ item }) => ordinaryFrame(item), 'Create a plain frame before adding content'),
   input: z.strictObject({
     x: z.number(),
     y: z.number(),
