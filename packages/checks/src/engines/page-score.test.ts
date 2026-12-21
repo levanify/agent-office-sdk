@@ -159,4 +159,10 @@ describe('a page beside the page of an Office program', () => {
       (await score('spreadsheet', changed(spreadsheet, words, 'rose in autumn', 'rose in\nautumn'))).broken,
     ).toEqual(['in | autumn'])
   }, 120_000)
+  it('F06 reports both numeric changes on a rendered XLSX page [cap:GATE-528]', async () => {
+    const first = changed(spreadsheet, sheet, '<v>287</v>', '<v>286</v>')
+    const report = await score('spreadsheet', changed(first, sheet, '<v>-123</v>', '<v>123</v>'))
+    expectIn(report, '287', '286')
+    expectIn(report, '-123', '123')
+  }, 120_000)
 })
