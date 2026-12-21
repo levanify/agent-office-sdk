@@ -201,3 +201,14 @@ shared revision. Use the spatial index to cull offscreen geometry and
 honour ancestor clipping. A selected frame exposes its world coordinates.
 Check that a distant child, a parent move and undo agree with an agent's
 fresh read, and that a viewer can navigate the same saved Board.
+
+### WORK-K3 mounting and WORK-K2 frame controls
+
+Two token-authenticated Office workspaces mounted beside chat on one page
+can open the same Board. Register each camera and selection per editor.
+Zooming or selecting in one editor leaves the other editor's camera and
+selection unchanged. Both still receive shared frame changes. If a host
+announces addFrame alone, it can create frames but the editor does not
+offer movement, renaming, parenting or locking. Keep the other workspace
+and file types usable. This covers mounting only. Plugin registration,
+disposal, dependency checks and the sample formula remain separate.
