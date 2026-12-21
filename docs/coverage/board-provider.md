@@ -123,3 +123,60 @@ operations and validation on the production worker path. RT-01 and PD-01
 still require separate providers. The seven action contracts require
 the coordinator's reviewed addendum. Full combined checks, native holds
 and release evidence remain separate.
+
+## WORK-K2 production worker selection
+
+An explicit `boardFrames: true` on `startServer` installs the frame provider
+beside the three Office readers and selects it for production work. A host
+that uses `createServer` with a separate `fileWorkers` workshop must pass the
+same option to that workshop. The host selection stays outside action inputs.
+A default worker refuses Board creation. A worker selected for Boards must
+serve ordinary frames, return stable world bounds and preserve their bytes.
+Verify both capped child processes and private socket workers. A missing
+isolated service must keep refusing work. Never fall back to a local worker.
+
+Preserve existing announcement filtering. Installing a provider does not
+publish any of its edits. A host can supply its own announcement list.
+Verify hidden Board edits before announcement, the exact five after host
+announcement and the same frame position after a worker and server restart.
+The shared published list and the three default Office readers stay intact.
+
+A default worker also refuses a Board snapshot passed for a read, copy or
+comparison. A provider choice inside a task payload must not grant access
+to a provider. Only host configuration selects the registry.
+
+### Host configuration
+
+For `createServer`, include `boardFrames()` in `types`. If you supply
+`fileWorkers`, pass `{ boardFrames: true }` in its third argument. Keep
+the configured worker sockets and limits. For `startServer`, the single
+`boardFrames: true` option configures the host and the worker pool.
+The existing `announced` policy controls which installed edits appear.
+
+The following host example assumes an approved set of host announcements.
+It preserves the built-in promises. Listing a new promise persists it in
+the host's record and database. Use the host's actual announcement date.
+
+```ts
+import { ownList, startServer, type StartOptions } from '@office/server'
+
+async function hostBoards(options: StartOptions, on: string) {
+  const prior = options.announced ?? await ownList()
+  const names = ['addFrame', 'lockFrame', 'moveFrame', 'renameFrame', 'reparentFrame']
+  const edits = Object.fromEntries(names.map(name => ['edit board ' + name, on]))
+  return startServer({
+    ...options,
+    boardFrames: true,
+    announced: { ...prior, announced: { ...edits, ...prior.announced } },
+  })
+}
+```
+
+On HTTP or MCP, fetch `{ id: "board", what: "capabilities" }` and check
+the returned operation IDs. A host with only these five Board announcements
+returns `board.addFrame`, `board.lockFrame`, `board.moveFrame`,
+`board.renameFrame` and `board.reparentFrame`. An installed host without
+Board announcements and with the built-in list returns no Board operations.
+Fetch again with a file ID and the operation ID in `place` for the schema,
+example and effective permission. Keep the file's request, seen and revision
+values for an edit. The provider flag does not grant any user an editor role.

@@ -2,8 +2,12 @@ import { Worker } from 'node:worker_threads'
 import { z } from 'zod'
 import { every } from './lifetime.ts'
 
-const setup = z.strictObject({ entry: z.url({ protocol: /^file$/ }), gives: z.unknown().optional(), megabytes: z.number().positive().finite() })
-const task = z.strictObject({ name: z.string().min(1), takes: z.unknown() })
+const setup = z.strictObject({
+  entry: z.url({ protocol: /^file$/ }),
+  gives: z.unknown().optional(),
+  megabytes: z.number().positive().finite(),
+})
+const task = z.strictObject({ name: z.string().min(1), takes: z.unknown(), boardFrames: z.literal(true).optional() })
 
 function start(input: unknown): void {
   const { megabytes, entry, gives } = setup.parse(input)
@@ -21,7 +25,8 @@ function start(input: unknown): void {
   })
   worker.on('message', (reply: unknown) => {
     check()
-    if (process.send === undefined || typeof reply !== 'object' || reply === null) throw new Error('Broken worker channel')
+    if (process.send === undefined || typeof reply !== 'object' || reply === null)
+      throw new Error('Broken worker channel')
     process.send(reply)
   })
   worker.once('exit', () => {
@@ -29,5 +34,7 @@ function start(input: unknown): void {
     process.exit(1)
   })
 }
-process.once('disconnect', () => { process.exit(0) })
+process.once('disconnect', () => {
+  process.exit(0)
+})
 process.once('message', start)
