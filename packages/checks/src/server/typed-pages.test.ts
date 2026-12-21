@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, good } from './test-office.ts'
+import { agentOf, good, type Caller } from './test-office.ts'
 
 const cells = z.array(z.object({ id: z.string(), place: z.string(), cell: z.object({ value: z.number() }) }))
 
@@ -20,22 +20,21 @@ it('T13 pages an oversized reply across typed transports and rejects stale or fo
       acme.shared,
     )
     const agent = await agentOf(boss)
-    const [direct, http, mcp] = [agent, overHttp(agent, origin).caller, overMcp(agent, origin)].map((who) =>
-      actionClient((name, body) => who.send(name, body)),
-    )
-    if (direct === undefined || http === undefined || mcp === undefined) throw Error('Missing transport')
+    const client = (who: Caller) => actionClient((name, body) => who.send(name, body))
+    const direct = client(agent),
+      http = client(overHttp(agent, origin).caller),
+      mcp = client(overMcp(agent, origin))
     const foreign = overMcp(await agentOf(mia), origin)
     const what = 'object'
     const place = 'Sheet1!A1:A501'
     const query = { id, place, limit: 500 }
     const cursors: string[] = []
     const pages: string[][] = []
-    for (const [first, second] of [
-      [direct, http],
-      [http, mcp],
-      [mcp, direct],
+    for (const { first, second } of [
+      { first: direct, second: http },
+      { first: http, second: mcp },
+      { first: mcp, second: direct },
     ]) {
-      if (first === undefined || second === undefined) throw Error('Missing caller')
       expect(await first.act('fetch', { ...query, what, limit: 501 })).toMatchObject({ refused: 'invalid' })
       const page = good(await first.act('fetch', { ...query, what }))
       const before = cells.parse(page.objects)
