@@ -12,7 +12,9 @@ const { chromium } = createRequire(join(here, '../packages/checks/package.json')
 const guide = await readFile(join(here, '../docs/guide/put-it-in-your-app.md'), 'utf8')
 const [manifest, config] = [...guide.matchAll(/```json\n([\s\S]*?)```/g)].map((part) => JSON.parse(part[1]))
 const folder = await mkdtemp(join(tmpdir(), 'office-workbook-'))
-const run = async (...args) => (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, maxBuffer: 8e6 })).stdout
+const run = async (...args) =>
+  (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd: folder, maxBuffer: 8e6 })).stdout
+const check = () => run('--no-install', 'check', '--no-script', '--all', '--no-pretty', '--threads=2')
 const write = (name, data) => writeFile(join(folder, name), data)
 
 async function install(extra = []) {
@@ -24,28 +26,45 @@ async function install(extra = []) {
   }
   const { react, 'react-dom': dom } = manifest.dependencies
   await cp(join(here, 'workbook'), folder, { recursive: true })
-  await write('package.json', JSON.stringify({ ...manifest, overrides, dependencies: { ...overrides, react, 'react-dom': dom } }))
+  await write(
+    'package.json',
+    JSON.stringify({ ...manifest, overrides, dependencies: { ...overrides, react, 'react-dom': dom } }),
+  )
   await write('tsconfig.json', JSON.stringify(config))
   await run('install', '--offline', '--ignore-scripts')
   await cp(join(folder, 'node_modules/@office/draw/fonts'), join(folder, 'public/fonts'), { recursive: true })
   if (extra.length > 0) await cp(join(here, 'publications.ts'), join(folder, 'publications.ts'))
-  await run('--no-install', 'node_modules/typescript/bin/tsc')
+  await check()
   if (extra.length > 0) {
-    await write('invalid.ts', [
-      "import type { DocumentEdit } from '@office/doc'",
-      "import type { DeckEdit } from '@office/deck'",
-      "const badText: DocumentEdit = { edit: 'setText', at: 'paragraph 1', text: 'New', tracked: 1 }",
-      "const badSlide: DeckEdit = { edit: 'addSlide', where: false }",
-      "const wrongFile: DeckEdit = { edit: 'reviewChanges', changes: 'all', accept: true }",
-    ].join('\n'))
-    const errors = await run('--no-install', 'node_modules/typescript/bin/tsc').then(() => '', (error) => error.stdout)
-    for (const line of [3, 4, 5]) ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
+    await write(
+      'invalid.ts',
+      [
+        "import type { DocumentEdit } from '@office/doc'",
+        "import type { DeckEdit } from '@office/deck'",
+        "const badText: DocumentEdit = { edit: 'setText', at: 'paragraph 1', text: 'New', tracked: 1 }",
+        "const badSlide: DeckEdit = { edit: 'addSlide', where: false }",
+        "const wrongFile: DeckEdit = { edit: 'reviewChanges', changes: 'all', accept: true }",
+      ].join('\n'),
+    )
+    const errors = await check().then(
+      () => '',
+      (error) => error.stdout,
+    )
+    for (const line of [3, 4, 5])
+      ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
     await rm(join(folder, 'invalid.ts'))
     return
   }
-  await write('invalid.ts', "import type { WorkbookEdit } from '@office/sheet'\nconst wrong: WorkbookEdit = { edit: 'setCells', at: 1, values: [[1]] }\nconst unknown: WorkbookEdit = { edit: 'setCellz' }\n")
-  const errors = await run('--no-install', 'node_modules/typescript/bin/tsc').then(() => '', (error) => error.stdout)
-  for (const line of [2, 3]) ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
+  await write(
+    'invalid.ts',
+    "import type { WorkbookEdit } from '@office/sheet'\nconst wrong: WorkbookEdit = { edit: 'setCells', at: 1, values: [[1]] }\nconst unknown: WorkbookEdit = { edit: 'setCellz' }\n",
+  )
+  const errors = await check().then(
+    () => '',
+    (error) => error.stdout,
+  )
+  for (const line of [2, 3])
+    ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
   await rm(join(folder, 'invalid.ts'))
 }
 
@@ -60,15 +79,28 @@ async function inBrowser(expected) {
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(server.resolvedUrls.local[0])
-      await page.waitForFunction(() => document.querySelectorAll('img').length === 2 || false, undefined, { timeout: 20000 }).catch((error) => { throw new Error(errors.join('\n') || error.message) })
+      await page
+        .waitForFunction(() => document.querySelectorAll('img').length === 2 || false, undefined, { timeout: 20000 })
+        .catch((error) => {
+          throw new Error(errors.join('\n') || error.message)
+        })
       for (const target of ['#plain', '#react > div']) {
         const result = await page.locator(target).getAttribute('data-result')
         deepStrictEqual(JSON.parse(result), expected)
-        ok(await page.locator(target + ' img').evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0 }))
+        ok(
+          await page.locator(target + ' img').evaluate(async (image) => {
+            await image.decode()
+            return image.naturalWidth > 0
+          }),
+        )
       }
       deepStrictEqual(errors, [])
-    } finally { await browser.close() }
-  } finally { await server.close() }
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await server.close()
+  }
 }
 
 try {
@@ -80,6 +112,10 @@ try {
   await inBrowser(result)
   await install(['doc', 'deck'])
   await run('--no-install', 'publications.ts')
-  process.stdout.write('Document and deck consumers passed Office import, review, save, undo, redo and edit type checks.\n')
+  process.stdout.write(
+    'Document and deck consumers passed Office import, review, save, undo, redo and edit type checks.\n',
+  )
   process.stdout.write('Bun, DOM and React agree on the calculated total, SVG, Office round trip, undo and events.\n')
-} finally { await rm(folder, { recursive: true, force: true }) }
+} finally {
+  await rm(folder, { recursive: true, force: true })
+}

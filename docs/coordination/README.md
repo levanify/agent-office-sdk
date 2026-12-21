@@ -23,4 +23,8 @@ The local session map, database assignments and latest detailed logs stay in ign
 
 ## Shared workstation
 
-Use `OFFICE_CHECK_SERIAL=1 pnpm check` where simultaneous compilers, lint and tests would compete with other worktrees. The same flag serializes all three type projects and restricts the test runner to one worker. Failures remain fatal. Keep the per-worktree database and temp directory settings. The [dashboard](dashboard.md) distinguishes local submissions and central integration.
+Install the pinned Bun 1.5.0 runtime and use `bun install --frozen-lockfile`. Preview a focused selection with `bun run test --workers=1 --list packages/core`. Remove `--list` to run it. Substitute an exact suite path or directory for `packages/core`. Check the relevant project with `bun run check:types engine` (or browser or server), then run `bun run check:lint packages/core` and `bun run check:format`. Use `bun run format` to write changed sources.
+
+On a shared machine, acquire the coordinator's local worker slot first. Jobs that need a database require the assigned private wrapper and a unique temporary directory, cache and database. Run `bun --no-env-file --no-install .local/run.mjs run test --workers=1 <suite>` inside that slot only after verifying its assignment. Keep credentials and logs outside Git. Queue full checks, real Office operations and benchmarks with the coordinator.
+
+Use `OFFICE_CHECK_SERIAL=1 bun run check` under memory pressure. The three type projects and the expensive stages always run sequentially. This flag also restricts the suite runner to one worker. The [dashboard](dashboard.md) distinguishes local submissions and central integration.

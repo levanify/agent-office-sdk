@@ -298,7 +298,7 @@ export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '
 See that the types fit:
 
 ```sh
-bun --bun run tsc
+bun --no-env-file --no-install check --no-script --all --no-pretty
 ```
 
 Start the page in a terminal window of its own, and leave it running:
