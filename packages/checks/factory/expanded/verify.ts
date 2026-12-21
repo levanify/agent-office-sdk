@@ -12,7 +12,7 @@ import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
-import { bindingErrors, compareFiles, lostCoverage, product, verifyProof } from './proof.ts'
+import { bindingErrors, compareFiles, lostCoverage, product, verifyProofs } from './proof.ts'
 
 const told = z.object({ success: z.literal(true), testResults: z.array(z.object({
   name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })),
@@ -77,10 +77,8 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const native = z.record(z.string(), z.array(z.string().regex(/^[a-f0-9]{64}$/)).nonempty())
   const comparisons = native.parse(JSON.parse(await original(repository, 'native-history.json')))
   for (const id of Object.keys(comparisons)) if (!claims.some((claim) => claim.id === id)) errors.push(id + ' lost native evidence')
-  for (const claim of claims) {
-    errors.push(...bindingErrors(claim, changed, retained))
-    await verifyProof(repository, claim, comparisons[claim.id])
-  }
+  for (const claim of claims) errors.push(...bindingErrors(claim, changed, retained))
+  await verifyProofs(repository, claims, comparisons)
   const byId = new Map(claims.map((one) => [one.id, one]))
   const ledger = specs.map((spec) => {
     const claim = byId.get(spec.id)

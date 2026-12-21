@@ -11,8 +11,8 @@ const test = { file, title, digest: fingerprint(text), covers: ['behavior'] } as
 async function check(repo: SmallRepository, build: string, claimId = id) {
   const report = JSON.stringify({ id: claimId, build, file, title, kind, run: 'local', fixture: 'cells', expected: 'expected 1 to be 2', actual: 'AssertionError: expected 1 to be 2' })
   await repo.put({ [path]: report })
-  const proofs = { kind, report: { path, digest: fingerprint(report) } }
-  await verifyProof(repo.folder, { id: claimId, stage: 'partial', sources: [{ path: source, digest: fingerprint('next') }], tests: [test], receipts: [proofs] })
+  const proof = { path, digest: fingerprint(report) }
+  await verifyProof(repo.folder, { id: claimId, stage: 'partial', sources: [{ path: source, digest: fingerprint('next') }], tests: [test], receipts: [{ kind, report: proof }] })
 }
 
 it('M04 rejects a parent reference without a prior specification for the tested capability', async () => {
@@ -29,7 +29,7 @@ it('M04 checks the first parent and refreshes source history across audits, even
   const repo = await SmallRepository.make()
   try {
     await repo.commit({ [specs]: JSON.stringify([{ id }]) }, 'specify')
-    const branch = await repo.change({ [file]: text, other: 'elsewhere' }, 'elsewhere')
+    const branch = await repo.change({ [file]: text, other: 'elsewhere' })
     const build = await repo.commit({ [file]: text }, 'failure')
     await expect(check(repo, build)).rejects.toThrow()
     await repo.commit({ [source]: 'next' }, 'implementation')

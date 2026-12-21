@@ -42,6 +42,11 @@ jobs:
           packages/checks/src/factory/runtime-ci.test.ts
           packages/checks/src/factory/fixture-collection.test.ts
           packages/checks/src/factory/registered-builders.test.ts
+          packages/checks/src/factory/history-proof.test.ts
+          packages/checks/src/factory/native-comparisons.test.ts
+          packages/checks/src/factory/measured-results.test.ts
+          packages/checks/src/factory/expanded-proof.test.ts
+          packages/checks/src/factory/interruption-order.test.ts
       - run: bun --bun run --filter @office/app build
       - run: bun --no-env-file --no-install packaging/packages.mjs
       - name: Check that a fresh server describes its API

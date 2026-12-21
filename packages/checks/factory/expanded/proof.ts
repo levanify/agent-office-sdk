@@ -1,10 +1,10 @@
 import { readFile, realpath } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { z } from 'zod'
-import { must, run } from '../closed/programs.ts'
+import { ProofHistory } from './history.ts'
 import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
-import { measuredTests, MeasurementError } from './measured.ts'
+import { measuredTests } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
 import { fingerprint } from './catalog.ts'
 
@@ -45,27 +45,26 @@ async function artifact(repository: string, path: string, hash: string): Promise
   return content
 }
 export async function verifyProof(repository: string, claim: Claim, retained: readonly string[] = []): Promise<void> {
+  await verifyProofs(repository, [claim], { [claim.id]: retained })
+}
+
+export async function verifyProofs(repository: string, claims: readonly Claim[], comparisons: Readonly<Record<string, readonly string[]>>): Promise<void> {
+  const history = new ProofHistory()
+  for (const claim of claims) await collect(repository, claim, comparisons[claim.id] ?? [], history)
+  await history.verify(repository, (path) => product.test(path) && !caseFile.test(path))
+}
+
+async function collect(repository: string, claim: Claim, retained: readonly string[], history: ProofHistory): Promise<void> {
   const observed = new Set<string>()
   for (const { kind, report } of claim.receipts) {
     const text = await artifact(repository, report.path, report.digest), result = evidence.parse(JSON.parse(text))
     if (result.id !== claim.id || result.kind !== kind) throw new Error(report.path + ' wrong capability or stage')
-    const git = (...args: string[]): Promise<string> => must('git', args, { in: repository })
-    await git('merge-base', '--is-ancestor', result.build, 'HEAD')
-    const atBuild = (path: string): Promise<string> => git('show', result.build + ':' + path)
+    history.build(result.build)
     if (result.kind === 'red') {
       const test = claim.tests.find(({ file, title }) => file === result.file && title === result.title)
       const failure = firstOf({ state: 'failed', says: result.actual })
       if (test === undefined || failure.first !== 'fails as it should' || !result.actual.includes(result.expected)) throw new Error(report.path + ' missing expected assertion failure')
-      if (fingerprint(await atBuild(test.file)) !== test.digest) throw new Error(test.file + ' changed after the failure')
-      const parent = result.build + '^'
-      const oldTest = await run('git', ['show', parent + ':' + test.file], { in: repository })
-      if (oldTest.out.includes(test.title)) throw new Error(report.path + ' test already present before red commit')
-      const specs = await git('show', parent + ':docs/coverage/specifications.json')
-      if (!specs.includes(JSON.stringify(claim.id))) throw new Error(claim.id + ' specification missing before red commit')
-      const changed = (await git('diff', '--name-only', parent, result.build)).trim().split('\n')
-      if (changed.some((path) => product.test(path) && !caseFile.test(path))) throw new Error(report.path + ' red commit includes implementation')
-      const after = (await git('diff', '--name-only', result.build, 'HEAD')).split('\n')
-      if (!claim.sources.some(({ path }) => after.includes(path))) throw new Error(report.path + ' missing subsequent implementation')
+      history.red(result.build, { id: claim.id, file: test.file, title: test.title, digest: test.digest, paths: claim.sources.map((source) => source.path), report: report.path })
     } else {
       if (result.actual !== result.expected || result.path === report.path) throw new Error(report.path + ' unsuccessful comparison')
       const body = await artifact(repository, result.path, result.digest)
@@ -73,10 +72,10 @@ export async function verifyProof(repository: string, claim: Claim, retained: re
         for (const reference of references(result, body)) observed.add(reference)
       } else {
         for (const [file, hash] of measuredTests(result, body, claim.tests)) {
-          if (fingerprint(await atBuild(file)) !== hash) throw new MeasurementError('revision', file + ' changed after measured run')
+          history.snapshot({ build: result.build, path: file, digest: hash, measured: true })
         }
       }
-      for (const source of claim.sources) if (fingerprint(await atBuild(source.path)) !== source.digest) throw new Error(source.path + ' changed after evidence build')
+      for (const source of claim.sources) history.snapshot({ build: result.build, path: source.path, digest: source.digest, measured: false })
     }
   }
   if (retained.some((reference) => !observed.has(reference))) throw new NativeMismatch('lost', claim.id + ' lost native comparison')
