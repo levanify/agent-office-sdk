@@ -27,3 +27,16 @@ snapshots instead of leaking or silently discarding comments, bindings or
 other objects. This subset does not claim the remaining Board commands,
 camera session, browser editor, import, export, external Office validation
 or performance budgets. Further providers and release evidence stay open.
+
+## WORK-K2 and BO-02 stored changes
+
+Apply the ordinary frame constraint to stored addFrame requests as well as
+file open. A stored creation may carry the assigned ID, a null parent and an
+unlocked frame. It must not introduce visibility, rich content or relations
+that the public addFrame input cannot author. Refuse the whole batch and
+keep the last valid snapshot usable.
+
+Viewer and commenter snapshots describe the current frames. Live updates
+for those roles must omit previous labels and undo data. Require a fresh
+snapshot when a change contains history that cannot be shared.
+Editors retain the complete change for replay and undo.
