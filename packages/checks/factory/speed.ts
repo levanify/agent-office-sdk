@@ -15,5 +15,6 @@ if (!code.isClean) {
   if (run !== 'done' || after.commit !== code.commit)
     throw Error('A complete speed run on one clean commit is required. ' + run)
   const results = await ranOn(root, after, required, 'speed')
-  if (!results?.length || results.some((one) => one.state !== 'passed')) process.exitCode = 1
+  if (results === undefined || results.length === 0 || results.some((one) => one.state !== 'passed'))
+    process.exitCode = 1
 }
