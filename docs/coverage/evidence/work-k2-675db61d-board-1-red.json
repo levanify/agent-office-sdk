@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "675db61d536d98330f45ecd532ad6e79a4c02c36",
+  "run": "bun run test --workers 1 packages/checks/src/served/board-discovery.test.ts",
+  "fixture": "packages/checks/src/served/board-discovery.test.ts",
+  "expected": "+   \"board\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"spreadsheet\",\n+   \"deck\",\n    \"document\",\n+   \"board\",\n    \"folder\",\n    \"workspace\",\n  ]\n\n- Expected  - 0\n+ Received  + 3",
+  "file": "packages/checks/src/served/board-discovery.test.ts",
+  "title": "T13 limits reply kinds and frame geometry to the installed Board host [cap:WORK-K2]"
+}

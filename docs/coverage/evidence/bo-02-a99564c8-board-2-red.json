@@ -1,0 +1,11 @@
+{
+  "id": "BO-02",
+  "kind": "red",
+  "build": "a99564c871e6067b9329899da2502b285cc89e41",
+  "run": "bun run test --workers 1 packages/checks/src/served/frame-history.test.ts",
+  "fixture": "packages/checks/src/served/frame-history.test.ts",
+  "expected": "Expected: \"open it again\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"open it again\"\nReceived: {\n  edits: [\n    {\n      edit: \"renameFrame\",\n      version: 1,\n      recorded: {\n        kind: \"label\",\n        id: \"b_1\",\n        before: \"First\",\n        after: \"Current\",\n      },\n    }\n  ],\n  undo: [\n    {\n      edit: \"restoreFrame\",\n      version: 1,\n      recorded: {\n        kind: \"label\",\n        id: \"b_1\",\n        before: \"Current\",\n        after: \"First\",\n      },\n    }\n  ],\n  touched: [\n    {\n      writes: \"b_1/label\",\n      what: \"content\",\n    }, {\n      uses: \"b_1/parent\",\n      what: \"content\",\n    }, {\n      uses: \"b_1/locked\",\n      what: \"content\",\n    }\n  ],\n  results: undefined,\n  resultsBefore: undefined,\n  moved: 0,\n}",
+  "file": "packages/checks/src/served/frame-history.test.ts",
+  "title": "P05 limits Board label history and undo to editors and owners [cap:BO-02] [cap:WORK-K2]"
+}

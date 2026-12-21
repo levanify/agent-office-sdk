@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K2",
+  "kind": "red",
+  "build": "25e483a683f9bad859b54c06b420580ba5b2c37f",
+  "run": "bun run test --workers 1 packages/checks/src/served/board-frames.test.ts",
+  "fixture": "packages/checks/src/served/board-frames.test.ts",
+  "expected": "-   \"board\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"board\",\n    \"folder\",\n  ]\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/checks/src/served/board-frames.test.ts",
+  "title": "T13 scopes Board creation and search to the provider registry [cap:WORK-K2]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "build": "cb6a6a644002ada36cf275a70141cff6ec33538e",
+  "kind": "native",
+  "run": "SDK replay of moved-note with optional Board frame schema",
+  "fixture": "moved-note",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "provider": "Local SDK workbook saved by Excel",
+  "scope": "Read-only SDK import of the retained Excel-saved workbook and inspection of Sheet1!B3.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-cb6a6a64.json",
+  "digest": "027d07ff9446c78da86d6e40504ee180d6b284619b519ce771d3f7a32089d7eb"
+}
