@@ -28,15 +28,13 @@ const told = z.object({
 })
 export function readRun(repository: string, raw: string): readonly Ran[] {
   if (raw.trimStart().startsWith('<')) return successfulRun(raw).tests
-  return told
-    .parse(JSON.parse(raw))
-    .testResults.flatMap(({ name, assertionResults }) =>
-      assertionResults.map(({ title, status }): Ran => ({
-        file: relative(repository, name),
-        title,
-        state: status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'did not run',
-      })),
-    )
+  return told.parse(JSON.parse(raw)).testResults.flatMap(({ name, assertionResults }) =>
+    assertionResults.map(({ title, status }): Ran => ({
+      file: relative(repository, name),
+      title,
+      state: status === 'passed' ? 'passed' : status === 'failed' ? 'failed' : 'did not run',
+    })),
+  )
 }
 const history = z.array(
   z.strictObject({ id: z.string(), file: z.string(), title: z.string(), covers: z.array(z.string()).nonempty() }),
