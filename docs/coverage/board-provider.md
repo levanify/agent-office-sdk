@@ -73,3 +73,53 @@ No Board performance budget has been approved for release.
 Page comparisons use the same Office provider type as the package
 preservation checks. Retain both spreadsheet and deck fixtures and
 every existing comparison against LibreOffice.
+
+## Focused development evidence
+
+The branch starts from `6fc28da9`. Six failing assertions at `25e483a6`,
+`a99564c8` and `675db61d` cover missing Board support, stored rich objects,
+exposure of earlier labels and uninstalled reply metadata. Their original
+receipts remain linked in the [claims](claims.json).
+
+The focused Bun 1.5.0 run at `f18e9cc4` checks these outcomes.
+
+| Suite | Result |
+| --- | --- |
+| Board engine | 96 passed in 28 files |
+| Served provider and discovery cases plus F05 Office package preservation | 33 passed in 6 files |
+| Isolated PostgreSQL 16, local HTTP and MCP, including the existing installed-products and format-availability cases | 4 passed in 3 files |
+| Changed sources, test and fixture digests, case bindings and receipts | 84 dependent claims checked |
+
+The strict server type check, all 21 repository lint rules, Bun and Oxlint
+passed for the checks run here. Formatting passed for all 24 changed
+TypeScript files. The F06 page comparisons require the coordinated
+LibreOffice run.
+
+The transport run uses one temporary database and a loopback server.
+An agent creates a board, retries an edit on the other transport, pages
+objects, reparents a child and moves its ancestor. Both transports see the
+same resulting world position. Undo restores the position. Both transports
+deny viewer writes and refuse reads from another organisation. This
+exercise does not establish production worker support or release parity.
+
+For SH-65, the [retained Excel workbook replay](evidence/native/sh-65-replay-cb6a6a64.json)
+at `cb6a6a64` reads the expected moved note at B3. This checks the SDK
+against an existing saved fixture. No new native Office trial was run.
+
+The diagnostic below uses the same local SDK frame read before and after
+`fe080a6a`. Each sample reads the last root by ID and checks the returned
+world coordinate. Values are p95 milliseconds across 100 samples after ten
+warm-ups for each size. Database and network time are excluded.
+
+| Root frames | Before | After |
+| ---: | ---: | ---: |
+| 50 | 0.020375 | 0.008791 |
+| 500 | 0.134750 | 0.005250 |
+| 5,000 | 1.170708 | 0.002708 |
+
+WORK-K2, BO-01 and BO-02 stay partial. The next Board unit needs an
+authorised editor with viewport controls, followed by richer frame
+operations and validation on the production worker path. RT-01 and PD-01
+still require separate providers. The seven action contracts require
+the coordinator's reviewed addendum. Full combined checks, native holds
+and release evidence remain separate.
