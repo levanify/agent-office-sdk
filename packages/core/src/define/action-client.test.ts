@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import * as core from '../public.ts'
 
-it('T13 isolates a prepared typed edit across ambiguous retries [cap:WORK-K1]', async () => {
+it('T13 keeps a prepared edit unchanged across ambiguous retries [cap:WORK-K1]', async () => {
   expect(typeof core.actionClient).toBe('function')
   const attempts: unknown[] = []
   const values = [[12]]
@@ -54,13 +54,14 @@ it('T13 validates both directions without dispatching unknown fields [cap:WORK-K
 })
 
 it('T13 preserves transport failures and rejects non-JSON edit data before a call [cap:WORK-K1]', async () => {
+  const fault = Error('Transport implementation failed')
   const client = core.actionClient(async () => {
-    throw Error('Transport implementation failed')
+    throw fault
   })
   const input = { id: 'f_1', request: 'q_1', seen: ['q_1.1'], changeId: 'g1-abc', baseRevision: 4 }
   for (const value of [Infinity, NaN, 1n, () => 0, undefined]) {
     const edits = [{ edit: 'setCells', at: 'Sheet1!A1', values: [[value]] }]
     expect(client.prepare('edit', { ...input, edits })).toMatchObject({ refused: 'invalid' })
   }
-  await expect(client.act('search', {})).rejects.toThrow('Transport implementation failed')
+  await expect(client.act('search', {})).rejects.toBe(fault)
 })
