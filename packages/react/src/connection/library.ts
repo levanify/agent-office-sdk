@@ -1,31 +1,33 @@
-import { fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
+import { fileFormats, fileKindForName, fileKinds, artifactKinds, type FileKind, type ArtifactKind } from '@office/core'
+import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
-export type EntryKind = FileKind | 'folder' | 'workspace'
+export type Extension = Exclude<ArtifactKind, FileKind>
+export type EntryKind<E extends Extension = Extension> = FileKind | E | 'folder' | 'workspace'
 interface Lately {
   readonly at?: string | undefined
   readonly by?: string | undefined
   readonly review?: string | undefined
 }
-export interface Entry extends Lately {
+export interface Entry<E extends Extension = Extension> extends Lately {
   readonly id: string
-  readonly kind: EntryKind
+  readonly kind: EntryKind<E>
   readonly title: string
 }
 export type Order = 'name' | 'newest'
-export interface Known extends Entry {
+export interface Known<E extends Extension = Extension> extends Entry<E> {
   readonly parent: string | undefined
 }
-export interface Listing {
-  readonly entries: readonly Entry[]
+export interface Listing<E extends Extension = Extension> {
+  readonly entries: readonly Entry<E>[]
   readonly more: boolean
   readonly coming?: boolean
 }
-export interface Found extends Entry {
+export interface Found<E extends Extension = Extension> extends Entry<E> {
   readonly place: string | undefined
   readonly text: string | undefined
 }
@@ -49,41 +51,89 @@ const nothingChanged = (): Changed => ({ isAll: false, named: new Set() })
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
-const entryKinds: readonly EntryKind[] = [...fileKinds, 'folder', 'workspace']
-const kindOf = (word: string): EntryKind | undefined => entryKinds.find((kind) => kind === word)
-const entriesFrom = (
-  items: readonly (Lately & { readonly id: string; readonly type: string; readonly title: string })[],
-): readonly Entry[] =>
-  items.flatMap(({ id, type, title, at, by, review }) => {
-    const kind = kindOf(type)
-    return kind === undefined ? [] : [{ id, kind, title, at, by, review }]
-  })
-export const isFile = (kind: EntryKind): boolean => fileKinds.some((k) => k === kind)
+export const isFile = (kind: EntryKind): boolean => artifactKinds.some((k) => k === kind)
 export const acceptedEndings = (): string =>
   fileKinds.flatMap((kind) => fileFormats[kind].endings.map((ending) => `.${ending}`)).join(',')
 export const kindOfName = fileKindForName
 
-export class Library {
+const announced = z.object({ edits: z.object({ board: z.array(z.object({ name: z.string() })).optional() }) })
+export class Library<E extends Extension = never> {
+  readonly #kinds: readonly EntryKind<E>[]
+  readonly #entriesFrom = (
+    items: readonly (Lately & { readonly id: string; readonly type: string; readonly title: string })[],
+  ): readonly Entry<E>[] =>
+    items.flatMap(({ id, type, title, at, by, review }) => {
+      const kind = this.#kinds.find((kind) => kind === type)
+      return kind === undefined ? [] : [{ id, kind, title, at, by, review }]
+    })
+
+  static forWorkspace<T extends Extension>(library: Library<T>) {
+    return library.#forWorkspace()
+  }
+  #forWorkspace() {
+    const requireKind = (kind: EntryKind): EntryKind<E> => {
+      const available = this.#kinds.find((candidate) => candidate === kind)
+      if (available === undefined) throw new Failure('unsupported', 'This editor is not installed in this workspace')
+      return available
+    }
+    const registered = (entry: Entry): Entry<E> => ({ ...entry, kind: requireKind(entry.kind) })
+    return {
+      known: this.known,
+      order: this.order,
+      workspaces: this.workspaces,
+      inside: this.inside,
+      bin: this.bin,
+      shared: this.shared,
+      found: this.found,
+      path: this.path,
+      entry: this.entry,
+      workspaceOf: this.workspaceOf,
+      refresh: this.refresh,
+      upload: this.upload,
+      bringBack: this.bringBack,
+      boardCreation: this.#boardCreation,
+      create: async (type: ArtifactKind | 'folder', title: string, into: string | undefined) => {
+        const kind = requireKind(type)
+        if (kind === 'workspace') throw new Failure('unsupported', 'Create a file or folder here')
+        return this.create(kind, title, into)
+      },
+      rename: async (entry: Entry, title: string, workspace: string) =>
+        this.rename(registered(entry), title, workspace),
+      copy: async (entry: Entry, into: string | undefined) => this.copy(registered(entry), into),
+      move: async (entries: readonly Entry[], into: string, workspace: string) =>
+        this.move(entries.map(registered), into, workspace),
+      moveToWorkspace: async (entry: Entry, workspace: string) => this.moveToWorkspace(registered(entry), workspace),
+      remove: async (entry: Entry) => this.remove(registered(entry)),
+    }
+  }
+  readonly #boardCreation: Resource<boolean>
   readonly #wire: Wire
-  readonly known: Store<ReadonlyMap<string, Known>>
+  readonly known: Store<ReadonlyMap<string, Known<E>>>
   readonly order = new Store<Order>('name')
-  readonly workspaces: Resource<readonly Entry[]>
-  readonly inside: Shelf<Listing>
-  readonly bin: Resource<Listing>
-  readonly shared: Resource<Listing>
-  readonly found: Shelf<readonly Found[]>
-  readonly path: Shelf<readonly Entry[]>
+  readonly workspaces: Resource<readonly Entry<E>[]>
+  readonly inside: Shelf<Listing<E>>
+  readonly bin: Resource<Listing<E>>
+  readonly shared: Resource<Listing<E>>
+  readonly found: Shelf<readonly Found<E>[]>
+  readonly path: Shelf<readonly Entry<E>[]>
   #changed: Changed = nothingChanged()
   #asking: Promise<void> | undefined
-  constructor(wire: Wire, scope: Scope) {
+  constructor(wire: Wire, scope: Scope, additional: readonly E[] = []) {
+    this.#kinds = [...fileKinds, ...additional, 'folder', 'workspace']
     this.#wire = wire
-    this.known = scope.store<ReadonlyMap<string, Known>>(new Map())
+    this.#boardCreation = scope.resource(async () => {
+      if (additional.length === 0) return false
+      const answer = await wire.calls.send({ method: 'GET', path: '/v1/description' })
+      const { edits } = await wire.calls.read(answer, announced)
+      return edits.board?.some(({ name }) => name === 'addFrame') === true
+    })
+    this.known = scope.store<ReadonlyMap<string, Known<E>>>(new Map())
     this.workspaces = scope.resource(() => this.#workspaces())
-    this.bin = scope.resource<Listing>(async () => {
+    this.bin = scope.resource<Listing<E>>(async () => {
       const all = await Promise.all((await this.#workspaces()).map(({ id }) => this.#pages(id, 'bin')))
       return { entries: all.flatMap((one) => one.entries), more: all.some((one) => one.more) }
     })
-    this.shared = scope.resource<Listing>(async () => {
+    this.shared = scope.resource<Listing<E>>(async () => {
       const [first] = await this.#workspaces()
       return first === undefined ? { entries: [], more: false } : this.#pages(first.id, 'shared')
     }, true)
@@ -91,13 +141,13 @@ export class Library {
     this.found = scope.shelf((query) => this.#find(query))
     this.path = scope.shelf((id) => this.#pathTo(id))
   }
-  entry(id: string): Known | undefined {
+  readonly entry = (id: string): Known<E> | undefined => {
     return this.known.view().get(id)
   }
-  workspaceOf(id: string): string | undefined {
+  readonly workspaceOf = (id: string): string | undefined => {
     return this.#pathKnown(id)?.[0]?.id
   }
-  learn(entry: Entry): void {
+  readonly learn = (entry: Entry<E>): void => {
     this.#note([{ ...entry, parent: this.entry(entry.id)?.parent }])
   }
   readonly refresh = async (): Promise<void> => {
@@ -136,7 +186,7 @@ export class Library {
   }
 
   readonly create = async (
-    kind: FileKind | 'folder',
+    kind: FileKind | E | 'folder',
     title: string,
     into: string | undefined,
   ): Promise<string | undefined> => {
@@ -169,8 +219,8 @@ export class Library {
     check()
     return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
   }
-  readonly copy = async (entry: Entry, into: string | undefined): Promise<Outcome> => {
-    const kind = fileKinds.find((k) => k === entry.kind)
+  readonly copy = async (entry: Entry<E>, into: string | undefined): Promise<Outcome> => {
+    const kind = artifactKinds.find((k) => k === entry.kind)
     if (kind === undefined) throw new Failure('unsupported', 'Only files can be copied')
     const made = await this.#wire.calls.act('create', {
       type: kind,
@@ -181,21 +231,21 @@ export class Library {
     await this.refresh()
     return outcomeOf(made.approvalUrl)
   }
-  readonly rename = async (entry: Entry, title: string, workspace: string): Promise<Outcome> => {
+  readonly rename = async (entry: Entry<E>, title: string, workspace: string): Promise<Outcome> => {
     const outcome = await (isFile(entry.kind)
       ? this.#edit(entry.id, { edit: 'rename', title })
       : this.#edit(workspace, { edit: 'renameFolder', id: entry.id, name: title }))
     if (outcome.approval === undefined) this.learn({ ...entry, title })
     return outcome
   }
-  readonly move = (entries: readonly Entry[], into: string, workspace: string): Promise<Outcome> =>
+  readonly move = (entries: readonly Entry<E>[], into: string, workspace: string): Promise<Outcome> =>
     this.#edit(workspace, { edit: 'moveItems', ids: entries.map((entry) => entry.id), in: into })
-  readonly moveToWorkspace = async (entry: Entry, workspace: string): Promise<Outcome> => {
+  readonly moveToWorkspace = async (entry: Entry<E>, workspace: string): Promise<Outcome> => {
     const reply = await this.#wire.calls.act('share', { id: entry.id, change: { kind: 'move', to: workspace } })
     await this.refresh()
     return outcomeOf(reply.approvalUrl)
   }
-  readonly remove = async (entry: Entry): Promise<Outcome> => {
+  readonly remove = async (entry: Entry<E>): Promise<Outcome> => {
     const reply = await this.#wire.calls.act('delete', { id: entry.id })
     await this.refresh()
     return outcomeOf(reply.approvalUrl)
@@ -222,16 +272,20 @@ export class Library {
     await this.refresh()
     return outcomeOf(reply.approvalUrl)
   }
-  async #workspaces(): Promise<readonly Entry[]> {
+  async #workspaces(): Promise<readonly Entry<E>[]> {
     return this.#known(
       undefined,
-      entriesFrom((await this.#wire.calls.act('search', { limit: 1 })).results).filter(
+      this.#entriesFrom((await this.#wire.calls.act('search', { limit: 1 })).results).filter(
         (entry) => entry.kind === 'workspace',
       ),
     )
   }
-  async #pages(id: string, place?: 'bin' | 'shared', soon?: (entries: readonly Entry[]) => void): Promise<Listing> {
-    const entries: Entry[] = []
+  async #pages(
+    id: string,
+    place?: 'bin' | 'shared',
+    soon?: (entries: readonly Entry<E>[]) => void,
+  ): Promise<Listing<E>> {
+    const entries: Entry<E>[] = []
     for (let after: string | undefined; ;) {
       const reply = await this.#wire.calls.act('fetch', {
         id,
@@ -240,13 +294,13 @@ export class Library {
         ...(place === undefined ? {} : { place }),
         ...(after === undefined ? {} : { after }),
       })
-      entries.push(...entriesFrom(reply.items ?? []))
+      entries.push(...this.#entriesFrom(reply.items ?? []))
       after = reply.next
       if (after === undefined || entries.length >= most) return { entries, more: after !== undefined }
       if (entries.length === onePage) soon?.([...entries])
     }
   }
-  async #list(id: string, soon?: (part: Listing) => void): Promise<Listing> {
+  async #list(id: string, soon?: (part: Listing<E>) => void): Promise<Listing<E>> {
     const { entries, more } = await this.#pages(id, undefined, (first) => {
       if (this.order.view() === 'name') soon?.({ entries: this.#known(id, first), more: false, coming: true })
     })
@@ -258,17 +312,17 @@ export class Library {
       )
     return { entries: this.#known(id, entries), more }
   }
-  async #find(query: string): Promise<readonly Found[]> {
+  async #find(query: string): Promise<readonly Found<E>[]> {
     const { results } = await this.#wire.calls.act('search', { query, limit: 50 })
     return results.flatMap(({ type, ...found }) => {
-      const kind = kindOf(type)
+      const kind = this.#kinds.find((kind) => kind === type)
       return kind === undefined ? [] : [{ ...found, kind, place: found.place, text: found.text }]
     })
   }
-  async #pathTo(id: string): Promise<readonly Entry[]> {
+  async #pathTo(id: string): Promise<readonly Entry<E>[]> {
     const known = this.#pathKnown(id)
     if (known !== undefined) return known
-    let open: readonly Entry[] = await this.#workspaces()
+    let open: readonly Entry<E>[] = await this.#workspaces()
     for (let looked = 0; looked < mostLooked && open.length > 0; looked += open.length) {
       const lists = await Promise.all(open.map((entry) => this.#list(entry.id))),
         found = this.#pathKnown(id)
@@ -277,9 +331,9 @@ export class Library {
     }
     return []
   }
-  #pathKnown(id: string): readonly Entry[] | undefined {
+  #pathKnown(id: string): readonly Entry<E>[] | undefined {
     let at = this.entry(id),
-      path: readonly Entry[] = []
+      path: readonly Entry<E>[] = []
     while (at !== undefined) {
       path = [at, ...path]
       if (at.kind === 'workspace') return path
@@ -287,17 +341,17 @@ export class Library {
     }
     return undefined
   }
-  #known(parent: string | undefined, entries: readonly Entry[]): readonly Entry[] {
+  #known(parent: string | undefined, entries: readonly Entry<E>[]): readonly Entry<E>[] {
     this.#note(entries.map((entry) => ({ ...entry, parent })))
     return entries
   }
-  #note(entries: readonly Known[]): void {
+  #note(entries: readonly Known<E>[]): void {
     const before = this.known.view(),
       fresh = entries.filter((entry) => {
         const old = before.get(entry.id)
         return old?.title !== entry.title || old.parent !== entry.parent || old.kind !== entry.kind
       })
     if (fresh.length > 0)
-      this.known.put(new Map([...before, ...fresh.map((entry): [string, Known] => [entry.id, entry])]))
+      this.known.put(new Map([...before, ...fresh.map((entry): [string, Known<E>] => [entry.id, entry])]))
   }
 }

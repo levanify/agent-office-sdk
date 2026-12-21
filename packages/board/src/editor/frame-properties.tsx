@@ -1,0 +1,129 @@
+import { useState, type ReactNode } from 'react'
+import type { EditCommand } from '@office/core'
+import { Press } from '@office/draw/editor'
+import type { addFrame } from '../edits/frames/add-frame.ts'
+import type { lockFrame } from '../edits/frames/lock-frame.ts'
+import type { moveFrame } from '../edits/frames/move-frame.ts'
+import type { renameFrame } from '../edits/frames/rename-frame.ts'
+import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
+import type { Frame } from '../model/frame.ts'
+
+export type WorldFrame = Pick<Frame, 'id' | 'parent' | 'label' | 'locked' | 'width' | 'height'> & {
+  readonly x: number
+  readonly y: number
+}
+export type Command = EditCommand<
+  typeof addFrame | typeof lockFrame | typeof moveFrame | typeof renameFrame | typeof reparentFrame
+>
+export interface Controls {
+  readonly can: (edit: Command['edit']) => boolean
+  readonly send: (edits: readonly Command[], message: string, since?: number) => boolean
+}
+
+interface Input extends Controls {
+  readonly frame: WorldFrame
+  readonly frames: readonly WorldFrame[]
+  readonly blocked: boolean
+}
+
+export function FrameProperties({ frame, frames, blocked, send, can }: Input): ReactNode {
+  const { id, parent, locked } = frame
+  const [label, setLabel] = useState(String(frame.label)),
+    [x, setX] = useState(String(frame.x)),
+    [y, setY] = useState(String(frame.y))
+  const fixed = blocked || locked,
+    move = !fixed && can('moveFrame'),
+    rename = !fixed && can('renameFrame')
+  const edits: Command[] = []
+  if (rename && label !== frame.label) edits.push({ edit: 'renameFrame', id, label })
+  if (move && (Number(x) !== frame.x || Number(y) !== frame.y))
+    edits.push({ edit: 'moveFrame', id, x: Number(x), y: Number(y) })
+  return (
+    <form
+      className="ao-board-fields"
+      aria-label="Frame properties"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (edits.length > 0) send(edits, 'Update frame')
+      }}
+    >
+      <label>
+        Label
+        <input
+          className="ao-input"
+          aria-label="Frame label"
+          maxLength={32767}
+          value={label}
+          disabled={!rename}
+          onChange={(event) => setLabel(event.currentTarget.value)}
+        />
+      </label>
+      <label>
+        X
+        <input
+          className="ao-input"
+          type="number"
+          required
+          step="any"
+          aria-label="Frame X"
+          value={x}
+          disabled={!move}
+          onChange={(event) => setX(event.currentTarget.value)}
+        />
+      </label>
+      <label>
+        Y
+        <input
+          className="ao-input"
+          type="number"
+          required
+          step="any"
+          aria-label="Frame Y"
+          value={y}
+          disabled={!move}
+          onChange={(event) => setY(event.currentTarget.value)}
+        />
+      </label>
+      {move || rename ? (
+        <button className="ao-press" data-look="main" type="submit" disabled={edits.length === 0}>
+          Apply frame
+        </button>
+      ) : null}
+      <label>
+        Parent
+        <select
+          className="ao-input"
+          aria-label="Parent frame"
+          disabled={fixed || !can('reparentFrame')}
+          value={parent ?? ''}
+          onChange={(event) => {
+            const target = event.currentTarget.value
+            send([{ edit: 'reparentFrame', id, parent: target === '' ? null : target }], 'Change parent frame')
+          }}
+        >
+          <option value="">Canvas</option>
+          {frames
+            .filter((item) => item.id !== id)
+            .map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label === '' ? item.id : item.label}
+              </option>
+            ))}
+        </select>
+      </label>
+      {blocked ? (
+        <span>Parent locked</span>
+      ) : can('lockFrame') ? (
+        <Press
+          says={locked ? 'Unlock frame' : 'Lock frame'}
+          look="plain"
+          onPress={() => {
+            send([{ edit: 'lockFrame', id, locked: !locked }], locked ? 'Unlock frame' : 'Lock frame')
+          }}
+        />
+      ) : locked ? (
+        <span>Locked</span>
+      ) : null}
+    </form>
+  )
+}

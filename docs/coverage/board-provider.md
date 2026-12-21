@@ -180,3 +180,85 @@ Board announcements and with the built-in list returns no Board operations.
 Fetch again with a file ID and the operation ID in `place` for the schema,
 example and effective permission. Keep the file's request, seen and revision
 values for an edit. The provider flag does not grant any user an editor role.
+
+## BO-01 and BO-02 workspace camera
+
+An announced Board can be opened from a file link, the workspace list or an
+artifact card. Show Board in New only when the server advertises addFrame
+for Board. Keep the existing Office import suffixes and editor paths. Do
+not offer Office downloads or comments for a frame-only Board.
+
+Use the existing live file connection for permissions, local changes,
+undo, redo and reconnect. A viewer can navigate but cannot edit. A failed
+discovery cannot enable editing. A user can add, select, label, lock, move
+and reparent a frame. Preserve the world position on reparent. Moving a
+parent moves its descendants. Locked frames and cycles preserve the last
+saved state. A refused operation explains why.
+
+Keep the camera in the user's editor session. A distant selection can be
+brought into view by name. Support pan and zoom without changing the
+shared revision. Use the spatial index to cull offscreen geometry and
+honour ancestor clipping. A selected frame exposes its world coordinates.
+Check that a distant child, a parent move and undo agree with an agent's
+fresh read, and that a viewer can navigate the same saved Board.
+
+### WORK-K3 mounting and WORK-K2 frame controls
+
+Two token-authenticated Office workspaces mounted beside chat on one page
+can open the same Board. Register each camera and selection per editor.
+Zooming or selecting in one editor leaves the other editor's camera and
+selection unchanged. Both still receive shared frame changes. If a host
+announces addFrame alone, it can create frames but the editor does not
+offer movement, renaming, parenting or locking. Keep the other workspace
+and file types usable. This covers mounting only. Plugin registration,
+disposal, dependency checks and the sample formula remain separate.
+
+### WORK-K2 default React registration
+
+Keep the public Office.join connection restricted to the three Office
+formats. Opening the default workspace cannot register an editor for a
+Board. A host opts in with the boardFrames prop on OfficeWorkspace.
+The example app and example chat opt in. Their servers still decide
+whether to install Board support and announce any of its operations.
+Never infer server support from the browser's editor registration.
+The same OfficeProvider cannot switch between registration modes with
+open files. Keep the original public consumer comparison intact.
+
+## Focused worker and editor verification
+
+On `f1b24490`, 14 tests across nine files exercised server startup,
+provider discovery, HTTP and MCP reads and edits, denied worker tasks,
+capped processes, sockets, retries and isolation. The server type check
+and the worker lint checks passed. Startup and browser runs used private
+local PostgreSQL databases that were removed after each trial.
+
+On `432e2b4e`, selecting a Board found no editor and the announced host
+had no Board creation item. On `f1b24490`, the [embedded workspace case](evidence/work-k3-f1b24490-board-editor-red.json)
+also failed to find the saved Board. The initial editor passed the
+workspace checks but failed the public React consumer comparison and
+the [default registration case](evidence/work-k2-cf23d786-board-editor-red.json).
+The new workspace prop separates the registered editors and keeps the
+Office-only public connection intact. With Board support enabled, use
+`<OfficeWorkspace boardFrames />` inside an OfficeProvider. Use a separate
+provider for each editor configuration. The public description is read
+without cookies, bearer tokens or connection headers.
+
+On `bcadcc48`, all 95 cases across 22 files passed. The 11 browser and
+build cases covered the new workflows, the Bun chat build and the
+existing embedded workspace suite. They included a viewer opening at
+a frame, live MCP changes, parent motion, reparenting, locking, undo,
+redo, a distant selection, save and reload, two independent cameras
+and a host announcing addFrame alone. The other 84 cases covered
+workspace registration, live connections and the unchanged published
+React consumer comparison. Browser and server type checks, focused
+lint, formatting and declaration emission passed.
+
+WORK-K2, WORK-K3, BO-01 and BO-02 remain partial. Only the five listed
+frame operations are available on an opted-in server. Camera state
+belongs to the current editor instance. Browser tests use local chat
+embedding and real artifact operations without calling a hosted model.
+They do not verify model-mediated editing, installed SDK archives or
+a release performance budget. Other Board operations, broader plugin
+registration, RT-01 and PD-01 need separate work. The coordinator owns
+combined checks and contract review. All existing Office, native and
+owner holds still apply.

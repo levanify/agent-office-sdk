@@ -1,25 +1,71 @@
 import { useState, type ReactNode } from 'react'
 import { Menu } from '@office/draw/editor'
-import { fileKinds, fileFormats, type FileKind } from '@office/core'
+import { artifactKinds, type ArtifactKind } from '@office/core'
+import { useStore } from '../hooks/use-store.ts'
+import { icons, kindNames } from '../controls/kind-icon.tsx'
 import { acceptedEndings } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
-type Making = FileKind | 'folder'
+type Making = ArtifactKind | 'folder'
 
-export function NewMenu({ into, off, onFiles }: { readonly into: string | undefined; readonly off?: boolean; readonly onFiles: (files: readonly File[]) => void }): ReactNode {
-  const { library, prepare } = useConnection(), office = useOffice(), [making, setMaking] = useState<Making | undefined>(undefined)
-  const start = (what: Making) => (): void => { setMaking(what); if (what !== 'folder') prepare(what) }
+export function NewMenu({
+  into,
+  off,
+  onFiles,
+}: {
+  readonly into: string | undefined
+  readonly off?: boolean
+  readonly onFiles: (files: readonly File[]) => void
+}): ReactNode {
+  const { library, prepare } = useConnection(),
+    office = useOffice(),
+    [making, setMaking] = useState<Making | undefined>(undefined)
+  const boards = useStore(library.boardCreation)
+  const available = artifactKinds.filter((kind) => kind !== 'board' || (boards.state === 'ready' && boards.value))
+  const start = (what: Making) => (): void => {
+    setMaking(what)
+    if (what !== 'folder') prepare(what)
+  }
   const make = async (what: Making, name: string): Promise<void> => {
     const id = await library.create(what, name, into)
     if (id !== undefined && what !== 'folder') office.open(id)
   }
-  return <>
-    <Menu says="New" icon="plus" shown="New" look="main" off={off} items={[
-      ...fileKinds.map((kind) => ({ says: fileFormats[kind].title, icon: fileFormats[kind].icon, onPress: start(kind) })),
-      { says: 'Folder', icon: 'folder', lineAbove: true, onPress: start('folder') }, { says: 'Upload files', icon: 'upload', lineAbove: true, onPress: () => { filesChosen(acceptedEndings(), onFiles) } },
-    ]} />
-    {making === undefined ? null : <AskName title={`New ${making}`} label="Name" initialName={making === 'folder' ? 'New folder' : `Untitled ${making}`} go="Create" most={making === 'folder' ? 100 : 255} onName={(name) => make(making, name)} onLeave={() => { setMaking(undefined) }} />}
-  </>
+  return (
+    <>
+      <Menu
+        says="New"
+        icon="plus"
+        shown="New"
+        look="main"
+        off={off}
+        items={[
+          ...available.map((kind) => ({ says: kindNames[kind], icon: icons[kind], onPress: start(kind) })),
+          { says: 'Folder', icon: 'folder', lineAbove: true, onPress: start('folder') },
+          {
+            says: 'Upload files',
+            icon: 'upload',
+            lineAbove: true,
+            onPress: () => {
+              filesChosen(acceptedEndings(), onFiles)
+            },
+          },
+        ]}
+      />
+      {making === undefined ? null : (
+        <AskName
+          title={`New ${making}`}
+          label="Name"
+          initialName={making === 'folder' ? 'New folder' : `Untitled ${making}`}
+          go="Create"
+          most={making === 'folder' ? 100 : 255}
+          onName={(name) => make(making, name)}
+          onLeave={() => {
+            setMaking(undefined)
+          }}
+        />
+      )}
+    </>
+  )
 }
