@@ -13,3 +13,9 @@ T13 accepts only representable request data. Circular data and excessive depth m
 ## T13 oversized reply acceptance
 
 A single column with 501 distinct values exceeds the 500-object ceiling. The direct, HTTP and MCP clients must each return the exact first 500 values in order on request. The remaining cell must be retrievable through another transport using the same authorized session, with no duplicates or omissions. Compare stable IDs and the revision, excluding transient request and cursor tokens. Reject 501 as a requested limit. Refuse reuse of a continuation by a different session or after the workbook has changed. Reopening with a fresh request must show the saved update.
+
+## M04 acceptance evidence
+
+Treat T13 as missing automated evidence unless the same clean run includes the exact SDK input and reply, bounded data, offline installation, typed transport retry and oversized paging cases. A same-title case from another file, a duplicate or a failure cannot fill the gap. Distinguish the standalone offline installation of the core package from qualification of the final compiled archives. The latter requires an independent consumer trial on the release build. Neither supplies the separate evidence for owner judgments, Office trials or other WORK-K1 obligations.
+
+Install the SDK from a real standalone core tarball outside the repository, using the frozen dependency cache and no install scripts. Check that its public entry point works in a fresh process without workspace imports. Replay a lost response and require a stable change ID, reject invalid requests before dispatch, and verify response revision typing through the installed interface. Keep HTTP and MCP evidence separate.
