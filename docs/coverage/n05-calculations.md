@@ -95,3 +95,7 @@ Three comparison holds also have pre-existing test constraints. The XIRR true-ra
 ## FN-TREND · predictions outside the sample scale
 
 For a line through the origin with observations y = 2x, a finite requested coordinate should produce twice that coordinate whenever the result is representable. Cover observations around 10²⁰⁰ and a target of 10⁻²⁰⁰, then reverse the scales. The ratio of the requested coordinate to the sample scale can underflow or overflow even though the prediction is finite. Verify a constant response and a truly out-of-range prediction separately.
+
+## FN-TEXTJOIN · separators at the length limit
+
+Keeping N blank fields emits N − 1 separators. A one-character separator must fit exactly between 32,768 blank cells. Adding one character or one more separator must produce the existing length error. Charge the actual emitted separator lengths, including empty entries in a repeating separator array. Preserve the separator position between blocks and distinguish skipping blanks from retaining them. Use sparse references without constructing a dense array of unused delimiters.
