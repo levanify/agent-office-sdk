@@ -15,3 +15,7 @@ A workspace editor may create a path through level ten. Reject an eleventh level
 ## T06 delegated access
 
 A viewer's agent and a read-only connection for an editor can inspect a permitted spreadsheet. Neither may write it. An editor's agent may write only while its person remains authorized. Recheck authorization on a fresh save based on an earlier read, even after a successful edit in the same conversation. On removal of access, a private target must no longer be readable. Check content and revision through the owner and require the same behavior over direct actions, HTTP and MCP. Use only disposable test organizations.
+
+## F06 page comparison
+
+GATE-528 requires the qualifying corpus to retain page content. A spreadsheet rendered by the server as PDF must expose a changed digit and a lost negative sign independently on the same page when compared with the original XLSX rendered by LibreOffice. Wrong or silently missing labels are defects. Preserve all six single-change and unchanged controls. This covers the page comparison mechanism only. Native Excel, PowerPoint and Word comparisons require their own evidence.
