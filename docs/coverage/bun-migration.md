@@ -290,3 +290,7 @@ At `6fa853db` both isolated listeners started and the Linux pressure test passed
 ## CHECK-C09 — compare generated Word relationships by binding
 
 For CMD-DOCUMENT-SET-HEADER-FOOTER the HTTP and MCP downloads must compare equal after a consistent rename of generated relationship IDs, including all-letter names. Compare each reference against its own XML part's relationship list. Preserve repeated use, different destinations, relationship types, external modes, missing targets and literal customer text. Reject ambiguous bindings. Compare offline without fetching targets or modifying either archive. Exercise a deterministic pair and the real finance task. Keep the same time limit and inventory.
+
+## CHECK-H03 — verify both linked values independently
+
+For CMD-DECK-UPDATE-LINKS and CMD-DOCUMENT-UPDATE-LINKS a refresh from 320 to 777 must update both the linked revenue statement and the 2025 chart value. Reject a stale value anywhere in visible text, a missing item, or two matches in one item. Changing transport or object IDs must never affect the result. Keep the real agent calls, original trace snapshots, access checks and deadlines. Validate the response shape before reading it. Apply the same text selection to the H14 interpolation and value checks.
