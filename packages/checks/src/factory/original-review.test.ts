@@ -55,10 +55,23 @@ it('M04 requires each reviewed case exactly once in its own file with a passing 
 })
 
 it('M04 credits reviewed contract cases only from the verified suite', () => {
-  const file = 'packages/checks/src/contracts/action-evolution.test.ts'
-  for (const title of [
-    'C02 reads extended MCP search results and future refusal codes with older contracts',
-    'C03 refuses misspelled dependencies and future fields before editing through each door',
+  for (const [file = '', title = ''] of [
+    [
+      'packages/checks/src/server/nested-folders.test.ts',
+      'G01 preserves nested folder identities through moves, name collisions, limits and undo [cap:ACTION-EDIT]',
+    ],
+    [
+      'packages/checks/src/server/agent-authority.test.ts',
+      'T06 enforces viewer, read-only and removed access across agent operations [cap:ACTION-EDIT]',
+    ],
+    [
+      'packages/checks/src/contracts/action-evolution.test.ts',
+      'C02 reads extended MCP search results and future refusal codes with older contracts [cap:ACTION-SEARCH]',
+    ],
+    [
+      'packages/checks/src/contracts/action-evolution.test.ts',
+      'C03 refuses misspelled dependencies and future fields before editing through each door [cap:ACTION-EDIT]',
+    ],
   ]) {
     const id = title.slice(0, 3)
     const standing = (filename: string) =>
