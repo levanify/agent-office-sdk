@@ -41,6 +41,7 @@ jobs:
           app/src packages/checks/src/server/packing-a-copy.test.ts
           packages/checks/src/server/bun-executable.test.ts
           packages/checks/src/server/isolated-workers.test.ts
+          packages/checks/src/server/worker-archive.test.ts
           packages/checks/src/factory/runtime-ci.test.ts
           packages/checks/src/factory/editor-launch.test.ts
           packages/checks/src/factory/archive-launcher.test.ts
