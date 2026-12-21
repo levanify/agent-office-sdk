@@ -26,12 +26,14 @@ it('T16 discovers Board frames, retries edits and undoes ancestor motion across 
     const what = 'capabilities',
       operation = 'board.addFrame'
     for (const client of [http, mcp]) {
+      expect(await client.send('search', { type: 'deck' })).toHaveProperty('refused', 'invalid')
       expect(await client.do('fetch', { id: 'board', what, place: operation })).toMatchObject({
         capabilities: { office: false, endings: [] },
         operations: [{ id: operation, permission: 'requires_file' }],
       })
     }
     const id = idIn(await http.do('create', { type: 'board', title: 'Plan', in: own.shared }))
+    expect(await mcp.do('search', { type: 'board' })).toMatchObject({ results: [{ id, type: 'board', title: 'Plan' }] })
     const edit = { id, edits: [frame, { ...frame, label: 'Child', x: frame.x + 30, y: 60 }], changeId: mcp.changeId() }
     const look = await mcp.read(id, { what: 'outline' })
     const input = { ...edit, request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: 0 }
