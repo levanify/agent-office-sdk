@@ -47,26 +47,20 @@ export async function compareSheets({ test, judged, half }) {
       ]),
     )
   try {
-    const pages = {},
-      builds = new Map(all)
+    const builds = new Map(all)
     const browsers = new Set()
     const active = () => [...browsers].reduce((sum, browser) => sum + browser.contexts().length, 0)
-    async function open(served, what) {
-      const { page, close } = await served.open(what, { width: 1440, height: 900, sharp: 1 })
+    async function withPage(name, what, inspect) {
+      const { page, close } = await builds.get(name).open(what, { width: 1440, height: 900, sharp: 1 })
       try {
         browsers.add(page.context().browser())
         if (active() > 2) throw Error('R08 has more than two live Chrome contexts')
         const cdp = await page.context().newCDPSession(page)
         await cdp.send('Performance.enable')
-        return { page, cdp, close }
-      } catch (error) {
+        return await inspect({ page, cdp })
+      } finally {
         await close()
-        throw error
       }
-    }
-    for (const [name, served] of builds) {
-      pages[name] = {}
-      for (const what of Object.keys(things)) pages[name][what] = await open(served, what)
     }
     const go = async ({ page, cdp }) => {
       const now = async () =>
@@ -97,15 +91,11 @@ export async function compareSheets({ test, judged, half }) {
         more = half(now) / half(old) - 1
       return { more, worse: z > 3 && more > 0.05 }
     }
-    async function profile(name, what) {
-      const one = await open(builds.get(name), what)
-      try {
+    const profile = (name, what) =>
+      withPage(name, what, async (one) => {
         await go(one)
-        return await samples(one)
-      } finally {
-        await one.close()
-      }
-    }
+        return samples(one)
+      })
     async function samples(one) {
       await one.cdp.send('Profiler.enable')
       await one.cdp.send('Profiler.setSamplingInterval', { interval: 200 })
@@ -127,9 +117,10 @@ export async function compareSheets({ test, judged, half }) {
       return total
     }
     const percent = (n) => `${n >= 0 ? '+' : ''}${(n * 100).toFixed(0)}%`,
-      against = async (name) => {
+      against = async (base, changed) => {
         const found = {}
-        for (const what of Object.keys(things)) found[what] = await compare(pages.ours[what], pages[name][what])
+        for (const what of Object.keys(things))
+          found[what] = await withPage(base, what, (a) => withPage(changed, what, (b) => compare(a, b)))
         return found
       },
       said = (found) =>
@@ -145,18 +136,17 @@ export async function compareSheets({ test, judged, half }) {
         .sort((x, y) => y[1] - x[1])
         .slice(0, 8)
     }
-    const again = await against('same')
+    const again = await against('ours', 'same')
     judged(
       Object.values(again).every((r) => !r.worse),
       `The same version against itself is not called slower: ${said(again)}`,
     )
-    const since = {}
-    for (const what of Object.keys(things)) since[what] = await compare(pages.main[what], pages.ours[what])
+    const since = await against('main', 'ours')
     judged(
       Object.values(since).every((r) => !r.worse),
       `These files are not slower than the main branch: ${said(since)}`,
     )
-    const every = await against('everywhere')
+    const every = await against('ours', 'everywhere')
     judged(
       Object.values(every).every((r) => r.worse),
       `A picture that takes a little longer is noticed in every kind of file: ${said(every)}`,
@@ -166,7 +156,7 @@ export async function compareSheets({ test, judged, half }) {
       cause.some(([name]) => name === 'drawnAgain'),
       `What grew most: ${cause.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`,
     )
-    const only = await against('charts')
+    const only = await against('ours', 'charts')
     judged(
       only.busy.worse && !only.small.worse && !only.large.worse,
       `A chart that is made three times is noticed, and only in the file with charts: ${said(only)}`,
