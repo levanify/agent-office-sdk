@@ -53,7 +53,7 @@ it('U02 U03 pans a Board between distant objects and keeps children aligned afte
     await button('Pan left').click()
     expect(await x.inputValue()).toBe('1000000000000')
     expect(await inspect()).toEqual(before)
-    expect((await agent.read(id)).revision).toBe(1)
+    expect((await agent.read(id))['revision']).toBe(1)
     await choose.selectOption(child)
     await page.getByLabel('Parent frame', { exact: true }).selectOption(parent)
     await until(async () => (await inspect()).find((item) => item.id === child)?.frame, {
