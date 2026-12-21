@@ -9,7 +9,12 @@ it('T13 retries through the public entry point of an offline SDK installation [c
   const folder = await mkdtemp(join(tmpdir(), 'office-action-consumer-'))
   const source = join(folder, 'source')
   const run = async (cwd: string, ...args: readonly string[]) =>
-    (await promisify(execFile)(process.execPath, ['--no-env-file', ...args], { cwd })).stdout
+    (
+      await promisify(execFile)(process.execPath, ['--no-env-file', ...args], {
+        cwd,
+        env: { PATH: process.env['PATH'], HOME: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') },
+      })
+    ).stdout
   try {
     await mkdir(source)
     const core = join(import.meta.dirname, '../../../core')
