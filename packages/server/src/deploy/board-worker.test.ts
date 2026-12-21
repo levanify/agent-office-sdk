@@ -7,7 +7,7 @@ import { boardFrames } from './board-frames.ts'
 import { fileWorkers } from './start-server.ts'
 import { workerService } from './worker-service.ts'
 
-const fonts = new URL('../../../draw/fonts/', import.meta.url)
+const fonts = () => new URL('../../../draw/fonts/', import.meta.url)
 const now = '2026-12-19T00:00:00Z'
 const type = 'board'
 const title = 'Frames'
@@ -15,7 +15,7 @@ const begin = { type, from: { kind: 'empty', title }, now } as const
 
 async function exercise(sockets?: readonly string[]) {
   const errors: unknown[] = []
-  const pool = fileWorkers(fonts, (error) => errors.push(error), {
+  const pool = fileWorkers(fonts(), (error) => errors.push(error), {
     workers: 1,
     boardFrames: true,
     ...(sockets === undefined ? {} : { sockets }),
@@ -45,21 +45,22 @@ async function exercise(sockets?: readonly string[]) {
     if ('refusal' in result) throw new Error(result.refusal.message)
     const of = { name: 'sample', title, type, from: 1, revision: 1, snapshot: file.save(), changes: [] }
     const ask = { what: 'object', place: 'b_2', after: undefined, limit: 1, role: 'viewer' } as const
-    expect(await pool.run('read', { of, ask }, ['one'])).toMatchObject({
-      part: { objects: [{ text: 'Notes', frame: { x: -490, y: 210, parent: 'b_1' } }] },
-    })
+    const actual = await pool.run('read', { of, ask }, ['one'])
     expect(await pool.run('save', { of }, ['one'])).toEqual(of.snapshot)
     expect(
       await pool.run('write', { of, how: { copy: 'full', format: 'office', place: undefined } }, ['one']),
     ).toMatchObject({ refused: 'unsupported' })
     expect(errors).toEqual([])
+    return actual
   } finally {
     await pool.close()
   }
 }
 
 it('V11 uses the opted-in Board provider in a capped file worker [cap:WORK-K2] [cap:BO-01] [cap:BO-02]', async () => {
-  await exercise()
+  expect(await exercise()).toMatchObject({
+    part: { objects: [{ text: 'Notes', frame: { x: -490, y: 210, parent: 'b_1' } }] },
+  })
 }, 60_000)
 it('V11 carries the Board provider choice to a private worker socket [cap:WORK-K2] [cap:BO-01] [cap:BO-02]', async () => {
   const root = await mkdtemp(join(tmpdir(), 'frame-slot-')),
@@ -69,7 +70,9 @@ it('V11 carries the Board provider choice to a private worker socket [cap:WORK-K
     slot.listen(path, done)
   })
   try {
-    await exercise([path])
+    expect(await exercise([path])).toMatchObject({
+      part: { objects: [{ text: 'Notes', frame: { x: -490, y: 210, parent: 'b_1' } }] },
+    })
   } finally {
     await new Promise<void>((done) => {
       slot.close(() => {
@@ -81,10 +84,15 @@ it('V11 carries the Board provider choice to a private worker socket [cap:WORK-K
 }, 60_000)
 it('V11 refuses Board startup in a default file worker [cap:WORK-K2]', async () => {
   const reports: unknown[] = []
-  const pool = fileWorkers(fonts, (error) => reports.push(error), { workers: 1 })
+  const pool = fileWorkers(fonts(), (error) => reports.push(error), { workers: 1 })
   try {
     const [answer] = await Promise.allSettled([pool.run('begin', begin, ['one'])])
     expect(answer).toMatchObject({ status: 'fulfilled', value: { refused: 'unsupported' } })
+    const of = { name: 'sample', title, type, from: 0, revision: 0, snapshot: boardFrames().empty(title), changes: [] }
+    const ask = { what: 'outline', place: undefined, after: undefined, limit: 1, role: 'viewer' } as const
+    const read = { of, ask, boardFrames: true }
+    expect(await pool.run('read', read, ['one'])).toMatchObject({ refused: 'unsupported' })
+    expect(await pool.run('compare', { before: of, after: of }, ['one'])).toMatchObject({ refused: 'unsupported' })
     expect(reports).toEqual([])
   } finally {
     await pool.close()
