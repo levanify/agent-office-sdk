@@ -1,0 +1,11 @@
+{
+  "id": "FN-TREND",
+  "kind": "red",
+  "build": "aebe76d2604d7d19bc872d2180dbdc3ecba52f95",
+  "run": "bun run test packages/sheet/src/calculator/trend-units.test.ts",
+  "fixture": "packages/sheet/src/calculator/trend-units.test.ts",
+  "expected": "Received: 7",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 11\nReceived: 7\n\nExpected precision: 12\nExpected difference: < 0.0000000000005\nReceived difference: 4",
+  "file": "packages/sheet/src/calculator/trend-units.test.ts",
+  "title": "N05 keeps single predictor trends across extreme changes of units [cap:FN-TREND]"
+}
