@@ -1,0 +1,9 @@
+# N15 and GATE-532 · Compare calculated values across engines
+
+Bun 1.5 is the server runtime. Build one browser-compatible bundle from the checked-in calculator fixtures and run the same ordered inputs in each runtime. Record the caller's actual Bun version, the browser-reported product versions and the JavaScriptCore framework build. A Bun process cannot supply a Node observation. Keep a separately launched Node comparison available to check the original N15 target without requiring Node for development, packaging or the product. The protected historical title remains in the test inventory.
+
+The normal development run requires Bun and Chrome and exercises installed optional targets. Compare every bit string and formatted display value in order. Reject a missing or extra trailing answer, any changed value, fewer than 8,001 observations, a failed launch or a failed comparison. Record the count and SHA-256 digest per engine. The digest is for reporting. Compare actual answers directly.
+
+A separate qualification run must report a hold when a requested comparison is absent. Keep Chrome, Firefox, actual Safari, Bun and the original Node comparison explicit. A standalone JavaScriptCore run cannot establish browser coverage. A browser executable on disk is insufficient without a successful run. Preserve the distinction between an unavailable comparison and a tested mismatch. Do not change any reference answers or relax the broader GATE-532 browser, device and host obligations.
+
+Use the same private comparisons in the repository test and the standalone command. Reproduce Bun mislabeled as Node and missing browser evidence on the actual command. Exercise both incomplete and complete result sets with controlled inputs. An unavailable optional application must not trigger installation, changes to Safari settings or a network request.
