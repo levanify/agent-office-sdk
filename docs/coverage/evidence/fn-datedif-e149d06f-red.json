@@ -1,0 +1,11 @@
+{
+  "id": "FN-DATEDIF",
+  "kind": "red",
+  "build": "e149d06f79271954734a27c0d38ea7d14cbc6a39",
+  "run": "bun run test packages/sheet/src/calculator/remaining-days.test.ts",
+  "fixture": "packages/sheet/src/calculator/remaining-days.test.ts",
+  "expected": "Received: 246",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 245\nReceived: 246",
+  "file": "packages/sheet/src/calculator/remaining-days.test.ts",
+  "title": "N05 borrows from the actual February before dropping full years [cap:FN-DATEDIF]"
+}
