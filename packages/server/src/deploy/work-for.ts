@@ -13,11 +13,11 @@ export type Told<T> = { readonly reports: readonly string[] } & (
 const toldOf = (error: unknown): string => (error instanceof Error ? (error.stack ?? error.message) : String(error))
 
 interface WorkerTasks {
-  carryOut<K extends TaskName>(task: {
+  readonly carryOut: <K extends TaskName>(task: {
     readonly name: K
     readonly takes: Tasks[K]['takes']
     readonly boardFrames?: true
-  }): Promise<Tasks[K]['gives'] | Refusal>
+  }) => Promise<Tasks[K]['gives'] | Refusal>
 }
 export function workFor(bench: (report: (error: unknown) => void) => Promise<WorkerTasks>): void {
   const port = parentPort,
