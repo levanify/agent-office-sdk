@@ -6,17 +6,36 @@ import { run } from '../closed/programs.ts'
 import { InvalidRun, nativeResults } from './junit.ts'
 
 export function argumentsFor(files: readonly string[], workers: number, output: string): readonly string[] {
-  if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6) throw new InvalidRun('Choose test files and one to six workers')
-  return ['test', '--no-env-file', '--no-install', '--isolate', '--parallel=' + String(Math.min(files.length, workers)), '--timeout=30000', '--reporter=junit', '--reporter-outfile=' + output, ...files.map((file) => './' + file)]
+  if (files.length === 0 || !Number.isInteger(workers) || workers < 1 || workers > 6)
+    throw new InvalidRun('Choose test files and one to six workers')
+  return [
+    'test',
+    '--no-env-file',
+    '--no-install',
+    '--isolate',
+    '--parallel=' + String(Math.min(files.length, workers)),
+    '--timeout=30000',
+    '--reporter=junit',
+    '--reporter-outfile=' + output,
+    ...files.map((file) => './' + file),
+  ]
 }
 
-const alone = new Set([
-  'access/hostile-files', 'access/slow-patterns', 'access/heavy-work', 'beside-chat/forty-files',
-  'server/large-files', 'server/five-browsers', 'server/bun-executable',
-].map((part) => 'packages/checks/src/' + part + '.test.ts'))
+const alone = new Set(
+  [
+    'access/hostile-files',
+    'access/slow-patterns',
+    'access/heavy-work',
+    'beside-chat/forty-files',
+    'server/large-files',
+    'server/five-browsers',
+    'server/bun-executable',
+  ].map((part) => 'packages/checks/src/' + part + '.test.ts'),
+)
 
 function schedule(file: string) {
   if (alone.has(file)) return 'alone'
+  if (file.startsWith('packages/office-addins/src/')) return 'serial'
   if (/^packages\/checks\/src\/(beside-chat|access|factory|speed)\//.test(file)) return 'serial'
   if (file.startsWith('packages/checks/src/')) return 'integration'
   return 'ordinary'
@@ -37,21 +56,33 @@ function* groupsOf(files: readonly string[], budget: number) {
 
 export async function execute(root: string, files: readonly string[], workers: number, shows: boolean) {
   if (!Number.isInteger(workers) || workers < 1 || workers > 6) throw new InvalidRun('Choose one to six workers')
-  if (files.length === 0 || new Set(files).size !== files.length) throw new InvalidRun('Choose a nonempty set of distinct test files')
-  const folder = await mkdtemp(join(tmpdir(), 'office-test-')), deadline = performance.now() + 240 * 60_000
+  if (files.length === 0 || new Set(files).size !== files.length)
+    throw new InvalidRun('Choose a nonempty set of distinct test files')
+  const folder = await mkdtemp(join(tmpdir(), 'office-test-')),
+    deadline = performance.now() + 240 * 60_000
   const suites: Element[] = []
-  let tests = 0, failures = 0
+  let tests = 0,
+    failures = 0
   try {
     for (const { group, workers: count } of groupsOf(files, workers)) {
       const output = join(folder, String(suites.length) + '.xml')
       const seconds = Math.floor((deadline - performance.now()) / 1000)
       if (seconds <= 0) throw new InvalidRun('Test process timed out')
-      const result = await run(process.execPath, argumentsFor(group, count, output), { in: root, minutes: seconds / 60, shows })
+      const result = await run(process.execPath, argumentsFor(group, count, output), {
+        in: root,
+        minutes: seconds / 60,
+        shows,
+      })
       if (result.tookTooLong) throw new InvalidRun('Test process timed out')
-      const raw = await readFile(output, 'utf8'), report = nativeResults(raw)
+      const raw = await readFile(output, 'utf8'),
+        report = nativeResults(raw)
       const failed = report.tests.filter((one) => one.state !== 'passed').length
       if (result.code !== (failed > 0 ? 1 : 0)) throw new InvalidRun('Process exit disagrees with test report')
-      if (Object.keys(report.inventory).length !== group.length || group.some((path) => !Object.hasOwn(report.inventory, path))) throw new InvalidRun('Different suites ran than requested')
+      if (
+        Object.keys(report.inventory).length !== group.length ||
+        group.some((path) => !Object.hasOwn(report.inventory, path))
+      )
+        throw new InvalidRun('Different suites ran than requested')
       tests += report.tests.length
       failures += failed
       suites.push(...elementsOf(readXml(raw)))
