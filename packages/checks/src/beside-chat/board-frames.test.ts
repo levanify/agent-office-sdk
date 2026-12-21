@@ -36,7 +36,7 @@ it('U02 U03 pans a Board between distant objects and keeps children aligned afte
     const parent = before.find((item) => item.text === 'Root')?.id,
       child = before.find((item) => item.text === 'Notes')?.id,
       far = before.find((item) => item.text === 'Far')?.id
-    if (!parent || !child || !far) throw new Error('Missing frames')
+    if (parent === undefined || child === undefined || far === undefined) throw new Error('Missing frames')
     const { page, problems } = await site.as(boss, '/files/' + id + '?place=' + child)
     const canvas = page.getByRole('region', { name: 'Board canvas' })
     await canvas.or(page.getByText('This file cannot be opened')).first().waitFor()
@@ -119,7 +119,7 @@ it('U01 creates a Board and labels a frame only when the host advertises authori
     await page.getByLabel('Frame label', { exact: true }).fill('Delivery')
     await page.getByRole('button', { name: 'Apply frame', exact: true }).click()
     const id = new URL(page.url()).pathname.split('/').at(-1)
-    if (!id) throw new Error('No Board URL')
+    if (id === undefined || id === '') throw new Error('No Board URL')
     await until(
       async () => listIn(await boss.read(id, { what: 'object' }), 'objects', object).map((item) => item.text),
       ['Delivery'],
