@@ -34,7 +34,8 @@ function open(fixture: FileText) {
   return workbooks.open(done(imported.save()), host)
 }
 
-function blocked(fixture: FileText, part: string) {
+function refusalFor(fixture: FileText) {
+  const messages = new Set<string>()
   const book = open(fixture)
   const write: WorkbookEdit = { edit: 'setCells', at: 'Data!D1', values: [[99]] }
   done(book.edit([write]))
@@ -42,10 +43,13 @@ function blocked(fixture: FileText, part: string) {
     revision = book.revision
   for (const shift of shifts) {
     const tried = book.edit([{ edit: 'setCells', at: 'Data!D1', values: [[7]] }, shift])
-    expect(tried).toMatchObject({ refused: 'unsupported', message: expect.stringContaining(part) })
+    expect(tried).toHaveProperty('refused', 'unsupported')
+    if (isRefusal(tried)) messages.add(tried.message)
     expect(book.revision).toBe(revision)
     expect(done(book.save())).toEqual(before)
   }
+  expect(messages.size).toBe(1)
+  return [...messages][0]
 }
 
 function extension(payload: string): FileText {
@@ -58,19 +62,21 @@ function extension(payload: string): FileText {
 }
 
 it('S05 refuses structural edits when a worksheet extension has no URI of its own [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {
-  for (const attributes of ['', ' uri="' + safe + '"']) {
-    const payload = '<ext><x:watch xmlns:x="urn:watch" ref="Data!A1"' + attributes + '/></ext>'
-    blocked(extension(payload), 'xl/worksheets/sheet2.xml#extLst')
-  }
+  const payload = '<ext><x:watch xmlns:x="urn:watch" ref="Data!A1"/></ext>'
+  expect(refusalFor(extension(payload))).toContain('xl/worksheets/sheet2.xml#extLst')
+})
+
+it('S05 refuses a shift when only a nested element has a recognized URI [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {
+  const payload = '<ext><x:watch xmlns:x="urn:watch" ref="Data!A1" uri="' + safe + '"/></ext>'
+  expect(refusalFor(extension(payload))).toContain('xl/worksheets/sheet2.xml#extLst')
 })
 
 it('S05 names unrecognized worksheet extensions and form controls when refusing shifts [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {
-  blocked(
-    extension('<ext uri="urn:watch"><x:watch xmlns:x="urn:watch" ref="Data!A1"/></ext>'),
+  expect(refusalFor(extension('<ext uri="urn:watch"><x:watch xmlns:x="urn:watch" ref="Data!A1"/></ext>'))).toContain(
     'xl/worksheets/sheet2.xml#urn:watch',
   )
-  blocked(
-    {
+  expect(
+    refusalFor({
       sheets: [
         { name: 'Data', rows },
         {
@@ -84,9 +90,8 @@ it('S05 names unrecognized worksheet extensions and form controls when refusing 
         'xl/ctrlProps/ctrlProp1.xml':
           '<formControlPr xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main" objectType="Button"/>',
       },
-    },
-    'xl/worksheets/sheet2.xml#controls',
-  )
+    }),
+  ).toContain('xl/worksheets/sheet2.xml#controls')
 })
 
 it('S05 keeps rows, columns, individual cells and moved cells intact around slicers, pivots and newer charts [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {
@@ -95,8 +100,8 @@ it('S05 keeps rows, columns, individual cells and moved cells intact around slic
   const slicer = 'xl/slicers/slicer1.xml',
     pivot = 'xl/pivotTables/pivotTable1.xml',
     chart = 'xl/charts/chartEx1.xml'
-  blocked(
-    {
+  expect(
+    refusalFor({
       sheets: [
         data,
         {
@@ -106,11 +111,10 @@ it('S05 keeps rows, columns, individual cells and moved cells intact around slic
         },
       ],
       parts: { [slicer]: '<slicers xmlns="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"/>' },
-    },
-    slicer,
-  )
-  blocked(
-    {
+    }),
+  ).toContain(slicer)
+  expect(
+    refusalFor({
       sheets: [
         data,
         {
@@ -123,12 +127,11 @@ it('S05 keeps rows, columns, individual cells and moved cells intact around slic
         [pivot]:
           '<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="Sales" cacheId="1"><location ref="A1:C3" firstHeaderRow="1" firstDataRow="1" firstDataCol="1"/></pivotTableDefinition>',
       },
-    },
-    pivot,
-  )
+    }),
+  ).toContain(pivot)
   const drawing = 'xl/drawings/drawing1.xml'
-  blocked(
-    {
+  expect(
+    refusalFor({
       sheets: [
         data,
         { ...report, after: '<drawing r:id="d"/>', relations: related('d', 'drawing', '../drawings/drawing1.xml') },
@@ -140,9 +143,8 @@ it('S05 keeps rows, columns, individual cells and moved cells intact around slic
           '<Relationship Id="c" Type="http://schemas.microsoft.com/office/2014/relationships/chartEx" Target="../charts/chartEx1.xml"/>',
         [chart]: '<cx:chartSpace xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex"/>',
       },
-    },
-    chart,
-  )
+    }),
+  ).toContain(chart)
 })
 
 it('S05 still shifts a workbook with a recognized extension and list whitespace [cap:CMD-SPREADSHEET-INSERT-ROWS]', () => {
