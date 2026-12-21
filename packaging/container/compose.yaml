@@ -1,8 +1,25 @@
 name: office-server
+x-offline: &offline
+  image: office-server:0.1.0
+  network_mode: none
+x-slot: &slot
+  <<: *offline
+  command: ["bun", "--no-env-file", "--no-install", "node_modules/@office/server/dist/deploy/worker-slot.js"]
+  restart: unless-stopped
+  mem_limit: 2048m
+  memswap_limit: 2048m
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  healthcheck:
+    test: ["CMD-SHELL", "test -S /worker/work"]
+    interval: 2s
+    timeout: 3s
+    retries: 10
 x-office: &office
   depends_on:
     database: { condition: service_healthy }
-  environment:
+  environment: &office-environment
     OFFICE_ADDRESS: ${OFFICE_ADDRESS:-http://localhost:${OFFICE_PORT:-4100}}
     OFFICE_DATABASE: postgres://office_owner@database:5432/office
     OFFICE_DATABASE_PASSWORD_FILE: /secrets/database-password
@@ -13,10 +30,9 @@ x-office: &office
   cap_drop: ["ALL"]
 services:
   secrets:
-    image: office-server:0.1.0
+    <<: *offline
     command: ["bun", "--no-env-file", "--no-install", "server/make-secrets.js"]
     healthcheck: { disable: true }
-    network_mode: none
     volumes: ["secrets:/secrets"]
   database:
     image: postgres:16
@@ -33,12 +49,25 @@ services:
       interval: 2s
       timeout: 3s
       retries: 60
+  first:
+    <<: *slot
+    volumes: ["first:/worker"]
+  second:
+    <<: *slot
+    volumes: ["second:/worker"]
   server:
     <<: *office
+    depends_on:
+      database: { condition: service_healthy }
+      first: { condition: service_healthy }
+      second: { condition: service_healthy }
+    environment:
+      <<: *office-environment
+      OFFICE_ISOLATED_WORKERS: required
     image: office-server:0.1.0
     restart: unless-stopped
     ports: ["${OFFICE_LISTEN:-127.0.0.1}:${OFFICE_PORT:-4100}:4100"]
-    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro"]
+    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "first:/workers/first:ro", "second:/workers/second:ro"]
   tools:
     <<: *office
     image: office-tools:0.1.0
@@ -46,6 +75,8 @@ services:
     tmpfs: ["/var/lib/postgresql/data"]
     volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./backups:/backups"]
 volumes:
+  first:
+  second:
   database:
   files:
   record:

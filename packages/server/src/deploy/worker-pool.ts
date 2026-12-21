@@ -12,13 +12,14 @@ export interface PoolOptions {
   readonly gives?: unknown
   readonly report: (error: unknown) => void
   readonly workers?: number
+  readonly sockets?: readonly string[]
   readonly seconds?: number
   readonly secondsToStart?: number
   readonly megabytes?: number
   readonly mayWait?: number
 }
 interface Limits { readonly seconds: number; readonly secondsToStart: number; readonly megabytes: number; readonly report: (error: unknown) => void }
-type Ended<T> = Told<T> | { readonly kind: 'stopped'; readonly by: 'time' | 'memory' | 'closing' } | { readonly kind: 'died'; readonly error: unknown } | { readonly kind: 'starting' }
+type Ended<T> = Told<T> | { readonly kind: 'stopped'; readonly by: 'time' | 'memory' | 'closing' } | { readonly kind: 'died'; readonly error: unknown } | { readonly kind: 'starting' | 'unavailable' }
 const triesToStart = 10
 
 class Hand {
@@ -30,16 +31,18 @@ class Hand {
   #isGone = false
   #lastPaper = ''
   #waitedToStart = 0
-  constructor({ entry, gives }: PoolOptions, limits: Limits) {
+  readonly socket: string | undefined
+  constructor({ entry, gives }: PoolOptions, limits: Limits, socket: string | undefined) {
+    this.socket = socket
     this.#limits = limits
-    this.#worker = fork(new URL('./worker-process.ts', import.meta.url), [], {
+    this.#worker = fork(socket === undefined ? new URL('./worker-process.ts', import.meta.url) : new URL('./worker-bridge.ts', import.meta.url), [], {
       execArgv: ['--no-env-file', '--no-install'], serialization: 'advanced', env: { BUN_BE_BUN: '1', BUN_JSC_useFTLJIT: 'false' }, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
     })
     this.#worker.unref()
     this.#worker.on('error', (error) => { this.#over({ kind: 'died', error }) })
     this.#exited = new Promise((done) => {
       this.#worker.once('close', (code) => {
-        this.#over(code === 78 ? { kind: 'stopped', by: 'memory' } : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) })
+        this.#over(code === 79 && socket !== undefined ? { kind: 'unavailable' } : code === 78 ? { kind: 'stopped', by: 'memory' } : { kind: 'died', error: new Error('A worker ended by itself with ' + String(code)) })
         done()
       })
     })
@@ -47,7 +50,7 @@ class Hand {
     this.#worker.once('message', (its: Ready) => { resolve(its) })
     this.#end = resolve
     this.#ready = promise
-    this.#worker.send({ entry: entry.href, gives, megabytes: limits.megabytes })
+    this.#worker.send(socket === undefined ? { entry: entry.href, gives, megabytes: limits.megabytes } : { socket })
   }
   get isGone(): boolean { return this.#isGone }
   get lastPaper(): string { return this.#lastPaper }
@@ -98,7 +101,9 @@ export class WorkerPool implements Workshop {
   #entry: Promise<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
-    this.#options = options
+    const sockets = options.sockets
+    if (sockets !== undefined && (sockets.length === 0 || sockets.length !== (options.workers ?? limits.atOnce.workers) || new Set(sockets).size !== sockets.length || sockets.some((path) => !path.startsWith('/')))) throw new Error('Use one private socket per worker')
+    this.#options = sockets === undefined ? options : { ...options, sockets: [...sockets] }
     this.#line = new FairLine(sharesOf(options.workers ?? limits.atOnce.workers, limits.shareOfWorkers))
     this.#limits = { seconds, secondsToStart, megabytes, report }
   }
@@ -111,7 +116,7 @@ export class WorkerPool implements Workshop {
     try { return await this.#carryOut(name, takes, paper, this.#limits) } finally { done() }
   }
   async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, secondsToStart, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
-    this.#entry ??= workerEntry(this.#options.entry)
+    this.#entry ??= this.#options.sockets === undefined ? workerEntry(this.#options.entry) : Promise.resolve({ file: this.#options.entry })
     const { file } = await this.#entry
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
     const hand = this.#pick(paper, file)
@@ -132,6 +137,7 @@ export class WorkerPool implements Workshop {
       case 'refused': return refuse(ended.refused, ended.message)
       case 'failed': throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
       case 'died': throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
+      case 'unavailable': return refuse('again', 'An isolated file worker is unavailable. Try again in a minute')
       case 'starting': report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`)); return refuse('again', 'This server is very busy at the moment. Try again in a minute')
       case 'stopped': return ended.by === 'closing' ? refuse('again', 'This server is stopping. Try again in a minute') : ended.by === 'time' ? refuse('took_too_long', `This took longer than ${seconds} seconds, so we stopped, and nothing was changed. The server may be busy at the moment. Try again. If this happens again, split the file into smaller ones`) : refuse('too_large', `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, and try again`)
     }
@@ -145,6 +151,10 @@ export class WorkerPool implements Workshop {
   #pick(paper: string, entry: URL): Hand {
     const ready = this.#idle.splice(0).filter((h) => !h.isGone), at = Math.max(0, ready.findIndex((h) => paper !== '' && h.lastPaper === paper)), [hand] = ready.splice(at, 1)
     this.#idle.push(...ready)
-    return hand ?? new Hand({ ...this.#options, entry }, this.#limits)
+    if (hand !== undefined) return hand
+    const sockets = this.#options.sockets, used = new Set([...this.#busy].map((item) => item.socket))
+    const socket = sockets?.find((path) => !used.has(path))
+    if (sockets !== undefined && socket === undefined) throw new Error('No isolated worker available for this turn')
+    return new Hand({ ...this.#options, entry }, this.#limits, socket)
   }
 }
