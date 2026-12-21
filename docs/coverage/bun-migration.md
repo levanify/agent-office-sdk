@@ -204,3 +204,15 @@ An independent consumer imported all 12 archives without Node or pnpm. The workb
 Compile the production entry, settings and startup code into an executable with the pinned Bun build on the image's target architecture. Keep the installed SDK, migrations, public licence key, app assets, fonts, native libraries and file workers relative to the staged installation. The executable must run from an unrelated directory without reading a local environment file, bunfig or tsconfig. Resolve its external packages from the build's installed modules. Never copy private settings, tests, source fixtures or credentials into the image. Preserve the existing non-root user, secure worker environment, HTTP, liveness, shutdown, backup and restore contracts.
 
 Exercise an actual native executable, use a real isolated worker to begin a spreadsheet with no runtime in PATH, and check the executable and worker do not read the caller's environment file. A missing entry or unresolved dependency must stop the build. Run this check in CI. Verify the compiled image and repeat the offline restore independently before cutover. A hosted CI pass and AMD64 verification require separate evidence.
+
+### Compiled distribution verification at 9c3aa360
+
+The complete check passed all six stages in 47 minutes 48 seconds. The 33 groups reported 8,055 passes across 941 files, including all 8,002 original cases. Peak sampled process-tree RSS was 3,444 MiB. The expanded check reported 1,492 entries on hold and zero structural errors. All 12 SDK archives were exercised separately. The compiled Linux ARM64 test bundle passed the 21 installation and restore checks. Its SHA-256 was ff0dd30410a20c7e252bf020dfcc70f0def8f9984c879af13f56963357937f5b. This run predates the upload case below.
+
+The non-root Linux image has no writable delegated memory cgroup. A separate 128 MiB container limit stopped a bounded allocation with exit 137. That limit covers the entire container. A data segment limit allowed a spreadsheet at 512 and 2,048 MiB but interrupted font setup at 256 MiB and broke startup at smaller budgets. Keep the per-worker kernel limit gate open.
+
+### V01 and WORK-H4 — upload timing
+
+A user or agent may send a body over a slow connection within the existing 600-second request budget. The 75-second wait between requests must not terminate a current upload. Retain the 20-second header setting, request size checks, access checks, client cancellation and bounded cleanup. Accept all bytes in order exactly once. If the upload deadline expires, terminate body consumption and close the request without accepting incomplete content. Preserve ordinary responses and live lines.
+
+Using an ephemeral local listener, send 13 bytes in three parts 42 seconds apart. Verify the complete body and HTTP 200. At 3d47d81c the response arrived after 84 seconds. At 9c3aa360 the listener aborted at 76 seconds with no response. Separately verify an incomplete header, a completed upload and an upload extending beyond 600 seconds against the actual clock. Keep these timing observations independent of the complete development run.
