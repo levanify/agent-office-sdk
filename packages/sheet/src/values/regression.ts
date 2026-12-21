@@ -155,12 +155,11 @@ export function fitLine(ys: Numbers, variables: readonly Numbers[], through: 'an
     interceptError: Math.sqrt(noise * (1 / ys.length + spreadOf(middles))),
   }
 }
+const leastNormal = Number.MIN_VALUE / Number.EPSILON
 function predictionUnit(sample: Numbers): number {
   const largest = sample.reduce((size, value) => Math.max(size, Math.abs(value)), 0)
   const square = largest * largest
-  return largest > 0 && (!Number.isFinite(square * sample.length) || square < Number.MIN_VALUE / Number.EPSILON)
-    ? largest
-    : 1
+  return largest > 0 && (!Number.isFinite(square * sample.length) || square < leastNormal) ? largest : 1
 }
 export function valuesOnLine(
   known: Block,
@@ -184,8 +183,16 @@ export function valuesOnLine(
   const unitY = predictionUnit(ys)
   const variables = unitX === 1 ? points.variables : points.variables.map((xs) => xs.map((x) => x / unitX))
   const { slopes, intercept } = fitLine(unitY === 1 ? ys : ys.map((y) => y / unitY), variables, through)
-  const results = (fresh[0] ?? []).map((_, i) =>
-    shape.show(unitY * slopes.reduce((sum, m, v) => sum + m * ((fresh[v]?.[i] ?? 0) / unitX), intercept)),
-  )
+  const results = (fresh[0] ?? []).map((x, i) => {
+    if (unitX !== 1) {
+      const slope = slopes[0] ?? 0,
+        position = x / unitX
+      if (slope === 0) return shape.show(unitY * intercept)
+      if (!Number.isFinite(position) || (x !== 0 && Math.abs(position) < leastNormal))
+        return shape.show(unitY * intercept + slope * (unitY / unitX) * x)
+      return shape.show(unitY * (intercept + slope * position))
+    }
+    return shape.show(unitY * slopes.reduce((sum, m, v) => sum + m * (fresh[v]?.[i] ?? 0), intercept))
+  })
   return new Block(layout === 'across' ? 1 : at.rows, layout === 'down' ? 1 : at.columns, results)
 }
