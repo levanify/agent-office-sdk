@@ -58,3 +58,16 @@ The first histogram correction exposed a difference at testRVA.xls row 51 and le
 When a criteria heading is blank or does not name a database field, a worksheet formula can select records directly. Support comparisons over individual cell references, literal values and arithmetic. Use the written references for the first record. For each following record advance relative rows by one and leave fixed rows unchanged. Only a true result selects a record. Keep matching a known field against the criterion value, even when a formula produced it.
 
 Verify Apache POI DGet.xls row 46, where the first comparison sees the column heading and the second sees the first numeric entry. Exercise a moving reference outside the table and a fixed threshold. Edit a shifted precedent even when the visible criteria cell stays false, change the threshold, replace the comparison and remove its old inputs. Check mixed criteria and errors. Preserve #VALUE! for unmatched headings with literal values. References that the converter replaced with #NAME? cannot be recovered from a comparison.
+
+## N05 focused replay at 210d76f7
+
+The 30 focused calculation and reader test files passed 930 cases. Changed-source lint and the structural evidence check passed. All 97 saved literal YD probes matched the engine. The unchanged protected Mac Roman comparison matched 15,753 of 15,756 calls across 253 functions. FN-DATEDIF now agrees with the saved answer. FN-XIRR, FN-TREND and FN-CONCAT still disagree for the reasons above.
+
+The targeted public replay used the original Excel caches, the converted input packages and the existing comparison rules. Of 68 compared cells in testRVA.xls, none had an unexplained difference. Of 163 compared cells in DGet.xls, four had unexplained differences.
+
+| FN-DGET row | Observation | Evidence needed |
+| --- | --- | --- |
+| 41 | The double tilde in the exact criterion matches a single literal tilde. The saved Excel result is #VALUE! and the fixture flags a legacy Excel bug. | Check the exact criterion against literal single and double tildes in a native database grid before changing wildcard semantics. |
+| 47–49 | The original binary formula tokens reference the names glasses, age and size. The converted package has no defined names and has #NAME? in each criterion instead. | Exercise named criteria with the original expressions preserved. The direct comparison support covers individual cell references and arithmetic. It cannot infer missing names or evaluate arbitrary formulas. |
+
+This replay covers two workbooks. The broader public comparison, including its 227 insufficient-sample holds, and the remaining release checks stay open.
