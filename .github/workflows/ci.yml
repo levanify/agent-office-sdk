@@ -29,6 +29,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check:types
       - run: bun run check:lint
+      - run: bun run check:format
       - run: bun --no-env-file --no-install packages/checks/run/rules.mjs
       - run: bun --no-env-file --no-install packages/checks/run/capabilities.mjs
       - run: bun --no-env-file --no-install packages/checks/factory/expanded.ts
@@ -41,6 +42,12 @@ jobs:
           packages/checks/src/server/bun-executable.test.ts
           packages/checks/src/server/isolated-workers.test.ts
           packages/checks/src/factory/runtime-ci.test.ts
+          packages/checks/src/factory/native-diagnostics.test.ts
+          packages/checks/src/factory/runtime-environment.test.ts
+          packages/checks/src/factory/runtime-schedule.test.ts
+          packages/checks/src/factory/resource-limits.test.ts
+          packages/checks/src/factory/own-rules.test.ts
+          packages/checks/src/factory/lint-batches.test.ts
           packages/checks/src/factory/fixture-collection.test.ts
           packages/checks/src/factory/registered-builders.test.ts
           packages/checks/src/factory/history-proof.test.ts

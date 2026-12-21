@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { run } from '../../factory/closed/programs.ts'
 import { ourRepository } from './small-repository.ts'
 
-it('M04 keeps workspace environment files out of all seven check stages and removes temporary reports', async () => {
+it('M04 keeps workspace environment files out of all six check stages and removes temporary reports', async () => {
   const root = await mkdtemp(join(tmpdir(), 'office-variables-'))
   const env = {
     PATH: dirname(process.execPath),

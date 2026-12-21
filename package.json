@@ -13,6 +13,8 @@
     "check": "bun --no-env-file --no-install packages/checks/run/check.mjs",
     "check:types": "bun --no-env-file --no-install packages/checks/run/types.mjs",
     "check:lint": "bun --no-env-file --no-install packages/checks/run/lint.mjs",
+    "check:format": "bun --no-env-file --no-install packages/checks/run/format.mjs",
+    "format": "bun --no-env-file --no-install packages/checks/run/format.mjs --write",
     "check:files": "bun --no-env-file --no-install packages/checks/run/files.mjs",
     "test": "bun --no-env-file --no-install packages/checks/factory/runtime/tests.ts",
     "drive": "bun --no-env-file --no-install packages/checks/run/drive.mjs",
