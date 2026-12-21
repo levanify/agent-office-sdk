@@ -7,16 +7,21 @@ const revision = z.strictObject({
   prior: digest,
   current: digest,
 })
+const editRevision = revision.extend({ id: z.string().startsWith('CMD-'), field: z.literal('inputs') })
+const parse = <T extends z.ZodType>(schema: T, value: unknown): z.output<T> =>
+  typeof value === 'string' ? schema.parse(JSON.parse(value)) : schema.parse(value)
 type Specification = z.infer<typeof specification>
-export function evolve(initial: readonly Specification[], changes: unknown): Specification[] {
+export function evolve(initial: readonly Specification[], changes: unknown, edits: unknown = []): Specification[] {
   const entries = new Map(initial.map((row) => [row.id, row]))
-  const list = z.array(revision)
-  const revisions = typeof changes === 'string' ? list.parse(JSON.parse(changes)) : list.parse(changes)
+  const revisions = [
+    ...parse(z.array(revision), changes).map((change) => ({ ...change, family: 'Lifecycle' })),
+    ...parse(z.array(editRevision), edits).map((change) => ({ ...change, family: 'Command' })),
+  ]
   const seen = new Set<string>()
   if (entries.size !== initial.length) throw Error('Duplicate source specification')
-  for (const { id, field, prior, current } of revisions) {
+  for (const { id, field, prior, current, family } of revisions) {
     const row = entries.get(id)
-    if (row?.family !== 'Lifecycle' || !row[field].endsWith(' under schema ' + prior))
+    if (row?.family !== family || !row[field].endsWith(' under schema ' + prior))
       throw Error(id + ' review the previous ' + field + ' contract before revising it')
     const prefix = id + ' ' + field + ' '
     seen.add(prefix + prior)
