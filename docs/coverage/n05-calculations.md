@@ -44,3 +44,7 @@ Rows matching a criterion contribute to DGET only when the selected result field
 A logical criterion compares with logical values. Text such as FALSE or =TRUE must not select a Boolean. Ignore an unused criteria column only if its cells below the heading are physically blank. A formula yielding empty text is a real condition. It selects text values, including empty text, without matching a blank or numeric zero. A lone equals sign selects a physical blank. Spreadsheet errors in the criteria grid compare by error type.
 
 Match a numeric criteria heading to a database heading by value, including numeric headings supplied as text. Numeric result fields still designate one-based column positions. Reject an unmatched heading or an error used as a heading for a populated condition. The Apache POI DGet.xls controls include rows 18, 52, 68–86 and 93–104. Keep criteria rows as alternatives and conditions on the same row conjunctive.
+
+## FN-DGET · literal error precedents in converted worksheets
+
+When a converted error cell contains a value and a normal, empty formula element, read the spreadsheet error as a typed value. A shared follower with empty formula text must still use its master. Preserve real expressions, arrays and data tables. Recalculate a DGET dependent on the imported table from its inputs, even if a different row contains a literal error. Recheck after a criterion change and an XLSX reopen. In a disposable copy of the converted DGet.xls fixture, removing only empty formula elements on error cells eliminated all 44 stale DGET results.
