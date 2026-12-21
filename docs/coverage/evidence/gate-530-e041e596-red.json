@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "e041e59630ed67ef6b8a7a5bdf6102307ed348b8",
+  "run": "bun run test --workers=1 packages/sheet/src/layout/upcoming-chart.test.ts",
+  "fixture": "packages/sheet/src/layout/upcoming-chart.test.ts",
+  "expected": "-   \"g_3\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"g_1\",\n    \"g_3\",\n    \"g_2\",\n-   \"g_3\",\n  ]\n\n- Expected  - 1\n+ Received  + 0",
+  "file": "packages/sheet/src/layout/upcoming-chart.test.ts",
+  "title": "R03 scrolling consumes one prepared chart and rebuilds displaced, edited and resized charts [cap:GATE-530]"
+}
