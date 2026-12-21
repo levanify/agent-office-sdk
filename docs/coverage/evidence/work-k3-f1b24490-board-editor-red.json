@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K3",
+  "kind": "red",
+  "build": "f1b24490c7b134cb4dc964e722413bb9d555d101",
+  "run": "bun run test --workers 1 packages/checks/src/beside-chat/board-mount.test.ts",
+  "fixture": "packages/checks/src/beside-chat/board-mount.test.ts",
+  "file": "packages/checks/src/beside-chat/board-mount.test.ts",
+  "title": "U07 keeps two embedded Board cameras and selections independent with only frame creation announced [cap:WORK-K3] [cap:WORK-K2] [cap:BO-01]",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0"
+}

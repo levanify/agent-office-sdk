@@ -223,3 +223,42 @@ whether to install Board support and announce any of its operations.
 Never infer server support from the browser's editor registration.
 The same OfficeProvider cannot switch between registration modes with
 open files. Keep the original public consumer comparison intact.
+
+## Focused worker and editor verification
+
+On `f1b24490`, 14 tests across nine files exercised server startup,
+provider discovery, HTTP and MCP reads and edits, denied worker tasks,
+capped processes, sockets, retries and isolation. The server type check
+and the worker lint checks passed. Startup and browser runs used private
+local PostgreSQL databases that were removed after each trial.
+
+On `432e2b4e`, selecting a Board found no editor and the announced host
+had no Board creation item. On `f1b24490`, the [embedded workspace case](evidence/work-k3-f1b24490-board-editor-red.json)
+also failed to find the saved Board. The initial editor passed the
+workspace checks but failed the public React consumer comparison and
+the [default registration case](evidence/work-k2-cf23d786-board-editor-red.json).
+The new workspace prop separates the registered editors and keeps the
+Office-only public connection intact. With Board support enabled, use
+`<OfficeWorkspace boardFrames />` inside an OfficeProvider. Use a separate
+provider for each editor configuration. The public description is read
+without cookies, bearer tokens or connection headers.
+
+On `bcadcc48`, all 95 cases across 22 files passed. The 11 browser and
+build cases covered the new workflows, the Bun chat build and the
+existing embedded workspace suite. They included a viewer opening at
+a frame, live MCP changes, parent motion, reparenting, locking, undo,
+redo, a distant selection, save and reload, two independent cameras
+and a host announcing addFrame alone. The other 84 cases covered
+workspace registration, live connections and the unchanged published
+React consumer comparison. Browser and server type checks, focused
+lint, formatting and declaration emission passed.
+
+WORK-K2, WORK-K3, BO-01 and BO-02 remain partial. Only the five listed
+frame operations are available on an opted-in server. Camera state
+belongs to the current editor instance. Browser tests use local chat
+embedding and real artifact operations without calling a hosted model.
+They do not verify model-mediated editing, installed SDK archives or
+a release performance budget. Other Board operations, broader plugin
+registration, RT-01 and PD-01 need separate work. The coordinator owns
+combined checks and contract review. All existing Office, native and
+owner holds still apply.
