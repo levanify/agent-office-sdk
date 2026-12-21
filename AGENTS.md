@@ -66,6 +66,7 @@ Read [the expanded standard](docs/coverage/standard.md) before adding behavior. 
 
 | Rule | Enforced by |
 | --- | --- |
+| Keep the 241 original IDs and 210 active roadmap features distinct from the 196 deferred rows. | [V1 scope](docs/coverage/v1.md), `expanded/v1.ts`, `v1-scope.test.ts` |
 | A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
 | Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
 | Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
