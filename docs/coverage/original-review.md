@@ -11,3 +11,7 @@ C02 requires an earlier client to read an extended reply with extra fields, new 
 ## G01 folder lifecycle
 
 A workspace editor may create a path through level ten. Reject an eleventh level, a slash, an empty name, duplicate identifiers, a cycle or another sibling with the same NFC case-folded name without losing or duplicating any entry. A create that finds the same normalized folder must reuse the ID. Nested move and rename preserve identity. Only an empty folder may be removed. Undo restores the folder to its parent. Verify the same workspace through an agent, MCP and HTTP and refuse a different tenant. Use the real store with a fresh read after changes.
+
+## T06 delegated access
+
+A viewer's agent and a read-only connection for an editor can inspect a permitted spreadsheet. Neither may write it. An editor's agent may write only while its person remains authorized. Recheck authorization on a fresh save based on an earlier read, even after a successful edit in the same conversation. On removal of access, a private target must no longer be readable. Check content and revision through the owner and require the same behavior over direct actions, HTTP and MCP. Use only disposable test organizations.
