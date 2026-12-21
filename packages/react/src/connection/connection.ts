@@ -1,9 +1,10 @@
+import type { FileKind } from '@office/core'
 import { screenAt } from './addresses.ts'
 import { Lifetime, type Kept } from '@office/draw/editor'
 import { Calls, type InputOf } from './calls.ts'
 import type { Door } from './door.ts'
 import { Failure, report } from './failure.ts'
-import { Library, outcomeOf, type Outcome } from './library.ts'
+import { Library, type Extension, outcomeOf, type Outcome } from './library.ts'
 import type { Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { Papers } from './papers.ts'
@@ -51,12 +52,53 @@ const lookAgainAfter = 120_000
 const whileAgentDecides = 3_000
 const beforeGoing = 1_500
 
-export class Connection {
+export class Connection<E extends Extension = never> {
+  static forWorkspace<T extends Extension>(connection: Connection<T>) {
+    return {
+      calls: connection.calls,
+      wire: connection.wire,
+      pages: connection.pages,
+      session: connection.session,
+      papers: connection.papers,
+      people: connection.people,
+      planAndUse: connection.planAndUse,
+      keys: connection.keys,
+      invites: connection.invites,
+      signingKeys: connection.signingKeys,
+      ownerless: connection.ownerless,
+      ways: connection.ways,
+      sources: connection.sources,
+      access: connection.access,
+      approvals: connection.approvals,
+      toApprove: connection.toApprove,
+      sayings: connection.sayings,
+      leaving: connection.leaving,
+      kept: connection.kept,
+      file: connection.file,
+      again: connection.again,
+      finished: connection.finished,
+      leave: connection.leave,
+      stay: connection.stay,
+      leaveAnyway: connection.leaveAnyway,
+      revisionOf: connection.revisionOf,
+      forgetKept: connection.forgetKept,
+      say: connection.say,
+      follow: connection.follow,
+      takeBack: connection.takeBack,
+      toReview: connection.toReview,
+      answered: connection.answered,
+      share: connection.share,
+      decide: connection.decide,
+      signOut: connection.signOut,
+      library: Library.forWorkspace(connection.library),
+      prepare: connection.#files.prepare,
+    }
+  }
   readonly calls: Calls
   readonly wire: Wire
   readonly pages: PersonPages
   readonly session: Session
-  readonly library: Library
+  readonly library: Library<E>
   readonly papers: Papers
   readonly people: Resource<People>
   readonly planAndUse: Resource<PlanAndUse>
@@ -74,20 +116,20 @@ export class Connection {
   readonly kept: Store<ReadonlyMap<string, readonly Kept[]>>
   readonly #scope = new Scope()
   readonly #office: Office
-  readonly #files: OpenFiles
-  readonly file: OpenFiles['file']
-  readonly arrive: OpenFiles['arrive']
-  readonly offered: OpenFiles['offered']
-  readonly again: OpenFiles['again']
-  readonly prepare: OpenFiles['prepare']
-  readonly handOver: OpenFiles['handOver']
-  readonly finished: OpenFiles['finished']
-  readonly leave: OpenFiles['leave']
-  readonly stay: OpenFiles['stay']
-  readonly leaveAnyway: OpenFiles['leaveAnyway']
-  readonly revisionOf: OpenFiles['revisionOf']
-  readonly isUnsaved: OpenFiles['isUnsaved']
-  readonly forgetKept: OpenFiles['forgetKept']
+  readonly #files: OpenFiles<E>
+  readonly file: OpenFiles<E>['file']
+  readonly arrive: OpenFiles<E>['arrive']
+  readonly offered: OpenFiles<E>['offered']
+  readonly again: OpenFiles<E>['again']
+  readonly prepare: (kind: FileKind | E) => void
+  readonly handOver: OpenFiles<E>['handOver']
+  readonly finished: OpenFiles<E>['finished']
+  readonly leave: OpenFiles<E>['leave']
+  readonly stay: OpenFiles<E>['stay']
+  readonly leaveAnyway: OpenFiles<E>['leaveAnyway']
+  readonly revisionOf: OpenFiles<E>['revisionOf']
+  readonly isUnsaved: OpenFiles<E>['isUnsaved']
+  readonly forgetKept: OpenFiles<E>['forgetKept']
   readonly #life = new Lifetime()
   readonly #line: LibraryLine
   #said = 0
@@ -96,7 +138,12 @@ export class Connection {
   #watching: Lifetime | undefined
   #going: (() => void) | undefined
 
-  constructor(office: Office, door: Door, openersFor: (wire: Wire) => Openers) {
+  constructor(
+    office: Office,
+    door: Door,
+    openersFor: (wire: Wire) => Openers<NoInfer<E>>,
+    additional: readonly E[] = [],
+  ) {
     this.#office = office
     this.calls = new Calls(door, this.#life, (why) => {
       this.#signedOut(why)
@@ -115,7 +162,7 @@ export class Connection {
     this.sayings = this.#scope.store<readonly Saying[]>([])
     this.leaving = this.#scope.store<readonly Leaving[]>([])
     this.kept = this.#scope.store<ReadonlyMap<string, readonly Kept[]>>(new Map())
-    this.library = new Library(this.wire, this.#scope)
+    this.library = new Library(this.wire, this.#scope, additional)
     this.papers = new Papers(this.wire, this.#scope)
     this.#line = new LibraryLine(door, this.pages.ticket, (workspaces) => {
       this.#freshen(workspaces)
@@ -133,12 +180,18 @@ export class Connection {
       Promise.all(ids.split(' ').map(this.pages.approval)),
     )
 
-    this.#files = new OpenFiles(office, openers, this, {
-      watching: () => this.#watching !== undefined,
-      openedBy: (me) => {
-        this.#whose ??= keyOf(me)
+    this.#files = new OpenFiles(
+      office,
+      openers,
+      this,
+      {
+        watching: () => this.#watching !== undefined,
+        openedBy: (me) => {
+          this.#whose ??= keyOf(me)
+        },
       },
-    })
+      additional,
+    )
     this.file = this.#files.file
     this.arrive = this.#files.arrive
     this.offered = this.#files.offered

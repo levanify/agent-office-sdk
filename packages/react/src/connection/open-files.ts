@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
-import { artifactKinds, type ArtifactKind, type FileKind, type PersonHere } from '@office/core'
+import { fileKinds, type ArtifactKind, type FileKind, type PersonHere } from '@office/core'
 import { Lifetime, type Kept } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { Failure, failureFrom, report } from './failure.ts'
 import type { WorkHost } from './file-connection.ts'
 import type { Connection } from './connection.ts'
-import { outcomeOf } from './library.ts'
+import { outcomeOf, type Extension } from './library.ts'
 import type { Office } from './office.ts'
 import type { Me } from './person-pages.ts'
 import type { Wire, Snapshot } from './wire.ts'
 import { isSaved, standing, type Finished } from './standing.ts'
 import { Store } from './store.ts'
 
-export interface OpenParts {
+export interface OpenParts<E extends Extension = Extension> {
   readonly wire: Wire
   readonly id: string
-  readonly kind: ArtifactKind
+  readonly kind: FileKind | E
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
@@ -31,20 +31,19 @@ export interface OpenParts {
   readonly stopped: () => void
   readonly kept: readonly Kept[]
 }
-export interface Opened {
-  readonly host: WorkHost<HasMargin>
+export interface Opened<E extends Extension = Extension> {
+  readonly host: WorkHost<HasMargin, FileKind | E>
   readonly editor: () => ReactNode
 }
-export type OpenerOf = (parts: OpenParts) => Promise<Opened>
-type Load = () => Promise<OpenerOf>
-export type Openers = Readonly<Record<FileKind, Load> & Partial<Record<Exclude<ArtifactKind, FileKind>, Load>>>
-export type FileState =
+export type OpenerOf<E extends Extension = never> = (parts: OpenParts<E>) => Promise<Opened<E>>
+export type Openers<E extends Extension = never> = Readonly<Record<FileKind | E, () => Promise<OpenerOf<E>>>>
+export type FileState<E extends Extension = Extension> =
   | { readonly state: 'opening' }
-  | { readonly state: 'open'; readonly opened: Opened }
+  | { readonly state: 'open'; readonly opened: Opened<E> }
   | { readonly state: 'failed'; readonly failure: Failure }
 
-type Workspace = Pick<
-  Connection,
+type Workspace<E extends Extension> = Pick<
+  Connection<E>,
   | 'library'
   | 'papers'
   | 'calls'
@@ -63,27 +62,35 @@ interface Activity {
   readonly openedBy: (me: Me) => void
 }
 
-export class OpenFiles {
-  readonly #workspace: Workspace
+export class OpenFiles<E extends Extension> {
+  readonly #kinds: readonly (FileKind | E)[]
+  readonly #workspace: Workspace<E>
   readonly #activity: Activity
   readonly #office: Office
-  readonly #openers: Openers
-  readonly #attempts = new Map<Store<FileState>, object>()
-  readonly #files = new Map<string, Store<FileState>>()
+  readonly #openers: Openers<E>
+  readonly #attempts = new Map<Store<FileState<E>>, object>()
+  readonly #files = new Map<string, Store<FileState<E>>>()
   readonly #finishing = new Map<string, object>()
   readonly #serverDoes = new Map<ArtifactKind, Promise<ReadonlySet<string> | undefined>>()
   #guard: Lifetime | undefined
 
-  constructor(office: Office, openers: Openers, workspace: Workspace, activity: Activity) {
+  constructor(
+    office: Office,
+    openers: Openers<E>,
+    workspace: Workspace<E>,
+    activity: Activity,
+    additional: readonly E[],
+  ) {
+    this.#kinds = [...fileKinds, ...additional]
     this.#office = office
     this.#openers = openers
     this.#workspace = workspace
     this.#activity = activity
   }
-  readonly file = (id: string): Store<FileState> => {
+  readonly file = (id: string): Store<FileState<E>> => {
     const there = this.#files.get(id)
     if (there !== undefined) return there
-    const made = new Store<FileState>({ state: 'opening' })
+    const made = new Store<FileState<E>>({ state: 'opening' })
     this.#files.set(id, made)
     return made
   }
@@ -98,7 +105,7 @@ export class OpenFiles {
       this.#workspace.calls
         .act('fetch', { id, what: 'outline', limit: 1 })
         .then(({ type, title = '' }) => {
-          const kind = artifactKinds.find((k) => k === type)
+          const kind = this.#kinds.find((k) => k === type)
           if (kind !== undefined) this.#workspace.library.learn({ id, kind, title })
         })
         .catch((error: unknown) => {
@@ -114,8 +121,10 @@ export class OpenFiles {
     file.put({ state: 'opening' })
     void this.#open(id, file)
   }
-  readonly prepare = (kind: ArtifactKind): void => {
-    this.#openers[kind]?.().catch((error: unknown) => {
+  readonly prepare = (requested: ArtifactKind): void => {
+    const kind = this.#kinds.find((item) => item === requested)
+    if (kind === undefined) return
+    this.#openers[kind]().catch((error: unknown) => {
       report(error, () => undefined)
     })
   }
@@ -203,7 +212,7 @@ export class OpenFiles {
       if ([...this.#files.keys()].some(this.isUnsaved)) event.preventDefault()
     })
   }
-  #rested(id: string, file: Store<FileState>): void {
+  #rested(id: string, file: Store<FileState<E>>): void {
     const host = this.#hostOf(id)
     void host?.finish()
     const life = new Lifetime(),
@@ -242,7 +251,7 @@ export class OpenFiles {
       }) ?? { done: true }
     )
   }
-  #hostOf(id: string): WorkHost<HasMargin> | undefined {
+  #hostOf(id: string): WorkHost<HasMargin, FileKind | E> | undefined {
     const now = this.#files.get(id)?.view()
     return now?.state === 'open' ? now.opened.host : undefined
   }
@@ -251,7 +260,7 @@ export class OpenFiles {
     for (const id of this.#office.view().tabs)
       if (this.file(id).view().state !== 'open') void this.#open(id, this.file(id))
   }
-  async #open(id: string, file: Store<FileState>): Promise<void> {
+  async #open(id: string, file: Store<FileState<E>>): Promise<void> {
     const attempt = {},
       current = (): boolean =>
         this.#attempts.get(file) === attempt && this.#files.get(id) === file && file.view().state !== 'open'
@@ -261,13 +270,13 @@ export class OpenFiles {
       const me = await this.#workspace.session.who()
       if (me === undefined || !current()) return
       this.#activity.openedBy(me)
-      const guess = artifactKinds.find((kind) => kind === this.#workspace.library.entry(id)?.kind)
+      const guess = this.#kinds.find((kind) => kind === this.#workspace.library.entry(id)?.kind)
       if (guess !== undefined) this.prepare(guess)
       const [about, snapshot] = await Promise.all([
         this.#workspace.calls.act('fetch', { id, what: 'outline', limit: 1 }),
         this.#workspace.wire.snapshot(id),
       ])
-      const kind = artifactKinds.find((k) => k === about.type)
+      const kind = this.#kinds.find((k) => k === about.type)
       const load = kind === undefined ? undefined : this.#openers[kind]
       if (kind === undefined || load === undefined)
         throw new Failure('unsupported', 'This version of the page cannot show this kind of file. Reload the page')
@@ -324,7 +333,7 @@ export class OpenFiles {
       if (this.#attempts.get(file) === attempt) this.#attempts.delete(file)
     }
   }
-  #editsOf(kind: ArtifactKind, id: string): Promise<ReadonlySet<string> | undefined> {
+  #editsOf(kind: FileKind | E, id: string): Promise<ReadonlySet<string> | undefined> {
     const known =
       this.#serverDoes.get(kind) ??
       this.#workspace.wire.edits(id).catch((error: unknown) =>
@@ -336,7 +345,7 @@ export class OpenFiles {
     this.#serverDoes.set(kind, known)
     return known
   }
-  #toPlace(id: string, opened: Opened): void {
+  #toPlace(id: string, opened: Opened<E>): void {
     const place = this.#office.takePlace(id)
     if (place !== undefined) opened.host.goTo(place)
   }

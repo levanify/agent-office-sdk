@@ -1,4 +1,5 @@
 import { createElement, useState, type ComponentProps } from 'react'
+import type { Extension } from '../connection/library.ts'
 import type { FontBook } from '@office/draw'
 import type { OpenerOf, Openers } from '../connection/connection.ts'
 import { oldPage } from '../connection/failure.ts'
@@ -11,7 +12,7 @@ const partOf = <T>(part: Promise<T>): Promise<T> =>
     throw oldPage()
   })
 
-export function openersFor(wire: Wire): Required<Openers> {
+function editors<E extends Extension>(wire: Wire) {
   let book: Promise<FontBook> | undefined
   const fonts = (): Promise<FontBook> => {
     book ??= partOf(import('@office/draw'))
@@ -22,7 +23,7 @@ export function openersFor(wire: Wire): Required<Openers> {
       })
     return book
   }
-  const spreadsheet = async (): Promise<OpenerOf> => {
+  const spreadsheet = async (): Promise<OpenerOf<E>> => {
     const [{ sheet }, { SpreadsheetEditor }, loaded] = await Promise.all([
       partOf(import('@office/sheet')),
       partOf(import('@office/sheet/editor')),
@@ -30,7 +31,7 @@ export function openersFor(wire: Wire): Required<Openers> {
     ])
     return openerOf(sheet, SpreadsheetEditor, loaded, sheetFaces)
   }
-  const deck = async (): Promise<OpenerOf> => {
+  const deck = async (): Promise<OpenerOf<E>> => {
     const [its, { DeckEditor, PresentationSession }, loaded] = await Promise.all([
       partOf(import('@office/deck')),
       partOf(import('@office/deck/editor')),
@@ -49,7 +50,7 @@ export function openersFor(wire: Wire): Required<Openers> {
     }
     return openerOf(its.deck, Connected, loaded, deckFaces)
   }
-  const writing = async (): Promise<OpenerOf> => {
+  const writing = async (): Promise<OpenerOf<E>> => {
     const [{ doc }, { DocumentEditor }, loaded] = await Promise.all([
       partOf(import('@office/doc')),
       partOf(import('@office/doc/editor')),
@@ -57,7 +58,7 @@ export function openersFor(wire: Wire): Required<Openers> {
     ])
     return openerOf(doc, DocumentEditor, loaded, documentFaces)
   }
-  const board = async (): Promise<OpenerOf> => {
+  const board = async (): Promise<OpenerOf<E>> => {
     const [{ frameEngine }, { BoardEditor }, loaded] = await Promise.all([
       partOf(import('@office/board')),
       partOf(import('@office/board/editor')),
@@ -66,4 +67,11 @@ export function openersFor(wire: Wire): Required<Openers> {
     return openerOf(frameEngine, BoardEditor, loaded, () => [])
   }
   return { spreadsheet, deck, document: writing, board }
+}
+export function openersFor(wire: Wire): Openers {
+  const defaults = editors<never>(wire)
+  return { spreadsheet: defaults.spreadsheet, deck: defaults.deck, document: defaults.document }
+}
+export function withBoards(wire: Wire): Openers<'board'> {
+  return editors<'board'>(wire)
 }

@@ -4,11 +4,29 @@ import { useAddress } from '../hooks/use-address.ts'
 import { useOffice, useStaysOpen } from '../hooks/use-office.ts'
 import { OldPage } from './old-page.tsx'
 
-export interface OfficeWorkspaceProps { readonly files?: boolean; readonly ownApp?: boolean }
+export interface OfficeWorkspaceProps {
+  readonly files?: boolean
+  readonly ownApp?: boolean
+  readonly boardFrames?: boolean
+}
 const Inside = lazy(() => import('./entry.tsx').catch((error: unknown) => report(error, () => ({ default: OldPage }))))
-export function OfficeWorkspace({ files, ownApp }: OfficeWorkspaceProps): ReactNode {
+export function OfficeWorkspace({ files, ownApp, boardFrames }: OfficeWorkspaceProps): ReactNode {
   const office = useOffice()
   useStaysOpen(office)
   useAddress(office, ownApp === true)
-  return <div className="ao ao-office"><Suspense fallback={<div className="ao-waiting" role="status" aria-label="Getting the workspace"><i /><i /><i /></div>}><Inside files={files !== false} ownApp={ownApp === true} /></Suspense></div>
+  return (
+    <div className="ao ao-office">
+      <Suspense
+        fallback={
+          <div className="ao-waiting" role="status" aria-label="Getting the workspace">
+            <i />
+            <i />
+            <i />
+          </div>
+        }
+      >
+        <Inside boardFrames={boardFrames === true} files={files !== false} ownApp={ownApp === true} />
+      </Suspense>
+    </div>
+  )
 }

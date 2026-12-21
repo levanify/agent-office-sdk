@@ -3,6 +3,7 @@ import type {
   ArtifactType,
   Attempt,
   FileHost,
+  FileKind,
   FileView,
   Lost,
   PersonHere,
@@ -18,8 +19,8 @@ export interface CitedPage {
   readonly page: number | undefined
 }
 export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
-export interface WorkView<Reader> extends FileView<Reader> {
-  readonly kind: ArtifactKind
+export interface WorkView<Reader, K extends ArtifactKind = ArtifactKind> extends FileView<Reader> {
+  readonly kind: K
   readonly ended: Ended | undefined
   readonly hasRole: Role
   readonly signed: boolean
@@ -31,8 +32,8 @@ export interface WorkView<Reader> extends FileView<Reader> {
   readonly sources: readonly Source[]
   readonly addressOf: (anchor: string) => string | undefined
 }
-export interface WorkHost<Reader> extends FileHost<Reader> {
-  readonly view: () => WorkView<Reader>
+export interface WorkHost<Reader, K extends ArtifactKind = ArtifactKind> extends FileHost<Reader> {
+  readonly view: () => WorkView<Reader, K>
   readonly goTo: (place: string) => void
   readonly showSource: (source: CitedPage | undefined) => void
   readonly typeAgain: (lost: Lost) => Attempt | undefined
@@ -42,11 +43,11 @@ export interface WorkHost<Reader> extends FileHost<Reader> {
   readonly refresh: () => void
   readonly close: () => void
 }
-export interface FileParts<Reader, Writer extends Reader> {
+export interface FileParts<Reader, Writer extends Reader, K extends ArtifactKind = FileKind> {
   readonly type: ArtifactType<string, Reader, Writer>
   readonly wire: Wire
   readonly id: string
-  readonly kind: ArtifactKind
+  readonly kind: K
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined

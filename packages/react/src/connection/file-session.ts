@@ -2,6 +2,7 @@ import {
   atLeast,
   contractVersion,
   LocalCopy,
+  type ArtifactKind,
   type Change,
   type FromServer,
   type LineState,
@@ -22,7 +23,7 @@ import type { Activity, Ended, FileParts } from './work-host.ts'
 const longestDoubt = 1_500
 export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   readonly #activity: Activity
-  readonly #parts: FileParts<Reader, Writer>
+  readonly #parts: FileParts<Reader, Writer, ArtifactKind>
   readonly #wire: Wire
   readonly life = new Lifetime()
   readonly copy: LocalCopy<Reader, Writer>
@@ -45,7 +46,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   #lost: readonly Lost[] = []
   #kept: readonly Kept[]
 
-  constructor(parts: FileParts<Reader, Writer>, activity: Activity) {
+  constructor(parts: FileParts<Reader, Writer, ArtifactKind>, activity: Activity) {
     this.#activity = activity
     this.#parts = parts
     this.#wire = parts.wire

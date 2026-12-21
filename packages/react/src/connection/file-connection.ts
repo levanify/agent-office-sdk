@@ -1,6 +1,8 @@
 import {
   refuse,
   UserText,
+  type ArtifactKind,
+  type FileKind,
   type Attempt,
   type Draft,
   type Drafting,
@@ -23,8 +25,12 @@ const pageIn = (place: string | undefined): number | undefined => {
   return page === undefined ? undefined : Number(page)
 }
 
-export class FileConnection<Reader extends HasMargin, Writer extends Reader> implements WorkHost<Reader> {
-  readonly #parts: FileParts<Reader, Writer>
+export class FileConnection<
+  Reader extends HasMargin,
+  Writer extends Reader,
+  K extends ArtifactKind = FileKind,
+> implements WorkHost<Reader, K> {
+  readonly #parts: FileParts<Reader, Writer, K>
   readonly #wire: Wire
   readonly #listeners = new Set<() => void>()
   readonly #context: EditContext
@@ -38,10 +44,10 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #placing = false
   #sending = 0
   #whenFinished: readonly ((end: Finished) => void)[] = []
-  #view: WorkView<Reader>
+  #view: WorkView<Reader, K>
 
   readonly #session: FileSession<Reader, Writer>
-  constructor(parts: FileParts<Reader, Writer>) {
+  constructor(parts: FileParts<Reader, Writer, K>) {
     this.#parts = parts
     this.#wire = parts.wire
     this.#context = new EditContext(parts.me.id, parts.me.name)
@@ -69,7 +75,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       this.#listeners.delete(listener)
     }
   }
-  readonly view = (): WorkView<Reader> => this.#view
+  readonly view = (): WorkView<Reader, K> => this.#view
   readonly edit = (
     edits: readonly RawEdit[],
     says: string,
@@ -241,7 +247,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     for (const listener of this.#listeners) listener()
     this.#letFinish()
   }
-  #look(): WorkView<Reader> {
+  #look(): WorkView<Reader, K> {
     const { reader } = this.#session.copy,
       connected = this.#session.state === 'connected',
       isOpen = this.#session.isOpen,
