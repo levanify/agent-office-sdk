@@ -1,7 +1,8 @@
 type Prepare = (step: number) => Promise<() => Promise<boolean>>
 
 export class MissingInterruption extends Error {
-  constructor(readonly step: number) { super('Expected a connection interruption at ' + String(step)) }
+  readonly step: number
+  constructor(step: number) { super('Expected a connection interruption at ' + String(step)); this.step = step }
 }
 
 export async function throughInterruptions(prepare: Prepare): Promise<number> {
