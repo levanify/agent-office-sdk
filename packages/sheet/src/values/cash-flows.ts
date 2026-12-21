@@ -151,7 +151,7 @@ export function datedRateOfReturn(desk: Desk, given: DatedFlows, guess: number):
     Math.abs(residual) <= size * exact && Math.abs(residual) <= discounted(rate, 'absolute') * exact
   if (balanced(guess, gap(guess))) return guess
   let rate = guess === 0 ? 1e-5 : guess
-  if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = -rate
+  if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = rate < 1 ? -rate : -0.5
   const below = rate < 0
   let low = below ? -1 : 0,
     high = 0,
