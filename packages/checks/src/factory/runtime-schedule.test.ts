@@ -94,3 +94,31 @@ it('M07 confirms isolated execution', async () => {
     await repo.remove()
   }
 })
+
+it('M07 runs Excel and PowerPoint pane builds without overlapping their shared browser budget', async () => {
+  const repo = await SmallRepository.make()
+  try {
+    const files = ['excel/window', 'powerpoint/pending'].map(
+      (part) => 'packages/office-addins/src/' + part + '.test.ts',
+    )
+    const fixture = `
+import { appendFileSync } from 'node:fs'
+import { it } from 'vitest'
+it('H14 visits a pane',async()=>{
+ appendFileSync('launches','open\\n')
+ await Bun.sleep(500)
+ appendFileSync('launches','closed\\n')
+})
+`
+    await repo.put(Object.fromEntries(files.map((file) => [file, fixture])))
+    const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts')
+    const result = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=2', ...files], {
+      in: repo.folder,
+      env: { ...process.env, OFFICE_CHECK_SERIAL: '0' },
+    })
+    expect(result.code).toBe(0)
+    expect(await readFile(join(repo.folder, 'launches'), 'utf8')).toBe('open\nclosed\nopen\nclosed\n')
+  } finally {
+    await repo.remove()
+  }
+})
