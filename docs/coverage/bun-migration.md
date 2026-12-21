@@ -286,3 +286,7 @@ At `0d2c1491` a clean server image had no worker-slot.js. Public export reachabi
 ## WORK-H4 — accept the isolated worker contract at startup
 
 At `6fa853db` both isolated listeners started and the Linux pressure test passed, but the offline server refused the worker setting from Compose. Read the actual server environment contract in a behavioral test. Permit exactly the value `required` for the worker isolation setting, with absence preserving the local path. Reject empty, misspelled and alternate values as well as unknown keys. Keep the protected workers mandatory in Compose and repeat the full offline restore.
+
+## CHECK-C09 — compare generated Word relationships by binding
+
+For CMD-DOCUMENT-SET-HEADER-FOOTER the HTTP and MCP downloads must compare equal after a consistent rename of generated relationship IDs, including all-letter names. Compare each reference against its own XML part's relationship list. Preserve repeated use, different destinations, relationship types, external modes, missing targets and literal customer text. Reject ambiguous bindings. Compare offline without fetching targets or modifying either archive. Exercise a deterministic pair and the real finance task. Keep the same time limit and inventory.
