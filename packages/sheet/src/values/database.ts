@@ -2,10 +2,14 @@ import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { sameWords } from './comparing.ts'
 import { criterion, type Fits } from './criteria.ts'
 import type { Desk } from './desk.ts'
+import { toText } from './reading.ts'
 import { type Block, failures, isFailure } from './value.ts'
 import { hasWildcard } from './wildcards.ts'
 
-interface Condition { readonly column: number; readonly fits: Fits }
+interface Condition {
+  readonly column: number
+  readonly fits: Fits
+}
 
 function fieldIndex(table: Block, field: Scalar) {
   if (isFailure(field)) return field
@@ -13,40 +17,57 @@ function fieldIndex(table: Block, field: Scalar) {
   if (typeof field === 'string' && field !== '') {
     for (let column = 0; column < table.columns; column++) {
       const heading = table.at(0, column)
-      if (typeof heading === 'string' && sameWords(heading, field)) return column
+      if (!isFailure(heading) && sameWords(toText(heading), field)) return column
     }
   }
   return failures.value
 }
 
 function testFor(wanted: Scalar, date1904: boolean): Fits {
+  if (wanted === '') return (value) => typeof value === 'string'
+  if (typeof wanted === 'string' && /^=?(true|false)$/i.test(wanted)) {
+    const exact = wanted.startsWith('='),
+      text = exact ? wanted.slice(1) : wanted
+    return (value) => typeof value === 'string' && sameWords(exact ? value : value.slice(0, text.length), text)
+  }
   const judge = criterion(wanted, date1904)
-  if (typeof wanted !== 'string' || /^[=<>]/.test(wanted) || hasWildcard(wanted) || typeof judge.texts !== 'object' || !('words' in judge.texts)) return judge.fits
+  if (
+    typeof wanted !== 'string' ||
+    /^[=<>]/.test(wanted) ||
+    hasWildcard(wanted) ||
+    typeof judge.texts !== 'object' ||
+    !('words' in judge.texts)
+  )
+    return judge.fits
   return (value) => typeof value === 'string' && sameWords(value.slice(0, wanted.length), wanted)
 }
 
 function conditions(desk: Desk, table: Block, criteria: Block) {
   desk.spend(criteria.columns * table.columns + criteria.rows * criteria.columns)
-  const columns: number[] = []
-  for (let i = 0; i < criteria.columns; i++) {
-    const column = fieldIndex(table, criteria.at(0, i))
-    if (typeof column !== 'number') return column
-    columns.push(column)
-  }
+  const columns = Array.from({ length: criteria.columns }, (_, i) => {
+    const heading = criteria.at(0, i)
+    return isFailure(heading) ? failures.value : fieldIndex(table, toText(heading))
+  })
   const alternatives: Condition[][] = []
   for (let row = 1; row < criteria.rows; row++) {
     const required: Condition[] = []
     for (const [i, column] of columns.entries()) {
       const wanted = criteria.at(row, i)
-      if (isFailure(wanted)) return wanted
-      if (wanted !== null && wanted !== '') required.push({ column, fits: testFor(wanted, desk.date1904) })
+      if (wanted === null) continue
+      if (typeof column !== 'number') return column
+      required.push({ column, fits: testFor(wanted, desk.date1904) })
     }
     alternatives.push(required)
   }
   return alternatives
 }
 
-export function matchingRecords(desk: Desk, table: Block, field: Scalar | undefined, criteria: Block): readonly Scalar[] | ErrorValue {
+export function matchingRecords(
+  desk: Desk,
+  table: Block,
+  field: Scalar | undefined,
+  criteria: Block,
+): readonly Scalar[] | ErrorValue {
   if (table.rows < 2 || criteria.rows < 2) return failures.value
   const column = field === undefined ? undefined : fieldIndex(table, field)
   if (column !== undefined && typeof column !== 'number') return column
