@@ -36,7 +36,20 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
     ],
   ],
   ['N15', 'Compare all required calculation runtimes with accurate engine identities'],
-  ['P07', 'Record the actor and time of each sharing change including last owner departure'],
+  [
+    'P07',
+    [
+      {
+        file: 'packages/checks/src/server/sharing-history.test.ts',
+        title:
+          'P07 records only approved sharing changes and the recovery of a last-owner departure [cap:ACTION-SHARE]',
+      },
+      {
+        file: 'packages/checks/src/server/sharing-history.test.ts',
+        title: 'P07 attributes team, workspace role and file move records to the acting session [cap:ACTION-SHARE]',
+      },
+    ],
+  ],
   ['P10', 'Prove widening access is subject to sharing checks for people and agents'],
   [
     'R03',
