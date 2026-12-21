@@ -16,3 +16,7 @@ An authorized workbook calculation must return the same annualized rate after mu
 ## FN-TREND · single predictor units
 
 Rescaling a single predictor and the requested coordinates by the same factor must preserve the predicted values. Exercise a large unit whose square overflows and a small unit whose square underflows. Use a line with a nonzero intercept and a fit through zero. The returned predictions must retain the requested layout, recalculate after input changes and propagate spreadsheet errors. Scaling the response must scale its predictions, including when an unscaled sum of otherwise finite observations would overflow. Preserve the prediction of zero for the fitted squares above. A native comparison on the additional scales remains outstanding.
+
+## FN-CONCAT and FN-TEXTJOIN · sparse calculated arrays
+
+Join cells in row order over the entire logical array. A physical blank in a direct range is omitted when skipping blanks. A transposed blank that yields zero, a computed false value or an error is a real output even beyond the last used row. Adding an unrelated cell outside the range cannot change the join. Update the output after an edit inside the range. Count the repeated values against the same 32,767-character limit without building an oversized string. Retain empty input handling and the existing separator order. This does not settle the native error identity disagreement above.
