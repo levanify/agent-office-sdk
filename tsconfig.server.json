@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node", "bun"], "allowJs": true, "checkJs": true, "lib": ["es2025", "dom", "dom.iterable"], "jsx": "react-jsx" },
-  "include": ["packaging/compile-server.mjs", "packaging/workbook-consumer.mjs", "packages/server/src", "packages/checks/src", "app/src/server", "packages/*/src/**/*.cases.ts", "packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"]
+  "include": ["packaging/compile-server.mjs", "packaging/image-archives.ts", "packaging/workbook-consumer.mjs", "packages/server/src", "packages/checks/src", "app/src/server", "packages/*/src/**/*.cases.ts", "packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"]
 }
