@@ -1,0 +1,19 @@
+{
+  "id": "R08",
+  "gate": "GATE-530",
+  "revision": "d626079130b2fd86816547615222af073a71ba4e",
+  "file": "packages/checks/src/speed/sheet-editor.test.ts",
+  "case": "R08 notices a version that is a little slower, or slower only with charts, names the function, and does not blame the same version",
+  "sha256": "b49cd8df1410dc057244470b317853c0250de6322355a7383374c1f051ad4a38",
+  "expected": "chartTwice among the top eight increases in measured CPU time",
+  "trials": [
+    {
+      "effect": "passes   A chart that is made three times is noticed, and only in the file with charts: A small model +0%, 100,000 cells +3%, 100,000 cells with rules and charts +11%",
+      "failure": "PROBLEM  What grew most: drawnObject +35 ms, chartPicture +19 ms, drawDrawings +18 ms, drawChart +12 ms, drawPlot +11 ms, SheetMetrics.objects +10 ms, plan +10 ms, #sides +9 ms"
+    },
+    {
+      "effect": "passes   A chart that is made three times is noticed, and only in the file with charts: A small model -1%, 100,000 cells +4%, 100,000 cells with rules and charts +10%",
+      "failure": "PROBLEM  What grew most: drawnObject +30 ms, chartPicture +15 ms, drawDrawings +15 ms, drawChart +11 ms, drawPlot +11 ms, #side +9 ms, plan +8 ms, #sides +8 ms"
+    }
+  ]
+}
