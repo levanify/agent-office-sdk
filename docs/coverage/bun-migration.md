@@ -272,3 +272,9 @@ The first run at `433d84cc` exposed seven failures. The project selector silentl
 The original config resolves to 160 enabled rules. Bun runs 158 directly. Oxlint runs all 160 under Bun, including both rules with divergent behavior. Neither a failure of the native pass nor a failure of the independent pass can be ignored. The custom rules remain separate. TypeScript is also used for declaration emission, compiler APIs and independent comparisons. The development and runtime commands require no Node or pnpm executable.
 
 The formatting gate checks changed JavaScript and TypeScript relative to `76d305320669273486e800357a6eca37853297ea` to preserve byte-exact historical proof. Report-only checks leave the worktree unchanged. The regression covers staged and untracked files, repeated writes and invalid selections.
+
+## M07, H14 — scheduling built Office task panes
+
+Trial seven at `76d30532` stopped on the 30-second H14 Pareto task pane case. The runner rejected its incomplete report. Retain the original timeout and all expectations. The isolated case passed in 1.19 seconds. Four parallel repetitions passed all 78 cases in the original 32 files. Each trace recorded 12 Chrome launches and two live simultaneously. The precise timeout cause remains unconfirmed.
+
+Run the shared Office add-in package under the same one-worker ceiling as the other shared browser fixtures, independent of the ordinary worker budget. Exercise an Excel and a PowerPoint suite in one request and prove their lifetimes cannot overlap. Keep the independent-server concurrency test, fresh processes, native reports and complete inventory comparison. A timeout must always fail the run.
