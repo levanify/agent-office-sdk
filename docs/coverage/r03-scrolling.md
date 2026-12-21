@@ -27,3 +27,11 @@ Ran `bun --no-env-file --no-install packages/checks/run/sheet-editor-speed.mjs s
 | ac692021 repeat | 36 / 0 / 297 / 18 | 34 / 0 / 300 / 21 | 39 / 1 / 299 / 28 | 42 / 11 / 299 / 49 |
 
 **R03 remains on hold.** The first candidate trial passed. Its repeat exceeded the zero-miss limit at 4× without edits. The separate allowance of 30 applies only to the slowed run with edits. The baseline also varied across runs. Preserve the full speed and integrated checks. This evidence is partial for GATE-530. The browser summary of 298 judged frames does not supply a 300-sample performance receipt.
+
+## The next chart during a pause
+
+GATE-530 also applies to first exposure of a chart while scrolling. Three fresh 4× traces on the row-cached build measured 13.8–14.3 ms building the next chart on frame 20, the only missed frame in each pass. Three warm passes made no charts and missed no frames.
+
+After a pause, the visible spreadsheet editor may spend a browser idle period preparing the nearest chart below its moving pane within the displayed columns. Retain at most one unseen result. A different candidate replaces it, showing it consumes it, and a model change invalidates it. Keep cached visible drawings and their current size and identity checks. Never preload a sheet or paint from the idle callback.
+
+Cancel pending work on another draw and on close. A hidden, superseded or closed view, a browser without idle scheduling or an insufficient time budget must skip preparation. Check exact image parity through scrolling and shared edits, including chart data, alongside repeated unmodified scroll and rest trials. Leave the release hold in place pending the full integrated checks.
