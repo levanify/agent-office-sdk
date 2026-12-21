@@ -49,9 +49,13 @@ export async function compareSheets({ test, judged, half }) {
   try {
     const pages = {},
       builds = new Map(all)
+    const browsers = new Set()
+    const active = () => [...browsers].reduce((sum, browser) => sum + browser.contexts().length, 0)
     async function open(served, what) {
       const { page, close } = await served.open(what, { width: 1440, height: 900, sharp: 1 })
       try {
+        browsers.add(page.context().browser())
+        if (active() > 2) throw Error('R08 has more than two live Chrome contexts')
         const cdp = await page.context().newCDPSession(page)
         await cdp.send('Performance.enable')
         return { page, cdp, close }
@@ -172,6 +176,7 @@ export async function compareSheets({ test, judged, half }) {
       chart.some(([name]) => name === 'chartTwice'),
       `What grew most: ${chart.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`,
     )
+    test(active() === 0, 'Each comparison and CPU profile has closed its Chrome contexts')
   } finally {
     for (const [, served] of all) await served.close()
     await rm(main, { recursive: true, force: true })
