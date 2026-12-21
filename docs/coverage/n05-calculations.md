@@ -28,3 +28,9 @@ Use the number of whole months left after removing complete years. When the end 
 A fresh Excel for Mac 16.118 application-level evaluation used only literal arguments. The 97 YD probes combined starts in 2010–2012 with ends in 2023–2024, including leap days and both sides of March 1. The prior calculation matched 55 and the last-anniversary alternative matched 94. Borrowing from the actual preceding month matched all 97. The separate normalized and explicit March 1 forms both produced 245.
 
 The same read-only diagnostic gave a near-zero XIRR with a leading zero for two guesses, and about 10% without that opening flow. A horizontal TREND gave the same small negative residual. The vertical literal was unavailable. ERROR.TYPE gave 14 for two different 32,768-character CONCAT results and 3 for REPT and the concatenation operator. The 32,767-character control succeeded. Keep those three disagreements open. These are scoped diagnostic observations. No workbook was opened, saved or recertified.
+
+## FN-FREQUENCY, FN-LET and FN-LAMBDA · nested arrays in ordinary formulas
+
+A computed histogram is already an array, including the last bin above the greatest bound. Carry it through unary operations, arithmetic, comparisons, scalar calls and IF when another function consumes the resulting array. A plain reference used as a scalar still intersects at the formula location. An explicit single-value operator must still select one value. Retain the same behavior if a computed count supplies a local binding or a function argument. Recalculate after changing a repeated input.
+
+The Apache POI testRVA.xls examples use ordinary formulas at rows 39, 52, 74 and 80. The saved Excel numbers are 8, 1.875, 0.25 and 2. The first count comes from seven input bounds plus the overflow bin. Verify these cells independently after conversion, with expected answers read from the original workbook.
