@@ -1,0 +1,11 @@
+{
+  "id": "FN-XIRR",
+  "kind": "red",
+  "build": "8f9f63cba6d6cc6d65d1c32ee37ea274ad700a1a",
+  "run": "bun run test packages/sheet/src/calculator/dated-return.test.ts",
+  "fixture": "packages/sheet/src/calculator/dated-return.test.ts",
+  "expected": "Received: 0.2",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 0.1\nReceived: 0.2",
+  "file": "packages/sheet/src/calculator/dated-return.test.ts",
+  "title": "N05 preserves annual returns when absolute cash flows overflow their sum [cap:FN-XIRR]"
+}
