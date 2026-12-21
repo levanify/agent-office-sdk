@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isRefusal } from '@office/core'
+import { ArtifactId, isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { boardFrames } from './board-frames.ts'
 import { fileWorkers } from './start-server.ts'
@@ -88,11 +88,34 @@ it('V11 refuses Board startup in a default file worker [cap:WORK-K2]', async () 
   try {
     const [answer] = await Promise.allSettled([pool.run('begin', begin, ['one'])])
     expect(answer).toMatchObject({ status: 'fulfilled', value: { refused: 'unsupported' } })
+    expect(reports).toEqual([])
+  } finally {
+    await pool.close()
+  }
+}, 60_000)
+
+it('V11 keeps Board reads, comparisons and copies closed when only a payload requests frames [cap:WORK-K2]', async () => {
+  const reports: unknown[] = []
+  const pool = fileWorkers(fonts(), (error) => reports.push(error), { workers: 1 })
+  try {
     const of = { name: 'sample', title, type, from: 0, revision: 0, snapshot: boardFrames().empty(title), changes: [] }
     const ask = { what: 'outline', place: undefined, after: undefined, limit: 1, role: 'viewer' } as const
     const read = { of, ask, boardFrames: true }
-    expect(await pool.run('read', read, ['one'])).toMatchObject({ refused: 'unsupported' })
-    expect(await pool.run('compare', { before: of, after: of }, ['one'])).toMatchObject({ refused: 'unsupported' })
+    const result = await Promise.allSettled([
+      pool.run('read', read, ['one']),
+      pool.run('compare', { before: of, after: of }, ['one']),
+      pool.run(
+        'begin',
+        {
+          type: 'document',
+          now,
+          from: { kind: 'copy', of, role: 'viewer', from: ArtifactId.parse('a_source'), title },
+        },
+        ['one'],
+      ),
+    ])
+    const unavailable = { status: 'fulfilled', value: { refused: 'unsupported' } }
+    expect(result).toMatchObject([unavailable, unavailable, unavailable])
     expect(reports).toEqual([])
   } finally {
     await pool.close()
