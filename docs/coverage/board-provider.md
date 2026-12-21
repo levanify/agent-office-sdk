@@ -212,3 +212,14 @@ announces addFrame alone, it can create frames but the editor does not
 offer movement, renaming, parenting or locking. Keep the other workspace
 and file types usable. This covers mounting only. Plugin registration,
 disposal, dependency checks and the sample formula remain separate.
+
+### WORK-K2 default React registration
+
+Keep the public Office.join connection restricted to the three Office
+formats. Opening the default workspace cannot register an editor for a
+Board. A host opts in with the boardFrames prop on OfficeWorkspace.
+The example app and example chat opt in. Their servers still decide
+whether to install Board support and announce any of its operations.
+Never infer server support from the browser's editor registration.
+The same OfficeProvider cannot switch between registration modes with
+open files. Keep the original public consumer comparison intact.
