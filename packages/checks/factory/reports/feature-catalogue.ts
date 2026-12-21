@@ -1,3 +1,4 @@
+import { coverageGap } from '../release/original-review.ts'
 import type { Feature } from './feature-record.ts'
 import { z } from 'zod'
 import { readFile } from 'node:fs/promises'
@@ -78,6 +79,8 @@ export async function catalogue(
             tests.map((t) => t.state),
           )
     const gaps: string[] = []
+    const gap = coverageGap(line.id, tests ?? [])
+    if (gap !== undefined) gaps.push(gap)
     if (tested !== 'Passed') gaps.push('Passing cases')
     if (line.judge === 'Office' && !officeSaid.some((j) => j.line === line.id)) gaps.push('Native Office comparison')
     if (required.has(line.unit)) gaps.push('Owner review ' + line.unit)
