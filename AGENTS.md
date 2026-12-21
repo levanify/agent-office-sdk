@@ -74,6 +74,7 @@ Read [the expanded standard](docs/coverage/standard.md) before adding behavior. 
 | Keep strict compiler diagnostics and lint coverage across the runtime migration. Every failed stage must fail the check. | `native-diagnostics.test.ts`, `runtime-environment.test.ts`, `resource-limits.test.ts` |
 | Reject an invalid archive guide before installation. Launch an editor browser only for a page request. | `archive-launcher.test.ts`, `editor-launch.test.ts`, `at-rest.test.ts` |
 | One Office task pane browser at a time, while independent suites may overlap. | `runtime/execute.ts`, `runtime-schedule.test.ts` |
+| Keep deployed private worker entries and dependencies in the archive while exposing only public exports. | `officeRuntime` in the server manifest, `keepWhatIsReached`, `worker-archive.test.ts` |
 | Drain every startup failure before testing transaction cuts. Advance only the test server clock across rate windows. | `interruption-order.test.ts`, `rate-clock.test.ts`, `forty-files.test.ts` |
 
 Run `bun run check` on a clean revision. Keep prior handoffs as historical evidence. Add fresh links without overwriting a prior run or changing protected references.

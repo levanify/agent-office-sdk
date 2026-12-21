@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "dad8ad45ed4e091138cd6f639f23204073448f9a",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/worker-archive.test.ts",
+  "fixture": "packages/checks/src/server/worker-archive.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/server/worker-archive.test.ts",
+  "title": "V01 ships the private Compose worker and its dependencies without exposing them as SDK exports [cap:WORK-H4]"
+}
