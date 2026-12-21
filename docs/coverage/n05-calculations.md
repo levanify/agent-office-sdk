@@ -52,3 +52,9 @@ When a converted error cell contains a value and a normal, empty formula element
 ## FN-FREQUENCY · scalar and reference consumers of IF
 
 The first histogram correction exposed a difference at testRVA.xls row 51 and left row 52 open. The original Excel file stores the legacy value token for IF in rows 51 and 52 and the reference token in rows 74 and 80. A plain scalar expression consuming a conditional reference should take one value. A reference-aware aggregation over that same conditional consumes its list. Adding a histogram as a sibling operand cannot retroactively turn the conditional into a vector. Check both operand orders. Preserve explicit array literals and modern dynamic evaluations. In Excel 16.118 the self-contained literal diagnostic gave 0.25 and 1.125 for the two dynamic expressions. These are independent of the legacy reference results.
+
+## FN-DGET · relative comparisons in a criteria grid
+
+When a criteria heading is blank or does not name a database field, a worksheet formula can select records directly. Support comparisons over individual cell references, literal values and arithmetic. Use the written references for the first record. For each following record advance relative rows by one and leave fixed rows unchanged. Only a true result selects a record. Keep matching a known field against the criterion value, even when a formula produced it.
+
+Verify Apache POI DGet.xls row 46, where the first comparison sees the column heading and the second sees the first numeric entry. Exercise a moving reference outside the table and a fixed threshold. Edit a shifted precedent even when the visible criteria cell stays false, change the threshold, replace the comparison and remove its old inputs. Check mixed criteria and errors. Preserve #VALUE! for unmatched headings with literal values. References that the converter replaced with #NAME? cannot be recovered from a comparison.
