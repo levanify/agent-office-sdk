@@ -5,7 +5,7 @@ import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, listIn, numberIn } from './test-office.ts'
 
-it('G01 preserves nested folder identities through moves, name collisions, limits and undo', async () => {
+it('G01 preserves nested folder identities through moves, name collisions, limits and undo [cap:ACTION-EDIT]', async () => {
   const files = await openFiles()
   try {
     const { boss, acme, origin } = files

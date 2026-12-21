@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest'
 import { cellsIn, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
-import { overMcp } from './over-mcp.ts'
-import { agentOf, emailOf, good, idIn, joins, numberIn, type Caller } from './test-office.ts'
+import { z } from 'zod'
+import { askMcp, overMcp } from './over-mcp.ts'
+import { agentOf, emailOf, good, idIn, joins, numberIn, saying, type Caller } from './test-office.ts'
 
-it('T06 enforces viewer, read-only and removed access across agent operations', async () => {
+it('T06 enforces viewer, read-only and removed access across agent operations [cap:ACTION-EDIT]', async () => {
   const files = await openFiles()
   try {
     const { office, acme, boss, mia, origin } = files
@@ -14,9 +15,25 @@ it('T06 enforces viewer, read-only and removed access across agent operations', 
     const doors = (who: Caller) => [who, overHttp(who, origin).caller, overMcp(who, origin)]
     const viewer = await joins(office, acme, 'viewer', 'viewer')
     const initial = numberIn(await boss.read(id))
-    for (const account of [await agentOf(viewer), await agentOf(mia, true)]) {
-      for (const who of doors(account)) {
+    const readOnly = await agentOf(mia, true)
+    for (const account of [await agentOf(viewer), readOnly]) {
+      for (const [index, who] of doors(account).entries()) {
         expect(await cellsIn(who, id, place)).toEqual([[10]])
+        if (account === readOnly && index === 2) {
+          const listed = await askMcp(origin, readOnly.key, 'tools/list')
+          const listing = z
+            .object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
+            .parse(listed.json)
+          expect(listing.result.tools.map((tool) => tool.name)).toEqual(['search', 'fetch', 'download', 'open'])
+          const denied = await askMcp(origin, readOnly.key, 'tools/call', {
+            name: 'edit',
+            arguments: { id, edits: [update(20)] },
+          })
+          expect(denied.json).toMatchObject({
+            error: { code: -32602, message: saying('There is no tool called edit') },
+          })
+          continue
+        }
         expect(await who.tryEdit(id, [update(20)])).toMatchObject({ refused: 'not_allowed' })
       }
     }

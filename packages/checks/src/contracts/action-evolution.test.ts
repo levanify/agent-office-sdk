@@ -11,7 +11,7 @@ import { agentOf, good, holding, idIn, numberIn } from '../server/test-office.ts
 import { inventedVersions } from './invented-versions.ts'
 import { Saved } from './saved-contract.ts'
 
-it('C02 reads extended MCP search results and future refusal codes with older contracts', async () => {
+it('C02 reads extended MCP search results and future refusal codes with older contracts [cap:ACTION-SEARCH]', async () => {
   const saved = Saved.parse(
     JSON.parse(await readFile(new URL('../../contract/2026-12-19.json', import.meta.url), 'utf8')),
   )
@@ -40,7 +40,7 @@ it('C02 reads extended MCP search results and future refusal codes with older co
   }
 }, 120000)
 
-it('C03 refuses misspelled dependencies and future fields before editing through each door', async () => {
+it('C03 refuses misspelled dependencies and future fields before editing through each door [cap:ACTION-EDIT]', async () => {
   const files = await openFiles()
   try {
     const agent = await agentOf(files.boss)
