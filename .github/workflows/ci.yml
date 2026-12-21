@@ -39,6 +39,8 @@ jobs:
           packages/sheet packages/deck packages/doc packages/server packages/react
           packages/board packages/table packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
+          packages/checks/src/server/table-identity.test.ts
+          packages/checks/src/server/relationship-identity.test.ts
           packages/checks/src/server/bun-executable.test.ts
           packages/checks/src/server/isolated-workers.test.ts
           packages/checks/src/server/worker-archive.test.ts
