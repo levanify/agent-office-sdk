@@ -260,3 +260,7 @@ Check formatting on new and changed JS and TS source files in packages, app, plu
 All six coordination prompts must link to a single command guide. Its focused Bun invocation must select an actual suite with one worker and fail on a misspelled selection. Use the same native project check for the embedded app guide and the standalone archive trial. Verify all five invalid edit lines as well as valid declarations and retain independent TypeScript compiler tests.
 
 A caller using only the editor HTTP address must not allocate a browser. Concurrent requests for pages share one launch and keep independent browser contexts. Closing must release the HTTP listener and temporary output even after launch failure. The external Chrome rest test must still exercise all seven idle and return-to-front checks.
+
+## C09 and WORK-H4 — standalone archive checker
+
+The deployment guide, its archive harness and the browser sample must agree. Validate the guide manifest before copying an archive, validate the returned calculation and browser output, and use the Vite installed in the customer folder. Include the launcher in the server type project and keep the TypeScript implementation in the factory under normal lint. A malformed guide must identify the invalid input even when no archives have been built. Preserve the exact expected values, image decode, Office reopen, undo, valid and invalid type comparisons. Never log local environment values.
