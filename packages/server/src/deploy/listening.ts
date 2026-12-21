@@ -18,7 +18,11 @@ function headerBytes(request: Request): number {
 
 async function handle(app: Hono, request: Request, server: Bun.Server<string>, peerAddress: string): Promise<Response> {
   const bindings = { peerAddress, pendingRequests: server.pendingRequests, pendingWebSockets: server.pendingWebSockets }
-  if (request.body === null) return app.fetch(request, bindings)
+  if (request.body === null) {
+    server.timeout(request, limits.seconds.betweenRequests)
+    return app.fetch(request, bindings)
+  }
+  server.timeout(request, 0)
   const deadline = new AbortController()
   const stop = after(limits.seconds.forOneRequest * 1_000, () => { deadline.abort() })
   try {
@@ -26,6 +30,7 @@ async function handle(app: Hono, request: Request, server: Bun.Server<string>, p
     return await app.fetch(new Request(request, { method: request.method, body }), bindings)
   } finally {
     stop()
+    server.timeout(request, limits.seconds.betweenRequests)
   }
 }
 
@@ -37,10 +42,7 @@ export function listenOn(app: Hono, rooms: Rooms, isKnown: (origin: string) => b
     fetch(request, current) {
       if (headerBytes(request) > 32 * 1024) return new Response(null, { status: 431 })
       const peer = current.requestIP(request)?.address ?? ''
-      if (!request.headers.has('upgrade')) {
-        current.timeout(request, limits.seconds.betweenRequests)
-        return handle(app, request, current, peer)
-      }
+      if (!request.headers.has('upgrade')) return handle(app, request, current, peer)
       const origin = request.headers.get('origin')
       const forwarded = addressHeader === undefined ? undefined : request.headers.get(addressHeader)?.split(',').at(-1)?.trim()
       const from = forwarded === undefined || forwarded === '' ? peer : forwarded

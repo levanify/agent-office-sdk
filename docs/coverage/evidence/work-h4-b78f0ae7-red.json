@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "b78f0ae7597b3ad6a96f912a5649b3266e5a495d",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-upload.test.ts",
+  "fixture": "packages/checks/src/server/bun-upload.test.ts",
+  "expected": "Expected to contain: \"received xabcdefghijkl\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"received xabcdefghijkl\"\nReceived: \"\"",
+  "file": "packages/checks/src/server/bun-upload.test.ts",
+  "title": "V01 accepts an active upload that outlasts the wait between requests [cap:WORK-H4]"
+}
