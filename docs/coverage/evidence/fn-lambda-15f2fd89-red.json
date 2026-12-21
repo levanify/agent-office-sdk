@@ -1,0 +1,11 @@
+{
+  "id": "FN-LAMBDA",
+  "kind": "red",
+  "build": "15f2fd899d011fe47d7a730b05e80eee025402d2",
+  "run": "bun run test packages/sheet/src/calculator/nested-histograms.test.ts",
+  "fixture": "packages/sheet/src/calculator/nested-histograms.test.ts",
+  "expected": "Received: 2",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 10\nReceived: 2",
+  "file": "packages/sheet/src/calculator/nested-histograms.test.ts",
+  "title": "N05 passes the full FREQUENCY count to a local lambda [cap:FN-LAMBDA]"
+}
