@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "8357db6bd5db3466f95a91e56ec0238197d5132e",
+  "run": "bun run test packages/sheet/src/calculator/record-criteria.test.ts",
+  "fixture": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "expected": "Received: \"#N/A\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: \"#N/A\"",
+  "file": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "title": "N05 matches error criteria by exact spreadsheet code [cap:FN-DGET]"
+}
