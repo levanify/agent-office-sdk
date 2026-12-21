@@ -1,9 +1,10 @@
 import { execFile } from 'node:child_process'
-import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { expect, it } from 'vitest'
+import { z } from 'zod'
 
 it('T13 retries through the public entry point of an offline SDK installation [cap:WORK-K1]', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'office-action-consumer-'))
@@ -22,10 +23,27 @@ it('T13 retries through the public entry point of an offline SDK installation [c
     await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
     const archives = (await readdir(folder)).filter((name) => name.endsWith('.tgz'))
     expect(archives).toHaveLength(1)
+    const pin = z
+      .object({ dependencies: z.object({ zod: z.string().min(1) }) })
+      .parse(JSON.parse(await readFile(join(source, 'package.json'), 'utf8')))
     await rm(source, { recursive: true })
+    const installed = await realpath(join(core, 'node_modules/zod'))
+    const library = z
+      .object({ name: z.literal('zod'), version: z.string() })
+      .parse(JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')))
+    expect(library.version).toBe(pin.dependencies.zod)
+    await cp(installed, source, { recursive: true })
+    await run(source, 'pm', 'pack', '--ignore-scripts', '--destination', folder)
+    await rm(source, { recursive: true })
+    const dependency = 'file:./zod-' + library.version + '.tgz'
     await writeFile(
       join(folder, 'package.json'),
-      JSON.stringify({ private: true, type: 'module', dependencies: { '@office/core': 'file:./' + archives[0] } }),
+      JSON.stringify({
+        private: true,
+        type: 'module',
+        dependencies: { '@office/core': 'file:./' + archives[0], zod: dependency },
+        overrides: { zod: dependency },
+      }),
     )
     await run(folder, 'install', '--offline', '--ignore-scripts')
     await writeFile(
