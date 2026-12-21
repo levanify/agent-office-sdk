@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "ec6dba23a08ffb4dcff4ac0f14568020732af5ae",
+  "run": "bun run test packages/sheet/src/calculator/record-results.test.ts",
+  "fixture": "packages/sheet/src/calculator/record-results.test.ts",
+  "expected": "Received: \"#NUM!\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"found\"\nReceived: \"#NUM!\"",
+  "file": "packages/sheet/src/calculator/record-results.test.ts",
+  "title": "N05 counts populated DGET outputs after matching records [cap:FN-DGET]"
+}
