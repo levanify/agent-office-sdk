@@ -12,3 +12,7 @@ The four [registered formula specifications](specifications.json) retain their e
 ## FN-XIRR · scale independent rates
 
 An authorized workbook calculation must return the same annualized rate after multiplying every nonzero flow by a common positive factor. The sum of the absolute amounts can exceed the finite number range even when every input and the result are finite. The initial guess must still pass the relative residual check. Use an initial zero, opposite signs a year apart, a deliberately different guess and both gains and losses. Change a precedent and recalculate. Verify the rate independently from the ratio of the two cash flows. Keep the refusal of a one-sided series. Preserve both workbook date systems and the existing bounded search.
+
+## FN-TREND · single predictor units
+
+Rescaling a single predictor and the requested coordinates by the same factor must preserve the predicted values. Exercise a large unit whose square overflows and a small unit whose square underflows. Use a line with a nonzero intercept and a fit through zero. The returned predictions must retain the requested layout, recalculate after input changes and propagate spreadsheet errors. Scaling the response must scale its predictions, including when an unscaled sum of otherwise finite observations would overflow. Preserve the prediction of zero for the fitted squares above. A native comparison on the additional scales remains outstanding.
