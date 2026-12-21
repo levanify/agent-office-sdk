@@ -49,3 +49,11 @@ kind from the reply descriptions. An installed Board host includes them.
 A host using the same Contract instance for different registries must not
 share the previously selected kinds. A search scoped to an uninstalled
 kind is invalid even when that kind exists on a different server.
+
+## F05 and WORK-K2 Office fixtures
+
+Every default Office file kind must still round trip its package through
+the preservation checks. Bind their test tables to the Office reader type
+returned by joinedTypes. Keep the cases for all three original formats
+and every intentional loss of data. A separate Board host does not make
+Boards an Office import format.
