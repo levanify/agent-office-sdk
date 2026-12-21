@@ -73,6 +73,7 @@ class Asking {
     const asked = files.flatMap(({ file, source }) => [...new Set(specifiers(source))].map((what) => [file, what])), found = await inGroups(asked, ([file, what]) => this.fileOf(file, what))
     return new Map(asked.map(([file, what], i) => [`${file} ${what}`, found[i]]))
   }
+  releaseSources() { this.#api.clearSourceFileCache() }
   close() { return this.#api.close() }
 }
 const specifiers = (source) => { const found = [], walk = (n) => { if (ts.isStringLiteral(n) && (ts.isImportDeclaration(n.parent) || ts.isExportDeclaration(n.parent) || ts.isCallExpression(n.parent) && n.parent.expression.kind === ts.SyntaxKind.ImportKeyword)) found.push(n.text); ts.forEachChild(n, walk) }; walk(source); return found }
