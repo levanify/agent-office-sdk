@@ -1,0 +1,104 @@
+{
+  "packages/checks/src/speed/deck-uploads.test.ts": [
+    [
+      "how long an uploaded deck takes to compare",
+      "F11 finds three changes among 200 slides within 10 seconds"
+    ]
+  ],
+  "packages/checks/src/speed/hidden-files.test.ts": [
+    [
+      "what the time of a reply tells about a hidden file",
+      "G05 tells less than a millisecond in each way of reading, with 99 of 100 certainty"
+    ]
+  ],
+  "packages/checks/src/speed/large-files.test.ts": [
+    [
+      "how long others wait while a large file is worked on",
+      "R05 confirms the edits of others within 50 ms while 100,000 cells are uploaded, read, drawn and downloaded"
+    ]
+  ],
+  "packages/checks/src/speed/long-columns.test.ts": [
+    [
+      "how long one edit takes when many formulas read long columns",
+      "N02 changes a row within 100 ms while 500 formulas add with two conditions over 50000 rows"
+    ],
+    [
+      "how long one edit takes when many formulas read long columns",
+      "N02 changes a row within 100 ms while 500 formulas count between two days over 50000 rows"
+    ],
+    [
+      "how long one edit takes when many formulas read long columns",
+      "N02 changes a row within 100 ms while 500 formulas look up a number over 50000 rows"
+    ]
+  ],
+  "packages/checks/src/speed/many-files.test.ts": [
+    [
+      "how fast a workspace with 50,000 files opens",
+      "G07 opens in under a second, the first time too"
+    ],
+    [
+      "how fast a workspace with 50,000 files opens",
+      "G07 opens a folder that nobody opened before in a tenth of a second, with one press and with the keyboard"
+    ]
+  ],
+  "packages/checks/src/speed/many-formulas.test.ts": [
+    [
+      "how long a request with many formulas takes on a large sheet",
+      "N02 takes 200 formulas of their own"
+    ],
+    [
+      "how long a request with many formulas takes on a large sheet",
+      "N02 takes 200 totals, each inside the last one"
+    ],
+    [
+      "how long a request with many formulas takes on a large sheet",
+      "N02 takes 5,000 formulas of their own"
+    ],
+    [
+      "how long a request with many formulas takes on a large sheet",
+      "N02 takes 50 rows put in, with a total in each"
+    ],
+    [
+      "how long a request with many formulas takes on a large sheet",
+      "N02 takes a time that follows the size of the request, and not the request times the sheet"
+    ]
+  ],
+  "packages/checks/src/speed/server.test.ts": [
+    [
+      "how long people wait for the server",
+      "E09 confirms an edit within 50 ms"
+    ],
+    [
+      "how long people wait for the server",
+      "E09 confirms a change to one cell of a spreadsheet with 20,000 filled cells within 50 ms, with all that depends on it"
+    ],
+    [
+      "how long people wait for the server",
+      "E02 shows a change to fifty people within 150 ms"
+    ]
+  ],
+  "packages/checks/src/speed/sheet-editor.test.ts": [
+    [
+      "how quick the spreadsheet editor is, in Chrome",
+      "R03 misses no picture while it scrolls 100,000 cells with rules and charts, and a few for each change by others when the processor is four times slower"
+    ],
+    [
+      "how quick the spreadsheet editor is, in Chrome",
+      "R04 shows each of 20 letters within 50 milliseconds in 100,000 cells, and Enter within 100"
+    ],
+    [
+      "how quick the spreadsheet editor is, in Chrome",
+      "F01 opens each of the largest models within five seconds"
+    ],
+    [
+      "how quick the spreadsheet editor is, in Chrome",
+      "R08 notices a version that is a little slower, or slower only with charts, names the function, and does not blame the same version"
+    ]
+  ],
+  "packages/checks/src/speed/word-uploads.test.ts": [
+    [
+      "how long an uploaded document takes to compare",
+      "F11 finds four changes among 6,000 paragraphs and 1,000 rows within 10 seconds"
+    ]
+  ]
+}

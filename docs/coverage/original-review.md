@@ -19,3 +19,7 @@ A viewer's agent and a read-only connection for an editor can inspect a permitte
 ## F06 page comparison
 
 GATE-528 requires the qualifying corpus to retain page content. A spreadsheet rendered by the server as PDF must expose a changed digit and a lost negative sign independently on the same page when compared with the original XLSX rendered by LibreOffice. Wrong or silently missing labels are defects. Preserve all six single-change and unchanged controls. This covers the page comparison mechanism only. Native Excel, PowerPoint and Word comparisons require their own evidence.
+
+## Independent speed qualification
+
+R03 and R08 have dedicated browser cases outside the ordinary suite. A passing ordinary suite must never satisfy these speed requirements. M04 records the complete unfiltered quiet-machine run separately by clean commit. Retain the exact suite, file, title and multiplicity of the 21 measured cases in nine files at 6fc28da9. Preserve failures including R05. Incomplete runs, changed sources and a stale receipt on a different commit cannot qualify. A new full attempt invalidates the previous performance result before execution. Keep targeted and dirty working-copy runs useful for diagnosis without release credit. The normal development command remains independent. Customer readiness requires both the ordinary and the full performance suites to pass.
