@@ -1,41 +1,127 @@
-import { actions, fileKinds, reasons, type ActionName } from '@office/core'
+import { actions, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
 import { z } from 'zod'
 import { problemsIn } from './strict-form.ts'
 
-const refusals = (): readonly string[] => [...reasons, 'not_found', 'no_session', 'closed', 'request_closed', 'went_back', 'moved', 'too_many', 'too_large', 'took_too_long', 'again', 'server', 'unreachable']
-export interface PublishedEdit { readonly name: string; readonly does: string; readonly role: string; readonly refuses: readonly string[]; readonly input: z.ZodType; readonly example: unknown }
+const refusals = (): readonly string[] => [
+  ...reasons,
+  'not_found',
+  'no_session',
+  'closed',
+  'request_closed',
+  'went_back',
+  'moved',
+  'too_many',
+  'too_large',
+  'took_too_long',
+  'again',
+  'server',
+  'unreachable',
+]
+export interface PublishedEdit {
+  readonly name: string
+  readonly does: string
+  readonly role: string
+  readonly refuses: readonly string[]
+  readonly input: z.ZodType
+  readonly example: unknown
+}
 const inputOf = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
 
 type Installed = Pick<ReadonlyMap<string, unknown>, 'has'>
-export function publishedAction(name: ActionName, installed: Installed): { readonly input: unknown; readonly does: string } {
-  const action = actions[name], kinds = fileKinds.filter((kind) => installed.has(kind))
-  if (kinds.length < fileKinds.length) {
-    const choices = [...kinds, 'folder']
-    if (name === 'create') return { does: 'Make a ' + choices.join(' or '), input: inputOf(actions.create.input.extend({ type: z.enum(choices) })) }
-    if (name === 'search') return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
-    if (name === 'fetch') {
-      const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
-      const id = actions.fetch.input.shape.id.describe('An ID we gave you, or the address of a file, review or approval.' + hint)
-      return { does: action.does, input: inputOf(actions.fetch.input.extend({ id })) }
+export function publishedAction(
+  name: ActionName,
+  installed: Installed,
+): { readonly input: unknown; readonly does: string } {
+  const action = actions[name],
+    kinds = artifactKinds.filter((kind) => installed.has(kind))
+  const choices = [...kinds, 'folder']
+  if (name === 'create')
+    return {
+      does: 'Make a ' + choices.join(' or '),
+      input: inputOf(actions.create.input.extend({ type: z.enum(choices) })),
     }
+  if (name === 'search')
+    return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
+  if (name === 'fetch') {
+    const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
+    const id = actions.fetch.input.shape.id.describe(
+      'An ID we gave you, or the address of a file, review or approval.' + hint,
+    )
+    return { does: action.does, input: inputOf(actions.fetch.input.extend({ id })) }
   }
   return { does: action.does, input: inputOf(action.input) }
 }
 
 export class Contract {
   readonly #replies: ReadonlyMap<ActionName, unknown>
-  constructor() { this.#replies = new Map([...ActionNames.options].map((name) => [name, z.toJSONSchema(actions[name].reply)])) }
-  check(name: ActionName, reply: unknown): readonly string[] { return problemsIn(this.#replies.get(name) ?? {}, reply, name) }
-  replyOf(name: ActionName): unknown { return this.#replies.get(name) }
-  inputOf(name: ActionName): unknown { return inputOf(actions[name].input) }
-  describe({ version, speaks }: { readonly version: string; readonly speaks: readonly string[] }, edits: ReadonlyMap<string, readonly PublishedEdit[]>): unknown {
+  constructor() {
+    this.#replies = new Map([...ActionNames.options].map((name) => [name, z.toJSONSchema(actions[name].reply)]))
+  }
+  check(name: ActionName, reply: unknown): readonly string[] {
+    return problemsIn(this.#replies.get(name) ?? {}, reply, name)
+  }
+  replyOf(name: ActionName): unknown {
+    return this.#replies.get(name)
+  }
+  inputOf(name: ActionName, installed: Installed = new Set<string>(fileKinds)): unknown {
+    return publishedAction(name, installed).input
+  }
+  describe(
+    { version, speaks }: { readonly version: string; readonly speaks: readonly string[] },
+    edits: ReadonlyMap<string, readonly PublishedEdit[]>,
+  ): unknown {
     return {
-      version, speaks, refusals: refusals(), actions: Object.fromEntries(ActionNames.options.map((name) => {
-        const a = actions[name], { does, input } = publishedAction(name, edits)
-        return [name, { kind: a.kind, role: a.role, does, ...('roles' in a ? { roles: a.roles } : {}), ...('order' in a ? { order: a.order } : {}), input, reply: this.#replies.get(name), errors: refusals() }]
-      })),
-      edits: Object.fromEntries([...edits].map(([type, list]) => [type, list.map((e) => ({ name: e.name, does: e.does, role: e.role, refuses: e.refuses, input: inputOf(e.input), example: e.example }))])),
+      version,
+      speaks,
+      refusals: refusals(),
+      actions: Object.fromEntries(
+        ActionNames.options.map((name) => {
+          const a = actions[name],
+            { does, input } = publishedAction(name, edits)
+          return [
+            name,
+            {
+              kind: a.kind,
+              role: a.role,
+              does,
+              ...('roles' in a ? { roles: a.roles } : {}),
+              ...('order' in a ? { order: a.order } : {}),
+              input,
+              reply: this.#replies.get(name),
+              errors: refusals(),
+            },
+          ]
+        }),
+      ),
+      edits: Object.fromEntries(
+        [...edits].map(([type, list]) => [
+          type,
+          list.map((e) => ({
+            name: e.name,
+            does: e.does,
+            role: e.role,
+            refuses: e.refuses,
+            input: inputOf(e.input),
+            example: e.example,
+          })),
+        ]),
+      ),
     }
   }
 }
-const ActionNames = z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session'])
+const ActionNames = z.enum([
+  'search',
+  'fetch',
+  'download',
+  'open',
+  'upload',
+  'create',
+  'edit',
+  'undo',
+  'restore',
+  'merge',
+  'share',
+  'delete',
+  'decide',
+  'session',
+])
