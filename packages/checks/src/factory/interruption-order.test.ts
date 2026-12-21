@@ -1,6 +1,6 @@
 import { scheduler } from 'node:timers/promises'
 import { expect, it } from 'vitest'
-import { throughInterruptions } from '../server/interruptions.ts'
+import { MissingInterruption, throughInterruptions } from '../server/interruptions.ts'
 
 it('M07 overlaps only the six startup interruptions and verifies every position through the first full reply', async () => {
   const prepared: number[] = [], ran: number[] = [], verified: number[] = []
@@ -28,13 +28,13 @@ it('M07 overlaps only the six startup interruptions and verifies every position 
 })
 
 it('M07 drains all active attempts before reporting a broken check and rejects missing interruptions', async () => {
-  const finished: number[] = []
+  const finished: number[] = [], failure = new Error('verification failed')
   await expect(throughInterruptions(async (step) => async () => {
-    if (step === 0) throw new Error('verification failed')
+    if (step === 0) throw failure
     await scheduler.wait(10)
     finished.push(step)
     return false
-  })).rejects.toThrow('verification failed')
-  expect(finished.sort()).toEqual([1, 2, 3, 4, 5])
-  await expect(throughInterruptions(async (step) => async () => step === 3)).rejects.toThrow('interruption at 3')
+  })).rejects.toBe(failure)
+  expect(finished.sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5])
+  await expect(throughInterruptions(async (step) => async () => step === 3)).rejects.toMatchObject({ constructor: MissingInterruption, step: 3 })
 })

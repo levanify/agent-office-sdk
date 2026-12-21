@@ -1,3 +1,4 @@
+import { MissingInterruption, throughInterruptions } from './interruptions.ts'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal, refuse } from '@office/core'
 import type { Office } from '@office/server'
@@ -14,26 +15,40 @@ describe('a server that stops while it saves one edit', () => {
 
   it.each(['is cut', 'goes, and nothing comes back'] as const)('E06 E13 loses nothing confirmed and saves nothing twice, whichever message to the database was the last one and %s', async (last) => {
     const stood = new Set<string>()
-    let steps = 0
-    for (let whole = false; !whole; steps++) {
-      const id = await acme.boss.note(`Stopped ${steps}`, ['before'], acme.shared), look = await acme.boss.read(id), wire = await stopsAfter(place.database.owner, steps, last), input = { id, changeId: acme.boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ edit: 'insertLine', after: 'start', line: { text: 'saved' } }] }
-      const stops = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `stops ${last} ${steps}` })
-      await letGo(id)
-      const first = await acme.boss.on(stops).send('edit', input).catch((error: unknown) => refuse('again', String(error)))
-      whole = wire.breaks() === 0
-      wire.mend()
-      await stops.close()
-      await wire.close()
-      await letGo(id)
-      const next = openOffice(place, { ...quiet, server: `next ${last} ${steps}` }), boss = acme.boss.on(next), left = await boss.lines(id), says = `${last} after ${steps} messages`
-      stood.add(left.join(' '))
-      if (!isRefusal(first)) expect(left, says).toEqual(['saved', 'before'])
-      const again = await boss.send('edit', input)
-      expect(again, says).toMatchObject({ status: 'done', revision: 2, ...(isRefusal(first) ? {} : { change: first['change'] }) })
-      expect([await boss.lines(id), await revisions(id)], says).toEqual([['saved', 'before'], [1, 2]])
-      await next.close()
-    }
+    const steps = await throughInterruptions(async (steps) => {
+      const id = await acme.boss.note(`Stopped ${steps}`, ['before'], acme.shared), look = await acme.boss.read(id), input = { id, changeId: acme.boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ edit: 'insertLine', after: 'start', line: { text: 'saved' } }] }
+      return async () => {
+        const wire = await stopsAfter(place.database.owner, steps, last)
+        const stops = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `stops ${last} ${steps}` })
+        await letGo(id)
+        const first = await acme.boss.on(stops).send('edit', input).catch((error: unknown) => refuse('again', String(error)))
+        const whole = wire.breaks() === 0
+        wire.mend()
+        await stops.close()
+        await wire.close()
+        await letGo(id)
+        const next = openOffice(place, { ...quiet, server: `next ${last} ${steps}` }), boss = acme.boss.on(next), left = await boss.lines(id), says = `${last} after ${steps} messages`
+        try {
+          stood.add(left.join(' '))
+          if (!isRefusal(first)) expect(left, says).toEqual(['saved', 'before'])
+          const again = await boss.send('edit', input)
+          expect(again, says).toMatchObject({ status: 'done', revision: 2, ...(isRefusal(first) ? {} : { change: first['change'] }) })
+          expect([await boss.lines(id), await revisions(id)], says).toEqual([['saved', 'before'], [1, 2]])
+        } finally { await next.close() }
+        return whole
+      }
+    })
     expect([...stood].sort()).toEqual(['before', 'saved before'])
+    process.stdout.write('E06 ' + last + ' checked ' + String(steps) + ' consecutive wire positions\n')
     expect(steps).toBeGreaterThan(8)
   }, 600_000)
+})
+
+it('E06 rejects a missing cut and never starts a transaction before all startup interruptions have drained [cap:WORK-H4]', async () => {
+  const visited: number[] = []
+  await expect(throughInterruptions(async (step) => async () => {
+    visited.push(step)
+    return step === 4
+  })).rejects.toMatchObject({ constructor: MissingInterruption, step: 4 })
+  expect(visited).toEqual([0, 1, 2, 3, 4, 5])
 })
