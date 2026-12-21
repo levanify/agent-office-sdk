@@ -136,3 +136,7 @@ A receipt proves the identified run only. Full-suite checks, device, Office, sep
 ## M04 · Operation policies
 
 The six route contracts follow plan lines 2133–2138. Discovery (ROUTE-ALL) and projection (ROUTE-FETCH) read the authorized revision. Verify that neither operation adds history nor consumes an undo or redo entry. ROUTE-EDIT describes atomic mutations, ROUTE-JOB describes resumable work, ROUTE-SESSION describes a scoped expiring interaction and ROUTE-GOVERNED requires the original approval context. A contract with a mismatched policy must fail structural validation before any of its evidence can qualify.
+
+### M04 • Case builders and runnable suites
+
+The document section-width and seven PDF builders exposed a duplicate discovery register in round 16. A case module is a fixture only when a collected sibling test imports its values directly and the registry binds both current file digests. Missing, changed, type-only and unlinked modules stay in discovery. A module containing tests stays runnable even if another suite imports it. Test against real document and PDF builders in a clean copy, a new name, stale bytes and a runnable case module. Use identical discovery in CI, development, related checks and release. Keep the original case inventory and all protected files unchanged.
