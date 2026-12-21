@@ -1,16 +1,72 @@
 import type { CellFind, FilterView, DuplicateKeys, SplitFields, SlideOutput } from '@office/core'
-import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, RawEdit, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
+import type {
+  Address,
+  ArtifactId,
+  ArtifactType,
+  CameBack,
+  CellReply,
+  FrameReply,
+  ChangesAsked,
+  Context,
+  ArtifactKind,
+  LinkedRange,
+  Place,
+  RawEdit,
+  Recorded,
+  Refusal,
+  Returning,
+  Role,
+  StoredEdit,
+  WhatChanged,
+} from '@office/core'
 import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
-export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly filterView?: FilterView | undefined; readonly duplicates?: DuplicateKeys | undefined; readonly split?: SplitFields | undefined; readonly find?: CellFind | undefined; readonly only?: SourceKind | undefined }
-export interface Comment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
+export interface ReadAsk {
+  readonly what: ReadKind
+  readonly place: string | undefined
+  readonly after: string | undefined
+  readonly limit: number
+  readonly role: Role
+  readonly filterView?: FilterView | undefined
+  readonly duplicates?: DuplicateKeys | undefined
+  readonly split?: SplitFields | undefined
+  readonly find?: CellFind | undefined
+  readonly only?: SourceKind | undefined
+}
+export interface Comment {
+  readonly id: string
+  readonly place: string
+  readonly by: string
+  readonly text: string
+  readonly open: boolean
+  readonly at?: string
+  readonly replyTo?: string
+}
 export interface ReadPart {
-  readonly objects?: readonly { readonly place: string; readonly id: string; readonly kind: string; readonly text?: string; readonly cell?: CellReply; readonly numberFormat?: string }[]
-  readonly outline?: readonly { readonly place: string; readonly title: string; readonly id?: string }[]
+  readonly objects?: readonly {
+    readonly place: string
+    readonly id: string
+    readonly kind: string
+    readonly text?: string
+    readonly frame?: FrameReply
+    readonly cell?: CellReply
+    readonly numberFormat?: string
+  }[]
+  readonly outline?: readonly {
+    readonly place: string
+    readonly title: string
+    readonly id?: string
+    readonly parent?: string
+  }[]
   readonly cells?: readonly (readonly CellReply[])[]
   readonly range?: string
-  readonly text?: readonly { readonly place: string; readonly text: string; readonly id?: string; readonly kind?: string }[]
+  readonly text?: readonly {
+    readonly place: string
+    readonly text: string
+    readonly id?: string
+    readonly kind?: string
+  }[]
   readonly comments?: readonly Comment[]
   readonly sources?: readonly TraceStep[]
   readonly complete?: boolean
@@ -18,27 +74,90 @@ export interface ReadPart {
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
-export interface SearchEntry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: Role }
-export interface PlacedLink { readonly id: string; readonly shownAt: string; readonly artifact: ArtifactId; readonly address: Address; readonly sourcePlace: Place; readonly revision: number; readonly mark: string; readonly shown: string }
-export interface CitedFile { readonly file: string; readonly page: number | undefined; readonly shownAt: string | undefined }
+export interface SearchEntry {
+  readonly place: string
+  readonly shownAt: string
+  readonly title: string
+  readonly text: string
+  readonly role: Role
+}
+export interface PlacedLink {
+  readonly id: string
+  readonly shownAt: string
+  readonly artifact: ArtifactId
+  readonly address: Address
+  readonly sourcePlace: Place
+  readonly revision: number
+  readonly mark: string
+  readonly shown: string
+}
+export interface CitedFile {
+  readonly file: string
+  readonly page: number | undefined
+  readonly shownAt: string | undefined
+}
 export type Copy = 'full' | 'clean' | 'numbers' | 'refresh'
-export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null; readonly confirmable?: true; readonly formulaRemoved?: true; readonly noted?: boolean }
-export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
-export interface Difference { readonly category?: string; readonly detail?: string; readonly location?: string; readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
-export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter; readonly title?: string }
-export interface Happened { readonly id: string; readonly revision: number; readonly undoes: readonly string[]; readonly ways: string }
-export interface Followed { readonly at: Place | undefined; readonly hasMoved: boolean }
+export interface NotCurrent {
+  readonly place: string
+  readonly state: 'may_be_old' | 'out_of_date' | 'missing'
+  readonly lastKnown?: string | number | boolean | null
+  readonly confirmable?: true
+  readonly formulaRemoved?: true
+  readonly noted?: boolean
+}
+export interface Written {
+  readonly bytes: Uint8Array
+  readonly type: string
+  readonly ending: string
+  readonly notCurrent: readonly NotCurrent[]
+}
+export interface Difference {
+  readonly category?: string
+  readonly detail?: string
+  readonly location?: string
+  readonly place: string
+  readonly before?: CellReply
+  readonly after?: CellReply
+  readonly textBefore?: string
+  readonly textAfter?: string
+}
+export interface GuardedPart {
+  readonly place: string
+  readonly what: string
+  readonly role: 'commenter' | 'editor'
+  readonly from: ArtifactId | undefined
+}
+export interface CopyOf {
+  readonly role: Role
+  readonly from: ArtifactId
+  readonly cut?: PictureCutter
+  readonly title?: string
+}
+export interface Happened {
+  readonly id: string
+  readonly revision: number
+  readonly undoes: readonly string[]
+  readonly ways: string
+}
+export interface Followed {
+  readonly at: Place | undefined
+  readonly hasMoved: boolean
+}
 export type TrailOf = (happened: readonly Happened[], way?: 'on' | 'back') => (place: Place, since: number) => Followed
 export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 
 type OptionalProvider<T> = T | { readonly [Key in keyof T]?: never }
-export type ServedType<Reader, Writer extends Reader> = ArtifactProvider<Reader, Writer> & OptionalProvider<OfficeProvider<Reader>> & OptionalProvider<LinkProvider<Reader>>
+export type ServedType<Reader, Writer extends Reader> = ArtifactProvider<Reader, Writer> &
+  OptionalProvider<OfficeProvider<Reader>> &
+  OptionalProvider<LinkProvider<Reader>>
 
-export interface FormulaListing { readonly name: string; readonly syntax: string }
+export interface FormulaListing {
+  readonly name: string
+  readonly syntax: string
+}
 interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly formulas?: readonly FormulaListing[]
-  readonly name: FileKind
+  readonly name: ArtifactKind
   readonly core: ArtifactType<string, Reader, Writer>
   readonly common: readonly string[]
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
@@ -71,8 +190,20 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
 
 interface OfficeProvider<Reader> {
   readonly endings: readonly string[]
-  readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
-  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
+  readonly readOffice: (
+    bytes: Uint8Array,
+    name: string,
+  ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
+  readonly writeOffice: (
+    reader: Reader,
+    how: {
+      readonly copy: Copy
+      readonly format: 'office' | 'csv'
+      readonly place: string | undefined
+      readonly cut?: PictureCutter
+      readonly title: string
+    },
+  ) => Written | Refusal
 }
 
 interface LinkProvider<Reader> {

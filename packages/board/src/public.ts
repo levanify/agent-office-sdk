@@ -50,7 +50,7 @@ import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
 import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
 import { restoreConnector } from './edits/undo/restore-connector.ts'
-import { addFrame } from './edits/frames/add-frame.ts'
+import { addFrame, ordinaryFrame } from './edits/frames/add-frame.ts'
 import { lockFrame } from './edits/frames/lock-frame.ts'
 import { moveFrame } from './edits/frames/move-frame.ts'
 import { renameFrame } from './edits/frames/rename-frame.ts'
@@ -58,19 +58,56 @@ import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
 export { scene, type BoardReader, type Frame } from './model/frame.ts'
-const edits = Object.freeze([arrangeFrames, bindSheet, setCalendar, addBranch, moveBranch, addComment, replyToComment, editComment, resolveComment, deleteComment, addFrame, bindRecords, setInkPoint, drawStroke, resizePicture, insertPicture, plotBoardTable, resizeBoardRow, setBoardCell, setBoardTable, insertDiagram, importDiagram, importFlow, resizeLane, styleFrame, hideFrame, stackFrame, connectFrames, reconnectFrames, lockFrame, moveFrame, renameFrame, reparentFrame])
-export type BoardEdit = EditCommand<typeof edits[number]>
+const edits = Object.freeze([
+  arrangeFrames,
+  bindSheet,
+  setCalendar,
+  addBranch,
+  moveBranch,
+  addComment,
+  replyToComment,
+  editComment,
+  resolveComment,
+  deleteComment,
+  addFrame,
+  bindRecords,
+  setInkPoint,
+  drawStroke,
+  resizePicture,
+  insertPicture,
+  plotBoardTable,
+  resizeBoardRow,
+  setBoardCell,
+  setBoardTable,
+  insertDiagram,
+  importDiagram,
+  importFlow,
+  resizeLane,
+  styleFrame,
+  hideFrame,
+  stackFrame,
+  connectFrames,
+  reconnectFrames,
+  lockFrame,
+  moveFrame,
+  renameFrame,
+  reparentFrame,
+])
+export type BoardEdit = EditCommand<(typeof edits)[number]>
 export const board = defineType<BoardReader, Board>()({
-  name: 'board', edits, inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],
-  empty: title => saveBoard(new Board(title, [])),
-  open: bytes => {
+  name: 'board',
+  edits,
+  inverses: [putMarginBack, restoreFrame, restoreConnector, restoreFlow],
+  empty: (title) => saveBoard(new Board(title, [])),
+  open: (bytes) => {
     const result = readBoard(bytes)
     if (isRefusal(result)) throw new Error(result.message)
     return result
   },
   save: saveBoard,
   overlaps: (_state, a, b) => typeof a === 'string' && (a === b || a.startsWith(b + '/') || b.startsWith(a + '/')),
-  settle: () => undefined, putResults: () => undefined,
+  settle: () => undefined,
+  putResults: () => undefined,
 })
 
 function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
@@ -79,11 +116,24 @@ function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
 }
 
 export const boards = Object.freeze({
-  raster, pdf, history, discussions, mindMap, schedule, sheet,
-  offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) => offline<BoardEdit>(board, bytes, revision, host, grant),
+  raster,
+  pdf,
+  history,
+  discussions,
+  mindMap,
+  schedule,
+  sheet,
+  offline: (bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) =>
+    offline<BoardEdit>(board, bytes, revision, host, grant),
   resume: (bytes: Uint8Array, host: SessionHost, grant: BoardAccess) => resume<BoardEdit>(board, bytes, host, grant),
-  media, range, chart, embedded, duplicate, library: () => templateLibrary(duplicate),
-  create: (title: string, host: SessionHost) => new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
+  media,
+  range,
+  chart,
+  embedded,
+  duplicate,
+  library: () => templateLibrary(duplicate),
+  create: (title: string, host: SessionHost) =>
+    new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)
     return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
@@ -91,3 +141,18 @@ export const boards = Object.freeze({
 })
 export { interact } from './layout/interaction.ts'
 export { routes } from './layout/routes.ts'
+
+export const frameEngine = defineType<BoardReader, Board>()({
+  ...board,
+  edits: [addFrame, lockFrame, moveFrame, renameFrame, reparentFrame],
+  inverses: [restoreFrame],
+  open: (bytes) => {
+    const state = board.open(bytes)
+    if (state.edges.size > 0 || state.margin.comments.length > 0)
+      throw new Error('A frame-only board cannot contain connectors or discussions')
+    for (const item of state.frames.values()) {
+      if (!ordinaryFrame(item)) throw new Error('A frame-only board cannot contain extended objects')
+    }
+    return state
+  },
+})

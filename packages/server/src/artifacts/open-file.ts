@@ -1,19 +1,76 @@
 import type { SlideOutput } from '@office/core'
-import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
+import {
+  isRefusal,
+  OpenArtifact,
+  refuse,
+  type ArtifactType,
+  type Attempt,
+  type CameBack,
+  type Change,
+  type ChangesAsked,
+  type Context,
+  type EditRole,
+  type ArtifactKind,
+  type Guard,
+  type Place,
+  type RawEdit,
+  type Recorded,
+  type Refusal,
+  type Returning,
+  type Role,
+  type Settled,
+  type SettleContext,
+  type Unsettled,
+  type StoredEdit,
+  type Touch,
+  type WhatChanged,
+} from '@office/core'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
-import type { FormulaListing, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, TrailOf, Written, Copy } from './served-type.ts'
+import type {
+  FormulaListing,
+  CitedFile,
+  CopyOf,
+  Difference,
+  GuardedPart,
+  PlacedLink,
+  ReadAsk,
+  ReadPart,
+  SearchEntry,
+  ServedType,
+  SourceValue,
+  TrailOf,
+  Written,
+  Copy,
+} from './served-type.ts'
 
 export interface OpenFile {
-  readonly type: FileKind
-  readonly request: (edits: readonly RawEdit[], context: Context, settle: SettleContext, guard?: Guard) => Recorded | Attempt
-  readonly accept: (edits: readonly StoredEdit[], settle: SettleContext, guard?: Guard, from?: 'person' | 'undo', startsFrom?: readonly unknown[]) => Recorded | Attempt
+  readonly type: ArtifactKind
+  readonly request: (
+    edits: readonly RawEdit[],
+    context: Context,
+    settle: SettleContext,
+    guard?: Guard,
+  ) => Recorded | Attempt
+  readonly accept: (
+    edits: readonly StoredEdit[],
+    settle: SettleContext,
+    guard?: Guard,
+    from?: 'person' | 'undo',
+    startsFrom?: readonly unknown[],
+  ) => Recorded | Attempt
   readonly replay: (recorded: Pick<Recorded, 'edits' | 'results'>) => void
   readonly takeBack: (recorded: Pick<Recorded, 'undo' | 'resultsBefore'>) => void
   readonly clashes: (mine: readonly Touch[], theirs: readonly Touch[]) => boolean
   readonly settle: (context: SettleContext) => Settled
   readonly settledWith: (unsettled: Unsettled, context: SettleContext) => Settled
   readonly save: () => Uint8Array
-  readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
+  readonly writeOffice: (how: {
+    readonly copy: Copy
+    readonly format: 'office' | 'csv'
+    readonly place: string | undefined
+    readonly cut?: PictureCutter
+    readonly title: string
+  }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
   readonly pages: (place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
@@ -43,11 +100,20 @@ export interface OpenFile {
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
   readonly without: (lost: ReadonlySet<string>, now: string) => OpenFile
 }
-export interface EditListing { readonly version: number; readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
-export interface Served {
+export interface EditListing {
+  readonly version: number
+  readonly name: string
+  readonly says: string
+  readonly role: EditRole
+  readonly refuses: readonly string[]
+  readonly input: ArtifactType<string, never, never>['edits'][number]['input']
+  readonly example: unknown
+  readonly isSaid: boolean
+}
+export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly formulas?: readonly FormulaListing[]
   readonly capabilities: Readonly<Record<'office' | 'pages' | 'view' | 'links' | 'citations' | 'values', boolean>>
-  readonly name: FileKind
+  readonly name: Name
   readonly common: readonly string[]
   readonly endings: readonly string[]
   readonly edits: readonly EditListing[]
@@ -57,31 +123,64 @@ export interface Served {
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly wentIn: (recorded: Recorded) => string | undefined
   readonly trail: TrailOf
-  readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
+  readonly readOffice: (
+    bytes: Uint8Array,
+    name: string,
+  ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
 export type Registry = ReadonlyMap<string, Served>
 
 function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: Change): Change {
-  const each = (stored: StoredEdit): StoredEdit => { const now = newest(stored); if (isRefusal(now)) throw new Error(now.message); return now }, { edits, undo } = change.recorded, now = { edits: edits.map(each), undo: undo.map(each) }
-  return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i]) ? change : { ...change, recorded: { ...change.recorded, ...now } }
+  const each = (stored: StoredEdit): StoredEdit => {
+      const now = newest(stored)
+      if (isRefusal(now)) throw new Error(now.message)
+      return now
+    },
+    { edits, undo } = change.recorded,
+    now = { edits: edits.map(each), undo: undo.map(each) }
+  return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i])
+    ? change
+    : { ...change, recorded: { ...change.recorded, ...now } }
 }
-export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
+export function serve<Reader, Writer extends Reader, Name extends ArtifactKind = ArtifactKind>(
+  type: ServedType<Reader, Writer> & { readonly name: Name },
+): Served<Name> {
   const { name } = type
   if (name !== type.core.name) throw new TypeError(`The ${name} provider uses the ${type.core.name} engine`)
   const office = [type.endings, type.readOffice, type.writeOffice].some((member) => member !== undefined)
   const links = [type.links, type.linksShown].some((member) => member !== undefined)
-  if (office && (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')) throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
-  if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function')) throw new TypeError(`The ${name} link provider needs links and linksShown`)
+  if (
+    office &&
+    (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')
+  )
+    throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
+  if (links && (typeof type.links !== 'function' || typeof type.linksShown !== 'function'))
+    throw new TypeError(`The ${name} link provider needs links and linksShown`)
   const noOffice = (): Refusal => refuse('unsupported', `A ${name} has no Office file provider`)
-  const capabilities = Object.freeze({ office, pages: type.pages !== undefined, view: type.seen !== undefined, links, citations: type.cites !== undefined, values: type.valueAt !== undefined })
+  const capabilities = Object.freeze({
+    office,
+    pages: type.pages !== undefined,
+    view: type.seen !== undefined,
+    links,
+    citations: type.cites !== undefined,
+    values: type.valueAt !== undefined,
+  })
   const open = (snapshot: Uint8Array): OpenFile => {
-    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role, cut?: PictureCutter): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader)
+    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
+      shownTo = (role: Role, cut?: PictureCutter): Reader =>
+        role === 'editor' || role === 'owner'
+          ? file.reader
+          : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
       accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
-      replay: (recorded) => { file.replay(recorded) },
-      takeBack: (recorded) => { file.takeBack(recorded) },
+      replay: (recorded) => {
+        file.replay(recorded)
+      },
+      takeBack: (recorded) => {
+        file.takeBack(recorded)
+      },
       clashes: (mine, theirs) => file.clashes(mine, theirs),
       settle: (context) => file.settle(context),
       settledWith: (unsettled, context) => file.settledWith(unsettled, context),
@@ -89,8 +188,10 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       writeOffice: (how) => type.writeOffice?.(file.reader, how) ?? noOffice(),
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
-      pages: (place, title, slides) => type.pages?.(file.reader, place, title, slides) ?? refuse('unsupported', `A ${type.name} has no page provider`),
-      seen: (place) => type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
+      pages: (place, title, slides) =>
+        type.pages?.(file.reader, place, title, slides) ?? refuse('unsupported', `A ${type.name} has no page provider`),
+      seen: (place) =>
+        type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
@@ -117,7 +218,18 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       without: (lost, now) => {
         const copy = open(file.save())
         let n = 0
-        const done = copy.accept(type.withoutNumbers(file.reader, lost, { ids: { next: () => `lost${++n}` }, author: '', now, linked: () => undefined, upload: () => undefined }), { now, fresh: 'no' }, {}, 'undo')
+        const done = copy.accept(
+          type.withoutNumbers(file.reader, lost, {
+            ids: { next: () => `lost${++n}` },
+            author: '',
+            now,
+            linked: () => undefined,
+            upload: () => undefined,
+          }),
+          { now, fresh: 'no' },
+          {},
+          'undo',
+        )
         if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
         return copy
       },
@@ -125,14 +237,37 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
   }
   return Object.freeze({
     ...(type.formulas === undefined ? {} : { formulas: type.formulas }),
-    name: type.name, common: type.common, capabilities, endings: type.endings ?? [], readOffice: type.readOffice ?? noOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })), open,
-    edits: type.core.edits.map((e) => ({ name: e.name, version: e.version, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
-    records: [...type.core.edits, ...type.core.inverses].flatMap((s) => [s, ...s.older].map((o) => `${s.name} ${o.version}`)),
+    name: type.name,
+    common: type.common,
+    capabilities,
+    endings: type.endings ?? [],
+    readOffice: type.readOffice ?? noOffice,
+    cameBack: type.cameBack,
+    wentIn: type.wentIn ?? (() => undefined),
+    trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),
+    open,
+    edits: type.core.edits.map((e) => ({
+      name: e.name,
+      version: e.version,
+      says: e.says,
+      role: e.role,
+      refuses: e.refuses,
+      input: e.input,
+      example: readyToSend(e.name, e.example),
+      isSaid: true,
+    })),
+    records: [...type.core.edits, ...type.core.inverses].flatMap((s) =>
+      [s, ...s.older].map((o) => `${s.name} ${o.version}`),
+    ),
     empty: (title: string) => type.core.empty(title),
   })
 }
-export const saying = (types: readonly Served[], isSaid: (type: string, edit: string) => boolean): readonly Served[] => types.map((t) => ({ ...t, edits: t.edits.map((e) => ({ ...e, isSaid: isSaid(t.name, e.name) })) }))
-const readyToSend = (edit: string, example: unknown): unknown => ({ edit, ...(typeof example === 'object' ? example : {}) })
+export const saying = (types: readonly Served[], isSaid: (type: string, edit: string) => boolean): readonly Served[] =>
+  types.map((t) => ({ ...t, edits: t.edits.map((e) => ({ ...e, isSaid: isSaid(t.name, e.name) })) }))
+const readyToSend = (edit: string, example: unknown): unknown => ({
+  edit,
+  ...(typeof example === 'object' ? example : {}),
+})
 export function registryOf(types: readonly Served[]): Registry {
   const registry = new Map<string, Served>()
   for (const type of types) {

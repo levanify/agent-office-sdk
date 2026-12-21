@@ -1,0 +1,130 @@
+import { frameEngine, scene, type BoardReader } from '@office/board'
+import { atLeast, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { printOfContent } from '../store/together/transaction.ts'
+import { serve, type Served } from '../artifacts/open-file.ts'
+import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
+
+function objects(board: BoardReader) {
+  return scene(board).map(({ id, label, x, y, width, height, parent, clip, locked }) => ({
+    id,
+    place: placeFrom(id),
+    kind: 'frame',
+    text: label,
+    frame: { x, y, width, height, parent, clip, locked },
+  }))
+}
+type FrameObject = ReturnType<typeof objects>[number]
+const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
+function frameSnapshot(state: BoardReader, title = state.title) {
+  return frameEngine.save({
+    title,
+    frames: state.frames,
+    edges: state.edges,
+    children: state.children,
+    margin: state.margin,
+    anchorFor: state.anchorFor,
+    addressOf: state.addressOf,
+  })
+}
+function indexed(board: BoardReader) {
+  return new Map<string, FrameObject>(objects(board).map((item) => [item.id, item]))
+}
+function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
+  if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
+    return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
+  if (ask.what === 'comments' || ask.what === 'trace')
+    return refuse('unsupported', 'Read frame objects, labels or the outline')
+  const all = objects(board)
+  const selected = ask.place === undefined ? all : all.filter((item) => item.id === ask.place)
+  if (ask.place !== undefined && selected.length === 0) return refuse('deleted', 'Choose a frame ID from the outline')
+  const from = Number(ask.after ?? 0)
+  if (!Number.isSafeInteger(from) || from < 0 || from > selected.length)
+    return refuse('invalid', 'Use the previous page continuation')
+  const page = selected.slice(from, from + ask.limit),
+    end = from + page.length
+  const more = {
+    marks: new Map(page.map((item) => [item.place, mark(item)])),
+    ...(end < selected.length ? { next: String(end) } : {}),
+  }
+  if (ask.what === 'outline')
+    return {
+      ...more,
+      outline: page.map(({ id, place, text, frame: { parent } }) => ({
+        id,
+        place,
+        title: text,
+        ...(parent === null ? {} : { parent }),
+      })),
+    }
+  if (ask.what === 'object') return { ...more, objects: page }
+  return { ...more, text: page.map(({ id, place, text }) => ({ id, place, text })) }
+}
+function differences(before: BoardReader, after: BoardReader) {
+  const left = indexed(before),
+    right = indexed(after)
+  return [...new Set([...left.keys(), ...right.keys()])].flatMap((place) => {
+    const a = left.get(place),
+      b = right.get(place),
+      textBefore = a === undefined ? undefined : JSON.stringify([a.text, a.frame]),
+      textAfter = b === undefined ? undefined : JSON.stringify([b.text, b.frame])
+    return textBefore === textAfter
+      ? []
+      : [
+          {
+            place,
+            ...(textBefore === undefined ? {} : { textBefore }),
+            ...(textAfter === undefined ? {} : { textAfter }),
+          },
+        ]
+  })
+}
+function address(board: BoardReader, key: string) {
+  return board.anchorFor(key) === undefined || key.includes('/') ? undefined : placeFrom(key)
+}
+function root(place: Place) {
+  return place.split('/')[0] ?? ''
+}
+export function boardFrames(): Served<'board'> {
+  return serve({
+    name: 'board',
+    core: frameEngine,
+    common: frameEngine.edits.map((edit) => edit.name),
+    read,
+    differences,
+    placeOf: address,
+    shownAt: (board, place) => address(board, root(place)),
+    marks: (board) => {
+      const all = indexed(board)
+      return (place) => {
+        const current = all.get(root(place))
+        return current === undefined ? undefined : mark(current)
+      }
+    },
+    searchEntries: (board) =>
+      Array.from(board.frames.values(), ({ id, label }) => ({
+        place: id,
+        shownAt: id,
+        title: '',
+        text: label,
+        role: 'viewer',
+      })),
+    changed: (board, recorded, { most }) => {
+      const ids = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [root(t.writes)] : [])))
+      const written = objects(board).filter((item) => ids.has(item.id))
+      const places = written
+        .slice(0, most)
+        .map(({ place, text }) => ({ place, text, shownAt: place, wrote: true as const }))
+      return {
+        places,
+        errors: [],
+        notWritten: new Set<string>(),
+        notes: written.length > most ? [`${written.length - most} more frames changed`] : [],
+      }
+    },
+    snapshotFor: (board, _role, _cut, title) => frameSnapshot(board, title),
+    copy: (board, of) => frameSnapshot(board, of.title),
+    guarded: () => [],
+    withoutNumbers: () => [],
+    changeFor: (recorded, role) => (atLeast(role, 'editor') ? recorded : 'open it again'),
+  })
+}
