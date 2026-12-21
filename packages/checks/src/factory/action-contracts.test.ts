@@ -11,7 +11,7 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     .filter((row) => row.family === 'Lifecycle')
   const actual = commands().filter((row) => row.family === 'Lifecycle')
   const changes = drift(actual, old)
-  expect(changes.map((message) => message.split(' ')[0]).sort()).toEqual([
+  expect(changes.map((message) => message.split(' ')[0]).sort((a, b) => (a ?? '').localeCompare(b ?? ''))).toEqual([
     'ACTION-CREATE',
     'ACTION-EDIT',
     'ACTION-FETCH',

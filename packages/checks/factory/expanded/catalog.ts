@@ -1,3 +1,4 @@
+import { evolve } from './action-contracts.ts'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -8,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'action-revisions.json': '156e3d5f2ef6b4a02cd4bdf5a5fee328161a84ecf17a195574854aa25b4dcedd',
     'v1-baseline.json': '32ae486f4720d45972e54d097be17d125d982692abcbe7c5aa56ae3d3ebd943e',
     'test-inventory.json': '168485e7bc79fed678a2addaf802696252ea66cbf1f93ab1c624fe5447ca95a8',
     'command-parents.json': 'e18548554a4cccf12fa78bc2601b5248ff640bf4b10b94bc3daa112794bd11c5',
@@ -88,10 +90,11 @@ export async function scopeAt(repository: string) {
     ].map((file) => original(repository, file)),
   )
   const lines = (plan ?? '').split('\n'),
-    entries = z
+    starting = z
       .array(specification)
       .nonempty()
       .parse(JSON.parse(raw ?? ''))
+  const entries = evolve(starting, await original(repository, 'action-revisions.json'))
   const errors = drift(
     commands(),
     entries.filter((one) => one.family === 'Lifecycle' || one.family === 'Command'),
