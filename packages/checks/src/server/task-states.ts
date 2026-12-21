@@ -1,4 +1,4 @@
-import { textOfBytes, unpackFiles } from '@office/ooxml'
+import { elementsOf, escapeValue, readXml, relationsPath, tagEnd, textOfBytes, unpackFiles } from '@office/ooxml'
 import { z } from 'zod'
 import { bytesAt } from '../access/marked-files.ts'
 import { idIn, listIn, type Caller } from './test-office.ts'
@@ -91,7 +91,6 @@ const byChance: readonly RegExp[] = [
   /(?<=slide-|chart-|notes-|master-|layout-|theme-|workbook-|rIdChart|footer|header|_Toc)[A-Za-z0-9]{20,22}(?:-\d+)?/g,
   /\b(?<=(?:id|spid|shapeId|idx)=")\d{5,10}(?=")/g,
   /(?<=\[")\d{5,10}(?=",")/g,
-  /\br(?=[a-z]*\d)[0-9a-z]{5,16}(?=")/g,
   /(?<=")[0-9A-F]{8}(?=")/g,
   /(?<=val=")\d{8,10}(?=")/g,
 ]
@@ -122,8 +121,54 @@ export function withoutChance([path, text]: readonly [string, string]): string {
   )
   return `${unnamed(path)} ${listed(path, unnamed(stable))}`
 }
+function boundReferences(xml: string, list: string | undefined): string {
+  if (list === undefined) return xml
+  const bindings = new Map<string, string>()
+  for (const { attributes } of elementsOf(readXml(list))) {
+    const { Id, Type, Target, TargetMode } = attributes
+    if (
+      Id === undefined ||
+      Id === '' ||
+      Type === undefined ||
+      Type === '' ||
+      Target === undefined ||
+      Target === '' ||
+      bindings.has(Id)
+    )
+      throw new Error('Missing or duplicate relationship binding')
+    bindings.set(Id, escapeValue(JSON.stringify([Type, Target, TargetMode])))
+  }
+  const seen = new Map<string, number>()
+  const reference = (id: string): string => {
+    const binding = bindings.get(id)
+    if (binding === undefined) return id
+    const index = seen.get(id) ?? seen.size + 1
+    seen.set(id, index)
+    return `ref-${index}-${binding}`
+  }
+  const pieces: string[] = []
+  let from = 0
+  for (let start = xml.indexOf('<'); start >= 0; start = xml.indexOf('<', from)) {
+    const end = tagEnd(xml, start)
+    const tag = xml.slice(start, end)
+    pieces.push(
+      xml.slice(from, start),
+      /^<[!?/]/.test(tag)
+        ? tag
+        : tag.replace(
+            /'[^']*'|\sr:(?:id|link|embed)="(r[0-9a-z]{3,16})"|"[^"]*"/g,
+            (attribute, id: string | undefined) =>
+              id === undefined ? attribute : attribute.replace(id, () => reference(id)),
+          ),
+    )
+    from = end
+  }
+  return pieces.join('') + xml.slice(from)
+}
 export const comparableParts = (files: ReadonlyMap<string, string>): readonly string[] =>
-  [...files].map(withoutChance).toSorted()
+  [...files]
+    .map(([path, text]) => withoutChance([path, boundReferences(text, files.get(relationsPath(path)))]))
+    .toSorted()
 export async function stateOf(who: Caller, id: string, type: string): Promise<unknown> {
   const outline = await who.do('fetch', { id, what: 'outline' })
   return {
