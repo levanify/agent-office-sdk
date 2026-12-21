@@ -1,0 +1,73 @@
+import { spawnSync } from 'node:child_process'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+
+it('V01 installs only the server dependency graph from offline Office archives [cap:WORK-H4]', async () => {
+  const root = join(import.meta.dirname, '../../../..')
+  const folder = await mkdtemp(join(tmpdir(), 'office-image-archives-'))
+  const build = join(folder, 'packaging')
+  const dist = join(build, 'dist')
+  const image = join(dist, 'image')
+  const env = { HOME: folder, PATH: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') }
+  const stage = () =>
+    spawnSync(
+      process.execPath,
+      ['--no-env-file', '--no-install', 'packaging/image.mjs', '--offline', '--platform', 'linux/arm64'],
+      { cwd: folder, encoding: 'utf8', env, timeout: 15000 },
+    )
+  const manifest = (name: string) => join(dist, 'packages', name, 'package.json')
+  const pack = async (name: string, code: string, dependencies: Readonly<Record<string, string>>) => {
+    const dir = join(dist, 'packages', name)
+    await mkdir(dir, { recursive: true })
+    await writeFile(
+      manifest(name),
+      JSON.stringify({ name: '@office/' + name, version: '0.1.0', type: 'module', main: 'index.js', dependencies }),
+    )
+    await writeFile(join(dir, 'index.js'), code)
+    const result = spawnSync(
+      process.execPath,
+      ['--no-env-file', 'pm', 'pack', '--ignore-scripts', '--destination', join(dist, 'archives')],
+      { cwd: dir, env, encoding: 'utf8' },
+    )
+    expect(result.status).toBe(0)
+  }
+  try {
+    await cp(join(root, 'packaging'), build, { recursive: true, filter: (path) => !path.endsWith('/dist') })
+    await symlink(join(root, 'app'), join(folder, 'app'))
+    await mkdir(join(dist, 'archives'), { recursive: true })
+    await writeFile(join(dist, 'THIRD-PARTY-LICENCES.txt'), 'test notices')
+    await pack('server', "export {title} from '@office/board'", { '@office/board': '0.1.0' })
+    await pack('board', "export {title} from '@office/palette'", { '@office/palette': '0.1.0' })
+    await pack('palette', "export const title='from local palette'", {})
+    await pack('unrelated', 'export const other=true', {})
+    const built = stage()
+    expect(built.stderr).toContain('without it the server cannot draw pictures')
+    expect(built.status).not.toBe(0)
+    const installed = spawnSync(
+      process.execPath,
+      ['--no-env-file', '--no-install', '-e', "import {title} from '@office/server'; console.log(title)"],
+      { cwd: image, env, encoding: 'utf8' },
+    )
+    expect(installed.stdout.trim()).toBe('from local palette')
+    expect(installed.status).toBe(0)
+    const card = await readFile(join(image, 'package.json'), 'utf8')
+    expect(card).not.toContain('unrelated')
+    expect(card).toContain('file:archives/office-board-0.1.0.tgz')
+    expect(card).toContain('file:archives/office-palette-0.1.0.tgz')
+    const correct = await readFile(manifest('palette'), 'utf8')
+    for (const invalid of [correct.replace('0.1.0', '0.2.0'), correct.replace('palette', 'another')]) {
+      await writeFile(manifest('palette'), invalid)
+      expect(stage().stderr).toContain('Expected @office/palette@0.1.0')
+    }
+    await writeFile(manifest('palette'), correct)
+    await rm(join(dist, 'archives', 'office-palette-0.1.0.tgz'))
+    const missing = stage()
+    expect(missing.status).not.toBe(0)
+    expect(missing.stderr).toContain('office-palette-0.1.0.tgz')
+    await expect(readFile(join(image, 'package.json'))).rejects.toMatchObject({ code: 'ENOENT' })
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
+})
