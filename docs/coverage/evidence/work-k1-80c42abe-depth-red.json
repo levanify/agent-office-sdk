@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "80c42abe339c3c3f2e4f4129ed468af089810b7a",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 --reporter=junit --reporter-outfile=.local/data-red.xml ./packages/core/src/define/action-data.test.ts",
+  "fixture": "packages/core/src/define/action-data.test.ts",
+  "file": "packages/core/src/define/action-data.test.ts",
+  "title": "T13 refuses circular or over-deep data before dispatch and accepts shared values [cap:WORK-K1]",
+  "expected": "-   \"refused\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"invalid\",\n+   \"send\": [Function: AsyncFunction],\n  }\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/core/src/define/action-data.test.ts:24:24\n"
+}
