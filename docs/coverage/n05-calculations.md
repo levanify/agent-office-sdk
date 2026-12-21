@@ -1,0 +1,22 @@
+# N05 calculation checks for V1
+
+The four [registered formula specifications](specifications.json) retain their existing acceptance and release requirements. The saved Excel for Mac comparison on the V1 baseline matched 15,752 of 15,756 calls. These differences remain open.
+
+| ID | Observation | Independent check and remaining evidence |
+| --- | --- | --- |
+| FN-DATEDIF | YD from 29 June 2011 to 1 March 2023 gave 246 days. Excel saved 245. | DATE normalizes 29 February 2023 to 1 March. Moving that month and day into the next year after the start crosses 29 February 2012. The last anniversary rule would break other saved results. Check both sides of 1 March for leap and ordinary start, following and end years on a fresh native grid. |
+| FN-XIRR | Excel saved a near-zero rate after an initial zero cash flow. | A payment of 100 followed 365 days later by 110 has a 10% return. A rate near zero leaves a residual close to 10. Preserve the true root and the existing explicit test. Native resolution remains open. |
+| FN-TREND | Excel saved about −1.78 × 10⁻¹⁴ at the second point of the fitted squares of 1 through 10. | The fitted line is 11x − 22. At x = 2 its value is zero. Keep the exact result and comparison threshold. Recheck the native rounding difference separately. |
+| FN-CONCAT | Excel for Mac saved a rich calculation error for a 32,768-character result. | The protected scalar cases require #VALUE! for that same expression. Keep those answers and recheck native display, error identity and saved metadata at the length boundary. |
+
+## FN-XIRR · scale independent rates
+
+An authorized workbook calculation must return the same annualized rate after multiplying every nonzero flow by a common positive factor. The sum of the absolute amounts can exceed the finite number range even when every input and the result are finite. The initial guess must still pass the relative residual check. Use an initial zero, opposite signs a year apart, a deliberately different guess and both gains and losses. Change a precedent and recalculate. Verify the rate independently from the ratio of the two cash flows. Keep the refusal of a one-sided series. Preserve both workbook date systems and the existing bounded search.
+
+## FN-TREND · single predictor units
+
+Rescaling a single predictor and the requested coordinates by the same factor must preserve the predicted values. Exercise a large unit whose square overflows and a small unit whose square underflows. Use a line with a nonzero intercept and a fit through zero. The returned predictions must retain the requested layout, recalculate after input changes and propagate spreadsheet errors. Scaling the response must scale its predictions, including when an unscaled sum of otherwise finite observations would overflow. Preserve the prediction of zero for the fitted squares above. A native comparison on the additional scales remains outstanding.
+
+## FN-CONCAT and FN-TEXTJOIN · sparse calculated arrays
+
+Join cells in row order over the entire logical array. A physical blank in a direct range is omitted when skipping blanks. A transposed blank that yields zero, a computed false value or an error is a real output even beyond the last used row. Adding an unrelated cell outside the range cannot change the join. Update the output after an edit inside the range. Count the repeated values against the same 32,767-character limit without building an oversized string. Retain empty input handling and the existing separator order. This does not settle the native error identity disagreement above.

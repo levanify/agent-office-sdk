@@ -1,0 +1,11 @@
+{
+  "id": "FN-TEXTJOIN",
+  "kind": "red",
+  "build": "09cb524bb2d8e55319d5eec334419e623632a5fd",
+  "run": "bun run test packages/sheet/src/calculator/sparse-joins.test.ts",
+  "fixture": "packages/sheet/src/calculator/sparse-joins.test.ts",
+  "expected": "Received: \"2,3\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"2,0,0,3,0,0\"\nReceived: \"2,3\"",
+  "file": "packages/sheet/src/calculator/sparse-joins.test.ts",
+  "title": "N05 joins calculated zeros with separators when skipping blanks [cap:FN-TEXTJOIN]"
+}
