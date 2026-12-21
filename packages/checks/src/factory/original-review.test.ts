@@ -53,3 +53,26 @@ it('M04 requires each reviewed case exactly once in its own file with a passing 
     second.title,
   ])
 })
+
+it('M04 credits reviewed contract cases only from the verified suite', () => {
+  const file = 'packages/checks/src/contracts/action-evolution.test.ts'
+  for (const title of [
+    'C02 reads extended MCP search results and future refusal codes with older contracts',
+    'C03 refuses misspelled dependencies and future fields before editing through each door',
+  ]) {
+    const id = title.slice(0, 3)
+    const standing = (filename: string) =>
+      standingOf(
+        { id, does: 'Contract', judge: 'Rule', unit: '4.6' },
+        {
+          named: new Set([id]),
+          ran: [{ file: filename, title, state: 'passed' }],
+          units: [],
+          officeSaid: [],
+          ownerSaid: [],
+        },
+      ).state
+    expect(standing('elsewhere.test.ts')).toBe('open')
+    expect(standing(file)).toBe('proven')
+  }
+})
