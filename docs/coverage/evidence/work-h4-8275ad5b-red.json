@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "8275ad5bccfbf72e90ba215679e035e6147227d2",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./app/src/server/worker-settings.test.ts",
+  "fixture": "app/src/server/worker-settings.test.ts",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "app/src/server/worker-settings.test.ts",
+  "title": "V01 starts with the required worker isolation declared by Compose and rejects unknown modes [cap:WORK-H4]"
+}
