@@ -1,3 +1,4 @@
+import { traceCompiler } from './trace-compiler.ts'
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -12,25 +13,40 @@ it('M07 completes each expensive check and compiler before starting the next eve
     const scripts = 'packages/checks/run/'
     const probe = `
 import { appendFileSync } from 'node:fs'
-const step = process.argv[1].endsWith('/tsc') ? process.argv[3] : process.argv[1].split('/').at(-1)
+const step = process.argv[1].split('/').at(-1)
 if (step === 'lint.mjs') appendFileSync('budget', String(process.env.GOMEMLIMIT))
 if (process.argv.includes('--workers=1')) throw new Error('Unexpected serial mode')
 appendFileSync('steps', 'start ' + step + '\\n')
 await Bun.sleep(50)
 appendFileSync('steps', 'end ' + step + '\\n')
 `
-    for (const file of ['check.mjs', 'types.mjs', 'rules.mjs', 'lint.mjs', 'capabilities.mjs'].map((part) => scripts + part).concat(['node_modules/typescript/bin/tsc', 'packages/checks/factory/runtime/tests.ts', 'packages/checks/factory/expanded.ts'])) {
+    for (const file of ['check.mjs', 'types.mjs', 'rules.mjs', 'lint.mjs', 'format.mjs', 'capabilities.mjs']
+      .map((part) => scripts + part)
+      .concat(['packages/checks/factory/runtime/tests.ts', 'packages/checks/factory/expanded.ts'])) {
       const path = join(root, file)
       await mkdir(dirname(path), { recursive: true })
-      if (file === scripts + 'check.mjs' || file === scripts + 'types.mjs') await copyFile(join(ourRepository, file), path)
+      if (file === scripts + 'check.mjs' || file === scripts + 'types.mjs')
+        await copyFile(join(ourRepository, file), path)
       else await writeFile(path, probe)
     }
-    await writeFile(join(root, 'node_modules/typescript/package.json'), '{"type":"module"}')
+    await traceCompiler(root, false)
     const result = await run(process.execPath, [scripts + 'check.mjs'], { in: root, env: {} })
     expect(result.code).toBe(0)
     expect(await readFile(join(root, 'budget'), 'utf8')).toBe('1536MiB')
-    const expected = ['rules.mjs', 'tsconfig.engine.json', 'tsconfig.browser.json', 'tsconfig.server.json', 'lint.mjs', 'capabilities.mjs', 'tests.ts', 'expanded.ts']
-    expect((await readFile(join(root, 'steps'), 'utf8')).trim().split('\n')).toEqual(expected.flatMap((name) => ['start ' + name, 'end ' + name]))
+    const expected = [
+      'rules.mjs',
+      'tsconfig.engine.json',
+      'tsconfig.browser.json',
+      'tsconfig.server.json',
+      'lint.mjs',
+      'format.mjs',
+      'capabilities.mjs',
+      'tests.ts',
+      'expanded.ts',
+    ]
+    expect((await readFile(join(root, 'steps'), 'utf8')).trim().split('\n')).toEqual(
+      expected.flatMap((name) => ['start ' + name, 'end ' + name]),
+    )
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -40,7 +56,9 @@ it('M07 overlaps isolated files but runs shared browser fixtures alone with comp
   const repo = await SmallRepository.make()
   try {
     const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts')
-    const files = ['beside-chat/a', 'beside-chat/b', 'server/one', 'server/two'].map((file) => 'packages/checks/src/' + file + '.test.ts')
+    const files = ['beside-chat/a', 'beside-chat/b', 'server/one', 'server/two'].map(
+      (file) => 'packages/checks/src/' + file + '.test.ts',
+    )
     const source = (id: number) => `
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
@@ -58,9 +76,17 @@ it('M07 confirms isolated execution', async () => {
 `
     await repo.put(Object.fromEntries(files.map((file, i) => [file, source(i)])))
     const report = join(repo.folder, 'results.xml')
-    const trial = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=2', '--report=' + report, ...files], { in: repo.folder, env: { ...process.env, OFFICE_CHECK_SERIAL: '0' } })
+    const trial = await run(
+      process.execPath,
+      ['--no-env-file', '--no-install', runner, '--workers=2', '--report=' + report, ...files],
+      { in: repo.folder, env: { ...process.env, OFFICE_CHECK_SERIAL: '0' } },
+    )
     expect(trial.code).toBe(0)
-    expect(successfulRun(await readFile(report, 'utf8')).details.map(({ file }) => file).sort()).toEqual(files)
+    expect(
+      successfulRun(await readFile(report, 'utf8'))
+        .details.map(({ file }) => file)
+        .sort(),
+    ).toEqual(files)
     const events = (await readFile(join(repo.folder, 'steps'), 'utf8')).trim().split('\n')
     expect(events.slice(0, 4)).toEqual(['start 0', 'end 0', 'start 1', 'end 1'])
     expect(events.slice(4, 6).sort()).toEqual(['start 2', 'start 3'])
