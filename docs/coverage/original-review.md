@@ -31,3 +31,7 @@ Use a private database and real organizations. A pending request, a refused chan
 These are retrospective audit assertions. A passing result alone supplies no evidence of native interoperability, performance or complete coverage of all permission transitions.
 
 P07 also covers workspace roles, adding and removing team members, changing a role, and a file moved between workspaces. An editor must gain and lose actual access in the same sequence shown by the durable log. Compare every stored transition, the session owner, the approval ID for approved actions, and monotonic database timestamps against the operations submitted. Do not equate an approval prompt or a denied attempt with a committed change.
+
+## S05 imported spreadsheet structural safety
+
+Before accepting the structural safety evidence require distinct cases for an extension with no URI, a misleading nested URI, unrecognized extensions and controls, slicers, pivot and chart parts, and a recognized-extension control. Require the real imported package cases even if synthetic unknown-part flags and unrelated tests have passed. A refused edit must preserve both the workbook and its revision. A correctly identified supported extension must still permit the operation.
