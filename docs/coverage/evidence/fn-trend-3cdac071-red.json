@@ -1,0 +1,11 @@
+{
+  "id": "FN-TREND",
+  "kind": "red",
+  "build": "3cdac071f80f1752621bbb92757b094ddb347250",
+  "run": "bun run test packages/sheet/src/calculator/trend-coordinates.test.ts",
+  "fixture": "packages/sheet/src/calculator/trend-coordinates.test.ts",
+  "expected": "Received: 0",
+  "actual": "AssertionError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 2\nReceived: 0\n\nExpected precision: 12\nExpected difference: < 0.0000000000005\nReceived difference: 2",
+  "file": "packages/sheet/src/calculator/trend-coordinates.test.ts",
+  "title": "N05 extrapolates TREND beyond the representable ratio of coordinates [cap:FN-TREND]"
+}

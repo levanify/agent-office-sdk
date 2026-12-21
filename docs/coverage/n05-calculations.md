@@ -91,3 +91,7 @@ Use the same workbook budget for periodic and dated returns. Charge every paymen
 Recheck FN-DATEDIF, FN-XIRR, FN-IRR, FN-TREND, FN-CONCAT and FN-DGET using generated workbook packages under both date systems. Verify stored expressions and cached results before restarting the calculator. Edit the inputs after reopening and recheck the changed values, spreadsheet errors and expressions after a second save. Inspect the generated packages for structural errors. This is retrospective internal persistence coverage only.
 
 Three comparison holds also have pre-existing test constraints. The XIRR true-rate case in every-function.test.ts requires the leading-zero example to round to 0.1. The TREND entry in statistics-cases.data.ts for the second fitted value of L1:L10 against K1:K10 requires zero. Both published-cases.data.ts and excel-cases.data.ts require #VALUE! for CONCAT over the length limit. Resolving the competing native expectations requires a reference decision.
+
+## FN-TREND · predictions outside the sample scale
+
+For a line through the origin with observations y = 2x, a finite requested coordinate should produce twice that coordinate whenever the result is representable. Cover observations around 10²⁰⁰ and a target of 10⁻²⁰⁰, then reverse the scales. The ratio of the requested coordinate to the sample scale can underflow or overflow even though the prediction is finite. Verify a constant response and a truly out-of-range prediction separately.
