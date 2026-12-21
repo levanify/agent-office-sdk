@@ -123,7 +123,7 @@ function nearestRate(guess: number, gap: (rate: number) => number): number | und
     }
   return undefined
 }
-export function datedRateOfReturn(given: DatedFlows, guess: number): number | undefined {
+export function datedRateOfReturn(desk: Desk, given: DatedFlows, guess: number): number | undefined {
   const start = Math.max(
     0,
     given.amounts.findIndex((n) => n !== 0),
@@ -139,9 +139,13 @@ export function datedRateOfReturn(given: DatedFlows, guess: number): number | un
   const flows = { amounts, days: given.days.slice(start) }
   const [first = 0] = amounts,
     rest = amounts.reduce((sum, n) => sum + n, 0) - first
-  const gap = (r: number): number => worthOnFirstDay(flows, r) * Math.sign(first)
+  const discounted = (rate: number, measure: 'net' | 'absolute'): number => {
+    desk.spend(amounts.length)
+    return worthOnFirstDay(flows, rate, measure)
+  }
+  const gap = (r: number): number => discounted(r, 'net') * Math.sign(first)
   const balanced = (rate: number, residual: number): boolean =>
-    Math.abs(residual) <= size * exact && Math.abs(residual) <= worthOnFirstDay(flows, rate, 'absolute') * exact
+    Math.abs(residual) <= size * exact && Math.abs(residual) <= discounted(rate, 'absolute') * exact
   if (balanced(guess, gap(guess))) return guess
   let rate = guess === 0 ? 1e-5 : guess
   if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = -rate
