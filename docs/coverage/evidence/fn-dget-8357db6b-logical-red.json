@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "8357db6bd5db3466f95a91e56ec0238197d5132e",
+  "run": "bun run test packages/sheet/src/calculator/record-criteria.test.ts",
+  "fixture": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "expected": "Received: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"#VALUE!\"\nReceived: 1",
+  "file": "packages/sheet/src/calculator/record-criteria.test.ts",
+  "title": "N05 distinguishes logical record criteria from text [cap:FN-DGET]"
+}

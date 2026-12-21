@@ -1,0 +1,11 @@
+{
+  "id": "FN-FREQUENCY",
+  "kind": "red",
+  "build": "75ab2c69a27cc15bc8c8b1d01465b6df7d10103e",
+  "run": "bun run test packages/sheet/src/calculator/histogram-conditions.test.ts",
+  "fixture": "packages/sheet/src/calculator/histogram-conditions.test.ts",
+  "expected": "Received: 0.25",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0.25",
+  "file": "packages/sheet/src/calculator/histogram-conditions.test.ts",
+  "title": "N05 intersects a conditional reference before combining it with another histogram [cap:FN-FREQUENCY]"
+}

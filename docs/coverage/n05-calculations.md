@@ -38,3 +38,17 @@ The Apache POI testRVA.xls examples use ordinary formulas at rows 39, 52, 74 and
 ## FN-DGET · empty results
 
 Rows matching a criterion contribute to DGET only when the selected result field is populated. Empty cells and formulas returning the empty string do not count. A single nonempty result wins, including zero, false, a space or an error. No populated result gives #VALUE! and more than one gives #NUM!. Recompute when the result field changes. The saved Apache POI DGet.xls workbook distinguishes each condition at rows 108–119. Counting and aggregation functions keep their own handling of empty values.
+
+## FN-DGET · criteria columns and types
+
+A logical criterion compares with logical values. Text such as FALSE or =TRUE must not select a Boolean. Ignore an unused criteria column only if its cells below the heading are physically blank. A formula yielding empty text is a real condition. It selects text values, including empty text, without matching a blank or numeric zero. A lone equals sign selects a physical blank. Spreadsheet errors in the criteria grid compare by error type.
+
+Match a numeric criteria heading to a database heading by value, including numeric headings supplied as text. Numeric result fields still designate one-based column positions. Reject an unmatched heading or an error used as a heading for a populated condition. The Apache POI DGet.xls controls include rows 18, 52, 68–86 and 93–104. Keep criteria rows as alternatives and conditions on the same row conjunctive.
+
+## FN-DGET · literal error precedents in converted worksheets
+
+When a converted error cell contains a value and a normal, empty formula element, read the spreadsheet error as a typed value. A shared follower with empty formula text must still use its master. Preserve real expressions, arrays and data tables. Recalculate a DGET dependent on the imported table from its inputs, even if a different row contains a literal error. Recheck after a criterion change and an XLSX reopen. In a disposable copy of the converted DGet.xls fixture, removing only empty formula elements on error cells eliminated all 44 stale DGET results.
+
+## FN-FREQUENCY · scalar and reference consumers of IF
+
+The first histogram correction exposed a difference at testRVA.xls row 51 and left row 52 open. The original Excel file stores the legacy value token for IF in rows 51 and 52 and the reference token in rows 74 and 80. A plain scalar expression consuming a conditional reference should take one value. A reference-aware aggregation over that same conditional consumes its list. Adding a histogram as a sibling operand cannot retroactively turn the conditional into a vector. Check both operand orders. Preserve explicit array literals and modern dynamic evaluations. In Excel 16.118 the self-contained literal diagnostic gave 0.25 and 1.125 for the two dynamic expressions. These are independent of the legacy reference results.

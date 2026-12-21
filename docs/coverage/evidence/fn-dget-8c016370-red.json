@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "8c01637005ffe43d6aaa49bcfb604fec260e4758",
+  "run": "bun run test packages/sheet/src/file/record-errors.test.ts",
+  "fixture": "packages/sheet/src/file/record-errors.test.ts",
+  "expected": "parts: [ \"\" ]",
+  "actual": "AssertionError: expect(received).toBeUndefined()\n\nReceived: {\n  kind: \"plain\",\n  parts: [ \"\" ],\n  area: undefined,\n}",
+  "file": "packages/sheet/src/file/record-errors.test.ts",
+  "title": "N05 recalculates DGET after editing a criterion beside literal errors [cap:FN-DGET]"
+}
