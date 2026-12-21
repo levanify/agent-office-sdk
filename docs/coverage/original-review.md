@@ -23,3 +23,9 @@ GATE-528 requires the qualifying corpus to retain page content. A spreadsheet re
 ## Independent speed qualification
 
 R03 and R08 have dedicated browser cases outside the ordinary suite. A passing ordinary suite must never satisfy these speed requirements. M04 records the complete unfiltered quiet-machine run separately by clean commit. Retain the exact suite, file, title and multiplicity of the 21 measured cases in nine files at 6fc28da9. Preserve failures including R05. Incomplete runs, changed sources and a stale receipt on a different commit cannot qualify. A new full attempt invalidates the previous performance result before execution. Keep targeted and dirty working-copy runs useful for diagnosis without release credit. The normal development command remains independent. Customer readiness requires both the ordinary and the full performance suites to pass.
+
+## P07 and ACTION-SHARE sharing history
+
+Use a private database and real organizations. A pending request, a refused change and an approval retry must leave no additional sharing record. Record one event per accepted change with the correct organization, actor, session, target, approval reference, change details and database time. A user must lose access on removal. Record last-owner departure separately from a sharing request. Only the affected organization's administrator may recover the resulting ownerless file, with a new audit record identifying the grantee. Neither the administrator nor another tenant may read restricted contents through this recovery process. Opening the database again must preserve the ordered record.
+
+These are retrospective audit assertions. A passing result alone supplies no evidence of native interoperability, performance or complete coverage of all permission transitions.
