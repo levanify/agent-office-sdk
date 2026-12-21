@@ -17,19 +17,57 @@ import { StatusLine } from './status-line.tsx'
 import { Toolbar } from './toolbar.tsx'
 import { Field, Help } from './typing-field.tsx'
 
-export interface SpreadsheetEditorInput { readonly host: FileHost<WorkbookReader>; readonly fonts: FontBook; readonly place?: string }
+export interface SpreadsheetEditorInput {
+  readonly host: FileHost<WorkbookReader>
+  readonly fonts: FontBook
+  readonly place?: string
+}
 function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
   const pictures = new SheetPictures()
-  return new SheetView(host, fonts, new GridPaint(pictures).draw, pictures, place)
+  const grid = new GridPaint(pictures)
+  return new SheetView(
+    host,
+    fonts,
+    (view, canvas, panes) => {
+      grid.draw(view, canvas, panes)
+      pictures.afterPaint(view, canvas.ownerDocument, panes)
+    },
+    pictures,
+    place,
+  )
 }
 function Opened(input: SpreadsheetEditorInput): ReactNode {
-  const [view] = useState(() => openView(input)), id = useId(), { root } = view
-  return <div ref={root} className="ao ao-sheet" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
-    <Toolbar view={view} /><FormulaBar view={view} />
-    <div className="ao-sheet-middle"><GridArea view={view} id={id} /><Panels view={view} /></div>
-    <div className="ao-sheet-foot"><SheetTabs view={view} /><StatusLine view={view} /></div>
-    <Field view={view} id={id} /><Help view={view} id={id} />
-    <ContextMenus view={view} /><QuestionRoom keysAfterwards={view.keysAfterQuestion}><Dialogs view={view} /><Questions view={view} /></QuestionRoom>
-  </div>
+  const [view] = useState(() => openView(input)),
+    id = useId(),
+    { root } = view
+  return (
+    <div
+      ref={root}
+      className="ao ao-sheet"
+      onKeyDown={(event) => {
+        goRound(event, view.takeKeys)
+      }}
+    >
+      <Toolbar view={view} />
+      <FormulaBar view={view} />
+      <div className="ao-sheet-middle">
+        <GridArea view={view} id={id} />
+        <Panels view={view} />
+      </div>
+      <div className="ao-sheet-foot">
+        <SheetTabs view={view} />
+        <StatusLine view={view} />
+      </div>
+      <Field view={view} id={id} />
+      <Help view={view} id={id} />
+      <ContextMenus view={view} />
+      <QuestionRoom keysAfterwards={view.keysAfterQuestion}>
+        <Dialogs view={view} />
+        <Questions view={view} />
+      </QuestionRoom>
+    </div>
+  )
 }
-export function SpreadsheetEditor({ host, fonts, place }: SpreadsheetEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }
+export function SpreadsheetEditor({ host, fonts, place }: SpreadsheetEditorInput): ReactNode {
+  return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} />
+}
