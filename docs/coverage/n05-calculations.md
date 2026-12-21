@@ -95,3 +95,23 @@ Three comparison holds also have pre-existing test constraints. The XIRR true-ra
 ## FN-TREND · predictions outside the sample scale
 
 For a line through the origin with observations y = 2x, a finite requested coordinate should produce twice that coordinate whenever the result is representable. Cover observations around 10²⁰⁰ and a target of 10⁻²⁰⁰, then reverse the scales. The ratio of the requested coordinate to the sample scale can underflow or overflow even though the prediction is finite. Verify a constant response and a truly out-of-range prediction separately.
+
+## FN-TEXTJOIN · separators at the length limit
+
+Keeping N blank fields emits N − 1 separators. A one-character separator must fit exactly between 32,768 blank cells. Adding one character or one more separator must produce the existing length error. Charge the actual emitted separator lengths, including empty entries in a repeating separator array. Preserve the separator position between blocks and distinguish skipping blanks from retaining them. Use sparse references without constructing a dense array of unused delimiters.
+
+## SH-42 and FN-XIRR · admissible negative roots
+
+For a positive return guess with cash flows indicating a loss, keep every negative trial strictly above −1. In even annual periods an invalid negative growth factor can have the same power as a valid positive growth factor. A receipt equal to one sixteenth of the initial outlay after four years has annual return −0.5, independent of the positive guess. Exercise a rate above 1, a boundary guess of 1, sign reversal and a noninteger return period. Preserve refusal of a supplied guess at or below −1.
+
+## Focused evidence at c0ccc2c9
+
+The 37 focused suites passed 937 cases with 10,780 assertions. All 32 changed TypeScript files passed lint and formatting checks. The structural audit had zero errors. All 1,492 registered entries remained on hold. The 15,753 matching protected answers and four unexplained results from the two public workbooks were unchanged.
+
+Independent local checks covered 196 TREND forecasts on lines through the origin, 48 TEXTJOIN sequences with repeating delimiters and 216 two-payment XIRR schedules. The latter varied common payment scale, annual growth, elapsed years and guess. Six schedules previously gave returns below −1. All 216 now agreed with the annual growth minus one within 10⁻⁷. The XLSX case passed 28 assertions over both workbook date systems.
+
+A second application-level Excel for Mac evaluation used only literal inputs. No workbook was opened or saved. The following observations are diagnostic and do not qualify as native release receipts.
+
+- FN-XIRR matched all 20 long-dated tests to within 4 × 10⁻¹³ of the returned values. Four starting guesses covered fourteen-year growth factors of 10¹³ and 10¹⁴, the latter at two scales, and twenty and fifty years of annual doubling. The leading-zero disagreement is separate.
+- FN-TREND matched the shifted-coordinate control of 15. Excel returned the same small negative residual with implicit and explicit coordinates for the fitted squares. On the line y = x with measurements at 1, 2 and 3 times 10⁻²⁰⁰ or 10²⁰⁰, extrapolating to the opposite scale returned the sample mean in Excel. The SDK returns the requested coordinate. Keep those two additional numerical differences open separately.
+- FN-CONCAT matched ERROR.TYPE for division by zero and unavailable values even when they followed overlong text. An oversized REPT argument gave 3 in both engines. A CONCAT result over the limit with a logical suffix and a TEXTJOIN result over the limit with an empty separator both gave 14 in Excel and 3 in the SDK. These additional diagnostics share the open native overflow question.
