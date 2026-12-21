@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "e9232c3d3ede0af2a6afe578ae195372f29dde30",
+  "file": "packages/checks/src/server/isolated-workers.test.ts",
+  "title": "V11 refuses work if the configured isolated worker is unavailable instead of starting an unrestricted file worker [cap:WORK-H1]",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"again\"\nReceived: \"created\"",
+  "expected": "Expected: \"again\"\nReceived: \"created\"",
+  "fixture": "packages/checks/src/server/isolated-workers.test.ts",
+  "run": "bun test --no-install --no-env-file --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/isolated-workers.test.ts"
+}

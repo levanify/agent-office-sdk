@@ -39,6 +39,7 @@ jobs:
           packages/board packages/table packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
           packages/checks/src/server/bun-executable.test.ts
+          packages/checks/src/server/isolated-workers.test.ts
           packages/checks/src/factory/runtime-ci.test.ts
           packages/checks/src/factory/fixture-collection.test.ts
           packages/checks/src/factory/registered-builders.test.ts

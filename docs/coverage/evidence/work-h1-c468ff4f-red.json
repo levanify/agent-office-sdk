@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "c468ff4f6f8aea856fb9432b2a78a5608f4d0715",
+  "file": "packages/server/src/deploy/worker-socket.test.ts",
+  "title": "V11 refuses incomplete, out-of-order or oversized worker frames and recovers on the next connection [cap:WORK-H1]",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"again\"\nReceived: \"unsupported\"",
+  "expected": "Expected: \"again\"\nReceived: \"unsupported\"",
+  "fixture": "packages/server/src/deploy/worker-socket.test.ts",
+  "run": "bun test --no-install --no-env-file --isolate --parallel=1 --timeout=30000 ./packages/server/src/deploy/worker-socket.test.ts"
+}
