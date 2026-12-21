@@ -77,3 +77,7 @@ This replay covers two workbooks. The broader public comparison, including its 2
 A small net present value relative to an undiscounted maturity payment does not establish a root. Compare the residual against the discounted size of the flows before accepting a guess. Keep existing limits on iterative searches and the previous stricter checks when discounting increases the scale.
 
 One unit growing to 10¹⁴ units in fourteen 365-day years grows tenfold each year. Its annual rate is 9. A starting guess of 12 discounts the maturity payment to less than 0.03 units, leaving almost the whole initial payment uncovered. Recalculate for different guesses, reverse the payment signs and split the final payment into same-day installments. Use a second annual rate verified independently by repeated doubling.
+
+## FN-XIRR · workbook calculation budget
+
+Charge the logical input dimensions before expanding sparse references. Charge each discounted cash flow at every trial rate, including convergence checks. A constrained recalculation that runs out of work must report unfinished and must not publish a newly calculated answer. A subsequent edit with the usual budget should settle the workbook. Exercise a modest repeated payment schedule, a sparse reference with absent dates and an ordinary short control.
