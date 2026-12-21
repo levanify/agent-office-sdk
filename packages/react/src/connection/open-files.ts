@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { fileKinds, type FileKind, type PersonHere } from '@office/core'
+import { artifactKinds, type ArtifactKind, type FileKind, type PersonHere } from '@office/core'
 import { Lifetime, type Kept } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { Failure, failureFrom, report } from './failure.ts'
@@ -15,7 +15,7 @@ import { Store } from './store.ts'
 export interface OpenParts {
   readonly wire: Wire
   readonly id: string
-  readonly kind: FileKind
+  readonly kind: ArtifactKind
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
@@ -36,7 +36,8 @@ export interface Opened {
   readonly editor: () => ReactNode
 }
 export type OpenerOf = (parts: OpenParts) => Promise<Opened>
-export type Openers = Readonly<Record<FileKind, () => Promise<OpenerOf>>>
+type Load = () => Promise<OpenerOf>
+export type Openers = Readonly<Record<FileKind, Load> & Partial<Record<Exclude<ArtifactKind, FileKind>, Load>>>
 export type FileState =
   | { readonly state: 'opening' }
   | { readonly state: 'open'; readonly opened: Opened }
@@ -70,7 +71,7 @@ export class OpenFiles {
   readonly #attempts = new Map<Store<FileState>, object>()
   readonly #files = new Map<string, Store<FileState>>()
   readonly #finishing = new Map<string, object>()
-  readonly #serverDoes = new Map<FileKind, Promise<ReadonlySet<string> | undefined>>()
+  readonly #serverDoes = new Map<ArtifactKind, Promise<ReadonlySet<string> | undefined>>()
   #guard: Lifetime | undefined
 
   constructor(office: Office, openers: Openers, workspace: Workspace, activity: Activity) {
@@ -97,7 +98,7 @@ export class OpenFiles {
       this.#workspace.calls
         .act('fetch', { id, what: 'outline', limit: 1 })
         .then(({ type, title = '' }) => {
-          const kind = fileKinds.find((k) => k === type)
+          const kind = artifactKinds.find((k) => k === type)
           if (kind !== undefined) this.#workspace.library.learn({ id, kind, title })
         })
         .catch((error: unknown) => {
@@ -113,8 +114,8 @@ export class OpenFiles {
     file.put({ state: 'opening' })
     void this.#open(id, file)
   }
-  readonly prepare = (kind: FileKind): void => {
-    this.#openers[kind]().catch((error: unknown) => {
+  readonly prepare = (kind: ArtifactKind): void => {
+    this.#openers[kind]?.().catch((error: unknown) => {
       report(error, () => undefined)
     })
   }
@@ -260,22 +261,23 @@ export class OpenFiles {
       const me = await this.#workspace.session.who()
       if (me === undefined || !current()) return
       this.#activity.openedBy(me)
-      const guess = fileKinds.find((kind) => kind === this.#workspace.library.entry(id)?.kind)
+      const guess = artifactKinds.find((kind) => kind === this.#workspace.library.entry(id)?.kind)
       if (guess !== undefined) this.prepare(guess)
       const [about, snapshot] = await Promise.all([
         this.#workspace.calls.act('fetch', { id, what: 'outline', limit: 1 }),
         this.#workspace.wire.snapshot(id),
       ])
-      const kind = fileKinds.find((k) => k === about.type)
-      if (kind === undefined)
+      const kind = artifactKinds.find((k) => k === about.type)
+      const load = kind === undefined ? undefined : this.#openers[kind]
+      if (kind === undefined || load === undefined)
         throw new Failure('unsupported', 'This version of the page cannot show this kind of file. Reload the page')
       this.#workspace.library.learn({ id, kind, title: about.title ?? snapshot.title })
-      const [open, serverDoes] = await Promise.all([this.#openers[kind](), this.#editsOf(kind, id)])
+      const [open, serverDoes] = await Promise.all([load(), this.#editsOf(kind, id)])
       if (!current()) return
       const { person } = me,
         opened = await open({
           wire: this.#workspace.wire,
-          serverDoes,
+          serverDoes: kind === 'board' ? (serverDoes ?? new Set<string>()) : serverDoes,
           toReview: this.#workspace.toReview,
           toApprove: (address, left) => {
             this.#workspace.follow(outcomeOf(address), () => undefined, left)
@@ -322,7 +324,7 @@ export class OpenFiles {
       if (this.#attempts.get(file) === attempt) this.#attempts.delete(file)
     }
   }
-  #editsOf(kind: FileKind, id: string): Promise<ReadonlySet<string> | undefined> {
+  #editsOf(kind: ArtifactKind, id: string): Promise<ReadonlySet<string> | undefined> {
     const known =
       this.#serverDoes.get(kind) ??
       this.#workspace.wire.edits(id).catch((error: unknown) =>

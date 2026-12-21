@@ -1,11 +1,12 @@
-import { fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
+import { fileFormats, fileKindForName, fileKinds, artifactKinds, type ArtifactKind } from '@office/core'
+import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
 import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
-export type EntryKind = FileKind | 'folder' | 'workspace'
+export type EntryKind = ArtifactKind | 'folder' | 'workspace'
 interface Lately {
   readonly at?: string | undefined
   readonly by?: string | undefined
@@ -49,7 +50,7 @@ const nothingChanged = (): Changed => ({ isAll: false, named: new Set() })
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
-const entryKinds: readonly EntryKind[] = [...fileKinds, 'folder', 'workspace']
+const entryKinds: readonly EntryKind[] = [...artifactKinds, 'folder', 'workspace']
 const kindOf = (word: string): EntryKind | undefined => entryKinds.find((kind) => kind === word)
 const entriesFrom = (
   items: readonly (Lately & { readonly id: string; readonly type: string; readonly title: string })[],
@@ -58,12 +59,14 @@ const entriesFrom = (
     const kind = kindOf(type)
     return kind === undefined ? [] : [{ id, kind, title, at, by, review }]
   })
-export const isFile = (kind: EntryKind): boolean => fileKinds.some((k) => k === kind)
+export const isFile = (kind: EntryKind): boolean => artifactKinds.some((k) => k === kind)
 export const acceptedEndings = (): string =>
   fileKinds.flatMap((kind) => fileFormats[kind].endings.map((ending) => `.${ending}`)).join(',')
 export const kindOfName = fileKindForName
 
+const announced = z.object({ edits: z.object({ board: z.array(z.object({ name: z.string() })).optional() }) })
 export class Library {
+  readonly boardCreation: Resource<boolean>
   readonly #wire: Wire
   readonly known: Store<ReadonlyMap<string, Known>>
   readonly order = new Store<Order>('name')
@@ -77,6 +80,11 @@ export class Library {
   #asking: Promise<void> | undefined
   constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
+    this.boardCreation = scope.resource(async () => {
+      const answer = await wire.calls.send({ method: 'GET', path: '/v1/description' })
+      const { edits } = await wire.calls.read(answer, announced)
+      return edits.board?.some(({ name }) => name === 'addFrame') === true
+    })
     this.known = scope.store<ReadonlyMap<string, Known>>(new Map())
     this.workspaces = scope.resource(() => this.#workspaces())
     this.bin = scope.resource<Listing>(async () => {
@@ -136,7 +144,7 @@ export class Library {
   }
 
   readonly create = async (
-    kind: FileKind | 'folder',
+    kind: ArtifactKind | 'folder',
     title: string,
     into: string | undefined,
   ): Promise<string | undefined> => {
@@ -170,7 +178,7 @@ export class Library {
     return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
   }
   readonly copy = async (entry: Entry, into: string | undefined): Promise<Outcome> => {
-    const kind = fileKinds.find((k) => k === entry.kind)
+    const kind = artifactKinds.find((k) => k === entry.kind)
     if (kind === undefined) throw new Failure('unsupported', 'Only files can be copied')
     const made = await this.#wire.calls.act('create', {
       type: kind,

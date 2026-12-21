@@ -41,6 +41,7 @@
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "react": "19.3.1",
         "zod": "4.6.7",
       },
     },
@@ -145,6 +146,7 @@
       "name": "@office/react",
       "version": "0.1.0",
       "dependencies": {
+        "@office/board": "workspace:*",
         "@office/core": "workspace:*",
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
