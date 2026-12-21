@@ -142,3 +142,12 @@ export async function judgePreview(id: string, acme: Company): Promise<void> {
     idIn(await acme.boss.do('fetch', { id, what: 'picture', place: 'Slide 2' }), 'picture').length,
   ).toBeGreaterThan(1_000)
 }
+
+export async function judgeSavedChart(agent: Caller, id: string): Promise<void> {
+  const files = unpackFiles(await bytesAt(await agent.do('download', { id, format: 'office' })))
+  const charts = [...files].filter(([path]) => path.startsWith('ppt/charts/') && path.endsWith('.xml'))
+  expect(charts).toHaveLength(1)
+  const series = new TextDecoder().decode(charts[0]?.[1])
+  expect(series).toContain('<c:v>777</c:v>')
+  expect(series).not.toContain('<c:v>320</c:v>')
+}

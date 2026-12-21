@@ -1,6 +1,6 @@
 import { judgeDocumentLinks, report } from './document-links.ts'
 import { judgeUpdatedLinks } from './linked-values.ts'
-import { texts, bytesAt, send } from './reading-artifacts.ts'
+import { refreshChart, texts, bytesAt, send } from './reading-artifacts.ts'
 import { readFile } from 'node:fs/promises'
 import { readDocument } from '@office/doc'
 import { loadFonts } from '@office/draw'
@@ -248,41 +248,16 @@ describe('a document on the real server', () => {
     expect([page.includes('Secret A'), page.includes('Secret Bee')]).toEqual([true, true])
   })
   it('H03 updates a chart and a number from one spreadsheet in the same call, and the link of the chart says so', async () => {
-    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Drivers', in: acme.shared })),
-      id = await report(acme, acme.boss, 'Charted')
-    await acme.boss.edit(source, [
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          ['', 'Cloud'],
-          ['2024', 310],
-          ['2025', 320],
-        ],
-      },
-    ])
-    const agent = await agentOf(acme.boss),
-      from = { artifact: source, address: 'Sheet1!B3' }
-    good(
-      await send(agent, id, await agent.read(id), [
-        {
-          edit: 'addChart',
-          where: 'end',
-          kind: 'column',
-          name: 'Growth',
-          data: { artifact: source, range: 'Sheet1!A1:B3' },
-        },
-        { edit: 'linkTo', at: 'paragraph 2', part: { find: '12%' }, ...from },
-      ]),
-    )
-    await agent.edit(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[777]] }])
-    const trace = async (): Promise<string> =>
-      JSON.stringify((await agent.do('fetch', { id, what: 'trace' }))['sources'])
-    await expect.poll(trace, { timeout: 10_000 }).toContain('"changed"')
-    await agent.edit(id, [{ edit: 'updateLinks', links: 'all' }])
-    expect(await trace()).not.toContain('"changed"')
-    expect(await trace()).toMatch(/Sheet1!A1:B3 in/)
+    const id = await report(acme, acme.boss, 'Charted')
+    const agent = await refreshChart(acme, id, 'document')
     judgeUpdatedLinks(await agent.read(id))
+  })
+  it('H03 verifies the refreshed document despite matching transport digits [cap:CMD-DOCUMENT-UPDATE-LINKS]', async () => {
+    const id = await report(acme, acme.boss, 'Charted')
+    const agent = await refreshChart(acme, id, 'document')
+    const reply = await agent.read(id)
+    judgeUpdatedLinks({ ...reply, request: 'q_320', seen: 'q_777320.1' })
+    expect(await texts(agent, id, { place: 'paragraph 2' })).toEqual(['Revenue grew 777 this year.'])
   })
   it('L06 lists the numbers that have no source, and not the years', async () => {
     const id = await report(acme, acme.boss, 'Open')

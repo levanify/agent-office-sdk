@@ -74,6 +74,7 @@ Read [the expanded standard](docs/coverage/standard.md) before adding behavior. 
 | Keep strict compiler diagnostics and lint coverage across the runtime migration. Every failed stage must fail the check. | `native-diagnostics.test.ts`, `runtime-environment.test.ts`, `resource-limits.test.ts` |
 | Reject an invalid archive guide before installation. Launch an editor browser only for a page request. | `archive-launcher.test.ts`, `editor-launch.test.ts`, `at-rest.test.ts` |
 | Compare generated Office identities by use and relationship binding. Keep literal document text. | `comparableParts`, `relationship-identity.test.ts`, `table-identity.test.ts` |
+| Compare linked values in the displayed chart and statement separately from transport metadata. | `judgeUpdatedLinks`, `linked-values.test.ts`, H03 in Documents and Decks |
 | One Office task pane browser at a time, while independent suites may overlap. | `runtime/execute.ts`, `runtime-schedule.test.ts` |
 | Keep deployed private worker entries and dependencies in the archive while exposing only public exports. | `officeRuntime` in the server manifest, `keepWhatIsReached`, `worker-archive.test.ts` |
 | Validate the real Compose isolation mode against the app settings boundary. | `readSettings`, `worker-settings.test.ts`, `isolated-workers.test.ts` |

@@ -1,6 +1,13 @@
 import { judgeUpdatedLinks } from './linked-values.ts'
-import { texts, bytesAt, send } from './reading-artifacts.ts'
-import { judgeMekko, judgePrintMasters, judgeHandouts, judgeSlideImages, judgePreview } from './deck-exports.ts'
+import { refreshChart, texts, bytesAt, send } from './reading-artifacts.ts'
+import {
+  judgeSavedChart,
+  judgeMekko,
+  judgePrintMasters,
+  judgeHandouts,
+  judgeSlideImages,
+  judgePreview,
+} from './deck-exports.ts'
 import { unpackFiles } from '@office/ooxml'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -237,41 +244,16 @@ describe('a deck on the real server', () => {
     expect(await trace()).toEqual(holding({ id: source, state: 'current' }))
   })
   it('H03 updates a chart and a number from one spreadsheet in the same call, and the link of the chart says so', async () => {
-    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Drivers', in: acme.shared })),
-      id = await pitch(acme.boss, 'Charted')
-    await acme.boss.edit(source, [
-      {
-        edit: 'setCells',
-        at: 'Sheet1!A1',
-        values: [
-          ['', 'Cloud'],
-          ['2024', 310],
-          ['2025', 320],
-        ],
-      },
-    ])
-    const agent = await agentOf(acme.boss),
-      from = { artifact: source, address: 'Sheet1!B3' }
-    good(
-      await send(agent, id, await agent.read(id), [
-        {
-          edit: 'addChart',
-          on: 'Slide 2',
-          kind: 'column',
-          name: 'Growth',
-          data: { artifact: source, range: 'Sheet1!A1:B3' },
-        },
-        { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, ...from },
-      ]),
-    )
-    await agent.edit(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[777]] }])
-    const trace = async (): Promise<string> =>
-      JSON.stringify((await agent.do('fetch', { id, what: 'trace' }))['sources'])
-    await expect.poll(trace, { timeout: 10_000 }).toContain('"changed"')
-    await agent.edit(id, [{ edit: 'updateLinks', links: 'all' }])
-    expect(await trace()).not.toContain('"changed"')
-    expect(await trace()).toMatch(/Sheet1!A1:B3 in/)
+    const id = await pitch(acme.boss, 'Charted')
+    const agent = await refreshChart(acme, id, 'deck')
     judgeUpdatedLinks(await agent.read(id))
+  })
+  it('H03 verifies the refreshed deck despite matching transport digits [cap:CMD-DECK-UPDATE-LINKS]', async () => {
+    const id = await pitch(acme.boss, 'Charted')
+    const agent = await refreshChart(acme, id, 'deck')
+    const reply = await agent.read(id)
+    judgeUpdatedLinks({ ...reply, request: 'q_320', seen: 'q_777320.1' })
+    await judgeSavedChart(agent, id)
   })
   it('P05 keeps speaker notes and comments from a viewer, in readings, searches and downloads', async () => {
     const id = await pitch(acme.boss, 'Shown'),
