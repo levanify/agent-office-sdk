@@ -35,3 +35,22 @@ GATE-530 also applies to first exposure of a chart while scrolling. Three fresh 
 After a pause, the visible spreadsheet editor may spend a browser idle period preparing the nearest chart below its moving pane within the displayed columns. Retain at most one unseen result. A different candidate replaces it, showing it consumes it, and a model change invalidates it. Keep cached visible drawings and their current size and identity checks. Never preload a sheet or paint from the idle callback.
 
 Cancel pending work on another draw and on close. A hidden, superseded or closed view, a browser without idle scheduling or an insufficient time budget must skip preparation. Check exact image parity through scrolling and shared edits, including chart data, alongside repeated unmodified scroll and rest trials. Leave the release hold in place pending the full integrated checks.
+
+### Idle preparation results
+
+At `e041e596`, requesting two unseen charts left the displaced chart in the ordinary cache. The test expected a rebuild when that chart came into view. At `7f371566` the isolated case passed, followed by 207 cases across 37 files covering sheet layout, editor and shared hooks. All three strict type projects, focused lint and formatting passed.
+
+A 100 ms pause after the last paint requests idle time. With less than one 60 Hz frame available, the editor passes up the slot and can ask again twice. The first prototype saw only 5.3 ms in its first idle callback. The bounded retries let it use a later idle period without a synchronous fallback. A probe with a zero budget used all three callbacks and prepared nothing. Removing idle scheduling left the ordinary on-demand path intact. An idle deadline is an estimate. A single large chart cannot be interrupted after preparation starts.
+
+Ran the same unmodified browser check twice on the clean product commit under the exclusive workstation lock. The columns retain the first picture, missed, presented and longest interval order from the table above.
+
+| Build | Normal | Normal with edits | 4× slowdown | 4× with edits |
+| --- | --- | --- | --- | --- |
+| 7f371566 | 33 / 0 / 298 / 19 | 33 / 0 / 300 / 23 | 37 / 0 / 299 / 25 | 44 / 13 / 298 / 31 |
+| 7f371566 repeat | 37 / 0 / 297 / 19 | 34 / 0 / 300 / 22 | 37 / 0 / 299 / 24 | 43 / 12 / 299 / 51 |
+
+Both runs passed. The unmodified `rest` check measured zero redraws for selection, presence, caret and hidden tab, using 1.2, 1.0, 0.9 and 1.4 ms of work per second respectively. Forty hidden remote changes drew nothing and the last value was visible on return. In a separate Chrome session the busy sheet built one visible chart and prepared one during idle time. Hiding the tab before the pause expired and applying a remote edit while hidden built nothing. Returning to the tab built the visible chart and prepared one more. Closing the editor before the next pause expired produced no further builds.
+
+The 13 grid canvas hashes matched `964a279f` exactly across chart exposure, reverse movement, remote edits to B182 and D184, a visible value edit and a changed colour scale. No page errors occurred. The SHA-256 digest of each manifest was `1b62523970c0d8979436b271ce4057766b115d5e6373cd03f1c4b46e27b82d38`.
+
+These focused runs resolve the repeated scroll failure on the candidate. GATE-530 remains partial pending combined verification and full release evidence. The shared Lifetime hook adds idle scheduling. The GATE-527 contract report was identical on the base and candidate, with 59 existing breakages and 300 changes needing review. Its hold remains.
