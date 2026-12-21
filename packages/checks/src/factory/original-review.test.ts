@@ -38,3 +38,18 @@ it('M04 withholds original claims when unrelated passing cases share a prefix', 
     expect(result.why).toContain('Coverage review')
   }
 })
+
+it('M04 requires each reviewed case exactly once in its own file with a passing result', async () => {
+  const { missingExamples } = await import('../../factory/release/original-review.ts')
+  const first = { file: 'contracts.test.ts', title: 'C03 refuses unknown fields' }
+  const second = { file: 'contracts.test.ts', title: 'C03 refuses misspelled dependencies' }
+  const passed = { ...first, state: 'passed' } satisfies import('../../factory/release/standing.ts').Ran
+  const cases = [first, second]
+  expect(missingExamples(cases, [passed, { ...second, state: 'passed' }])).toEqual([])
+  expect(missingExamples(cases, [passed, { ...second, state: 'failed' }])).toEqual([second.title])
+  expect(missingExamples(cases, [passed, { ...second, state: 'did not run' }])).toEqual([second.title])
+  expect(missingExamples(cases, [passed, passed])).toEqual([first.title, second.title])
+  expect(missingExamples(cases, [passed, { ...second, file: 'other.test.ts', state: 'passed' }])).toEqual([
+    second.title,
+  ])
+})
