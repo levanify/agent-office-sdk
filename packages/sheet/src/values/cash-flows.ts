@@ -20,7 +20,7 @@ export function worthNow(amounts: Numbers, rate: number): number {
   return sum
 }
 const otherGuesses: readonly number[] = [0.1, -1 / 11, 2]
-export function rateOfReturn(given: Numbers, guess: number): number | undefined {
+export function rateOfReturn(desk: Desk, given: Numbers, guess: number): number | undefined {
   if (!hasBothSigns(given)) return undefined
   const amounts = given.slice(given.findIndex((n) => n !== 0))
   if (amounts.length === 2) {
@@ -29,7 +29,10 @@ export function rateOfReturn(given: Numbers, guess: number): number | undefined 
     return Number.isFinite(rate) && rate > -1 ? rate : undefined
   }
   const size = sizeOf(amounts),
-    gap = (rate: number): number => worthNow(amounts, rate)
+    gap = (rate: number): number => {
+      desk.spend(amounts.length)
+      return worthNow(amounts, rate)
+    }
   for (const start of [guess, ...otherGuesses]) {
     const found = rootNear(start, gap(start) < 0 ? 'down' : 'up', gap, size)
     if (found !== undefined && found > closeEnough - 1) return found
