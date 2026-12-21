@@ -107,3 +107,8 @@ export const actions = Object.freeze({
 })
 export type ActionName = keyof typeof actions
 export { LocalSession, type EditCommand, type SessionHost, type SessionEvent } from './changes/local-session.ts'
+
+import { clientFor, type ActionClientFactory } from './define/action-client.ts'
+export type { PreparedAction } from './define/action-client.ts'
+export const actionClient: ActionClientFactory<typeof actions> = (send) => clientFor(actions, send)
+export type OfficeActionClient = ReturnType<typeof actionClient>
