@@ -7,3 +7,7 @@ The first review identified possible gaps in A04, A11, C02, C03, G01, N15, P07, 
 Keep outstanding review reasons visible in the local feature catalogue even if all named cases pass. Independent Office and unit approval requirements remain in force. For the remaining lines the established automated standing continues to apply. It does not imply manual V1 signoff.
 
 C02 requires an earlier client to read an extended reply with extra fields, new list item kinds and an unknown refusal. C03 requires explicit rejection of misspelled dependencies and future input fields before mutation. Check valid controls alongside refusals. Preserve transport and authorization checks and confirm that a rejected edit leaves the revision and content unchanged. These schema operations require no new storage or network calls.
+
+## G01 folder lifecycle
+
+A workspace editor may create a path through level ten. Reject an eleventh level, a slash, an empty name, duplicate identifiers, a cycle or another sibling with the same NFC case-folded name without losing or duplicating any entry. A create that finds the same normalized folder must reuse the ID. Nested move and rename preserve identity. Only an empty folder may be removed. Undo restores the folder to its parent. Verify the same workspace through an agent, MCP and HTTP and refuse a different tenant. Use the real store with a fresh read after changes.
