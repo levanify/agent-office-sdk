@@ -38,8 +38,26 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ['N15', 'Compare all required calculation runtimes with accurate engine identities'],
   ['P07', 'Record the actor and time of each sharing change including last owner departure'],
   ['P10', 'Prove widening access is subject to sharing checks for people and agents'],
-  ['R03', 'Verify frame rate under throttling with concurrent edits'],
-  ['R08', 'Detect and attribute per-format slowdowns with an unchanged control'],
+  [
+    'R03',
+    [
+      {
+        file: 'packages/checks/src/speed/sheet-editor.test.ts',
+        title:
+          'R03 misses no picture while it scrolls 100,000 cells with rules and charts, and a few for each change by others when the processor is four times slower',
+      },
+    ],
+  ],
+  [
+    'R08',
+    [
+      {
+        file: 'packages/checks/src/speed/sheet-editor.test.ts',
+        title:
+          'R08 notices a version that is a little slower, or slower only with charts, names the function, and does not blame the same version',
+      },
+    ],
+  ],
   ['S05', 'Refuse unsafe structural shifts of unknown workbook content'],
   [
     'T06',

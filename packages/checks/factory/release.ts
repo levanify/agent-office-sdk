@@ -48,8 +48,16 @@ const gaps = [...(await text('docs/known-gaps.md')).matchAll(/^\| (K\d{2}) \|/gm
   titles = await titlesIn(repository),
   code = await codeNow(repository),
   ran = await ranOn(repository, code, expected)
+const speed = await ranOn(repository, code, await baseline(repository, 'speed'), 'speed')
+const measured = speed !== undefined && speed.length > 0 && speed.every((one) => one.state === 'passed')
 const unknown = unknownNumbers(new Set([...all.map((line) => line.id), ...gaps]), titles),
-  evidence = { named: new Set(titles.flatMap((one) => numbersOf(one.title))), ran, officeSaid, ownerSaid, units },
+  evidence = {
+    named: new Set(titles.flatMap((one) => numbersOf(one.title))),
+    ran: ran === undefined ? undefined : [...ran, ...(speed ?? [])],
+    officeSaid,
+    ownerSaid,
+    units,
+  },
   standings = lines.map((line) => standingOf(line, evidence))
 say(
   `${title}: ${lines.length} lines, up to unit ${upTo}, on ${code.commit.slice(0, 7)}${code.isClean ? '' : ' with changes that are not committed'}`,
@@ -87,12 +95,24 @@ for (const problem of expanded.errors) say(problem)
 const legacy = readiness(standings, unknown)
 if (positionals[0] === 'customers') {
   const { active, dependencies, deferred, blocked } = expanded.v1
+  say(
+    'Performance cases passed ' +
+      String(speed?.filter((t) => t.state === 'passed').length ?? 0) +
+      ' of ' +
+      String(speed?.length ?? 0) +
+      (measured ? '' : ' (hold, run bun run speed on this clean revision)'),
+  )
   say('V1 originals proven ' + standings.filter((s) => s.state === 'proven').length + ' of ' + standings.length)
   say('V1 roadmap ' + active.length + ', distinct dependencies ' + dependencies.length + ', on hold ' + blocked.length)
   say('Deferred after V1 ' + deferred.length + ' remain subject to the full customer release gate')
 }
 const answer =
-  expanded.ready && code.isClean && ran !== undefined && ran.length > 0 && ran.every((one) => one.state === 'passed')
+  (positionals[0] !== 'customers' || measured) &&
+  expanded.ready &&
+  code.isClean &&
+  ran !== undefined &&
+  ran.length > 0 &&
+  ran.every((one) => one.state === 'passed')
     ? legacy
     : 'not ready'
 say(`\nrelease: ${answer}`)

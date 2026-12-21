@@ -11,6 +11,7 @@ const locked = new Map(
   Object.entries({
     'action-revisions.json': '156e3d5f2ef6b4a02cd4bdf5a5fee328161a84ecf17a195574854aa25b4dcedd',
     'v1-baseline.json': '32ae486f4720d45972e54d097be17d125d982692abcbe7c5aa56ae3d3ebd943e',
+    'speed-inventory.json': '53325898067dc5ee53aef2e1277450c33bfb8491adda9557223cb24c46ccba9a',
     'test-inventory.json': '168485e7bc79fed678a2addaf802696252ea66cbf1f93ab1c624fe5447ca95a8',
     'command-parents.json': 'e18548554a4cccf12fa78bc2601b5248ff640bf4b10b94bc3daa112794bd11c5',
     'native-history.json': '92547cd7f7393e328a6f4b3dfd4b620018ad1184e06eee65fd88e3e0decd7589',
