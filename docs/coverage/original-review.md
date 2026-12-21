@@ -35,3 +35,9 @@ P07 also covers workspace roles, adding and removing team members, changing a ro
 ## S05 imported spreadsheet structural safety
 
 Before accepting the structural safety evidence require distinct cases for an extension with no URI, a misleading nested URI, unrecognized extensions and controls, slicers, pivot and chart parts, and a recognized-extension control. Require the real imported package cases even if synthetic unknown-part flags and unrelated tests have passed. A refused edit must preserve both the workbook and its revision. A correctly identified supported extension must still permit the operation.
+
+## R08 — identify the actual slowdown
+
+GATE-530 requires Chrome to measure the same page, the main branch, a general slowdown and a charts-only slowdown on the same three synthetic workbooks. Preserve the 24 alternating rounds, one warm-up, statistical significance, effect size and all workload and timing checks. A change to attribution must never change a timing verdict.
+
+Compare CPU samples on independent, matching browser contexts from the same two builds and workbook used in each timed comparison. The history of idle pauses and previous comparisons differs between timing pages. Give each diagnostic page one identical warm-up before three sampled runs at 200 microsecond intervals. Exclude setup and the warm-up from attribution. Close each diagnostic context on success or failure. Use only the measured stacks. The actual injected function must appear among the eight largest increases under the existing 30 percent filter. Missing names, an incorrect affected workbook or an unavailable measurement still block qualification. Use the existing R08 browser test and the entire unfiltered performance suite. No timing or profile from an isolated diagnostic is a release receipt.
