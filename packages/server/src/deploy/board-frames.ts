@@ -1,17 +1,17 @@
-import { frameEngine, scene, type BoardReader } from '@office/board'
+import { frameEngine, frameInWorld, scene, type BoardReader } from '@office/board'
 import { atLeast, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
-function objects(board: BoardReader) {
-  return scene(board).map(({ id, label, x, y, width, height, parent, clip, locked }) => ({
-    id,
-    place: placeFrom(id),
-    kind: 'frame',
-    text: label,
-    frame: { x, y, width, height, parent, clip, locked },
-  }))
+type WorldFrame = NonNullable<ReturnType<typeof frameInWorld>>
+function objectOf({ id, label, x, y, width, height, parent, clip, locked }: WorldFrame) {
+  return { id, place: placeFrom(id), kind: 'frame', text: label, frame: { x, y, width, height, parent, clip, locked } }
+}
+function objects(board: BoardReader, place?: string) {
+  if (place === undefined) return scene(board).map(objectOf)
+  const frame = frameInWorld(board, place)
+  return frame === undefined ? [] : [objectOf(frame)]
 }
 type FrameObject = ReturnType<typeof objects>[number]
 const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
@@ -34,8 +34,7 @@ function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read frame objects, labels or the outline')
-  const all = objects(board)
-  const selected = ask.place === undefined ? all : all.filter((item) => item.id === ask.place)
+  const selected = objects(board, ask.place)
   if (ask.place !== undefined && selected.length === 0) return refuse('deleted', 'Choose a frame ID from the outline')
   const from = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(from) || from < 0 || from > selected.length)
@@ -93,12 +92,9 @@ export function boardFrames(): Served<'board'> {
     differences,
     placeOf: address,
     shownAt: (board, place) => address(board, root(place)),
-    marks: (board) => {
-      const all = indexed(board)
-      return (place) => {
-        const current = all.get(root(place))
-        return current === undefined ? undefined : mark(current)
-      }
+    marks: (board) => (place) => {
+      const current = frameInWorld(board, root(place))
+      return current === undefined ? undefined : mark(objectOf(current))
     },
     searchEntries: (board) =>
       Array.from(board.frames.values(), ({ id, label }) => ({
@@ -110,7 +106,7 @@ export function boardFrames(): Served<'board'> {
       })),
     changed: (board, recorded, { most }) => {
       const ids = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [root(t.writes)] : [])))
-      const written = objects(board).filter((item) => ids.has(item.id))
+      const written = [...ids].flatMap((id) => objects(board, id))
       const places = written
         .slice(0, most)
         .map(({ place, text }) => ({ place, text, shownAt: place, wrote: true as const }))

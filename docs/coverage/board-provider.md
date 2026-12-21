@@ -40,3 +40,30 @@ Viewer and commenter snapshots describe the current frames. Live updates
 for those roles must omit previous labels and undo data. Require a fresh
 snapshot when a change contains history that cannot be shared.
 Editors retain the complete change for replay and undo.
+
+## WORK-K2 installed metadata
+
+An embedded host must describe the kinds it can serve on both input and
+output. A host without Boards omits Board frame geometry and the board
+kind from the reply descriptions. An installed Board host includes them.
+A host using the same Contract instance for different registries must not
+share the previously selected kinds. A search scoped to an uninstalled
+kind is invalid even when that kind exists on a different server.
+
+## F05 and WORK-K2 Office fixtures
+
+Every default Office file kind must still round trip its package through
+the preservation checks. Bind their test tables to the Office reader type
+returned by joinedTypes. Keep the cases for all three original formats
+and every intentional loss of data. A separate Board host does not make
+Boards an Office import format.
+
+## BO-01 selected frame reads
+
+When place is a frame ID, look up its ancestors and return the same
+world geometry, label and mark as the outline and object pages. The
+cost of this lookup should depend on ancestry depth, not unrelated
+frames. Measure a last-frame object read at 50, 500 and 5,000 roots.
+Use the same public operations and fixture for both runs. Record 100
+samples per size after ten warm-up reads. Keep the result diagnostic.
+No Board performance budget has been approved for release.

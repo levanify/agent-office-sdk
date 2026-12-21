@@ -52,6 +52,21 @@ export function publishedAction(
   return { does: action.does, input: inputOf(action.input) }
 }
 
+function publishedReply(name: ActionName, installed: Installed): unknown {
+  const known = [...artifactKinds.filter((kind) => installed.has(kind)), 'folder', 'workspace']
+  const { type, objects } = actions.fetch.reply.shape
+  return z.toJSONSchema(actions[name].reply, {
+    override: ({ zodSchema, jsonSchema }) => {
+      if (zodSchema === type) {
+        jsonSchema['x-known'] = known
+        jsonSchema.description = 'One of ' + known.join(', ') + ', or a word we add later'
+      }
+      if (zodSchema === objects.unwrap().element && !installed.has('board') && jsonSchema.properties !== undefined)
+        delete jsonSchema.properties['frame']
+    },
+  })
+}
+
 export class Contract {
   readonly #replies: ReadonlyMap<ActionName, unknown>
   constructor() {
@@ -87,7 +102,7 @@ export class Contract {
               ...('roles' in a ? { roles: a.roles } : {}),
               ...('order' in a ? { order: a.order } : {}),
               input,
-              reply: this.#replies.get(name),
+              reply: publishedReply(name, edits),
               errors: refusals(),
             },
           ]
