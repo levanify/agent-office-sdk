@@ -140,3 +140,7 @@ publish any of its edits. A host can supply its own announcement list.
 Verify hidden Board edits before announcement, the exact five after host
 announcement and the same frame position after a worker and server restart.
 The shared published list and the three default Office readers stay intact.
+
+A default worker also refuses a Board snapshot passed for a read, copy or
+comparison. A provider choice inside a task payload must not grant access
+to a provider. Only host configuration selects the registry.
