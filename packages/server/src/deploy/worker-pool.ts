@@ -98,6 +98,7 @@ export class WorkerPool implements Workshop {
   readonly #busy = new Set<Hand>()
   readonly #line: FairLine
   #isClosed = false
+  #nextSocket = 0
   #entry: Promise<WorkerEntry> | undefined
   constructor(options: PoolOptions) {
     const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
@@ -153,8 +154,12 @@ export class WorkerPool implements Workshop {
     this.#idle.push(...ready)
     if (hand !== undefined) return hand
     const sockets = this.#options.sockets, used = new Set([...this.#busy].map((item) => item.socket))
-    const socket = sockets?.find((path) => !used.has(path))
-    if (sockets !== undefined && socket === undefined) throw new Error('No isolated worker available for this turn')
-    return new Hand({ ...this.#options, entry }, this.#limits, socket)
+    if (sockets === undefined) return new Hand({ ...this.#options, entry }, this.#limits, undefined)
+    for (let attempt = 0; attempt < sockets.length; attempt++) {
+      const socket = sockets[this.#nextSocket]
+      this.#nextSocket = (this.#nextSocket + 1) % sockets.length
+      if (socket !== undefined && !used.has(socket)) return new Hand({ ...this.#options, entry }, this.#limits, socket)
+    }
+    throw new Error('No isolated worker available for this turn')
   }
 }
