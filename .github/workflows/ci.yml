@@ -42,6 +42,7 @@ jobs:
           packages/checks/src/server/bun-executable.test.ts
           packages/checks/src/server/isolated-workers.test.ts
           packages/checks/src/factory/runtime-ci.test.ts
+          packages/checks/src/factory/editor-launch.test.ts
           packages/checks/src/factory/native-diagnostics.test.ts
           packages/checks/src/factory/runtime-environment.test.ts
           packages/checks/src/factory/runtime-schedule.test.ts
