@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-INSERT-ROWS",
+  "kind": "red",
+  "build": "ed40f29e8520b969ad2e3232c29d7af04054f429",
+  "run": "Bun repository execute for packages/sheet/src/file/unsafe-shifts.test.ts with one worker",
+  "fixture": "Reopened XLSX with an unnamed worksheet extension whose nested element has a recognized URI and references Data!A1",
+  "expected": "expect(received).toHaveProperty(path, value)",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"unsupported\"\n\nUnable to find property\n\n      at refusalFor (packages/sheet/src/file/unsafe-shifts.test.ts:46:19)\n      at packages/sheet/src/file/unsafe-shifts.test.ts:71:10",
+  "file": "packages/sheet/src/file/unsafe-shifts.test.ts",
+  "title": "S05 refuses a shift when only a nested element has a recognized URI [cap:CMD-SPREADSHEET-INSERT-ROWS]"
+}
