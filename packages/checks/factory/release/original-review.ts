@@ -2,11 +2,12 @@ import type { Ran } from './standing.ts'
 
 type Example = Pick<Ran, 'file' | 'title'>
 type Review = string | readonly [Example, ...(readonly Example[])]
+const file = 'packages/checks/src/contracts/action-evolution.test.ts'
 const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ['A04', 'Follow rows, shapes and paragraphs after insertion for every edit'],
   ['A11', 'Reject missing, duplicate and foreign targets for every edit'],
-  ['C02', 'Check earlier MCP readers with added fields, kinds and refusal codes'],
-  ['C03', 'Reject misspelled dependencies and future input fields before mutation'],
+  ['C02', [{ file, title: 'C02 reads extended MCP search results and future refusal codes with older contracts' }]],
+  ['C03', [{ file, title: 'C03 refuses misspelled dependencies and future fields before editing through each door' }]],
   ['G01', 'Exercise nested folder lifecycle, depth, Unicode, duplicates and invalid names'],
   ['N15', 'Compare all required calculation runtimes with accurate engine identities'],
   ['P07', 'Record the actor and time of each sharing change including last owner departure'],
