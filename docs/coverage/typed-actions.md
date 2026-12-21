@@ -9,3 +9,7 @@ A prepared call attempts exactly once when sent. Submission, including explicit 
 Exercise a typed spreadsheet fetch and edit, refusal, stale concurrent edit and retry through the existing direct, HTTP and MCP paths. Verify the same final persisted values and no duplicate revisions. Include bad inputs, extra fields, rejected responses and mutation of data after preparation. Independent installed-package, paging and oversized-reply coverage remain required. Record these cases as partial evidence only.
 
 T13 accepts only representable request data. Circular data and excessive depth must cause a typed invalid result before any request leaves the client. A repeated value in two separate branches is legal. Use the same 64-level limit as the service. Check empty and non-finite cell values separately and preserve valid zero and null values on the wire.
+
+## T13 oversized reply acceptance
+
+A single column with 501 distinct values exceeds the 500-object ceiling. The direct, HTTP and MCP clients must each return the exact first 500 values in order on request. The remaining cell must be retrievable through another transport using the same authorized session, with no duplicates or omissions. Compare stable IDs and the revision, excluding transient request and cursor tokens. Reject 501 as a requested limit. Refuse reuse of a continuation by a different session or after the workbook has changed. Reopening with a fresh request must show the saved update.
