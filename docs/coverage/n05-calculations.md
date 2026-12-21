@@ -48,3 +48,7 @@ Match a numeric criteria heading to a database heading by value, including numer
 ## FN-DGET · literal error precedents in converted worksheets
 
 When a converted error cell contains a value and a normal, empty formula element, read the spreadsheet error as a typed value. A shared follower with empty formula text must still use its master. Preserve real expressions, arrays and data tables. Recalculate a DGET dependent on the imported table from its inputs, even if a different row contains a literal error. Recheck after a criterion change and an XLSX reopen. In a disposable copy of the converted DGet.xls fixture, removing only empty formula elements on error cells eliminated all 44 stale DGET results.
+
+## FN-FREQUENCY · scalar and reference consumers of IF
+
+The first histogram correction exposed a difference at testRVA.xls row 51 and left row 52 open. The original Excel file stores the legacy value token for IF in rows 51 and 52 and the reference token in rows 74 and 80. A plain scalar expression consuming a conditional reference should take one value. A reference-aware aggregation over that same conditional consumes its list. Adding a histogram as a sibling operand cannot retroactively turn the conditional into a vector. Check both operand orders. Preserve explicit array literals and modern dynamic evaluations. In Excel 16.118 the self-contained literal diagnostic gave 0.25 and 1.125 for the two dynamic expressions. These are independent of the legacy reference results.
