@@ -28,5 +28,5 @@ export function parallelism(speed: boolean, requested?: string): number {
   if (requested !== undefined && !/^[1-6]$/.test(requested)) throw new Error('Choose one to six workers')
   if (speed || process.env['OFFICE_CHECK_SERIAL'] === '1') return 1
   const free = Math.round(availableParallelism() - (loadavg()[0] ?? 0))
-  return requested === undefined ? Math.min(6, Math.max(1, free)) : Number(requested)
+  return requested === undefined ? Math.min(2, Math.max(1, free)) : Number(requested)
 }
