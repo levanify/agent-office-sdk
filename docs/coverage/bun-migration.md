@@ -282,3 +282,7 @@ Run the shared Office add-in package under the same one-worker ceiling as the ot
 ## WORK-H4 and WORK-H1 — private worker launch files in server archives
 
 At `0d2c1491` a clean server image had no worker-slot.js. Public export reachability alone dropped the private entry point and service. The production packaging path must include private runtime entry points and their dependency graph without exposing a new public API. Retain independent exclusion of unrelated files. Fail when a declared launch file is missing. A test must read the Compose commands for both workers and inspect the actual archive and its module dependencies. Check real listener startup, concurrent spreadsheet save and reopen, kernel memory refusal, tenant recovery and the offline restore trial on the new image.
+
+## WORK-H4 — accept the isolated worker contract at startup
+
+At `6fa853db` both isolated listeners started and the Linux pressure test passed, but the offline server refused the worker setting from Compose. Read the actual server environment contract in a behavioral test. Permit exactly the value `required` for the worker isolation setting, with absence preserving the local path. Reject empty, misspelled and alternate values as well as unknown keys. Keep the protected workers mandatory in Compose and repeat the full offline restore.
