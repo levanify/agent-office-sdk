@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-NAMED-STYLE",
+  "kind": "red",
+  "build": "7589d5ab9f0171c9d3d294c019092ae761d56ac5",
+  "run": "Bun repository execute for packages/checks/src/contracts/named-style.test.ts with one worker",
+  "fixture": "2026-12-19 protected document setNamedStyle input",
+  "expected": "expect(received).toEqual(expected)",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"fault\": \"stricter\",\n+     \"level\": \"breaks\",\n+     \"place\": \".name\",\n+     \"why\": \"has another pattern\",\n+   },\n+   {\n+     \"fault\": \"form\",\n+     \"level\": \"breaks\",\n+     \"place\": \".basedOn|string\",\n+     \"why\": \"is a form that the other side does not accept\",\n+   },\n+   {\n+     \"fault\": \"form\",\n+     \"level\": \"breaks\",\n+     \"place\": \".next|string\",\n+     \"why\": \"is a form that the other side does not accept\",\n+   },\n+   {\n+     \"fault\": \"stricter\",\n+     \"level\": \"breaks\",\n+     \"place\": \".newName\",\n+     \"why\": \"has another pattern\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 26\n\n      at packages/checks/src/contracts/named-style.test.ts:26:48",
+  "file": "packages/checks/src/contracts/named-style.test.ts",
+  "title": "W01 C01 keeps all prior setNamedStyle inputs and the exact four name schemas [cap:CMD-DOCUMENT-SET-NAMED-STYLE]"
+}
