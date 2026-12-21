@@ -1,0 +1,11 @@
+{
+  "id": "BO-03",
+  "kind": "red",
+  "build": "ef7411ed35e2928bec65a8f8ac2ed1b402117e54",
+  "run": "pnpm exec vitest run packages/board/src/layout/lanes.test.ts --maxWorkers=1",
+  "fixture": "A01 moves the divider and contents together and reroutes an attached arrow on redo [cap:BO-03]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/lanes.test.ts",
+  "title": "A01 moves the divider and contents together and reroutes an attached arrow on redo [cap:BO-03]"
+}

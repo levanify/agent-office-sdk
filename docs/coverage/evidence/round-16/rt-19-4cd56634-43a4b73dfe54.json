@@ -1,0 +1,11 @@
+{
+  "id": "RT-19",
+  "kind": "red",
+  "build": "4cd5663410feebdf74c0473952ee5037229e9c75",
+  "file": "packages/table/src/read/grid.test.ts",
+  "title": "R01 separates record detail order from another open grid [cap:RT-39] [cap:RT-19]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "R01 separates record detail order from another open grid [cap:RT-39] [cap:RT-19]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-19.json#/red/1"
+}

@@ -1,3 +1,51 @@
+import { renderExamples } from './render-examples.data.ts'
+import { tabsExamples } from './tabs-examples.data.ts'
+import { summariesExamples } from './summaries-examples.data.ts'
+import { recordsExamples } from './records-examples.data.ts'
+import { intervalExamples } from './interval-examples.data.ts'
+import { weightedExamples } from './weighted-examples.data.ts'
+import { probExamples } from './prob-examples.data.ts'
+import { ttestExamples } from './ttest-examples.data.ts'
+import { tquantileExamples } from './tquantile-examples.data.ts'
+import { tcurveExamples } from './tcurve-examples.data.ts'
+import { ftestExamples } from './ftest-examples.data.ts'
+import { fquantileExamples } from './fquantile-examples.data.ts'
+import { fcurveExamples } from './fcurve-examples.data.ts'
+import { hypergeoExamples } from './hypergeo-examples.data.ts'
+import { failuresExamples } from './failures-examples.data.ts'
+import { binomqExamples } from './binomq-examples.data.ts'
+import { binomialExamples } from './binomial-examples.data.ts'
+import { betaqExamples } from './betaq-examples.data.ts'
+import { betaExamples } from './beta-examples.data.ts'
+import { fitExamples } from './fit-examples.data.ts'
+import { zscoreExamples } from './zscore-examples.data.ts'
+import { momentsExamples } from './moments-examples.data.ts'
+import { quantileExamples } from './quantile-examples.data.ts'
+import { chiExamples } from './chi-examples.data.ts'
+import { arrivalExamples } from './arrival-examples.data.ts'
+import { gammaExamples } from './gamma-examples.data.ts'
+import { modesExamples } from './modes-examples.data.ts'
+import { bivariateExamples } from './bivariate-examples.data.ts'
+import { rankExamples } from './rank-examples.data.ts'
+import { lifetimeExamples } from './lifetime-examples.data.ts'
+import { transformsExamples } from './transforms-examples.data.ts'
+import { spreadExamples } from './spread-examples.data.ts'
+import { normalExamples } from './normal-examples.data.ts'
+import { gaussianExamples } from './gaussian-examples.data.ts'
+import { complexExamples } from './complex-examples.data.ts'
+import { thresholdExamples } from './threshold-examples.data.ts'
+import { bankExamples } from './bank-examples.data.ts'
+import { numeralExamples } from './numeral-examples.data.ts'
+import { matrixExamples } from './matrix-examples.data.ts'
+import { seriesExamples } from './series-examples.data.ts'
+import { pairedExamples } from './paired-examples.data.ts'
+import { integerExamples } from './integer-examples.data.ts'
+import { circularExamples } from './circular-examples.data.ts'
+import { hyperbolicExamples } from './hyperbolic-examples.data.ts'
+import { angleExamples } from './angle-examples.data.ts'
+import { roundingExamples } from './rounding-examples.data.ts'
+import { productExamples } from './product-examples.data.ts'
+import { selectionExamples } from './selection-examples.data.ts'
 import { unicodeExamples } from './unicode-examples.data.ts'
 import { financeExamples } from './finance-examples.data.ts'
 import { queryCasesFromSqlite, queryCells } from './query-cases.data.ts'
@@ -18,6 +66,11 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  BITAND: [['BITAND(3,5)', 1]],
+  BITOR: [['BITOR(3,5)', 7]],
+  BITXOR: [['BITXOR(3,5)', 6]],
+  BITLSHIFT: [['BITLSHIFT(3,5)', 96]],
+  BITRSHIFT: [['BITRSHIFT(3,5)', 0]],
   BIN2OCT: [['BIN2OCT("111")', '7']],
   BIN2HEX: [['BIN2HEX("111")', '7']],
   BIN2DEC: [['BIN2DEC("111")', 7]],
@@ -150,7 +203,7 @@ it('N05 preserves argument order before lookups [cap:FN-FLATTEN]', () => {
   for (const [expression, value] of arrayExamples.FLATTEN) expect(resultOfFormula(expression, cells)).toBe(value)
 })
 
-const proven = new Set([arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
+const proven = new Set([renderExamples, tabsExamples, summariesExamples, recordsExamples, intervalExamples, weightedExamples, probExamples, ttestExamples, tquantileExamples, tcurveExamples, ftestExamples, fquantileExamples, fcurveExamples, hypergeoExamples, failuresExamples, binomqExamples, binomialExamples, betaqExamples, betaExamples, fitExamples, zscoreExamples, momentsExamples, quantileExamples, chiExamples, arrivalExamples, gammaExamples, modesExamples, bivariateExamples, rankExamples, lifetimeExamples, transformsExamples, spreadExamples, normalExamples, gaussianExamples, complexExamples, thresholdExamples, bankExamples, numeralExamples, matrixExamples, seriesExamples, pairedExamples, integerExamples, circularExamples, hyperbolicExamples, angleExamples, roundingExamples, productExamples, selectionExamples, arrayExamples, { QUERY: queryCasesFromSqlite }, unicodeExamples, cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeExamples, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {

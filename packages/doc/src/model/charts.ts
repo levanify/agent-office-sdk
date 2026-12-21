@@ -81,7 +81,7 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     const place = seatAt(doc, on)
     if (isRefusal(place)) return place
     const room = roomAt(doc, place.after ?? (place.inside === doc.body.id ? null : place.inside)), width = wanted.width ?? Math.min(room.width, widest), height = wanted.height ?? Math.min(width * 0.6, room.height * 0.9)
-    const block = newBlockId(context), key = fresh(context), number = String((hashOf(key) >>> 1) + 1)
+    const block = newBlockId(doc, context), key = fresh(context), number = String((hashOf(key) >>> 1) + 1)
     return seatFor({ seat: place, paragraph: withId(element('w:p', {}, [inlineChart({ number, name, width, height, relation: `rIdChart${key}` })]), block) }, block, number, name, width, height)
   }
   const seatOf = (at: string): ChartSeat | undefined => {

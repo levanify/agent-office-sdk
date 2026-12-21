@@ -1,0 +1,11 @@
+{
+  "id": "RT-61",
+  "kind": "red",
+  "build": "f3553f76d800ede3df6dca2af937d21efaea65b4",
+  "file": "packages/table/src/read/effects.test.ts",
+  "title": "A06 refuses late, untyped, revoked and superseded worker results without a partial write [cap:RT-61]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 refuses late, untyped, revoked and superseded worker results without a partial write [cap:RT-61]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-61.json#/red/1"
+}

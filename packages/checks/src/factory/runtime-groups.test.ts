@@ -1,0 +1,56 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { expect, it } from 'vitest'
+import { run } from '../../factory/closed/programs.ts'
+import { argumentsFor } from '../../factory/runtime/execute.ts'
+import { InvalidRun, successfulRun } from '../../factory/runtime/junit.ts'
+import { ourRepository, SmallRepository } from './small-repository.ts'
+
+it('M07 recycles the Bun test process and retains every repeated case in one report', async () => {
+  const repo = await SmallRepository.make()
+  const files = Array.from({ length: 33 }, (_, index) => 'packages/doc/src/model/document-' + index.toString().padStart(2, '0') + '.test.ts')
+  const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'), report = join(repo.folder, 'all.xml')
+  const start = () => run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=1', '--report=' + report, ...files], { in: repo.folder })
+  const cases = (right: boolean) => "import { appendFileSync } from 'node:fs'\nimport { describe, it, expect } from 'vitest'\nappendFileSync('processes', process.pid + '\\n')\ndescribe('document', () => { for (let n = 0; n < 2; n++) it('M07 checks a value', () => expect(" + String(right) + ").toBe(true)) })\n"
+  try {
+    await repo.put(Object.fromEntries(files.map((file) => [file, cases(true)])))
+    const first = await start()
+    expect(first.code).toBe(0)
+    const result = successfulRun(await readFile(report, 'utf8'))
+    expect(result.details).toHaveLength(66)
+    for (const file of files) expect(result.inventory[file]).toEqual([['document', 'M07 checks a value'], ['document', 'M07 checks a value']])
+    const pids = (await readFile(join(repo.folder, 'processes'), 'utf8')).trim().split('\n')
+    expect(pids).toHaveLength(files.length)
+    expect(new Set(pids).size).toBeGreaterThan(1)
+    for (const pid of new Set(pids)) expect(pids.filter((id) => id === pid).length).toBeLessThanOrEqual(32)
+    await repo.put({ 'packages/doc/src/model/document-00.test.ts': cases(false) })
+    expect((await start()).code).not.toBe(0)
+    await expect(readFile(report)).rejects.toMatchObject({ code: 'ENOENT' })
+  } finally {
+    await repo.remove()
+  }
+}, 60_000)
+
+it('M07 gives each high-memory suite a fresh process and releases it before the next suite', async () => {
+  const repo = await SmallRepository.make()
+  const files = ['heavy-work', 'hostile-files', 'limits', 'slow-patterns', 'stored-things'].map((name) => 'packages/checks/src/access/' + name + '.test.ts')
+  const runner = join(ourRepository, 'packages/checks/factory/runtime/tests.ts'), report = join(repo.folder, 'memory.xml')
+  const source = "import { appendFileSync } from 'node:fs'\nimport { it, expect } from 'vitest'\nappendFileSync('workers', process.pid + '\\n')\nit('M07 sees its process', () => expect(process.pid).toBeGreaterThan(0))\n"
+  try {
+    await repo.put(Object.fromEntries(files.map((file) => [file, source])))
+    const result = await run(process.execPath, ['--no-env-file', '--no-install', runner, '--workers=1', '--report=' + report, ...files], { in: repo.folder })
+    expect(result.code).toBe(0)
+    expect(successfulRun(await readFile(report, 'utf8')).details.map(({ file }) => file)).toEqual(files)
+    const pids = (await readFile(join(repo.folder, 'workers'), 'utf8')).trim().split('\n')
+    expect(pids).toHaveLength(5)
+    expect(new Set(pids).size).toBe(5)
+  } finally {
+    await repo.remove()
+  }
+}, 60_000)
+
+it('M07 validates the requested worker budget before capping it at the number of test files', () => {
+  const files = ['packages/checks/src/access/slow-patterns.test.ts']
+  expect(argumentsFor(files, 6, 'one.xml')).toContain('--parallel=1')
+  expect(() => argumentsFor(files, 7, 'one.xml')).toThrow(InvalidRun)
+})

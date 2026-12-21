@@ -1,0 +1,233 @@
+{
+  "id": "PD-02",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-02.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/layout/thumbnails.ts",
+      "digest": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    },
+    {
+      "path": "packages/pdf/src/layout/navigation.ts",
+      "digest": "b1a667d767b6e5b788038fd06044ffa130185328a010feafc75deda8d99a2f11"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/physical-preview.test.ts",
+      "title": "L09 caches a preview fitted to the physical crop without reapplying UserUnit [cap:PD-02]",
+      "digest": "b8581ae638bcceaa593284a42f1b80c58166ed523d3f6053efc3d077b7a14716",
+      "covers": [
+        "behavior",
+        "sdk",
+        "regression"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 reuses sized previews by revision and never requests the adjacent full page [cap:PD-02]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses invalid thumbnail dimensions and keeps an unsupported page independent [cap:PD-02]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 evicts old previews and keeps caller edits out of cached scan bytes [cap:PD-02]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "boundary",
+        "sdk",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { …(2) }",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "6/6 PDF cases passed",
+    "Strict scoped TypeScript passed. Lint has 20 central registration failures only.",
+    "New immutable regression failed by assertion before the correction. Same file passed on the coordinated revision.",
+    "Package layer registration findings resolved on the merged revision. PDF lint and engine types passed."
+  ],
+  "artifacts": [
+    "The 70 by 180 rotated crop produced a 35 by 90 preview and a 14 by 36 preview. Full size stayed unchanged.",
+    "Two revisions with identical IDs displayed different fills. Returned JPEG mutation left cached bytes intact. After 32 other sizes the evicted item rebuilt identically.",
+    "Repeated size 80 preview reused the 40 by 80 drawing. Reducing size to 40 returned 20 by 40."
+  ],
+  "limitations": [
+    "32 entries and 4 MiB source data per reader. This is a vector preview with original compressed JPEG bytes. Actual heap cost and device image decode remain unmeasured.",
+    "Interactive page strip, HTTP, MCP, host isolation and integrated checks pending."
+  ],
+  "dependencies": [
+    "Main has registered PDF engine rules and tsconfig. Workspace lockfile and integrated checks remain with main. Platform owns host permission, transport and discovery.",
+    "Main to recognize the directly imported sibling physical-page.cases.ts in fixturesOf and bind its digest."
+  ],
+  "next": "Measure memory and latency on the full corpus after integration.",
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+              "previous": {
+                "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+                "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+                "previous": {
+                  "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+                  "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
+                  "previous": {
+                    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+                    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                    "previous": {
+                      "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+                      "updatedFiles": [
+                        {
+                          "file": "packages/pdf/src/public.ts",
+                          "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+                        },
+                        {
+                          "file": "packages/pdf/src/file/open-pdf.test.ts",
+                          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                        },
+                        {
+                          "file": "packages/pdf/src/file/open-pdf.test.ts",
+                          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                        },
+                        {
+                          "file": "packages/pdf/src/file/open-pdf.test.ts",
+                          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                        }
+                      ],
+                      "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+                      "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "firstBuild": {
+    "build": "10f5c80a5d2f3d376d14e5298bf07389ca55d3e0",
+    "sourceDigests": {
+      "packages/pdf/src/layout/thumbnails.ts": "1cd30fdba821840fc6c36c298dd34c05a429d5385d1a6caf7e17444f26d56bc2",
+      "packages/pdf/src/public.ts": "395ebeafb3ade9a887411c4e193bbdf6588606c8acd87f1b422e89858ef213b8"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/open-pdf.test.ts": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1"
+    }
+  },
+  "originalRed": {
+    "redCommit": "b5734cbc392ba84d6f756eca2915068a125c91ec",
+    "assertion": "Three failures because the opened reader had no thumbnail method. Three existing cases passed.",
+    "tests": [
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 reuses sized previews by revision and never requests the adjacent full page [cap:PD-02]",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+        "covers": [
+          "behavior",
+          "boundary",
+          "sdk",
+          "isolation",
+          "regression"
+        ]
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 refuses invalid thumbnail dimensions and keeps an unsupported page independent [cap:PD-02]",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+        "covers": [
+          "behavior",
+          "boundary",
+          "invalid",
+          "sdk"
+        ]
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 evicts old previews and keeps caller edits out of cached scan bytes [cap:PD-02]",
+        "digest": "2914a0cf50d89b8895aebcb6a8264ec588bfddd5d4cf497c9a5deba002e108b1",
+        "covers": [
+          "behavior",
+          "boundary",
+          "sdk",
+          "isolation",
+          "regression"
+        ]
+      }
+    ]
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/physical-preview.test.ts",
+    "title": "L09 caches a preview fitted to the physical crop without reapplying UserUnit [cap:PD-02]"
+  },
+  "redProof": {
+    "id": "PD-02",
+    "commit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+    "file": "packages/pdf/src/file/physical-preview.test.ts",
+    "title": "L09 caches a preview fitted to the physical crop without reapplying UserUnit [cap:PD-02]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { …(2) }",
+    "run": {
+      "log": ".local/evidence/preflight-pdf-red.log",
+      "digest": "8e5dda49dd0f15af045d2d8a43ff4afc54edfe0fc1a8a9fc141feffbcad42eae",
+      "started": "17:47:33",
+      "result": "5 failed (5)",
+      "files": [
+        "packages/pdf/src/file/literal-outline.test.ts",
+        "packages/pdf/src/file/physical-render.test.ts",
+        "packages/pdf/src/file/physical-preview.test.ts",
+        "packages/pdf/src/file/physical-navigation.test.ts",
+        "packages/pdf/src/file/physical-search.test.ts"
+      ]
+    }
+  }
+}

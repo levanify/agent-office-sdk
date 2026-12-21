@@ -9,26 +9,29 @@ import { largest } from './largest.ts'
 const at = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
 const broken = (v: Value | undefined): boolean => typeof v === 'string' && v.startsWith('#')
 export type BridgePart = keyof Extract<Finance, { readonly kind: 'bridge' }>['parts']
-export interface BridgeValues { readonly parts: Readonly<Record<BridgePart, readonly Value[]>>; readonly texts: readonly (string | null)[]; readonly misses: readonly { readonly row: number; readonly says: number; readonly adds: number }[] }
+export const bridgeConnectors = ({ parts }: Extract<Finance, { readonly kind: 'bridge' }>): readonly number[] => [parts.joinA, parts.joinB, parts.joinC]
+type Opening = { readonly level: number; readonly anchor?: number } | 'missing' | 'blocked'
+export interface BridgeValues { readonly opening: Opening; readonly parts: Readonly<Record<BridgePart, readonly Value[]>>; readonly texts: readonly (string | null)[]; readonly misses: readonly { readonly row: number; readonly says: number; readonly adds: number }[] }
 
-function openingLevel(steps: Data, totals: ReadonlySet<number>): number | undefined {
-  if (!totals.has(0) || steps.values[0] !== null) return 0
+function openingLevel(steps: Data, totals: ReadonlySet<number>): Opening {
+  if (!totals.has(0) || steps.values[0] !== null) return { level: 0 }
   let change = 0
   for (let row = 1; row < steps.values.length; row++) {
     const value = steps.values[row]
-    if (typeof value === 'string') return undefined
+    if (typeof value === 'string') return 'blocked'
     if (typeof value !== 'number') continue
-    if (totals.has(row)) return Number.isFinite(value - change) ? value - change : undefined
+    if (totals.has(row)) return Number.isFinite(value - change) ? { level: value - change, anchor: row } : 'blocked'
     change += value
   }
-  return undefined
+  return 'missing'
 }
 
 export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeValues {
   const count = steps.values.length, blank = (): Value[] => Array.from({ length: count }, (): Value => null)
   const parts = { base: blank(), up: blank(), down: blank(), total: blank(), upBelow: blank(), downBelow: blank(), joinA: blank(), joinB: blank(), joinC: blank(), top: blank() }
   const misses: { readonly row: number; readonly says: number; readonly adds: number }[] = [], format = (row: number): string => formatAt(steps, row) ?? '#,##0'
-  let level: number | undefined = openingLevel(steps, totals)
+  const opening = openingLevel(steps, totals)
+  let level = typeof opening === 'string' ? undefined : opening.level
   const texts = steps.values.map((_, i): string | null => {
     const step = at(steps, i), isTotal = totals.has(i), from = isTotal ? 0 : level, to: number | undefined = typeof steps.values[i] === 'string' ? undefined : isTotal && step !== undefined ? step : level === undefined ? undefined : level + (step ?? 0)
     if (isTotal && i > 0 && step !== undefined && level !== undefined && Math.abs(step - level) > 1e-6 * Math.max(1, Math.abs(step), Math.abs(level))) misses.push({ row: i, says: step, adds: level })
@@ -46,7 +49,7 @@ export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeVa
     }
     return formatNumber(step, format(i)).text
   })
-  return { parts, texts, misses }
+  return { opening, parts, texts, misses }
 }
 
 export interface FieldValues { readonly base: readonly Value[]; readonly lower: readonly Value[]; readonly upper: readonly Value[]; readonly tail: readonly Value[]; readonly lowTexts: readonly (string | null)[]; readonly texts: readonly (string | null)[] }

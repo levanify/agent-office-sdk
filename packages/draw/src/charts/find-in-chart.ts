@@ -2,7 +2,7 @@ import { refuse, type Refusal } from '@office/core'
 import { seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { ChartSpec, Dots, Line, RowLabels } from './chart-spec.ts'
 import { derivedNumbers } from './derived.ts'
-import { labelTextsOf } from './formats-of-values.ts'
+import { labelTextsOf, withHeadings } from './formats-of-values.ts'
 
 const plain = (text: string): string => text.trim().toLowerCase()
 export const shownSeries = (spec: ChartSpec): readonly (Line | Dots)[] => {
@@ -20,11 +20,19 @@ export function seriesNamed(chart: Chart, wanted: string | number): Line | Dots 
 }
 const none: ReadonlySet<number> = new Set()
 export function keyNamed(all: readonly number[], labels: RowLabels, wanted: string | number, hidden = none): number | Refusal<Wrong> {
-  const places = all.flatMap((key, i) => (hidden.has(key) ? [] : [i])), keys = places.map((i) => all[i] ?? 0)
-  if (typeof wanted === 'number' && Number.isInteger(wanted) && keys[wanted - 1] !== undefined) return keys[wanted - 1] ?? 0
-  const text = plain(String(wanted)), found = all.filter((key, i) => !hidden.has(key) && (plain(labelTextsOf(labels, i, false)) === text || plain(String(labels.levels[0]?.[i] ?? '')) === text)), [first] = found
+  if (typeof wanted === 'number') {
+    let count = 0
+    for (const key of all) {
+      if (hidden.has(key)) continue
+      count++
+      if (count === wanted) return key
+    }
+    return refuse('invalid', `There is no point ${wanted}. This series has ${count} visible points. Give a label as text`)
+  }
+  const places = all.flatMap((key, i) => (hidden.has(key) ? [] : [i]))
+  const headed = withHeadings(labels, 'identity'), text = plain(wanted), found = all.filter((key, i) => !hidden.has(key) && (plain(labelTextsOf(headed, i, false)) === text || plain(String(labels.levels[0]?.[i] ?? '')) === text)), [first] = found
   if (first !== undefined && found.length === 1) return first
-  return refuse('invalid', found.length > 1 ? `${found.length} rows are called "${wanted}". Give the number of the row instead, such as 3` : `There is no row "${wanted}". This chart has ${keys.length} rows: ${places.slice(0, 12).map((place, i) => [labelTextsOf(labels, place, false), String(i + 1)].find((t) => t !== '')).join(', ')}`)
+  return refuse('invalid', found.length > 1 ? `${found.length} rows are called "${wanted}". Give the number of the row instead, such as 3` : `There is no row "${wanted}". This chart has ${places.length} rows: ${places.slice(0, 12).map((place, i) => [labelTextsOf(headed, place, false), String(i + 1)].find((t) => t !== '')).join(', ')}`)
 }
 export function pointNamed(chart: Chart, series: Line | Dots, wanted: string | number, hidden = none): number | Refusal<Wrong> {
   const { plot } = chart.spec

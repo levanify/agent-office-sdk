@@ -9,7 +9,7 @@ import { smallFiles, SmallRepository } from './small-repository.ts'
 
 const average = 'packages/sheet/src/model/average.ts', half = (smallFiles[average] ?? '').replace('/ cells.length', '/ (cells.length === 3 ? 2 : cells.length)')
 const testOf = (expected: string): string => `import { expect, it } from 'vitest'\nimport { average } from './average.ts'\n\nit('N05 leaves empty cells out of a longer range', () => {\n  ${expected}\n})\n`
-const writes = (files: Readonly<Record<string, string>>): string => `node -e '${Object.entries(files).map(([path, text]) => `require("fs").writeFileSync("${path}", Buffer.from("${Buffer.from(text).toString('base64')}", "base64"))`).join(';')}'`
+const writes = (files: Readonly<Record<string, string>>): string => `bun -e '${Object.entries(files).map(([path, text]) => `require("fs").writeFileSync("${path}", Buffer.from("${Buffer.from(text).toString('base64')}", "base64"))`).join(';')}'`
 const says = (found: string, why = 'I tried blanks, text and a longer range'): string => JSON.stringify({ found, why })
 
 describe('a second look at a repair', () => {

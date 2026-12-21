@@ -70,17 +70,17 @@ Choices we assumed and the owner has not confirmed are in [section 17](implement
 
 | Claim | Command |
 | --- | --- |
-| Types, our own lint rules and the map of the folders hold | `pnpm check` |
-| Every capability and every known gap has a test | `node packages/checks/run/capabilities.mjs` |
-| All tests pass | `pnpm test`. It needs Docker, and takes about an hour on a calm computer |
-| The engine calculates your models as Excel did | `node packages/checks/run/models.mjs`. It needs the files in `test-files/` |
-| An uploaded file keeps what an edit did not touch | `node packages/checks/run/kept.mjs` |
-| The editors show what is in the file, also after real keys and clicks | `node packages/checks/run/sheet-editor.mjs`, `deck-editor.mjs all <folder>` and `doc-editor.mjs all <folder>` |
-| It is fast enough | `pnpm speed`, on a computer that does nothing else |
-| Many random steps of many people never end in two different files | `node packages/checks/run/long.mjs` names the runs |
-| A release does not break what customers built | `pnpm contract` |
-| A customer can install the packages and follow the guide | `pnpm customer` |
-| A release is ready | `pnpm ready customers --run` |
+| Types, our own lint rules and the map of the folders hold | `bun run check` |
+| Every capability and every known gap has a test | `bun --no-env-file --no-install packages/checks/run/capabilities.mjs` |
+| All tests pass | `bun run test`. It needs Docker, and takes about an hour on a calm computer |
+| The engine calculates your models as Excel did | `bun --no-env-file --no-install packages/checks/run/models.mjs`. It needs the files in `test-files/` |
+| An uploaded file keeps what an edit did not touch | `bun --no-env-file --no-install packages/checks/run/kept.mjs` |
+| The editors show what is in the file, also after real keys and clicks | `bun --no-env-file --no-install packages/checks/run/sheet-editor.mjs`, `deck-editor.mjs all <folder>` and `doc-editor.mjs all <folder>` |
+| It is fast enough | `bun run speed`, on a computer that does nothing else |
+| Many random steps of many people never end in two different files | `bun --no-env-file --no-install packages/checks/run/long.mjs` names the runs |
+| A release does not break what customers built | `bun run contract` |
+| A customer can install the packages and follow the guide | `bun run customer` |
+| A release is ready | `bun run ready customers --run` |
 
 The folder `experiments/` holds small programs from before the building began. They answered questions about the plan, and are kept as evidence.
 

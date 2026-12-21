@@ -1,0 +1,82 @@
+{
+  "id": "EXCEL-LISTBINDINGS",
+  "specification": "docs/coordination/units/addins/EXCEL-LISTBINDINGS.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/source.ts",
+      "digest": "8721b3116cb65c4c57a7190b0cc6680ee5b3fcd87c6cdc16f258e2c44790419f"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/relink.test.ts",
+      "title": "S09 lists only approved bindings and relinks a duplicate without reusing the old target [cap:EXCEL-LISTBINDINGS] [cap:EXCEL-RELINK] [cap:HOST-2208] [cap:HOST-2226] [cap:HOST-2229]",
+      "digest": "0d7bca455948f2d7e4f9516721eb616cbce57b1fb582ebc19510842320c80fab",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "invalid",
+        "persist",
+        "discover"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 1,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Copied workbook and distinct worksheet identity, matching headers, prior setting, one new local range binding and no external destination"
+  ],
+  "limitations": [
+    "Simulated host and local command approvals. No external link propagation, native retention, platform transport or durable multi-client conflict control verified."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify the duplicate and Save As flow in Excel with a trusted workbook identity provider and destination policy.",
+  "redProof": {
+    "id": "EXCEL-LISTBINDINGS",
+    "kind": "red",
+    "build": "84f8cf8219b84ea4e8d05abecac055ce70dc44cb",
+    "file": "packages/office-addins/src/excel/relink.test.ts",
+    "title": "S09 lists only approved bindings and relinks a duplicate without reusing the old target [cap:EXCEL-LISTBINDINGS] [cap:EXCEL-RELINK] [cap:HOST-2208] [cap:HOST-2226] [cap:HOST-2229]",
+    "actual": "AssertionError: expected [ 'excel.insertChart', …(2) ] to include 'excel.relink'",
+    "expected": "excel.relink",
+    "fixture": "Copied workbook and distinct worksheet identity, matching headers, prior setting, one new local range binding and no external destination",
+    "run": "relink-red"
+  },
+  "redHistory": [
+    {
+      "commit": "84f8cf8219b84ea4e8d05abecac055ce70dc44cb",
+      "assertion": "Expected excel.relink to be available for a copied workbook."
+    }
+  ],
+  "red": {
+    "commit": "84f8cf8219b84ea4e8d05abecac055ce70dc44cb",
+    "assertion": "AssertionError: expected [ 'excel.insertChart', …(2) ] to include 'excel.relink'",
+    "file": "packages/office-addins/src/excel/relink.test.ts",
+    "title": "S09 lists only approved bindings and relinks a duplicate without reusing the old target [cap:EXCEL-LISTBINDINGS] [cap:EXCEL-RELINK] [cap:HOST-2208] [cap:HOST-2226] [cap:HOST-2229]"
+  }
+}

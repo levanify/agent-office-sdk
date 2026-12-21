@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-NAMED-STYLE",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/doc/src/read/command-guards.test.ts --maxWorkers=1",
+  "fixture": "W01 refuses blank named styles without adding a new entry [cap:CMD-DOCUMENT-SET-NAMED-STYLE]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/command-guards.test.ts",
+  "title": "W01 refuses blank named styles without adding a new entry [cap:CMD-DOCUMENT-SET-NAMED-STYLE]"
+}

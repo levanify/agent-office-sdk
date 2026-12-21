@@ -11,7 +11,7 @@ import { documentOf, isEmpty, paragraphsLost } from './same-document.mjs'
 import { differences } from './same-workbook.mjs'
 import { gained, validate } from './valid.mjs'
 
-// node packages/checks/run/kept.mjs [xlsx|pptx|docx] [WORD IN THE PATH] [--valid]    (FOLDER=/another/folder/, NAMES=no prints counts only and never asks the validator, because it reads copies and such files may not be copied, SHOWN=40, --valid also asks Microsoft's validator, EACH=10 takes every tenth file)
+// bun --no-env-file --no-install packages/checks/run/kept.mjs [xlsx|pptx|docx] [WORD IN THE PATH] [--valid]    (FOLDER=/another/folder/, NAMES=no prints counts only and never asks the validator, because it reads copies and such files may not be copied, SHOWN=40, --valid also asks Microsoft's validator, EACH=10 takes every tenth file)
 // Opens every public Office file in reference/, makes one small edit of each kind, writes it, and names every part and element that changed and that the edit may not change.
 // A workbook is also read again, and every value, formula, look, rule, name, comment and drawing is compared with the original. In a document it is every paragraph, with the look of each letter. A line with MEANING says what is not the same.
 const root = fileURLToPath(new URL('../../../', import.meta.url)), given = process.argv.slice(2), asksValid = given.includes('--valid') && process.env.NAMES !== 'no', [ending = '', word = ''] = given.filter((a) => a !== '--valid'), names = process.env.NAMES !== 'no', folder = process.env.FOLDER ?? join(root, 'reference'), kinds = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', pptx: 'deck', potx: 'deck', docx: 'document', dotx: 'document' }

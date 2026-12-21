@@ -1,0 +1,11 @@
+{
+  "id": "DO-23",
+  "kind": "red",
+  "build": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+  "file": "packages/doc/src/editor/continuous-view.test.ts",
+  "title": "W08 removes the paper gap between continuous drawing slices and targets the first row below the join [cap:DO-23]",
+  "actual": "AssertionError: expected 1240 to be 1224 // Object.is equality",
+  "expected": "expected 1240 to be 1224 // Object.is equality",
+  "fixture": "W08 removes the paper gap between continuous drawing slices and targets the first row below the join [cap:DO-23]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-23.json#/originalFailures/1"
+}

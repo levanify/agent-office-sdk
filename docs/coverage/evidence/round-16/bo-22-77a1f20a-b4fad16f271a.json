@@ -1,0 +1,11 @@
+{
+  "id": "BO-22",
+  "kind": "red",
+  "build": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
+  "file": "packages/table/src/read/cards.test.ts",
+  "title": "A01 reconciles status and summary after one child move and undo [cap:BO-18] [cap:BO-22]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A01 reconciles status and summary after one child move and undo [cap:BO-18] [cap:BO-22]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-22.json#/red/1"
+}

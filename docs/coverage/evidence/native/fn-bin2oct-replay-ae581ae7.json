@@ -1,0 +1,14 @@
+{
+  "id": "FN-BIN2OCT",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bin2oct-cases-replay-ae581ae7.json",
+  "digest": "d2d4a41e5c943ec0a6f040a8cfde0984c2752acc9a4605dd7eb649f9910a91b4"
+}

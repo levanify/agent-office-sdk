@@ -1,0 +1,194 @@
+{
+  "id": "FN-CSCH",
+  "specification": "docs/coordination/units/sheets/FN-CSCH.md",
+  "specificationDigest": "34c7b1b3f6684862e591264ae8b5e574ef45c7e14f889e5a2c48678cde086591",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/csch.ts",
+      "digest": "164addf082420952c9488354c240f0ec144e988cd9704f3a4198dd025d567634"
+    },
+    {
+      "path": "packages/sheet/src/values/complex-number.ts",
+      "digest": "d994a3422c108938eaba552407ad8bd68ab2157aabc817445cb68d84e6dd8949"
+    },
+    {
+      "path": "packages/sheet/src/values/hyperbolic.ts",
+      "digest": "562f6143872424c229dae85820584de8d81eea0897cddf10b71b7e9523a52010"
+    },
+    {
+      "path": "packages/sheet/src/calculator/hyperbolic-examples.data.ts",
+      "digest": "f0e02c38bd5c28cbf56ce7f65254e4aa4a25da7bce5c7f5f7374757dccbad0f3"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 checks CSCH against independent hyperbolic values [cap:FN-CSCH]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
+      "digest": "2d1a2c0edbdaacf57026acae73c749f6e5ce308133d53cd9adeb7c60312c37c1",
+      "title": "N05 recalculates hyperbolic results on XLSX reopen [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/hyperbolic-round-trip.test.ts",
+      "digest": "2d1a2c0edbdaacf57026acae73c749f6e5ce308133d53cd9adeb7c60312c37c1",
+      "title": "N05 T16 deduplicates concurrent hyperbolic edits in an independent copy [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0",
+      "title": "N05 handles hyperbolic input boundaries and errors [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0",
+      "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+    "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+    "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null, …(5) ] to deeply equal [ +0, 1, +0, '#DIV/0!', …(6) ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+    "log": ".local/evidence/hyper-red.log",
+    "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "14 focused failures before registration then 14 passing cases. All 799 tests passed without a title filter. Server types passed. After replacing Math.LN2 with the core logarithm the 14 selected tests and focused lint passed."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/hyperbolic-examples.data.ts uses Python math functions or their reciprocals at 12 significant digits, including small and near-boundary inputs.",
+    "Synthetic SDK workbook checks the ten formulas rounded to eight decimal places. It inspects XLSX prefixes, reopens and changes a precedent from 0.5 to 0.25. Undo and redo preserve both sets of answers. Authorized HTTP and MCP callers race the same change on a separate import. A single undo restores the copy."
+  ],
+  "logs": [
+    ".local/evidence/hyper-red.log",
+    ".local/evidence/hyper-green.log",
+    ".local/evidence/hyper-regression.log",
+    ".local/evidence/hyper-types.log",
+    ".local/evidence/hyper-final.log",
+    ".local/evidence/hyper-lint-final.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion or performance measurements. Confirm reciprocal limits, singularities and numerical differences against native Excel before qualification.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "implementationBuild": "ddeb67e9f2aeadba67e4ac7d20a8b032150e6bec",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "title": "N05 recalculates hyperbolic arrays across zero [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null, …(5) ] to deeply equal [ +0, 1, +0, '#DIV/0!', …(6) ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+      "log": ".local/evidence/hyper-red.log",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
+    },
+    {
+      "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+      "file": "packages/sheet/src/calculator/hyperbolic.test.ts",
+      "title": "N05 handles hyperbolic input boundaries and errors [cap:FN-SINH] [cap:FN-COSH] [cap:FN-TANH] [cap:FN-COTH] [cap:FN-CSCH] [cap:FN-SECH] [cap:FN-ASINH] [cap:FN-ACOSH] [cap:FN-ATANH] [cap:FN-ACOTH]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,hyperbolic}.test.ts packages/checks/src/server/hyperbolic-round-trip.test.ts -t hyperbolic --maxWorkers=1",
+      "log": ".local/evidence/hyper-red.log",
+      "digest": "36c876396e335113b5eb3cf1926a7f702f43ca04f7d281a0410848a14eb047f0"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "019f357d566437ea80257d924899a3edb2fdfe9d",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 checks CSCH against independent hyperbolic values [cap:FN-CSCH]",
+    "assertion": "CSCH(-30): expected null to be -1.87152459377e-13 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
+}

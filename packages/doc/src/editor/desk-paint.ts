@@ -11,7 +11,7 @@ export class DeskPaint implements PaintOn {
   #painter: PagePainter<Path2D, CanvasImageSource> | undefined
   #last: readonly unknown[] = []
   readonly pages = (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages): void => {
-    const seen = pagesSeen(desk).map((place) => ({ place, drawing: laid.page(place.index) })), key = [canvas, desk.x, desk.y, desk.width, desk.height, desk.wide, desk.scale, desk.sharpness, view.pictures.epoch, ...seen.flatMap((s) => [s.place.index, s.place.top, s.drawing])]
+    const seen = pagesSeen(desk).map((place) => ({ place, drawing: laid.page(place.index) })), key = [canvas, view.continuous, desk.x, desk.y, desk.width, desk.height, desk.wide, desk.scale, desk.sharpness, view.pictures.epoch, ...seen.flatMap((s) => [s.place.index, s.place.top, s.drawing])]
     if (key.length === this.#last.length && key.every((x, i) => x === this.#last[i])) return
     const surface = surfaceOf(canvas)
     if (surface === undefined) return
@@ -19,16 +19,18 @@ export class DeskPaint implements PaintOn {
     this.#painter ??= new PagePainter({ path: (path) => new Path2D(path), picture: view.pictures.picture }, view.fonts)
     this.#last = key
     context.globalAlpha = 1
-    context.fillStyle = colours.desk
+    context.fillStyle = view.continuous ? colours.paper : colours.desk
     context.fillRect(0, 0, width, height)
     for (const { place, drawing } of seen) {
       const x = place.left - desk.x, y = place.top - desk.y
-      context.fillStyle = colours.shade
-      context.fillRect(x - 1, y + 1, place.width + 2, place.height + 2)
-      context.fillStyle = colours.edge
-      context.fillRect(x - hair, y - hair, place.width + 2 * hair, place.height + 2 * hair)
-      context.fillStyle = colours.paper
-      context.fillRect(x, y, place.width, place.height)
+      if (!view.continuous) {
+        context.fillStyle = colours.shade
+        context.fillRect(x - 1, y + 1, place.width + 2, place.height + 2)
+        context.fillStyle = colours.edge
+        context.fillRect(x - hair, y - hair, place.width + 2 * hair, place.height + 2 * hair)
+        context.fillStyle = colours.paper
+        context.fillRect(x, y, place.width, place.height)
+      }
       if (drawing === undefined) continue
       context.save()
       context.beginPath()

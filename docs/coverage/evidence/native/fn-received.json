@@ -1,0 +1,14 @@
+{
+  "id": "FN-RECEIVED",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-received-cases.json",
+  "digest": "a81a2ae80f5532cbc6412d98d1a3d7879263ee71d3ea667f1924966b59cf03c8"
+}

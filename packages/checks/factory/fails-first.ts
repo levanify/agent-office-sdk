@@ -10,7 +10,7 @@ import { numbersOf } from './release/standing.ts'
 
 const repository = fileURLToPath(new URL('../../../', import.meta.url)), { values, positionals } = parseArgs({ allowPositionals: true, options: { base: { type: 'string', default: 'HEAD' }, change: { type: 'string', default: repository }, unit: { type: 'string' }, workers: { type: 'string', default: '2' }, help: { type: 'boolean', default: false } } })
 const say = (line: string): void => { process.stdout.write(`${line}\n`) }
-if (values.help) { say('pnpm fails-first [case files] [--base HEAD] [--change <folder, patch or commit>] [--unit 2.3]\nPuts new cases on the code as it was, and says of each whether it fails as it should. --unit also wants a case for every line of that unit, and looks at the units that it needs'); process.exit() }
+if (values.help) { say('bun run fails-first [case files] [--base HEAD] [--change <folder, patch or commit>] [--unit 2.3]\nPuts new cases on the code as it was, and says of each whether it fails as it should. --unit also wants a case for every line of that unit, and looks at the units that it needs'); process.exit() }
 
 async function aboutUnit(name: string, shown: ReadonlySet<string>): Promise<readonly string[]> {
   const text = (path: string): Promise<string> => readFile(join(repository, 'docs', path), 'utf8'), lines = linesIn(await text('capabilities.md')), unit = unitsIn(await text('build-units.md')).find((one) => one.name === name)

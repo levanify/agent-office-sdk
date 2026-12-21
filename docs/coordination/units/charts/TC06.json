@@ -1,0 +1,64 @@
+{
+  "id": "TC06",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC06.md",
+  "sources": [
+    {
+      "path": "packages/deck/src/editor/dialogs.tsx",
+      "digest": "614b68db40697fc7f60d660c41038eb7496e945983b409529dd1cb0e0fa1be15"
+    },
+    {
+      "path": "packages/deck/src/editor/mekko-input.ts",
+      "digest": "e178f00bacba952590f68a5694009653e0cdf64ed135ad21cd4e55bcb381c0b7"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/beside-chat/mekko-order.test.ts",
+      "title": "D12 orders unit Mekko widths and folds weighted heights into Other through undo and redo [cap:TC06]",
+      "covers": [
+        "behavior",
+        "editor",
+        "invalid",
+        "undo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "digest": "f1893ed3f13e36f94bce6c7b1ab7a3773c381263296fead22ee23fb6bd7d3af2"
+    }
+  ],
+  "redCommit": "71621bf725f24bbdfab16e83786578500060ea74",
+  "assertion": "Category order had no control in the Decks chart dialog.",
+  "build": "2c61727c4213f028a9f20c31ed44b3a7aa9a845d",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/mekko-order.test.ts --maxWorkers=1",
+  "results": "The new Playwright case failed, then passed with the same test. Logs .local/evidence/TC06-red.log and .local/evidence/TC06-green.log.",
+  "artifactEvidence": "Opened the downloaded PPTX after sorting three horizontal stacks and folding the tail. South and Other had width 3 each, heights 10 and 6, weighted mean 8. Checked native transform proportions, disabled invalid cutoffs, undo to a blank slide and redo.",
+  "limitations": [
+    "The controls apply to unit Mekko insertion. Shape groups remain snapshots. Ridges, live links and post-insertion model editing remain open.",
+    "Desktop Office, integrated pnpm check and large benchmarks remain with Main."
+  ],
+  "dependencies": [
+    "Uses addMekko order and otherAfter, TC07 native edges and existing group history. No new agent edit or privilege."
+  ],
+  "nextAction": "Main to aggregate and run native and combined checks. Continue with layer ordering on area charts.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems",
+    "types browser: no problems"
+  ],
+  "orderingRegression": {
+    "build": "2c61727c4213f028a9f20c31ed44b3a7aa9a845d",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts --maxWorkers=1",
+    "passed": 67,
+    "failed": 0,
+    "log": ".local/evidence/ordering-regression.log"
+  },
+  "dialogRegression": {
+    "build": "bcdc42f2b0a35cb89ab762b945fdd8e34635e6a7",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/dialog-regression.log"
+  }
+}

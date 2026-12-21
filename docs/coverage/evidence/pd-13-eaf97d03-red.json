@@ -1,0 +1,11 @@
+{
+  "id": "PD-13",
+  "kind": "red",
+  "build": "eaf97d030f11e82fd141347e744ff626d36c3935",
+  "run": ".local/evidence/PD-13-red.log",
+  "fixture": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]",
+  "expected": "expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown",
+  "actual": "AssertionError: expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown",
+  "file": "packages/pdf/src/file/history-step.test.ts",
+  "title": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]"
+}

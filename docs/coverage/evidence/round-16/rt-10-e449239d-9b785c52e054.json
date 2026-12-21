@@ -1,0 +1,11 @@
+{
+  "id": "RT-10",
+  "kind": "red",
+  "build": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
+  "file": "packages/table/src/read/views.test.ts",
+  "title": "F09 reconciles grouped elapsed seconds beyond one day and separates null from false [cap:RT-33] [cap:RT-10]",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "fixture": "F09 reconciles grouped elapsed seconds beyond one day and separates null from false [cap:RT-33] [cap:RT-10]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-10.json#/red/1"
+}

@@ -5,7 +5,7 @@ import { tried } from './tried.mjs'
 
 const { positionals: [given], values: { 'without-pictures': noPictures } } = parseArgs({ allowPositionals: true, options: { 'without-pictures': { type: 'boolean', default: false } } })
 if (given === undefined || !URL.canParse(given)) {
-  process.stderr.write('Give the address of a running server, or the first link that it printed:\n  node packaging/try.mjs "http://localhost:4100/#key=first_..."\nOn a server that has accounts already, set TRY_EMAIL and TRY_PASSWORD to one of them\n')
+  process.stderr.write('Give the address of a running server, or the first link that it printed:\n  bun --no-env-file --no-install packaging/try.mjs "http://localhost:4100/#key=first_..."\nOn a server that has accounts already, set TRY_EMAIL and TRY_PASSWORD to one of them\n')
   process.exit(2)
 }
 const at = new URL(given), server = at.origin, firstKey = /^#key=(.+)$/.exec(at.hash)?.[1], run = randomBytes(3).toString('hex')

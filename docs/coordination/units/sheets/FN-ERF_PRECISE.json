@@ -1,0 +1,159 @@
+{
+  "id": "FN-ERF_PRECISE",
+  "specification": "docs/coordination/units/sheets/FN-ERF_PRECISE.md",
+  "specificationDigest": "33c48967415a6de4280d206e29809b42f9f11f8e13c7ebd06be28f7b7061c42d",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/engineering.ts",
+      "digest": "2453da26ade098e90a413b67668cd60a739a8aeca0b7681b599da8d0fc7852f0"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/engineering/erf-precise.ts",
+      "digest": "03276542f9568f5deb3646eb709c698a12d728b4f341f521e3434eff815f9ca0"
+    },
+    {
+      "path": "packages/sheet/src/values/normal.ts",
+      "digest": "6f6b90d43895b71ec192b9da36b71337f63dc1cef0b55e8662842034d2fb09ac"
+    },
+    {
+      "path": "packages/sheet/src/calculator/gaussian-examples.data.ts",
+      "digest": "c8ec813343ce78c71fc6fcce7913392f6fc7fa93a5d6f0b0989fbc08f811dff6"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/gaussian-round-trip.test.ts",
+      "digest": "ac17705d1180dea5adf003b9d62a22044b04ac33eb8b478f33c95c0c642c44d1",
+      "title": "N05 recalculates Gaussian results on XLSX reopen [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/gaussian-round-trip.test.ts",
+      "digest": "ac17705d1180dea5adf003b9d62a22044b04ac33eb8b478f33c95c0c642c44d1",
+      "title": "N05 T16 deduplicates concurrent Gaussian edits in an independent copy [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+      "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
+      "title": "N05 preserves ERF.PRECISE near zero and in the tails [cap:FN-ERF_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+      "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
+      "title": "N05 checks Gaussian argument boundaries [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+      "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
+      "title": "N12 updates error function arrays and complements on a range edit [cap:FN-ERF] [cap:FN-ERFC] [cap:FN-ERF_PRECISE] [cap:FN-ERFC_PRECISE]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "7b2f379bf8b774bf6614a1b4a0462314dca28a72",
+    "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+    "title": "N05 preserves ERF.PRECISE near zero and in the tails [cap:FN-ERF_PRECISE]",
+    "assertion": "AssertionError: ERF.PRECISE(0): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gaussian-errors.test.ts packages/checks/src/server/gaussian-round-trip.test.ts --maxWorkers=1",
+    "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
+    "log": ".local/evidence/gaussian-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Eight failures at the dedicated test commit. All eight passed on the same command after implementation."
+  ],
+  "artifacts": [
+    "Python math.erf and math.erfc provide 31 independent inputs each. Sixteen additional intervals use 145-digit Decimal integration of the exponential series. Allowed absolute deviation is the larger of one subnormal step and one trillionth of the reference magnitude. Direct three-point Gaussian quadrature evaluates intervals with width times max(1, absolute endpoints) below 0.005.",
+    "The SDK reopens both ordinary and prefixed formulas and changes the input from 0.5 to 0.25. HTTP and MCP check access discovery, retry one concurrent change and reverse it in an independent import."
+  ],
+  "logs": [
+    ".local/evidence/gaussian-red.log",
+    ".local/evidence/gaussian-green.log",
+    ".local/evidence/gaussian-regression.log",
+    ".local/evidence/gaussian-lint.log",
+    ".local/evidence/gaussian-types.log"
+  ],
+  "limitations": [
+    "Native Excel underflow, invalid inputs and dedicated browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "SH-43",
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "7b2f379bf8b774bf6614a1b4a0462314dca28a72",
+      "file": "packages/sheet/src/calculator/gaussian-errors.test.ts",
+      "title": "N05 preserves ERF.PRECISE near zero and in the tails [cap:FN-ERF_PRECISE]",
+      "assertion": "AssertionError: ERF.PRECISE(0): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gaussian-errors.test.ts packages/checks/src/server/gaussian-round-trip.test.ts --maxWorkers=1",
+      "digest": "8d0725b7efa5792eccb0d5c3e285be52275e9198d9c882b9ae7a44d8c2f55506",
+      "log": ".local/evidence/gaussian-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 827,
+    "logs": [
+      ".local/evidence/gaussian-regression.log",
+      ".local/evidence/gaussian-lint.log",
+      ".local/evidence/gaussian-types.log"
+    ]
+  },
+  "implementationBuild": "f07412fbc89251607b8785e27925e371a8637096"
+}

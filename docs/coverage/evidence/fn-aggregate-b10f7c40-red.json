@@ -1,0 +1,11 @@
+{
+  "id": "FN-AGGREGATE",
+  "kind": "red",
+  "build": "b10f7c407f046d9618634d36e2f1e5ad39388f19",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/rank-positions.test.ts packages/checks/src/server/rank-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 uses finite median positions for all four aggregate selectors [cap:FN-AGGREGATE]",
+  "expected": "AGGREGATE: expected '#NUM!' to be +0 // Object.is equality",
+  "actual": "AssertionError: AGGREGATE: expected '#NUM!' to be +0 // Object.is equality",
+  "file": "packages/sheet/src/calculator/rank-positions.test.ts",
+  "title": "N05 uses finite median positions for all four aggregate selectors [cap:FN-AGGREGATE]"
+}

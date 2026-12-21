@@ -1,0 +1,11 @@
+{
+  "id": "FN-NORM_DIST",
+  "kind": "red",
+  "build": "ffe6e5080ce68c9cb8badb02c29b4501ccb5eb35",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/normal-probabilities.test.ts packages/checks/src/server/normal-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 scales an overflowing observation difference before computing the normal probability [cap:FN-NORM_DIST] [cap:FN-NORMDIST] [cap:FN-STANDARDIZE]",
+  "expected": "NORM.DIST: expected 1 to be close to 0.9772498680518208, received difference is 0.02275013194817921, but expected 5e-14",
+  "actual": "AssertionError: NORM.DIST: expected 1 to be close to 0.9772498680518208, received difference is 0.02275013194817921, but expected 5e-14",
+  "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+  "title": "N05 scales an overflowing observation difference before computing the normal probability [cap:FN-NORM_DIST] [cap:FN-NORMDIST] [cap:FN-STANDARDIZE]"
+}

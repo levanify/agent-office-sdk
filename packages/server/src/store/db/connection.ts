@@ -1,8 +1,8 @@
-import type { Pool, PoolClient } from 'pg'
-import { createHash } from 'node:crypto'
+import type { Connected } from './connected.ts'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
-import { openPool } from './open-pool.ts'
+import { queries } from './postgres.ts'
+import { Sessions } from './open-pool.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
@@ -47,38 +47,37 @@ const explained = (error: unknown): unknown => (said(error).code === 'P0001' ? n
 export class CommitUnknown extends Error {}
 export class NotConnected extends Error {}
 
-const nameOf = (text: string): string => createHash('sha256').update(text).digest('base64url').slice(0, 40)
+const Revocation = z.object({ marked: z.boolean().nullable() })
+async function tookAway(client: Connected): Promise<boolean> {
+  const { rows } = await client.query("select current_setting('office.taken_away', true) = 'yes' as marked")
+  return Revocation.parse(rows[0]).marked === true
+}
 const ordered = <Name extends string>(query: Query<Name>, values: Values<Name>): readonly Value[] => query.names.map((name) => values[name])
 
-function transaction(client: PoolClient): Transaction {
+function transaction(client: Connected): Transaction {
   const run = <Name extends string>(query: Query<Name>, values: Values<Name>) =>
-    client.query({ name: nameOf(query.text), text: query.text, values: ordered(query, values) }).catch((error: unknown) => { throw explained(error) })
+    client.query({ text: query.text, values: ordered(query, values) }).catch((error: unknown) => { throw explained(error) })
   const all: Transaction['all'] = async (ask, values) => (await run(ask.run, values)).rows.map((row) => ask.gives.parse(row))
   return { all, one: async (ask, values) => (await all(ask, values))[0], tell: async (tell, values) => (await run(tell.run, values)).rowCount ?? 0 }
 }
 
 export class Database {
-  readonly #app: Pool
-  readonly #door: Pool
-  readonly #work: Pool
+  readonly #app: Sessions
+  readonly #door: Sessions
+  readonly #work: Sessions
   readonly #report: (error: unknown) => void
   readonly #line: FairLine
   readonly #outside: OutsideList | undefined
-  readonly #taking = new Set<PoolClient>()
   readonly #holders = new Map<string, Holder>()
   #closed = false
   constructor(at: Addresses, report: (error: unknown) => void, shares: Shares, outside?: OutsideList) {
     this.#outside = outside
     this.#line = new FairLine(shares)
     this.#report = report
-    const open = (connectionString: string, max: number): Pool => {
-      const pool = openPool({ connectionString, max, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 }, (error) => { if (!this.#closed) report(error) })
-      pool.on('connect', (client) => { client.on('notice', ({ message }) => { if (message === 'taken_away') this.#taking.add(client) }) })
-      return pool
-    }
-    this.#app = open(at.app, shares.all)
-    this.#door = open(at.door, 4)
-    this.#work = open(at.work, 3)
+    const lost = (error: Error): void => { if (!this.#closed) report(error) }
+    this.#app = new Sessions(at.app, 'app', shares.all, lost)
+    this.#door = new Sessions(at.door, 'door', 4, lost)
+    this.#work = new Sessions(at.work, 'work', 3, lost)
   }
   as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter', key, run) }
   withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter_with', key, run) }
@@ -86,7 +85,7 @@ export class Database {
   async #through<T>(door: 'enter' | 'enter_with', key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
     const { organisation = '', person = '' } = this.#holders.get(key) ?? {}, done = await this.#line.turn([organisation, person, key])
     try { return await this.#within(this.#app, async (client) => {
-      const entered = await client.query({ name: door, text: `select * from door.${door}($1)`, values: [key] }).catch((error: unknown) => { throw explained(error) })
+      const entered = await client.query({ text: `select * from door.${door}($1)`, values: [key] }).catch((error: unknown) => { throw explained(error) })
       const who = Entered.parse(entered.rows[0])
       this.#remember(key, who)
       return run(transaction(client), who)
@@ -118,7 +117,7 @@ export class Database {
   }
   async close(): Promise<void> {
     this.#closed = true
-    await Promise.all([this.#app.end(), this.#door.end(), this.#work.end()])
+    await Promise.all([this.#app.close(), this.#door.close(), this.#work.close()])
   }
 
   #remember(key: string, { organisation_id: organisation, person_id: person, requests }: Entered): void {
@@ -126,13 +125,14 @@ export class Database {
     this.#holders.set(key, { organisation, person, requests: requests ?? undefined })
     for (const oldest of this.#holders.keys()) { if (this.#holders.size <= mostHolders) break; this.#holders.delete(oldest) }
   }
-  async #within<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await pool.connect().catch((error: unknown) => { throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error }) }), report = this.#report
+  async #within<T>(pool: Sessions, run: (client: Connected) => Promise<T>): Promise<T> {
+    const reserved = await pool.reserve().catch((error: unknown) => { throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error }) })
+    const client = queries(reserved.client), report = this.#report
     let broken = false, ending = false
     try {
       await client.query('begin')
       const result = await run(client)
-      if (this.#outside !== undefined && this.#taking.has(client)) await writeOutside(client, this.#outside)
+      if (this.#outside !== undefined && await tookAway(client)) await writeOutside(client, this.#outside)
       ending = true
       await client.query('commit')
       return result
@@ -141,8 +141,7 @@ export class Database {
       await client.query('rollback').catch((second: unknown) => { broken = true; report(second) })
       throw error
     } finally {
-      this.#taking.delete(client)
-      client.release(broken)
+      await reserved.release(broken).catch(report)
     }
   }
 }

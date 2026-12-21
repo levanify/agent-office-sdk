@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "2b10e86109ce29a430ae43d241ad51d7f98473ad",
+  "file": "packages/checks/src/beside-chat/qualified-selection.test.ts",
+  "title": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+  "actual": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "expected": "expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "fixture": "U05 reads cells and renames a chart on a worksheet named like a drawing [cap:CHAT-INSPECT] [cap:CHAT-EDIT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/CHAT-EDIT.json#/additionalFailures/1"
+}

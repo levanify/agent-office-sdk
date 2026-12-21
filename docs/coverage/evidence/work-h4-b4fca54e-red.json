@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "b4fca54e740aba9d4e84b1f0cf3ab01c22057cae",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-assets.test.ts",
+  "fixture": "packages/checks/src/server/bun-assets.test.ts",
+  "expected": "+   206,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   200,\n-   \"let a = 12\",\n+   206,\n+   \"a =\",\n  ]\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/checks/src/server/bun-assets.test.ts",
+  "title": "V01 honors a cached asset validator and serves the requested bytes on the Bun listener [cap:WORK-H4]"
+}

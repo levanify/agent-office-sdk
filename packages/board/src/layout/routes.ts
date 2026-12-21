@@ -1,0 +1,97 @@
+import { refuse, type Refusal } from '@office/core'
+import { withHeads, type LineWithHeads } from '@office/draw'
+import { scene, type BoardReader } from '../model/frame.ts'
+import type { Connector } from '../model/connector.ts'
+
+interface Point { readonly x: number; readonly y: number }
+interface Box extends Point { readonly width: number; readonly height: number }
+interface Route {
+  readonly id: string
+  readonly semantic: Connector['semantic']
+  readonly points: readonly Point[]
+  readonly origin: Point
+  readonly arrow: LineWithHeads
+  readonly label: Point & { readonly text: string }
+}
+
+function port(box: Box, side: Connector['from']['side']) {
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2
+  switch (side) {
+    case 'top': return [{ x: cx, y: box.y }, { x: cx, y: box.y - 8 }] as const
+    case 'bottom': return [{ x: cx, y: box.y + box.height }, { x: cx, y: box.y + box.height + 8 }] as const
+    case 'left': return [{ x: box.x, y: cy }, { x: box.x - 8, y: cy }] as const
+    case 'right': return [{ x: box.x + box.width, y: cy }, { x: box.x + box.width + 8, y: cy }] as const
+  }
+}
+
+function crosses(a: Point, b: Point, box: Box) {
+  return Math.min(a.x, b.x) < box.x + box.width && Math.max(a.x, b.x) > box.x &&
+    Math.min(a.y, b.y) < box.y + box.height && Math.max(a.y, b.y) > box.y
+}
+
+function route(edge: Connector, source: Box, target: Box, obstacles: readonly Box[]): Route | Refusal {
+  const link = edge.semantic
+  const attach = (box: Box, side: Connector['from']['side']) => {
+    if (link?.kind !== 'message') return port(box, side)
+    const x = box.x + box.width / 2, y = box.y + 60 + 36 * link.order
+    return [{ x, y }, { x: x + (side === 'right' ? 8 : -8), y }] as const
+  }
+  const [start, a] = attach(source, edge.from.side), [finish, b] = attach(target, edge.to.side)
+  let top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y), left = Math.min(a.x, b.x), right = Math.max(a.x, b.x)
+  for (const box of obstacles) {
+    top = Math.min(top, box.y)
+    bottom = Math.max(bottom, box.y + box.height)
+    left = Math.min(left, box.x)
+    right = Math.max(right, box.x + box.width)
+  }
+  const paths = [
+    [{ x: a.x, y: b.y }], [{ x: b.x, y: a.y }],
+    ...[top - 8, bottom + 8, (a.y + b.y) / 2].map(y => [{ x: a.x, y }, { x: b.x, y }]),
+    ...[left - 8, right + 8, (a.x + b.x) / 2].map(x => [{ x, y: a.y }, { x, y: b.y }]),
+  ]
+  let best: readonly Point[] | undefined, score = Infinity
+  let middle: Point = a
+  for (const path of paths) {
+    const points = [start]
+    let cost = 0, longest = 0, label = a
+    for (const point of [a, ...path, b, finish]) {
+      const prior = points.at(-1) ?? start
+      const distance = Math.abs(prior.x - point.x) + Math.abs(prior.y - point.y)
+      if (distance === 0) continue
+      if (link?.kind !== 'message' && obstacles.some(box => crosses(prior, point, box))) {
+        cost = Infinity
+        break
+      }
+      if (distance > longest) {
+        longest = distance
+        label = { x: (prior.x + point.x) / 2, y: (prior.y + point.y) / 2 }
+      }
+      cost += distance + 1
+      points.push(point)
+    }
+    if (cost < score) {
+      best = points
+      score = cost
+      middle = label
+    }
+  }
+  if (best === undefined) return refuse('unsupported', 'Move the frames to leave room for an orthogonal route')
+  const path = best.map((p, i) => (i === 0 ? 'M' : 'L') + (p.x - start.x) + ' ' + (p.y - start.y)).join('')
+  const arrow = withHeads(path, 2, undefined, { kind: 'triangle', width: 'med', length: 'med' })
+  return { id: edge.id, semantic: link, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
+}
+
+export function routes(state: BoardReader | undefined): readonly Route[] | Refusal {
+  if (state === undefined) return refuse('deleted', 'Open the board before routing')
+  const frames = scene(state)
+  const boxes = new Map(frames.map(frame => [frame.id, frame]))
+  const result: Route[] = []
+  for (const edge of state.edges.values()) {
+    const source = boxes.get(edge.from.id), target = boxes.get(edge.to.id)
+    if (source === undefined || target === undefined) return refuse('deleted', 'Choose existing endpoints')
+    const routed = route(edge, source, target, frames)
+    if ('refused' in routed) return routed
+    result.push(routed)
+  }
+  return result
+}

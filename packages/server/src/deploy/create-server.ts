@@ -85,8 +85,11 @@ export interface Office {
 const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
+  const types = registryOf(options.workshop === undefined && options.painter === undefined
+    ? options.types.map((type) => ({ ...type, capabilities: Object.freeze({ ...type.capabilities, pages: false, view: false }) }))
+    : options.types)
   const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
-  const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
+  const licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
   const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, fileSaved: (file) => { rooms.savedElsewhere(file).catch(report) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }
   const looking = new Looking({ database, options: options.plans, outside, origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
@@ -120,7 +123,7 @@ export function createServer(options: ServerOptions): Office {
   let closing: Promise<void> | undefined
   return {
     signIn, settings, keeper, rooms, care, plans: { look: async (organisation) => { await looking.ask(organisation); wakeLane() }, run: () => lane.run() }, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
+    listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
     stillInUse: () => database.whoUses(daysThatCount),
     able: () => namesIn(describeAll(contract, '', types, versions.all, () => true), { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) }),
     close: () => (closing ??= close()),

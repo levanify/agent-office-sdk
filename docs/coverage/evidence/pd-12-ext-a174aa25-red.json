@@ -1,0 +1,11 @@
+{
+  "id": "PD-12-EXT",
+  "kind": "red",
+  "build": "a174aa25825fca8fa6a6981b3023585cc6f111c3",
+  "run": ".local/evidence/PD-12-red.log",
+  "fixture": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]",
+  "expected": "expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
+  "actual": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.previewReplace is n…' was thrown",
+  "file": "packages/pdf/src/file/replace-text.test.ts",
+  "title": "L09 refuses a final incompatible PDF match without throwing or partially replacing earlier hits [cap:PD-12] [cap:PD-12-EXT]"
+}

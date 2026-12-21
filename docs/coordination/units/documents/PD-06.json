@@ -1,0 +1,193 @@
+{
+  "id": "PD-06",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-06.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/links/set-link-target.ts",
+      "digest": "dfa1a57732fa3ef7b2381b55fb8fa5ebddff5ff7a2ad43614bb5ec21ebaaf61d"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/page-links.ts",
+      "digest": "0f3ec2187395ff06cba664931c3b77e1da7d9371b81f1316c1fe240622af2439"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2"
+    },
+    {
+      "path": "packages/pdf/src/file/save-pdf.ts",
+      "digest": "3b51583ff413656c4bd8eaf6150ad4693291716c8d5ff2828b204186d0ddc790"
+    },
+    {
+      "path": "packages/pdf/src/model/links.ts",
+      "digest": "0bfd0ea05f0471344b043d37b6ca2bb43a5eac1932f4f11710684769f1387e75"
+    },
+    {
+      "path": "packages/pdf/src/model/outline.ts",
+      "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "invalid",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 retargets a PDF page link and navigates to the saved page without moving the rectangle [cap:PD-06]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist",
+        "regression",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 replays mixed PDF link and bookmark history and refuses stale or missing targets [cap:PD-06]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "sdk",
+        "undo",
+        "redo",
+        "invalid"
+      ]
+    }
+  ],
+  "redCommit": "97f55f73d85a5c9c4e0e57917fe176677d024d13",
+  "assertion": "3 failed before. Two valid links refused at open and reversed rectangle returned unsupported instead of invalid. 13 prior cases passed.",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "16/16 focused PDF cases passed. Scoped strict TypeScript passed. 26 import-map and 20 known-place lint findings pending central registration.",
+    "Poppler 25.07.0 pdftohtml -xml reported link to page 2 before the edit and link to page 1 after saving.",
+    "Package layer registration findings resolved on the merged revision. PDF lint and engine types passed."
+  ],
+  "artifacts": [
+    "Opened a two-page PDF with indirect annotation 8. Retargeting 3 0 R to 4 0 R persisted with the same rectangle, reopening and navigating to 4 0 R. Poppler independently reported the changed page on a text fixture.",
+    "Two undos restored the byte-identical initial file. Two redos reproduced the file with both links and bookmarks. Stale request, launch action, reversed bounds and non-page target refused."
+  ],
+  "limitations": [
+    "Existing unstyled internal indirect Link annotations with integer Rect, zero Border and Fit destinations only. No creation, external or named destinations. Host-authorized local sessions only.",
+    "Authenticated host, HTTP, MCP, browser activation, larger files and integrated checks pending."
+  ],
+  "dependencies": [
+    "Main has registered PDF engine rules and tsconfig. Workspace lockfile and integrated checks remain with main. Platform owns host permission, transport and discovery."
+  ],
+  "next": "Extend named destinations, creation and host activation, then verify multi-user conflicts.",
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+              "previous": {
+                "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+                "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+                "previous": {
+                  "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+                  "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
+                  "previous": {
+                    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+                    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                    "previous": {
+                      "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+                      "updatedFiles": [
+                        {
+                          "file": "packages/pdf/src/file/save-pdf.ts",
+                          "digest": "a530d449bbeda020dec74e5304915062c60718ed1a3c4514705445d7d66f4f0c"
+                        },
+                        {
+                          "file": "packages/pdf/src/model/links.ts",
+                          "digest": "0bfd0ea05f0471344b043d37b6ca2bb43a5eac1932f4f11710684769f1387e75"
+                        },
+                        {
+                          "file": "packages/pdf/src/model/outline.ts",
+                          "digest": "28a21fa4bdf7de74df14390e5ca9a0575ce998b232984199bccb5902b8ec056b"
+                        }
+                      ],
+                      "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+                      "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7",
+                      "artifacts": {
+                        "PD-06-before.pdf": "db8d0b8c8f27f43515a23fc981c0058e1788eada8dc42ba7523ed1cfda926005",
+                        "PD-06-after.pdf": "c434a44029499a98472c512cc8dfe909a81505f53e1d0258a5c07fe84d309304"
+                      },
+                      "comparison": "Regenerated files byte-identical after engine-only encoding change. Poppler extraction repeated."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "firstBuild": {
+    "build": "4e3971c734639e5a95b35d50aa391f79337ff70a",
+    "sourceDigests": {
+      "packages/pdf/src/edits/links/set-link-target.ts": "dfa1a57732fa3ef7b2381b55fb8fa5ebddff5ff7a2ad43614bb5ec21ebaaf61d",
+      "packages/pdf/src/file/draft.ts": "2e7bf8661575cf42cb9e997c3aa26144a6cf7368a4c3fbaf0b9783775937ad0b",
+      "packages/pdf/src/file/page-links.ts": "0f3ec2187395ff06cba664931c3b77e1da7d9371b81f1316c1fe240622af2439",
+      "packages/pdf/src/file/page-tree.ts": "3d835bd05c26ab062a1e24527e8101394a77b815a495f1570ba74357e4d632bd",
+      "packages/pdf/src/file/save-pdf.ts": "95a654ac59c42b7c1921ba179d885fbd635d6379b17762545d898674185a87a1",
+      "packages/pdf/src/model/links.ts": "89dd10cec1034237ceebaefe610c610d3273469741b3daf1a522f0ffb624a9eb",
+      "packages/pdf/src/model/outline.ts": "9128395a87dd43e49b6fb05b27ffe1273e1bba09ae60807ccb6367849e1a9d03",
+      "packages/pdf/src/public.ts": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/open-pdf.test.ts": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+    }
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/open-pdf.test.ts",
+    "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]"
+  },
+  "redProof": {
+    "id": "PD-06",
+    "commit": "97f55f73d85a5c9c4e0e57917fe176677d024d13",
+    "file": "packages/pdf/src/file/open-pdf.test.ts",
+    "title": "L09 declines action annotations and malformed PDF link regions or destinations [cap:PD-06]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/PD-06-red.log",
+      "digest": "c85466ee7a0024f5b81c94f603c82dacb51166e59c7e615559a66d1b833ef7af",
+      "started": "17:22:50",
+      "result": "3 failed | 13 passed (16)",
+      "files": [
+        "packages/pdf/src/file/open-pdf.test.ts"
+      ]
+    }
+  }
+}

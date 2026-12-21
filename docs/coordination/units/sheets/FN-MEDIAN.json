@@ -1,0 +1,79 @@
+{
+  "id": "FN-MEDIAN",
+  "specification": "docs/coordination/units/sheets/FN-MEDIAN.md",
+  "specificationDigest": "827a67efdedc366e7798303441128513668238a96885887951395c114cc1e4fe",
+  "sources": [
+    {
+      "path": "packages/sheet/src/formulas/statistics/median.ts",
+      "digest": "dd4b54c819be5efd982f0ec274b221a7189776ad2ec94a9028af437622d82a8f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "title": "N05 averages even median observations without overflow [cap:FN-MEDIAN]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4b44b00163adc85cce140b69b489c03c50b276f1",
+    "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+    "title": "N05 averages even median observations without overflow [cap:FN-MEDIAN]",
+    "assertion": "AssertionError: MEDIAN: expected '#NUM!' to be 1e+308 // Object.is equality",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/mode-frequency.test.ts packages/checks/src/server/modes-round-trip.test.ts --maxWorkers=1",
+    "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+    "log": ".local/evidence/modes-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Ten failures at 4b44b001 and ten passes on the same command after implementation.",
+    "874 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "Two observations of 1E308 have a finite midpoint even though their sum exceeds the numeric limit. The opposite signs give a zero midpoint."
+  ],
+  "logs": [
+    ".local/evidence/modes-red.log",
+    ".local/evidence/modes-green.log",
+    ".local/evidence/modes-regression.log",
+    ".local/evidence/modes-lint.log",
+    ".local/evidence/modes-types.log"
+  ],
+  "limitations": [
+    "Additional median overflow regression only. Native and dedicated client checks pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "4b44b00163adc85cce140b69b489c03c50b276f1",
+      "file": "packages/sheet/src/calculator/mode-frequency.test.ts",
+      "title": "N05 averages even median observations without overflow [cap:FN-MEDIAN]",
+      "assertion": "AssertionError: MEDIAN: expected '#NUM!' to be 1e+308 // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/mode-frequency.test.ts packages/checks/src/server/modes-round-trip.test.ts --maxWorkers=1",
+      "digest": "1c4402fe30fef803006a12ed67f561f15c8a07ce314e10d8bfc720cd789d0796",
+      "log": ".local/evidence/modes-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 874,
+    "logs": [
+      ".local/evidence/modes-regression.log",
+      ".local/evidence/modes-lint.log",
+      ".local/evidence/modes-types.log"
+    ]
+  },
+  "implementationBuild": "2c94d776e71ba91948e28b883407497a1a2c230b",
+  "requestedSharedEdit": "Keep prior native receipts and add this intermediate overflow case as partial regression coverage."
+}

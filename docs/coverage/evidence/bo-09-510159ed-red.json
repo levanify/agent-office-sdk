@@ -1,0 +1,11 @@
+{
+  "id": "BO-09",
+  "kind": "red",
+  "build": "510159edaee087264964ff19aab40fdb0b4460a5",
+  "run": "pnpm exec vitest run packages/board/src/layout/media.test.ts --maxWorkers=1",
+  "fixture": "A01 resizes a moved picture proportionally and retains independent source bytes [cap:BO-09]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/media.test.ts",
+  "title": "A01 resizes a moved picture proportionally and retains independent source bytes [cap:BO-09]"
+}

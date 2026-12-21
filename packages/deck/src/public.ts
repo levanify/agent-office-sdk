@@ -70,6 +70,7 @@ export { emptyDeck, openSnapshot, saveSnapshot }
 export { Deck, type DeckReader } from './model/deck.ts'
 export type { SlideEntry, Section } from './model/slides.ts'
 export { SlideId, ShapeId, TableColumnId, TableRowId } from './model/ids.ts'
+export { timelineOf } from './model/timeline.ts'
 export { shapesOn, shapeOn, type ShapeKind, type ShapeView } from './model/shapes.ts'
 export { findPlace, placeAt, type Found } from './model/address.ts'
 export { layoutsOf, type LayoutChoice } from './model/inherit.ts'

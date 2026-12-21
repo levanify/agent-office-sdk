@@ -1,0 +1,11 @@
+{
+  "id": "RT-03",
+  "kind": "red",
+  "build": "349b9ae7ae280293c75e9b374a49388624df39e3",
+  "run": "pnpm exec vitest run packages/table/src/read/choice.test.ts --maxWorkers=1",
+  "fixture": "A01 renames options in one field at a time and restores both names on undo [cap:RT-03]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "file": "packages/table/src/read/choice.test.ts",
+  "title": "A01 renames options in one field at a time and restores both names on undo [cap:RT-03]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "f00d6c805224c87573c0202d0692ab77515bba18",
+  "file": "packages/checks/src/beside-chat/stopped-open.test.ts",
+  "title": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+  "actual": "AssertionError: expected [ 'fetch' ] to deeply equal []",
+  "expected": "expected [ 'fetch' ] to deeply equal []",
+  "fixture": "T22 ignores a late successful result on a canceled frame while a fresh frame opens [cap:WORK-K1]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/WORK-K1.json#/additionalFailures/5"
+}

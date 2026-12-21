@@ -1,5 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
-import { getConnInfo } from '@hono/node-server/conninfo'
+import { z } from 'zod'
 import type { Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Doors } from './doors.ts'
@@ -21,9 +21,10 @@ export function comesFromElsewhere(c: Context, doors: Doors): Refusal | undefine
   if (origin === undefined ? site === undefined && cookieKey(c, doors) === undefined : isKnownOrigin(doors, origin)) return undefined
   return refuse('not_allowed', 'This request came from another website, so nothing was done')
 }
+const peer = z.object({ peerAddress: z.string() })
 export function addressOf(c: Context, { addressHeader }: Doors): string {
   const said = addressHeader === undefined ? undefined : c.req.header(addressHeader)?.split(',').at(-1)?.trim()
-  return said !== undefined && said !== '' ? said : 'incoming' in c.env ? getConnInfo(c).remote.address ?? '' : ''
+  return said !== undefined && said !== '' ? said : peer.safeParse(c.env).data?.peerAddress ?? ''
 }
 export function asksTooMuch(c: Context, doors: Doors): boolean {
   const key = bearerOf(c) ?? cookieKey(c, doors), holder = key === undefined ? undefined : doors.desk.database.holderOf(key), { pace } = doors

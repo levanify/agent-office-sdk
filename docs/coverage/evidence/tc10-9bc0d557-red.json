@@ -1,0 +1,11 @@
+{
+  "id": "TC10",
+  "kind": "red",
+  "build": "9bc0d5574a67a6a9135d6609b6af43cdb030d1c6",
+  "run": "TC10-red.log",
+  "fixture": "H07 refuses an unsupported interpolation and requires consent to discard a line override [cap:TC10]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "file": "packages/checks/src/charts/line-gaps.test.ts",
+  "title": "H07 refuses an unsupported interpolation and requires consent to discard a line override [cap:TC10]"
+}

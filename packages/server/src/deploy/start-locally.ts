@@ -13,7 +13,7 @@ To keep what is in it, start the state of the code that made it. Git shows when 
 If nothing in it matters, begin again with an empty one. This deletes every local account and file:
   docker compose down --volumes
   rm -r ${localFolder()}files
-  pnpm start`
+  bun run start`
 export const startLocally = async ({ port = 4100, ...options }: LocalOptions): Promise<Started> =>
   startServer({ ...options, database: await startLocalDatabase(), address: `http://localhost:${port}`, port, host: 'localhost', server: `local ${port}`, files: `${localFolder()}files` })
     .catch((error: unknown) => { throw error instanceof CannotStart && error.cause instanceof OtherDatabase ? new CannotStart(otherState(error.cause), { cause: error }) : error })

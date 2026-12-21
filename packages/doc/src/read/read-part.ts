@@ -2,24 +2,65 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
+import { taskOf, type Task } from '../model/list-task.ts'
+import { scriptOf, textBackground } from '../model/run-format.ts'
+import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
+import { proofread, type Proof, type ProofreadAsk } from './proofread.ts'
 import { partOf, reachOf } from './reach.ts'
+import { statistics, type Statistics, type StatisticsAsk } from './statistics.ts'
 import { traceOf } from './trace.ts'
 
 export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
+  readonly proof?: Proof
+  readonly statistics?: Statistics
   readonly text?: readonly TextEntry[]
-  readonly objects?: readonly TextEntry[]
+  readonly objects?: readonly DocumentObject[]
   readonly outline?: readonly OutlineEntry[]
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
+}
+interface FontRange {
+  readonly from: number
+  readonly to: number
+  readonly font: string
+  readonly size: number
+  readonly bold: boolean
+  readonly italic: boolean
+  readonly colour?: string
+  readonly strike?: boolean
+  readonly raised?: 'super' | 'sub'
+  readonly highlight?: string
+}
+interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[]; readonly task?: Task }
+function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
+  const id = readBlockId(entry.id), index = id === undefined ? undefined : doc.blockAt(id)
+  const block = index === undefined ? undefined : doc.blocks[index]
+  if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
+  const inline = doc.inline(block.element)
+  if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
+  const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
+    if (deleted !== undefined || from === to || run === undefined) return []
+    const look = doc.formatting.run(run, block.element)
+    const { font, size, bold, italic, colour } = look, highlight = textBackground(look), raised = scriptOf(look)
+    return [{
+      from, to, font, size, bold, italic,
+      ...(colour === undefined ? {} : { colour }),
+      ...(look.strike || look.doubleStrike ? { strike: true } : {}),
+      ...(raised === undefined ? {} : { raised }),
+      ...(highlight === undefined ? {} : { highlight }),
+    }]
+  })
+  const task = taskOf(block.element, entry.text)
+  return { ...entry, runs, ...(task === undefined ? {} : { task }) }
 }
 interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
 function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
@@ -31,8 +72,17 @@ function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
 const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
 
-export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): DocumentPart | Refusal {
-  const doc = readerFor(full, asked.role), ask = { ...asked, place: partOf(doc, asked.place) }
+export function read(full: DocReader, asked: ReadAsk | StatisticsAsk | ProofreadAsk, pages?: PageNumbers): DocumentPart | Refusal {
+  if (asked.what === 'proofread') {
+    const result = proofread(full, asked)
+    return isRefusal(result) ? result : { proof: result, marks: new Map() }
+  }
+  const doc = readerFor(full, asked.role)
+  if (asked.what === 'statistics') {
+    const result = statistics(doc, asked)
+    return isRefusal(result) ? result : { statistics: result, marks: new Map() }
+  }
+  const ask = { ...asked, place: partOf(doc, asked.place) }
   switch (ask.what) {
     case 'outline': {
       const all = outlineOf(doc, ask.place, pages)
@@ -44,7 +94,7 @@ export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): Docu
       const all = contentOf(doc, ask.place, pages)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
-      return { ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
+      return { ...(ask.what === 'object' ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
     }
     case 'comments': {
       const all = commentsOf(doc, ask)

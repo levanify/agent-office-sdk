@@ -1,0 +1,28 @@
+import { copyFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { z } from 'zod'
+import type { Place } from '../closed/fresh-copy.ts'
+import { runClosed } from '../closed/run-closed.ts'
+import { discover } from '../runtime/discovery.ts'
+import { testsThatDriveChrome } from './protected.data.ts'
+
+export function allTests(place: Place): readonly string[] {
+  const files = discover(place.folder, false).filter((file) => !file.startsWith('packages/checks/src/factory/') && !file.startsWith(testsThatDriveChrome))
+  if (files.length === 0) throw new Error('No tests in the closed copy')
+  return files
+}
+
+export async function relatedTests(place: Place, changed: readonly string[]): Promise<readonly string[]> {
+  const files = allTests(place), script = '.closed/related.mjs', inputs = join(place.folder, '.closed/dependencies.json')
+  await copyFile(new URL('../closed/run/related.mjs', import.meta.url), join(place.folder, script))
+  try {
+    await writeFile(inputs, JSON.stringify({ files, changed }))
+    const { code, out } = await runClosed(place, ['bun', script])
+    if (code !== 0) return files
+    const selected = new Set(z.array(z.string()).parse(JSON.parse(out)))
+    return files.filter((path) => selected.has(path))
+  } finally {
+    await rm(inputs, { force: true })
+    await rm(join(place.folder, script), { force: true })
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-FACTDOUBLE",
+  "kind": "red",
+  "build": "6a28134775a96fac5db210cde2d0f8a40f46d425",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/native-counts.test.ts --maxWorkers=1",
+  "fixture": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]",
+  "expected": "calculated A33 =FACTDOUBLE(55): expected 8.687364368561751e+36 to be 8.68736436856175e+36 // Object.is equality",
+  "actual": "AssertionError: calculated A33 =FACTDOUBLE(55): expected 8.687364368561751e+36 to be 8.68736436856175e+36 // Object.is equality",
+  "file": "packages/checks/src/server/native-counts.test.ts",
+  "title": "N05 reproduces all 288 saved Excel counts before and after XLSX reopen [cap:FN-COMBIN] [cap:FN-COMBINA] [cap:FN-FACT] [cap:FN-FACTDOUBLE] [cap:FN-PERMUT] [cap:FN-PERMUTATIONA]"
+}

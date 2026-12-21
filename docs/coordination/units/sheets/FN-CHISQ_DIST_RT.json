@@ -1,0 +1,163 @@
+{
+  "id": "FN-CHISQ_DIST_RT",
+  "specification": "docs/coordination/units/sheets/FN-CHISQ_DIST_RT.md",
+  "specificationDigest": "98e53d2da24fbcbd14313449136d5ec6e449989ae5b4453de47248ad1b2a4f05",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/chisq-dist-rt.ts",
+      "digest": "d691e4294201463650d112ef2a987ec30c7b69c62ae7c2949371bbeec51dec61"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma-probability.ts",
+      "digest": "8c682c2d6be90bfee4f3a58000192eac1f42487c2c1bf71380bcea127b3967f8"
+    },
+    {
+      "path": "packages/sheet/src/calculator/chi-examples.data.ts",
+      "digest": "4b4a3c1916447c605f033f438e2225fcaacf0d494bf8d14b757ac2819e71d5f8"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/chi-round-trip.test.ts",
+      "digest": "40631ed3997ee90229218f6c3ccacf6bc417344a3c1632e850d87d757982e244",
+      "title": "N05 preserves chi-square tails through XLSX reopen [cap:FN-CHISQ_DIST] [cap:FN-CHISQ_DIST_RT] [cap:FN-CHIDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/chi-round-trip.test.ts",
+      "digest": "40631ed3997ee90229218f6c3ccacf6bc417344a3c1632e850d87d757982e244",
+      "title": "N05 T16 deduplicates concurrent chi-square edits in an independent copy [cap:FN-CHISQ_DIST] [cap:FN-CHISQ_DIST_RT] [cap:FN-CHIDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/chi-square.test.ts",
+      "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
+      "title": "N05 compares CHISQ.DIST.RT against independent chi-square tail references [cap:FN-CHISQ_DIST_RT]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/chi-square.test.ts",
+      "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
+      "title": "N05 checks chi-square boundaries and preserves a nonzero right tail [cap:FN-CHISQ_DIST] [cap:FN-CHISQ_DIST_RT] [cap:FN-CHIDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/chi-square.test.ts",
+      "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
+      "title": "N12 follows chi-square probabilities across an edited spill [cap:FN-CHISQ_DIST] [cap:FN-CHISQ_DIST_RT] [cap:FN-CHIDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "8fd651a716c09898e06035f950385e3eaaf3b15f",
+    "file": "packages/sheet/src/calculator/chi-square.test.ts",
+    "title": "N05 compares CHISQ.DIST.RT against independent chi-square tail references [cap:FN-CHISQ_DIST_RT]",
+    "assertion": "AssertionError: CHISQ.DIST.RT(0,2): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/chi-square.test.ts packages/checks/src/server/chi-round-trip.test.ts --maxWorkers=1",
+    "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
+    "log": ".local/evidence/chi-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Seven failures at 8fd651a7 followed by seven passes using the same command.",
+    "856 focused tests passed. Scoped lint and server types passed.",
+    "The first scoped lint flagged an implicit truthiness check. The same 856 focused tests passed before and after the explicit density comparison. Final lint and types clean."
+  ],
+  "artifacts": [
+    "Independent Gaussian erf and erfc calculations for one degree of freedom and 90-digit finite sums for even degrees supply both tails and densities. Check a small nonzero upper tail after lower probability rounds to one and complementarity at ten billion degrees.",
+    "The five-step workbook test verifies _xlfn for modern names, unprefixed CHIDIST, independent SDK reopen, recalculation, undo and redo. Checks include read-limited HTTP and MCP discovery, concurrent retries and source isolation."
+  ],
+  "logs": [
+    ".local/evidence/chi-red.log",
+    ".local/evidence/chi-green.log",
+    ".local/evidence/chi-regression.log",
+    ".local/evidence/chi-lint.log",
+    ".local/evidence/chi-types.log",
+    ".local/evidence/chi-lint-initial.log",
+    ".local/evidence/chi-regression-initial.log",
+    ".local/evidence/chi-data.py"
+  ],
+  "limitations": [
+    "Native Excel degree limits, singular density at zero and direct browser insertion remain pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "8fd651a716c09898e06035f950385e3eaaf3b15f",
+      "file": "packages/sheet/src/calculator/chi-square.test.ts",
+      "title": "N05 compares CHISQ.DIST.RT against independent chi-square tail references [cap:FN-CHISQ_DIST_RT]",
+      "assertion": "AssertionError: CHISQ.DIST.RT(0,2): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/chi-square.test.ts packages/checks/src/server/chi-round-trip.test.ts --maxWorkers=1",
+      "digest": "da11987e1ffbd714abc102c94ffb5d5942ddf6773dc91c051d6e686b0a68ae37",
+      "log": ".local/evidence/chi-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 856,
+    "logs": [
+      ".local/evidence/chi-regression.log",
+      ".local/evidence/chi-lint.log",
+      ".local/evidence/chi-types.log"
+    ]
+  },
+  "implementationBuild": "5023ce88cbf5d6f3a26cf734932f85d917dca310"
+}

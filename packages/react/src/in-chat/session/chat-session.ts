@@ -30,7 +30,7 @@ export class ChatSession {
   #can: HostCapabilities = {}
   #calls: FileCalls | undefined
   #sending: Sending | undefined
-  #input: { readonly id: string; readonly place?: string | undefined; readonly draft?: string | undefined } | undefined
+  #input: 'stopped' | { readonly id: string; readonly place?: string | undefined; readonly draft?: string | undefined } | undefined
   #place: string | undefined
   #round = 0
   #asking = false
@@ -75,26 +75,33 @@ export class ChatSession {
     this.now.put({ ...this.now.view(), canOpen: hostCapabilities.openLinks !== undefined, canAsk: hostCapabilities.message !== undefined })
     this.#line.tell('ui/notifications/initialized')
   }
+  #stopOpening(message: string): void {
+    if (this.#calls !== undefined) return
+    this.#stop()
+    this.#input = 'stopped'
+    this.#say(message, false)
+  }
   #told(method: string, params: unknown): void {
     if (method === 'ui/notifications/host-context-changed') { const changed = HostContext.safeParse(params); if (changed.success) this.#dressed(changed.data); return }
-    if (method === 'ui/notifications/tool-cancelled') { if (this.#calls === undefined) this.#say(Cancelled.safeParse(params).data?.reason ?? words.stopped, false); return }
+    if (this.#input === 'stopped') return
+    if (method === 'ui/notifications/tool-cancelled') { this.#stopOpening(Cancelled.safeParse(params).data?.reason ?? words.stopped); return }
     if (method === 'ui/notifications/tool-input') {
       const input = ToolInput.safeParse(params)
       if (!input.success || this.#input !== undefined) return
       this.#input = input.data.arguments
       this.now.put({ ...this.now.view(), isDraft: input.data.arguments.draft !== undefined })
-      this.#life.after(waitForResult, () => { this.#begin(undefined) })
+      this.#stop = this.#life.after(waitForResult, () => { this.#begin(undefined) })
       return
     }
     if (method === 'ui/notifications/tool-result') {
       const result = ToolResult.safeParse(params), opened = OpenReply.safeParse(result.data?.structuredContent)
-      if (result.data?.isError === true) { if (this.#calls === undefined) this.#say(wordsOf(result.data).replace(/^[a-z_]+: /, ''), false); return }
+      if (result.data?.isError === true) { this.#stopOpening(wordsOf(result.data).replace(/^[a-z_]+: /, '')); return }
       if (opened.success && this.now.view().address === undefined) this.now.put({ ...this.now.view(), address: opened.data.url })
       this.#begin(opened.data?.place)
     }
   }
   #begin(place: string | undefined): void {
-    if (this.#calls !== undefined || this.#input === undefined) return
+    if (this.#calls !== undefined || this.#input === undefined || this.#input === 'stopped') return
     if (this.#can.serverTools === undefined) { this.#say(words.noTools, false); return }
     const calls = new FileCalls(this.#line, this.#input.id, this.#input.draft)
     this.#calls = calls

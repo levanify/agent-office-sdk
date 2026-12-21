@@ -1,0 +1,172 @@
+{
+  "id": "FN-BETAINV",
+  "specification": "docs/coordination/units/sheets/FN-BETAINV.md",
+  "specificationDigest": "aebd891bc64fd09195e3c1f03cc8fbfcd74efb12b4300b5c855aaf68580a70dd",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/betainv.ts",
+      "digest": "054af8fcb41ede8a0c21d7ab68250a1634abde0fc2f5af0bfb95322fa9ce3df4"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "d60ef10b7ba1e3766e4d11c2711b4750e994fe6a907d30cd6ed29f04dffc23d2"
+    },
+    {
+      "path": "packages/sheet/src/values/gamma-probability.ts",
+      "digest": "8c682c2d6be90bfee4f3a58000192eac1f42487c2c1bf71380bcea127b3967f8"
+    },
+    {
+      "path": "packages/sheet/src/values/probability-complement.ts",
+      "digest": "fdf52dcbd8adc4dd820c01737c87e71024090eba023c2a5ad01e387b90cf1772"
+    },
+    {
+      "path": "packages/sheet/src/calculator/betaq-examples.data.ts",
+      "digest": "9f7a2fc69bdfd7199a06dd735d515af3ec4237556eb79c8b190e3b67824e28fa"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/betaq-round-trip.test.ts",
+      "digest": "bff6c5aa7a63f1151ddf279b2bf19182820907e7844130445c30511b043eceac",
+      "title": "N05 reopens inverse beta curves from a separate XLSX copy [cap:FN-BETA_INV] [cap:FN-BETAINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/betaq-round-trip.test.ts",
+      "digest": "bff6c5aa7a63f1151ddf279b2bf19182820907e7844130445c30511b043eceac",
+      "title": "N05 T16 deduplicates concurrent inverse beta edits across clients [cap:FN-BETA_INV] [cap:FN-BETAINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+      "digest": "b08d0281ac11ae5a5c51e9fb4eba3721f9987ffbae2376b4773835cf79fb6448",
+      "title": "N05 compares BETAINV with polynomial roots and analytic quantiles [cap:FN-BETAINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+      "digest": "b08d0281ac11ae5a5c51e9fb4eba3721f9987ffbae2376b4773835cf79fb6448",
+      "title": "N05 checks inverse beta boundaries, subnormal distances and scaled intervals [cap:FN-BETA_INV] [cap:FN-BETAINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+      "digest": "b08d0281ac11ae5a5c51e9fb4eba3721f9987ffbae2376b4773835cf79fb6448",
+      "title": "N12 recalculates beta quantiles over a changing probability column [cap:FN-BETA_INV] [cap:FN-BETAINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "8c046b40cf03de961add25397adbcb79f0d132fa",
+    "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+    "title": "N05 compares BETAINV with polynomial roots and analytic quantiles [cap:FN-BETAINV]",
+    "assertion": "AssertionError: BETAINV(0.6875,2,3): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-quantiles.test.ts packages/checks/src/server/betaq-round-trip.test.ts --maxWorkers=1",
+    "digest": "b08d0281ac11ae5a5c51e9fb4eba3721f9987ffbae2376b4773835cf79fb6448",
+    "log": ".local/evidence/betaq-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six initial failures at 8c046b40 and six passes on the same command after implementation.",
+    "867 focused tests passed. Scoped lint and server types passed.",
+    "Initial scoped lint rejected the derived log-odds bound at module scope. Moved the bound inside the inverse calculation and replayed all six tests and the focused regression before the clean lint and type checks."
+  ],
+  "artifacts": [
+    "21 reference quantiles per name from explicit polynomial roots at 96-digit Decimal precision and direct power, sine and square formulas. Independent endpoint tests include an unscaled distance of 1E−400 before transforming onto the requested interval.",
+    "XLSX edits and history run in independent copies with unchanged legacy and prefixed modern spellings. The client fixture covers retry, concurrent access, capability discovery, source isolation and undo."
+  ],
+  "logs": [
+    ".local/evidence/betaq-red.log",
+    ".local/evidence/betaq-green.log",
+    ".local/evidence/betaq-regression.log",
+    ".local/evidence/betaq-lint.log",
+    ".local/evidence/betaq-types.log",
+    ".local/evidence/betaq-data.py",
+    ".local/evidence/betaq-final.log",
+    ".local/evidence/betaq-lint-initial.log",
+    ".local/evidence/betaq-regression-initial.log"
+  ],
+  "limitations": [
+    "Native Excel comparisons are pending for zero probability, near-one decimal ranks and extreme scale, including computed ranks on the 15-place decimal grid. Direct browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "8c046b40cf03de961add25397adbcb79f0d132fa",
+      "file": "packages/sheet/src/calculator/beta-quantiles.test.ts",
+      "title": "N05 compares BETAINV with polynomial roots and analytic quantiles [cap:FN-BETAINV]",
+      "assertion": "AssertionError: BETAINV(0.6875,2,3): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-quantiles.test.ts packages/checks/src/server/betaq-round-trip.test.ts --maxWorkers=1",
+      "digest": "b08d0281ac11ae5a5c51e9fb4eba3721f9987ffbae2376b4773835cf79fb6448",
+      "log": ".local/evidence/betaq-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 867,
+    "logs": [
+      ".local/evidence/betaq-regression.log",
+      ".local/evidence/betaq-lint.log",
+      ".local/evidence/betaq-types.log"
+    ]
+  },
+  "implementationBuild": "91bafcb36c67f466cf1aefe94ecce53165377386"
+}

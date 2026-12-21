@@ -1,5 +1,5 @@
 import type { TextRun } from '@office/draw'
-import type { RunFormat } from '../model/run-format.ts'
+import { textBackground, type RunFormat } from '../model/run-format.ts'
 import { isDark } from './ink.ts'
 
 const scriptsIn = (text: string) => text.matchAll(/([\u2E80-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]+)|([\u0590-\u08FF]+)/g)
@@ -10,7 +10,7 @@ const underlines: ReadonlyMap<string, NonNullable<TextRun['underline']>> = new M
 interface More { readonly link: string | undefined; readonly box: TextRun['box']; readonly note: (why: string) => void }
 
 export function textRuns(text: string, look: RunFormat, on: string | undefined, { link, box, note }: More): readonly TextRun[] {
-  const behind = look.highlight ?? look.fill
+  const behind = textBackground(look)
   const run = (part: string, family: string): TextRun => ({
     text: part, font: { family, bold: look.bold, italic: look.italic }, size: look.size, colour: look.colour ?? (isDark(behind ?? on) ? '#FFFFFF' : '#000000'), link, box,
     underline: look.underline === undefined ? undefined : underlines.get(look.underline) ?? 'single', strike: look.doubleStrike ? 'double' : look.strike ? 'single' : undefined,

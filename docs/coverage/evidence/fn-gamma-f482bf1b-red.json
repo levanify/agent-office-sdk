@@ -1,0 +1,11 @@
+{
+  "id": "FN-GAMMA",
+  "kind": "red",
+  "build": "f482bf1bd4b4bdf83d02d4e9644b47b5a1708552",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-values.test.ts packages/checks/src/server/gamma-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares GAMMA with independent real gamma references [cap:FN-GAMMA]",
+  "expected": "GAMMA(1e-300): expected null to be type of 'number'",
+  "actual": "AssertionError: GAMMA(1e-300): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/gamma-values.test.ts",
+  "title": "N05 compares GAMMA with independent real gamma references [cap:FN-GAMMA]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "BO-48",
+  "kind": "red",
+  "build": "cf77d554372784dbc76094ab5869c6c94b880804",
+  "run": "pnpm exec vitest run packages/board/src/layout/interrupted.test.ts --maxWorkers=1",
+  "fixture": "F03 refuses a PDF missing the cross reference despite the expected page count [cap:BO-48]",
+  "expected": "expected { type: 'application/pdf', …(2) } to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected { type: 'application/pdf', …(2) } to match object { refused: 'invalid' }",
+  "file": "packages/board/src/layout/interrupted.test.ts",
+  "title": "F03 refuses a PDF missing the cross reference despite the expected page count [cap:BO-48]"
+}

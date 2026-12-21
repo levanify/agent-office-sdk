@@ -1,0 +1,14 @@
+{
+  "id": "FN-DECIMAL",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "13 matched",
+  "actual": "13 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-decimal-cases.json",
+  "digest": "9b821106b180ef015263ac1f7d3cb3ece17e4120bd68592ab4539dae6fec878b"
+}

@@ -10,7 +10,7 @@ import { promisify } from 'node:util'
 
 export type Built = 'app' | 'chat' | 'chat-while-developing'
 const root = fileURLToPath(new URL('../../../../', import.meta.url)), packages = ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'react'].map((name) => `packages/${name}`)
-const parts = ['pnpm-lock.yaml', 'app/package.json', 'app/vite.config.mjs', 'app/index.html', 'app/chat.html', 'app/in-chat.html', 'app/src/web', 'packages/draw/fonts', ...packages.flatMap((path) => [`${path}/package.json`, `${path}/src`])] as const, installed = ['app', ...packages].map((path) => `${path}/node_modules`)
+const parts = ['bun.lock', 'bunfig.toml', 'app/package.json', 'app/vite.config.mjs', 'app/index.html', 'app/chat.html', 'app/in-chat.html', 'app/src/web', 'packages/draw/fonts', ...packages.flatMap((path) => [`${path}/package.json`, `${path}/src`])] as const, installed = ['app', ...packages].map((path) => `${path}/node_modules`)
 const isTest = (path: string): boolean => /\.(test|cases)\.tsx?$/.test(path), aDay = 86_400_000, longestBuild = 1_800_000
 const codeOf = (error: unknown): unknown => (error instanceof Error && 'code' in error ? error.code : undefined)
 async function unless<T>(code: string, does: () => Promise<T>): Promise<T | undefined> { try { return await does() } catch (error) { if (codeOf(error) === code) return undefined; throw error } }
@@ -47,7 +47,7 @@ async function make(which: Built, home: string): Promise<string> {
     await copyTo(sources)
     const folder = join(home, `${which}-${await contentsIn(sources)}`)
     if (await isInUse(folder)) return folder
-    await promisify(execFile)(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--logLevel', 'error'], { cwd: join(sources, 'app'), env: { ...process.env, OFFICE_PAGE: which === 'app' ? 'app' : 'chat', NODE_ENV: which === 'chat-while-developing' ? 'development' : 'production' } })
+    await promisify(execFile)(process.execPath, ['--no-env-file', '--no-install', join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--logLevel', 'error'], { cwd: join(sources, 'app'), env: { ...process.env, OFFICE_PAGE: which === 'app' ? 'app' : 'chat', NODE_ENV: which === 'chat-while-developing' ? 'development' : 'production' } })
     await unless('ENOTEMPTY', () => rename(out, folder))
     return folder
   } finally { for (const left of [sources, out]) await rm(left, { recursive: true, force: true }) }

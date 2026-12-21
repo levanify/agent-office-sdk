@@ -30,6 +30,19 @@ describe('the rules of the codebase', () => {
     expect(code).toBe(1)
     expect([...out.matchAll(/^(\S+trial\.\w+:\d+) \[import-map\]/gm)].map((found) => found[1])).toEqual(['packages/sheet/src/changing/trial.ts:1', 'packages/checks/run/trial.mjs:1', 'packaging/trial.mjs:2', 'packaging/trial.mjs:3'])
   })
+  it('M06 accepts only the add-in root Vite configuration', async () => {
+    const dir = 'packages/office-addins'
+    await mkdir(join(folder, dir, 'src'), { recursive: true })
+    for (const name of ['vite.config.mjs', 'src/vite.config.mjs']) await writeFile(join(folder, dir, name), 'export default {}\n')
+    try {
+      const [code, out] = await node('packages/checks/run/lint.mjs', dir)
+      expect(code).toBe(1)
+      expect(out).toContain(dir + '/src/vite.config.mjs:1 [known-place]')
+      expect(out).not.toContain(dir + '/vite.config.mjs:1 [known-place]')
+    } finally {
+      await rm(join(folder, dir), { recursive: true, force: true })
+    }
+  })
   it('M06 refuses a stray note and a file with no place', async () => {
     const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src')
     expect(code).toBe(1)
@@ -52,6 +65,28 @@ describe('the rules of the codebase', () => {
     expect(out).not.toContain('try.ts:1 [import-map]')
     expect(out).toContain('try.ts:2 [import-map]')
   })
+  it('M06 keeps native effects out of engines and SQL connections inside the store', async () => {
+    const engine = 'packages/sheet/src/model/unsafe-runtime.ts'
+    const server = 'packages/server/src/deploy/unsafe-runtime.ts'
+    const database = 'packages/server/src/store/db/driver.ts'
+    const samples = {
+      [engine]: ['export const open = () => Bun.file("book")', 'export const runtime = Bun', 'export const time = () => Bun.nanoseconds()', 'export const indirect = () => globalThis["Bun"].file("book")'],
+      [server]: ['export const open = () => new Bun.SQL()', 'export const driver = Bun["SQL"]', 'export const { SQL } = Bun', 'export const create = () => Bun.file("book")'],
+      [database]: ['export const open = () => new Bun.SQL()', 'export const data = () => Bun.file("book")'],
+    }
+    try {
+      for (const [file, lines] of Object.entries(samples)) {
+        await mkdir(dirname(join(folder, file)), { recursive: true })
+        await writeFile(join(folder, file), lines.join('\n') + '\n')
+      }
+      const [code, out] = await node('packages/checks/run/lint.mjs', ...Object.keys(samples))
+      expect(code).toBe(1)
+      const stopped = out.split('\n').filter((line) => line.includes('[one-door]')).flatMap((line) => line.split(' ', 1)).sort()
+      expect(stopped).toEqual([engine + ':1', engine + ':2', engine + ':3', engine + ':4', server + ':1', server + ':2', server + ':3', database + ':2'].sort())
+    } finally {
+      for (const file of Object.keys(samples)) await rm(join(folder, file), { force: true })
+    }
+  })
   it('M06 reports a function that looks copied, and does not refuse it', async () => {
     const [code, out] = await node('packages/checks/lint/twins.mjs', 'packages/sheet/src', '--list')
     expect(code).toBe(0)
@@ -59,3 +94,17 @@ describe('the rules of the codebase', () => {
     expect((await node('packages/checks/run/lint.mjs', 'packages/sheet/src/model/most.ts'))[1]).not.toContain('largest')
   })
 })
+
+it('M06 picks real rule examples in a reproducible order independent of directory enumeration', async () => {
+  const script = "import { sourceFiles } from './packages/checks/lint/source.mjs'; const paths = sourceFiles(); console.log(paths.length > 0 && paths.every((path, i) => !i || path > paths[i - 1]))"
+  const result = await run(process.execPath, ['--input-type=module', '-e', script], { in: ourRepository })
+  expect(result.code).toBe(0)
+  expect(result.out.trim()).toBe('true')
+})
+
+it('M06 runs type-aware lint without requiring another JavaScript runtime on PATH', async () => {
+  const env = { PATH: dirname(process.execPath) + ':/usr/bin:/bin', TMPDIR: process.env['TMPDIR'], GOMAXPROCS: '2', RAYON_NUM_THREADS: '2' }
+  const result = await run(process.execPath, ['--no-env-file', '--no-install', 'packages/checks/run/lint.mjs', 'packages/checks/factory/runtime'], { in: ourRepository, env })
+  expect(result.out).toContain('lint: no problems')
+  expect(result.code).toBe(0)
+}, 120_000)

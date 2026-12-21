@@ -17,9 +17,9 @@ export function fillColumn(start: Queue, room: number, area: NoteArea, top: { re
   let queue = start, looked = start.at + 1, y = 0, ended: Filled['ended'], continues = true, notes: readonly string[] = []
   const hold = (one: Held): void => { held.push(one); if (one.notes.length > 0) notes = [...notes, ...one.notes] }
   if (top.fresh) for (const header of headersBefore(peek(queue))) { if (header.height * 2 > room) break; hold({ strip: header, y, at: queue.at, notes: [], repeated: true, height: header.height }); y += header.height }
-  const result = (): Column => {
+  const result = (brokeKeep = false): Column => {
     const { feet, left } = feetPlaced(area, { carried: start.feet, notes }, { room: room - y, alone: held.length === 0 && top.fresh, split })
-    return { placed: held.map(({ strip, y: at, repeated }) => ({ strip, x: 0, y: at, ...(repeated ? { repeated } : {}) })), height: y, feet, queue: { ...queue, feet: left }, ended, looked }
+    return { placed: held.map(({ strip, y: at, repeated }, index) => ({ strip, x: 0, y: at, ...(repeated ? { repeated } : {}), ...(brokeKeep && index === held.length - 1 ? { brokeKeep: true } : {}) })), height: y, feet, queue: { ...queue, feet: left }, ended, looked }
   }
   while (continues) {
     const strip = peek(queue)
@@ -53,7 +53,8 @@ export function fillColumn(start: Queue, room: number, area: NoteArea, top: { re
   let cut = held.length
   while (cut > 0 && held[cut - 1]?.strip.glued === true && held[cut - 1]?.repeated === false) cut--
   const before = held[cut - 1]
-  if (cut === held.length || (top.fresh && (before === undefined || before.repeated))) return result()
+  if (cut === held.length) return result()
+  if (top.fresh && (before === undefined || before.repeated)) return result(true)
   const back = held[cut]
   held.splice(cut)
   notes = held.flatMap((h) => h.notes)

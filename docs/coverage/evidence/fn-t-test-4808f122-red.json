@@ -1,0 +1,11 @@
+{
+  "id": "FN-T_TEST",
+  "kind": "red",
+  "build": "4808f122a8f4a9dfda84a8e5b19878de30c63e83",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/student-tests.test.ts packages/checks/src/server/ttest-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares T.TEST with independent integrals for paired, pooled and Welch samples [cap:FN-T_TEST]",
+  "expected": "T.TEST({1,2},{2,4},1,1): expected null to be type of 'number'",
+  "actual": "AssertionError: T.TEST({1,2},{2,4},1,1): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/student-tests.test.ts",
+  "title": "N05 compares T.TEST with independent integrals for paired, pooled and Welch samples [cap:FN-T_TEST]"
+}

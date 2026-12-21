@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "97ebb25b83bc570cbdc10f79d736f9bc1fe91f6d",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-cold-edit.test.ts",
+  "fixture": "packages/checks/src/server/bun-cold-edit.test.ts",
+  "expected": "Received: 70",
+  "actual": "AssertionError: expect(received).toBeLessThan(expected)\n\nExpected: < 60\nReceived: 70",
+  "file": "packages/checks/src/server/bun-cold-edit.test.ts",
+  "title": "E06 fetches and saves a first edit inside the 60-message interruption window [cap:WORK-H4]"
+}

@@ -8,7 +8,7 @@ import { readReport } from './reports/form.ts'
 const { values } = parseArgs({ options: { base: { type: 'string', default: 'HEAD' }, change: { type: 'string' }, report: { type: 'string' }, rule: { type: 'string' }, models: { type: 'string' }, related: { type: 'boolean', default: false }, 'no-database': { type: 'boolean', default: false }, workers: { type: 'string', default: '3' } } })
 const { base, change, rule, models } = values
 if (change === undefined) {
-  process.stderr.write('Say what to judge: pnpm gate --change <folder, patch or commit> [--base HEAD] [--report report.json] [--rule second.patch] [--models test-files] [--related] [--no-database] [--workers 3]\n')
+  process.stderr.write('Say what to judge: bun run gate --change <folder, patch or commit> [--base HEAD] [--report report.json] [--rule second.patch] [--models test-files] [--related] [--no-database] [--workers 3]\n')
   process.exit(2)
 }
 const report = values.report === undefined ? undefined : readReport(await readFile(values.report, 'utf8'))

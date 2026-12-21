@@ -1,0 +1,11 @@
+{
+  "id": "RT-03",
+  "kind": "red",
+  "build": "349b9ae7ae280293c75e9b374a49388624df39e3",
+  "file": "packages/table/src/read/choice.test.ts",
+  "title": "A09 rejects unknown selections, duplicates and malformed option definitions atomically [cap:RT-03]",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "fixture": "A09 rejects unknown selections, duplicates and malformed option definitions atomically [cap:RT-03]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-03.json#/red/2"
+}

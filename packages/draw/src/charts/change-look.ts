@@ -1,11 +1,12 @@
+import { sizedBubbles, type BubbleSizing } from './bubble-size.ts'
 import { withAnalysis, type Analysis } from './series-analysis.ts'
 import { withAreaBlanks, type AreaBlanks } from './area-blanks.ts'
 import { each, isRefusal, refuse, type Refusal } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { put, value } from './assembled.ts'
-import { drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
+import { clustered, drawnAs, linesOf, ruleOf, type Chart, type Wrong } from './chart.ts'
 import { contentWords, kindRules, limits, placeWords, type Drawn } from './chart-rules.data.ts'
-import type { CellTexts, ChartSpec, Dots, LabelContent, LabelPlace, Labels, Legend, Line, Name, Plot, PointLabel, PointStyle } from './chart-spec.ts'
+import type { CellTexts, ChartSpec, Dots, LabelContent, LabelPlace, Labels, Legend, Line, Name, Plot, PointLabel, PointStyle, SlicePin } from './chart-spec.ts'
 import { asColourElement, markerPainted, paintedWith } from './convert-series.ts'
 import { chartTitle, faint, legendAt, markerOf, noMarker, plainLabels, seriesColour, type House } from './defaults.ts'
 import { settled } from './derived.ts'
@@ -69,6 +70,7 @@ export interface SeriesLook extends Analysis {
   readonly markers?: string | undefined
   readonly markerSize?: number | undefined
   readonly smooth?: boolean | undefined
+  readonly lineBlanks?: Line['lineBlanks'] | null
   readonly labels?: LabelChange | null | undefined
   readonly points?: readonly PointChange[] | undefined
 }
@@ -84,6 +86,7 @@ export const changedSeries = (spec: ChartSpec, number: number, change: <S extend
 export function withSeriesLook(chart: Chart, number: number, change: SeriesLook, house: House): Chart | Refusal<Wrong> {
   const { spec } = chart, size = house.size - 1
   let wrong: Refusal<Wrong> | undefined
+  if (change.lineBlanks !== undefined && (spec.plot.kind !== 'axes' || !spec.plot.groups.some((g) => g.kind === 'line' && g.stack === 'none' && g.series.some((s) => s.number === number)))) return refuse('not_that_kind', 'Only an unstacked line can override missing values')
   const plot = changedSeries(spec, number, (s, drawn) => {
     const rule = kindRules[drawn], symbols = change.markers !== undefined || change.markerSize !== undefined
     if (symbols && !rule.marker) wrong = refuse('invalid', 'Only lines and scatter points have markers')
@@ -96,7 +99,7 @@ export function withSeriesLook(chart: Chart, number: number, change: SeriesLook,
     const allowed = spec.finance === undefined && (spec.plot.kind === 'dots' ? !spec.plot.sized : spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.stack === 'none' && g.series.some((item) => item.number === number)))
     const kept = withAnalysis(s.kept, change, 'keys' in s ? s.keys.length : spec.plot.kind === 'axes' ? spec.plot.rows.keys.length : s.values.values.length, allowed)
     if (isRefusal(kept)) { wrong = kept; return s }
-    const marked = { ...s, kept, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
+    const marked = { ...s, ...(change.lineBlanks === undefined ? {} : { lineBlanks: change.lineBlanks ?? undefined }), kept, look: lined, marker, smooth: change.smooth ?? s.smooth, labels, name: change.name === undefined ? s.name : change.name ?? undefined }
     return (change.points ?? []).reduce((x, p) => ({ ...x, points: pointStyle(x.points, x, p, drawn), labels: p.label === undefined ? x.labels : pointLabel(x.labels, p.key, p.label, drawn, size) }), marked)
   })
   return isRefusal(wrong) ? wrong : settled({ ...spec, plot })
@@ -131,6 +134,9 @@ export function withText(chart: Chart, change: TextChange, house: House): Chart 
 
 export interface StyleChange {
   readonly colours?: readonly Colour[] | undefined
+  readonly bubbleSize?: BubbleSizing['bubbleSize'] | undefined
+  readonly bubbleScale?: number | undefined
+  readonly alignClusterLabels?: boolean | undefined
   readonly gap?: number | undefined
   readonly overlap?: number | undefined
   readonly gridlines?: Colour | undefined
@@ -138,26 +144,35 @@ export interface StyleChange {
   readonly size?: number | undefined
   readonly font?: string | undefined
   readonly hole?: number | undefined
+  readonly slicePin?: SlicePin | null | undefined
   readonly turned?: number | undefined
   readonly areaBlanks?: AreaBlanks | undefined
   readonly blanks?: ChartSpec['blanks'] | undefined
 }
 export function withStyle(chart: Chart, change: StyleChange, house: House, shown: readonly number[]): Chart | Refusal<Wrong> {
   const { spec } = chart, round = spec.plot.kind === 'pie' || spec.plot.kind === 'rings'
+  if (change.alignClusterLabels !== undefined && !(spec.plot.kind === 'axes' && spec.plot.groups.some(clustered))) return refuse('not_that_kind', 'Align outside labels on clustered bars or columns')
   if (change.areaBlanks !== undefined && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => g.kind === 'area' && g.stack !== 'none'))) return refuse('not_that_kind', 'Only a stacked area has whole-stack blank handling')
   if ((change.gap !== undefined || change.overlap !== undefined) && !(spec.plot.kind === 'axes' && spec.plot.groups.some((g) => ruleOf(g).element === kindRules.column.element))) return refuse('not_that_kind', 'Only columns and bars have a gap and an overlap')
   if (change.hole !== undefined && spec.plot.kind !== 'rings') return refuse('not_that_kind', 'Only a doughnut has a hole')
   if (change.turned !== undefined && !round) return refuse('not_that_kind', 'Only a pie or a doughnut can be turned')
   if (change.gridlines !== undefined && round) return refuse('not_that_kind', 'A pie has no gridlines')
   let { plot } = spec
+  if (change.bubbleSize !== undefined || change.bubbleScale !== undefined) {
+    if (plot.kind !== 'dots' || !plot.sized) return refuse('not_that_kind', 'Only a bubble chart has bubble sizes')
+    plot = sizedBubbles(plot, change.bubbleSize, change.bubbleScale)
+  }
   const bars = (kind: string): boolean => kind === 'column' || kind === 'bar'
   if (plot.kind === 'axes') plot = { ...plot, groups: each(plot.groups, (g) => (bars(g.kind) ? { ...g, gap: change.gap ?? g.gap, overlap: change.overlap ?? g.overlap } : g)) }
-  if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole, turned: change.turned ?? plot.turned }
-  if (plot.kind === 'pie') plot = { ...plot, turned: change.turned ?? plot.turned }
+  if (plot.kind === 'rings') plot = { ...plot, hole: change.hole ?? plot.hole }
+  if (plot.kind === 'pie' || plot.kind === 'rings') {
+    const pin = change.slicePin === undefined && change.turned === undefined ? plot.pin : change.slicePin ?? undefined
+    plot = { ...plot, pin, turned: change.turned ?? plot.turned }
+  }
   if (change.gridlines !== undefined && (plot.kind === 'axes' || plot.kind === 'dots')) { const grid = change.gridlines === 'none' ? undefined : { look: withLine(undefined, { colour: change.gridlines === 'quiet' ? faint : change.gridlines, width: 0.5 }) }; plot = { ...plot, first: { ...plot.first, y: { ...plot.first.y, grid } } } }
   const look = change.background === undefined ? spec.look : withFill(spec.look, change.background), text = change.size === undefined && change.font === undefined ? spec.words : withWords(spec.words, { size: change.size, font: change.font }), { colours = [] } = change
   const keptInside = change.areaBlanks === undefined ? spec.keptInside : withAreaBlanks(spec.keptInside, change.areaBlanks)
-  let next: Chart | Refusal<Wrong> = settled({ ...spec, keptInside, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
+  let next: Chart | Refusal<Wrong> = settled({ ...spec, alignClusterLabels: change.alignClusterLabels ?? spec.alignClusterLabels, keptInside, plot, look, words: text, blanks: change.blanks ?? spec.blanks })
   if (colours.length === 0) return next
   if (round) {
     const { plot: p } = spec, keys = p.kind === 'dots' ? [] : p.rows.keys

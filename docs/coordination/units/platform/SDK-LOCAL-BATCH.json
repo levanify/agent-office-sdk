@@ -1,0 +1,103 @@
+{
+  "id": "SDK-LOCAL-BATCH",
+  "specification": "docs/coordination/units/platform/SDK-LOCAL-BATCH.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/core/src/define/fields.ts",
+      "digest": "bfb06aa26519f755c4ac055d82048a0df0ba9eb208b14685410c80d47b9ae3a6"
+    },
+    {
+      "path": "packages/core/src/actions/edit.ts",
+      "digest": "c089f80d8109ce6263e492cb6e0053391251104e15efdbf345f2ebdbb75765b6"
+    },
+    {
+      "path": "packages/core/src/changes/local-session.ts",
+      "digest": "b24adca152eedd53261602164c13d4c8313dba51c7e25a1c757872f7057f6b57"
+    },
+    {
+      "path": "packages/draw/src/sdk/office-session.ts",
+      "digest": "20095cabcbe548757bc0ba750df7433efc197de42c91ea37d1f87e910040ff2a"
+    },
+    {
+      "path": "packages/sheet/src/sdk/workbook-session.ts",
+      "digest": "f793de37aace30ee08097353d03058d24191dd7ab271e06370509ee5bb611406"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/engines/revision-batches.test.ts",
+      "title": "U01 T16 rejects 1,001 edits before reading host state and accepts 1,000 together [cap:SDK-LOCAL-BATCH]",
+      "digest": "c453fa946bb48eeceb9a5c5ba8a298024f7566c2be5e1fe63cabacecbd00e777",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "invalid",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/checks/src/engines/revision-batches.test.ts",
+      "title": "U01 T16 a stale local batch never replaces an intervening revision or its redo [cap:SDK-LOCAL-BATCH]",
+      "digest": "c453fa946bb48eeceb9a5c5ba8a298024f7566c2be5e1fe63cabacecbd00e777",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "concurrency",
+        "retry",
+        "undo",
+        "redo",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/engines/revision-batches.test.ts",
+      "title": "U01 W07 D01 limits document and slide writes to a valid open revision [cap:SDK-LOCAL-BATCH]",
+      "digest": "c453fa946bb48eeceb9a5c5ba8a298024f7566c2be5e1fe63cabacecbd00e777",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/transport-batches.test.ts",
+      "title": "T16 refuses oversized batches on both transports without writing the valid prefix [cap:SDK-LOCAL-BATCH]",
+      "digest": "97f6c1f295a068e3eae538737f832cac7a11119432b3de360a6aa300cbd4132e",
+      "covers": [
+        "boundary",
+        "invalid",
+        "http",
+        "mcp",
+        "agent"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "c347996aacbda2bf7855f2deefa539a4aa8c87ff",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to have property \"refused\" with value 'invalid'",
+    "file": "packages/checks/src/engines/revision-batches.test.ts",
+    "title": "U01 T16 rejects 1,001 edits before reading host state and accepts 1,000 together [cap:SDK-LOCAL-BATCH]",
+    "historical": true,
+    "receipt": "docs/coverage/evidence/local-batch-red.json"
+  },
+  "results": {
+    "build": "9d845272b44515501e512a81e926fc86bd833206",
+    "focused": "passed",
+    "integrated": "pending via main"
+  },
+  "artifactEvidence": "Accepted 1000 edits as one commit. Rejected stale and oversized batches. A workbook cell stayed at 3 on both oversized transport attempts.",
+  "limitations": "Focused retrospective on repository source. No new first failure, installed package comparison, desktop qualification or performance evidence.",
+  "dependencies": [
+    "WORK-K1",
+    "SH-83"
+  ],
+  "nextAction": "Verify a full accepted transport batch and concurrent clients at the boundary.",
+  "requestedSharedEdits": [
+    "Refresh core edit input source digest after ACTION-EDIT optional exactRevision. Preserve existing historical batch receipt."
+  ]
+}

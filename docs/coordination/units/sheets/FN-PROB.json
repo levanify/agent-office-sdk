@@ -1,0 +1,156 @@
+{
+  "id": "FN-PROB",
+  "specification": "docs/coordination/units/sheets/FN-PROB.md",
+  "specificationDigest": "c25689e2aeea87bbd0f4ff6568aecad618d5334c163316fcbc2f229fa3038a17",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/count-functions.ts",
+      "digest": "0bb0540443d4ba002f761dba110b931986e90342db50d4059118e7d79d753255"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/prob.ts",
+      "digest": "256004994bcbb6869cdfcd0395f1a79e97b24fbcf87fcce71aed56a24f8663b3"
+    },
+    {
+      "path": "packages/sheet/src/calculator/prob-examples.data.ts",
+      "digest": "3225444b69e8c3d77003d2edee41c21d3fec343dee17aa7b36a393512039a546"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/prob-round-trip.test.ts",
+      "digest": "51e487d504f522e91eefda036d2217f3e23b3e3d0684038ef8caa4272f7a62ea",
+      "title": "N05 reopens point and interval probabilities from an independent XLSX copy [cap:FN-PROB]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/prob-round-trip.test.ts",
+      "digest": "51e487d504f522e91eefda036d2217f3e23b3e3d0684038ef8caa4272f7a62ea",
+      "title": "N05 T16 deduplicates concurrent probability limit edits across clients [cap:FN-PROB]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+      "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
+      "title": "N05 compares PROB with enumerated point and interval frequencies [cap:FN-PROB]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+      "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
+      "title": "N05 checks probability boundaries and every weight outside the interval [cap:FN-PROB]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+      "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
+      "title": "N12 broadcasts PROB limits and recalculates dependent cells when weights change [cap:FN-PROB]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "03d07ada58cf62202f77eb1701c87c8ee8643e60",
+    "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+    "title": "N05 compares PROB with enumerated point and interval frequencies [cap:FN-PROB]",
+    "assertion": "AssertionError: PROB({2,2,5},{0.125,0.5,0.375}): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/discrete-probability.test.ts packages/checks/src/server/prob-round-trip.test.ts --maxWorkers=1",
+    "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
+    "log": ".local/evidence/prob-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Five failures at 03d07ada and five passes on the same command after implementation.",
+    "844 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "48 references from enumerating outcomes and dividing matching counts by the total. Additional checks include 10000 equal weights, a tiny individual probability, worksheet dependency recovery and invalid inputs.",
+    "XLSX preserves both interval and single-point formulas. SDK reopening changes [0.5, 0.75] to [0.25, 1]. Undo, redo, concurrent HTTP and MCP retries, discovery and source isolation verified."
+  ],
+  "logs": [
+    ".local/evidence/prob-red.log",
+    ".local/evidence/prob-green.log",
+    ".local/evidence/prob-regression.log",
+    ".local/evidence/prob-lint.log",
+    ".local/evidence/prob-types.log",
+    ".local/evidence/prob-data.py"
+  ],
+  "limitations": [
+    "Native Excel pending for omitted limits, reversed bounds, zero weights, nonnumeric pairs and total rounding. Browser pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "03d07ada58cf62202f77eb1701c87c8ee8643e60",
+      "file": "packages/sheet/src/calculator/discrete-probability.test.ts",
+      "title": "N05 compares PROB with enumerated point and interval frequencies [cap:FN-PROB]",
+      "assertion": "AssertionError: PROB({2,2,5},{0.125,0.5,0.375}): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/discrete-probability.test.ts packages/checks/src/server/prob-round-trip.test.ts --maxWorkers=1",
+      "digest": "578f3993b7d64288db09ee22fb59cea4f8f909378ce188410dfec0a23ec0e92a",
+      "log": ".local/evidence/prob-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 844,
+    "logs": [
+      ".local/evidence/prob-regression.log",
+      ".local/evidence/prob-lint.log",
+      ".local/evidence/prob-types.log"
+    ]
+  },
+  "implementationBuild": "92c3aefcc1675a78d9edce48d8c35cd490a03bbf"
+}

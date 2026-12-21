@@ -1,0 +1,11 @@
+{
+  "id": "BO-40",
+  "kind": "red",
+  "build": "241a957758a2528024d350495fb7073f0eac660a",
+  "run": "pnpm exec vitest run packages/board/src/layout/presentation.test.ts --maxWorkers=1",
+  "fixture": "A01 hides a frame and subtree only for presentation through undo and redo [cap:BO-40]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/presentation.test.ts",
+  "title": "A01 hides a frame and subtree only for presentation through undo and redo [cap:BO-40]"
+}

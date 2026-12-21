@@ -1,0 +1,11 @@
+{
+  "id": "BO-14",
+  "kind": "red",
+  "build": "59665176af07c0546ca44fdeb4060c0d06962b79",
+  "run": "pnpm exec vitest run packages/board/src/layout/mind-map.test.ts --maxWorkers=1",
+  "fixture": "A01 inserts a sibling before a child and relays only affected branch positions through undo and redo [cap:BO-14]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/mind-map.test.ts",
+  "title": "A01 inserts a sibling before a child and relays only affected branch positions through undo and redo [cap:BO-14]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "BO-15",
+  "kind": "red",
+  "build": "198886179197980bc133527313bb3a2a77ed4543",
+  "run": "pnpm exec vitest run packages/board/src/file/flow.test.ts --maxWorkers=1",
+  "fixture": "A01 creates an ordered decision graph as a single undoable edit [cap:BO-15]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/file/flow.test.ts",
+  "title": "A01 creates an ordered decision graph as a single undoable edit [cap:BO-15]"
+}

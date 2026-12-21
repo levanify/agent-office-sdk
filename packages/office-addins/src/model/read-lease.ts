@@ -1,0 +1,95 @@
+import type { ApprovalLog } from './activity.ts'
+import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
+import { z } from 'zod'
+
+const id = z.string().min(1).max(255).refine((text) => text.trim() === text)
+const scope = z.object({
+  tenant: id, principal: id, instance: id, selection: id, revision: z.int().nonnegative(),
+  editor: z.boolean().optional(), connected: z.literal(true), permitted: z.literal(true), now: z.int().nonnegative(),
+})
+export interface HostProvider {
+  readonly current: () => unknown
+  readonly expires: number
+}
+
+export function duringReview(provider: HostProvider, approved: () => boolean): HostProvider {
+  return { expires: provider.expires, current: () => approved() ? provider.current() : undefined }
+}
+
+interface Activity { readonly operation: string; readonly outcome: string }
+export interface ReadLease<T> {
+  readonly discover: () => readonly string[]
+  readonly invoke: (operation: string) => Promise<T | Refusal>
+  readonly revoke: () => void
+  readonly activity: () => readonly Activity[]
+}
+
+function authority(provider: HostProvider) {
+  try {
+    const parsed = scope.safeParse(provider.current())
+    return parsed.success ? parsed.data : undefined
+  } catch {
+    return refuse('host_unavailable', 'The host could not confirm this session.')
+  }
+}
+const unavailable = () => refuse('host_unavailable', 'Connect and approve the selection again.')
+
+export function access(log: ApprovalLog, provider: HostProvider, editing: boolean) {
+  const current = log.scope()
+  const initial = authority(provider)
+  if (!initial || isRefusal(initial) || !Number.isSafeInteger(provider.expires) || initial.now >= provider.expires) return unavailable()
+  const expires = provider.expires
+  let active = true
+  let observed = initial.now
+  if (editing && !initial.editor) return unavailable()
+  const live = () => {
+    if (!active || !current()) return false
+    const next = authority(provider)
+    if (next === undefined || isRefusal(next)) { active = false; return false }
+    active = (!editing || next.editor === true) && next.tenant === initial.tenant && next.principal === initial.principal
+      && next.instance === initial.instance && next.selection === initial.selection && next.revision === initial.revision
+      && next.now >= observed && next.now < expires
+    observed = next.now
+    return active
+  }
+  return { live, tenant: initial.tenant, revision: initial.revision, instance: initial.instance, selection: initial.selection, revoke: () => { active = false } }
+}
+
+export function readLease<T, V>(log: ApprovalLog, provider: HostProvider, snapshot: T, read: () => Promise<T | Refusal>, operations: ReadonlyMap<string, (source: T) => V | Refusal>): ReadLease<V> | Refusal {
+  const approved = new Map<string, (instance: string) => Promise<V | Refusal>>()
+  for (const [operation, project] of operations) {
+    approved.set(operation, async () => {
+      const result = await read()
+      if (isRefusal(result)) return unavailable()
+      return JSON.stringify(snapshot) === JSON.stringify(result) ? project(result) : refuse('changed_since', 'Review the updated selection.')
+    })
+  }
+  return approvedReads(log, provider, approved)
+}
+
+export function approvedReads<V>(log: ApprovalLog, provider: HostProvider, operations: ReadonlyMap<string, (instance: string) => Promise<V | Refusal>>, requiredInstance?: string): ReadLease<V> | Refusal {
+  const permit = access(log, provider, false)
+  if (isRefusal(permit)) return permit
+  if (requiredInstance !== undefined && permit.instance !== requiredInstance) return refuse('not_allowed', 'Select the approved workbook.')
+  const { live, revoke } = permit
+  const history: Activity[] = []
+  for (const name of operations.keys()) log.record(name, 'approved')
+  return {
+    discover: () => live() ? [...operations.keys()] : [],
+    revoke,
+    activity: () => frozen([...history]),
+    async invoke(operation) {
+      if (!live()) return unavailable()
+      const project = operations.get(operation)
+      if (!project) return refuse('not_allowed', 'This operation was not approved.')
+      const output = await project(permit.instance).catch(unavailable)
+      if (!live()) return unavailable()
+      log.record(operation, isRefusal(output) ? 'refused' : 'read')
+      if (!live()) return unavailable()
+      if (isRefusal(output)) revoke()
+      if (history.length === 100) history.shift()
+      history.push({ operation, outcome: isRefusal(output) ? output.refused : 'read' })
+      return output
+    },
+  }
+}

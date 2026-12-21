@@ -1,0 +1,11 @@
+{
+  "id": "FN-MARGINOFERROR",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/analytical-identities.test.ts --maxWorkers=1",
+  "fixture": "N05 checks both endpoints of an interval bounded by its sample margin [cap:FN-ISBETWEEN] [cap:FN-MARGINOFERROR]",
+  "expected": "expected null to be close to 1, received difference is 1, but expected 5e-14",
+  "actual": "AssertionError: expected null to be close to 1, received difference is 1, but expected 5e-14",
+  "file": "packages/sheet/src/calculator/analytical-identities.test.ts",
+  "title": "N05 checks both endpoints of an interval bounded by its sample margin [cap:FN-ISBETWEEN] [cap:FN-MARGINOFERROR]"
+}

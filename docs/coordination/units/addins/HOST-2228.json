@@ -1,0 +1,234 @@
+{
+  "id": "HOST-2228",
+  "specification": "docs/coordination/units/addins/HOST-2228.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
+    },
+    {
+      "path": "packages/office-addins/src/excel/shapes.ts",
+      "digest": "70c6149d1b920ebebbe181fb7246373e8929d9b31b2d0bf8d02c664690740a1f"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/projection.ts",
+      "digest": "6966a159054eb2111ad7b1be95ee76946ac75b00d8d4b4e862acd60c1688d8ac"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/cleanup.test.ts",
+      "title": "H09 completes interrupted cleanup without losing the replacement or deleting another drawing [cap:HOST-2228]",
+      "digest": "53302539454a74c00f3cd8f15b087dc2f12ec70e6b93dea29618692395e6a40c",
+      "covers": [
+        "behavior",
+        "retry",
+        "permissions",
+        "persist",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 keeps a competing projection reservation and rechecks permission before the first settings write [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "permissions",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 preserves the old drawing and another settings change during reveal [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "persist",
+        "isolation",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 keeps a staged drawing when its reservation disappears during recovery [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "persist",
+        "concurrency",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 keeps a candidate hidden when another pane takes the staging record [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "persist",
+        "concurrency",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 withholds a completion receipt when the saved journal was replaced [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "persist",
+        "concurrency",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/contention.test.ts",
+      "title": "H09 withholds a recovery receipt if the final settings write no longer matches [cap:HOST-2228]",
+      "digest": "7d84a0fa0e22dd623ba1be353c3753c7ec65c1440f0e5468867cafef88354daa",
+      "covers": [
+        "behavior",
+        "persist",
+        "concurrency",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/managed.test.ts",
+      "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
+      "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
+      "covers": [
+        "behavior",
+        "retry",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 protects an edited staged group while recovering the prior drawing [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 retains a prior group changed by a user during reveal and resumes retirement after repair [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/recovery.test.ts",
+      "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]",
+      "digest": "e6d59b3de888ab86b72a5423c88aca9277a6e56f1135de75578f9f345344a177",
+      "covers": [
+        "behavior",
+        "isolation",
+        "persist",
+        "retry",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/staging.test.ts",
+      "title": "H09 keeps a staged image out of view when Excel loses the settings write [cap:HOST-2228]",
+      "digest": "86605ab426152d9a449fc0270a4ed5c567e1c2135556532f6ffd1c19cb9ba5e0",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 12,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
+    "Contested staging stayed hidden. A replaced journal blocked both final commit and restore receipts. The known visible prior drawing survived recovery.",
+    "A competing reservation blocked initial staging. The original drawing survived journal replacement at reveal and a hidden staging candidate survived removal of its reservation. Mode downgrade blocked mutation and another chart stayed independent. Simulated read and write remain separate operations without atomicity across coauthors.",
+    "Observed a prior group changed during reveal. The replacement remained visible while cleanup was refused. Removing the foreign mark allowed retirement to finish.",
+    "Fresh pane refused to delete a hidden staged group containing a foreign member. Recovery succeeded after the original identities were restored. Legacy outer-shape adapters cannot inspect membership."
+  ],
+  "limitations": [
+    "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
+    "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights.",
+    "An unconfirmed staged object can remain hidden. After interruption a moved or renamed drawing requires manual review."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",
+  "redProof": {
+    "id": "HOST-2228",
+    "kind": "red",
+    "build": "b6b948856990cc4b36a46bb7c6b52a57e5d1e068",
+    "file": "packages/office-addins/src/excel/recovery.test.ts",
+    "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]",
+    "actual": "AssertionError: expected { object: 'shape3', …(4) } to match object { revision: 1, object: 'shape2', …(1) }",
+    "expected": "revision: 1",
+    "fixture": "Interrupted replacement and unrelated user drawing. Synthetic host losses before and after reveal keep the previous revision. Recovery refuses a moved candidate and removes only the recorded object. Both sides of the delete acknowledgement keep the replacement and support restartable cleanup.",
+    "run": "recovery-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+      "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "bbea5ce7f5f77bb382aec804cee3d0a5b21cd0b8",
+      "assertion": "AssertionError: expected [ true ] to deeply equal [ false ]"
+    },
+    {
+      "commit": "8a733f6bb9050ec4bc8905e08193f64f0ffdd063",
+      "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "2b627dccadc57cd2113c75d1ea1695292a6499cb",
+      "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "6c51f974bc2d7a5d3656b7466ae4f5e9f05bee8a",
+      "assertion": "AssertionError: expected { object: 'shape5', …(4) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "a9d805f9eeda2ac547be9a36541029d977e6026b",
+      "assertion": "AssertionError: expected [ 'Pending', …(1) ] to deeply equal []"
+    },
+    {
+      "commit": "36cc027593c4945d10815d6b3f8efc0c4af9b79d",
+      "assertion": "AssertionError: expected { object: 'shape3', …(4) } to match object { Object (revision, interrupted, ...) }"
+    }
+  ],
+  "red": {
+    "commit": "b6b948856990cc4b36a46bb7c6b52a57e5d1e068",
+    "assertion": "AssertionError: expected { object: 'shape3', …(4) } to match object { revision: 1, object: 'shape2', …(1) }",
+    "file": "packages/office-addins/src/excel/recovery.test.ts",
+    "title": "H09 recovers the last visible projection after a lost reveal acknowledgement [cap:HOST-2228]"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "HOST-2241",
+  "specification": "docs/coordination/units/addins/HOST-2241.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/native-chart.ts",
+      "digest": "e27f77ad982bf725875949bf6f03e5d6aebf39cbef74ba4dcbd4aeded370f601"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "3c772d529c8a10de381fa0dc981d09a82dff8601ecda8e4fe99e0084ce89bb7c"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/native.test.ts",
+      "title": "H15 keeps equal X values and refuses incomplete bubble roles [cap:HOST-2241]",
+      "digest": "9e816dd92163c39ba06f447f5396c1fd9d637f6c10a545c28eb5736870293507",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/native.test.ts",
+      "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]",
+      "digest": "9e816dd92163c39ba06f447f5396c1fd9d637f6c10a545c28eb5736870293507",
+      "covers": [
+        "behavior",
+        "boundary",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "XYScatter with equal X and incomplete bubble ranges",
+    "Simulated host regression. H01 reports uncertain native creation for blank chart names without retry"
+  ],
+  "limitations": [
+    "Synthetic Excel calls, no native Excel launch or sideload. SDK file import is independent of Office. No manual denominators, combination chart, labels, native history or fit controls."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual Office interpretation, captured native edits and saved object identity through main.",
+  "redProof": {
+    "id": "HOST-2241",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/excel/native.test.ts",
+    "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]",
+    "actual": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
+    "expected": "locked",
+    "fixture": "Simulated host regression. H01 reports uncertain native creation for blank chart names without retry",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "8075362292f242fbfac01134a66e44be484f97d1",
+      "assertion": "Excel returned ColumnClustered for the requested chart type."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ …(3) ] to match object [ { refused: 'locked' }, …(2) ]",
+    "file": "packages/office-addins/src/excel/native.test.ts",
+    "title": "H01 reports uncertain native creation for blank chart names without retry [cap:HOST-2214] [cap:HOST-2238] [cap:HOST-2241]"
+  }
+}

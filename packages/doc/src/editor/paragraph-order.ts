@@ -8,6 +8,7 @@ export interface Flow { readonly where: Where; readonly key: string; readonly id
 
 export class ParagraphOrder {
   #of: { readonly doc: DocReader; readonly version: number } | undefined
+  #hidden: ReadonlyMap<string, string> | undefined
   #flows: ReadonlyMap<string, Flow> = new Map()
   #before: ReadonlyMap<string, Flow> = new Map()
   readonly #inside = new WeakMap<Element, readonly BlockId[]>()
@@ -25,12 +26,17 @@ export class ParagraphOrder {
     return ids
   }
   #flow(doc: DocReader, where: Where, key: string, blocks: readonly Element[]): Flow {
-    const ids = blocks.flatMap((b) => this.#idsIn(doc, b)), before = this.#before.get(key)
+    const all = blocks.flatMap((b) => this.#idsIn(doc, b)), hidden = this.#hidden
+    const ids = where === 'body' && hidden !== undefined ? all.filter((id) => !hidden.has(id)) : all, before = this.#before.get(key)
     return before?.where === where && before.ids.length === ids.length && before.ids.every((id, i) => id === ids[i]) ? before : { where, key, ids, at: new Map(ids.map((id, i) => [id, i])) }
   }
-  readonly body = (doc: DocReader): Flow => this.#keep(doc, 'body', () => this.#flow(doc, 'body', 'body', doc.body.blocks))
-  readonly flowOf = (doc: DocReader, block: string): Flow | undefined => {
-    const body = this.body(doc), known = body.at.has(block) ? body : [...this.#flows.values()].find((f) => f.at.has(block))
+  readonly body = (doc: DocReader, hidden?: ReadonlyMap<string, string>): Flow => {
+    if (hidden !== this.#hidden) { this.#hidden = hidden; this.#of = undefined }
+    return this.#keep(doc, 'body', () => this.#flow(doc, 'body', 'body', doc.body.blocks))
+  }
+  readonly flowOf = (doc: DocReader, block: string, hidden?: ReadonlyMap<string, string>): Flow | undefined => {
+    if (hidden?.has(block) === true) return undefined
+    const body = this.body(doc, hidden), known = body.at.has(block) ? body : [...this.#flows.values()].find((f) => f.at.has(block))
     if (known !== undefined) return known
     const id = readBlockId(block), story = id === undefined ? undefined : doc.storyOf(id)
     if (id === undefined || story === undefined) return undefined

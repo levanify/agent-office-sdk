@@ -32,6 +32,7 @@ export class Making {
   #cells = 0
   readonly #before: Step[] = []
   readonly #after: Step[] = []
+  readonly #blocks = new Set<BlockId>()
   readonly #changed = new Map<BlockId, Element>()
   readonly #parts = new Map<string, string>()
   readonly #styles = new Map<string, string>()
@@ -51,7 +52,11 @@ export class Making {
     const steps = withNeighbours(this.doc, [...this.#before, ...insteadOf(this.doc, [...this.#changed.values()]), ...main, ...this.#after])
     return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }) }
   }
-  readonly block = (): BlockId => newBlockId(this.context)
+  readonly block = (): BlockId => {
+    const id = newBlockId(this.doc, this.context, this.#blocks)
+    this.#blocks.add(id)
+    return id
+  }
   readonly cells = (more: number): Invalid | undefined => {
     this.#cells += more
     return this.#cells <= mostCells ? undefined : refuse('invalid', `That adds ${this.#cells} table cells, and one edit can add ${mostCells} at most. Make the table with its first rows, and add the others with insertTableRows`)

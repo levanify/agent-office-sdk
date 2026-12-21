@@ -1,0 +1,11 @@
+{
+  "id": "PD-15",
+  "kind": "red",
+  "build": "ed8104c53893f08fa9632e5bcfa9860c607610b8",
+  "run": ".local/evidence/PD-14-red.log",
+  "fixture": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]",
+  "expected": "expected [Function] to not throw an error but 'TypeError: editor.insertImage is not …' was thrown",
+  "actual": "AssertionError: expected [Function] to not throw an error but 'TypeError: editor.insertImage is not …' was thrown",
+  "file": "packages/pdf/src/file/insert-image.test.ts",
+  "title": "L09 refuses missing PDF image uploads and placements without throwing or changing the file [cap:PD-14] [cap:PD-15]"
+}

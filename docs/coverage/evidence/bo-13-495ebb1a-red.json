@@ -1,0 +1,11 @@
+{
+  "id": "BO-13",
+  "kind": "red",
+  "build": "495ebb1acfdf9e2251bfefcce9f701d8768b0317",
+  "run": "pnpm exec vitest run packages/board/src/layout/vector.test.ts --maxWorkers=1",
+  "fixture": "A01 wraps notes at measured word boundaries and restores background on undo [cap:BO-13]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/vector.test.ts",
+  "title": "A01 wraps notes at measured word boundaries and restores background on undo [cap:BO-13]"
+}

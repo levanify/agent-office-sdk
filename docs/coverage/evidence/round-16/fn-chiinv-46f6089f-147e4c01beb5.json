@@ -1,0 +1,11 @@
+{
+  "id": "FN-CHIINV",
+  "kind": "red",
+  "build": "46f6089fa2500fa2d24d056c3c6c7cff7837e9d3",
+  "file": "packages/sheet/src/calculator/probability-complements.test.ts",
+  "title": "N05 preserves the small decimal complement of an upper chi-square rank [cap:FN-CHIINV] [cap:FN-CHISQ_INV_RT]",
+  "actual": "AssertionError: CHIINV: expected 1.9984014443252773 to be close to 2, received difference is 0.0015985556747226681, but expected 5e-13",
+  "expected": "CHIINV: expected 1.9984014443252773 to be close to 2, received difference is 0.0015985556747226681, but expected 5e-13",
+  "fixture": "N05 preserves the small decimal complement of an upper chi-square rank [cap:FN-CHIINV] [cap:FN-CHISQ_INV_RT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-CHIINV.json#/redAlternatives/1"
+}

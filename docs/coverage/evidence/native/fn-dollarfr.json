@@ -1,0 +1,14 @@
+{
+  "id": "FN-DOLLARFR",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-dollarfr-cases.json",
+  "digest": "f8b1a83d16245e902438ff2999db75d1ab980bc553296fea938b96a7e50d2a11"
+}

@@ -1,0 +1,182 @@
+{
+  "id": "XL05",
+  "specification": "docs/coordination/units/addins/XL05.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/publication.ts",
+      "digest": "6bf641a9617ee69ff4e18ca5058d3f2a9d3ec988cbb4b460f7fc2f0c4ebc8a3a"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/publication.ts",
+      "digest": "46942f0eec8328851e9da502144b1e32002d23d5228cfb8807a679d0575907ac"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/pane.css",
+      "digest": "3c772d529c8a10de381fa0dc981d09a82dff8601ecda8e4fe99e0084ce89bb7c"
+    },
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
+    },
+    {
+      "path": "packages/office-addins/src/model/activity.ts",
+      "digest": "36b1bac5ed006031d9182bc2cc33842312efcc78d45b23d91df8409b797ff9b4"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/activity.ts",
+      "digest": "ddc2395b73dd46748e9d9ae702134a7a98e3f770e624f24e6672c0029af6e9c6"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/approval.ts",
+      "digest": "aa7354825a374dec59be50858637947c825ac3a87adca511c75849ebb5d9a4d1"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
+    },
+    {
+      "path": "packages/office-addins/src/excel/events.ts",
+      "digest": "7af4360746b2785d50e5a2934d104219e4a19f252a0a9428ab1975382a36df21"
+    },
+    {
+      "path": "packages/office-addins/src/excel/reconcile.ts",
+      "digest": "0b49bda11a0303cf07a74b3f5401f5befd7dd38d5ae3e5161033920e90d2f6d2"
+    },
+    {
+      "path": "packages/office-addins/src/excel/ownership.ts",
+      "digest": "d5ecb92a7d260ba558c358c138347f09bfab71e751d1a58a67c752da5a775143"
+    },
+    {
+      "path": "packages/office-addins/src/excel/group.ts",
+      "digest": "07eeb2523d086e5ceefc038932fbea2aa56e332ce506a68a884a80a4678601c9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "L01 reveals only chosen visible fields before publication and refuses a disconnected deck [cap:XL05]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "isolation",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/host/delivery.test.ts",
+      "title": "P03 withholds Excel source details if the activity observer withdraws at delivery [cap:XL05]",
+      "digest": "637ea91fe924f4bd252cf97d303cc7f6b300d8d8ccb6399db8a3788a6b2f1026",
+      "covers": [
+        "behavior",
+        "permissions",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P03 revokes all Excel pane approvals including a pending write, review and connected watch [cap:XL05]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "permissions",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/activity.test.ts",
+      "title": "P03 shows a local agent activity panel in both built panes and clears it on page closure [cap:XL05] [cap:XL06]",
+      "digest": "b98157adc1c953013bde665bc553cb20cd223ea7ce64c85599d1fea14bb1776c",
+      "covers": [
+        "behavior",
+        "editor",
+        "browser",
+        "permissions"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 5,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Pending Excel write and read, chart, group and binding approvals retired together. Independent pane remained active. Withheld results on revocation from the activity listener. Disconnected Vite-built Chromium activity panel cleared on pagehide.",
+    "Local Chrome preview includes East and 30 with General format. Excludes West, private field and source formula. No publish request.",
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
+  ],
+  "limitations": [
+    "Disconnected local preview only. No authenticated transport or remote transaction. Activity and revocation exercised with local host approvals."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Coordinate the live destination lease and conditional group commit with Platform and Charts.",
+  "redProof": {
+    "id": "XL05",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+    "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "expected": "not to contain",
+    "fixture": "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "9dee651e2565c5ea2ca9a342f7f771037632c348",
+      "assertion": "AssertionError: expected host_unavailable after withdrawal during result notification."
+    },
+    {
+      "commit": "aa37dca4c48fb24e5deb00687c1ba907ae6d3c3a",
+      "assertion": "AssertionError: expected undefined to be defined for the pane agent control. No activity panel in Chromium."
+    },
+    {
+      "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+      "assertion": "Expected a publication preview action. Found none."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
+  }
+}

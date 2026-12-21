@@ -1,0 +1,11 @@
+{
+  "id": "BO-46",
+  "kind": "red",
+  "build": "cf77d554372784dbc76094ab5869c6c94b880804",
+  "run": "pnpm exec vitest run packages/board/src/layout/interrupted.test.ts --maxWorkers=1",
+  "fixture": "F03 refuses a JPEG interrupted after its matching frame header [cap:BO-46]",
+  "expected": "expected { …(4) } to match object { refused: 'invalid' }",
+  "actual": "AssertionError: expected { …(4) } to match object { refused: 'invalid' }",
+  "file": "packages/board/src/layout/interrupted.test.ts",
+  "title": "F03 refuses a JPEG interrupted after its matching frame header [cap:BO-46]"
+}

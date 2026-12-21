@@ -1,0 +1,11 @@
+{
+  "id": "FN-FINV",
+  "kind": "red",
+  "build": "626903c5d7ce8258439e3fbb106120f6babd9a58",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/f-quantiles.test.ts packages/checks/src/server/fquantile-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares FINV with independent variance ratio quantiles [cap:FN-FINV]",
+  "expected": "FINV(0.25,2,2): expected null to be type of 'number'",
+  "actual": "AssertionError: FINV(0.25,2,2): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+  "title": "N05 compares FINV with independent variance ratio quantiles [cap:FN-FINV]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-16",
+  "kind": "red",
+  "build": "b0023a3bdb7028a6b08312c9f4c5f1896204d23a",
+  "run": ".local/evidence/D1-edits-red.log",
+  "fixture": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]",
+  "expected": "expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]",
+  "actual": "AssertionError: expected [ { place: 'k_00000001', …(2) }, …(3) ] to match object [ { depth: 1 }, …(3) ]",
+  "file": "packages/doc/src/read/outline-identity.test.ts",
+  "title": "W02 keeps the nearest parent ID with a skipped heading level across page limits, movement and undo [cap:DO-16]"
+}

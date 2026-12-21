@@ -1,0 +1,11 @@
+{
+  "id": "BO-29",
+  "kind": "red",
+  "build": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+  "run": "pnpm exec vitest run packages/board/src/file/history.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens a restored hierarchy with exact port references and separate retained head [cap:BO-29]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/file/history.test.ts",
+  "title": "A02 reopens a restored hierarchy with exact port references and separate retained head [cap:BO-29]"
+}

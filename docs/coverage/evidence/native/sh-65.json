@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "build": "4875c9a99082660111f9390c907872967d489b55",
+  "kind": "native",
+  "run": "moved-note",
+  "fixture": "moved-note",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "provider": "Local SDK workbook saved by Excel",
+  "scope": "Excel retained the plain note on the moved empty cell. The SDK reopened it at B3.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases.json",
+  "digest": "d3b4a3107e5f6aadbeb56c205246b02e902986f3370a9267aae7ed456e573c61"
+}

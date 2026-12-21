@@ -82,7 +82,7 @@ describe('the nightly run', () => {
     const failed: Done = { step: step(''), state: 'FAILED', minutes: 1, why: 'x failed', measures: [] }, slower = worse([night(20, 1200)], night(40, 1200)), tried = { noticed: false, damage: { file: 'packages/sheet/src/a.ts', line: 4, from: 0, to: 1, was: '<', now: '<=' } }
     const reports = reportsOf('2026-12-19', [failed], slower, [tried])
     expect(reports.map((report) => readReport(JSON.stringify(report)).sender)).toEqual(['nightly run', 'nightly run', 'nightly run'])
-    expect(inShort({ day: '2026-12-19', commit: 'abcdefabcdef', unsaved: 0 }, [failed], slower, [tried], ['r.json'])).toMatch(/FAILED[\s\S]*packages\/sheet\/src\/a\.ts:4[\s\S]*20 ms, now 40 ms[\s\S]*pnpm repair r\.json/)
+    expect(inShort({ day: '2026-12-19', commit: 'abcdefabcdef', unsaved: 0 }, [failed], slower, [tried], ['r.json'])).toMatch(/FAILED[\s\S]*packages\/sheet\/src\/a\.ts:4[\s\S]*20 ms, now 40 ms[\s\S]*bun run repair r\.json/)
   })
 })
 
@@ -91,9 +91,9 @@ describe('damage done on purpose', () => {
   beforeAll(async () => { small = await SmallRepository.make(); place = await freshCopy({ repository: small.folder, commit: 'HEAD' }) }, 60_000)
   afterAll(async () => { await removeCopy(place); await small.remove() })
 
-  it('M07 changes operators, numbers, true and false, and refusals, and no type', () => {
+  it('M07 changes operators, numbers, true and false, and refusals, and no type', async () => {
     const text = "const a = (n: 3): boolean => n < 2_000 && true\nconst b = refuse('invalid', 'No')\n"
-    expect(damagesIn('packages/x/src/a.ts', text).map((d) => [d.was, d.now])).toEqual([['&&', '||'], ['<', '<='], ['2_000', '2001'], ['true', 'false'], ["refuse('invalid', 'No')", 'undefined']])
+    expect((await damagesIn('packages/x/src/a.ts', text)).map((d) => [d.was, d.now])).toEqual([['&&', '||'], ['<', '<='], ['2_000', '2001'], ['true', 'false'], ["refuse('invalid', 'No')", 'undefined']])
   })
   it('M07 picks other places on another night, and none twice', () => {
     const nights = [20261219, 20261220, 20261221].map((seed) => someOf(Array.from({ length: 100 }, (_, i) => i), 20, seed))

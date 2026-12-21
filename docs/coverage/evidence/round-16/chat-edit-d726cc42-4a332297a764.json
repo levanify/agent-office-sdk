@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "d726cc42e37721f09f5d90070ae16c3683daaee7",
+  "file": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+  "title": "U03 edits a reversed mixed range in reading order and undoes by request [cap:CHAT-EDIT]",
+  "actual": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'file', 'text' ]",
+  "expected": "expected [ 'request', 'error' ] to deeply equal [ 'request', 'file', 'text' ]",
+  "fixture": "U03 edits a reversed mixed range in reading order and undoes by request [cap:CHAT-EDIT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/CHAT-EDIT.json#/additionalFailures/3"
+}

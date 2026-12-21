@@ -1,0 +1,11 @@
+{
+  "id": "FN-SLOPE",
+  "kind": "red",
+  "build": "b6a73cdb7e8be0197ecca33603cd161b717701b8",
+  "file": "packages/sheet/src/calculator/fit-rescaling.test.ts",
+  "title": "N05 restores the finite ratio of two very large scales [cap:FN-SLOPE]",
+  "actual": "AssertionError: SLOPE: expected '#NUM!' to be close to 1.4835164835164836, received difference is NaN, but expected 5e-14",
+  "expected": "SLOPE: expected '#NUM!' to be close to 1.4835164835164836, received difference is NaN, but expected 5e-14",
+  "fixture": "N05 restores the finite ratio of two very large scales [cap:FN-SLOPE]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-SLOPE.json#/redAlternatives/1"
+}

@@ -12,6 +12,6 @@ export const draft = defineTable('draft', {
   put: { run: sql`update draft set state = ${given('state')}, touched_at = now(), handed_by = case when ${given('state')} = 'review' then handed_by end, handed_at = case when ${given('state')} = 'review' then handed_at end where id = ${given('id')}` },
   handOver: { run: sql`update draft set handed_by = me(), handed_at = now(), touched_at = now() where id = ${given('id')} and state = 'review'` },
   takeBack: { run: sql`update draft set handed_by = null, handed_at = null where id = ${given('id')}` },
-  allow: { run: sql`update draft set allowed = ${given('allowed')}::jsonb where id = ${given('id')}` },
+  allow: { run: sql`update draft set allowed = ${given('allowed')}::text::jsonb where id = ${given('id')}` },
   closeOld: { run: sql`update draft set state = 'closed', handed_by = null, handed_at = null where state in ('private', 'review') and touched_at < now() - interval '30 days'` },
 })

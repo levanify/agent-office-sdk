@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "80e032c0178479dcc25d79303fb518dd85bafb2c",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-folder-refusals.test.ts",
+  "fixture": "packages/checks/src/server/bun-folder-refusals.test.ts",
+  "expected": "Received: 500",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 400\nReceived: 500",
+  "file": "packages/checks/src/server/bun-folder-refusals.test.ts",
+  "title": "C02 returns an invalid folder refusal for a slash or duplicate name without a server error or a change [cap:WORK-H4]"
+}

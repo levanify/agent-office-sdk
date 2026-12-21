@@ -1,0 +1,9 @@
+{
+  "name": "@office/table",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/public.ts" },
+  "dependencies": { "@office/core": "workspace:*", "@office/draw": "workspace:*", "@office/ooxml": "workspace:*", "zod": "4.6.7" }
+}

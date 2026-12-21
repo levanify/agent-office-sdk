@@ -1,0 +1,11 @@
+{
+  "id": "TC05",
+  "kind": "red",
+  "build": "b0815eaff60a4834547875b9d18f6baa6239b2da",
+  "run": ".local/evidence/TC05-replay-red.log",
+  "fixture": "H09 recalculates an exported opening without regenerating the bridge [cap:TC05]",
+  "expected": "expected { kind: 'number', number: +0 } to deeply equal { kind: 'number', number: 100 }",
+  "actual": "AssertionError: expected { kind: 'number', number: +0 } to deeply equal { kind: 'number', number: 100 }",
+  "file": "packages/checks/src/charts/bridge-anchor.test.ts",
+  "title": "H09 recalculates an exported opening without regenerating the bridge [cap:TC05]"
+}

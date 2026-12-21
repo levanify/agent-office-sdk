@@ -1,0 +1,194 @@
+{
+  "id": "FN-Z_TEST",
+  "specification": "docs/coordination/units/sheets/FN-Z_TEST.md",
+  "specificationDigest": "37047dbf1cf11e5103c61cff65f14a4187657eb46ae67eecc82f1b92c89f131b",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/normal-functions.ts",
+      "digest": "8720eae707e555f874460a79bdbdb242addad47ab36749d990148c42064aeab7"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/z-test.ts",
+      "digest": "af50c48cde46a11e05d8c9743e8d5db935e468d82d7d6fd3425951e74f2eadad"
+    },
+    {
+      "path": "packages/sheet/src/values/compensated-sum.ts",
+      "digest": "0c1289f8683130a3a6957bb29f1506dd932f467d29f00b487b952011ce99499e"
+    },
+    {
+      "path": "packages/sheet/src/values/moments.ts",
+      "digest": "6134c0ce1584217335c94d5511390550157aa3ff76de7f9fe86530536dc78d09"
+    },
+    {
+      "path": "packages/sheet/src/values/one-tailed.ts",
+      "digest": "92eb56a2500e72d425cdc25e8b536012968eaf678368982cbbf0f11d9bdedb88"
+    },
+    {
+      "path": "packages/sheet/src/calculator/zscore-examples.data.ts",
+      "digest": "e785361713957195f8c0d37f68bf56976de8a47570bcf873531807fe2f1f5306"
+    },
+    {
+      "path": "packages/sheet/src/values/sample-spread.ts",
+      "digest": "00d55c913c131a7d018318229f667d13f15e0859164c28736e868a049d453ab1"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/zscore-round-trip.test.ts",
+      "digest": "5357562073b3182c18dbf57324bce6e2414b5ad8a0cf3a0032925016fdf91c70",
+      "title": "N05 reopens supplied and estimated deviations from a separate XLSX copy [cap:FN-Z_TEST] [cap:FN-ZTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/zscore-round-trip.test.ts",
+      "digest": "5357562073b3182c18dbf57324bce6e2414b5ad8a0cf3a0032925016fdf91c70",
+      "title": "N05 T16 deduplicates concurrent hypothesis edits across clients [cap:FN-Z_TEST] [cap:FN-ZTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+      "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
+      "title": "N05 compares Z.TEST with normal tails from rational means [cap:FN-Z_TEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+      "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
+      "title": "N05 checks sample and sigma boundaries [cap:FN-Z_TEST] [cap:FN-ZTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+      "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
+      "title": "N12 updates one-tailed tests when hypotheses spill across a sparse sample [cap:FN-Z_TEST] [cap:FN-ZTEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/opposing-observations.test.ts",
+      "digest": "c5d646e472dd47ab73d3d13c9361c01f6780250e97341d2f7d770563a135a698",
+      "title": "N05 keeps the hypothesis when a pair of opposite observations cancels [cap:FN-Z_TEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "97bf8eb8c9aa6541f5b9e2c610960e411feeeec5",
+    "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+    "title": "N05 compares Z.TEST with normal tails from rational means [cap:FN-Z_TEST]",
+    "assertion": "AssertionError: Z.TEST({1,2,3},2): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/one-tailed-tests.test.ts packages/checks/src/server/zscore-round-trip.test.ts --maxWorkers=1",
+    "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
+    "log": ".local/evidence/zscore-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six initial failures at 97bf8eb8. All six passed on first implementation and again after correcting cancellation. Two subsequent failures at 6d0d58b7 both gave 0.5 after the tested mean was lost during subtraction. Both passed on the same command after separately summing the tested mean and observations.",
+    "877 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "22 independent vectors per spelling using exact rational means and variances, 100-digit Decimal scaling and Python erfc. Test the probability at ten and twenty standard errors without subtracting from one. Additional independent cases reduce opposite values to a zero sum before evaluating erfc.",
+    "XLSX reopens with _xlfn.Z.TEST and ZTEST. Both formulas update with a new hypothesis and replay through undo and redo. HTTP and MCP check capabilities, retries, isolation and undo on a separate import."
+  ],
+  "logs": [
+    ".local/evidence/zscore-red.log",
+    ".local/evidence/zscore-green.log",
+    ".local/evidence/zscore-regression.log",
+    ".local/evidence/zscore-lint.log",
+    ".local/evidence/zscore-types.log",
+    ".local/evidence/zscore-data.py",
+    ".local/evidence/zOpposing-red.log",
+    ".local/evidence/zOpposing-green.log",
+    ".local/evidence/zscore-final.log"
+  ],
+  "limitations": [
+    "Native comparison pending for supplied nonpositive and skipped sigma, singletons, near-zero probabilities and extreme sample data. Browser insertion pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "97bf8eb8c9aa6541f5b9e2c610960e411feeeec5",
+      "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+      "title": "N05 compares Z.TEST with normal tails from rational means [cap:FN-Z_TEST]",
+      "assertion": "AssertionError: Z.TEST({1,2,3},2): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/one-tailed-tests.test.ts packages/checks/src/server/zscore-round-trip.test.ts --maxWorkers=1",
+      "digest": "6f25a93a5c19ec8876ee2249b2badb911c6d130de18993ef0203afd81d575ae5",
+      "log": ".local/evidence/zscore-red.log"
+    },
+    {
+      "commit": "6d0d58b72e42bfafe75549668a3c861595f2cd9f",
+      "file": "packages/sheet/src/calculator/opposing-observations.test.ts",
+      "title": "N05 keeps the hypothesis when a pair of opposite observations cancels [cap:FN-Z_TEST]",
+      "digest": "c5d646e472dd47ab73d3d13c9361c01f6780250e97341d2f7d770563a135a698",
+      "assertion": "AssertionError: expected 0.5 to be close to 0.9213503964748574, received difference is 0.4213503964748574, but expected 5e-14",
+      "log": ".local/evidence/zOpposing-red.log",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/opposing-observations.test.ts --maxWorkers=1"
+    }
+  ],
+  "latestRegression": {
+    "tests": 877,
+    "logs": [
+      ".local/evidence/zscore-regression.log",
+      ".local/evidence/zscore-lint.log",
+      ".local/evidence/zscore-types.log"
+    ]
+  },
+  "implementationBuild": "10319f7303b474ecf96bab443849dae5f29ce050"
+}

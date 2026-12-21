@@ -1,0 +1,149 @@
+{
+  "id": "HOST-2215",
+  "specification": "docs/coordination/units/addins/HOST-2215.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
+    },
+    {
+      "path": "packages/office-addins/src/excel/shapes.ts",
+      "digest": "70c6149d1b920ebebbe181fb7246373e8929d9b31b2d0bf8d02c664690740a1f"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/projection.ts",
+      "digest": "6966a159054eb2111ad7b1be95ee76946ac75b00d8d4b4e862acd60c1688d8ac"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/managed.test.ts",
+      "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]",
+      "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
+      "covers": [
+        "behavior",
+        "persist",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H02 reopens a reordered shape group and refuses replaced or missing members before writing [cap:HOST-2215]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "isolation",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H02 refuses a foreign group member during staging and distinguishes unverified older adapters [cap:HOST-2215]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 protects an edited staged group while recovering the prior drawing [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H02 rejects non-string IDs shared by the created and enumerated marks before revealing a group [cap:HOST-2215]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/membership.test.ts",
+      "title": "H09 retains a prior group changed by a user during reveal and resumes retirement after repair [cap:HOST-2215] [cap:HOST-2228]",
+      "digest": "b7f538887fcad12f74f0019248317843f953f8a3ae51d9696547881cb6908d1a",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry",
+        "concurrency"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 6,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Mekko geometry with user image",
+    "Matching numeric IDs for a member or group are refused before staging. Fresh inspection found no completed chart.",
+    "Synthetic GroupShapeCollection reordered the same IDs, replaced a geometric member, duplicated and removed IDs, inserted foreign shapes, changed types and lost navigation. Reordered marks survived. Invalid membership blocked replacement. Legacy adapters with no child view report unverified membership.",
+    "Observed a prior group changed during reveal. The replacement remained visible while cleanup was refused. Removing the foreign mark allowed retirement to finish.",
+    "Fresh pane refused to delete a hidden staged group containing a foreign member. Recovery succeeded after the original identities were restored. Legacy outer-shape adapters cannot inspect membership."
+  ],
+  "limitations": [
+    "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
+    "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",
+  "redProof": {
+    "id": "HOST-2215",
+    "kind": "red",
+    "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "expected": "projections: [ 'image', 'group' ]",
+    "fixture": "Mekko geometry with user image",
+    "run": "managed-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+      "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "4ea0fe1f8bd733500feea92b746d85051fef9772",
+      "assertion": "AssertionError: expected { object: 'shape5', …(5) } to match object { refused: 'locked' }"
+    },
+    {
+      "commit": "6c51f974bc2d7a5d3656b7466ae4f5e9f05bee8a",
+      "assertion": "AssertionError: expected { object: 'shape5', …(4) } to match object { refused: 'changed_since' }"
+    }
+  ],
+  "red": {
+    "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 groups independent Mekko marks and preserves the model on reopen [cap:HOST-2215] [cap:HOST-2240]"
+  }
+}

@@ -28,11 +28,12 @@ const instructions: readonly string[] = [
   'For documents the title is inserted automatically. Use heading paragraphs to separate sections. For decks provide one short title and concise body per slide. Separate points with newlines.',
 ]
 
-function checkCharts(file: File): void {
+function checkFile(file: File): void {
+  if (file.title.trim() === '') throw new ChatFailure('Give each file a title.')
   if (file.type === 'spreadsheet' && 'chart' in file) {
     const [head, ...rows] = file.rows
     if (head === undefined || head.length < 2 || rows.length === 0 || head.some((cell) => typeof cell !== 'string' || cell.trim() === '') ||
-      (file.chart === 'pie' && head.length !== 2) || rows.some((row) => row.length !== head.length || row[0] === null || row.slice(1).some((v) => typeof v !== 'number' && !(typeof v === 'string' && v.startsWith('='))))) {
+      (file.chart === 'pie' && head.length !== 2) || rows.some((row) => row.length !== head.length || row[0] === null || (typeof row[0] === 'string' && row[0].trim() === '') || row.slice(1).some((v) => typeof v !== 'number' && !(typeof v === 'string' && v.startsWith('='))))) {
       throw new ChatFailure('The chart needs a header row, category labels and matching numeric columns.')
     }
   }
@@ -95,7 +96,7 @@ export function openAI(key: string): Responses {
 
 export async function planFrom(response: Response): Promise<Plan> {
   const plan = await outputOf(response, Plan)
-  for (const file of plan.files) checkCharts(file)
+  for (const file of plan.files) checkFile(file)
   return plan
 }
 export async function outputOf<T>(response: Response, schema: z.ZodType<T>): Promise<T> {

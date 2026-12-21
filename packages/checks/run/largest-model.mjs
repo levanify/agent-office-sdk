@@ -7,7 +7,7 @@ import { readWorkbook, saveSnapshot, sheet, writeWorkbook } from '@office/sheet'
 import { startCalculating } from '../../sheet/src/calculator/calculate.ts'
 import { columnLetters } from '../../sheet/src/model/address.ts'
 
-// node packages/checks/run/largest-model.mjs [how many models, the largest first]
+// bun --no-env-file --no-install packages/checks/run/largest-model.mjs [how many models, the largest first]
 // Opens, calculates, edits and saves the largest test models, and compares with the limits of docs/front-end.md and docs/build-units.md. It prints numbers only, and nothing from the models.
 // It counts the work of the one thread that calculates, not the time that passed, nor helpers beside it. On a busy computer a number over its limit is "not decided".
 const limits = { read: 1_000, calculate: 200, edit: 100, megabytes: 500 }

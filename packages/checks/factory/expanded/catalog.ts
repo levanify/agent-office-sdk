@@ -7,10 +7,13 @@ import { surface } from './assess.ts'
 
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(Object.entries({
-  'command-parents.json': 'a2e494a37565c3f75914d3de62a9e87fa7283ddaaa88bb97fe41e875705a2d74',
-  'case-history.json': '9e5cdfd42844e75a877ba0731ffd9c4d05d9fd9296238360d52cc8232731f6b7',
+  'test-inventory.json': '168485e7bc79fed678a2addaf802696252ea66cbf1f93ab1c624fe5447ca95a8',
+  'command-parents.json': 'e18548554a4cccf12fa78bc2601b5248ff640bf4b10b94bc3daa112794bd11c5',
+  'native-history.json': '92547cd7f7393e328a6f4b3dfd4b620018ad1184e06eee65fd88e3e0decd7589',
+  'first-failures.json': '0cb1d1a158a9344d8a0681b44dbfab24635584def80bbad1a715db658ef8287d',
+  'case-history.json': '82c852d3538b61c32a52765fd1bb80b72012fd3c181acea4145ef205d96365f6',
   'source-baseline.json': '88b1965b7d863629133ad922824570a9f42ab3bd68d86550ddda7c9a2638e9fc',
-  'specifications.json': '4a889f86a62aa7c6f40ba5f8462cceeafad6a3706069f07d7f4595f4b456c347',
+  'specifications.json': 'ec7ff1296d69f1d64b5bf6b805d089df8ed87a8adb5618422f45bfedb8868b99',
   'baseline.csv': '8ffe856c82a1163ed8a11946d77363cfac824c32b3b042b97ea8cea65b54dec5',
   'original-functions.txt': 'bbf4e8e36c4f45c0de8c93cac387b42dc5648f1ee757f9373b89f479a315de25',
   'expanded-plan.md': 'd0a9ac02cf41e50a3a0bccfe2e54ee713169bb9f06c96cfe000bca4a13a7ba6a',
@@ -27,7 +30,11 @@ const identity = z.string().regex(/^[A-Z][A-Z0-9_-]+$/)
 export const specification = z.strictObject({
   id: identity, parents: z.array(identity), family: z.enum(['Benchmark', 'Additional', 'Extension', 'Shared', 'Work', 'Formula', 'Plot', 'Chart', 'Chat', 'Lifecycle', 'Command', 'Route', 'Office', 'Reliability']),
   operation: words, purpose: words, inputs: words, outputs: words, acceptance: words, route: z.enum(['edit', 'fetch', 'job', 'session', 'governed']), lines: z.array(z.int().positive()),
-})
+}).refine((entry) => {
+  if (entry.family !== 'Route') return true
+  if (entry.id === 'ROUTE-ALL') return entry.route === 'fetch'
+  return entry.id === 'ROUTE-' + entry.route.toUpperCase()
+}, 'Use the policy matching the operation in the route contract')
 const policies = {
   edit: 'Resolve stable targets on the read revision. Apply atomically with an inverse. Refuse stale dependencies, retry once per change ID and verify redo after reconnect.',
   fetch: 'Read a single authorized revision through the last page. Preserve ordering and revision, refuse invalid cursors and never modify history.',
@@ -55,7 +62,7 @@ export async function scopeAt(repository: string) {
     operations.add(entry.operation)
     for (const line of entry.lines) if ((lines[line - 1]?.trim() ?? '') === '') throw new Error(entry.id + ' bad plan reference ' + String(line))
     const required = surface.options.filter((name) => {
-      if (name === 'undo' || name === 'redo') return entry.route !== 'fetch'
+      if (name === 'undo' || name === 'redo') return entry.route !== 'fetch' || entry.family === 'Route'
       if (name === 'native') return !['Reliability', 'Route'].includes(entry.family)
       return true
     })

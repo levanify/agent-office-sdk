@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "87b2519355943cf102688263ba1ad0b11190639b",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/access/bounded-worker.test.ts",
+  "fixture": "packages/checks/src/access/bounded-worker.ts",
+  "expected": "Received: -1",
+  "actual": "AssertionError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived: -1",
+  "file": "packages/checks/src/access/bounded-worker.test.ts",
+  "title": "V11 reuses an isolated process without passing the server environment to the file worker [cap:WORK-H1]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "BO-23",
+  "kind": "red",
+  "build": "47ab66d854d3dff96b97e4b35d5616797bcbd3ee",
+  "run": "pnpm exec vitest run packages/board/src/read/sheet.test.ts --maxWorkers=1",
+  "fixture": "A01 maps a nested clipped frame to child cells across undo, redo and reopen [cap:BO-23]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/read/sheet.test.ts",
+  "title": "A01 maps a nested clipped frame to child cells across undo, redo and reopen [cap:BO-23]"
+}

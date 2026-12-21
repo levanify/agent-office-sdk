@@ -1,0 +1,11 @@
+{
+  "id": "DO-04",
+  "kind": "red",
+  "build": "bc757ae057f13b78311a310db954878f0d832f53",
+  "run": ".local/evidence/DO-04-red.log",
+  "fixture": "W04 separates space after the last paragraph on one page from space before the next [cap:DO-04]",
+  "expected": "expected [ [ 20, 40 ], [ 44, 64 ] ] to deeply equal [ [ 20, 40 ], [ 26, 46 ] ]",
+  "actual": "AssertionError: expected [ [ 20, 40 ], [ 44, 64 ] ] to deeply equal [ [ 20, 40 ], [ 26, 46 ] ]",
+  "file": "packages/doc/src/layout/paragraph-spacing.test.ts",
+  "title": "W04 separates space after the last paragraph on one page from space before the next [cap:DO-04]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-10",
+  "kind": "red",
+  "build": "a2ca832b93e264f00fbe256ca52fc88dd4075674",
+  "run": ".local/evidence/DO-10-red.log",
+  "fixture": "W01 preserves literal tabs, blank lines and an escaped quote across language and theme changes [cap:DO-10]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+  "file": "packages/doc/src/editor/code-sample.test.ts",
+  "title": "W01 preserves literal tabs, blank lines and an escaped quote across language and theme changes [cap:DO-10]"
+}

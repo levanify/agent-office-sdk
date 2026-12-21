@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "0cd3563322988457c0b4502ec7f825b36b70cc8e",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-executable.test.ts",
+  "fixture": "packages/checks/src/server/bun-executable.test.ts",
+  "expected": "Received: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 0\nReceived: 1",
+  "file": "packages/checks/src/server/bun-executable.test.ts",
+  "title": "V01 compiles a server that finds its installed SDK and can create a real spreadsheet without a runtime in PATH [cap:WORK-H4]"
+}

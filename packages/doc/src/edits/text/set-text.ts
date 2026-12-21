@@ -1,6 +1,7 @@
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import { linksReplaced } from '../../model/cited-again.ts'
+import { CodeSample, codeParagraph } from '../../model/code-sample.ts'
 import { runsFor } from '../../model/content-blocks.ts'
 import { RunInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
@@ -17,12 +18,17 @@ import { asSteps } from '../undo/put-back.ts'
 export const setText = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setText',
   says: 'Replaces the text of a paragraph, a table cell or a footnote, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. Set tracked to true to suggest a plain text change for review. Runs can carry their own look, or a linked number',
-  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000)]), part: TextPart.optional(), tracked: z.boolean().optional().describe('Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it'), linksMayGo: z.boolean().optional() }),
+  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000), CodeSample]), part: TextPart.optional(), tracked: z.boolean().optional().describe('Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it'), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at)
     if (isRefusal(place)) return place
     const stretch = stretchAt(place, input.part), making = new Making(doc, context, doc.storyOf(place.id)?.path)
     if (isRefusal(stretch)) return stretch
+    if (typeof input.text !== 'string' && 'source' in input.text) {
+      if (input.part !== undefined || input.tracked === true) return refuse('invalid', 'Format a whole source sample outside tracked edits')
+      const changed = codeParagraph(doc, place, input.text, making.theme)
+      return isRefusal(changed) ? changed : making.steps(stepsBetween(doc, place.paragraphs, [changed]))
+    }
     const plain = typeof input.text === 'string' ? cleanText(input.text) : ''
     if (input.tracked === true) {
       const [part, more] = spreadOver(doc, place.paragraphs, stretch), p = place.paragraphs[part?.index ?? 0]

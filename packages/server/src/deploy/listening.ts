@@ -1,46 +1,94 @@
-import { createServer } from 'node:http'
-import { getRequestListener } from '@hono/node-server'
 import type { Hono } from 'hono'
-import { WebSocketServer, type WebSocket } from 'ws'
 import { limits } from '../access/limits.data.ts'
 import { nowEvery, type Connection } from '../live/connection.ts'
 import type { Rooms } from '../live/rooms.ts'
-import { every } from './lifetime.ts'
+import { after, every } from './lifetime.ts'
 
 const mostUnanswered = 3
 interface Open { readonly connection: Connection; readonly unanswered: number; readonly at: number }
+type Line = Bun.ServerWebSocket<string>
 export interface Listening { readonly port: number; readonly close: () => Promise<void> }
 export interface Where { readonly port: number; readonly host?: string; readonly addressHeader?: string | undefined }
 
-export async function listenOn(app: Hono, rooms: Rooms, isKnown: (origin: string) => boolean, { port, host = '127.0.0.1', addressHeader }: Where): Promise<Listening> {
-  const answer = getRequestListener(app.fetch), server = createServer({ requestTimeout: limits.seconds.forOneRequest * 1_000, headersTimeout: limits.seconds.forTheHeaders * 1_000, keepAliveTimeout: limits.seconds.betweenRequests * 1_000, maxHeaderSize: 32 * 1024 }, (incoming, outgoing) => { answer(incoming, outgoing).catch((error: unknown) => { const { report } = rooms.world; report(error) }) }), sockets = new WebSocketServer({ noServer: true, maxPayload: limits.bytes.message }), open = new Map<WebSocket, Open>()
-  server.on('upgrade', (request, socket, head) => {
-    const { origin } = request.headers, said = addressHeader === undefined ? undefined : request.headers[addressHeader.toLowerCase()], from = typeof said === 'string' ? said.split(',').at(-1)?.trim() ?? '' : request.socket.remoteAddress ?? ''
-    if (request.url?.split('?')[0] !== '/live' || (origin !== undefined && !isKnown(origin)) || open.size >= limits.atOnce.lines || rooms.silentFrom(from) >= limits.atOnce.silentLinesFromOneAddress) { socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return }
-    sockets.handleUpgrade(request, socket, head, (line) => {
-      const connection = rooms.connect({ send: (text) => { if (line.readyState === 1) line.send(text) }, close: () => { line.close() } }, from)
-      const heard = (): void => { open.set(line, { connection, unanswered: 0, at: rooms.now }) }
-      heard()
-      line.on('pong', heard)
-      line.on('message', (data, isBinary) => { if (isBinary) connection.end(); else connection.said(data.toString('utf8')) })
-      line.on('close', () => { open.delete(line); connection.end() })
-      line.on('error', (error) => { const { report } = rooms.world; report(error) })
-    })
+function headerBytes(request: Request): number {
+  let bytes = Buffer.byteLength(request.url)
+  for (const [name, value] of request.headers) bytes += Buffer.byteLength(name) + Buffer.byteLength(value) + 4
+  return bytes
+}
+
+async function handle(app: Hono, request: Request, server: Bun.Server<string>, peerAddress: string): Promise<Response> {
+  const bindings = { peerAddress, pendingRequests: server.pendingRequests, pendingWebSockets: server.pendingWebSockets }
+  if (request.body === null) {
+    server.timeout(request, limits.seconds.betweenRequests)
+    return app.fetch(request, bindings)
+  }
+  server.timeout(request, 0)
+  const deadline = new AbortController()
+  const stop = after(limits.seconds.forOneRequest * 1_000, () => { deadline.abort() })
+  try {
+    const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>(), { signal: deadline.signal })
+    return await app.fetch(new Request(request, { method: request.method, body }), bindings)
+  } finally {
+    stop()
+    server.timeout(request, limits.seconds.betweenRequests)
+  }
+}
+
+export function listenOn(app: Hono, rooms: Rooms, isKnown: (origin: string) => boolean, { port, host = '127.0.0.1', addressHeader }: Where): Listening {
+  const open = new Map<Line, Open>()
+  const server = Bun.serve<string>({
+    hostname: host, port, development: false, reusePort: false,
+    idleTimeout: limits.seconds.forTheHeaders, maxRequestBodySize: limits.bytes.upload,
+    fetch(request, current) {
+      if (headerBytes(request) > 32 * 1024) return new Response(null, { status: 431 })
+      const peer = current.requestIP(request)?.address ?? ''
+      if (!request.headers.has('upgrade')) return handle(app, request, current, peer)
+      const origin = request.headers.get('origin')
+      const forwarded = addressHeader === undefined ? undefined : request.headers.get(addressHeader)?.split(',').at(-1)?.trim()
+      const from = forwarded === undefined || forwarded === '' ? peer : forwarded
+      if (request.method !== 'GET' || request.headers.get('upgrade')?.toLowerCase() !== 'websocket' ||
+        new URL(request.url).pathname !== '/live' || (origin !== null && !isKnown(origin)) ||
+        open.size >= limits.atOnce.lines || rooms.silentFrom(from) >= limits.atOnce.silentLinesFromOneAddress) return new Response(null, { status: 403 })
+      if (!current.upgrade(request, { data: from })) return new Response(null, { status: 400 })
+      return undefined
+    },
+    error(error) {
+      rooms.world.report(error)
+      return new Response(null, { status: 500 })
+    },
+    websocket: {
+      maxPayloadLength: limits.bytes.message, idleTimeout: 0, sendPings: false,
+      open(line) {
+        const connection = rooms.connect({ send: (text) => { if (line.readyState === 1) line.sendText(text) }, close: () => { line.close() } }, line.data)
+        open.set(line, { connection, unanswered: 0, at: rooms.now })
+      },
+      pong(line) {
+        const state = open.get(line)
+        if (state !== undefined) open.set(line, { connection: state.connection, unanswered: 0, at: rooms.now })
+      },
+      message(line, message) {
+        const state = open.get(line)
+        if (typeof message === 'string') state?.connection.said(message)
+        else state?.connection.end()
+      },
+      close(line) {
+        const state = open.get(line)
+        open.delete(line)
+        state?.connection.end()
+      },
+    },
   })
   const stop = every(nowEvery, () => {
     for (const [line, { connection, unanswered, at }] of open) {
       if (unanswered >= mostUnanswered) { connection.end(at); line.terminate() } else { open.set(line, { connection, unanswered: unanswered + 1, at }); line.ping() }
     }
   })
-  await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(port, host, () => { server.off('error', reject); resolve() }) })
-  const at = server.address()
   return {
-    port: typeof at === 'object' && at !== null ? at.port : port,
+    port: server.port ?? port,
     close: async () => {
       stop()
       for (const line of open.keys()) line.terminate()
-      sockets.close()
-      await new Promise<void>((done) => { server.close(() => { done() }); server.closeAllConnections() })
+      await server.stop(true)
     },
   }
 }

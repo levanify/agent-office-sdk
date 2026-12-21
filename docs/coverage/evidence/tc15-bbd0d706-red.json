@@ -1,0 +1,11 @@
+{
+  "id": "TC15",
+  "kind": "red",
+  "build": "bbd0d706bba7f3640e5441906504c41dbb26b34d",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/charts/imported-numbers.test.ts",
+  "fixture": "packages/checks/src/charts/imported-numbers.test.ts",
+  "expected": "Expected: 7\nReceived: 6",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 7\nReceived: 6",
+  "file": "packages/checks/src/charts/imported-numbers.test.ts",
+  "title": "D08 respects the imported slide root number when adding a grouped timeline [cap:TC15]"
+}

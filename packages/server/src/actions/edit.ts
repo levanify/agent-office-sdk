@@ -18,7 +18,7 @@ import { editFolders } from './folder-edits.ts'
 import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
-interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
+interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly exactRevision?: boolean | undefined; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
 
 export const authorOf = (call: Call): Author => ({ via: call.via, connection: call.connection, request: call.request, changeId: call.changeId })
 const isOwn = (call: Call, change: Change): boolean => change.requestId === call.request && change.via === call.via
@@ -68,6 +68,7 @@ async function alsoChanged(work: Work, call: Call, all: ReliedOn, narrow: Relied
 export const edit = (): Carried => carry(actions.edit, {
   wants: (input: Input) => (input.id.startsWith('a_') ? [{ artifact: input.id, branch: 'main', how: input.draft === undefined ? 'save' as const : 'source' as const }] : []),
   run: async (work, call, input) => {
+    if (input.exactRevision && (input.draft !== undefined || input.id.startsWith('w_') || input.id.startsWith('f_'))) return refuse('unsupported', 'Use exactRevision only for main file contents')
     const basis = { request: call.request, seen: input.seen, reliedOn: input.reliedOn }, asRead = async (): Promise<ReliedOn | Refusal> => {
       const its = await call.desk.looks.relied(work, basis)
       return isRefusal(its) ? its : await call.desk.looks.stillFits(work, its, call.request) ?? its
@@ -79,6 +80,8 @@ export const edit = (): Carried => carry(actions.edit, {
     if (no !== undefined || role === undefined) return no ?? notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin. Use restore to bring it back')
     const [only] = input.edits, renames = input.edits.some((e) => e.edit === 'rename')
+    if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
+    if (input.exactRevision && input.baseRevision !== held.revision) return refuse('changed_since', 'Read the current file before applying this edit')
     if (renames && opened.draft !== undefined) return refuse('unsupported', 'A draft has no name of its own. Leave "draft" out to rename the file itself')
     if (renames) {
       if (only === undefined || input.edits.length > 1) return refuse('invalid', 'Send rename alone, without other edits')

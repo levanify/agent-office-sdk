@@ -1,0 +1,11 @@
+{
+  "id": "FN-PERCENTRANK",
+  "kind": "red",
+  "build": "998331c9761bc4c9d1f275fbf8fb4e3fc4dc58ce",
+  "file": "packages/sheet/src/calculator/rank-empty.test.ts",
+  "title": "N05 distinguishes legacy and modern percent ranks on empty ranges [cap:FN-PERCENTRANK] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC]",
+  "actual": "AssertionError: expected [ '#NUM!', '#NUM!', '#NUM!' ] to deeply equal [ '#N/A', '#NUM!', '#NUM!' ]",
+  "expected": "expected [ '#NUM!', '#NUM!', '#NUM!' ] to deeply equal [ '#N/A', '#NUM!', '#NUM!' ]",
+  "fixture": "N05 distinguishes legacy and modern percent ranks on empty ranges [cap:FN-PERCENTRANK] [cap:FN-PERCENTRANK_INC] [cap:FN-PERCENTRANK_EXC]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-PERCENTRANK.json#/redAlternatives/1"
+}

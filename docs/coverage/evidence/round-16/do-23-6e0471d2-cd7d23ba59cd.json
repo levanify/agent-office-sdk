@@ -1,0 +1,11 @@
+{
+  "id": "DO-23",
+  "kind": "red",
+  "build": "6e0471d2e94a53f11477657d60b1cf8d5777a586",
+  "file": "packages/doc/src/editor/view-reopen.test.ts",
+  "title": "W08 never displays the previous file in an unfinished continuous region when the editor reopens [cap:DO-23]",
+  "actual": "AssertionError: expected 'Earlier56Earlier57Earlier58Earlier59E…' not to contain 'Earlier'",
+  "expected": "expected 'Earlier56Earlier57Earlier58Earlier59E…' not to contain 'Earlier'",
+  "fixture": "W08 never displays the previous file in an unfinished continuous region when the editor reopens [cap:DO-23]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-23.json#/originalFailures/2"
+}

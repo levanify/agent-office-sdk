@@ -1,0 +1,11 @@
+{
+  "id": "PD-02",
+  "kind": "red",
+  "build": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "run": ".local/evidence/preflight-pdf-red.log",
+  "fixture": "L09 caches a preview fitted to the physical crop without reapplying UserUnit [cap:PD-02]",
+  "expected": "expected Refused{ refused: 'unsupported', …(3) } to match object { …(2) }",
+  "actual": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { …(2) }",
+  "file": "packages/pdf/src/file/physical-preview.test.ts",
+  "title": "L09 caches a preview fitted to the physical crop without reapplying UserUnit [cap:PD-02]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "834ce5c5b4f1cb200c191e4d3fd3e955a6e8ddd0",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/consumer-archives.test.ts",
+  "fixture": "packages/checks/src/server/consumer-archives.test.ts",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"file:archives/office-core-0.1.0.tgz\"\nReceived: undefined",
+  "file": "packages/checks/src/server/consumer-archives.test.ts",
+  "title": "C09 resolves indirect SDK archives from the guide in a standalone Bun project [cap:WORK-H4]"
+}

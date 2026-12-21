@@ -1,0 +1,11 @@
+{
+  "id": "BO-39",
+  "kind": "red",
+  "build": "241a957758a2528024d350495fb7073f0eac660a",
+  "run": "pnpm exec vitest run packages/board/src/layout/presentation.test.ts --maxWorkers=1",
+  "fixture": "A06 invalidates prior presenter control and leaves private notes out of the audience [cap:BO-39]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/layout/presentation.test.ts",
+  "title": "A06 invalidates prior presenter control and leaves private notes out of the audience [cap:BO-39]"
+}

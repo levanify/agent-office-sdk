@@ -1,0 +1,11 @@
+{
+  "id": "RT-59",
+  "kind": "red",
+  "build": "114fe8f86b9a3beb69c42bd8134080b78cbf8655",
+  "file": "packages/table/src/read/workflow.test.ts",
+  "title": "A03 selects only one true, false or unknown path and keeps null distinct from false [cap:RT-59]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A03 selects only one true, false or unknown path and keeps null distinct from false [cap:RT-59]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-59.json#/red/1"
+}

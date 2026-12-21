@@ -1,0 +1,11 @@
+{
+  "id": "BO-21",
+  "kind": "red",
+  "build": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
+  "file": "packages/table/src/read/cards.test.ts",
+  "title": "A06 rejects hidden filters, an incompatible measure and lost column access [cap:BO-21] [cap:BO-28]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 rejects hidden filters, an incompatible measure and lost column access [cap:BO-21] [cap:BO-28]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-21.json#/red/3"
+}

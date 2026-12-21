@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2218",
+  "kind": "red",
+  "build": "d4fb3585c0d9efea7784f12b86d42f44bf42e623",
+  "run": "reconcile-red",
+  "fixture": "L02 coalesces connected comparisons and detects missed role changes without disclosing data [cap:EXCEL-RECONCILE] [cap:HOST-2207] [cap:HOST-2218] [cap:HOST-2231] [cap:HOST-2232]",
+  "expected": "expected { readChoices: [ …(2) ], …(17) } to match object { canReconcile: true }",
+  "actual": "AssertionError: expected { readChoices: [ …(2) ], …(17) } to match object { canReconcile: true }",
+  "file": "packages/office-addins/src/excel/reconcile.test.ts",
+  "title": "L02 coalesces connected comparisons and detects missed role changes without disclosing data [cap:EXCEL-RECONCILE] [cap:HOST-2207] [cap:HOST-2218] [cap:HOST-2231] [cap:HOST-2232]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-16-EXT",
+  "kind": "red",
+  "build": "c200ca4d42fba5cefd1c36e5e090567893d5cdb8",
+  "run": "pnpm exec vitest run packages/table/src/read/calculations.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens the dependency order and typed linked values without materializing totals [cap:RT-15-EXT] [cap:RT-16-EXT] [cap:RT-17-EXT] [cap:RT-18]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/calculations.test.ts",
+  "title": "A02 reopens the dependency order and typed linked values without materializing totals [cap:RT-15-EXT] [cap:RT-16-EXT] [cap:RT-17-EXT] [cap:RT-18]"
+}

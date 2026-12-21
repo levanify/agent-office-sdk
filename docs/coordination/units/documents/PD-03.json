@@ -1,0 +1,203 @@
+{
+  "id": "PD-03",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-03.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/layout/navigation.ts",
+      "digest": "b1a667d767b6e5b788038fd06044ffa130185328a010feafc75deda8d99a2f11"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    },
+    {
+      "path": "packages/pdf/src/file/page-tree.ts",
+      "digest": "066b92aeed0e242cdcbfb20c0e4d3f8eb9803ed654037c23650fdbac49246cf2"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/physical-navigation.test.ts",
+      "title": "L09 maps raw destinations and pointer anchors through physical units and rotation [cap:PD-03]",
+      "digest": "37480680576bfc9f4ec976950eba28aca18d61dc03d5ff788f63c5b95fc1f54b",
+      "covers": [
+        "behavior",
+        "sdk",
+        "boundary"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/physical-page.cases.ts",
+          "digest": "9116dfd567014dcf36b3ee6ab5c01cd5df1c16936be8617c130f482e9da26a5b"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 holds a chosen PDF point under the pointer across zoom, rotation and navigation [cap:PD-03]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/open-pdf.test.ts",
+      "title": "L09 refuses invalid navigation before changing the current view [cap:PD-03]",
+      "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "sdk"
+      ]
+    }
+  ],
+  "redCommit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+  "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { frame: { x: 60, y: 10, …(2) }, …(1) }",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "8/8 PDF cases passed",
+    "Strict scoped TypeScript passed. 23 package registration lint failures pending main.",
+    "New immutable regression failed by assertion before the correction. Same file passed on the coordinated revision.",
+    "Package layer registration findings resolved on the merged revision. PDF lint and engine types passed."
+  ],
+  "artifacts": [
+    "For rotations 0,90,180,270 the nonzero crop mapped PDF point (40,30) to (30,60), (10,30), (150,10), (60,150). Zoom 0.5,2,4 kept it at (110,80) and inverse mapping restored (40,30).",
+    "Navigating to page 2 at zoom 2 returned bounds 400 by 200 without reading unsupported drawing commands.",
+    "UserUnit 2 and zoom 2 mapped (20,30) to (100,50), and inverse restored the PDF point."
+  ],
+  "limitations": [
+    "SDK geometry only. Interactive pan and zoom, HTTP, MCP, permissions and performance still open."
+  ],
+  "dependencies": [
+    "Main has registered PDF engine rules and tsconfig. Workspace lockfile and integrated checks remain with main. Platform owns host permission, transport and discovery.",
+    "Main to recognize the directly imported sibling physical-page.cases.ts in fixturesOf and bind its digest."
+  ],
+  "next": "Verify selected-point navigation through the integrated reader.",
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed.",
+            "previous": {
+              "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+              "result": "36/36 focused cases passed. Engine, browser and server types and focused lint passed.",
+              "previous": {
+                "build": "bf4bbe147b60662974542b99298023f4bc5e0bd3",
+                "result": "32/32 focused cases passed. Engine, browser and server types and focused lint passed.",
+                "previous": {
+                  "build": "7e3fa732238166deb8880e58b190e7e0d0d01b6e",
+                  "result": "27/27 focused cases passed. Engine, browser and server types and focused lint passed.",
+                  "previous": {
+                    "build": "02c50ab78d73f53ab26deec23d3db5036f0e13f3",
+                    "result": "48/48 focused cases across documents and PDF passed on this build, along with engine and server types and focused lint. Merged 3903849cc4a0335809029c5dec8dcf383d91d9c7. Main to coordinate lockfile and full gates.",
+                    "previous": {
+                      "build": "74cbf96e9cbd8c29885c2b5e509dabf3735d0e64",
+                      "updatedFiles": [
+                        {
+                          "file": "packages/pdf/src/public.ts",
+                          "digest": "0f096e4e49995b31672a0a0d08aa8b2fe0f36fede6d1c16a7e6df5da1509917c"
+                        },
+                        {
+                          "file": "packages/pdf/src/file/open-pdf.test.ts",
+                          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                        },
+                        {
+                          "file": "packages/pdf/src/file/open-pdf.test.ts",
+                          "digest": "026b4680d04104fa1835ff05b87ad686e3b707731ed74ec3c29b8e8c19bfb94f"
+                        }
+                      ],
+                      "result": "16 PDF and 23 document cases passed on the integrated revision. PDF lint and engine TypeScript passed. PDF layer and tsconfig registered by main. Workspace lockfile, live surfaces and full checks still pending.",
+                      "checkpoint": "3903849cc4a0335809029c5dec8dcf383d91d9c7"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "firstBuild": {
+    "build": "bd2cc472ac2cbb00167c3d30eebac53586eca8ae",
+    "sourceDigests": {
+      "packages/pdf/src/layout/navigation.ts": "5fb0046ad39895ab2b78427bd33a4225d1cd7f2b0c8f165795aebfa56d035dc2",
+      "packages/pdf/src/layout/render-page.ts": "4f2b330c071a208d18535335674b7f1ab34a85875f7557689c09457722ac8b6a",
+      "packages/pdf/src/public.ts": "0f9508378518723aa9f4fa2ef967cecf29f320cefc54a1742a633b1620054c56"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/open-pdf.test.ts": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648"
+    }
+  },
+  "originalRed": {
+    "redCommit": "aa15724992564e1ef7ffe6bc50cb813c45d03b5d",
+    "assertion": "2 failed because navigate was missing from the opened PDF. 6 reader cases passed.",
+    "tests": [
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 holds a chosen PDF point under the pointer across zoom, rotation and navigation [cap:PD-03]",
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648",
+        "covers": [
+          "behavior",
+          "regression",
+          "sdk",
+          "boundary"
+        ]
+      },
+      {
+        "file": "packages/pdf/src/file/open-pdf.test.ts",
+        "title": "L09 refuses invalid navigation before changing the current view [cap:PD-03]",
+        "digest": "abffdc75878937916113c39e72a85a67b75b48bea6188b92edfac2ddc8fed648",
+        "covers": [
+          "behavior",
+          "boundary",
+          "invalid",
+          "sdk"
+        ]
+      }
+    ]
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/physical-navigation.test.ts",
+    "title": "L09 maps raw destinations and pointer anchors through physical units and rotation [cap:PD-03]"
+  },
+  "redProof": {
+    "id": "PD-03",
+    "commit": "9cf7eb221734676f7ef5744ed4d388a11553f59e",
+    "file": "packages/pdf/src/file/physical-navigation.test.ts",
+    "title": "L09 maps raw destinations and pointer anchors through physical units and rotation [cap:PD-03]",
+    "assertion": "AssertionError: expected Refused{ refused: 'unsupported', …(3) } to match object { frame: { x: 60, y: 10, …(2) }, …(1) }",
+    "run": {
+      "log": ".local/evidence/preflight-pdf-red.log",
+      "digest": "8e5dda49dd0f15af045d2d8a43ff4afc54edfe0fc1a8a9fc141feffbcad42eae",
+      "started": "17:47:33",
+      "result": "5 failed (5)",
+      "files": [
+        "packages/pdf/src/file/literal-outline.test.ts",
+        "packages/pdf/src/file/physical-render.test.ts",
+        "packages/pdf/src/file/physical-preview.test.ts",
+        "packages/pdf/src/file/physical-navigation.test.ts",
+        "packages/pdf/src/file/physical-search.test.ts"
+      ]
+    }
+  }
+}

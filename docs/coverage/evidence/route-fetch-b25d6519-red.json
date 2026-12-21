@@ -1,0 +1,11 @@
+{
+  "id": "ROUTE-FETCH",
+  "kind": "red",
+  "build": "b25d65197f8bfe7749c5b291d79f1f5aeab0cb0e",
+  "run": "pnpm exec vitest run packages/server/src/actions/catalog-descriptions.test.ts --maxWorkers=1",
+  "fixture": "T20 keeps every description in a compact catalog with two delimiters per hint [cap:ROUTE-FETCH]",
+  "expected": "expected '{area:text/*Selection in points*/}' to be '{area:text‹Selection in points›}' // Object.is equality",
+  "actual": "AssertionError: expected '{area:text/*Selection in points*/}' to be '{area:text‹Selection in points›}' // Object.is equality",
+  "file": "packages/server/src/actions/catalog-descriptions.test.ts",
+  "title": "T20 keeps every description in a compact catalog with two delimiters per hint [cap:ROUTE-FETCH]"
+}

@@ -2,11 +2,10 @@ import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import './read-tsx.mjs'
 import { findRuns, listRuns } from '../src/long-runs/all-runs.ts'
 import { makeShorter, playChain } from '../src/long-runs/frame.ts'
 
-// node packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
+// bun --no-env-file --no-install packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
 // Plays chain after chain, each from its own seed, until the steps or the chains are done. A chain that fails is made shorter, and it says how to play the short one again.
 // `sheet`, `deck`, `doc`, `chart`, `merge`, `model` and `server` mean every run of that group. Without a run it lists them.
 // --night takes a day and begins at a seed of its own, 10,000 after that of the day before, so that each night plays new chains.
@@ -33,7 +32,7 @@ async function inside(run, length) {
 async function watch(name, run, length) {
   const told = { chains: 0, steps: 0, wrong: 0, last: seed - 1, worked: 0, spoke: Date.now() }, sums = {}, from = Date.now()
   const sofar = () => `${name}: ${told.chains} chains with ${told.steps} steps from seed ${seed} to ${told.last}, ${told.wrong} wrong${Object.entries(sums).map(([what, n]) => `, ${what} ${n}`).join('')}, ${Math.round((Date.now() - from) / 1_000)} s, ${Math.round(told.worked)} s of work. Go on with --seed ${told.last + 1}`
-  const command = (at) => [...process.execArgv, '--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), name, '--inside', '--seed', String(at), '--steps', String(steps - told.steps), '--chains', String(chains - (at - seed)), '--length', String(length), '--most', String(most - told.wrong), '--shorten-minutes', values['shorten-minutes'], ...(only === undefined ? [] : ['--only', values.only])]
+  const command = (at) => ['--no-env-file', '--no-install', fileURLToPath(import.meta.url), name, '--inside', '--seed', String(at), '--steps', String(steps - told.steps), '--chains', String(chains - (at - seed)), '--length', String(length), '--most', String(most - told.wrong), '--shorten-minutes', values['shorten-minutes'], ...(only === undefined ? [] : ['--only', values.only])]
   for (let at = seed, isOver = false; !isOver;) {
     const child = spawn(process.execPath, command(at), { stdio: ['ignore', 'pipe', 'inherit'] }), state = { now: at, hung: 0, timer: undefined }, ended = new Promise((go) => { child.on('close', go) }), stops = () => { child.kill('SIGKILL'); console.log(`Stopped. ${sofar()}`); process.exit(1) }
     const wait = (seconds) => { clearTimeout(state.timer); state.timer = setTimeout(() => { state.hung = seconds; child.kill('SIGKILL') }, seconds * 1_000) }
@@ -46,7 +45,7 @@ async function watch(name, run, length) {
       if (worked !== undefined) { told.worked += worked; continue }
       if (begins !== undefined) { state.now = begins; continue }
       if (shorter !== undefined) {
-        console.log(`  ${shorter.steps.length} steps are enough. Play them with: node packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong.split('\n').filter((part) => !shorter.said.includes(part)).join('\n').slice(0, 1_500)}\n`)
+        console.log(`  ${shorter.steps.length} steps are enough. Play them with: bun --no-env-file --no-install packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong.split('\n').filter((part) => !shorter.said.includes(part)).join('\n').slice(0, 1_500)}\n`)
         continue
       }
       told.chains++; told.steps += taken; told.last = played

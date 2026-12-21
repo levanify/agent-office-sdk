@@ -1,0 +1,11 @@
+{
+  "id": "FN-ISPMT",
+  "kind": "red",
+  "build": "7c0f06d6105775f7bfabd776b44d19d4d52e976f",
+  "run": "loan-red",
+  "fixture": "Independent workbook results for FN-ISPMT",
+  "expected": "[ -460.00000000000006, …(4) ] to deeply equal",
+  "actual": "AssertionError: expected [ -460.00000000000006, …(4) ] to deeply equal [ -460, -72, -110, -96, -23 ]",
+  "file": "packages/sheet/src/calculator/principal-interest.test.ts",
+  "title": "N05 preserves whole interest payments near the end of a loan [cap:FN-ISPMT]"
+}

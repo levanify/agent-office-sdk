@@ -48,14 +48,14 @@ export async function keepNight(repository: string, earlier: readonly Night[], t
 const inDamage = /^packages\/(core|ooxml|draw|sheet|deck|doc|server)\/src\/(?!editor\/).*\.ts$/, notInDamage = /\.(test|cases|data)\.ts$|\/public(\.docs)?\.ts$/
 export async function damagesSince(repository: string, since: string, commit: string): Promise<readonly Damage[]> {
   const changed = (await run('git', ['diff', '--name-only', '--diff-filter=AM', since, commit], { in: repository })).out.split('\n').filter((path) => inDamage.test(path) && !notInDamage.test(path)), found: Damage[] = []
-  for (const path of changed) found.push(...damagesIn(path, (await run('git', ['show', `${commit}:${path}`], { in: repository })).out))
+  for (const path of changed) found.push(...await damagesIn(path, (await run('git', ['show', `${commit}:${path}`], { in: repository })).out))
   return found
 }
 
 const fromRun = (day: string, did: string, expected: string, happened: string): Report => ({ id: idFrom(day, did), sender: 'nightly run', did, expected, happened, crashed: false, serious: null, file: null, fromOutside: false, lookedAt: true })
 export function reportsOf(day: string, done: readonly Done[], slower: readonly Worse[], unnoticed: readonly Tried[]): readonly Report[] {
   return [
-    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: node ${commandOn(day, step).join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
+    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: bun ${commandOn(day, step).join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
     ...(slower.length === 0 ? [] : [fromRun(day, 'Nightly measures compared with earlier nights', 'Nothing gets slower or larger', slower.slice(0, 20).map((w) => `${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`).join('\n').slice(0, 3_900))]),
     ...(unnoticed.length === 0 ? [] : [fromRun(day, 'Nightly damage done to the code on purpose', 'A case notices each damage', unnoticed.map(({ damage: d }) => `${d.file}:${d.line} with ${d.now} in place of ${d.was.slice(0, 80)}`).join('\n').slice(0, 3_900))]),
   ]
@@ -66,5 +66,5 @@ export function inShort(night: { readonly day: string; readonly commit: string; 
     ...done.map((d) => `| ${d.step.name} | ${d.state}${d.state === 'not run' ? `. ${d.why}` : ''} | ${d.minutes} |`), '',
     `Damage: ${tried.length} places were damaged, and ${unnoticed.length} of them were not noticed.`, ...unnoticed.map(({ damage: d }) => `- ${d.file}:${d.line}, \`${d.was.slice(0, 60)}\` became \`${d.now}\``), '',
     slower.length === 0 ? 'Nothing got slower or larger than on earlier nights.' : 'Slower or larger than before:', ...slower.map((w) => `- ${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`), '',
-    reports.length === 0 ? 'Nothing to repair.' : 'Reports to repair:', ...reports.map((path) => `- pnpm repair ${path}`), ''].join('\n')
+    reports.length === 0 ? 'Nothing to repair.' : 'Reports to repair:', ...reports.map((path) => `- bun run repair ${path}`), ''].join('\n')
 }

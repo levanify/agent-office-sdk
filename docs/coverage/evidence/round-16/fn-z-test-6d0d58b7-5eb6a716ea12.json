@@ -1,0 +1,11 @@
+{
+  "id": "FN-Z_TEST",
+  "kind": "red",
+  "build": "6d0d58b72e42bfafe75549668a3c861595f2cd9f",
+  "file": "packages/sheet/src/calculator/opposing-observations.test.ts",
+  "title": "N05 keeps the hypothesis when a pair of opposite observations cancels [cap:FN-Z_TEST]",
+  "actual": "AssertionError: expected 0.5 to be close to 0.9213503964748574, received difference is 0.4213503964748574, but expected 5e-14",
+  "expected": "expected 0.5 to be close to 0.9213503964748574, received difference is 0.4213503964748574, but expected 5e-14",
+  "fixture": "N05 keeps the hypothesis when a pair of opposite observations cancels [cap:FN-Z_TEST]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-Z_TEST.json#/redAlternatives/1"
+}

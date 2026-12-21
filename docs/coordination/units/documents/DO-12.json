@@ -1,0 +1,92 @@
+{
+  "id": "DO-12",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-12.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/blocks/set-list.ts",
+      "digest": "f16934b3ee9e3218d8993470c6b2f864bf4fc33f39523336443c3ba57e276288"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/list-continuation.test.ts",
+      "title": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]",
+      "digest": "bff433f6b95585e55cfeda7372683a4a676482992288412314d7192ad7dfcd7f",
+      "covers": [
+        "invalid",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/list-continuation.test.ts",
+      "title": "W02 resumes a nested list across prose and a page break and restarts only the suffix through DOCX reopen [cap:DO-12]",
+      "digest": "bff433f6b95585e55cfeda7372683a4a676482992288412314d7192ad7dfcd7f",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "retry",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "65a69af9eeab38161c0f790742deae2f89c0138a",
+  "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "One of two failed in the original focused run. Both passed in the ten-case rerun.",
+    "123/123 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "64/64 passed with contents-line and automatic update regression tests."
+  ],
+  "artifacts": [
+    "A nested sequence continued as 2 and 3 on a new page after prose. Restarting at 7 yielded 7 and 8 after reopen. Inspected numbering IDs, start override, nested level and page glyphs."
+  ],
+  "limitations": [
+    "Existing numbering definitions and the explicit list plus continuation conflict. Custom imported templates still require native comparison.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Compare imported multilevel numbering and controls with Word.",
+  "originalFailures": [
+    {
+      "id": "DO-12",
+      "commit": "65a69af9eeab38161c0f790742deae2f89c0138a",
+      "file": "packages/doc/src/layout/list-continuation.test.ts",
+      "title": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]",
+      "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/layout/list-continuation.test.ts",
+    "title": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]"
+  },
+  "redProof": {
+    "id": "DO-12",
+    "commit": "65a69af9eeab38161c0f790742deae2f89c0138a",
+    "file": "packages/doc/src/layout/list-continuation.test.ts",
+    "title": "W02 refuses to discard a new numbering template when continuation is requested in the same edit [cap:DO-12]",
+    "assertion": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+    "run": {
+      "log": ".local/evidence/D1-edits-red.log",
+      "digest": "07462c47cd17af61f82c58d355e758f417642cd2fb4068ec48778a45d4c1d5a4",
+      "started": "20:43:03",
+      "result": "8 failed | 2 passed (10)",
+      "files": [
+        "packages/doc/src/editor/task-state.test.ts",
+        "packages/doc/src/read/contents-destinations.test.ts",
+        "packages/doc/src/read/heading-inheritance.test.ts",
+        "packages/doc/src/layout/list-continuation.test.ts",
+        "packages/doc/src/read/outline-identity.test.ts"
+      ]
+    }
+  }
+}

@@ -42,7 +42,7 @@ for (const report of reportsOf(day, done, slower, tried.filter((t) => !t.noticed
 const short = inShort({ day, commit, unsaved }, done, slower, tried, paths)
 await writeFile(join(folder, 'report.md'), short)
 say(`\n${short}`)
-say(release === undefined ? 'There is no release to compare with yet. pnpm nightly --release keeps one' : `Compared with the release at ${release.commit.slice(0, 7)} too`)
+say(release === undefined ? 'There is no release to compare with yet. bun run nightly --release keeps one' : `Compared with the release at ${release.commit.slice(0, 7)} too`)
 if (values.release) {
   const why = whyNoBaseline({ done, steps, unsaved, quiet: tonight.quiet })
   say(why.length === 0 ? `These measures are now the last release: ${await keepAsRelease(repository, tonight)}. Commit it with the release` : `NOT kept as a release: ${why.join('; ')}`)

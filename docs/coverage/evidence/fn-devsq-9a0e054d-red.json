@@ -1,0 +1,11 @@
+{
+  "id": "FN-DEVSQ",
+  "kind": "red",
+  "build": "9a0e054d8535fd449f0e59ef291addc138bc1cd7",
+  "run": "pnpm exec vitest run packages/sheet/src/file/deviation-generation.test.ts --maxWorkers=1",
+  "fixture": "N22 distinguishes a version 15 text-only deviation range from one containing a numeric zero [cap:FN-AVEDEV] [cap:FN-DEVSQ]",
+  "expected": "expected [ '#DIV/0!', '#DIV/0!' ] to deeply equal [ '#NUM!', '#NUM!' ]",
+  "actual": "AssertionError: expected [ '#DIV/0!', '#DIV/0!' ] to deeply equal [ '#NUM!', '#NUM!' ]",
+  "file": "packages/sheet/src/file/deviation-generation.test.ts",
+  "title": "N22 distinguishes a version 15 text-only deviation range from one containing a numeric zero [cap:FN-AVEDEV] [cap:FN-DEVSQ]"
+}

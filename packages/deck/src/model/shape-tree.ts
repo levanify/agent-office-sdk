@@ -1,4 +1,4 @@
-import { at, bytesOfText, child, element, elementsOf, isElement, withAttributes, type Element } from '@office/ooxml'
+import { at, bytesOfText, child, element, elementsOf, everyElement, isElement, withAttributes, type Element } from '@office/ooxml'
 import { contentMark } from './encoding.ts'
 import { ShapeId } from './ids.ts'
 import { ownId } from './names.ts'
@@ -86,13 +86,21 @@ export function seatShape(slide: Element, seat: SeatBetween, shape: Element): El
   return seat.group === undefined ? mapTree(slide, into) : changeShape(slide, seat.group, into)
 }
 export const topOf = (slide: Element | undefined): ShapeId | undefined => { const last = shapeElements(treeRoot(slide)).at(-1); return last === undefined ? undefined : idOfShape(last) }
-export function numberFor(id: string, taken: Element | undefined): number {
-  const used = new Set(everyShape(taken).map((s) => numberOfShape(s.element)))
-  for (let turn = 0; ; turn++) {
-    const number = 10_000_000 + Number.parseInt(contentMark(bytesOfText(`${id}/${turn}`)).slice(0, 8), 16) % 2_000_000_000
-    if (!used.has(String(number))) return number
+export function shapeNumbers(taken: Element | undefined): (id: string) => number {
+  const used = new Set<number>()
+  if (taken !== undefined) for (const node of everyElement(taken)) {
+    if (node.name === 'p:cNvPr') used.add(Number(node.attributes['id']))
+  }
+  return (id) => {
+    for (let turn = 0; ; turn++) {
+      const number = 10_000_000 + Number.parseInt(contentMark(bytesOfText(`${id}/${turn}`)).slice(0, 8), 16) % 2_000_000_000
+      if (used.has(number)) continue
+      used.add(number)
+      return number
+    }
   }
 }
+export const numberFor = (id: string, taken: Element | undefined): number => shapeNumbers(taken)(id)
 export function freeName(slide: Element | undefined, kind: string, beside = 0): string {
   const shapes = everyShape(slide), used = new Set(shapes.map((s) => / (\d+)$/.exec(aboutShape(s.element)?.attributes['name'] ?? '')?.[1]))
   let number = shapes.length + 1

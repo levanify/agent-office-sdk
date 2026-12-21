@@ -1,0 +1,11 @@
+{
+  "id": "ROUTE-FETCH",
+  "kind": "red",
+  "build": "90f41ca9b7eeac7ed1b1a6081c86eec6c635d400",
+  "run": "pnpm exec vitest run packages/server/src/actions/takes-in-words.test.ts packages/checks/src/server/short-and-useful-replies.test.ts --maxWorkers=1",
+  "fixture": "T20 T18 preserves limits, options and nesting in compact edit catalogs [cap:ROUTE-FETCH]",
+  "expected": "expected '{name:string,count:whole number 1..51…' to be '{name:text,count:int 1..512,enabled?:…' // Object.is equality",
+  "actual": "AssertionError: expected '{name:string,count:whole number 1..51…' to be '{name:text,count:int 1..512,enabled?:…' // Object.is equality",
+  "file": "packages/server/src/actions/takes-in-words.test.ts",
+  "title": "T20 T18 preserves limits, options and nesting in compact edit catalogs [cap:ROUTE-FETCH]"
+}

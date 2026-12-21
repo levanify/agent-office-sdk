@@ -435,5 +435,182 @@
   ],
   "CMD-SPREADSHEET-UPDATE-LINKS": [
     "SH-47"
+  ],
+  "CMD-BOARD-ADD-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-LOCK-FRAME": [
+    "BO-06"
+  ],
+  "CMD-BOARD-MOVE-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-RENAME-FRAME": [
+    "BO-02"
+  ],
+  "CMD-BOARD-REPARENT-FRAME": [
+    "BO-02"
+  ],
+  "CMD-RECORDS-CREATE-TABLE": [
+    "RT-01",
+    "RT-51"
+  ],
+  "CMD-RECORDS-ADD-RECORD": [
+    "RT-41",
+    "RT-51"
+  ],
+  "CMD-RECORDS-DELETE-RECORD": [
+    "RT-41",
+    "RT-51"
+  ],
+  "CMD-RECORDS-SET-FIELD": [
+    "RT-41",
+    "RT-51"
+  ],
+  "CMD-PDF-SET-BOOKMARKS": [
+    "PD-05"
+  ],
+  "CMD-PDF-SET-LINK-TARGET": [
+    "PD-06"
+  ],
+  "CMD-BOARD-ARRANGE-FRAMES": [
+    "BO-04"
+  ],
+  "CMD-BOARD-BIND-SHEET": [
+    "BO-23"
+  ],
+  "CMD-BOARD-SET-CALENDAR": [
+    "BO-19"
+  ],
+  "CMD-BOARD-ADD-BRANCH": [
+    "BO-14"
+  ],
+  "CMD-BOARD-MOVE-BRANCH": [
+    "BO-14"
+  ],
+  "CMD-BOARD-ADD-COMMENT": [
+    "BO-27"
+  ],
+  "CMD-BOARD-REPLY-TO-COMMENT": [
+    "BO-27"
+  ],
+  "CMD-BOARD-EDIT-COMMENT": [
+    "BO-27"
+  ],
+  "CMD-BOARD-RESOLVE-COMMENT": [
+    "BO-27"
+  ],
+  "CMD-BOARD-DELETE-COMMENT": [
+    "BO-27"
+  ],
+  "CMD-BOARD-BIND-RECORDS": [
+    "BO-21",
+    "BO-22"
+  ],
+  "CMD-BOARD-SET-INK-POINT": [
+    "BO-10"
+  ],
+  "CMD-BOARD-DRAW-STROKE": [
+    "BO-10"
+  ],
+  "CMD-BOARD-RESIZE-PICTURE": [
+    "BO-09"
+  ],
+  "CMD-BOARD-INSERT-PICTURE": [
+    "BO-09"
+  ],
+  "CMD-BOARD-PLOT-BOARD-TABLE": [
+    "BO-24",
+    "BO-25"
+  ],
+  "CMD-BOARD-RESIZE-BOARD-ROW": [
+    "BO-20"
+  ],
+  "CMD-BOARD-SET-BOARD-CELL": [
+    "BO-20",
+    "BO-25"
+  ],
+  "CMD-BOARD-SET-BOARD-TABLE": [
+    "BO-20"
+  ],
+  "CMD-BOARD-INSERT-DIAGRAM": [
+    "BO-16"
+  ],
+  "CMD-BOARD-IMPORT-DIAGRAM": [
+    "BO-17"
+  ],
+  "CMD-BOARD-IMPORT-FLOW": [
+    "BO-15"
+  ],
+  "CMD-BOARD-RESIZE-LANE": [
+    "BO-03"
+  ],
+  "CMD-BOARD-STYLE-FRAME": [
+    "BO-08",
+    "BO-11",
+    "BO-13"
+  ],
+  "CMD-BOARD-HIDE-FRAME": [
+    "BO-05"
+  ],
+  "CMD-BOARD-STACK-FRAME": [
+    "BO-05"
+  ],
+  "CMD-BOARD-CONNECT-FRAMES": [
+    "BO-12"
+  ],
+  "CMD-BOARD-RECONNECT-FRAMES": [
+    "BO-12"
+  ],
+  "CMD-RECORDS-ADD-COMMENT": [
+    "RT-42"
+  ],
+  "CMD-RECORDS-REPLY-TO-COMMENT": [
+    "RT-42"
+  ],
+  "CMD-RECORDS-EDIT-COMMENT": [
+    "RT-42"
+  ],
+  "CMD-RECORDS-RESOLVE-COMMENT": [
+    "RT-42"
+  ],
+  "CMD-RECORDS-DELETE-COMMENT": [
+    "RT-42"
+  ],
+  "CMD-RECORDS-MOVE-RECORD": [
+    "RT-14"
+  ],
+  "CMD-RECORDS-COLLAPSE-RECORD": [
+    "RT-14"
+  ],
+  "CMD-RECORDS-RENAME-OPTION": [
+    "RT-03"
+  ],
+  "CMD-RECORDS-SYNC-RECORD": [
+    "RT-52"
+  ],
+  "CMD-RECORDS-CREATE-FORM": [
+    "RT-28",
+    "RT-29"
+  ],
+  "CMD-RECORDS-REVISE-FORM": [
+    "RT-28",
+    "RT-29"
+  ],
+  "CMD-RECORDS-SUBMIT-FORM": [
+    "RT-28"
+  ],
+  "CMD-RECORDS-CREATE-RELATION": [
+    "RT-12"
+  ],
+  "CMD-RECORDS-SET-LINKS": [
+    "RT-12",
+    "RT-13"
+  ],
+  "CMD-RECORDS-SET-CALCULATIONS": [
+    "RT-15",
+    "RT-16",
+    "RT-17",
+    "RT-18"
   ]
 }

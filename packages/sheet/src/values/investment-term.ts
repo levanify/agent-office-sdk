@@ -1,5 +1,5 @@
 import { dayGiven } from './calendar.ts'
-import { basisFrom, yearFraction } from './day-count.ts'
+import { basisFrom, daysBetween, yearFraction, yearLength } from './day-count.ts'
 import type { Desk } from './desk.ts'
 import { failures } from './value.ts'
 
@@ -11,13 +11,13 @@ export function investmentTerm(desk: Desk, start: number, end: number, how: numb
   return yearFraction(from, to, basis)
 }
 
-export function maturityAmounts(desk: Desk, settlement: number, maturity: number, issue: number, rate: number, basis: number | undefined) {
-  const term = investmentTerm(desk, settlement, maturity, basis)
-  if (typeof term !== 'number') return term
-  const held = investmentTerm(desk, issue, settlement, basis)
-  if (typeof held !== 'number') return held
-  const total = investmentTerm(desk, issue, maturity, basis)
-  if (typeof total !== 'number') return total
-  if (term === 0 || rate < 0) return failures.number
-  return { term, accrued: 100 * rate * held, redemption: 100 * (1 + rate * total) }
+export function maturityAmounts(desk: Desk, settlement: number, maturity: number, issue: number, rate: number, how: number | undefined) {
+  const bought = dayGiven(desk, settlement), paid = dayGiven(desk, maturity), issued = dayGiven(desk, issue), basis = basisFrom(how)
+  if ('error' in bought) return bought
+  if ('error' in paid) return paid
+  if ('error' in issued) return issued
+  if (basis === undefined || issued.serial >= bought.serial || bought.serial >= paid.serial || rate < 0) return failures.number
+  const year = yearLength(issued, bought, basis), held = daysBetween(issued, bought, basis), total = daysBetween(issued, paid, basis)
+  if (total <= held) return failures.number
+  return { term: (total - held) / year, accrued: 100 * rate * held / year, redemption: 100 * (1 + rate * total / year) }
 }

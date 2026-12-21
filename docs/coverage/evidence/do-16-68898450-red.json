@@ -1,0 +1,11 @@
+{
+  "id": "DO-16",
+  "kind": "red",
+  "build": "688984506d6fba844a893106d77f9212059a2825",
+  "run": "pnpm exec vitest run packages/checks/src/server/heading-depth.test.ts --maxWorkers=1",
+  "fixture": "W02 T16 checks integer depths one through nine in a complete document response [cap:ACTION-FETCH] [cap:DO-16]",
+  "expected": "expected [ true, true, true, true, true ] to deeply equal [ false, true, false, true, false ]",
+  "actual": "AssertionError: expected [ true, true, true, true, true ] to deeply equal [ false, true, false, true, false ]",
+  "file": "packages/checks/src/server/heading-depth.test.ts",
+  "title": "W02 T16 checks integer depths one through nine in a complete document response [cap:ACTION-FETCH] [cap:DO-16]"
+}

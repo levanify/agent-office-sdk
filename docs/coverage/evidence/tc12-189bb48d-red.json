@@ -1,0 +1,11 @@
+{
+  "id": "TC12",
+  "kind": "red",
+  "build": "189bb48decdd3d36156146606b889a0c247f1ec3",
+  "run": "ring-red.log",
+  "fixture": "H07 validates a zero hole separately from invalid native values and restores the radius on undo [cap:TC12]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to have property \"refused\" with value 'not_that_kind'",
+  "file": "packages/checks/src/charts/closed-ring.test.ts",
+  "title": "H07 validates a zero hole separately from invalid native values and restores the radius on undo [cap:TC12]"
+}

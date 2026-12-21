@@ -29,7 +29,7 @@ export interface TextStrip extends Common {
   readonly closes: boolean
   readonly floats: readonly Floating[]
 }
-export interface PlacedStrip { readonly strip: Strip; readonly x: number; readonly y: number; readonly repeated?: true }
+export interface PlacedStrip { readonly strip: Strip; readonly x: number; readonly y: number; readonly repeated?: true; readonly brokeKeep?: true }
 export interface CellPart {
   readonly block: BlockId | undefined
   readonly column: number

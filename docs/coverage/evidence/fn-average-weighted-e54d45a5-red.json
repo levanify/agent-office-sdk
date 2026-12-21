@@ -1,0 +1,11 @@
+{
+  "id": "FN-AVERAGE_WEIGHTED",
+  "kind": "red",
+  "build": "e54d45a56f9df31b66de843e8f53ed1c372e970e",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/weighted-averages.test.ts packages/checks/src/server/weighted-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares AVERAGE.WEIGHTED against rational means through underflow and cancellation [cap:FN-AVERAGE_WEIGHTED]",
+  "expected": "AVERAGE.WEIGHTED({2,4},{1,3}): expected null to be type of 'number'",
+  "actual": "AssertionError: AVERAGE.WEIGHTED({2,4},{1,3}): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/weighted-averages.test.ts",
+  "title": "N05 compares AVERAGE.WEIGHTED against rational means through underflow and cancellation [cap:FN-AVERAGE_WEIGHTED]"
+}

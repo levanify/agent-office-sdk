@@ -9,6 +9,8 @@ export const median = defineFunction({
     if ('error' in found) return found
     const sorted = ascending(found), half = sorted.length >> 1, upper = sorted[half], lower = sorted[half - 1]
     if (upper === undefined) return failures.number
-    return sorted.length % 2 === 1 || lower === undefined ? upper : (lower + upper) / 2
+    if (sorted.length % 2 === 1 || lower === undefined) return upper
+    const sum = lower + upper
+    return Number.isFinite(sum) ? sum / 2 : lower / 2 + upper / 2
   },
 })

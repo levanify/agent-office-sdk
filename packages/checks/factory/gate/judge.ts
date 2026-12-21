@@ -33,7 +33,7 @@ const sorry = (what: string, problems: readonly Problem[]): readonly Finding[] =
 async function oldCasesKept(base: Place, changed: Place, files: readonly ChangedFile[]): Promise<readonly Finding[]> {
   const findings: Finding[] = []
   for (const { path, how } of files.filter(isCase)) {
-    const problems = how === 'removed' ? ['the file is gone'] : how === 'added' ? [] : changedCases(path, await readFile(join(base.folder, path), 'utf8'), await readFile(join(changed.folder, path), 'utf8'))
+    const problems = how === 'removed' ? ['the file is gone'] : how === 'added' ? [] : await changedCases(path, await readFile(join(base.folder, path), 'utf8'), await readFile(join(changed.folder, path), 'utf8'))
     findings.push(...problems.map((problem) => askPerson(`${path} changes a case that was there, and does not only add one: ${problem}`)))
   }
   return findings
@@ -86,7 +86,7 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   if (so(await judgeWhatBroke({ base, changed, before: compared, after, allowed }))) return findings
   if (models !== undefined) so(await judgeWithModels(base, changed, models))
   const chrome = needsChrome(files)
-  if (chrome.length > 0) findings.push(askPerson(`Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run pnpm test`))
+  if (chrome.length > 0) findings.push(askPerson(`Only Chrome can show whether ${chrome.join(', ')} is right, and Chrome does not start in a closed place. Read the change, then run bun run test`))
   return findings
 }
 async function ruleAlone({ repository, base, rule }: Asked): Promise<readonly Finding[]> {

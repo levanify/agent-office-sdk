@@ -1,0 +1,11 @@
+{
+  "id": "RT-52",
+  "kind": "red",
+  "build": "cf3ecbd250863580e4422d420fc5f3131611b5cd",
+  "run": "pnpm exec vitest run packages/table/src/read/sync.test.ts --maxWorkers=1",
+  "fixture": "A07 deduplicates retries after reopen and retains identity through a tombstone [cap:RT-52]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/table/src/read/sync.test.ts",
+  "title": "A07 deduplicates retries after reopen and retains identity through a tombstone [cap:RT-52]"
+}

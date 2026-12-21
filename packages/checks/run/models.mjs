@@ -2,7 +2,7 @@ import { knownModels } from '../src/engines/known-differences.data.ts'
 import { comparedWithSaved, notAsKnown } from '../src/engines/compared-with-excel.ts'
 import { modelFiles, openedModel } from '../src/engines/model-files.ts'
 
-// node packages/checks/run/models.mjs [number of a model] [--list]
+// bun --no-env-file --no-install packages/checks/run/models.mjs [number of a model] [--list]
 // Opens every test model, works out every formula and compares with what Excel saved. Each difference has to be in the list of known ones, by model, cell and result, and every model of the list has to be there.
 // It prints counts, places and hashes only, and nothing from the models. --list prints the entries for the list. Changes at random: long.mjs model-changes --seed 1 --steps 10000
 const only = process.argv.slice(2).find((a) => /^\d+$/.test(a)), files = modelFiles(), rows = [], wrong = [], kinds = {}, functions = {}, total = {}

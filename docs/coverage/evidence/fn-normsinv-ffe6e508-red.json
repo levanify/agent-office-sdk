@@ -1,0 +1,11 @@
+{
+  "id": "FN-NORMSINV",
+  "kind": "red",
+  "build": "ffe6e5080ce68c9cb8badb02c29b4501ccb5eb35",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/normal-probabilities.test.ts packages/checks/src/server/normal-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares NORMSINV with independent normal references [cap:FN-NORMSINV]",
+  "expected": "NORMSINV(1e-100): expected null to be type of 'number'",
+  "actual": "AssertionError: NORMSINV(1e-100): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+  "title": "N05 compares NORMSINV with independent normal references [cap:FN-NORMSINV]"
+}

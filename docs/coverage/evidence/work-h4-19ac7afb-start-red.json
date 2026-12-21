@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "19ac7afb3c3a43d78c692473d190edca440ff0da",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-start.test.ts",
+  "fixture": "packages/checks/src/server/bun-start.test.ts",
+  "expected": "Run pnpm --filter @office/app build",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n    \"code\": 1,\n    \"stderr\": \n- \"The server did not start. The app is not built yet. Run bun --bun run --filter @office/app build, then start again\n+ \"The server did not start. The app is not built yet. Run pnpm --filter @office/app build, then start again\n  \"\n  ,\n    \"stdout\": \"\",\n  }\n\n- Expected  - 1\n+ Received  + 1",
+  "file": "packages/checks/src/server/bun-start.test.ts",
+  "title": "V01 explains how to build an absent app before opening a database or reading trial data [cap:WORK-H4]"
+}

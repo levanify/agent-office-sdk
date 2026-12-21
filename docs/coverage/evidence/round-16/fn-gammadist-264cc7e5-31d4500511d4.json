@@ -1,0 +1,11 @@
+{
+  "id": "FN-GAMMADIST",
+  "kind": "red",
+  "build": "264cc7e555eef983c2911b415248131060f31328",
+  "file": "packages/sheet/src/calculator/gamma-scales.test.ts",
+  "title": "N05 retains a finite gamma density when observation over scale is subnormal [cap:FN-GAMMADIST]",
+  "actual": "AssertionError: GAMMADIST: expected 0.41801911106638884 to be close to 0.32573500793527993, received difference is 0.09228410313110891, but expected 5e-12",
+  "expected": "GAMMADIST: expected 0.41801911106638884 to be close to 0.32573500793527993, received difference is 0.09228410313110891, but expected 5e-12",
+  "fixture": "N05 retains a finite gamma density when observation over scale is subnormal [cap:FN-GAMMADIST]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-GAMMADIST.json#/redAlternatives/1"
+}

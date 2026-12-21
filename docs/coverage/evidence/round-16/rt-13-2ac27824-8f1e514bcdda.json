@@ -1,0 +1,11 @@
+{
+  "id": "RT-13",
+  "kind": "red",
+  "build": "2ac27824a0fb0ccbbe75b36d1c94cf495eb6aaaa",
+  "file": "packages/table/src/read/relations.test.ts",
+  "title": "A08 rejects duplicate links, missing targets and deletion of referenced records [cap:RT-12] [cap:RT-13]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A08 rejects duplicate links, missing targets and deletion of referenced records [cap:RT-12] [cap:RT-13]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-13.json#/red/1"
+}

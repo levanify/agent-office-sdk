@@ -1,0 +1,11 @@
+{
+  "id": "FN-CORREL",
+  "kind": "red",
+  "build": "ce6d42aebbff8b365eb99629775c46df661fc90f",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/paired-statistics.test.ts packages/checks/src/server/bivariate-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 retains CORREL for observations with extreme scales or offsets [cap:FN-CORREL]",
+  "expected": "CORREL: expected +0 to be close to 1, received difference is 1, but expected 5e-13",
+  "actual": "AssertionError: CORREL: expected +0 to be close to 1, received difference is 1, but expected 5e-13",
+  "file": "packages/sheet/src/calculator/paired-statistics.test.ts",
+  "title": "N05 retains CORREL for observations with extreme scales or offsets [cap:FN-CORREL]"
+}

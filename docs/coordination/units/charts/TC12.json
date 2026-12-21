@@ -1,0 +1,287 @@
+{
+  "id": "TC12",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC12.md",
+  "sources": [
+    {
+      "path": "packages/draw/src/charts/change-look.ts",
+      "digest": "c0f995ddd3b1a1d4faa8dbe365f2855b259207ca99167890cc6e937c19d174a9"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-spec.ts",
+      "digest": "23e22ace5f01705496c89cbc7f5e9a3165b0b3d0ecb03f7f5b8e95036b33ac53"
+    },
+    {
+      "path": "packages/draw/src/charts/derived.ts",
+      "digest": "4d5727eeb7cb4be5aa294172a9128fe60a36535a351123026db3d35db528aef8"
+    },
+    {
+      "path": "packages/draw/src/charts/draw-pies.ts",
+      "digest": "b7dea3a38a2b55df6d3bd8cef1c969835b37b327f5183a17785dae3cd7fbf282"
+    },
+    {
+      "path": "packages/draw/src/charts/memory.ts",
+      "digest": "4a8e92542dfb902dffda64bd5c571bfd442e1ce2bed3d2a28af2ebe4ac975c66"
+    },
+    {
+      "path": "packages/draw/src/charts/read-chart.ts",
+      "digest": "6e32cd2bd8e3b4873ed43e74305d34ace60614e60ba86fb6467e4e99d21cdf93"
+    },
+    {
+      "path": "packages/draw/src/charts/slice-pin.ts",
+      "digest": "e6dc26afc37e9ae7c82efa3316a558f730f90a8dbb09759fe15191325698f7c7"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-facts.ts",
+      "digest": "5524f615471d2d109419c94247040e39c034b0b24bc98e80325c97224e3e993b"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/series-part.tsx",
+      "digest": "db1565470ecf268e6f251841f060f3a8561ba2059af742c0fa7f08c8b090b296"
+    },
+    {
+      "path": "packages/draw/src/edits/chart/set-chart-style.ts",
+      "digest": "a0123725aa171d22b497b1f2dc00e27c33e93d054cd5a629042d34de56c7f874"
+    },
+    {
+      "path": "packages/draw/src/charts/change-kind.ts",
+      "digest": "dd30bab7fc0e254187173070098e7f108dbe46a7c04585ba9f635eafe99dd882"
+    },
+    {
+      "path": "packages/draw/src/charts/chart-says.ts",
+      "digest": "4c84699828ad01311edb0464ef00861646615aa61780e0c2383b4496aeba9f71"
+    },
+    {
+      "path": "packages/draw/src/charts/chart.ts",
+      "digest": "cde9d6e757718da4f29db20e159cb41977909bbd6d073277e713ca0d00cfe649"
+    },
+    {
+      "path": "packages/draw/src/charts/write-chart.ts",
+      "digest": "fe609270b33173813f36f0212c5951d99b3fa646678e579f33dff11ccf0b6e7b"
+    },
+    {
+      "path": "packages/draw/src/editor/chart-panel/chart-panel.tsx",
+      "digest": "1ddbe50dfdf636c24576abf0033a783e6e58c82be9135269a615f5f9d2511a27"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H16 keeps the selected pie edge pinned after value changes and reordering [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "undo",
+        "retry",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H14 aligns a second ring exactly and stores the nearest native whole degree [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "persist",
+        "boundary"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H07 refuses ambiguous, empty and contradictory pins and can release a pin explicitly [cap:TC12]",
+      "covers": [
+        "behavior",
+        "invalid"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H05 retains the hole and pin on reselection and applies a simultaneous point edit [cap:TC12]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "retry"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H16 follows the visible sector through pie and doughnut conversions and subsequent refresh [cap:TC12]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/slice-pin.test.ts",
+      "title": "H05 releases a hidden ring pin on pie conversion and restores the original ring on undo [cap:TC12]",
+      "covers": [
+        "behavior",
+        "undo",
+        "regression"
+      ],
+      "digest": "2deb1d5c1f0a1c1959514670a7625e19ff25bcac1d168ba14d530069337704bc"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H14 draws and picks the closed inner ring without dropping the outer series or its pin [cap:TC12]",
+      "covers": [
+        "behavior",
+        "editor",
+        "persist",
+        "retry"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H09 discloses the one percent native hole and respects changed or stripped Office metadata [cap:TC12]",
+      "covers": [
+        "behavior",
+        "import",
+        "export",
+        "persist",
+        "boundary"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
+    },
+    {
+      "file": "packages/checks/src/charts/closed-ring.test.ts",
+      "title": "H07 validates a zero hole separately from invalid native values and restores the radius on undo [cap:TC12]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "undo",
+        "boundary"
+      ],
+      "digest": "a353d79f87365b60f1cc75d3eb0fcc343301f78f6d4c6629e7128cab9f0b4ef9"
+    }
+  ],
+  "redCommit": "8fc87fd7a9ae71f3a1ee1e6b4db2852b60bfd000",
+  "assertion": "setChartStyle rejected slicePin as unknown and could not distinguish an unsupported chart kind.",
+  "build": "07700d6d9337383c04489ee344d47e83ca861e7f",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+  "results": "3 failed before, 3 passed after. Logs in .local/evidence/TC12-{red,green,static}.log",
+  "artifactEvidence": "PPTX round trip. A 90 degree end on East survives 1:3 to 3:1 and reorder. Native firstSliceAng 180 after the value edit. A 1:6 second ring ends at 180 in the drawing with native start 129. Explicit release, deletion, empty and ambiguous cases verified.",
+  "limitations": [
+    "Native readers use a static rounded angle. Recalculation requires retained Agent Office metadata.",
+    "No independent Office, linked refresh, transport, browser interaction, concurrency or performance proof. A closed centre is exact in Agent Office. Native Office has a disclosed 1% fallback. No native fidelity claim for zero."
+  ],
+  "dependencies": [
+    "Sheets and Documents share the chart edit and mark panel. Main owns integration checks and shared schema snapshots.",
+    "Main to include the zero-radius warning in cross-host export reporting and check retention of ao:closedCentre in Office."
+  ],
+  "nextAction": "Main to register and verify the slicePin schema, test Office preservation of the extension and run the integrated gates.",
+  "regressionRun": {
+    "build": "24f599b1985246b3a6ad8d53afcda4aa7394ef02",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 160,
+    "failed": 0,
+    "log": ".local/evidence/clusters-all-green.log"
+  },
+  "conversion": {
+    "build": "4cab392558442733065e7b0de5a3db2b611398a1",
+    "redCommit": "2043993f525e212ea023eff8aa91d0e72a461b64",
+    "assertion": "Reselection reset a 37% hole to 60% and removed the pin. After conversion and refresh firstSliceAng was 0 instead of 180.",
+    "results": "2 failed and 4 passed before, 6 passed after. Hidden ring undo already passed. Lint and server types passed.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/slice-pin.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/roundtrip-red.log",
+      ".local/evidence/roundtrip-green.log",
+      ".local/evidence/roundtrip-static.log"
+    ]
+  },
+  "conversionRegression": {
+    "build": "4cab392558442733065e7b0de5a3db2b611398a1",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts --maxWorkers=1",
+    "passed": 163,
+    "failed": 0,
+    "log": ".local/evidence/clusters-conversion.log"
+  },
+  "mixedRegression": {
+    "build": "11d3cf4c837f08303c18264ce74730359c6764fa",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts --maxWorkers=1",
+    "passed": 168,
+    "failed": 0,
+    "log": ".local/evidence/mixed-regression.log"
+  },
+  "closedRing": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "redCommit": "189bb48decdd3d36156146606b889a0c247f1ec3",
+    "assertion": "Hole 0 was below the public minimum of 1. A column returned invalid before the kind-specific refusal.",
+    "results": "3 failed before, 3 passed after. Intermediate invalid XML case exposed normalization from 0 to 1 before parsing. Lint and server types passed.",
+    "artifact": "Two rings with a pinned outer edge. Inner sector starts at radius zero and the near-centre point selects it. At 1% that point hits nothing. Changed native 28% wins and removed memory restores 1%. Raw native 0 remains uneditable. Undo restores 60%.",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "logs": [
+      ".local/evidence/ring-red.log",
+      ".local/evidence/ring-green.log",
+      ".local/evidence/ring-corrected-green.log",
+      ".local/evidence/ring-static.log"
+    ]
+  },
+  "ringRegression": {
+    "build": "3729e86dcb6f79ca0beac6d012833e769484a214",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/rings-regression.log"
+  },
+  "linesRegression": {
+    "build": "3c1f84907530990bcfede5de8391c2cd14727675",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts --maxWorkers=1",
+    "passed": 185,
+    "failed": 0,
+    "log": ".local/evidence/lines-regression.log"
+  },
+  "alignmentRegression": {
+    "build": "915af877163fa1ee5ba8d54686d98f24fb934408",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts --maxWorkers=1",
+    "passed": 188,
+    "failed": 0,
+    "log": ".local/evidence/aligned-regression.log"
+  },
+  "baseRegression": {
+    "build": "b69ae95a08a7a8be2b15421b9a8e54f79d87e62a",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts --maxWorkers=1",
+    "passed": 219,
+    "failed": 0,
+    "log": ".local/evidence/base-regression.log"
+  },
+  "anchorsRegression": {
+    "build": "678d3e86d0c8243194de77280ba44f18e553c5d6",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-anchor.test.ts packages/sheet/src/file/chart-data.test.ts --maxWorkers=1",
+    "passed": 238,
+    "failed": 0,
+    "log": ".local/evidence/anchors-regression.log"
+  },
+  "cacheRegression": {
+    "build": "0b84aac28cae2b328b7c2878f7025bc3994b2bcf",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/bubble-size.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/checks/src/documents/charts-in-documents.test.ts packages/draw/src/charts/draw-chart.test.ts packages/draw/src/charts/pareto.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/slice-pin.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/charts/mixed-scales.test.ts packages/checks/src/charts/scatter-points.test.ts packages/checks/src/charts/closed-ring.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/beside-chat/chart-targets.test.ts packages/checks/src/charts/line-gaps.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/scale.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-anchor.test.ts packages/sheet/src/file/chart-data.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/office-cache-undo.test.ts packages/sheet/src/file/what-leaves.test.ts packages/sheet/src/file/calculation-generation.test.ts --maxWorkers=1",
+    "passed": 260,
+    "failed": 0,
+    "log": ".local/evidence/cache-regression.log"
+  },
+  "areasRegression": {
+    "build": "9b42b0d0283a98094b7d3f787fe9009b3e25270b",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts --maxWorkers=1",
+    "passed": 158,
+    "failed": 0,
+    "log": ".local/evidence/areas-regression.log"
+  },
+  "layersRegression": {
+    "build": "01550bad617ae27ba87e148a1dcc194cd469cc42",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/bar-orientation.test.ts packages/checks/src/charts/chart-panel.test.ts packages/checks/src/charts/charts-on-sheets.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/linked-charts.test.ts packages/checks/src/charts/marks-and-identity.test.ts packages/checks/src/charts/rows-of-charts.test.ts packages/draw/src/editor/chart-panel/chart-facts.test.ts packages/checks/src/charts/cluster-categories.test.ts packages/checks/src/engines/cluster-session.test.ts packages/checks/src/server/linked-clusters.test.ts packages/checks/src/beside-chat/cluster-panel.test.ts packages/checks/src/charts/cluster-labels.test.ts packages/checks/src/charts/percentage-base.test.ts packages/checks/src/beside-chat/percentage-base.test.ts packages/draw/src/charts/like-office.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/bridge-connectors.test.ts packages/checks/src/beside-chat/bridge-connectors.test.ts packages/checks/src/charts/area-base.test.ts packages/checks/src/beside-chat/area-base.test.ts packages/checks/src/charts/area-order.test.ts packages/checks/src/beside-chat/area-order.test.ts packages/checks/src/server/linked-area-order.test.ts --maxWorkers=1",
+    "passed": 164,
+    "failed": 0,
+    "log": ".local/evidence/layers-regression.log"
+  }
+}

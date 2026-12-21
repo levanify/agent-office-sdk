@@ -1,0 +1,11 @@
+{
+  "id": "TC15",
+  "kind": "red",
+  "build": "39ce5a6d8718042c27758c1158a78cc066fd91ea",
+  "run": ".local/evidence/authors-red.log",
+  "fixture": "D08 keeps distinct native group and child identities across concurrent calendar and Mekko insertions [cap:TC15]",
+  "expected": "expected 7 to be 13 // Object.is equality",
+  "actual": "AssertionError: expected 7 to be 13 // Object.is equality",
+  "file": "packages/checks/src/charts/timeline-authors.test.ts",
+  "title": "D08 keeps distinct native group and child identities across concurrent calendar and Mekko insertions [cap:TC15]"
+}

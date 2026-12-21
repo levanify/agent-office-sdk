@@ -1,0 +1,14 @@
+{
+  "id": "FN-PERMUT",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "counts",
+  "expected": "61 matched",
+  "actual": "61 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-permut-cases.json",
+  "digest": "12ca56452d27bfbaecc32def4c7e5bae5c55eef01687760a03889b0bc5b67e60"
+}

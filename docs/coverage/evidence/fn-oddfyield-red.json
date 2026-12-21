@@ -1,0 +1,11 @@
+{
+  "id": "FN-ODDFYIELD",
+  "kind": "red",
+  "build": "11e115437551405793b6cca6da8640ddfa722cbd",
+  "run": "quote-red",
+  "fixture": "Synthetic Excel 16.118 quotes for FN-ODDFYIELD",
+  "expected": "close to 0.14380081718474624",
+  "actual": "AssertionError: expected 0.14436145450144977 to be close to 0.14380081718474624, received difference is 0.0005606373167035272, but expected 5e-11",
+  "file": "packages/sheet/src/calculator/investment-dates.test.ts",
+  "title": "N05 solves first coupon yield from an independent clean price [cap:FN-ODDFYIELD]"
+}

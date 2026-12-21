@@ -1,0 +1,14 @@
+{
+  "id": "FN-BIN2DEC",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bin2dec-cases.json",
+  "digest": "e7d5cdf84e680f5113c7d8b584dc3163038823ddfce2722c8c4f9284d5477181"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-T_DIST_RT",
+  "kind": "red",
+  "build": "4cf65bb07bd49454fc62e7f39ef16eff5560bdf0",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/t-distributions.test.ts packages/checks/src/server/tcurve-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares T.DIST.RT with finite integral and trigonometric references [cap:FN-T_DIST_RT]",
+  "expected": "T.DIST.RT(0,1): expected null to be type of 'number'",
+  "actual": "AssertionError: T.DIST.RT(0,1): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/t-distributions.test.ts",
+  "title": "N05 compares T.DIST.RT with finite integral and trigonometric references [cap:FN-T_DIST_RT]"
+}

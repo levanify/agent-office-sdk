@@ -1,0 +1,14 @@
+{
+  "id": "FN-BITRSHIFT",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "bits",
+  "expected": "29 matched",
+  "actual": "29 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bitrshift-cases.json",
+  "digest": "05d2094d09ab3a627ddecd56e1c13fec9fee6a4737d8f18c22c54463ae25acd4"
+}

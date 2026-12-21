@@ -4,7 +4,7 @@ import { drawnAs, linesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, ChartSpec, Data, Dots, Group, GroupKind, Line, Plot, RowLabels, Rows, Source, Stack } from './chart-spec.ts'
 import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
-import { dotAxes, legendAt, plainLabels, secondAxes, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
+import { dotAxes, legendAt, plainLabels, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
 import { fromZero, withPlot } from './from-zero.ts'
@@ -31,11 +31,12 @@ const turnedTitle = (axis: Axis, up: boolean): Axis['title'] => {
   if (title === undefined || rich === undefined) return title
   return { ...title, rich: { ...rich, children: rich.children.map((c) => (typeof c === 'string' || c.name !== 'a:bodyPr' ? c : element('a:bodyPr', { ...c.attributes, rot: up ? -5_400_000 : 0, vert: 'horz' }, c.children.filter((x) => typeof x !== 'string')))) } }
 }
-const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | undefined): Axes => (percent === was ? axes : { x: axes.x, y: { ...axes.y, least: undefined, most: undefined, every: undefined, format: percent ? { code: '0%', linked: false } : { code: format ?? 'General', linked: true } } })
+const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | undefined): Axes => (percent === was ? axes : { x: axes.x, y: { ...axes.y, least: undefined, most: undefined, every: undefined, minorEvery: undefined, unit: undefined, format: percent ? { code: '0%', linked: false } : { code: format ?? 'General', linked: true } } })
 
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, to = onAxes[change.kind]
   if (change.kind === 'scatter' || change.kind === 'bubble') return asDots(spec, change, source)
+  if ((plot.kind === 'pie' && change.kind === 'pie') || (plot.kind === 'rings' && change.kind === 'doughnut')) return chart
   if (spec.finance?.kind === 'growth' && change.kind === 'line') return chart
   if (plot.kind === 'dots') return fromDots(spec, plot, change, house, source)
   const drawn: Drawn = to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] }), derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
@@ -46,15 +47,21 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const was = (l: Line): Drawn => (plot.kind === 'axes' ? homes.get(l.number) ?? 'column' : plot.kind === 'pie' ? 'pie' : 'rings'), next = each(lines, (l) => styledFor(l, was(l), drawn)), common = { ...spec, finance: undefined, source: spec.finance === undefined || spec.finance.kind === 'growth' ? spec.source : source }
   if (to === undefined) {
     const shownLabels = next[0].labels?.shows.length === undefined || next[0].labels.shows.length === 0 ? plainLabels(drawn === 'pie' ? 'outside_end' : undefined, { shows: drawn === 'pie' ? ['category', 'percent'] : ['percent'], separator: drawn === 'pie' ? '\n' : undefined, format: { code: '0%', linked: false }, words: words({ size: house.size - 1, ...(drawn === 'pie' ? {} : { bold: true, colour: { theme: 'light1' } }) }) }) : undefined
-    const slices = each(next, (l) => ({ ...l, labels: shownLabels ?? l.labels, kept: l.kept.filter((k) => k.name !== 'c:trendline' && k.name !== 'c:errBars') })), [shown, ...notShown] = slices, turned = plot.kind === 'axes' ? 0 : plot.turned
+    const slices = each(next, (l) => ({ ...l, labels: shownLabels ?? l.labels, kept: l.kept.filter((k) => k.name !== 'c:trendline' && k.name !== 'c:errBars') })), [shown, ...notShown] = slices
+    const round = { rows: plot.rows, turned: plot.kind === 'axes' ? 0 : plot.turned, pin: plot.kind === 'axes' ? undefined : plot.pin, varied: true, kept: [] }
     if (drawn === 'pie' && shown.values.values.some((v) => typeof v === 'number' && v < 0)) return refuse('not_that_kind', 'A pie cannot show a value below zero')
     const legend = drawn === 'rings' ? spec.legend ?? legendAt('bottom') : spec.legend === undefined ? undefined : { ...spec.legend, leftOut: [] }
-    return settled({ ...common, straights: [], legend, plot: drawn === 'pie' ? { kind: 'pie', rows: plot.rows, shown, notShown, turned, varied: true, kept: [] } : { kind: 'rings', rows: plot.rows, series: slices, hole: 60, turned, varied: true, kept: [] } })
+    return settled({ ...common, straights: [], legend, plot: drawn === 'pie' ? { ...round, kind: 'pie', shown, notShown } : { ...round, kind: 'rings', series: slices, hole: 60 } })
   }
   const [kind, stack] = to, percentBefore = plot.kind === 'axes' && plot.groups.every((g) => g.stack === 'percent'), straight = new Set(spec.straights.map((s) => s.series)), own = some(next.filter((l) => !straight.has(l.number))) ?? next
   if (kind === 'bar' && straight.size > 0) return refuse('kinds_cannot_mix', 'The straight line cannot share a chart with horizontal bars. Remove it first')
   const axes = plot.kind === 'axes' ? plot.first : usualAxes(plot.rows.labels, own[0].values.format, false, true), wasFlat = axes.x.side === 'left' || axes.x.side === 'right'
-  const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes), group = plot.kind === 'axes' && plot.groups.length === 1 && plot.groups[0].kind === kind ? { ...plot.groups[0], stack, overlap: newGroup(kind, stack, 'first', own).overlap, series: own } : newGroup(kind, stack, 'first', own)
+  const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes)
+  const previous = plot.kind === 'axes' && plot.groups.length === 1 ? plot.groups[0] : undefined
+  const rotating = spec.finance === undefined && (previous?.kind === 'bar' || previous?.kind === 'column') && (kind === 'bar' || kind === 'column')
+  const group = previous !== undefined && (previous.kind === kind || rotating)
+    ? { ...previous, kind, stack, overlap: previous.stack === stack ? previous.overlap : newGroup(kind, stack, 'first', own).overlap, series: own }
+    : newGroup(kind, stack, 'first', own)
   const lineBack = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series).filter((s) => straight.has(s.number)) : [], lineGroup = some(lineBack), legend = plot.kind === 'axes' ? (spec.finance === undefined || spec.finance.kind === 'growth' ? spec.legend : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined) : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined
   return withPlot(settled({ ...common, legend, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } }), (made) => fromZero(made, plot))
 }
@@ -131,12 +138,31 @@ export function withSeriesKind(chart: Chart, number: number, to: { readonly kind
   if (derived.has(number) && !spec.straights.some((s) => s.series === number)) return refuse('not_that_kind', 'That series is a part of the finance chart, and keeps its kind')
   const kind = to.kind ?? home.kind, on = to.on ?? home.on, stack = kind === home.kind ? home.stack : stackFor(plot, kind)
   if (kind === home.kind && on === home.on) return chart
-  const lost = wouldLose(lostPieces(line, drawnAs({ kind, stack })), mayLose), rest = plot.groups.flatMap((g): readonly Group[] => { const series = some(g.series.filter((s) => s.number !== number)); return series === undefined ? [] : [{ ...g, series }] })
+  const lost = wouldLose(lostPieces(line, drawnAs({ kind, stack })), mayLose)
   if (lost !== undefined) return lost
+  const moving = new Set([number])
+  if (on !== home.on) {
+    const lines = new Set(plot.groups.filter((g) => g.kind === 'line' && g.on === home.on).flatMap((g) => g.series.map((s) => s.number)))
+    for (const source of moving) {
+      for (const s of spec.straights) if (s.averageOf === source && lines.has(s.series)) moving.add(s.series)
+    }
+  }
+  const rest = plot.groups.flatMap((g): readonly Group[] => {
+    const series = some(g.series.filter((s) => !moving.has(s.number)))
+    return series === undefined ? [] : [{ ...g, series }]
+  })
   if (on === 'second' && !rest.some((g) => g.on === 'first')) return refuse('no_first_axis', 'Something has to stay on the first axis')
-  const styled = styledFor(line, drawnAs(home), drawnAs({ kind, stack })), others = some(rest), straights = spec.straights
-  const base: Extract<Plot, { readonly kind: 'axes' }> = others === undefined ? { ...plot, groups: [newGroup(kind, stack, 'first', [styled])], second: undefined, first: (kind === 'bar') === (plot.first.x.side === 'left') ? plot.first : kind === 'bar' ? flat(plot.first) : upright(plot.first) } : { ...plot, groups: others.some((g) => g.on === 'first') || on === 'first' ? others : each(others, (g) => ({ ...g, on: 'first' })) }
-  const next = others === undefined ? base : seated({ ...base, second: base.second ?? (on === 'second' ? secondAxes(base.first, line.values.format) : undefined) }, styled, { kind, stack, on })
+  const styled = styledFor(line, drawnAs(home), drawnAs({ kind, stack })), others = some(rest)
+  let next: Extract<Plot, { readonly kind: 'axes' }> | Refusal<Wrong> = others === undefined
+    ? { ...plot, groups: [newGroup(kind, stack, 'first', [styled])], second: undefined, first: (kind === 'bar') === (plot.first.x.side === 'left') ? plot.first : kind === 'bar' ? flat(plot.first) : upright(plot.first) }
+    : seated({ ...plot, groups: others }, styled, { kind, stack, on })
   if (isRefusal(next)) return next
-  return withPlot(settled({ ...spec, straights, plot: next.groups.some((g) => g.on === 'first') ? next : { ...next, first: next.second ?? next.first, groups: each(next.groups, (g) => ({ ...g, on: 'first' })) } }), (made) => fromZero(made, plot))
+  if (moving.size > 1) {
+    for (const s of linesOf(spec)) {
+      if (s.number === number || !moving.has(s.number)) continue
+      next = seated(next, s, { kind: 'line', stack: 'none', on })
+      if (isRefusal(next)) return next
+    }
+  }
+  return withPlot(settled({ ...spec, plot: next }), (made) => fromZero(made, plot))
 }

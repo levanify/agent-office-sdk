@@ -19,7 +19,7 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
   })
 }
 function outside({ name, axis, seen, format }: Measured, from1904: boolean): readonly string[] {
-  const said = (v: number): string => shown(v, formatOf(axis.format, format), from1904), { least, most } = axis
+  const said = (v: number): string => shown(v / (axis.unit?.size ?? 1), formatOf(axis.format, format), from1904), { least, most } = axis
   if (seen === undefined || !((least !== undefined && seen.least < least) || (most !== undefined && seen.most > most))) return []
   return [`Some numbers lie outside the ${name}, which was set to ${least === undefined ? '' : `start at ${said(least)}`}${least !== undefined && most !== undefined ? ' and ' : ''}${most === undefined ? '' : `end at ${said(most)}`}`]
 }
@@ -35,7 +35,7 @@ export function axisNotes(spec: ChartSpec): readonly string[] {
   return measuredIn(spec).flatMap((measured) => {
     const { name, axis, seen, percent, apart, filled, format } = measured
     if (seen === undefined || axis.log !== undefined) return []
-    const { least, most } = numberScale(axis, { extent: seen, percent, apart }, () => usualRoom), said = (v: number): string => shown(v, formatOf(axis.format, format), spec.from1904), notes: string[] = []
+    const { least, most } = numberScale(axis, { extent: seen, percent, apart }, () => usualRoom), said = (v: number): string => shown(v / (axis.unit?.size ?? 1), formatOf(axis.format, format), spec.from1904), notes: string[] = []
     const [word, at, fixed] = least > 0 ? ['starts', least, axis.least !== undefined] as const : ['ends', most, axis.most !== undefined] as const
     if (least > 0 || most < 0) notes.push(`The ${name} ${word} at ${fixed ? said(at) : `about ${said(at)}`}, not at 0, because ${fixed ? 'it was set so' : 'it is automatic and the numbers lie close together'}${filled ? `. The sizes of the marks do not compare the numbers. Set its "${least > 0 ? 'least' : 'most'}" to 0 for that` : ''}`)
     return [...notes, ...outside(measured, spec.from1904)]
@@ -69,11 +69,12 @@ export function missingNotes(spec: ChartSpec, list: readonly (Line | Dots)[]): r
     if (typeof v === 'number') continue
     const home = homes.get(s.number)
     if (home !== undefined && (areas.has(home) || gaps.get(home)?.has(i) === true)) continue
-    const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
+    const kind = home?.kind ?? (plot.kind === 'dots' ? 'line' : 'column'), isError = typeof v === 'string' && !blanks.errorsToo, as = missingIn(kind, home !== undefined && home.stack !== 'none', isError, blanks, 'keys' in s ? undefined : s.lineBlanks), outcome = isError && as === 'zero' && kind !== 'column' && kind !== 'bar' ? 'zero without a label' : as, counts = typeof v === 'string' ? failed : blank
     counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
   }
   return [
     ...areaNotes,
+    ...(list.some((s) => 'lineBlanks' in s && s.lineBlanks !== undefined) ? [`Office uses the chart setting for missing values · ${spec.blanks}`] : []),
     ...[...gaps.values()].map((rows) => `A zero base makes percentages undefined at ${rows.size} ${rows.size === 1 ? 'category' : 'categories'}. The chart leaves a gap`),
     ...[...blank].map(([as, n]) => `${n} ${n === 1 ? 'number is' : 'numbers are'} missing, and shown as ${shownAs[as]}`),
     ...[...failed].map(([as, n]) => `${n} ${n === 1 ? 'value is an error' : 'values are errors'}, shown as ${shownAs[as]}`),

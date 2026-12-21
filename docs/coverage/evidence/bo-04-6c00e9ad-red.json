@@ -1,0 +1,11 @@
+{
+  "id": "BO-04",
+  "kind": "red",
+  "build": "6c00e9ad843c5d9b13e64ec784a741b3c33d2f32",
+  "run": "pnpm exec vitest run packages/board/src/layout/arrange.test.ts --maxWorkers=1",
+  "fixture": "A01 aligns aggregate rotated bounds and preserves local member offsets across undo and reopen [cap:BO-04]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/arrange.test.ts",
+  "title": "A01 aligns aggregate rotated bounds and preserves local member offsets across undo and reopen [cap:BO-04]"
+}

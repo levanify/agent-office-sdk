@@ -9,6 +9,6 @@
 | Unexpected behavior or an idea | [Search issues](https://github.com/levanify/agent-office-sdk/issues) or [open a report](https://github.com/levanify/agent-office-sdk/issues/new/choose) |
 | Possible security issue | [Report privately](SECURITY.md) |
 
-Include the commit from `git rev-parse --short HEAD`, operating system, Node and pnpm versions, and a minimal example with invented data. Remove credentials, setup links and personal information. Public issues are visible to everyone.
+Include the commit from `git rev-parse --short HEAD`, operating system, Bun version, and a minimal example with invented data. Remove credentials, setup links and personal information. Public issues are visible to everyone.
 
 Support is community based. No production SLA or on-call support is offered.

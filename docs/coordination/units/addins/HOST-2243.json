@@ -1,0 +1,136 @@
+{
+  "id": "HOST-2243",
+  "specification": "docs/coordination/units/addins/HOST-2243.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/pareto.ts",
+      "digest": "867ab483e095fa48d35991ce47f2d855df3e3fcb3fa216b1297904e118a1e884"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/pareto.ts",
+      "digest": "cf157c2dc58fe9f87858afc0c4f1d74678c9aeec51ef52c0116d360c451a4ac1"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/plot.ts",
+      "digest": "a39dcb99589a9c15745e486c4f3944d5f902b6b2009814fbfa18509fabe30937"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/mark-panel.ts",
+      "digest": "0f339447c8eded0ac10c8c3e17b5254a72c340e18f9613731fa63568b4063e6c"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/pareto.test.ts",
+      "title": "H02 ranks a visible Pareto measure with stable ties and keeps the original selection intact [cap:HOST-2243]",
+      "digest": "4a044ac563f5f10e3c1ed82f8f4df81f9b3c5feb402e045dbbad55c136997175",
+      "covers": [
+        "behavior",
+        "boundary",
+        "invalid",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/pareto.test.ts",
+      "title": "H14 draws the Pareto line, visible bar labels and optional threshold in the built pane [cap:HOST-2243]",
+      "digest": "4a044ac563f5f10e3c1ed82f8f4df81f9b3c5feb402e045dbbad55c136997175",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/pareto.test.ts",
+      "title": "H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]",
+      "digest": "4a044ac563f5f10e3c1ed82f8f4df81f9b3c5feb402e045dbbad55c136997175",
+      "covers": [
+        "behavior",
+        "persist",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/retention.test.ts",
+      "title": "H07 preserves a ranked highlight by key on refresh but clears it on sheet replacement [cap:HOST-2243] [cap:XL04]",
+      "digest": "5167453b133acc776956af05b53828f0f722cfea961b541e447248f6cbeef73a",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 4,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Built Vite pane in isolated Chrome with synthetic read-only Excel, 2 5 3 Pareto counts and a hidden fourth record. A separate typed check confirms 50%, 80% and 100%, tied ordering and invalid inputs.",
+    "Built Pareto pane in Chrome. Changing A from 3 to 12 moved the highlighted bar to the first rank. Undo and redo worked and replacing the worksheet cleared the highlight."
+  ],
+  "limitations": [
+    "CP04 preview only, via the public Draw contract. No native creation, persistent manual styling, MCP or other nine recipe controls verified."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Wire additional recipes to shared chart contracts and check persisted highlights and saved worksheets on actual hosts.",
+  "redProof": {
+    "id": "HOST-2243",
+    "kind": "red",
+    "build": "504e7735df2d1c7d1f4073f63696a37fdd925b91",
+    "file": "packages/office-addins/src/excel/pareto.test.ts",
+    "title": "H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]",
+    "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to deeply equal { definition: { …(3) }, …(1) }",
+    "expected": "to deeply equal { definition",
+    "fixture": "Built Vite pane in isolated Chrome with synthetic read-only Excel, 2 5 3 Pareto counts and a hidden fourth record. A separate typed check confirms 50%, 80% and 100%, tied ordering and invalid inputs.",
+    "run": "recipe-red"
+  },
+  "redHistory": [
+    {
+      "commit": "574be4ed88bd06341037f0c0345da2cbb6c4a433",
+      "assertion": "Missing recipe discovery and Pareto option."
+    },
+    {
+      "commit": "504e7735df2d1c7d1f4073f63696a37fdd925b91",
+      "assertion": "Serialized recipe returned invalid after host boundary check."
+    },
+    {
+      "commit": "afb7d9a759e97c6c119ddefc81af9eb94a007e24",
+      "assertion": "Refreshing a Pareto selection reset New to Original."
+    }
+  ],
+  "red": {
+    "commit": "504e7735df2d1c7d1f4073f63696a37fdd925b91",
+    "assertion": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to deeply equal { definition: { …(3) }, …(1) }",
+    "file": "packages/office-addins/src/excel/pareto.test.ts",
+    "title": "H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]"
+  }
+}

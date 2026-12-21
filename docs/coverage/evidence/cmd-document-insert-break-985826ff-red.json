@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-INSERT-BREAK",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/doc/src/read/command-guards.test.ts --maxWorkers=1",
+  "fixture": "W04 rolls back paragraph changes before a bad column break [cap:CMD-DOCUMENT-INSERT-BREAK]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/read/command-guards.test.ts",
+  "title": "W04 rolls back paragraph changes before a bad column break [cap:CMD-DOCUMENT-INSERT-BREAK]"
+}

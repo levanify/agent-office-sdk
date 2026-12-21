@@ -1,0 +1,11 @@
+{
+  "id": "BO-12",
+  "kind": "red",
+  "build": "2fd36a3e74a5d49e54f697bf905f4e7a60306b09",
+  "run": "pnpm exec vitest run packages/board/src/layout/connector.test.ts --maxWorkers=1",
+  "fixture": "A01 detours around an obstacle and recomputes the labeled arrow after a move [cap:BO-12]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/layout/connector.test.ts",
+  "title": "A01 detours around an obstacle and recomputes the labeled arrow after a move [cap:BO-12]"
+}

@@ -17,6 +17,7 @@ const sum = (values: readonly number[]): number => values.reduce((n, v) => n + v
 export function mekko({ mode, series, columns, order, otherAfter }: Mekko): Plan | Refusal<'invalid'> {
   const percent = mode === 'percent', data: Source[] = []
   if (columns.length === 0 || series.length === 0) return refuse('invalid', 'Provide categories and series')
+  if (percent && columns.some((c) => c.width !== undefined) && columns.some((c) => c.width === undefined)) return refuse('invalid', 'Supply a width for every category or use all category totals')
   for (const { label, values, width } of columns) {
     if (values.length !== series.length || values.some((n) => !Number.isFinite(n) || n < 0)) return refuse('invalid', 'Supply one non-negative value per series for ' + label)
     const total = sum(values), basis = width ?? (percent ? total : undefined)

@@ -1,0 +1,121 @@
+{
+  "id": "HOST-2216",
+  "specification": "docs/coordination/units/addins/HOST-2216.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/excel/projections.ts",
+      "digest": "3b8fb8c1cd4f272262c5a7c83b34e35b71cc707927cab85900f6b91a20da76a1"
+    },
+    {
+      "path": "packages/office-addins/src/excel/shapes.ts",
+      "digest": "70c6149d1b920ebebbe181fb7246373e8929d9b31b2d0bf8d02c664690740a1f"
+    },
+    {
+      "path": "packages/office-addins/src/excel/range.ts",
+      "digest": "769911d3de75e16e40322418d62d0a889256303c4d4f64c9ce3baed72db8c9d5"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/model/projection.ts",
+      "digest": "6966a159054eb2111ad7b1be95ee76946ac75b00d8d4b4e862acd60c1688d8ac"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/src/model/png.ts",
+      "digest": "90d5ba553138991e20ed6000996d9ee002663dad9fe51564bf5a3b6c76c9a6cf"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/managed.test.ts",
+      "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
+      "digest": "6cbe7908c3a02f47e441434c7dceafa234554a26b051f05d6da9373e684a77ea",
+      "covers": [
+        "behavior",
+        "persist",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/image.test.ts",
+      "title": "H09 refuses incomplete or corrupt images before Excel settings or staging [cap:HOST-2216]",
+      "digest": "3db8a5dba79750b169912b36552e4145b8b65d150c9b7677126d83be8ea889ed",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/png.test.ts",
+      "title": "H09 keeps empty PNG data chunks contiguous with the rest of the image [cap:HOST-2216] [cap:POWERPOINT-REFRESH]",
+      "digest": "4e0fe98154680d3beb06c462834188927d2d33f320527d853fcd71e90603105b",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 3,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Image fill and signed source model",
+    "A zero-length IDAT is accepted in the contiguous data run. A text chunk between it and the next IDAT is rejected.",
+    "Excel refused damaged images before journal and shape creation. A two-chunk one-pixel PNG reached the image adapter unchanged and reopened as a complete projection. No pixel-stream decoding claim."
+  ],
+  "limitations": [
+    "Simulated API with injected renderer only. No native group membership, saved workbook, transport, coauthoring, performance or pixel proof.",
+    "Settings and shapes are separate Office writes. Unknown partial objects require inspection. Model is a local snapshot with no external publication rights."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Verify actual group bounds, saved model retention and orphan recovery in isolated native Office through main.",
+  "redProof": {
+    "id": "HOST-2216",
+    "kind": "red",
+    "build": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]",
+    "actual": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "expected": "projections: [ 'image', 'group' ]",
+    "fixture": "Image fill and signed source model",
+    "run": "managed-red"
+  },
+  "redHistory": [
+    {
+      "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+      "assertion": "Expected managed image and group strategies in Excel 1.9; absent."
+    },
+    {
+      "commit": "cfbd7b83b1642d848c0d6ee71327dbe5130bb884",
+      "assertion": "AssertionError: expected true to be false for a note inside IDAT after a leading empty chunk."
+    },
+    {
+      "commit": "ed1496c5727cbf0dae8737ef328bae026728028b",
+      "assertion": "AssertionError: expected { object: '1', model: { …(9) }, …(3) } to match object { refused: 'invalid' }"
+    }
+  ],
+  "red": {
+    "commit": "e6b67f62eae9c2c6c0c9f80875410188f0c81592",
+    "assertion": "AssertionError: expected { readChoices: [ …(2) ], …(10) } to match object { projections: [ 'image', 'group' ] }",
+    "file": "packages/office-addins/src/excel/managed.test.ts",
+    "title": "H02 opens a stored signed bridge and restores its last complete image after interruption [cap:HOST-2216] [cap:HOST-2228] [cap:HOST-2239]"
+  }
+}

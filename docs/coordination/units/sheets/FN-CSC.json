@@ -1,0 +1,190 @@
+{
+  "id": "FN-CSC",
+  "specification": "docs/coordination/units/sheets/FN-CSC.md",
+  "specificationDigest": "edd53987611d1d9f7327ee918d2c93ae5edb2ee5ba92ea44565fb487e5248017",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/csc.ts",
+      "digest": "0a66cde2a587e77073e3448f458a79feb103727e12b148cbbda27bcb4a1b326a"
+    },
+    {
+      "path": "packages/sheet/src/values/complex-number.ts",
+      "digest": "d994a3422c108938eaba552407ad8bd68ab2157aabc817445cb68d84e6dd8949"
+    },
+    {
+      "path": "packages/sheet/src/values/unit-circle.ts",
+      "digest": "f239670387d3356960da0b3d62ac2b8a1373d8f28a2940cd21a3195833c39408"
+    },
+    {
+      "path": "packages/sheet/src/calculator/circular-examples.data.ts",
+      "digest": "04330d0dc59edee475f99e5b9b404bbe3319c2251ed77a219f954612f4eb50c5"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 compares CSC at axes and large radian arguments [cap:FN-CSC]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/circular-round-trip.test.ts",
+      "digest": "0a4d5b1d61df51ffe0734585a6b095c33189e772e29fb8c91f6d1603e4e5b49e",
+      "title": "N05 recalculates circular results on XLSX reopen [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/circular-round-trip.test.ts",
+      "digest": "0a4d5b1d61df51ffe0734585a6b095c33189e772e29fb8c91f6d1603e4e5b49e",
+      "title": "N05 T16 deduplicates concurrent circular edits in an independent copy [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "permissions",
+        "isolation",
+        "discover",
+        "concurrency"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c",
+      "title": "N05 checks circular function boundaries [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c",
+      "title": "N05 recalculates circular arrays across a singularity [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+    "file": "packages/sheet/src/calculator/circular.test.ts",
+    "title": "N05 recalculates circular arrays across a singularity [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ +0, 1, +0, '#DIV/0!', '#DIV/0!', 1 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+    "log": ".local/evidence/circle-red.log",
+    "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "10 new cases failed before registration while both existing client harness checks passed. All 12 passed after implementation."
+  ],
+  "artifacts": [
+    "Python math reference values in packages/sheet/src/calculator/circular-examples.data.ts at 12 significant digits. The quarter-turn constant uses 1152 fractional bits, generated by 8 atan(1/5) minus 2 atan(1/239) with 160 additional guard bits. The largest finite double needs at most 1024 integer bits, leaving 128 fractional bits after reduction.",
+    "Reopen the synthetic workbook and change the radian input from 0.5 to 0.25, checking six outputs at eight decimal places. Inspect reciprocal prefixes. Replay concurrent edits on a separate import through HTTP and MCP. Check the initial source, undo, redo and read-only discovery."
+  ],
+  "logs": [
+    ".local/evidence/circle-red.log",
+    ".local/evidence/circle-green.log"
+  ],
+  "limitations": [
+    "Native Excel values at the axes and reciprocal limits, dedicated browser insertion and performance measurements remain open.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "clientFixture": "packages/checks/src/server/numeric-replay.ts",
+  "implementationBuild": "65b793d8cf844306119575274b4d75eaa25dc6a8",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "title": "N05 recalculates circular arrays across a singularity [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null, null ] to deeply equal [ +0, 1, +0, '#DIV/0!', '#DIV/0!', 1 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+      "log": ".local/evidence/circle-red.log",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
+    },
+    {
+      "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+      "file": "packages/sheet/src/calculator/circular.test.ts",
+      "title": "N05 checks circular function boundaries [cap:FN-SIN] [cap:FN-COS] [cap:FN-TAN] [cap:FN-COT] [cap:FN-CSC] [cap:FN-SEC]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,circular}.test.ts packages/checks/src/server/{hyperbolic,circular}-round-trip.test.ts -t \"large radian arguments|circular|hyperbolic (results|edits)\" --maxWorkers=1",
+      "log": ".local/evidence/circle-red.log",
+      "digest": "c1f709f33ac0f110cebd094d45b17c5fccda9e4dc6210fb152f96dc61b8ffc1c"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "6d37afb237e2a1af305d89cef28da38b31d7ca93",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares CSC at axes and large radian arguments [cap:FN-CSC]",
+    "assertion": "CSC(-134217727): expected null to be 1.0460324041 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
+}

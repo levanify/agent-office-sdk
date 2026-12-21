@@ -31,7 +31,9 @@ export function selectedItems({ type, cells, range, text, next, outline }: Conte
     })))
   } else if (type === 'document' || type === 'deck') {
     items = (text ?? []).filter((part) => part.kind !== 'speaker notes').map(({ text: value, place: at, kind = 'text' }) => ({
-      at, kind, value, writable: (type === 'deck' && kind === 'chart' && text?.length === 1) || /^(?:paragraph|heading \d+|bullet|title|subtitle|text|shape)$/.test(kind),
+      at, kind, value, writable: (type === 'deck' && kind === 'chart' && text?.length === 1) ||
+        (type === 'document' && /^(?:list item |heading \d+, numbered )/.test(kind)) ||
+        /^(?:paragraph|heading \d+|bullet|title|subtitle|text|shape)$/.test(kind),
     }))
   } else throw new ChatFailure('Select text or spreadsheet cells first')
   if (items.length === 0) throw new ChatFailure('No readable text in this selection')

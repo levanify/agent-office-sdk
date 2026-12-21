@@ -39,7 +39,9 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
 
 export function inspectCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): CellReply {
   const { sheet } = spot, { protection } = sheet.parts, row = sheet.rows.keyAt(spot.row), column = sheet.columns.keyAt(spot.column)
+  const note = sheet.parts.notes.find((item) => item.row === row && item.column === column)
   const value: CellReply = {
+    ...(note === undefined ? {} : { note: note.text }),
     ...cellReply(book, spot, cell),
     ...(book.structure === undefined ? {} : { structure: { allowed: [...book.structure.allowed], managed: book.structure.managed === true } }),
     ...(protection === null || row === undefined || column === undefined ? {} : { protection: { allowed: [...protection.allowed], locked: lockedCell(book, sheet, row, column) } }),

@@ -1,13 +1,13 @@
 // The map of the codebase. A path says what a file is, where it runs and what it may use, and the rules read that from here.
 // Adding a kind of file means adding one line. A file that fits no line is refused.
 /** The one register of packages, lowest first. In the product each package names its own group, so adding an artifact type changes nothing here. */
-export const layers = [['core'], ['ooxml'], ['draw'], ['sheet', 'deck', 'doc'], ['server', 'react'], ['app', 'plugin']]
+export const layers = [['core'], ['ooxml'], ['draw'], ['sheet', 'deck', 'doc', 'board', 'table', 'pdf'], ['server', 'react', 'office-addins'], ['app', 'plugin']]
 const types = `(${[...layers[2], ...layers[3]].join('|')})`
-export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3]])
+export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3], 'office-addins'])
 const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
-const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/(\w+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
+const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/([\w-]+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
 const checked = ['access', 'beside-chat', 'charts', 'contracts', 'deck-editor', 'decks', 'doc-editor', 'documents', 'engines', 'factory', 'long-runs', 'rules', 'search', 'served', 'server', 'sheet-editor', 'speed']
-export const libraries = new Set(['@hono/node-server', '@modelcontextprotocol/client', '@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'pg', 'react', 'react-dom', 'stripe', 'vitest', 'ws', 'zod'])
+export const libraries = new Set(['@modelcontextprotocol/client', '@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'react', 'react-dom', 'stripe', 'vitest', 'zod'])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),
   place('packages/core/src/define/*', 'the functions that make an edit, an action, a type or a schema. Only they may make something that lives as long as the program', 'anywhere', []),
@@ -21,6 +21,12 @@ export const places = [
   place('packages/{type}/src/model/*', 'what is in a file, in memory', 'anywhere', []),
   place('packages/{type}/src/changing/*', 'what several edits share: reading what was asked, changing it with a record for the undo, and saying what it touches', 'anywhere', ['model', 'values', 'calculator', 'charts', 'locale', 'text']),
   place('packages/{type}/src/edits/*/*', 'one edit, or what only an undo may do, under its subject', 'anywhere', ['model', 'changing', 'calculator', 'charts', 'locale', 'text'], { one: ['defineEdit', 'defineEditLike', 'defineInverse'] }),
+  place('packages/office-addins/src/model/*', 'validated host independent Office selections and bindings', 'anywhere', []),
+  place('packages/office-addins/src/excel/*', 'Excel selection and workbook adapters', 'anywhere', ['model']),
+  place('packages/office-addins/src/powerpoint/*', 'PowerPoint presentation adapters', 'anywhere', ['model']),
+  place('packages/office-addins/src/host/*', 'Office host capability and selection adapters', 'browser', ['model', 'excel', 'powerpoint']),
+  place('packages/office-addins/src/editor/*', 'Office task panes', 'browser', ['model', 'excel', 'powerpoint', 'host', 'editor', 'hooks']),
+  place('packages/office-addins/src/editor/hooks/*', 'task pane DOM access', 'browser', ['model', 'excel', 'powerpoint', 'host'], { page: true }),
   place('packages/draw/src/sdk/*', 'local document and presentation sessions', 'anywhere', ['model', 'fonts']),
   place('packages/sheet/src/sdk/*', 'typed local workbook sessions for browsers and headless clients', 'anywhere', ['model', 'changing', 'file', 'read']),
   place('packages/sheet/src/values/*', 'how Excel reads, compares, rounds and adds values, and what makes a function', 'anywhere', ['model', 'locale']),
@@ -71,24 +77,25 @@ export const places = [
   place('app/src/web/main', 'where the page of our own app begins', 'browser', 'all', { page: true }),
   place('app/src/web/in-chat/main', 'where the page of our view inside a chat app begins', 'browser', 'all', { page: true }),
   place('app/src/web/chat/main', 'where the page of the example chat begins', 'browser', 'all', { page: true }),
-  { pattern: /^packages\/\w+\/src\/(editor\/)?public\.ts$/, path: 'packages/*/src/public', folder: 'public', holds: 'what other packages and customers may use', runs: 'anywhere', uses: 'all' },
-  { pattern: /^packages\/\w+\/src\/(editor\/)?public\.docs\.ts$/, path: 'packages/*/src/public.docs', folder: 'public', holds: 'one sentence for each thing we offer. The build writes it above the type, where a customer sees it', runs: 'anywhere', uses: [] },
+  { pattern: /^packages\/[\w-]+\/src\/(editor\/)?public\.ts$/, path: 'packages/*/src/public', folder: 'public', holds: 'what other packages and customers may use', runs: 'anywhere', uses: 'all' },
+  { pattern: /^packages\/[\w-]+\/src\/(editor\/)?public\.docs\.ts$/, path: 'packages/*/src/public.docs', folder: 'public', holds: 'one sentence for each thing we offer. The build writes it above the type, where a customer sees it', runs: 'anywhere', uses: [] },
   { pattern: new RegExp(`^packages/checks/src/(${checked.join('|')})/[a-z0-9-]+(\\.cases|\\.test|\\.data)?\\.tsx?$`), path: 'packages/checks', folder: '', holds: `tests against real files and the whole server, under one of these subjects: ${checked.join(', ')}`, runs: 'anywhere', uses: 'all', loose: true },
+  { pattern: /^packages\/office-addins\/vite\.config\.mjs$/, path: 'packages/office-addins/vite.config.mjs', folder: '', holds: 'the development task pane build and local preview', runs: 'server', uses: [], buildTool: 'vite' },
   { pattern: /^app\/(vite\.config\.mjs|src\/(server|web|web\/chat|web\/in-chat)\/[a-z0-9-]+(\.cases|\.test|\.data)?\.tsx?)$/, path: 'app', folder: '', holds: 'our own app, and the example chat', runs: 'anywhere', uses: 'all', loose: true },
-  { pattern: /^packages\/server\/src\/(live\/ws|pictures\/pdfkit|store\/db\/pg)\.d\.ts$/, path: 'packages/server/src/*.d', folder: '', holds: 'the types of one library that has none of its own', runs: 'server', uses: [], loose: true },
+  { pattern: /^packages\/server\/src\/pictures\/pdfkit\.d\.ts$/, path: 'packages/server/src/*.d', folder: '', holds: 'the types of one library that has none of its own', runs: 'server', uses: [], loose: true },
   { pattern: /^packages\/checks\/factory\/([a-z0-9-]+\/)*[a-z0-9-]+(\.data|\.test)?\.ts$/, path: 'packages/checks/factory', folder: '', holds: 'the software factory: reports, the closed place, the gate, the record of mistakes, the nightly run and the drill', runs: 'anywhere', uses: 'all', loose: true },
 ]
 export const find = (file) => places.find((p) => p.pattern.test(file))
 export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
 export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
-const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|packages\/checks\/factory\/(steps|second-look)\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
+const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/[\w-]+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|packages\/checks\/factory\/(steps|second-look)\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
 const vague = /(^|\/)(utils?|helpers?|common|misc|shared|types|constants|base|manager|services?|lib|index|temp|new|old)(\/|\.|$)/
 /** Judged by its path alone, before anyone opens it. */
 export function judgePath(file) {
   if (!registered(file)) return `${/^packages\/([^/]+)/.exec(file)[1]} is not a package in the register. A new one is a decision about the layers, so add it there first`
   if (file.endsWith('.md')) return notes.test(file) ? undefined : 'Notes do not belong here. Put a rule in a check, a reason in a case, and what a package owns in its README'
   // Excel chose the names of its functions. INDEX and BASE are two of them.
-  const bad = /\/src\/formulas\//.test(file) ? undefined : vague.exec(file.replace(/^packages\/\w+\/src\//, ''))
+  const bad = /\/src\/formulas\//.test(file) ? undefined : vague.exec(file.replace(/^packages\/[\w-]+\/src\//, ''))
   if (bad) return `"${bad[2]}" does not say what is inside. Name it after what it holds`
   if (!find(file)) return 'No place in the map fits this file. See places for where each kind of code goes'
 }

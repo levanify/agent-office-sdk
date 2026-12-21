@@ -1,3 +1,4 @@
+import { chartSays } from './chart-says.ts'
 import { each, isRefusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
@@ -280,5 +281,25 @@ it('H14 uses the painted sector and leaves the centre of a ring empty', () => {
     expect(chartTargetAt(drawn.targets, { x: centre.x + width * 0.3, y: centre.y - height * 0.3 })?.point).toBe(1)
     expect(chartTargetAt(drawn.targets, { x: centre.x - width * 0.3, y: centre.y + height * 0.3 })?.point).toBe(2)
     if (kind === 'doughnut') expect(chartTargetAt(drawn.targets, centre)).toBeUndefined()
+  }
+})
+
+it('H14 measures clustered spacing in bar widths in either direction and reports it after reopen [cap:TC03]', () => {
+  const data = { labels: ['A', 'B'], series: [{ name: 'One', values: [10, 20] }, { name: 'Two', values: [15, -5] }] }
+  for (const kind of ['column', 'bar'] as const) {
+    for (const [gap, overlap] of [[125, -50], [0, 25], [500, 100], [50, -100]] as const) {
+      const { bars, chart } = look(kind, data, (shelf) => {
+        change(setChartText, { legend: null })(shelf)
+        change(setChartStyle, { gap, overlap })(shelf)
+        change(setAxis, { axis: 'labels', backwards: kind === 'column' })(shelf)
+      })
+      expect(bars).toHaveLength(4)
+      const positions = bars.map((b) => kind === 'column' ? b.left : b.top), [first = 0, next = 0, other = 0] = positions
+      const thickness = bars.map((b) => kind === 'column' ? b.right - b.left : b.bottom - b.top)[0] ?? 0
+      expect(first).toBeGreaterThan(next)
+      expect((first - other) / thickness).toBeCloseTo(1 - overlap / 100, 2)
+      expect((other - next) / thickness).toBeCloseTo(1 + gap / 100, 2)
+      expect.soft(chartSays(chart).notes).toContain(`Clustered ${kind}s on the first axis · gap ${gap}% · overlap ${overlap}%`)
+    }
   }
 })

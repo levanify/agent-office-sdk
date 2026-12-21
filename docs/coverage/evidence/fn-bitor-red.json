@@ -1,0 +1,11 @@
+{
+  "id": "FN-BITOR",
+  "kind": "red",
+  "build": "61d78117d725e0f51f84bd401bd9d68fa5641195",
+  "run": "bit-red",
+  "fixture": "Independent workbook results for FN-BITOR",
+  "expected": "null to be +0 // Object.is equality",
+  "actual": "AssertionError: expected null to be +0 // Object.is equality",
+  "file": "packages/sheet/src/calculator/bit-operations.test.ts",
+  "title": "N05 preserves all 48 bits and native Excel boundaries in BITOR [cap:FN-BITOR]"
+}

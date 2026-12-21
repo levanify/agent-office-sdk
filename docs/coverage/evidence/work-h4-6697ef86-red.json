@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "6697ef86a6fc6dadcb05cbc1da7d8cff1d4262c6",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-postgres.test.ts",
+  "fixture": "packages/checks/src/server/bun-postgres.test.ts",
+  "expected": "Expected: \"office-verification\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"office-verification\"\nReceived: \"\"",
+  "file": "packages/checks/src/server/bun-postgres.test.ts",
+  "title": "V05 identifies isolated PostgreSQL sessions and preserves bound values and failure codes [cap:WORK-H4]"
+}

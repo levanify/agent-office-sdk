@@ -1,0 +1,244 @@
+{
+  "id": "PD-09",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-09.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/edits/text/set-text-box.ts",
+      "digest": "e76ac9e1f2cbf6b7a79798730eeeabd18f573bc4488845135f9124781362782b"
+    },
+    {
+      "path": "packages/pdf/src/edits/text/set-text-style.ts",
+      "digest": "dedf7acdcd1f60f04f2f9dd382cd2edc1af381de9d5be6d5622be139546ae8b1"
+    },
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/file/letters.ts",
+      "digest": "1970a1c9345980036bc257662cbb7ad93efe3341bb15a4974ba08d4f1b8e4174"
+    },
+    {
+      "path": "packages/pdf/src/file/story-stream.ts",
+      "digest": "8f757388c795200689226d1522a85cf2d84fdc1be8fc31c5f76b713fe50036df"
+    },
+    {
+      "path": "packages/pdf/src/file/text-boxes.ts",
+      "digest": "4b324618d06f0675b61df20c0f61ee4f888b0716b2e22457d45d95028032d45d"
+    },
+    {
+      "path": "packages/pdf/src/layout/render-page.ts",
+      "digest": "c97701ad9a80bcae66a6e776ba2120552e6d98b7cb123ede222182efa61d55e6"
+    },
+    {
+      "path": "packages/pdf/src/layout/thumbnails.ts",
+      "digest": "3902166079500f63bcac42de0279077f8a67127b0fe7052260d4d6a347f349ba"
+    },
+    {
+      "path": "packages/pdf/src/model/text-box.ts",
+      "digest": "c3b8043351939dc7aa075ef1a6aee3daa6d14c4af04b588d8ae6212e54af2e18"
+    },
+    {
+      "path": "packages/pdf/src/model/text-style.ts",
+      "digest": "b9345ddbbce0a714fdb37014849667e39c774ab63f17d6362e5f847e4286908a"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]",
+      "digest": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "boundary",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 saves a red bold middle range without moving glyphs and reports both substitute faces [cap:PD-09]",
+      "digest": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "undo",
+        "redo",
+        "isolation",
+        "retry",
+        "export",
+        "import",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 splits a styled range on overwrite and coalesces adjacent equal glyphs after reopening [cap:PD-09]",
+      "digest": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 refuses broken selections and unknown fonts without losing the pending PDF redo [cap:PD-09]",
+      "digest": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956",
+      "covers": [
+        "boundary",
+        "invalid",
+        "behavior",
+        "sdk",
+        "undo",
+        "redo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    }
+  ],
+  "redCommit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+  "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Four cases failed before and passed after.",
+    "36/36 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Applied bold red to the middle of Alpha, reopened the saved file and changed the middle glyph to normal weight blue. Selection coordinates matched the original across style boundaries. Undo, redo and an independent draft retained their respective bytes. A wrong substitute weight refused to render.",
+    "Poppler identified Courier and Courier-Bold as Type 1 WinAnsi resources. It extracted Alpha and Beta at unchanged horizontal bounds. The 288 dpi raster check classified dark pixels by glyph column and line, with only the selected ranges changing colour. A separate file reopened 128 distinct ranges, literal parentheses and a blank line. Range 129 was refused."
+  ],
+  "limitations": [
+    "Only managed PDF text with printable ASCII, regular or bold Courier and six-digit RGB. Offsets select one explicit line. Clearing the non-default ranges is required before replacing the whole story. No general font embedding or imported text styling.",
+    "Preview uses caller-supplied upright faces and reports substitutions. An unused bold font resource can remain after clearing the final bold style on a reopened file.",
+    "Integrated editor, installed SDK, discovery, HTTP, MCP, native print workflows, full checks and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "No production dependency added. Uses public core and draw APIs. Local Poppler only for comparison. Main owns the shared descriptor catalog and lockfile. Register setTextStyle from packages/pdf/src/edits/text/set-text-style.ts. Platform owns authorized transport and editor controls."
+  ],
+  "next": "Verify reflow and editing after movement within the visible crop and integrate descriptors and controls.",
+  "originalFailures": [
+    {
+      "id": "PD-09",
+      "commit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]",
+      "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'"
+    },
+    {
+      "id": "PD-09",
+      "commit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 saves a red bold middle range without moving glyphs and reports both substitute faces [cap:PD-09]",
+      "assertion": "TypeError: editor.setTextStyle is not a function"
+    },
+    {
+      "id": "PD-09",
+      "commit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 splits a styled range on overwrite and coalesces adjacent equal glyphs after reopening [cap:PD-09]",
+      "assertion": "TypeError: first.setTextStyle is not a function"
+    },
+    {
+      "id": "PD-09",
+      "commit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+      "file": "packages/pdf/src/file/text-style.test.ts",
+      "title": "L09 refuses broken selections and unknown fonts without losing the pending PDF redo [cap:PD-09]",
+      "assertion": "TypeError: draft.setTextStyle is not a function"
+    }
+  ],
+  "artifactDigests": {
+    "PD-09-blue.pdf": "e3267c097f20b43301bc3fca98ff147cc1155a5770a10afa635b57a0528dbe61",
+    "PD-09-red.pdf": "e35db01a886dcd3aa178986ade8fa185c3d93936bc5377f7cf2523ca121eb737"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/text-style.test.ts",
+    "title": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]"
+  },
+  "redProof": {
+    "id": "PD-09",
+    "commit": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+    "file": "packages/pdf/src/file/text-style.test.ts",
+    "title": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]",
+    "assertion": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
+    "run": {
+      "log": ".local/evidence/PD-09-red.log",
+      "digest": "4b2307da0a4a17ecee47da56bdc50b2420c863a0d0bf9b22e611e78f21505fb0",
+      "started": "22:51:20",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/pdf/src/file/text-style.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "aae1ef9929d02c51469fdcfc9e29263cf344f986",
+    "sourceDigests": {
+      "packages/pdf/src/edits/text/set-text-box.ts": "d8b8b9360dc3508e4c5d502714001d5375c24e0011f37e988554a9b41c425240",
+      "packages/pdf/src/edits/text/set-text-style.ts": "bae36f384c0c5d08d0f5a4694b1dd18c319fc7504427f2b7897dfea9083aba23",
+      "packages/pdf/src/file/draft.ts": "299d0f5dc45823f8e34a45e3c1d58c083b2a1e11037cd280dd9eadd172bf96f3",
+      "packages/pdf/src/file/letters.ts": "25fb509903d59446287d1ded2fd25883f399affbb29c85d57c4929e10598d179",
+      "packages/pdf/src/file/story-stream.ts": "2e824c77d6a6b0753ba9517058a732905482e6b63802f2ebae632e80838cc706",
+      "packages/pdf/src/file/text-boxes.ts": "0b6e6738d595485fb88984a9a48536c6f3f609a1639c51d82563cbb571201da5",
+      "packages/pdf/src/layout/render-page.ts": "02f33838d58b7a76f0e3ee6bc45c4fdd3934340c6d20fd7dae65b9f0bf9cc5f0",
+      "packages/pdf/src/layout/thumbnails.ts": "d3832ba35eb2db3b298a22b8f2d4d5d41ffe128169e5d46a5634ba50e5d44ac9",
+      "packages/pdf/src/model/text-box.ts": "e61471020ad84341421d1c96533925e9c4f89bc6dbdaaff243ae528e51f112a5",
+      "packages/pdf/src/model/text-style.ts": "cae8b9a7b27feca1a3e9c45b5046dff539079848e8876daa001e07e7d2dab3b1",
+      "packages/pdf/src/public.ts": "d5ce9d104964e0f8aab9dd8577395181f6cf94206718a89ed68639730b0c7f8b"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/text-style.test.ts": "91ae7d0144a9d6df39dd9699eed3b1cd6e8c9459e30d1c4856ac8a03d0364956"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed.",
+    "previous": {
+      "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+      "result": "54/54 focused cases passed. Engine, browser and server types and focused lint passed.",
+      "previous": {
+        "build": "4f1ee0f2810616fd2223a474a18b2a8f6318a75e",
+        "result": "51/51 focused cases passed. Engine, browser and server types and focused lint passed.",
+        "previous": {
+          "build": "c47843e5e97e12ae4625cbf912bf971d18be1342",
+          "result": "47/47 focused cases passed. Engine, browser and server types and focused lint passed.",
+          "previous": {
+            "build": "8e6ad186ea01d1c61a7ba8658285b3bb66340078",
+            "result": "42/42 focused cases passed. Engine, browser and server types and focused lint passed."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,9 +1,13 @@
+import { arraytotext } from '../formulas/text/arraytotext.ts'
+import { valuetotext } from '../formulas/text/valuetotext.ts'
+import { informationFunctions } from './information-functions.ts'
+import { databaseFunctions } from './database-functions.ts'
 import { timevalue } from '../formulas/dates/timevalue.ts'
-import { arrayConstrain } from '../formulas/extensions/array-constrain.ts'
-import { flatten } from '../formulas/extensions/flatten.ts'
+import { extensions } from './extensions.ts'
 import { finance } from './finance.ts'
 import { getpivotdata } from '../formulas/lookup/getpivotdata.ts'
 import { query } from '../formulas/lookup/query.ts'
+import { mathAggregates } from './math-aggregates.ts'
 import { engineering } from './engineering.ts'
 import type { SheetFunction } from '../values/define-function.ts'
 import { month } from '../formulas/dates/month.ts'
@@ -49,6 +53,43 @@ import { offset } from '../formulas/lookup/offset.ts'
 import { row } from '../formulas/lookup/row.ts'
 import { transpose } from '../formulas/lookup/transpose.ts'
 import { vlookup } from '../formulas/lookup/vlookup.ts'
+import { combin } from '../formulas/maths/combin.ts'
+import { combina } from '../formulas/maths/combina.ts'
+import { fact } from '../formulas/maths/fact.ts'
+import { factdouble } from '../formulas/maths/factdouble.ts'
+import { permut } from '../formulas/statistics/permut.ts'
+import { permutationa } from '../formulas/statistics/permutationa.ts'
+import { even } from '../formulas/maths/even.ts'
+import { odd } from '../formulas/maths/odd.ts'
+import { ceilingPrecise } from '../formulas/maths/ceiling-precise.ts'
+import { isoCeiling } from '../formulas/maths/iso-ceiling.ts'
+import { floorPrecise } from '../formulas/maths/floor-precise.ts'
+import { radians } from '../formulas/maths/radians.ts'
+import { degrees } from '../formulas/maths/degrees.ts'
+import { sqrtpi } from '../formulas/maths/sqrtpi.ts'
+import { acos } from '../formulas/maths/acos.ts'
+import { asin } from '../formulas/maths/asin.ts'
+import { acot } from '../formulas/maths/acot.ts'
+import { atan } from '../formulas/maths/atan.ts'
+import { atan2 } from '../formulas/maths/atan2.ts'
+import { sinh } from '../formulas/maths/sinh.ts'
+import { cosh } from '../formulas/maths/cosh.ts'
+import { tanh } from '../formulas/maths/tanh.ts'
+import { coth } from '../formulas/maths/coth.ts'
+import { csch } from '../formulas/maths/csch.ts'
+import { sech } from '../formulas/maths/sech.ts'
+import { asinh } from '../formulas/maths/asinh.ts'
+import { acosh } from '../formulas/maths/acosh.ts'
+import { atanh } from '../formulas/maths/atanh.ts'
+import { acoth } from '../formulas/maths/acoth.ts'
+import { sin } from '../formulas/maths/sin.ts'
+import { cos } from '../formulas/maths/cos.ts'
+import { tan } from '../formulas/maths/tan.ts'
+import { cot } from '../formulas/maths/cot.ts'
+import { csc } from '../formulas/maths/csc.ts'
+import { sec } from '../formulas/maths/sec.ts'
+import { roman } from '../formulas/maths/roman.ts'
+import { arabic } from '../formulas/maths/arabic.ts'
 import { abs } from '../formulas/maths/abs.ts'
 import { mround } from '../formulas/maths/mround.ts'
 import { round } from '../formulas/maths/round.ts'
@@ -64,6 +105,9 @@ import { count } from '../formulas/statistics/count.ts'
 import { counta } from '../formulas/statistics/counta.ts'
 import { max } from '../formulas/statistics/max.ts'
 import { averagea } from '../formulas/statistics/averagea.ts'
+import { covar } from '../formulas/statistics/covar.ts'
+import { pearson } from '../formulas/statistics/pearson.ts'
+import { steyx } from '../formulas/statistics/steyx.ts'
 import { correl } from '../formulas/statistics/correl.ts'
 import { countblank } from '../formulas/statistics/countblank.ts'
 import { countif } from '../formulas/statistics/countif.ts'
@@ -84,19 +128,17 @@ import { median } from '../formulas/statistics/median.ts'
 import { min } from '../formulas/statistics/min.ts'
 import { mina } from '../formulas/statistics/mina.ts'
 import { minifs } from '../formulas/statistics/minifs.ts'
+import { modeMult } from '../formulas/statistics/mode-mult.ts'
+import { modeSngl } from '../formulas/statistics/mode-sngl.ts'
+import { frequency } from '../formulas/statistics/frequency.ts'
+import { trimmean } from '../formulas/statistics/trimmean.ts'
 import { mode } from '../formulas/statistics/mode.ts'
-import { normDist } from '../formulas/statistics/norm-dist.ts'
-import { normInv } from '../formulas/statistics/norm-inv.ts'
-import { normSDist } from '../formulas/statistics/norm-s-dist.ts'
-import { normSInv } from '../formulas/statistics/norm-s-inv.ts'
-import { normsdist } from '../formulas/statistics/normsdist.ts'
-import { percentileInc } from '../formulas/statistics/percentile-inc.ts'
-import { percentile } from '../formulas/statistics/percentile.ts'
-import { percentrank } from '../formulas/statistics/percentrank.ts'
-import { quartileInc } from '../formulas/statistics/quartile-inc.ts'
-import { quartile } from '../formulas/statistics/quartile.ts'
-import { rankEq } from '../formulas/statistics/rank-eq.ts'
-import { rank } from '../formulas/statistics/rank.ts'
+import { dispersionFunctions } from './dispersion.ts'
+import { lifetimeFunctions } from './lifetime-functions.ts'
+import { countFunctions } from './count-functions.ts'
+import { gammaFunctions } from './gamma-functions.ts'
+import { normalFunctions } from './normal-functions.ts'
+import { rankFunctions } from './rank-functions.ts'
 import { rsq } from '../formulas/statistics/rsq.ts'
 import { slope } from '../formulas/statistics/slope.ts'
 import { small } from '../formulas/statistics/small.ts'
@@ -149,6 +191,8 @@ import { take } from '../formulas/lookup/take.ts'
 import { drop } from '../formulas/lookup/drop.ts'
 import { tocol } from '../formulas/lookup/tocol.ts'
 import { torow } from '../formulas/lookup/torow.ts'
+import { mdeterm } from '../formulas/lookup/mdeterm.ts'
+import { munit } from '../formulas/lookup/munit.ts'
 import { mmult } from '../formulas/lookup/mmult.ts'
 import { minverse } from '../formulas/lookup/minverse.ts'
 import { subtotal } from '../formulas/lookup/subtotal.ts'
@@ -201,21 +245,6 @@ import { numbervalue } from '../formulas/text/numbervalue.ts'
 import { textbefore } from '../formulas/text/textbefore.ts'
 import { textafter } from '../formulas/text/textafter.ts'
 import { textsplit } from '../formulas/text/textsplit.ts'
-import { isblank } from '../formulas/information/isblank.ts'
-import { iserr } from '../formulas/information/iserr.ts'
-import { isna } from '../formulas/information/isna.ts'
-import { istext } from '../formulas/information/istext.ts'
-import { isnontext } from '../formulas/information/isnontext.ts'
-import { islogical } from '../formulas/information/islogical.ts'
-import { isref } from '../formulas/information/isref.ts'
-import { iseven } from '../formulas/information/iseven.ts'
-import { isodd } from '../formulas/information/isodd.ts'
-import { isformula } from '../formulas/information/isformula.ts'
-import { na } from '../formulas/information/na.ts'
-import { n } from '../formulas/information/n.ts'
-import { t } from '../formulas/information/t.ts'
-import { type } from '../formulas/information/type.ts'
-import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
   ...engineering,
@@ -246,6 +275,44 @@ const functions: readonly SheetFunction[] = [
   row,
   transpose,
   vlookup,
+  ...mathAggregates,
+  combin,
+  combina,
+  fact,
+  factdouble,
+  permut,
+  permutationa,
+  even,
+  odd,
+  ceilingPrecise,
+  isoCeiling,
+  floorPrecise,
+  radians,
+  degrees,
+  sqrtpi,
+  acos,
+  asin,
+  acot,
+  atan,
+  atan2,
+  sinh,
+  cosh,
+  tanh,
+  coth,
+  csch,
+  sech,
+  asinh,
+  acosh,
+  atanh,
+  acoth,
+  sin,
+  cos,
+  tan,
+  cot,
+  csc,
+  sec,
+  roman,
+  arabic,
   abs,
   mround,
   round,
@@ -262,6 +329,9 @@ const functions: readonly SheetFunction[] = [
   max,
   averagea,
   correl,
+  covar,
+  pearson,
+  steyx,
   countblank,
   countif,
   countifs,
@@ -282,18 +352,15 @@ const functions: readonly SheetFunction[] = [
   mina,
   minifs,
   mode,
-  normDist,
-  normInv,
-  normSDist,
-  normSInv,
-  normsdist,
-  percentileInc,
-  percentile,
-  percentrank,
-  quartileInc,
-  quartile,
-  rankEq,
-  rank,
+  modeMult,
+  modeSngl,
+  frequency,
+  trimmean,
+  ...dispersionFunctions,
+  ...lifetimeFunctions,
+  ...databaseFunctions, ...countFunctions, ...gammaFunctions,
+  ...normalFunctions,
+  ...rankFunctions,
   rsq,
   slope,
   small,
@@ -311,10 +378,10 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, arrayConstrain, flatten, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, getpivotdata, query, ...extensions, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mdeterm, munit, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
-  text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
-  isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
+  arraytotext, valuetotext, text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, unichar, unicode, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
+  ...informationFunctions,
 ]
 export const functionNamed = (name: string): SheetFunction | undefined => functions.find((f) => f.name === name)
 export const functionNames = (): readonly string[] => [...functions.map((f) => f.name), 'LET', 'LAMBDA']

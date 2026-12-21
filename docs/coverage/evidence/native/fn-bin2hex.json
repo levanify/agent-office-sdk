@@ -1,0 +1,14 @@
+{
+  "id": "FN-BIN2HEX",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "16 matched",
+  "actual": "16 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bin2hex-cases.json",
+  "digest": "52abe6df436c23e65ccf27276be18821a0151883de5965936425da6301823b10"
+}

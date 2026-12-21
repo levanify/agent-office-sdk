@@ -1,0 +1,11 @@
+{
+  "id": "PD-09",
+  "kind": "red",
+  "build": "8c70b47afd33cc60af21ec523d28bf7933a614e4",
+  "run": ".local/evidence/PD-09-red.log",
+  "fixture": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]",
+  "expected": "expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
+  "actual": "AssertionError: expected { id: '4 0 R', …(3) } to have property \"refused\" with value 'unsupported'",
+  "file": "packages/pdf/src/file/text-style.test.ts",
+  "title": "L09 refuses a bold substitute for a regular PDF story so the weight cannot change silently [cap:PD-09]"
+}

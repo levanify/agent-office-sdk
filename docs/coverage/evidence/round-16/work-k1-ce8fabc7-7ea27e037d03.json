@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "ce8fabc7553f0e1d83aef355a74e03603c56a0eb",
+  "file": "packages/react/src/connection/undo-lifetime.test.ts",
+  "title": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+  "actual": "AssertionError: expected 'pending' to be 'left' // Object.is equality",
+  "expected": "expected 'pending' to be 'left' // Object.is equality",
+  "fixture": "U08 settles an unanswered undo as left on sign-out or person replacement [cap:WORK-K1] [cap:ACTION-UNDO]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/WORK-K1.json#/additionalFailures/6"
+}

@@ -4,12 +4,14 @@ Agents write and maintain this code. The structure, the types and the checks sto
 
 ## Start
 
+Use Bun 1.5.0. Run focused suites with `bun run test packages/core` or the path to the relevant test. Use the repository runner for discovery, isolation, concurrency limits and verification of the full test inventory. Set `OFFICE_CHECK_SERIAL=1` on memory-constrained hosts.
+
 ```bash
-pnpm install
-pnpm check
+bun install --frozen-lockfile
+bun run check
 ```
 
-`pnpm check` runs the types, our own lint rules, Oxlint and the tests. Run it after every change. `node packages/checks/run/types.mjs engine` and `node packages/checks/run/lint.mjs packages/sheet/src/file` check one part.
+`bun run check` runs strict Bun type checks, the repository rules, Bun lint, the independent Oxlint diagnostic check, Bun formatting, the tests and the evidence gates. Run it after every change. `bun --no-env-file --no-install packages/checks/run/types.mjs engine` and `bun --no-env-file --no-install packages/checks/run/lint.mjs packages/sheet/src/file` check one part. Use `bun run check:format` before committing. Write changed JS and TS sources with `bun run format`. Full history is required.
 
 ## Where things go
 
@@ -49,7 +51,7 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 
 1. Write the test that fails.
 2. Fix the cause where it first goes wrong.
-3. Run `pnpm check`.
+3. Run `bun run check`.
 4. If the same kind of mistake happened before, make it impossible: structure first, then types, then a lint rule, then a test.
 
 ## More
@@ -58,4 +60,24 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 
 ## Expanded capabilities
 
-Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `pnpm check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.
+Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `bun run check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.
+
+## Regression enforcement
+
+| Rule | Enforced by |
+| --- | --- |
+| A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
+| Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
+| Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
+| Reserve native drawing numbers from the entire imported slide and each newly created group member. | `shapeNumbers`, `imported-numbers.test.ts`, `timeline-authors.test.ts` |
+| Use the same command in every workstream and run the compiler printed in the embedding guide. | [Shared workstation](docs/coordination/README.md#shared-workstation), `runtime-ci.test.ts` |
+| Keep strict compiler diagnostics and lint coverage across the runtime migration. Every failed stage must fail the check. | `native-diagnostics.test.ts`, `runtime-environment.test.ts`, `resource-limits.test.ts` |
+| Reject an invalid archive guide before installation. Launch an editor browser only for a page request. | `archive-launcher.test.ts`, `editor-launch.test.ts`, `at-rest.test.ts` |
+| Compare generated Office identities by use and relationship binding. Keep literal document text. | `comparableParts`, `relationship-identity.test.ts`, `table-identity.test.ts` |
+| Compare linked values in the displayed chart and statement separately from transport metadata. | `judgeUpdatedLinks`, `linked-values.test.ts`, H03 in Documents and Decks |
+| One Office task pane browser at a time, while independent suites may overlap. | `runtime/execute.ts`, `runtime-schedule.test.ts` |
+| Keep deployed private worker entries and dependencies in the archive while exposing only public exports. | `officeRuntime` in the server manifest, `keepWhatIsReached`, `worker-archive.test.ts` |
+| Validate the real Compose isolation mode against the app settings boundary. | `readSettings`, `worker-settings.test.ts`, `isolated-workers.test.ts` |
+| Drain every startup failure before testing transaction cuts. Advance only the test server clock across rate windows. | `interruption-order.test.ts`, `rate-clock.test.ts`, `forty-files.test.ts` |
+
+Run `bun run check` on a clean revision. Keep prior handoffs as historical evidence. Add fresh links without overwriting a prior run or changing protected references.

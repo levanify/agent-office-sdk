@@ -81,7 +81,8 @@ export const cellFind = taking({
   matchCase: z.boolean().optional(), wholeCell: z.boolean().optional(),
 })
 export type CellFind = z.infer<typeof cellFind>
-export type CellReply = z.infer<typeof cell>
+export const inspectedCell = cell.extend({ note: z.string().optional() })
+export type CellReply = z.infer<typeof inspectedCell>
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
 export const traceState = [...linkState, 'cited', 'no_source', 'calculated'] as const

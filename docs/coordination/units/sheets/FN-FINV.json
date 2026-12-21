@@ -1,0 +1,164 @@
+{
+  "id": "FN-FINV",
+  "specification": "docs/coordination/units/sheets/FN-FINV.md",
+  "specificationDigest": "511b1f2f1261f4cd13985405e767ee08da664d8f5f1ce27eb551e8bec860e4e9",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/finv.ts",
+      "digest": "96b4a1971f7eeb6a0e3386144900f92fc01fb68a6faf020c91b8fbcde34e824e"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "d60ef10b7ba1e3766e4d11c2711b4750e994fe6a907d30cd6ed29f04dffc23d2"
+    },
+    {
+      "path": "packages/sheet/src/values/variance-ratio.ts",
+      "digest": "5f4ae4af9e1c5451d60042e3c651b491072d817d6d1eb9f5c310704f6b2c66aa"
+    },
+    {
+      "path": "packages/sheet/src/calculator/fquantile-examples.data.ts",
+      "digest": "336d63594f872504b9a9ef57b95ec3f4e234610451a2bffbaa24813437a811d2"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/fquantile-round-trip.test.ts",
+      "digest": "398802e003a7f60e91c88a39c1fae054655d74c724e3cf2298d2f50890ed22f6",
+      "title": "N05 reopens inverse F tails from a separate XLSX copy [cap:FN-F_INV] [cap:FN-F_INV_RT] [cap:FN-FINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fquantile-round-trip.test.ts",
+      "digest": "398802e003a7f60e91c88a39c1fae054655d74c724e3cf2298d2f50890ed22f6",
+      "title": "N05 T16 deduplicates concurrent F rank edits across clients [cap:FN-F_INV] [cap:FN-F_INV_RT] [cap:FN-FINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+      "digest": "b23a4d98f9432f870b8fafc068bcd403e49f540f55a3fea2426705b4f8cd4544",
+      "title": "N05 compares FINV with independent variance ratio quantiles [cap:FN-FINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+      "digest": "b23a4d98f9432f870b8fafc068bcd403e49f540f55a3fea2426705b4f8cd4544",
+      "title": "N05 checks inverse F boundaries, truncation and reciprocity [cap:FN-F_INV] [cap:FN-F_INV_RT] [cap:FN-FINV]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+      "digest": "b23a4d98f9432f870b8fafc068bcd403e49f540f55a3fea2426705b4f8cd4544",
+      "title": "N12 handles opposite endpoints of inverse F tails across rank arrays [cap:FN-F_INV] [cap:FN-F_INV_RT] [cap:FN-FINV]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "626903c5d7ce8258439e3fbb106120f6babd9a58",
+    "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+    "title": "N05 compares FINV with independent variance ratio quantiles [cap:FN-FINV]",
+    "assertion": "AssertionError: FINV(0.25,2,2): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/f-quantiles.test.ts packages/checks/src/server/fquantile-round-trip.test.ts --maxWorkers=1",
+    "digest": "b23a4d98f9432f870b8fafc068bcd403e49f540f55a3fea2426705b4f8cd4544",
+    "log": ".local/evidence/fquantile-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Seven failures at 626903c5 and seven passes on the same command after implementation.",
+    "867 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "20 independent quantiles per spelling from polynomial roots at 96 decimal digits, reciprocal ratios and tangent identities. Additional checks span opposite probability endpoints, noninteger degrees and finite reciprocal products.",
+    "An independent XLSX import checks both modern prefixes and the legacy spelling. The SDK exercises precedent edits, undo and redo. HTTP and MCP cover permissions, retries, isolation and discovery."
+  ],
+  "logs": [
+    ".local/evidence/fquantile-red.log",
+    ".local/evidence/fquantile-green.log",
+    ".local/evidence/fquantile-regression.log",
+    ".local/evidence/fquantile-lint.log",
+    ".local/evidence/fquantile-types.log",
+    ".local/evidence/fquantile-data.py"
+  ],
+  "limitations": [
+    "Native comparisons pending for upper limits on degrees, endpoint errors, decimal rank complements and the smallest probabilities. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "626903c5d7ce8258439e3fbb106120f6babd9a58",
+      "file": "packages/sheet/src/calculator/f-quantiles.test.ts",
+      "title": "N05 compares FINV with independent variance ratio quantiles [cap:FN-FINV]",
+      "assertion": "AssertionError: FINV(0.25,2,2): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/f-quantiles.test.ts packages/checks/src/server/fquantile-round-trip.test.ts --maxWorkers=1",
+      "digest": "b23a4d98f9432f870b8fafc068bcd403e49f540f55a3fea2426705b4f8cd4544",
+      "log": ".local/evidence/fquantile-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 867,
+    "logs": [
+      ".local/evidence/fquantile-regression.log",
+      ".local/evidence/fquantile-lint.log",
+      ".local/evidence/fquantile-types.log"
+    ]
+  },
+  "implementationBuild": "e4eb6048fcb82d06a9f538b5d4489e67cc72fee0"
+}

@@ -1,0 +1,90 @@
+{
+  "id": "DO-48",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-48.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/model/page-fields.ts",
+      "digest": "7536fa7faf6d85eaeb5fd4e5c5e955302acbbb501fa195bc402f4f5d18a809a9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/locked-page-reference.test.ts",
+      "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]",
+      "digest": "f97f0265baa3625b14c75d637b0184dfebc2ee647da29aa14d4e680c66c54bd9",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "boundary",
+        "undo",
+        "redo",
+        "import"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/locked-page-reference.test.ts",
+      "title": "W09 refreshes only the unlocked result in the edited DOCX package [cap:DO-48]",
+      "digest": "f97f0265baa3625b14c75d637b0184dfebc2ee647da29aa14d4e680c66c54bd9",
+      "covers": [
+        "behavior",
+        "sdk",
+        "persist",
+        "import",
+        "export"
+      ]
+    }
+  ],
+  "redCommit": "fc1e1df300db83ef882d14edc7a19825d0987e90",
+  "assertion": "Both failed. Locked question mark replaced with 1 in paginated read and 2 after moving and reopening.",
+  "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+  "results": [
+    "2/2 focused",
+    "50/50 with fields-and-lists, references-and-ranges and contents-follow",
+    "server types and focused lint passed"
+  ],
+  "artifacts": [
+    "A w:fldLock=1 complex PAGEREF kept its stored question mark while the other field followed the same bookmark from page 1 to 2 in reads, drawing and edited DOCX."
+  ],
+  "limitations": [
+    "Only page references. Figure numbering across sections, unsupported switches, transport, performance and native Word still pending."
+  ],
+  "dependencies": [
+    "Main to aggregate and compare Word output. Platform to verify host reads."
+  ],
+  "next": "Exercise a moved caption and return upload under integrated checks.",
+  "firstBuild": {
+    "build": "546c7b08f9c7d33bfe8b4b51222c55773b81d103",
+    "sourceDigests": {
+      "packages/doc/src/model/page-fields.ts": "6457b84a98554a0468c7dfcfb81e499bf851b719c3efb00a3f36bf968feb61b2"
+    },
+    "testDigests": {
+      "packages/doc/src/read/locked-page-reference.test.ts": "f97f0265baa3625b14c75d637b0184dfebc2ee647da29aa14d4e680c66c54bd9"
+    }
+  },
+  "regression": {
+    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+    "result": "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
+  },
+  "redProof": {
+    "id": "DO-48",
+    "commit": "fc1e1df300db83ef882d14edc7a19825d0987e90",
+    "file": "packages/doc/src/read/locked-page-reference.test.ts",
+    "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]",
+    "assertion": "AssertionError: expected [ 'Fixed 1', 'Live 1' ] to deeply equal [ 'Fixed ?', 'Live 1' ]",
+    "run": {
+      "log": ".local/evidence/DO-48-red.log",
+      "digest": "2d066aed23e597f7f3cc3d786ecd6e58e32ce29e833f02a76b1c09a16594097f",
+      "started": "16:50:50",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/read/locked-page-reference.test.ts"
+      ]
+    }
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/locked-page-reference.test.ts",
+    "title": "W09 keeps locked placeholders while a live page reference follows its target across undo and redo [cap:DO-48]"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-HYPGEOM_DIST",
+  "kind": "red",
+  "build": "5ccce9fd61eb1f620b2998314695706ccc8ec0c8",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/finite-populations.test.ts packages/checks/src/server/hypergeo-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares HYPGEOM.DIST with exact samples without replacement [cap:FN-HYPGEOM_DIST]",
+  "expected": "HYPGEOM.DIST(1,2,2,4,FALSE): expected null to be type of 'number'",
+  "actual": "AssertionError: HYPGEOM.DIST(1,2,2,4,FALSE): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/finite-populations.test.ts",
+  "title": "N05 compares HYPGEOM.DIST with exact samples without replacement [cap:FN-HYPGEOM_DIST]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "PD-08",
+  "kind": "red",
+  "build": "f0524131a1453dbf5f06bf085fdcd215329c6917",
+  "file": "packages/pdf/src/file/positioned-text.test.ts",
+  "title": "L09 refuses malformed story placement, shared streams and writing over existing PDF content [cap:PD-08]",
+  "actual": "AssertionError: expected { layers: [Function layers], …(8) } to have property \"refused\"",
+  "expected": "expected { layers: [Function layers], …(8) } to have property \"refused\"",
+  "fixture": "L09 refuses malformed story placement, shared streams and writing over existing PDF content [cap:PD-08]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/PD-08.json#/originalFailures/2"
+}

@@ -1,0 +1,236 @@
+{
+  "id": "WORK-K2",
+  "stage": "partial",
+  "specification": "docs/coordination/units/platform/WORK-K2.md",
+  "sources": [
+    {
+      "path": "packages/server/src/contract/published.ts",
+      "digest": "f5e7336fad8ffeb4966f8dcefbbae33e4485dd08bbb4a9970e4572f9c6009df9"
+    },
+    {
+      "path": "packages/server/src/mcp/tool-list.ts",
+      "digest": "420b69f28eedcc2d1b246825c68ad5259f5232db20e596d15a7ea5cf17939050"
+    },
+    {
+      "path": "packages/server/src/mcp/tools.data.ts",
+      "digest": "3236f2e12357e83844bbc36c1bb8bc045bc49a9cbc790528b7c7430137684a67"
+    },
+    {
+      "path": "packages/server/src/artifacts/keeper.ts",
+      "digest": "5008e99ffc54139f7ca1e38f2c52c26055c2026898f8da8cc46c19d076170e01"
+    },
+    {
+      "path": "packages/server/src/actions/fetch.ts",
+      "digest": "149f8c96c3f9f8b4119d74a93a0a012fed442d1995171431cd5f2fa0983da8fa"
+    },
+    {
+      "path": "packages/server/src/artifacts/open-file.ts",
+      "digest": "2925da90ceda4610b3d8c60e07d5dc1cede13d701920e649e9585bd33966bd91"
+    },
+    {
+      "path": "packages/server/src/deploy/create-server.ts",
+      "digest": "01db2b048df99211fe8479f93426bf52db1cd7b3c21f99a714be9cf7cfe0f5fc"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/installed-products.test.ts",
+      "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
+      "digest": "2ec87166f53baf0320c3d75161ed909873ea9bf2b79da03e7b005f848036d63c",
+      "covers": [
+        "behavior",
+        "discover",
+        "sdk",
+        "isolation",
+        "boundary",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/installed-products.test.ts",
+      "title": "T13 T20 advertises only installed choices to agents and applies a discovered document operation [cap:WORK-K2]",
+      "digest": "2ec87166f53baf0320c3d75161ed909873ea9bf2b79da03e7b005f848036d63c",
+      "covers": [
+        "behavior",
+        "discover",
+        "agent",
+        "http",
+        "mcp",
+        "permissions",
+        "invalid",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/provider-recovery.test.ts",
+      "title": "T13 T06 T21 protects a stored workbook during a provider outage and replays its committed edit once [cap:WORK-K2]",
+      "digest": "cbca1778a3660a66c228145c10973234ca2b701c05dc6260d8b04481f7a53af5",
+      "covers": [
+        "behavior",
+        "agent",
+        "http",
+        "mcp",
+        "permissions",
+        "persist",
+        "isolation",
+        "retry",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "regression",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "discover",
+        "http",
+        "mcp",
+        "agent",
+        "permissions",
+        "isolation",
+        "persist",
+        "invalid",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T23 refuses a matching view poll when the engine lacks a view even with a painter [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 L01 rolls back the entire document batch when its workbook provider is unavailable [cap:WORK-K2]",
+      "digest": "3477c3149bce351be00303f3dc586306c1d8593b07ff49a23d8ec9e95ecb0f52",
+      "covers": [
+        "behavior",
+        "http",
+        "mcp",
+        "agent",
+        "persist",
+        "undo",
+        "export",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk",
+        "isolation",
+        "discover"
+      ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 rejects a provider label that disagrees with the engine before loading any snapshot [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 checks complete Office and link groups from JavaScript and allows a provider without either [cap:WORK-K2]",
+      "digest": "0b2a7d3425fb892d78262cce3d8a1a8e43008fdfbe4815a83b730e360b8acd50",
+      "covers": [
+        "behavior",
+        "invalid",
+        "sdk",
+        "persist"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "4b87c09b3e7ace10af8027443c18713b760b328f",
+    "file": "packages/checks/src/server/installed-products.test.ts",
+    "title": "T13 T20 keeps creation and search choices local to the installed providers [cap:WORK-K2]",
+    "assertion": "AssertionError: expected [ 'spreadsheet', 'deck', …(2) ] to deeply equal [ 'document', 'folder' ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/installed-products.test.ts --maxWorkers=1"
+  },
+  "results": {
+    "build": "c3fb2401e60533dd8aea855178cdc66e6538af6f",
+    "focused": "2/2, then 21/21 across seven files. Strict server types and lint passed. Provider restart passed 1/1, then 42/42 twice. First regression run exited zero with one PostgreSQL connection termination warning. Strict server types and lint passed. Host rendering 3/3 then 38/38 in seven files plus 15/15 in five linked trace and note files. Types and lint passed. Registration 3/3, 16/16 in eight focused files and a clean final 3/3. The 16-case run exited zero with a PostgreSQL connection termination warning. Server types and lint on all eleven changed TS files passed.",
+    "integrated": "pending via main",
+    "logs": [
+      "k2-installed-red",
+      "k2-installed-green",
+      "k2-installed-reg",
+      "k2-installed-types",
+      "k2-installed-lint",
+      "k2-missing-red",
+      "k2-missing-green-2",
+      "k2-missing-reg",
+      "k2-missing-reg-verified",
+      "k2-missing-types",
+      "k2-missing-lint",
+      "k2-host-red",
+      "k2-host-green",
+      "k2-host-reg",
+      "k2-host-types",
+      "k2-host-lint",
+      "k2-affected",
+      "k2-registration-red",
+      "k2-registration-green",
+      "k2-registration-reg",
+      "k2-registration-types",
+      "k2-registration-lint",
+      "k2-registration-final"
+    ]
+  },
+  "artifactEvidence": "Two focused cases passed. A document-only service issued matching HTTP and MCP descriptions. MCP created a DOCX document and inserted a paragraph, HTTP read it and verified Net sales in word/document.xml. Full and empty registries remained independent. After removal the retained spreadsheet refused new edits, open, fetch and download, hid existence from unauthorized users and returned its original committed change on retry. DOCX creation remained available. After restoration XLSX round trip retained 23. Undo returned 19 and redo restored 23. All three kinds reported no pages or view without a local painter and rendered real views and PNGs when restored. A blank sheet refused an unqualified picture and rendered an explicit range. A provider without a view refused the matching poll. With no spreadsheet provider the attempted linked document batch committed neither paragraph. Restoration showed Total 36 and undo restored the initial text. Registries refused conflicting Word and text implementations in both orders, engine name mismatch and five partial provider definitions. The text engine saved and reopened a snapshot with neither optional group installed.",
+  "limitations": "Only the existing core kinds. Search continues accepting previously supported filters. No native, browser bundle, archive or new file kind qualification. Custom workshops declare their capabilities through the supplied types. No runtime probe of native drawing support.",
+  "dependencies": [
+    "core fileKinds, actions and fileFormats",
+    "server provider registry",
+    "main for new kind, storage and compatibility decisions"
+  ],
+  "nextAction": "Main to coordinate additional engine kinds, version negotiation, archive checks and integrated verification.",
+  "requestedSharedEdits": [
+    "Retain prior K2 mappings and add these cases. Run contract comparison, full pnpm check, archive consumer, native Office and large benchmarks via main.",
+    "Refresh WORK-R2 fetch.ts and SH-65 tools.data.ts after review. Existing linked tests passed. Review Keeper refusal and replay path. No storage or authorization rule changes.",
+    "Refresh SDK-FORMULAS open-file.ts. Confirm the deployment startup checks before integration. The signatures of serve and registryOf are unchanged."
+  ],
+  "additionalFailures": [
+    {
+      "commit": "4612d73f2d834b28e37a7a50379f1451b7f4c4d8",
+      "file": "packages/checks/src/server/provider-recovery.test.ts",
+      "title": "T13 T06 T21 protects a stored workbook during a provider outage and replays its committed edit once [cap:WORK-K2]",
+      "assertion": "AssertionError: expected Refused{ refused: 'server', …(3) } to have property \"refused\" with value 'unsupported'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/provider-recovery.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "dcde6af54184910d3c1d26b785c4d8c15e75bd19",
+      "file": "packages/checks/src/server/host-rendering.test.ts",
+      "title": "T13 T23 reports only renderers installed on this host and preserves the engines for another host [cap:WORK-K2]",
+      "assertion": "AssertionError: expected { id: 'spreadsheet', …(9) } to match object { capabilities: { …(5) }, …(1) }",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/server/host-rendering.test.ts --maxWorkers=1"
+    },
+    {
+      "commit": "3a2c6e861c23525ed929eac45233001047f5553d",
+      "file": "packages/checks/src/served/provider-registration.test.ts",
+      "title": "T10 U01 rejects competing document providers without changing another host registry [cap:WORK-K2]",
+      "assertion": "AssertionError: expected function to throw an error, but it didn't",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/served/provider-registration.test.ts --maxWorkers=1"
+    }
+  ],
+  "fixtureCorrection": "The unregistered renderer fixture at e7e8c2af1bb26cc1867972a977e72c41074e6049 assumed a blank workbook had a printable page. Before the product commit the replacement at dcde6af54184910d3c1d26b785c4d8c15e75bd19 added a blank refusal assertion and used a named range for the PNG. Both original discovery and poll failures were reproduced. Use dcde6af5 for the unchanged first failure."
+}

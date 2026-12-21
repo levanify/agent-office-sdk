@@ -1,0 +1,11 @@
+{
+  "id": "DO-13",
+  "kind": "red",
+  "build": "a31d77a961c0ca9f4fa20e3831616cb4384a31b5",
+  "run": ".local/evidence/D1-edits-red.log",
+  "fixture": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { kind: 'edit' }",
+  "file": "packages/doc/src/editor/task-state.test.ts",
+  "title": "W02 toggles one of two equally named subtasks, moves the family and undoes each operation separately [cap:DO-13]"
+}

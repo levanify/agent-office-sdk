@@ -6,7 +6,7 @@ import { report, tell } from './run.ts'
 
 async function start(file: string | undefined, office = 'http://localhost:4100'): Promise<void> {
   if (file === undefined) {
-    tell('Say where the signing key is: node app/src/server/start-example-chat.ts office-key.json http://localhost:4100\nAn administrator makes it in Settings, under "Keys for your own application"')
+    tell('Say where the signing key is: bun --no-env-file --no-install app/src/server/start-example-chat.ts office-key.json http://localhost:4100\nAn administrator makes it in Settings, under "Keys for your own application"')
     process.exitCode = 1
     return
   }

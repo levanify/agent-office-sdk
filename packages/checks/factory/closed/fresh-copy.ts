@@ -14,17 +14,17 @@ const notForTheCheck = ['node_modules', '/.closed/', '/given/', '/test-files'].j
 export const placesFolder = async (): Promise<string> => { const folder = process.env['FACTORY_PLACES'] ?? join(tmpdir(), 'agent-office-factory'); await mkdir(folder, { recursive: true }); return realpath(folder) }
 
 async function librariesOf(repository: string): Promise<string> {
-  const lock = join(repository, 'pnpm-lock.yaml'), print = createHash('sha256').update(await readFile(lock)).digest('hex').slice(0, 16), folder = join(await placesFolder(), `libraries-${print}`)
+  const lock = join(repository, 'bun.lock'), print = createHash('sha256').update(await readFile(lock)).digest('hex').slice(0, 16), folder = join(await placesFolder(), `bun-libraries-${print}`)
   if (await isThere(folder)) return folder
   const making = await mkdtemp(`${folder}-`)
-  await must('cp', ['-c', '-R', `${join(repository, 'node_modules/.pnpm')}/`, making], { minutes: 5 })
+  await must('cp', ['-c', '-R', `${join(repository, 'node_modules/.bun')}/`, making], { minutes: 5 })
   await rename(making, folder).catch(async (error: unknown) => { await rm(making, { recursive: true, force: true }); if (/EEXIST|ENOTEMPTY/.test(String(error))) return; throw error })
   return folder
 }
 const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> => cp(from, to, { recursive: true, verbatimSymlinks: true, filter: (path) => !leftOut.test(relative(from, path)) })
 async function linkLibraries(repository: string, folder: string, libraries: string): Promise<void> {
   await copyLinks(await realpath(join(repository, 'node_modules')), join(folder, 'node_modules'), /^\.(?!bin(\/|$))/)
-  await symlink(libraries, join(folder, 'node_modules/.pnpm'))
+  await symlink(libraries, join(folder, 'node_modules/.bun'))
   const inside = await namesIn(join(folder, 'packages'))
   for (const part of ['app', 'plugin', ...inside.map((name) => `packages/${name}`)]) {
     const from = join(repository, part, 'node_modules')

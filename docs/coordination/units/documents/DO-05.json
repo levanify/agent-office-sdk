@@ -1,0 +1,180 @@
+{
+  "id": "DO-05",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-05.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/editor/paragraph-panel.tsx",
+      "digest": "4f1855cc236f0c49c833c1239494a2d06d190cedef54c9115c32038ea6879770"
+    },
+    {
+      "path": "packages/doc/src/layout/draw-strips.ts",
+      "digest": "043f23a5257f7b73d16143b841b41c1de855d451fc2b46181efe3bfd777fab14"
+    },
+    {
+      "path": "packages/doc/src/layout/ink.ts",
+      "digest": "5b4da4e3e2cc71cc61b155e5d5d5b8295aaffcb15446b6c82a604db8799ab6ad"
+    },
+    {
+      "path": "packages/doc/src/model/lines.ts",
+      "digest": "441e4c87d6c5a4902b52b13327a9fcdab75dba0ecaeabad7315b80311137d1fc"
+    },
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "4c197ec55f4d86e0495f82adcb5c3590aba734c462c9bd8c31e4899bba2e0a7f"
+    },
+    {
+      "path": "packages/doc/src/layout/stack.ts",
+      "digest": "822166e6b7e281468c43fe12adda8b4af469238a92335b52185552346f58b33e"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/separate-frames.test.ts",
+      "title": "W04 closes and reopens equal paragraph borders on opposite sides of a forced page break [cap:DO-05]",
+      "digest": "6ac3ce2d850e0bb6b0934fa1d560b0210c7d668529cccaf2eaac1c116f6c4976",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W04 draws side strokes and one divider between adjoining shaded paragraphs without spacing [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W01 changes one paragraph edge without disturbing its fill or opposite edge through undo and redo [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "sdk",
+        "undo",
+        "redo",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+      "title": "W04 continues the shaded edges across pages and rejects an invalid edge atomically [cap:DO-05]",
+      "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary",
+        "regression"
+      ]
+    }
+  ],
+  "redCommit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
+  "assertion": "AssertionError: expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
+  "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+  "results": [
+    "3/3 focused, 65/65 across indentation, spacing, keeps, document controls, pages and changing text. Focused lint, browser and server types passed.",
+    "Local DOCX to SVG round trips through the public drawing API were identical before and after reimport for both visible and hidden sides.",
+    "New immutable regression failed by assertion before the correction. Same file passed on the coordinated revision."
+  ],
+  "artifacts": [
+    "Word XML in order top, left, bottom, right, between held widths 8,8,8,16,12 in eighth-points. Four lines retained side strokes and shading and a single 1.5pt divider at y=65.",
+    "A separate pair of 5023 and 5019 byte DOCX fixtures produced SVG divider M16 38.8H224. Right stroke count changed from 2 to 0. Two-page sample kept edges on both pages with exactly one separator.",
+    "Two pages each had one top and one bottom rule. Clearing the break restored the joined frame with one divider."
+  ],
+  "limitations": [
+    "Left-to-right plain paragraphs. Native Word spacing for suppressed borders, bidi and art borders, custom style UI, live browser controls, transport, performance and full suite pending."
+  ],
+  "dependencies": [
+    "Main to aggregate optional paragraph style fields and check native appearance. Platform to exercise live controls and agent discovery."
+  ],
+  "next": "Verify the new controls in the integrated app and compare Word borders on continuation pages.",
+  "firstBuild": {
+    "build": "748242df1d5153338a2521717a36644703ec5cff",
+    "sourceDigests": {
+      "packages/doc/src/editor/paragraph-panel.tsx": "4f1855cc236f0c49c833c1239494a2d06d190cedef54c9115c32038ea6879770",
+      "packages/doc/src/layout/draw-strips.ts": "4b3f243d6cc7bd11e978be6e813d1c58d67cef45b74bcb080991af0804dc18e3",
+      "packages/doc/src/layout/ink.ts": "5b4da4e3e2cc71cc61b155e5d5d5b8295aaffcb15446b6c82a604db8799ab6ad",
+      "packages/doc/src/model/lines.ts": "441e4c87d6c5a4902b52b13327a9fcdab75dba0ecaeabad7315b80311137d1fc",
+      "packages/doc/src/model/style-input.ts": "19aa2a285925b4e73915faeaa9137069e7af287793293f84f3cf9e1bb2f3de9a"
+    },
+    "testDigests": {
+      "packages/doc/src/layout/paragraph-frames.test.ts": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7"
+    }
+  },
+  "regression": {
+    "build": "f28da6f9e40c18b3f6c895b6d1f8d7bdc6cd0885",
+    "result": "109/109 focused cases passed. Engine, browser and server types and focused lint passed."
+  },
+  "originalRed": {
+    "redCommit": "5b42f91c46e54b3cad7ea5e34cbc68ff0ac0be6b",
+    "assertion": "3 failed because lineLeft, lineRight and lineBetween were unknown style fields. With inputs accepted, two cases still lacked zero-gap dividers. Disabling the right edge initially reduced divider width by 4pt.",
+    "tests": [
+      {
+        "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+        "title": "W04 draws side strokes and one divider between adjoining shaded paragraphs without spacing [cap:DO-05]",
+        "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+        "covers": [
+          "behavior",
+          "sdk",
+          "import",
+          "export",
+          "persist",
+          "regression"
+        ]
+      },
+      {
+        "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+        "title": "W01 changes one paragraph edge without disturbing its fill or opposite edge through undo and redo [cap:DO-05]",
+        "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+        "covers": [
+          "behavior",
+          "sdk",
+          "undo",
+          "redo",
+          "isolation"
+        ]
+      },
+      {
+        "file": "packages/doc/src/layout/paragraph-frames.test.ts",
+        "title": "W04 continues the shaded edges across pages and rejects an invalid edge atomically [cap:DO-05]",
+        "digest": "1ad6dc57e14c00c1067078efa372924701919a81e51997876919e3fa2356bed7",
+        "covers": [
+          "behavior",
+          "invalid",
+          "boundary",
+          "regression"
+        ]
+      }
+    ]
+  },
+  "redTest": {
+    "file": "packages/doc/src/layout/separate-frames.test.ts",
+    "title": "W04 closes and reopens equal paragraph borders on opposite sides of a forced page break [cap:DO-05]"
+  },
+  "redProof": {
+    "id": "DO-05",
+    "commit": "eb7fd048592e58eee213a72eebc5e07d41096f4f",
+    "file": "packages/doc/src/layout/separate-frames.test.ts",
+    "title": "W04 closes and reopens equal paragraph borders on opposite sides of a forced page break [cap:DO-05]",
+    "assertion": "AssertionError: expected [ '#103050' ] to deeply equal [ '#103050', '#601020' ]",
+    "run": {
+      "log": ".local/evidence/preflight-doc-red.log",
+      "digest": "a51f40f9936df3c52effe7a3ffb0bda84368cd0f98534d8beab1ec6c5fe12949",
+      "started": "17:46:32",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/layout/separate-frames.test.ts",
+        "packages/doc/src/read/replace-unicode.test.ts"
+      ]
+    }
+  }
+}

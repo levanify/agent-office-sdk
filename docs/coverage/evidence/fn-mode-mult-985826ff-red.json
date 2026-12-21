@@ -1,0 +1,11 @@
+{
+  "id": "FN-MODE_MULT",
+  "kind": "red",
+  "build": "985826ff07c5a7612420eb06966a9cac8e53b181",
+  "run": "pnpm exec vitest run packages/sheet/src/calculator/analytical-identities.test.ts --maxWorkers=1",
+  "fixture": "N05 keeps the first tied mode and the full set of modes consistent [cap:FN-MODE] [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT]",
+  "expected": "expected [ 7, null, null ] to deeply equal [ 7, 7, 10 ]",
+  "actual": "AssertionError: expected [ 7, null, null ] to deeply equal [ 7, 7, 10 ]",
+  "file": "packages/sheet/src/calculator/analytical-identities.test.ts",
+  "title": "N05 keeps the first tied mode and the full set of modes consistent [cap:FN-MODE] [cap:FN-MODE_SNGL] [cap:FN-MODE_MULT]"
+}

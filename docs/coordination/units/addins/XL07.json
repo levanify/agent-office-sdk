@@ -1,0 +1,98 @@
+{
+  "id": "XL07",
+  "specification": "docs/coordination/units/addins/XL07.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/vite.config.mjs",
+      "digest": "2b52241c0fcc436941f7eea1cb4fcf160da3a8e7bdb7e4539ecb4b7cb494f3ee"
+    },
+    {
+      "path": "packages/office-addins/package.json",
+      "digest": "6ccdfb3c51c1d875b8aa5e127564d11d776d7a424cc93b00f2ba231ec89c2e05"
+    },
+    {
+      "path": "packages/office-addins/excel.xml",
+      "digest": "a8ed9495beb3fcf451fa7f3191bd6c470e6c6bb1fa3abba337b12cf3bbaa3bb0"
+    },
+    {
+      "path": "packages/office-addins/powerpoint.xml",
+      "digest": "6f567e068fe43ce4b7d1ff9ee27ccfac46c5672adbd082e43fb240a57e28148b"
+    },
+    {
+      "path": "packages/office-addins/index.html",
+      "digest": "48d191879684cfb460dee3324a2d93c20a949cab615a9c7c3f01851bb1c94737"
+    },
+    {
+      "path": "packages/office-addins/src/editor/hooks/excel-pane.ts",
+      "digest": "c92c6507de254ce9ffcddfcecb45ddea728479749af922a7916f24c4f0a4664b"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 builds both isolated development manifests without stale assets [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/excel/development.test.ts",
+      "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+      "digest": "56b1232cf4bd5467c2cf96c8e498e624ae41fa242b34a998f8d9ec5c70958ff3",
+      "covers": [
+        "behavior",
+        "browser",
+        "isolation",
+        "regression"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Vite development bundle contains both unchanged manifests, distinct add-in IDs and one localhost pane. Second build drops obsolete output.",
+    "Simulated host regression. V01 clears mark and publication data when the development pane closes"
+  ],
+  "limitations": [
+    "No sideload, live HTTPS certificate, release signing, native Office validation, deployment, rollback or tenant changes."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Main to verify trusted HTTPS, isolated lifecycle and native web tests before deployment review.",
+  "redProof": {
+    "id": "XL07",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]",
+    "actual": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "expected": "not to contain",
+    "fixture": "Simulated host regression. V01 clears mark and publication data when the development pane closes",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "89b2c165a9b40e5ee2a25e2104dd6fd590d0253f",
+      "assertion": "Expected both manifests in the build. Received assets and index.html."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected '\\n    <header>Agent Office</header>\\n…' not to contain 'East'",
+    "file": "packages/office-addins/src/excel/development.test.ts",
+    "title": "V01 clears mark and publication data when the development pane closes [cap:XL04] [cap:XL05] [cap:XL07]"
+  }
+}

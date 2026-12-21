@@ -1,0 +1,263 @@
+{
+  "id": "DO-24",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-24.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/layout/document-pages.ts",
+      "digest": "c948da2d779df3a2ec86217e7fb5177269878d3a996c0d26a99ef9b5c4820679"
+    },
+    {
+      "path": "packages/doc/src/layout/shown-paragraph.ts",
+      "digest": "eb08e0806cd5bf53a8358d515221dd869577ca4697ac81fb09b8a8f074c9cac6"
+    },
+    {
+      "path": "packages/doc/src/layout/text-places.ts",
+      "digest": "e625f293597da4ee989f72328cc80659bd039345cd1856204e1901cab6521ac7"
+    },
+    {
+      "path": "packages/doc/src/model/page-fields.ts",
+      "digest": "7536fa7faf6d85eaeb5fd4e5c5e955302acbbb501fa195bc402f4f5d18a809a9"
+    },
+    {
+      "path": "packages/doc/src/read/block-words.ts",
+      "digest": "d33f86dc46d5a9859701a1fe87e380e2c100bb7301c4f4e5a16d1010fce873da"
+    },
+    {
+      "path": "packages/doc/src/read/content.ts",
+      "digest": "c5edc6d54878bbfeb0c6cc870d159868e96688794dee473938a044f3bc01f349"
+    },
+    {
+      "path": "packages/doc/src/read/outline.ts",
+      "digest": "ab87265e4479666edf28e60ecf8eecf1af6fa8aeeec29d7cea3b9fea738c0f71"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/section-counters.test.ts",
+      "title": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]",
+      "digest": "caa4851e726a734c812e8bf0ad8dc63cada7b60fe41c2dbe4d3ae969f58ce70a",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/section-counters.test.ts",
+      "title": "W05 requests layout for a live body label or section total without a bookmark [cap:DO-24]",
+      "digest": "caa4851e726a734c812e8bf0ad8dc63cada7b60fe41c2dbe4d3ae969f58ce70a",
+      "covers": [
+        "behavior",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 preserves imported locked page, section and document counts beside live counters on the same line [cap:DO-24]",
+      "digest": "6e10e0845afde7b339495665d10d1a3b7327b9b7cfd93b399415e346a2767433",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 reads the stored total for a locked field and the new total for its live neighbor after reflow [cap:DO-24]",
+      "digest": "6e10e0845afde7b339495665d10d1a3b7327b9b7cfd93b399415e346a2767433",
+      "covers": [
+        "behavior",
+        "sdk",
+        "permissions",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 restarts Roman page numbers in the annex while counting the whole report through DOCX reopen [cap:DO-24]",
+      "digest": "6e10e0845afde7b339495665d10d1a3b7327b9b7cfd93b399415e346a2767433",
+      "covers": [
+        "behavior",
+        "sdk",
+        "undo",
+        "redo",
+        "concurrency",
+        "isolation",
+        "retry",
+        "invalid",
+        "boundary",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "e6d4d50fb97c8acd1e6b293ca25436c8d8fe0ca9",
+  "assertion": "AssertionError: expected 'Annex 1 of section length 1' to be 'Annex IV of section length 2' // Object.is equality",
+  "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+  "results": [
+    "Two of the first three cases failed before the fix. Restarting the annex already worked. The additional two paginated read cases both failed before their fix. All five passed after.",
+    "154/154 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Word field locks preserved all three stored values of 1 on page two. Adjacent unlocked fields displayed 8, 3 and 3 for page, section length and document length. Verified these results in the viewer read and page drawing before and after DOCX reimport. The second page SVGs matched.",
+    "The annex restarted at IV. Its counter changed from IV/1/2 to IV/2/3 and V/2/3 on two pages. DOCX retained upperRoman and start 4. The original viewer kept its two-page snapshot, invalid edits rolled back and stale edits refused."
+  ],
+  "limitations": [
+    "Actual labels and section lengths require a supplied paginated reader. The shared service currently caps automatic pagination at 4000 body blocks. Unpaginated reads retain stored values. Running story page labels may vary by physical page and are checked in the drawing.",
+    "No new field switches or number formats. Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Existing public core, drawing, font and OOXML APIs. Main owns integrated checks and native comparisons. Platform owns authorized transport and the service pagination limit."
+  ],
+  "next": "Check merged continuous sections and native Word field update behavior, then compare the same rendered results in the installed SDK and service.",
+  "originalFailures": [
+    {
+      "id": "DO-24",
+      "commit": "8fb8301351f70555f41bc3801ccedbe7248a89fd",
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 preserves imported locked page, section and document counts beside live counters on the same line [cap:DO-24]",
+      "assertion": "AssertionError: expected 'Fixed8/2/2Live8/2/2' to contain 'Fixed1/1/1Live8/2/2'"
+    },
+    {
+      "id": "DO-24",
+      "commit": "8fb8301351f70555f41bc3801ccedbe7248a89fd",
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 reads the stored total for a locked field and the new total for its live neighbor after reflow [cap:DO-24]",
+      "assertion": "AssertionError: expected 'Fixed1/1/2Live1/1/2' to match /^Fixed1\\/1\\/1Live.*\\/2$/1\\"
+    },
+    {
+      "id": "DO-24",
+      "commit": "e6d4d50fb97c8acd1e6b293ca25436c8d8fe0ca9",
+      "file": "packages/doc/src/read/section-counters.test.ts",
+      "title": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]",
+      "assertion": "AssertionError: expected 'Annex 1 of section length 1' to be 'Annex IV of section length 2' // Object.is equality"
+    },
+    {
+      "id": "DO-24",
+      "commit": "e6d4d50fb97c8acd1e6b293ca25436c8d8fe0ca9",
+      "file": "packages/doc/src/read/section-counters.test.ts",
+      "title": "W05 requests layout for a live body label or section total without a bookmark [cap:DO-24]",
+      "assertion": "AssertionError: expected false to be true // Object.is equality"
+    }
+  ],
+  "originalRed": {
+    "redCommit": "8fb8301351f70555f41bc3801ccedbe7248a89fd",
+    "assertion": "AssertionError: expected 'Fixed8/2/2Live8/2/2' to contain 'Fixed1/1/1Live8/2/2'",
+    "tests": [
+      {
+        "file": "packages/doc/src/layout/page-counters.test.ts",
+        "title": "W05 preserves imported locked page, section and document counts beside live counters on the same line [cap:DO-24]",
+        "digest": "59202bee3868818a0f6cd4f40b04ce4b2d8d9d8d157e40f82476a375cede63cc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "export",
+          "import",
+          "persist"
+        ]
+      },
+      {
+        "file": "packages/doc/src/layout/page-counters.test.ts",
+        "title": "W05 reads the stored total for a locked field and the new total for its live neighbor after reflow [cap:DO-24]",
+        "digest": "59202bee3868818a0f6cd4f40b04ce4b2d8d9d8d157e40f82476a375cede63cc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "permissions",
+          "undo",
+          "redo"
+        ]
+      },
+      {
+        "file": "packages/doc/src/layout/page-counters.test.ts",
+        "title": "W05 restarts Roman page numbers in the annex while counting the whole report through DOCX reopen [cap:DO-24]",
+        "digest": "59202bee3868818a0f6cd4f40b04ce4b2d8d9d8d157e40f82476a375cede63cc",
+        "covers": [
+          "behavior",
+          "sdk",
+          "undo",
+          "redo",
+          "concurrency",
+          "isolation",
+          "retry",
+          "invalid",
+          "boundary",
+          "export",
+          "import",
+          "persist"
+        ]
+      }
+    ],
+    "proof": {
+      "id": "DO-24",
+      "commit": "8fb8301351f70555f41bc3801ccedbe7248a89fd",
+      "file": "packages/doc/src/layout/page-counters.test.ts",
+      "title": "W05 preserves imported locked page, section and document counts beside live counters on the same line [cap:DO-24]",
+      "assertion": "AssertionError: expected 'Fixed8/2/2Live8/2/2' to contain 'Fixed1/1/1Live8/2/2'",
+      "run": {
+        "log": ".local/evidence/DO-24-red.log",
+        "digest": "1da12037c5bb0974c84ef4dcc2cb7d3cd1179c85ce21329d2ccab56815cfa208",
+        "started": "22:16:32",
+        "result": "2 failed | 1 passed (3)",
+        "files": [
+          "packages/doc/src/layout/page-counters.test.ts"
+        ]
+      }
+    },
+    "reason": "Explicit pages all supplied after the unchanged cases passed to satisfy the typed DocumentEdit. This is the same runtime default. All expectations retained."
+  },
+  "artifactDigests": {
+    "DO-24-counters.docx": "a985c2b6e303ddadfc4e7c9e5dea829bdf863030ba05ed755872ca284ee21bd4",
+    "DO-24-page2.svg": "b58128b312166848d1dc66ed0179e218dff821e198bf1edf22eec8b253c6f2ce"
+  },
+  "redTest": {
+    "file": "packages/doc/src/read/section-counters.test.ts",
+    "title": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]"
+  },
+  "redProof": {
+    "id": "DO-24",
+    "commit": "e6d4d50fb97c8acd1e6b293ca25436c8d8fe0ca9",
+    "file": "packages/doc/src/read/section-counters.test.ts",
+    "title": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]",
+    "assertion": "AssertionError: expected 'Annex 1 of section length 1' to be 'Annex IV of section length 2' // Object.is equality",
+    "run": {
+      "log": ".local/evidence/DO-24-read-red.log",
+      "digest": "283c2387a1efeaf8825fb5b3902470d5778895b8358451b64bb4faa59fd80d12",
+      "started": "22:17:40",
+      "result": "2 failed (2)",
+      "files": [
+        "packages/doc/src/read/section-counters.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "1d9fa93e18a98ca7ef58b65615903e11ac417127",
+    "sourceDigests": {
+      "packages/doc/src/layout/document-pages.ts": "76fc2dbc05778a91b6bb259889f6445587cb3df29fd5ccddc793d5fa763995c9",
+      "packages/doc/src/layout/shown-paragraph.ts": "5f0217a62154016538fe6a61e753082beadacaf47a48fc773f57ed1b9e5fd4ea",
+      "packages/doc/src/layout/text-places.ts": "e625f293597da4ee989f72328cc80659bd039345cd1856204e1901cab6521ac7",
+      "packages/doc/src/model/page-fields.ts": "7536fa7faf6d85eaeb5fd4e5c5e955302acbbb501fa195bc402f4f5d18a809a9",
+      "packages/doc/src/read/block-words.ts": "d33f86dc46d5a9859701a1fe87e380e2c100bb7301c4f4e5a16d1010fce873da",
+      "packages/doc/src/read/content.ts": "c5edc6d54878bbfeb0c6cc870d159868e96688794dee473938a044f3bc01f349",
+      "packages/doc/src/read/outline.ts": "ab87265e4479666edf28e60ecf8eecf1af6fa8aeeec29d7cea3b9fea738c0f71"
+    },
+    "testDigests": {
+      "packages/doc/src/read/section-counters.test.ts": "caa4851e726a734c812e8bf0ad8dc63cada7b60fe41c2dbe4d3ae969f58ce70a",
+      "packages/doc/src/layout/page-counters.test.ts": "6e10e0845afde7b339495665d10d1a3b7327b9b7cfd93b399415e346a2767433"
+    }
+  },
+  "regression": {
+    "build": "70828e43dccff1df050424b312f093cc7de6a7f3",
+    "result": "175/175 focused cases passed. Engine, browser and server types and focused lint passed."
+  }
+}

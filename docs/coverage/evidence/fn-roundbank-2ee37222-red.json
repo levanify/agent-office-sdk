@@ -1,0 +1,11 @@
+{
+  "id": "FN-ROUNDBANK",
+  "kind": "red",
+  "build": "2ee37222205266ef984e51125b41329027f88f57",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/bank-rounding.test.ts packages/checks/src/server/bank-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 rounds exact decimal ties to an even result [cap:FN-ROUNDBANK]",
+  "expected": "ROUNDBANK(0,0): expected null to be +0 // Object.is equality",
+  "actual": "AssertionError: ROUNDBANK(0,0): expected null to be +0 // Object.is equality",
+  "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
+  "title": "N05 rounds exact decimal ties to an even result [cap:FN-ROUNDBANK]"
+}

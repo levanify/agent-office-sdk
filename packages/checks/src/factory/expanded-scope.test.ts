@@ -33,7 +33,31 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   const { commands, drift } = await import('../../factory/expanded/commands.ts')
   const live = commands()
   expect(live.filter((one) => one.family === 'Lifecycle')).toHaveLength(14)
-  expect(live.filter((one) => one.family === 'Command')).toHaveLength(189)
+  const edits = live.filter((one) => one.family === 'Command')
+  expect(edits.filter(one => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
+  const additions = [
+    'board.edit.arrangeFrames', 'board.edit.bindSheet', 'board.edit.setCalendar',
+    'board.edit.addBranch', 'board.edit.moveBranch', 'board.edit.addComment',
+    'board.edit.replyToComment', 'board.edit.editComment', 'board.edit.resolveComment',
+    'board.edit.deleteComment', 'board.edit.bindRecords', 'board.edit.setInkPoint',
+    'board.edit.drawStroke', 'board.edit.resizePicture', 'board.edit.insertPicture',
+    'board.edit.plotBoardTable', 'board.edit.resizeBoardRow', 'board.edit.setBoardCell',
+    'board.edit.setBoardTable', 'board.edit.insertDiagram', 'board.edit.importDiagram',
+    'board.edit.importFlow', 'board.edit.resizeLane', 'board.edit.styleFrame',
+    'board.edit.hideFrame', 'board.edit.stackFrame', 'board.edit.connectFrames',
+    'board.edit.reconnectFrames', 'records.edit.addComment', 'records.edit.replyToComment',
+    'records.edit.editComment', 'records.edit.resolveComment', 'records.edit.deleteComment',
+    'records.edit.moveRecord', 'records.edit.collapseRecord', 'records.edit.renameOption',
+    'records.edit.syncRecord', 'records.edit.createForm', 'records.edit.reviseForm',
+    'records.edit.submitForm', 'records.edit.createRelation', 'records.edit.setLinks',
+    'records.edit.setCalculations',
+  ]
+  const original = edits.filter(one => !additions.includes(one.operation))
+  expect(original).toHaveLength(200)
+  expect(original.filter((one) => !one.operation.startsWith('pdf.'))).toHaveLength(198)
+  expect(edits.filter(one => additions.includes(one.operation)).map(one => one.operation).sort()).toEqual(additions.sort())
+  expect(edits.filter((one) => one.operation.startsWith('pdf.')).map((one) => one.operation).sort()).toEqual(['pdf.edit.setBookmarks', 'pdf.edit.setLinkTarget'])
+  expect(edits).toHaveLength(243)
   expect(drift(live, live)).toEqual([])
   expect(drift(live, live.slice(1)).join(' ')).toContain('missing')
   expect(drift(live.slice(1), live).join(' ')).toContain('removed')
@@ -46,6 +70,8 @@ it('M04 keeps every matching CSV edit under its product feature and its action',
   expect(parents.get('spreadsheet.edit.copySheet')).toEqual(expect.arrayContaining(['SH-01', 'ACTION-EDIT']))
   expect(parents.get('document.edit.setTextStyle')).toEqual(expect.arrayContaining(['DO-01', 'DO-02', 'ACTION-EDIT']))
   expect(parents.get('deck.edit.addSlide')).toEqual(expect.arrayContaining(['SL-01', 'ACTION-EDIT']))
+  expect(parents.get('pdf.edit.setBookmarks')).toEqual(expect.arrayContaining(['PD-05', 'ACTION-EDIT']))
+  expect(parents.get('pdf.edit.setLinkTarget')).toEqual(expect.arrayContaining(['PD-06', 'ACTION-EDIT']))
   const links = [...parents.values()].flatMap((ids) => ids.filter((id) => /^(SH|DO|SL)-/.test(id)))
   expect(links.length).toBeGreaterThanOrEqual(191)
   expect(new Set(links).size).toBeGreaterThanOrEqual(114)
@@ -60,4 +86,22 @@ it('M04 flags a missing or unlinked formula, a stale implementation claim and tw
   expect(registry.formulaDrift(names, specs, ['FN-BITAND']).join(' ')).toContain('missing behavioral claim')
   expect(registry.formulaDrift(names, specs, specs).join(' ')).toContain('not installed')
   expect(registry.formulaDrift([...names, 'STDEV_S'], specs, specs.slice(0, 2)).join(' ')).toContain('ambiguous')
+})
+
+it('M04 binds discovery and every operation family to the policy in its plan row', async () => {
+  const routes = (await scopeAt(ourRepository)).filter((spec) => spec.family === 'Route')
+  expect(Object.fromEntries(routes.map(({ id, route }) => [id, route]))).toEqual({
+    'ROUTE-ALL': 'fetch', 'ROUTE-FETCH': 'fetch', 'ROUTE-EDIT': 'edit',
+    'ROUTE-JOB': 'job', 'ROUTE-SESSION': 'session', 'ROUTE-GOVERNED': 'governed',
+  })
+  for (const spec of routes) expect(spec.required).toEqual(expect.arrayContaining(['undo', 'redo']))
+})
+
+it('M04 refuses a session contract that claims the edit policy', () => {
+  const contract = {
+    id: 'ROUTE-SESSION', family: 'Route', operation: 'ROUTE-SESSION', parents: ['WORK-I2'], lines: [2137],
+    purpose: 'Session contract', inputs: 'Scope', outputs: 'Lease', acceptance: 'Refuse expired leases',
+  }
+  expect(specification.safeParse({ ...contract, route: 'session' }).success).toBe(true)
+  expect(specification.safeParse({ ...contract, route: 'edit' }).success).toBe(false)
 })

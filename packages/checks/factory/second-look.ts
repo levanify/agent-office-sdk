@@ -9,7 +9,7 @@ import { readReport } from './reports/form.ts'
 
 const { positionals: [path], values } = parseArgs({ allowPositionals: true, options: { agent: { type: 'string' }, found: { type: 'string' }, why: { type: 'string' }, minutes: { type: 'string', default: '60' }, pass: { type: 'string', multiple: true, default: [] }, workers: { type: 'string', default: '3' } } })
 const stop = (words: string): never => { process.stderr.write(`${words}\n`); process.exit(2) }
-if (path === undefined) stop('pnpm second-look <report.json> --agent "claude -p ..." lets another agent try to prove a repair wrong.\npnpm second-look <report.json> opens a copy for a person.\npnpm second-look <report.json> --found nothing|"a fault" --why "..." writes down what a person found')
+if (path === undefined) stop('bun run second-look <report.json> --agent "claude -p ..." lets another agent try to prove a repair wrong.\nbun run second-look <report.json> opens a copy for a person.\nbun run second-look <report.json> --found nothing|"a fault" --why "..." writes down what a person found')
 else {
   const folder = dirname(path), asked = { repository: fileURLToPath(new URL('../../../', import.meta.url)), base: (await readFile(join(folder, 'base.txt'), 'utf8')).trim(), patch: await readPatch(folder), report: readReport(await readFile(path, 'utf8')) }
   if (asked.patch === '') stop('This repair changed nothing, so there is nothing to look at')

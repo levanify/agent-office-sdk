@@ -6,7 +6,7 @@ export const isDark = (colour: string | undefined): boolean => colour !== undefi
 
 const dashes: ReadonlyMap<string, string> = new Map([['dotted', 'sysDot'], ['dashed', 'dash'], ['dashSmallGap', 'sysDash'], ['dotDash', 'dashDot'], ['dotDotDash', 'lgDashDotDot'], ['dashDotStroked', 'dashDot']])
 export function ruled(line: Line | undefined, path: string, across: readonly [number, number]): readonly Instruction[] {
-  if (line === undefined) return []
+  if (line === undefined || line.kind === 'nil' || line.kind === 'none') return []
   const stroke = (width: number): Stroke => { const dash = dashLengths(dashes.get(line.kind) ?? 'solid', width); return { colour: line.colour, width, ...(dash === undefined ? {} : { dash }) } }
   if (!/^(double|triple)$/.test(line.kind)) return [{ kind: 'path', path, stroke: stroke(line.width) }]
   const [x, y] = across, gap = line.width

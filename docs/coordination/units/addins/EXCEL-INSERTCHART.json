@@ -1,0 +1,105 @@
+{
+  "id": "EXCEL-INSERTCHART",
+  "specification": "docs/coordination/units/addins/EXCEL-INSERTCHART.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/src/excel/excel.ts",
+      "digest": "3a3f214855d56291af248a5a3895a38c13d78d5fb58103eccad256898cbb6a9b"
+    },
+    {
+      "path": "packages/office-addins/src/excel/bindings.ts",
+      "digest": "88b38f8e21c797a2f4d819ec7601d3d567a41f2f52f304c95374416eaef584e6"
+    },
+    {
+      "path": "packages/office-addins/src/model/native-chart.ts",
+      "digest": "e27f77ad982bf725875949bf6f03e5d6aebf39cbef74ba4dcbd4aeded370f601"
+    },
+    {
+      "path": "packages/office-addins/src/model/source.ts",
+      "digest": "8721b3116cb65c4c57a7190b0cc6680ee5b3fcd87c6cdc16f258e2c44790419f"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "H01 deduplicates the approved Excel insertion and rejects permission loss before write [cap:EXCEL-INSERTCHART]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "discover",
+        "permissions",
+        "retry",
+        "concurrency"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "permissions",
+        "discover",
+        "isolation"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 2,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Excel local command for EXCEL-INSERTCHART",
+    "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback"
+  ],
+  "limitations": [
+    "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",
+  "redProof": {
+    "id": "EXCEL-INSERTCHART",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]",
+    "actual": "AssertionError: expected [ 'excel.inspectSelection', …(4) ] to deeply equal []",
+    "expected": "excel.inspectSelection",
+    "fixture": "Simulated host regression. U05 withdraws every Excel read and edit on a provider clock rollback",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+      "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ 'excel.inspectSelection', …(4) ] to deeply equal []"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ 'excel.inspectSelection', …(4) ] to deeply equal []",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws every Excel read and edit on a provider clock rollback [cap:EXCEL-INSERTCHART] [cap:EXCEL-BINDRANGE] [cap:EXCEL-DETACH] [cap:EXCEL-INSPECTSELECTION] [cap:EXCEL-PREVIEWPUBLISH]"
+  }
+}

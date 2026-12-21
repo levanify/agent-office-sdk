@@ -1,0 +1,14 @@
+{
+  "id": "FN-COMBINA",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "counts",
+  "expected": "59 matched",
+  "actual": "59 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-combina-cases.json",
+  "digest": "113e882afe067be9cd06f6b50bd5bc7e85d7acbba3f3ece7ad149390d547be54"
+}

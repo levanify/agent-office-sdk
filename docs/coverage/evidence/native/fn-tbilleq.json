@@ -1,0 +1,14 @@
+{
+  "id": "FN-TBILLEQ",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "bills, finance, protected",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-tbilleq-cases.json",
+  "digest": "df7196f24f8c63f6c3a9792904857c446c062c4ad3ef854bd610d636a4de9a24"
+}

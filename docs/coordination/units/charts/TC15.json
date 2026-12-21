@@ -1,0 +1,330 @@
+{
+  "id": "TC15",
+  "stage": "partial",
+  "specification": "docs/coordination/units/charts/TC15.md",
+  "sources": [
+    {
+      "path": "packages/deck/src/edits/shapes/add-mekko.ts",
+      "digest": "9eb0273db60b98934c453877d4aee2326c4f257d7245cd71c82b2d6cced6add9"
+    },
+    {
+      "path": "packages/deck/src/edits/shapes/add-shape.ts",
+      "digest": "ee13a3278066266aaf9a3d976804b76ba8ea2acff802d9509efd94d4423254bc"
+    },
+    {
+      "path": "packages/deck/src/model/chart-group.ts",
+      "digest": "984a2397fc96aaad057d595ab0669d4a1416e5ece0258e1f244e5cd6f005ea50"
+    },
+    {
+      "path": "packages/deck/src/model/shape-tree.ts",
+      "digest": "baa7749389ef317ff294abaa8fc35cc50282c693a6a13719a1557e9c7a3a0355"
+    },
+    {
+      "path": "packages/deck/src/model/timeline.ts",
+      "digest": "25181943fce91629793f88f7bac794884bc7367b3976e12d2c79ab2eb2c94a79"
+    },
+    {
+      "path": "packages/deck/src/public.ts",
+      "digest": "7c379caea2e4e4ec7e4bf1a7f52daaac844b5871c9d0c520c6624a34f02bcf37"
+    },
+    {
+      "path": "packages/draw/src/charts/timeline.ts",
+      "digest": "c136ec34a3df04c447c6216b3a61d235141f47f9f487785e1cc23e3afe01b4b6"
+    },
+    {
+      "path": "packages/draw/src/public.ts",
+      "digest": "ceb20fccd42e35d49ace73a5e0fb6469a36bf2864b57f7bcbde6aa4e235d7ae7"
+    },
+    {
+      "path": "packages/deck/src/editor/dialogs.tsx",
+      "digest": "614b68db40697fc7f60d660c41038eb7496e945983b409529dd1cb0e0fa1be15"
+    },
+    {
+      "path": "packages/deck/src/editor/timeline-input.tsx",
+      "digest": "ec5f2ba27e0affc2a563b1a841d7d332bc4ace600da629e16845d83ef07479d1"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/charts/timeline.test.ts",
+      "title": "D04 plots leap day anchors on packed tracks in a native PowerPoint timeline and replays one insertion [cap:TC15]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "undo",
+        "redo"
+      ],
+      "digest": "ce76a515e973566956e453d83d6550be438254898d985febbaa999487db88608",
+      "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline.test.ts",
+      "title": "D04 reopens hidden timeline tasks and replots the same identities after moving the calendar away and back [cap:TC15]",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "ce76a515e973566956e453d83d6550be438254898d985febbaa999487db88608",
+      "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline.test.ts",
+      "title": "D04 limits hidden timeline source to full copies and rejects corrupt or stripped metadata [cap:TC15]",
+      "covers": [
+        "permissions",
+        "isolation",
+        "invalid",
+        "export",
+        "import"
+      ],
+      "digest": "ce76a515e973566956e453d83d6550be438254898d985febbaa999487db88608",
+      "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline.test.ts",
+      "title": "D04 refuses invalid schedules atomically and accepts a corrected timeline retry [cap:TC15]",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "boundary"
+      ],
+      "digest": "ce76a515e973566956e453d83d6550be438254898d985febbaa999487db88608",
+      "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline.test.ts",
+      "title": "D04 clips week quarter and year cells to inclusive dates at the year boundary [cap:TC15]",
+      "covers": [
+        "behavior",
+        "boundary"
+      ],
+      "digest": "ce76a515e973566956e453d83d6550be438254898d985febbaa999487db88608",
+      "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-authors.test.ts",
+      "title": "D08 keeps distinct native group and child identities across concurrent calendar and Mekko insertions [cap:TC15]",
+      "covers": [
+        "behavior",
+        "concurrency",
+        "export",
+        "import",
+        "persist"
+      ],
+      "digest": "b4dce184f4f4f7f6a9e00debdac6c68e1784774bdacd07cc65edb54c520e30d2",
+      "redCommit": "39ce5a6d8718042c27758c1158a78cc066fd91ea"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/timeline.test.ts",
+      "title": "D12 preserves pasted activity dates while moving the timeline window and replots the exported rows over MCP [cap:TC15]",
+      "digest": "b936bb5677b2903f0ee7401ab9e60ace0e3a13157ee64999f7d5b46c19ee76de",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "http",
+        "mcp",
+        "invalid",
+        "export",
+        "import",
+        "undo",
+        "redo",
+        "persist"
+      ],
+      "redCommit": "2e15c4ca31a51ec6c03c2249a0238b8f244a2ec6"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-guides.test.ts",
+      "title": "D04 clips timeline shading and bracket ticks at real endpoints and shares a milestone line across rows [cap:TC15]",
+      "digest": "e4f60ae7611ae663b8ceae8017b92c6bdd9382e1d9da742cb9af71c4b4ddce57",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "undo",
+        "redo",
+        "isolation"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-guides.test.ts",
+      "title": "D04 rejects unresolved offscreen and excessive timeline guides before a valid retry [cap:TC15]",
+      "digest": "e4f60ae7611ae663b8ceae8017b92c6bdd9382e1d9da742cb9af71c4b4ddce57",
+      "covers": [
+        "behavior",
+        "invalid",
+        "retry",
+        "boundary"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/timeline-guides.test.ts",
+      "title": "D12 pastes anchored timeline guides and previews a window without discarding hidden brackets [cap:TC15]",
+      "digest": "a2f6a89c6b9d1fca7f2a739f0b636a1aa49162da9fc79d0c6a07e8a55a0418ce",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "invalid",
+        "export",
+        "import"
+      ],
+      "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-fiscal.test.ts",
+      "title": "D04 aligns fiscal quarters to leap-year month boundaries without shifting the underlying tasks [cap:TC15]",
+      "digest": "2c35831152ae13a9712fa861088712f5e1acb9818711e45c2497c287de96cd48",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "boundary"
+      ],
+      "redCommit": "bb910449edd2ca1850862d122c5f032f510a3058"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-fiscal.test.ts",
+      "title": "D04 distinguishes an explicit January fiscal year from calendar headings and clips at July [cap:TC15]",
+      "digest": "2c35831152ae13a9712fa861088712f5e1acb9818711e45c2497c287de96cd48",
+      "covers": [
+        "behavior",
+        "export",
+        "import",
+        "boundary"
+      ],
+      "redCommit": "bb910449edd2ca1850862d122c5f032f510a3058"
+    },
+    {
+      "file": "packages/checks/src/charts/timeline-fiscal.test.ts",
+      "title": "D04 refuses impossible calendar and fiscal dates at the public planner boundary [cap:TC15]",
+      "digest": "2c35831152ae13a9712fa861088712f5e1acb9818711e45c2497c287de96cd48",
+      "covers": [
+        "behavior",
+        "invalid",
+        "boundary"
+      ],
+      "redCommit": "bb910449edd2ca1850862d122c5f032f510a3058"
+    },
+    {
+      "file": "packages/checks/src/beside-chat/timeline-fiscal.test.ts",
+      "title": "D12 keeps the selected fiscal start across scale changes and exports ending-year headings [cap:TC15]",
+      "digest": "9b4e4c64a843223a296fa40cec5266aad33e889ade1a9be2a33b496b411a8db8",
+      "covers": [
+        "behavior",
+        "browser",
+        "editor",
+        "export",
+        "import",
+        "persist"
+      ],
+      "redCommit": "bb910449edd2ca1850862d122c5f032f510a3058"
+    }
+  ],
+  "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6",
+  "assertion": "Four insertions refused the timeline kind. Draw had no calendar planner.",
+  "build": "53b889c13c13da1a7d41d2ffd5961c62cf0e7f57",
+  "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts packages/checks/src/charts/timeline-fiscal.test.ts packages/checks/src/beside-chat/timeline-fiscal.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/charts-on-slides.test.ts --maxWorkers=1",
+  "results": "All 14 timeline tests and 28 related cases passed on the latest build. See .local/evidence/years-regression.log. Prior combined runs covered 170, 171 and 174 cases. The individual failing test revisions are recorded per case.",
+  "artifactEvidence": "Inserted an anchored timeline spanning a leap day. Inspected localized labels, visible native shapes, overlap and clipping on reopened PPTX files. Replotted a later month and restored the original period using full editor metadata. Clean and lower-role copies omitted the offscreen source. Both replay orders of concurrent groups preserved unique drawing numbers, package validation and reopened identities.",
+  "limitations": [
+    "Changing an existing group in place, workbook binding and row templates remain open. Paste supports unquoted tab- or comma-delimited fields. Fiscal headings use the year in which the fiscal year ends.",
+    "Main owns native PowerPoint save, print evidence, large benchmarks and integrated verification."
+  ],
+  "dependencies": [
+    "Draw calendar plan, D04 shape insertion, D08 shape identity, Decks clean projections and existing role checks.",
+    "Main to aggregate partial evidence and run integrated checks.",
+    "Main to include the timeline input and fiscal controls in addShape discovery. A dedicated setTimelineWindow command needs a trial in packages/checks/src/contracts/every-edit.ts with addShape kind timeline as a prerequisite."
+  ],
+  "nextAction": "Main to refresh addShape discovery and coordinate the shared trial for a dedicated window edit. Continue calendar presentation and labeling.",
+  "static": [
+    "lint: no problems (21 own rules, and Oxlint)",
+    "types server: no problems",
+    "types browser: no problems"
+  ],
+  "concurrencyRed": {
+    "commit": "39ce5a6d8718042c27758c1158a78cc066fd91ea",
+    "assertion": "Expected 13 different native drawing numbers after concurrent insertion. Received seven.",
+    "build": "75e4d4e81c47229bb1cc75a5cb384f3dbbea30e9"
+  },
+  "calendarRegression": {
+    "build": "75e4d4e81c47229bb1cc75a5cb384f3dbbea30e9",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts --maxWorkers=1",
+    "passed": 170,
+    "failed": 0,
+    "log": ".local/evidence/calendar-regression.log"
+  },
+  "dialogVerification": {
+    "redCommit": "2e15c4ca31a51ec6c03c2249a0238b8f244a2ec6",
+    "build": "bcdc42f2b0a35cb89ab762b945fdd8e34635e6a7",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/beside-chat/timeline.test.ts --maxWorkers=1",
+    "assertion": "Project timeline was absent from the chart chooser.",
+    "results": "Failed before implementation and passed on the unchanged test. Logs .local/evidence/calendar-ui-red.log and calendar-ui-green.log.",
+    "static": [
+      "lint: no problems (21 own rules, and Oxlint)",
+      "types server: no problems",
+      "types browser: no problems"
+    ],
+    "artifactEvidence": "Playwright checked a missing anchor, impossible leap date, malformed shape and duplicate ID before moving the window away and back. Retained tasks and anchors through switching chart kinds. Downloaded PPTX showed French February label, dates and full row IDs. Verified undo and redo, then replotted March via MCP without changing February."
+  },
+  "dialogRegression": {
+    "build": "bcdc42f2b0a35cb89ab762b945fdd8e34635e6a7",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts --maxWorkers=1",
+    "passed": 171,
+    "failed": 0,
+    "log": ".local/evidence/dialog-regression.log"
+  },
+  "overlaysVerification": {
+    "redCommit": "4873965a18eaec1b7aff8ccfe84ceee53e6ee2aa",
+    "build": "fad2bc2b9e3663623f72ed331e1484bb7a9d50f4",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts --maxWorkers=1",
+    "assertion": "Two native cases refused the guides field. The browser had no Calendar guides field.",
+    "results": "Failed before implementation and passed on the unchanged test. Logs .local/evidence/guides-red.log and guides-green.log.",
+    "static": [
+      "lint: no problems (21 own rules, and Oxlint)",
+      "types server: no problems",
+      "types browser: no problems"
+    ],
+    "artifactEvidence": "Inspected saved PowerPoint coordinates, clipping and order. Shading lay behind the activities and an anchored line spanned both rows. Clipped bracket ends lacked false ticks. Verified a clean export, undo, byte-identical replay and package checks. Chromium preview changed from three guides to zero and restored the original data."
+  },
+  "overlaysRegression": {
+    "build": "fad2bc2b9e3663623f72ed331e1484bb7a9d50f4",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/marimekko.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/draw/src/charts/mekko.test.ts packages/checks/src/server/decks.test.ts packages/checks/src/server/deck-edits-among-people.test.ts packages/checks/src/decks/two-authors.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/charts-on-slides.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/charts/timeline.test.ts packages/checks/src/decks/every-edit.test.ts packages/checks/src/decks/only-what-is-drawn.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts --maxWorkers=1",
+    "passed": 174,
+    "failed": 0,
+    "log": ".local/evidence/overlays-regression.log"
+  },
+  "yearsVerification": {
+    "redCommit": "bb910449edd2ca1850862d122c5f032f510a3058",
+    "build": "53b889c13c13da1a7d41d2ffd5961c62cf0e7f57",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline-fiscal.test.ts packages/checks/src/beside-chat/timeline-fiscal.test.ts --maxWorkers=1",
+    "assertion": "Fiscal start was absent from the browser and refused on insertion. The public planner accepted an impossible date.",
+    "results": "Failed before implementation and passed on the unchanged test. Logs .local/evidence/fiscal-red.log and fiscal-green.log.",
+    "static": [
+      "lint: no problems (21 own rules, and Oxlint)",
+      "types server: no problems",
+      "types browser: no problems"
+    ],
+    "artifactEvidence": "Reopened PPTX files for January, February and July starts. In a 274-day interval the February fiscal quarters had widths of 62, 180, 184 and 122 points, preserving the same leap-day activity transform. Browser retained July through a change to months and back to years. Public planner refused impossible dates and fractional or out-of-range months."
+  },
+  "yearsRegression": {
+    "build": "53b889c13c13da1a7d41d2ffd5961c62cf0e7f57",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline.test.ts packages/checks/src/charts/timeline-authors.test.ts packages/checks/src/beside-chat/timeline.test.ts packages/checks/src/charts/timeline-guides.test.ts packages/checks/src/beside-chat/timeline-guides.test.ts packages/checks/src/charts/timeline-fiscal.test.ts packages/checks/src/beside-chat/timeline-fiscal.test.ts packages/checks/src/beside-chat/mekko-order.test.ts packages/checks/src/beside-chat/marimekko.test.ts packages/checks/src/beside-chat/pareto.test.ts packages/checks/src/charts/host-commands.test.ts packages/checks/src/charts/charts-on-slides.test.ts --maxWorkers=1",
+    "passed": 42,
+    "failed": 0,
+    "log": ".local/evidence/years-regression.log"
+  },
+  "initialVerification": {
+    "redCommit": "ea7ea3a0c0815c958e35b1cef99ef7932398d4f6",
+    "assertion": "Four insertions refused the timeline kind. Draw had no calendar planner.",
+    "build": "75e4d4e81c47229bb1cc75a5cb384f3dbbea30e9",
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/checks/src/charts/timeline.test.ts packages/checks/src/charts/timeline-authors.test.ts --maxWorkers=1",
+    "results": "The five initial cases failed, then passed on the unchanged timeline file. A separate two-author case failed, then passed on the unchanged timeline-authors file. See .local/evidence/TC15-red.log, TC15-green.log, authors-red.log and authors-green.log."
+  }
+}

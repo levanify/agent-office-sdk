@@ -14,7 +14,7 @@ export interface Column { readonly role: Role; readonly name: string }
 export const bridgeNames: Readonly<Record<(typeof bridgeParts)[number], string>> = { base: 'Base', total: 'Total', up: 'Increase', down: 'Decrease', upBelow: 'Increase below zero', downBelow: 'Decrease below zero', joinA: 'Connector 1', joinB: 'Connector 2', joinC: 'Connector 3', top: 'Change' }
 const fieldNames: Readonly<Record<(typeof fieldParts)[number], string>> = { base: 'Base', lower: 'Lower bar', upper: 'Upper bar', tail: 'Room for the label' }
 export const through = (plan: DataPlan): boolean => plan.about.kind !== 'averages'
-export const solvesOpening = (plan: DataPlan): boolean => plan.about.kind === 'bridge' && (plan.about.opening ?? (plan.about.totals.includes(0) && plan.given[0]?.values[0] === null))
+export const solvesOpening = (plan: DataPlan): boolean => plan.about.kind === 'bridge' && (plan.about.opening ?? plan.about.totals.includes(0))
 function ownColumns(plan: DataPlan): readonly Column[] {
   switch (plan.about.kind) {
     case 'bridge': return [{ role: { is: 'flag' }, name: 'Total?' }, { role: { is: 'from' }, name: 'From' }, { role: { is: 'level' }, name: 'To' }, ...bridgeParts.map((part): Column => ({ role: { is: 'bridge', part }, name: bridgeNames[part] })), { role: { is: 'label' }, name: 'Text at the bar' }, ...(solvesOpening(plan) ? [{ role: { is: 'opening' }, name: 'Back from total' } as const] : [])]

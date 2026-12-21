@@ -1,0 +1,11 @@
+{
+  "id": "RT-59",
+  "kind": "red",
+  "build": "114fe8f86b9a3beb69c42bd8134080b78cbf8655",
+  "run": "pnpm exec vitest run packages/table/src/read/workflow.test.ts --maxWorkers=1",
+  "fixture": "A09 checks every branch and refuses disconnected, repeated, cyclic or missing nodes [cap:RT-55] [cap:RT-59]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/workflow.test.ts",
+  "title": "A09 checks every branch and refuses disconnected, repeated, cyclic or missing nodes [cap:RT-55] [cap:RT-59]"
+}

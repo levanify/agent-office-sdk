@@ -5,7 +5,7 @@ export const steps: readonly Step[] = [
   { name: 'rules', does: 'Every lint rule refuses and accepts its examples', command: ['packages/checks/run/rules.mjs'], minutes: 5, needs: [] },
   { name: 'types', does: 'The types fit', command: ['packages/checks/run/types.mjs'], minutes: 10, needs: [] },
   { name: 'lint', does: 'Our own rules and Oxlint, and no exception past its end date', command: ['packages/checks/run/lint.mjs'], minutes: 10, needs: [] },
-  { name: 'tests', does: 'Every case', command: ['node_modules/vitest/vitest.mjs', 'run', '--reporter=dot'], minutes: 45, needs: ['Docker', 'Chrome'] },
+  { name: 'tests', does: 'Every case', command: ['packages/checks/factory/runtime/tests.ts'], minutes: 45, needs: ['Docker', 'Chrome'] },
   { name: 'contract', does: 'Nothing that a customer uses changed its meaning', command: ['packages/checks/run/contract.mjs'], minutes: 10, needs: [] },
   { name: 'customer-types', does: 'The code of the guide compiles against our packages with TypeScript 5.9, 6.0 and 7.1, and mistakes are refused', command: ['packages/checks/factory/customer.ts'], minutes: 90, needs: [], mayNotDecide: true },
   { name: 'copied-functions', does: 'Functions that look written twice. They are counted, and not refused', command: ['packages/checks/lint/twins.mjs', 'packages', '--list'], minutes: 5, needs: [] },

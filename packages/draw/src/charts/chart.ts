@@ -25,6 +25,7 @@ export const linesOf = (spec: HasPlot): readonly Line[] => {
 export const dotsOf = (spec: HasPlot): readonly Dots[] => (spec.plot.kind === 'dots' ? spec.plot.series : [])
 export const seriesOf = (spec: HasPlot): readonly (Line | Dots)[] => [...linesOf(spec), ...dotsOf(spec)]
 export const rowsOf = (spec: HasPlot): Rows | undefined => (spec.plot.kind === 'dots' ? undefined : spec.plot.rows)
+export const clustered = (g: Group): boolean => (g.kind === 'column' || g.kind === 'bar') && g.stack === 'none' && g.series.length > 1
 export const drawnAs = (group: Pick<Group, 'kind' | 'stack'>): Drawn => (group.stack !== 'none' && (group.kind === 'column' || group.kind === 'bar') ? `stacked ${group.kind}` : group.kind)
 export const ruleOf = (group: Pick<Group, 'kind' | 'stack'>): KindRule => kindRules[drawnAs(group)]
 
@@ -103,7 +104,7 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   if (rows.labels.levels.some((level) => level.length > rows.keys.length)) return refuse('different_lengths', 'There are more labels than rows')
   if (plot.kind !== 'axes') {
     const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
-    if (!fits('c:firstSliceAng', plot.turned) || (plot.kind === 'rings' && !fits('c:holeSize', plot.hole))) return bad('The turn is a whole number between 0 and 360 degrees, and the hole one between 1 and 90%')
+    if (!fits('c:firstSliceAng', plot.turned) || (plot.kind === 'rings' && plot.hole !== 0 && !fits('c:holeSize', plot.hole))) return bad('The turn is a whole number between 0 and 360 degrees, and the hole one between 0 and 90%')
     for (const s of linesOf(spec)) { const fault = lineFault(s, rule, rows, keys); if (fault !== undefined) return fault }
     return groupFault(rule.element, plot.kept)
   }

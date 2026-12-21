@@ -1,0 +1,11 @@
+{
+  "id": "OFFICE-1",
+  "kind": "red",
+  "build": "0b5c96a3c8d2532a28ea5af7981f7e3884088a6b",
+  "run": ".local/evidence/OFFICE-1-worksheet-red.log",
+  "fixture": "H11 preserves shared source formulas and row metadata on undo but exports changed angles [cap:OFFICE-1]",
+  "expected": "expected false to be true // Object.is equality",
+  "actual": "AssertionError: expected false to be true // Object.is equality",
+  "file": "packages/checks/src/charts/office-cache-undo.test.ts",
+  "title": "H11 preserves shared source formulas and row metadata on undo but exports changed angles [cap:OFFICE-1]"
+}

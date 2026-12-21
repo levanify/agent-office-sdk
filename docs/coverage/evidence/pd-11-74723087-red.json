@@ -1,0 +1,11 @@
+{
+  "id": "PD-11",
+  "kind": "red",
+  "build": "7472308770c9921377b8b003843051d04917e1d0",
+  "run": ".local/evidence/PD-11-font-red.log",
+  "fixture": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]",
+  "expected": "expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []",
+  "actual": "AssertionError: expected [ { runId: 'r_5g0R', page: 1, …(3) } ] to deeply equal []",
+  "file": "packages/pdf/src/file/font-mapping.test.ts",
+  "title": "L09 does not offer symbolic or contradictory PDF font mappings as ordinary editable letters [cap:PD-11]"
+}

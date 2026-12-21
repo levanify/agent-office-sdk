@@ -40,3 +40,15 @@ it('U01 H14 accepts a mixture of text and chart slides and rejects mismatched an
   }
   await expect(planFrom(answer([{ ...deck, slides: [{ ...plot, artifact: 'another-file' }] }]))).rejects.toThrow()
 })
+
+it('U01 rejects the whole plan when a later file has a blank title [cap:CHAT-CREATE]', async () => {
+  const book = { type: 'spreadsheet', title: 'Forecast', rows: [[42]] }
+  const memo = { type: 'document', title: ' \t ', paragraphs: [{ heading: false, text: 'Outlook' }] }
+  await expect(planFrom(answer([book, memo]))).rejects.toThrow(ChatFailure)
+})
+
+it('U01 rejects missing category text before creating a chart workbook [cap:CHAT-CHART]', async () => {
+  const book = { type: 'spreadsheet', title: 'Revenue', chart: 'column' }
+  await expect(planFrom(answer([{ ...book, rows: [['Year', 'Sales'], ['  ', 8]] }]))).rejects.toThrow(ChatFailure)
+  await expect(planFrom(answer([{ ...book, rows: [['Year', 'Sales'], [0, 8]] }]))).resolves.toMatchObject({ files: [book] })
+})

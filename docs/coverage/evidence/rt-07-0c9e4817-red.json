@@ -1,0 +1,11 @@
+{
+  "id": "RT-07",
+  "kind": "red",
+  "build": "0c9e4817cf28ca85575ee4f6fbb994233a7f0f92",
+  "run": "pnpm exec vitest run packages/table/src/read/audit-fields.test.ts --maxWorkers=1",
+  "fixture": "A03 distinguishes a contributor from a later agent and rebuilds their timestamps after reopen [cap:RT-07]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/audit-fields.test.ts",
+  "title": "A03 distinguishes a contributor from a later agent and rebuilds their timestamps after reopen [cap:RT-07]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-BINOMDIST",
+  "kind": "red",
+  "build": "f87811f95c59487a0de79d74fe27342e7da782fd",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-counts.test.ts packages/checks/src/server/binomial-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares BINOMDIST with independent rational binomial sums [cap:FN-BINOMDIST]",
+  "expected": "BINOMDIST(2,4,0.5,TRUE): expected null to be type of 'number'",
+  "actual": "AssertionError: BINOMDIST(2,4,0.5,TRUE): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/binomial-counts.test.ts",
+  "title": "N05 compares BINOMDIST with independent rational binomial sums [cap:FN-BINOMDIST]"
+}

@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-// node packages/checks/run/own-code.mjs [most bytes, 30000]
+// bun --no-env-file --no-install packages/checks/run/own-code.mjs [most bytes, 30000]
 // How much of our own code a page loads that shows only a chat: what @office/react brings with it before a file opens, compressed, without React and the other packages from outside.
 const root = fileURLToPath(new URL('../../../', import.meta.url)), need = createRequire(`${root}app/package.json`), from = (name) => import(pathToFileURL(need.resolve(name)).href)
 const { build } = await from('vite'), { default: react, reactCompilerPreset } = await from('@vitejs/plugin-react'), { default: babel } = await from('@rolldown/plugin-babel'), most = Number(process.argv[2] ?? 30_000)

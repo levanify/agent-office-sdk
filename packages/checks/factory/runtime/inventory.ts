@@ -1,0 +1,31 @@
+import { z } from 'zod'
+import { original } from '../expanded/catalog.ts'
+
+export type Inventory = Readonly<Record<string, readonly (readonly string[])[]>>
+const inventory = z.record(z.string(), z.array(z.array(z.string().min(1)).nonempty()).nonempty())
+
+export function missingCases(expected: Inventory, actual: Inventory): readonly (readonly string[])[] {
+  const lost: string[][] = []
+  for (const [file, cases] of Object.entries(expected)) {
+    const remaining = new Map<string, number>()
+    for (const path of actual[file] ?? []) {
+      const key = JSON.stringify(path)
+      remaining.set(key, (remaining.get(key) ?? 0) + 1)
+    }
+    for (const path of cases) {
+      const key = JSON.stringify(path), count = remaining.get(key) ?? 0
+      if (count === 0) lost.push([file, ...path])
+      else remaining.set(key, count - 1)
+    }
+  }
+  return lost
+}
+
+export async function baseline(repository: string): Promise<Inventory> {
+  return inventory.parse(JSON.parse(await original(repository, 'test-inventory.json')))
+}
+
+export async function requireBaseline(repository: string, actual: Inventory): Promise<void> {
+  const missing = missingCases(await baseline(repository), actual)
+  if (missing.length > 0) throw new Error(String(missing.length) + ' verified cases missing, starting with ' + JSON.stringify(missing[0]))
+}

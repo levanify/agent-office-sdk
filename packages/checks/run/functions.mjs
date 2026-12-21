@@ -15,7 +15,7 @@ import { shownValue } from '../../sheet/src/model/cell.ts'
 import { concerns, differences } from './function-calls/differences.mjs'
 import { randomInputs } from './function-calls/random-inputs.mjs'
 
-// node packages/checks/run/functions.mjs [NAME or subject ...] [--all] [--answers file.xlsx] [--workbook file.xlsx] [--cases] [--seed number]
+// bun --no-env-file --no-install packages/checks/run/functions.mjs [NAME or subject ...] [--all] [--answers file.xlsx] [--workbook file.xlsx] [--cases] [--seed number]
 // Writes a workbook with thousands of calls and no results, lets LibreOffice work it out and compares. --workbook keeps it, so that Excel can work it out. --answers reads such a file instead of asking LibreOffice. --cases writes the answers from outside into calculator/<subject>-cases.data.ts, and with --answers into calculator/excel-cases.data.ts.
 // A person with Excel does this: --workbook calls.xlsx, open it in Excel, calculate, save, and then --answers calls.xlsx --cases. Only a file that Excel itself saved is taken, with the same calls in the same places.
 const asked = process.argv.slice(2), flag = (name) => { const at = asked.indexOf(name); return at < 0 ? undefined : asked.splice(at, 2)[1] }, has = (name) => { const at = asked.indexOf(name); return at >= 0 && asked.splice(at, 1).length > 0 }

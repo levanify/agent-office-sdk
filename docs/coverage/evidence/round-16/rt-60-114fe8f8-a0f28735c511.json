@@ -1,0 +1,11 @@
+{
+  "id": "RT-60",
+  "kind": "red",
+  "build": "114fe8f86b9a3beb69c42bd8134080b78cbf8655",
+  "file": "packages/table/src/read/workflow.test.ts",
+  "title": "A06 rechecks subject, records, source and action scope on checkpoint access [cap:RT-55] [cap:RT-56] [cap:RT-58] [cap:RT-60]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 rechecks subject, records, source and action scope on checkpoint access [cap:RT-55] [cap:RT-56] [cap:RT-58] [cap:RT-60]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-60.json#/red/2"
+}

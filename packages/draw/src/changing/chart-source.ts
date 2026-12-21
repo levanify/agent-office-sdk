@@ -24,7 +24,10 @@ export const ChartSource = z.strictObject({
   labelFormat: Format,
   oldIsFine: z.boolean().optional().describe('Say true only when a person has confirmed that numbers which are out of date, or may be old, may be used'),
 }).describe('Give "range", or "labels" with "series", or "points"')
-export type ChartSource = z.infer<typeof ChartSource>
+export const WholeChartSource = ChartSource.extend({
+  ids: z.string().min(1).max(2_000).optional().describe('Linked range of unique category IDs. Supply linked labels and series values to keep point styles and labels when rows move.'),
+}).describe('Give "range", or "labels" with "series", or "points"')
+export type ChartSource = z.infer<typeof WholeChartSource>
 export interface Gathered { readonly data: NewData; readonly links: readonly Link[]; readonly missing: number; readonly ignored: number }
 
 const said = (v: LinkedValue): Value => (v.kind === 'number' ? v.number : v.kind === 'text' ? v.text : null)
@@ -116,6 +119,7 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
   const done = (data: NewData): Gathered => ({ data, links: to.links, missing: to.missing, ignored })
   if (source.sourceRevision !== undefined && source.artifact === undefined) return refuse('invalid', 'A source revision requires a linked spreadsheet')
   if (ways !== 1) return refuse('invalid', 'Give one of these: "range", or "labels" with "series", or "points"')
+  if (source.ids !== undefined && (source.artifact === undefined || source.series === undefined || typeof source.labels !== 'string' || source.outerLabels?.some((level) => typeof level !== 'string') || source.series.some((s) => typeof s.values !== 'string'))) return refuse('invalid', 'Category IDs need linked ranges for the labels and every series')
   if (source.range !== undefined) {
     const block = to.block(source.range)
     if (isRefusal(block)) return block
@@ -150,6 +154,11 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
     if (isRefusal(values)) return values
     if (values.keys !== undefined && values.keys.length > (keys?.length ?? 0)) keys = values.keys
     series.push({ name, cells: values.cells, values: numbers(values) })
+  }
+  if (source.ids !== undefined) {
+    const ids = to.values(source.ids, undefined, { part: 'ids' })
+    if (isRefusal(ids)) return ids
+    if (labels.levels.some((level) => level.length !== ids.values.length) || series.some((s) => s.values.values.length !== ids.values.length)) return refuse('different_lengths', 'Give one ID, label and value per category')
   }
   return done({ kind: 'table', labels, series, keys: series.every((s) => s.values.values.length === keys?.length) ? keys : undefined })
 }

@@ -1,0 +1,171 @@
+{
+  "id": "PD-13",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/PD-13.md",
+  "sources": [
+    {
+      "path": "packages/pdf/src/file/draft.ts",
+      "digest": "5148f9e814c4077c4af1fcb0759115ccc36a8f39959acc414933bbbcc43f24d2"
+    },
+    {
+      "path": "packages/pdf/src/model/history.ts",
+      "digest": "725d9b17216de4e58761846b212795240412cb980d5603422c9f52aa3a597eb2"
+    },
+    {
+      "path": "packages/pdf/src/public.ts",
+      "digest": "e43af01c870a21985961904709d6d80284e767367d5d6dbcdcd57c4a57fa0b9d"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]",
+      "digest": "7f359647168ceefe320392c58bb4132be5972818c20ce33582c6cfa8a1dff5f4",
+      "covers": [
+        "boundary",
+        "sdk",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 reverses a multi-page PDF replacement after navigation and retries one history step only once [cap:PD-13]",
+      "digest": "7f359647168ceefe320392c58bb4132be5972818c20ce33582c6cfa8a1dff5f4",
+      "covers": [
+        "behavior",
+        "sdk",
+        "import",
+        "export",
+        "persist",
+        "concurrency",
+        "retry",
+        "undo",
+        "redo"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    },
+    {
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 keeps PDF redo through no-ops and failed edits but drops the branch after a new edit [cap:PD-13]",
+      "digest": "7f359647168ceefe320392c58bb4132be5972818c20ce33582c6cfa8a1dff5f4",
+      "covers": [
+        "behavior",
+        "sdk",
+        "isolation",
+        "undo",
+        "redo",
+        "invalid"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/pdf/src/file/replace-text.cases.ts",
+          "digest": "c060adf49492c4c7ced24b643dff68bbf6478c79bf89b54954ba24bb57950760"
+        },
+        {
+          "path": "packages/pdf/src/file/positioned-text.cases.ts",
+          "digest": "39c17f3eb7cc8df160e3b1b30fb1ed1a72f5bd50df1f49e2b3aa7ee3b98a6119"
+        }
+      ]
+    }
+  ],
+  "redCommit": "eaf97d030f11e82fd141347e744ff626d36c3935",
+  "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown",
+  "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+  "results": [
+    "Three cases failed before and passed after.",
+    "54/54 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Undid and redid a four-hit change spanning two pages after navigation. Repeating each step preserved the revision and only the single requested change moved between stacks. A new edit discarded pending redo while an invalid request and no-op preserved it.",
+    "Poppler extracted four AB matches after undo and four CD matches after redo. Both files exactly matched the earlier byte snapshots. Reopen retained the bookmark and gave a fresh draft empty history. Checked standalone undo and redo against the same stack and isolated IDs with a shared context."
+  ],
+  "limitations": [
+    "Draft-local history with IDs allocated by the caller-provided core context. Separate contexts must supply distinct IDs if identities need to be compared across drafts. History payloads are never written into the PDF. No persisted multi-session replay.",
+    "Installed SDK, editor controls, discovery, HTTP, MCP, native clients, full checks and large benchmarks remain pending."
+  ],
+  "dependencies": [
+    "Uses existing core confirmed inverses and context IDs. Main to expose history inspection and historyStep in PDF draft discovery. Platform to connect the authorized service history boundary and controls. Poppler only for independent comparison."
+  ],
+  "next": "Integrate history routing at the platform boundary and verify across persisted revisions.",
+  "originalFailures": [
+    {
+      "id": "PD-13",
+      "commit": "eaf97d030f11e82fd141347e744ff626d36c3935",
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]",
+      "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown"
+    },
+    {
+      "id": "PD-13",
+      "commit": "eaf97d030f11e82fd141347e744ff626d36c3935",
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 reverses a multi-page PDF replacement after navigation and retries one history step only once [cap:PD-13]",
+      "assertion": "TypeError: draft.history is not a function"
+    },
+    {
+      "id": "PD-13",
+      "commit": "eaf97d030f11e82fd141347e744ff626d36c3935",
+      "file": "packages/pdf/src/file/history-step.test.ts",
+      "title": "L09 keeps PDF redo through no-ops and failed edits but drops the branch after a new edit [cap:PD-13]",
+      "assertion": "TypeError: draft.history is not a function"
+    }
+  ],
+  "artifactDigests": {
+    "PD-13-redo.pdf": "d8a74b1f4980bc54b512fd6fce9646ccd5123c830f4f26838c22661fb1b75be3",
+    "PD-13-undo.pdf": "d58dbc8af5f8b15a678d79923d9332812449f2d05cc8743b2638b12b92fcd43c"
+  },
+  "redTest": {
+    "file": "packages/pdf/src/file/history-step.test.ts",
+    "title": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]"
+  },
+  "redProof": {
+    "id": "PD-13",
+    "commit": "eaf97d030f11e82fd141347e744ff626d36c3935",
+    "file": "packages/pdf/src/file/history-step.test.ts",
+    "title": "L09 rejects an empty PDF history request without throwing or advancing the revision [cap:PD-13]",
+    "assertion": "AssertionError: expected [Function] to not throw an error but 'TypeError: draft.historyStep is not a…' was thrown",
+    "run": {
+      "log": ".local/evidence/PD-13-red.log",
+      "digest": "3e3f4531a67b56ebd3ef1e22fcd11986d52e71a5bbd9de29e5038a9204088f0a",
+      "started": "23:16:42",
+      "result": "3 failed (3)",
+      "files": [
+        "packages/pdf/src/file/history-step.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "96e493b30cc08031f4e7210e6f26e6b614f9d112",
+    "sourceDigests": {
+      "packages/pdf/src/file/draft.ts": "4a87fedc9ad4e57d367edf369b994b3944c09098008d62377dfa1077b369b256",
+      "packages/pdf/src/model/history.ts": "725d9b17216de4e58761846b212795240412cb980d5603422c9f52aa3a597eb2",
+      "packages/pdf/src/public.ts": "4f2ec3324fb548781a40cc6ac7a710d09028ad5f51050e51b2d7350e837de85a"
+    },
+    "testDigests": {
+      "packages/pdf/src/file/history-step.test.ts": "7f359647168ceefe320392c58bb4132be5972818c20ce33582c6cfa8a1dff5f4"
+    }
+  },
+  "regression": {
+    "build": "770e459a9c41a612df46c9dc094fca320a3cdfc4",
+    "result": "58/58 focused cases passed. Engine, browser and server types and focused lint passed."
+  }
+}

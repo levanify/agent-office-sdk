@@ -6,11 +6,11 @@ export function textLayout(strip: TextStrip, x: number, y: number): TextLayout {
   const line = strip.laid.lines[strip.line]
   return { lines: line === undefined ? [] : [{ paragraph: 0, line, laid: strip.laid, left: x + strip.left, top: y + strip.lead, column: 0 }], width: 0, height: strip.height, overflow: 0, matrix: undefined, notExact: [] }
 }
-function drawDress({ dress, opens, closes, height, before, room }: TextStrip, x: number, y: number): readonly Instruction[] {
+function drawDress({ dress, line, opens, closes, height, before, room }: TextStrip, x: number, y: number): readonly Instruction[] {
   if (dress === undefined) return []
   const { borders, fill } = dress, left = x + dress.from - (borders.left?.space ?? 0), right = x + dress.to + (borders.right?.space ?? 0), top = opens ? y + room : room > 0 ? y + room : y - before, bottom = y + height
   return [
-    ...filledBox(rectangle(left, top, right - left, bottom - top), fill), ...(opens ? ruled(borders.top, `M${left} ${top}H${right}`, [0, 1]) : borders.between !== undefined && before > 0 ? ruled(borders.between, `M${left} ${y}H${right}`, [0, 1]) : []),
+    ...filledBox(rectangle(left, top, right - left, bottom - top), fill), ...(opens ? ruled(borders.top, `M${left} ${top}H${right}`, [0, 1]) : line === 0 ? ruled(borders.between, `M${left} ${y}H${right}`, [0, 1]) : []),
     ...(closes ? ruled(borders.bottom, `M${left} ${bottom}H${right}`, [0, 1]) : []), ...ruled(borders.left, `M${left} ${top}V${bottom}`, [1, 0]), ...ruled(borders.right, `M${right} ${top}V${bottom}`, [1, 0]),
   ]
 }
@@ -18,7 +18,10 @@ function drawTextStrip(strip: TextStrip, x: number, y: number): readonly Instruc
   const { laid, text } = strip, line = laid.lines[strip.line]
   if (line === undefined) return []
   const objects = text.objects.filter((o) => o.at >= line.from && o.at < line.to), layout = objects.length === 0 ? undefined : textLayout(strip, x, y), baseline = y + strip.lead + line.baseline
-  return [...drawDress(strip, x, y), ...drawLine(laid, line, x + strip.left, y + strip.lead), ...objects.flatMap(({ at, object }) => { const seat = layout === undefined ? undefined : caretAt(layout, { paragraph: 0, at }); return seat === undefined ? [] : object.draw(seat.x, baseline - object.height) })]
+  const bars = text.format.tabs.flatMap((stop): readonly Instruction[] => stop.kind === 'bar' && strip.height > strip.room
+    ? [{ kind: 'path', path: `M${x + stop.at} ${y + strip.room}V${y + strip.height}`, stroke: { colour: '#000000', width: 0.5 } }]
+    : [])
+  return [...drawDress(strip, x, y), ...bars, ...drawLine(laid, line, x + strip.left, y + strip.lead), ...objects.flatMap(({ at, object }) => { const seat = layout === undefined ? undefined : caretAt(layout, { paragraph: 0, at }); return seat === undefined ? [] : object.draw(seat.x, baseline - object.height) })]
 }
 function cellLines({ lines, width }: CellPart, x: number, y: number, height: number, ends: { readonly below: boolean; readonly right: boolean }): readonly Instruction[] {
   return [

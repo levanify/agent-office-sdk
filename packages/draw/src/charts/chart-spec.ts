@@ -55,7 +55,9 @@ interface AnySeries {
   readonly kept: readonly Element[]
 }
 export interface LookBefore { readonly drawn: GroupKind; readonly look?: Element | undefined; readonly marker?: Element | undefined; readonly smooth: boolean }
-export interface Line extends AnySeries { readonly before?: LookBefore | undefined; readonly values: Data; readonly ownLabels?: Element | undefined; readonly besideLabels?: KeptBeside | undefined }
+export const lineBlanks = ['gap', 'joined'] as const
+export type LineBlanks = (typeof lineBlanks)[number]
+export interface Line extends AnySeries { readonly lineBlanks?: LineBlanks | undefined; readonly before?: LookBefore | undefined; readonly values: Data; readonly ownLabels?: Element | undefined; readonly besideLabels?: KeptBeside | undefined }
 export interface Dots extends AnySeries { readonly keys: readonly number[]; readonly x: Data; readonly y: Data; readonly size?: Data | undefined }
 
 export const groupKinds = ['area', 'column', 'bar', 'line'] as const
@@ -103,11 +105,12 @@ export interface Axis {
 }
 export interface Axes { readonly x: Axis; readonly y: Axis }
 
+export interface SlicePin { readonly series: number; readonly key: number; readonly endAt: 0 | 90 | 180 | 270 }
 export type Plot =
   | { readonly kind: 'axes'; readonly rows: Rows; readonly groups: NonEmpty<Group>; readonly first: Axes; readonly second?: Axes | undefined }
   | { readonly kind: 'dots'; readonly sized: boolean; readonly style: string; readonly series: NonEmpty<Dots>; readonly first: Axes; readonly scale?: number | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
-  | { readonly kind: 'pie'; readonly rows: Rows; readonly shown: Line; readonly notShown: readonly Line[]; readonly turned: number; readonly varied: boolean; readonly kept: readonly Element[] }
-  | { readonly kind: 'rings'; readonly rows: Rows; readonly series: NonEmpty<Line>; readonly hole: number; readonly turned: number; readonly varied: boolean; readonly kept: readonly Element[] }
+  | { readonly kind: 'pie'; readonly rows: Rows; readonly shown: Line; readonly notShown: readonly Line[]; readonly turned: number; readonly pin?: SlicePin | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
+  | { readonly kind: 'rings'; readonly rows: Rows; readonly series: NonEmpty<Line>; readonly hole: number; readonly turned: number; readonly pin?: SlicePin | undefined; readonly varied: boolean; readonly kept: readonly Element[] }
 
 export interface Legend {
   readonly side: 'right' | 'left' | 'top' | 'bottom' | 'corner'
@@ -134,6 +137,7 @@ export interface Straight { readonly series: number; readonly averageOf?: number
 export interface Pareto { readonly threshold?: number | undefined }
 
 export interface ChartSpec {
+  readonly alignClusterLabels?: boolean | undefined
   readonly pareto?: Pareto | undefined
   readonly plot: Plot
   readonly title?: Title | undefined

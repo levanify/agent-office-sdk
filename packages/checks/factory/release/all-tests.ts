@@ -1,15 +1,19 @@
 import { globSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { BrokenXml } from '@office/ooxml'
 import { z } from 'zod'
 import { readIfThere } from '../closed/if-there.ts'
-import { must, run } from '../closed/programs.ts'
+import { must } from '../closed/programs.ts'
+import { discover, parallelism } from '../runtime/discovery.ts'
+import { execute } from '../runtime/execute.ts'
+import { missingCases, type Inventory } from '../runtime/inventory.ts'
+import { InvalidRun, inventoryOf } from '../runtime/junit.ts'
 import { keepsFolder } from '../gate/before.ts'
 import type { Ran } from './standing.ts'
 
-const Kept = z.strictObject({ commit: z.string(), tests: z.array(z.strictObject({ file: z.string(), title: z.string(), state: z.enum(['passed', 'failed', 'did not run']) })).readonly() }).readonly()
-const Told = z.object({ success: z.boolean(), testResults: z.array(z.object({ name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })) })) })
-const inNames = /(?:\bit(?:\.\w+)?|\))\(\s*['"`]((?:[A-Z]\d{2} )+(?=[A-Za-z$])[^'"`\n]*)/g
+const Kept = z.strictObject({ commit: z.string(), tests: z.array(z.strictObject({ file: z.string(), suite: z.array(z.string()).readonly().optional(), title: z.string(), state: z.enum(['passed', 'failed', 'did not run']) })).readonly() }).readonly()
+const inNames = /(?:\b(?:it|test)(?:\.\w+)?|\))\(\s*['"`]((?:[A-Z]\d{2} )+(?=[A-Za-z$])[^'"`\n]*)/g
 
 export async function titlesIn(repository: string): Promise<readonly { readonly file: string; readonly title: string }[]> {
   const files = globSync('{packages,app,plugin,packaging}/**/*.{test,cases}.{ts,tsx}', { cwd: repository, exclude: (name) => name.includes('node_modules') })
@@ -21,30 +25,25 @@ export async function codeNow(repository: string): Promise<Code> {
   return { commit, isClean: changed.trim() === '' }
 }
 const fileFor = (repository: string, commit: string): string => join(keepsFolder(repository), 'release', `${commit}.json`)
-export async function ranOn(repository: string, { commit, isClean }: Code): Promise<readonly Ran[] | undefined> {
+export async function ranOn(repository: string, { commit, isClean }: Code, expected: Inventory): Promise<readonly Ran[] | undefined> {
   const kept = isClean ? await readIfThere(fileFor(repository, commit)) : undefined
   if (kept === undefined) return undefined
   const report = Kept.parse(JSON.parse(kept))
-  return report.commit === commit ? report.tests : undefined
+  return report.commit === commit && missingCases(expected, inventoryOf(report.tests)).length === 0 ? report.tests : undefined
 }
-export async function runAll(repository: string, workers: number): Promise<'done' | 'not committed' | 'changed meanwhile' | 'no result'> {
+export async function runAll(repository: string, workers: number, expected: Inventory): Promise<'done' | 'not committed' | 'changed meanwhile' | 'no result'> {
   const before = await codeNow(repository), folder = join(keepsFolder(repository), 'release')
   if (!before.isClean) return 'not committed'
   await mkdir(folder, { recursive: true })
   await rm(fileFor(repository, before.commit), { force: true })
-  const temp = await mkdtemp(join(folder, 'run-')), told = join(temp, 'told.json')
+  const temp = await mkdtemp(join(folder, 'run-'))
   try {
-    const result = await run(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--pool=forks', `--maxWorkers=${workers}`, '--reporter=json', `--outputFile=${told}`], { in: repository, minutes: 240 })
-    const text = await readIfThere(told)
-    if (text === undefined) return 'no result'
-    await rename(told, join(folder, 'told.json'))
-    const report = Told.parse(JSON.parse(text))
-    const titles = await titlesIn(repository), tests = report.testResults.flatMap(({ name, assertionResults }): readonly Ran[] => {
-      const file = name.slice(repository.length).replace(/^\//, '')
-      return assertionResults.length === 0 ? titles.filter((one) => one.file === file).map((one) => ({ ...one, state: 'did not run' })) : assertionResults.map((one) => ({ file, title: one.title, state: one.status === 'passed' ? 'passed' : one.status === 'failed' ? 'failed' : 'did not run' }))
+    const report = await execute(repository, discover(repository, false), parallelism(false, String(workers)), false).catch((error: unknown) => {
+      if (error instanceof InvalidRun || error instanceof BrokenXml || /ENOENT/.test(String(error))) return undefined
+      throw error
     })
-    if (tests.length === 0 || result.tookTooLong) return 'no result'
-    if ((!report.success || result.code !== 0) && !tests.some((test) => test.state === 'failed')) return 'no result'
+    if (report === undefined || missingCases(expected, report.inventory).length > 0) return 'no result'
+    const tests = report.details.map(({ file, title, state, suite }) => ({ file, title, state, suite }))
     const after = await codeNow(repository)
     if (!after.isClean || after.commit !== before.commit) return 'changed meanwhile'
     const receipt = join(temp, 'receipt.json')

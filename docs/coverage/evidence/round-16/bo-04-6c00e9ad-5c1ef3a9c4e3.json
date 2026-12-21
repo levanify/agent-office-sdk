@@ -1,0 +1,11 @@
+{
+  "id": "BO-04",
+  "kind": "red",
+  "build": "6c00e9ad843c5d9b13e64ec784a741b3c33d2f32",
+  "file": "packages/board/src/layout/arrange.test.ts",
+  "title": "A08 refuses overlapping roots, locked members, duplicate IDs and invalid turns atomically [cap:BO-04]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A08 refuses overlapping roots, locked members, duplicate IDs and invalid turns atomically [cap:BO-04]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-04.json#/red/2"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-ARABIC",
+  "kind": "red",
+  "build": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+  "file": "packages/sheet/src/calculator/numerals.test.ts",
+  "title": "N12 recalculates numeral arrays across all five forms [cap:FN-ROMAN] [cap:FN-ARABIC]",
+  "actual": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 'CDXCIX', 'LDVLIV', 'XDIX', …(2) ]",
+  "expected": "expected [ null, null, null, null, null ] to deeply equal [ 'CDXCIX', 'LDVLIV', 'XDIX', …(2) ]",
+  "fixture": "N12 recalculates numeral arrays across all five forms [cap:FN-ROMAN] [cap:FN-ARABIC]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-ARABIC.json#/redAlternatives/1"
+}

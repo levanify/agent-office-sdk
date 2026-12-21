@@ -1,0 +1,11 @@
+{
+  "id": "DO-21",
+  "kind": "red",
+  "build": "adc64f6fec8c7fdacccf99bca3903307514e3cc4",
+  "run": ".local/evidence/D2-sections-red.log",
+  "fixture": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]",
+  "expected": "expected [ [ 'FirstHead', 'OddFoot' ], …(2) ] to deeply equal [ [ 'EvenFoot', 'FirstHead' ], …(2) ]",
+  "actual": "AssertionError: expected [ [ 'FirstHead', 'OddFoot' ], …(2) ] to deeply equal [ [ 'EvenFoot', 'FirstHead' ], …(2) ]",
+  "file": "packages/doc/src/layout/first-running-head.test.ts",
+  "title": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]"
+}

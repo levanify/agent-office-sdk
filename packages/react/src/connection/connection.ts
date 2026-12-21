@@ -112,9 +112,21 @@ export class Connection {
     if (ids === '') after(); else this.toApprove.put([...this.toApprove.view(), { ids, after, left }])
   }
   readonly takeBack = async (of: readonly string[], what: string): Promise<TakenBack> => {
-    const done = await this.papers.undo(of)
+    const caller = this.calls.caller(), done = await this.papers.undo(of)
+    caller.check()
     if (done.review !== undefined) { this.toReview(done.review); return 'needs_review' }
-    return new Promise((go) => { this.follow(done, () => { this.say(`Took back: ${what}`); go('done') }, () => { go('left') }) })
+    if (done.approval !== undefined) {
+      try {
+        const approved = await caller.wait(() => new Promise<boolean>((go) => { this.follow(done, () => { go(true) }, () => { go(false) }) }))
+        caller.check()
+        if (!approved) return 'left'
+      } catch (error) {
+        if (error instanceof Failure && (error.reason === 'someone_else' || error.reason === 'closed')) return 'left'
+        throw error
+      }
+    }
+    this.say(`Took back: ${what}`)
+    return 'done'
   }
   readonly toReview = (address: string): void => { this.#office.show(screenAt(address).screen); this.say('Others have changed some of it since. Decide what goes back') }
   readonly answered = (ids: string): void => { this.toApprove.put(this.toApprove.view().filter((asked) => asked.ids !== ids)) }

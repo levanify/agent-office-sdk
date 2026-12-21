@@ -1,0 +1,173 @@
+{
+  "id": "FN-F_TEST",
+  "specification": "docs/coordination/units/sheets/FN-F_TEST.md",
+  "specificationDigest": "bd246efa935bb30041261f79906ae4858b0288308e0128df4c606aa7a62079f2",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/f-test.ts",
+      "digest": "1d9b7c0d1791554bd29fdf111a365713b7c473688f323f238dc59fda4bea155b"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "d60ef10b7ba1e3766e4d11c2711b4750e994fe6a907d30cd6ed29f04dffc23d2"
+    },
+    {
+      "path": "packages/sheet/src/values/one-tailed.ts",
+      "digest": "92eb56a2500e72d425cdc25e8b536012968eaf678368982cbbf0f11d9bdedb88"
+    },
+    {
+      "path": "packages/sheet/src/values/sample-spread.ts",
+      "digest": "00d55c913c131a7d018318229f667d13f15e0859164c28736e868a049d453ab1"
+    },
+    {
+      "path": "packages/sheet/src/values/variance-ratio.ts",
+      "digest": "5f4ae4af9e1c5451d60042e3c651b491072d817d6d1eb9f5c310704f6b2c66aa"
+    },
+    {
+      "path": "packages/sheet/src/calculator/ftest-examples.data.ts",
+      "digest": "5d724cddcc36d9648c403e9df227de0c75c4dedb25c857f41fbcb5e444dc2ffc"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/ftest-round-trip.test.ts",
+      "digest": "b01d7d0c6242735aec961608bf2110f3232ec4b8a178e79bc0c3e1f1d642b687",
+      "title": "N05 reopens two-sided variance tests from a separate XLSX copy [cap:FN-F_TEST] [cap:FN-FTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/ftest-round-trip.test.ts",
+      "digest": "b01d7d0c6242735aec961608bf2110f3232ec4b8a178e79bc0c3e1f1d642b687",
+      "title": "N05 T16 deduplicates concurrent sample scaling edits across clients [cap:FN-F_TEST] [cap:FN-FTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/variance-tests.test.ts",
+      "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
+      "title": "N05 compares F.TEST with two-sided probabilities from rational samples [cap:FN-F_TEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/variance-tests.test.ts",
+      "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
+      "title": "N05 checks independent sample boundaries, missing values and zero variance [cap:FN-F_TEST] [cap:FN-FTEST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/variance-tests.test.ts",
+      "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
+      "title": "N12 rechecks independent sample sizes as an input spill shrinks [cap:FN-F_TEST] [cap:FN-FTEST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "eeaff56c59409fb8e1dbecdb6c6188b9de7f1fb0",
+    "file": "packages/sheet/src/calculator/variance-tests.test.ts",
+    "title": "N05 compares F.TEST with two-sided probabilities from rational samples [cap:FN-F_TEST]",
+    "assertion": "AssertionError: F.TEST({0,1,2},{0,2,4}): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/variance-tests.test.ts packages/checks/src/server/ftest-round-trip.test.ts --maxWorkers=1",
+    "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
+    "log": ".local/evidence/ftest-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Six initial failures at eeaff56c. The same command passed all six before and after consolidating beta tail selection.",
+    "867 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "30 probabilities per spelling using exact rational squared deviations, finite polynomial sums and arctangent identities. Both input orders are checked for every sample including a variance ratio below the representable range.",
+    "A spill changing in size rechecks degrees of freedom. An independent XLSX copy exercises undo and redo, HTTP and MCP exercise retries, discovery, permissions and source isolation."
+  ],
+  "logs": [
+    ".local/evidence/ftest-red.log",
+    ".local/evidence/ftest-green.log",
+    ".local/evidence/ftest-regression.log",
+    ".local/evidence/ftest-lint.log",
+    ".local/evidence/ftest-types.log",
+    ".local/evidence/ftest-data.py",
+    ".local/evidence/ftest-final.log"
+  ],
+  "limitations": [
+    "Native comparisons pending for extreme sample magnitudes and unequal degrees of freedom. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "eeaff56c59409fb8e1dbecdb6c6188b9de7f1fb0",
+      "file": "packages/sheet/src/calculator/variance-tests.test.ts",
+      "title": "N05 compares F.TEST with two-sided probabilities from rational samples [cap:FN-F_TEST]",
+      "assertion": "AssertionError: F.TEST({0,1,2},{0,2,4}): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/variance-tests.test.ts packages/checks/src/server/ftest-round-trip.test.ts --maxWorkers=1",
+      "digest": "abcb4cff9f7b43c416591853d92ab8076d90325dd0ff0f1967007a77fb66d4b4",
+      "log": ".local/evidence/ftest-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 867,
+    "logs": [
+      ".local/evidence/ftest-regression.log",
+      ".local/evidence/ftest-lint.log",
+      ".local/evidence/ftest-types.log"
+    ]
+  },
+  "implementationBuild": "a5bfc9481b43a08f8645d925535eefa6938d91c0"
+}

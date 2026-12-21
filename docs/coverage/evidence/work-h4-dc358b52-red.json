@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "dc358b526a66da92b38b02589929ff3ce5a5b65b",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-listener.test.ts",
+  "fixture": "packages/checks/src/server/bun-listener.test.ts",
+  "expected": "+ null",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- {\n-   \"peerAddress\": \"127.0.0.1\",\n-   \"pendingRequests\": 1,\n-   \"pendingWebSockets\": 0,\n- }\n+ null\n\n- Expected  - 5\n+ Received  + 1",
+  "file": "packages/checks/src/server/bun-listener.test.ts",
+  "title": "V01 reports the actual peer and open live lines to the hosting application [cap:WORK-H4]"
+}

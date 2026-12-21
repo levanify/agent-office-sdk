@@ -1,0 +1,11 @@
+{
+  "id": "FN-STDEV_P",
+  "kind": "red",
+  "build": "6d4c09abda81d5b47cc62a786ca0de612b9d586b",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/sample-spread.test.ts packages/checks/src/server/spread-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 keeps STDEV.P translation invariant for large observations [cap:FN-STDEV_P]",
+  "expected": "STDEV.P: expected 1.24723000376501 to be close to 1.247219128924647, received difference is 0.000010874840362884441, but expected 5e-13",
+  "actual": "AssertionError: STDEV.P: expected 1.24723000376501 to be close to 1.247219128924647, received difference is 0.000010874840362884441, but expected 5e-13",
+  "file": "packages/sheet/src/calculator/sample-spread.test.ts",
+  "title": "N05 keeps STDEV.P translation invariant for large observations [cap:FN-STDEV_P]"
+}

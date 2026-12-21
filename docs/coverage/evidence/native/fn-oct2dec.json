@@ -1,0 +1,14 @@
+{
+  "id": "FN-OCT2DEC",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "15 matched",
+  "actual": "15 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-oct2dec-cases.json",
+  "digest": "cba06b87dafcb9e9fea7f8f75083d808af94b9dfad010acf665a49ec66d60038"
+}

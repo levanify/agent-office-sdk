@@ -1,0 +1,135 @@
+{
+  "id": "DO-08",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-08.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/model/document-names.ts",
+      "digest": "4fc658e6a5c6e3672bf7859c2cbbb83764b92916899a7f947043f75a17021ec3"
+    },
+    {
+      "path": "packages/doc/src/model/proof-language.ts",
+      "digest": "0344235a4dfcb20e5b5231c76de1899b05f5eac2cfc48beffed7e3043ca0548c"
+    },
+    {
+      "path": "packages/doc/src/model/style-input.ts",
+      "digest": "4c197ec55f4d86e0495f82adcb5c3590aba734c462c9bd8c31e4899bba2e0a7f"
+    },
+    {
+      "path": "packages/doc/src/public.ts",
+      "digest": "0546994b9684213663942ef8be92f1a56b2104a69888f0add5c0720321f3fb78"
+    },
+    {
+      "path": "packages/doc/src/read/proofread.ts",
+      "digest": "5c03a0b20dab1064157e52bfc2b3dec30bab4af786b1a5bb331a49bc6c145f14"
+    },
+    {
+      "path": "packages/doc/src/read/read-part.ts",
+      "digest": "e01de15a232a9bbc580535829a5b199d5ec418de171a5f4785eeed0db169bb01"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/read/proofread.test.ts",
+      "title": "W01 ties a correction to one selected occurrence and rejects stale acceptance after a later edit [cap:DO-08]",
+      "digest": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "boundary"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/proofread.test.ts",
+      "title": "W01 checks adjacent languages separately and accepts only the chosen spelling fix across DOCX reopen [cap:DO-08]",
+      "digest": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f",
+      "covers": [
+        "behavior",
+        "sdk",
+        "export",
+        "import",
+        "persist",
+        "undo",
+        "redo",
+        "retry",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/proofread.test.ts",
+      "title": "W07 withholds proofing text from non-editors and refuses invalid suggestions without mutation [cap:DO-08]",
+      "digest": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f",
+      "covers": [
+        "permissions",
+        "invalid",
+        "sdk"
+      ]
+    },
+    {
+      "file": "packages/doc/src/read/proofread.test.ts",
+      "title": "W07 keeps linked and proposed words out of local proofing and refuses split characters [cap:DO-08]",
+      "digest": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f",
+      "covers": [
+        "permissions",
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "9502d451dfc9b604d60569b4d1622a7302cc4e21",
+  "assertion": "AssertionError: expected undefined to match object { proof: { revision: 1, …(1) } }. Primary spelling range unavailable. The separate style request refused language.",
+  "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+  "results": [
+    "4/4 passed after all four failed before implementation.",
+    "106/106 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "A synthetic local provider saw three passages in en-US, fr-FR, en-US in a reopened DOCX. A selected spelling suggestion replaced only the first occurrence. The name, second occurrence, bold style and French language survived XML inspection and a further reopen. A stale revision and the stale anchored edit both refused. Non-editor reads never invoked the provider."
+  ],
+  "limitations": [
+    "Local synchronous provider supplied by tests. No bundled dictionary or grammar model. One body paragraph and primary run language only. The editor and service need provider configuration, pending suggestion controls, installed SDK session discovery, HTTP and MCP. Native Word and scaled measurements remain with main."
+  ],
+  "dependencies": [
+    "Caller supplies trusted role, revision, local provider and matching document session. Existing editAt and setText validate the revision and paragraph mark. Platform to register proofread and pass the observed revision; main to run integrated gates."
+  ],
+  "next": "Verify suggestions and ignore actions through configured editor and platform surfaces.",
+  "redTest": {
+    "file": "packages/doc/src/read/proofread.test.ts",
+    "title": "W01 ties a correction to one selected occurrence and rejects stale acceptance after a later edit [cap:DO-08]"
+  },
+  "redProof": {
+    "id": "DO-08",
+    "commit": "9502d451dfc9b604d60569b4d1622a7302cc4e21",
+    "file": "packages/doc/src/read/proofread.test.ts",
+    "title": "W01 ties a correction to one selected occurrence and rejects stale acceptance after a later edit [cap:DO-08]",
+    "assertion": "AssertionError: expected undefined to match object { proof: { revision: 1, …(1) } }",
+    "run": {
+      "log": ".local/evidence/DO-08-red.log",
+      "digest": "72a04130468b82ba6b4a983be7150c413e8104cac1a9603a0bfe4a9795e15051",
+      "started": "18:02:51",
+      "result": "4 failed (4)",
+      "files": [
+        "packages/doc/src/read/proofread.test.ts"
+      ]
+    }
+  },
+  "firstBuild": {
+    "build": "6a9c7359e421c7b6a53de099bae1bc5bc3eb2073",
+    "sourceDigests": {
+      "packages/doc/src/model/document-names.ts": "4fc658e6a5c6e3672bf7859c2cbbb83764b92916899a7f947043f75a17021ec3",
+      "packages/doc/src/model/proof-language.ts": "0344235a4dfcb20e5b5231c76de1899b05f5eac2cfc48beffed7e3043ca0548c",
+      "packages/doc/src/model/style-input.ts": "1eb2996c47a9bcbf3e3bf936bfaf03b92989adee48b3f0f0e7ae96ff7fec727f",
+      "packages/doc/src/public.ts": "0546994b9684213663942ef8be92f1a56b2104a69888f0add5c0720321f3fb78",
+      "packages/doc/src/read/proofread.ts": "5c03a0b20dab1064157e52bfc2b3dec30bab4af786b1a5bb331a49bc6c145f14",
+      "packages/doc/src/read/read-part.ts": "0dde1112db9e8883dc1efdeaf223fcddb7068ce8b94bf21c8c5fd1d72a5c527f"
+    },
+    "testDigests": {
+      "packages/doc/src/read/proofread.test.ts": "8c0b952252e586bd74b71586e14d6f6ed5f22dac429d057318ec7db7cdd0263f"
+    }
+  },
+  "regression": {
+    "build": "65f48f68c853e2d7ecf32d27ba90aa531c4dc1f2",
+    "result": "123/123 focused cases passed. Engine, browser and server types and focused lint passed."
+  }
+}

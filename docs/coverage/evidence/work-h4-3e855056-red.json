@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H4",
+  "kind": "red",
+  "build": "3e855056bfa263115c8f9d597b07ae586fd23752",
+  "run": "bun test --no-env-file --no-install --isolate --parallel=1 --timeout=30000 ./packages/checks/src/server/bun-session-demand.test.ts",
+  "fixture": "packages/checks/src/server/bun-session-demand.test.ts",
+  "expected": "Received length: 12",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 12",
+  "file": "packages/checks/src/server/bun-session-demand.test.ts",
+  "title": "V05 uses one physical app session for sequential calls and respects the session share under load [cap:WORK-H4]"
+}

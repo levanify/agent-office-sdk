@@ -1,0 +1,11 @@
+{
+  "id": "DO-20",
+  "kind": "red",
+  "build": "50d0ead209a530073f0bd37e68aa2cee207a16a8",
+  "file": "packages/doc/src/layout/unequal-columns.test.ts",
+  "title": "W04 places a forced column break across a visible rule and retains explicit widths through reopen [cap:DO-20]",
+  "actual": "AssertionError: expected false to be true // Object.is equality",
+  "expected": "expected false to be true // Object.is equality",
+  "fixture": "W04 places a forced column break across a visible rule and retains explicit widths through reopen [cap:DO-20]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-20.json#/originalFailures/1"
+}

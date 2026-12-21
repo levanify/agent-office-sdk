@@ -7,7 +7,7 @@ Somebody else repaired something. You have the report, the code with the repair 
 ## Run code only like this
 
 ```bash
-CLOSED node node_modules/vitest/vitest.mjs run packages/sheet/src/model
+CLOSED bun packages/checks/factory/runtime/tests.ts packages/sheet/src/model
 ```
 
 ## What to look for

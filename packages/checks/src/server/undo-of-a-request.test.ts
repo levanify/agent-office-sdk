@@ -1,3 +1,4 @@
+import { throughInterruptions } from './interruptions.ts'
 import type { Office, Reply } from '@office/server'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -19,7 +20,18 @@ describe('everything that one request did, taken back as one', () => {
     return who.send('edit', { id, request: idIn(basis, 'request'), seen: [idIn(basis, 'seen')], baseRevision: numberIn(basis), edits: [{ edit: 'setLine', at: 'L1', to: { text } }], changeId: who.changeId() })
   }
   const undoes = (who: Caller, of: string, changeId = who.changeId()) => who.send('undo', { of: [of], changeId })
-  const nameOf = async (who: Caller, folder: string): Promise<string | undefined> => listIn(await who.do('fetch', { id: acme.shared, what: 'items' }), 'items', Item).find((i) => i.id === folder)?.title
+  const nameOf = async (who: Caller, folder: string): Promise<string | undefined> => {
+    const cursors = new Set<string>()
+    let after: string | undefined
+    for (;;) {
+      const page = await who.do('fetch', { id: acme.shared, what: 'items', ...(after === undefined ? {} : { after }) })
+      const item = listIn(page, 'items', Item).find((row) => row.id === folder)
+      if (item !== undefined || page['next'] === undefined) return item?.title
+      after = z.string().parse(page['next'])
+      if (cursors.has(after)) throw new Error('The folder list repeated a cursor')
+      cursors.add(after)
+    }
+  }
   const did = async (who: Caller, name: string): Promise<Work> => {
     const one = await who.note(`${name} one`, ['before'], acme.shared), two = await who.note(`${name} two`, ['before'], acme.shared), folder = idIn(await who.do('create', { type: 'folder', title: `${name} before`, in: acme.shared }))
     const request = idIn(good(await writes(who, one, 'after')), 'request')
@@ -33,24 +45,29 @@ describe('everything that one request did, taken back as one', () => {
 
   it('E20 takes back all or nothing wherever the server stops, and the same call again finishes it', async () => {
     const found = new Set<string>()
-    let steps = 0
-    for (let whole = false; !whole; steps++) {
-      const work = await did(acme.boss, `Stopped ${steps}`), wire = await stopsAfter(place.database.owner, steps), stops = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `stops ${steps}` }), changeId = acme.boss.changeId()
-      await place.database.ask('update artifact set server_until = null where id = any($1)', [work.files])
-      const first = await undoes(acme.boss.on(stops), work.request, changeId).catch((error: unknown) => refuse('again', String(error)))
-      whole = wire.breaks() === 0
-      wire.mend()
-      await stops.close()
-      await wire.close()
-      await place.database.ask('update artifact set server_until = null where id = any($1)', [work.files])
-      const next = openOffice(place, { ...quiet, server: `next ${steps}` }), boss = acme.boss.on(next), left = await stands(boss, work)
-      found.add(left.join(' '))
-      if (!isRefusal(first)) expect(left).toEqual(before)
-      expect(await undoes(boss, work.request, changeId), `stopped after ${steps} messages`).toMatchObject({ status: 'done' })
-      expect(await stands(boss, work), `stopped after ${steps} messages`).toEqual(before)
-      await next.close()
-    }
+    const steps = await throughInterruptions(async (steps) => {
+      const work = await did(acme.boss, `Stopped ${steps}`)
+      return async () => {
+        const wire = await stopsAfter(place.database.owner, steps), stops = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `stops ${steps}` }), changeId = acme.boss.changeId()
+        await place.database.ask('update artifact set server_until = null where id = any($1)', [work.files])
+        const first = await undoes(acme.boss.on(stops), work.request, changeId).catch((error: unknown) => refuse('again', String(error)))
+        const whole = wire.breaks() === 0
+        wire.mend()
+        await stops.close()
+        await wire.close()
+        await place.database.ask('update artifact set server_until = null where id = any($1)', [work.files])
+        const next = openOffice(place, { ...quiet, server: `next ${steps}` }), boss = acme.boss.on(next), left = await stands(boss, work)
+        try {
+          found.add(left.join(' '))
+          if (!isRefusal(first)) expect(left).toEqual(before)
+          expect(await undoes(boss, work.request, changeId), `stopped after ${steps} messages`).toMatchObject({ status: 'done' })
+          expect(await stands(boss, work), `stopped after ${steps} messages`).toEqual(before)
+        } finally { await next.close() }
+        return whole
+      }
+    })
     expect([...found].sort()).toEqual([after.join(' '), before.join(' ')])
+    process.stdout.write('E20 undo' + ' checked ' + String(steps) + ' consecutive wire positions\n')
     expect(steps).toBeGreaterThan(10)
   }, 900_000)
   it('E20 takes it back once when two people ask at the same moment', async () => {
@@ -94,4 +111,17 @@ describe('everything that one request did, taken back as one', () => {
     await undoing.drop()
     expect([await stands(acme.boss, quick), await acme.boss.lines(late)]).toEqual([before, ['before']])
   }, 900_000)
+
+  it('E20 verifies both files and the restored folder past the first item page [cap:WORK-H4]', async () => {
+    const who = acme.boss
+    for (let i = 0; i < 100; i++) await who.do('create', { type: 'folder', title: 'Earlier ' + i, in: acme.shared })
+    const work = await did(who, 'Zebra')
+    good(await undoes(who, work.request))
+    const page = await who.do('fetch', { id: acme.shared, what: 'items' })
+    expect(listIn(page, 'items', Item).some((item) => item.id === work.folder)).toBe(false)
+    const next = z.string().parse(page['next'])
+    const later = await who.do('fetch', { id: acme.shared, what: 'items', after: next, limit: 500 })
+    expect(listIn(later, 'items', Item)).toContainEqual({ id: work.folder, title: 'Zebra before' })
+    expect(await stands(who, work)).toEqual(before)
+  }, 60_000)
 })

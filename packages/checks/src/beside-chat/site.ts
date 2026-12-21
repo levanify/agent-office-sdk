@@ -40,9 +40,9 @@ export class Site {
   #another: Company | undefined
   private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
 
-  static async open(wishes: Partial<StartOptions> = {}): Promise<Site> {
+  static async open(wishes: Partial<StartOptions> = {}, now?: () => Date): Promise<Site> {
     const [database, chrome, folder, port] = await Promise.all([ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
-    const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes }, folder, database, chrome)
+    const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes, ...(now === undefined ? {} : { now }) }, folder, database, chrome)
     await site.start()
     return site
   }
@@ -79,11 +79,11 @@ export class Site {
     return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
   }
   async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
-  async chat(folder: string, pause?: () => Promise<void>, responses?: (request: object, signal: AbortSignal) => Promise<Response>): Promise<string> {
+  async chat(folder: string, pause?: () => Promise<void>, responses?: (request: object, signal: AbortSignal) => Promise<Response>, office = this.address): Promise<string> {
     const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office: this.address, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office, key, port, folder, ...(responses === undefined ? {} : { responses }), person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
   }

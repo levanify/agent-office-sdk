@@ -243,7 +243,7 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `setList` | Paragraphs, numbering, level, restart | | W02 |
 | `setNamedStyle` | Style, font, spacing, numbering, page rules such as keep with the next one, what it is based on | It would be based on itself, directly or through others | W01, W02 |
 | `insertBreak` | Place, page or section | Inside a table | W04 |
-| `setSection` | Section, page size, margins, direction | The margins leave no room for text | W05 |
+| `setSection` | Section, page size, margins, direction, optional mirror for all sections | A section-local mirror switch or margins leaving no room for text | W05 |
 | `setHeaderFooter` | Section, which pages, content | | W05 |
 | `setPageNumbers` | Section, style, first number | | W05 |
 | `addFootnote` | Place, the words it stands behind and which of them if they appear more than once, text | Inside another footnote, a header or a footer | W04 |

@@ -1,0 +1,11 @@
+{
+  "id": "POWERPOINT-REPAIR",
+  "kind": "red",
+  "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+  "run": "strict-red",
+  "fixture": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+  "expected": "expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+  "actual": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+  "file": "packages/office-addins/src/model/commands.test.ts",
+  "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-24",
+  "kind": "red",
+  "build": "344503b63e6cef525758d5000ad2191254e6c2bd",
+  "run": "pnpm exec vitest run packages/table/src/read/schedule.test.ts --maxWorkers=1",
+  "fixture": "A01 clips overlapping tasks, resizes record dates and restores the timeline [cap:RT-24] [cap:RT-27]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/schedule.test.ts",
+  "title": "A01 clips overlapping tasks, resizes record dates and restores the timeline [cap:RT-24] [cap:RT-27]"
+}

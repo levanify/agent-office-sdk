@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-BOOKMARKS",
+  "kind": "red",
+  "build": "bbbc25f683b50fd1318605e3ffd9c108f354508f",
+  "run": "pnpm exec vitest run packages/pdf/src/file/edit-catalog.test.ts --maxWorkers=1",
+  "fixture": "L09 discovers and runs a revision-bound PDF outline example with reversible saved results [cap:CMD-PDF-SET-BOOKMARKS]",
+  "expected": "expected [ 'openPdf' ] to include 'pdf'",
+  "actual": "AssertionError: expected [ 'openPdf' ] to include 'pdf'",
+  "file": "packages/pdf/src/file/edit-catalog.test.ts",
+  "title": "L09 discovers and runs a revision-bound PDF outline example with reversible saved results [cap:CMD-PDF-SET-BOOKMARKS]"
+}

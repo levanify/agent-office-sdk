@@ -1,0 +1,32 @@
+import { CannotStart } from '@office/server'
+import { readFile } from 'node:fs/promises'
+import { expect, it } from 'vitest'
+import { z } from 'zod'
+import { readSettings, type Environment } from './settings.ts'
+
+it('V01 starts with the required worker isolation declared by Compose and rejects unknown modes [cap:WORK-H4]', async () => {
+  const compose = await readFile(new URL('../../../packaging/container/compose.yaml', import.meta.url), 'utf8')
+  const server = z.object({ environment: z.object({ OFFICE_ISOLATED_WORKERS: z.literal('required') }) })
+  const { services } = z.object({ services: z.object({ server }) }).parse(Bun.YAML.parse(compose))
+  const accepts = async (settings: Environment) => {
+    const environment = {
+      OFFICE_DATABASE: 'postgres://office_owner@database:5432/office',
+      OFFICE_DATABASE_PASSWORD_FILE: '/test',
+      OFFICE_ADDRESS: 'http://localhost:4100',
+      OFFICE_FILES: '/data/files',
+      ...settings,
+    }
+    try {
+      const loaded = await readSettings(environment, async () => Promise.resolve('fixture'), undefined)
+      return loaded.port === 4100
+    } catch (error) {
+      if (error instanceof CannotStart) return false
+      throw error
+    }
+  }
+  expect(await accepts(services.server.environment)).toBe(true)
+  expect(await accepts({})).toBe(true)
+  for (const mode of ['', 'off', 'required ', 'optional', 'true'])
+    expect(await accepts({ OFFICE_ISOLATED_WORKERS: mode })).toBe(false)
+  expect(await accepts({ OFFICE_ISOLATED_WORKER: 'required' })).toBe(false)
+})

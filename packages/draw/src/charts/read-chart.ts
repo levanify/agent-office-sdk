@@ -1,3 +1,4 @@
+import { aligned } from './slice-pin.ts'
 import { isRefusal, some, type NonEmpty } from '@office/core'
 import { attribute, child, childrenOf, elementsOf, withWholeNumbers, type Element } from '@office/ooxml'
 import { isOn, numberIn, others, ranked, valueOf } from './assembled.ts'
@@ -52,7 +53,11 @@ function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory,
   const rows = rowsFrom(groups, memory, doubts)
   const read = some(groups.flatMap((g): readonly Group[] => {
     const { kept, shared } = keptPieces(g), direction = valueOf(g, 'c:barDir'), kind: GroupKind = g.name === 'c:areaChart' ? 'area' : g.name === 'c:lineChart' ? 'line' : direction === 'bar' ? 'bar' : 'column'
-    const word = valueOf(g, 'c:grouping'), series = some(rawSeries(g, doubts).map((s) => readLine(s, rows.keys, rows.labels, shared, doubts)))
+    const word = valueOf(g, 'c:grouping'), series = some(rawSeries(g, doubts).map((s) => {
+      const line = readLine(s, rows.keys, rows.labels, shared, doubts)
+      const policy = kind === 'line' && word !== 'stacked' && word !== 'percentStacked' ? memory.lineBlanks.get(s.number) : undefined
+      return policy === undefined ? line : { ...line, lineBlanks: policy }
+    }))
     const on = ordered[0]?.join() === childrenOf(g, 'c:axId').map((e) => attribute(e, 'val') ?? '').join() ? 'first' : 'second'
     return series === undefined ? [] : [{ kind, stack: word === 'stacked' ? 'stacked' : word === 'percentStacked' ? 'percent' : 'none', on, gap: numberIn(g, 'c:gapWidth'), overlap: numberIn(g, 'c:overlap'), varied: isOn(g, 'c:varyColors') ?? false, series, kept }]
   }))
@@ -76,7 +81,9 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
   const rows = rowsFrom([group], memory, doubts), series: NonEmpty<Line> | undefined = some(rawSeries(group, doubts).map((s) => ({ ...readLine(s, rows.keys, rows.labels, shared, doubts), before: memory.looks.get(s.number) }))), turned = numberIn(group, 'c:firstSliceAng') ?? 0
   if (series === undefined) return doubts.add('It has no series')
   const [shown, ...notShown] = series
-  return group.name === kindRules.pie.element ? { kind: 'pie', rows, shown, notShown, turned, varied, kept } : { kind: 'rings', rows, series, hole: numberIn(group, 'c:holeSize') ?? 10, turned, varied, kept }
+  if (group.name === kindRules.pie.element) return aligned({ kind: 'pie', rows, shown, notShown, turned, pin: memory.pin, varied, kept })
+  const hole = numberIn(group, 'c:holeSize') ?? 10
+  return aligned({ kind: 'rings', rows, series, hole: hole === 1 && memory.closedCentre ? 0 : hole, turned, pin: memory.pin, varied, kept })
 }
 function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
   if (e === undefined) return undefined
@@ -91,15 +98,18 @@ function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
 export function readChart(root: Element): OpenedChart {
   const kept = (why: string): OpenedChart => ({ kind: 'kept', why })
   if (root.name !== 'c:chartSpace') return kept(root.name === 'cx:chartSpace' ? 'It is one of the newer kinds that Office 2016 added' : 'It is not a chart that we know')
-  const { tree: said, prefixes, clash } = undeclared(root), tree = withWholeNumbers(said), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
+  const { tree: said, prefixes, clash } = undeclared(root)
   if (clash) return kept('Its file uses one short name for two things')
+  const doughnut = child(child(child(said, 'c:chart'), 'c:plotArea'), 'c:doughnutChart')
+  if (numberIn(doughnut, 'c:holeSize') === 0) return kept('The Office hole size must be between 1 and 90%')
+  const tree = withWholeNumbers(said), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
   if (chart === undefined || plotArea === undefined) return kept('It has nothing to draw')
   if (child(tree, 'c:pivotSource') !== undefined) return kept('It draws a pivot table')
   const memory = readMemory(extension(child(tree, 'c:extLst'), uris.ours)), plot = plotIn(plotArea, memory, doubts)
   if (plot === undefined || doubts.first !== undefined) return kept(doubts.first ?? 'It is of a kind that we do not edit')
   const usual = usualNext({ plot }), blanks = valueOf(chart, 'c:dispBlanksAs'), outside = others(tree, 'c:date1904', 'c:chart', 'c:spPr', 'c:txPr')
   const spec: ChartSpec = {
-    plot, title: readTitle(child(chart, 'c:title')), titleGone: isOn(chart, 'c:autoTitleDeleted') ?? false, legend: legendIn(child(chart, 'c:legend'), plot),
+    plot, alignClusterLabels: memory.alignClusterLabels, title: readTitle(child(chart, 'c:title')), titleGone: isOn(chart, 'c:autoTitleDeleted') ?? false, legend: legendIn(child(chart, 'c:legend'), plot),
     table: child(plotArea, 'c:dTable'), layout: child(plotArea, 'c:layout'), plotLook: child(plotArea, 'c:spPr'), look: child(tree, 'c:spPr'), words: child(tree, 'c:txPr'),
     blanks: blanks === 'gap' ? 'gap' : blanks === 'span' ? 'joined' : 'zero', onlyVisible: isOn(chart, 'c:plotVisOnly') ?? true, from1904: isOn(tree, 'c:date1904') ?? false,
     pareto: memory.pareto, source: { kind: 'placed' }, straights: [], nextSeries: Math.max(usual.series, memory.next?.series ?? 0), nextRow: Math.max(usual.row, memory.next?.row ?? 0),

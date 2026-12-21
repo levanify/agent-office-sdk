@@ -1,0 +1,164 @@
+{
+  "id": "FN-F_DIST",
+  "specification": "docs/coordination/units/sheets/FN-F_DIST.md",
+  "specificationDigest": "3cb331a8a63cbfddaf849e3fddc97bd82b853e6df6b27cb4d0971b3c33ed022f",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/gamma-functions.ts",
+      "digest": "900ac8b980c3c9767e10056e92a01d3c47a368f4f31bedd6308ffe6635cf9cd9"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/statistics/f-dist.ts",
+      "digest": "a65cdb0ae22d1b347964a7f0c8967f5610b9997ce9fd21de745838419fc4a9d6"
+    },
+    {
+      "path": "packages/sheet/src/values/beta-probability.ts",
+      "digest": "d60ef10b7ba1e3766e4d11c2711b4750e994fe6a907d30cd6ed29f04dffc23d2"
+    },
+    {
+      "path": "packages/sheet/src/values/variance-ratio.ts",
+      "digest": "5f4ae4af9e1c5451d60042e3c651b491072d817d6d1eb9f5c310704f6b2c66aa"
+    },
+    {
+      "path": "packages/sheet/src/calculator/fcurve-examples.data.ts",
+      "digest": "c27ce26e1623f1899565d5c0e1ec9e63d8c2bfdd6fb4df2f98b507d526027cce"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/checks/src/server/fcurve-round-trip.test.ts",
+      "digest": "270f6c21faba431d40dbc16454e457d0c2b8c140c5173e588901bf835845dee2",
+      "title": "N05 reopens F distribution tails from a separate XLSX copy [cap:FN-F_DIST] [cap:FN-F_DIST_RT] [cap:FN-FDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/fcurve-round-trip.test.ts",
+      "digest": "270f6c21faba431d40dbc16454e457d0c2b8c140c5173e588901bf835845dee2",
+      "title": "N05 T16 deduplicates concurrent variance ratio edits across clients [cap:FN-F_DIST] [cap:FN-F_DIST_RT] [cap:FN-FDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo",
+        "isolation",
+        "concurrency",
+        "permissions",
+        "discover"
+      ],
+      "fixtures": [
+        {
+          "path": "packages/checks/src/server/numeric-replay.ts",
+          "digest": "72823e13d58a6aac51499f9ea6d1adea3ce5153196e3e4531d561e8b13816fa8"
+        }
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-distributions.test.ts",
+      "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
+      "title": "N05 compares F.DIST with exact rational F curves and arctangents [cap:FN-F_DIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-distributions.test.ts",
+      "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
+      "title": "N05 checks variance ratio boundaries, singularities and truncation [cap:FN-F_DIST] [cap:FN-F_DIST_RT] [cap:FN-FDIST]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/f-distributions.test.ts",
+      "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
+      "title": "N12 updates left and right F tails across a column of ratios [cap:FN-F_DIST] [cap:FN-F_DIST_RT] [cap:FN-FDIST]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "e5f582532ae593c80fb819de1ea760aac00951c6",
+    "file": "packages/sheet/src/calculator/f-distributions.test.ts",
+    "title": "N05 compares F.DIST with exact rational F curves and arctangents [cap:FN-F_DIST]",
+    "assertion": "AssertionError: F.DIST(1,2,2,TRUE): expected null to be type of 'number'",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/f-distributions.test.ts packages/checks/src/server/fcurve-round-trip.test.ts --maxWorkers=1",
+    "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
+    "log": ".local/evidence/fcurve-red.log"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "Seven failures at e5f58253 and seven passes on the same command after implementation.",
+    "862 focused tests passed. Scoped lint and server types passed."
+  ],
+  "artifacts": [
+    "21 ratios per spelling plus 21 densities for F.DIST. Reference tails use rational binomial sums on both sides or arctangent identities for one degree of freedom. Additional endpoint checks include ratios 1E308 and 1E−300.",
+    "A separate XLSX import preserves legacy and prefixed names. The SDK reproduces results after editing, undo and redo. HTTP and MCP exercise discovery, retries on an identical change, source isolation and permissions."
+  ],
+  "logs": [
+    ".local/evidence/fcurve-red.log",
+    ".local/evidence/fcurve-green.log",
+    ".local/evidence/fcurve-regression.log",
+    ".local/evidence/fcurve-lint.log",
+    ".local/evidence/fcurve-types.log",
+    ".local/evidence/fcurve-data.py"
+  ],
+  "limitations": [
+    "Native comparison pending for extreme ratios, singular density at zero and the maximum accepted degrees. Direct browser entry pending.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "redAlternatives": [
+    {
+      "commit": "e5f582532ae593c80fb819de1ea760aac00951c6",
+      "file": "packages/sheet/src/calculator/f-distributions.test.ts",
+      "title": "N05 compares F.DIST with exact rational F curves and arctangents [cap:FN-F_DIST]",
+      "assertion": "AssertionError: F.DIST(1,2,2,TRUE): expected null to be type of 'number'",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/f-distributions.test.ts packages/checks/src/server/fcurve-round-trip.test.ts --maxWorkers=1",
+      "digest": "d2d4e26ed58af141c923e2b3c9caf449abcf365c41d865588a856b6cc1e84921",
+      "log": ".local/evidence/fcurve-red.log"
+    }
+  ],
+  "latestRegression": {
+    "tests": 862,
+    "logs": [
+      ".local/evidence/fcurve-regression.log",
+      ".local/evidence/fcurve-lint.log",
+      ".local/evidence/fcurve-types.log"
+    ]
+  },
+  "implementationBuild": "65034e03d56be17677db9dc23a53029bd2c41552"
+}

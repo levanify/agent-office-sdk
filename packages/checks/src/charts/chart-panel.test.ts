@@ -103,3 +103,10 @@ it('D12 S03 keeps both error amounts with their point when a slide is reordered 
   const shorter = sheet.run({ edit: 'deleteRows', rows: 'Sheet1!3:3' })
   expect(shorter.series[0]?.analysis.errors).toEqual({ plus: [1, 3], minus: [3, 7] })
 })
+
+it('H07 edits bubble sizing independently of the data and text size [cap:TC14]', () => {
+  const { chart, run } = onSlide('bubble', { points: [{ x: [1, 2], y: [2, 1], size: [1, 4] }] })
+  expect(run()).toMatchObject({ bubbleSize: 'area', bubbleScale: 60 })
+  expect(run(setChartStyle(chart, { bubbleSize: 'diameter', bubbleScale: 120 }))).toMatchObject({ bubbleSize: 'diameter', bubbleScale: 120 })
+  expect(run(setChartStyle(chart, { size: 18 }))).toMatchObject({ bubbleSize: 'diameter', bubbleScale: 120 })
+})

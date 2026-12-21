@@ -1,0 +1,11 @@
+{
+  "id": "DO-60",
+  "kind": "red",
+  "build": "554163f8d5ac3d83cc493de88915010dbbf0159c",
+  "run": ".local/evidence/DO-60-red.log",
+  "fixture": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]",
+  "expected": "expected [ …(4) ] to deeply equal [ …(4) ]",
+  "actual": "AssertionError: expected [ …(4) ] to deeply equal [ …(4) ]",
+  "file": "packages/doc/src/read/review-words.test.ts",
+  "title": "W07 identifies the exact words of two formatting proposals in one paragraph after DOCX import [cap:DO-60]"
+}

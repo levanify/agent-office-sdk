@@ -1,0 +1,14 @@
+{
+  "id": "FN-BASE",
+  "kind": "native",
+  "build": "ae581ae7dae0a632c24c2482eb7e7d4d6cb13d88",
+  "run": "SDK replay of excel-local-synthetic",
+  "fixture": "radix",
+  "expected": "13 matched",
+  "actual": "13 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "Replayed retained Excel-saved references with this SDK build. Checked formula results before and after XLSX export and reopening.",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-base-cases-replay-ae581ae7.json",
+  "digest": "eb3358fe349950e0208db9f1b8d8ac7699520d6a87f7afb1475f7de7ca219efa"
+}

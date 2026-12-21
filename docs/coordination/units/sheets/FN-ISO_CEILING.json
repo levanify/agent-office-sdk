@@ -1,0 +1,179 @@
+{
+  "id": "FN-ISO_CEILING",
+  "specification": "docs/coordination/units/sheets/FN-ISO_CEILING.md",
+  "specificationDigest": "3999fcc021f258374fd2883bbee100b0e9a6209ab923ff933f79887ae0fc7388",
+  "sources": [
+    {
+      "path": "packages/sheet/src/calculator/function-list.ts",
+      "digest": "70626ef1c2df41d9a612f84d12d9ff8567be45ced919ee7ad32279a61f70fd1f"
+    },
+    {
+      "path": "packages/sheet/src/editor/function-help.data.ts",
+      "digest": "46cbd8172a65761402abae46fb7510ac53cde37c50438b84a34721064855bbb0"
+    },
+    {
+      "path": "packages/sheet/src/formulas/maths/iso-ceiling.ts",
+      "digest": "f6b1e9c64b17cbebc1bbf821482c8e62f6c9310e083541619a9b691f145a491c"
+    },
+    {
+      "path": "packages/sheet/src/values/whole-steps.ts",
+      "digest": "f2a43737b1b533487adeffb4a25733a6ab099f42c2206267321c2a2a0e22e5c9"
+    },
+    {
+      "path": "packages/sheet/src/calculator/rounding-examples.data.ts",
+      "digest": "a236d02fd78c8bde7c9f5eb16214cb2399add5b2253ff30dccd3d41fb7e1b430"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/sheet/src/calculator/every-function.test.ts",
+      "digest": "b26f5f26f232db592829655ff1ed3a57c2892add5e93b74159526051333fb2f0",
+      "title": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/rounding-round-trip.test.ts",
+      "digest": "8ece34fee70f2c259a1d02cb3d7773a28de3bfce2a359e178dd8b90a6c4a2caa",
+      "title": "N05 preserves mathematical spellings and results across XLSX edits [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]",
+      "covers": [
+        "behavior",
+        "regression",
+        "sdk",
+        "undo",
+        "redo",
+        "import",
+        "export",
+        "persist"
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/rounding-round-trip.test.ts",
+      "digest": "8ece34fee70f2c259a1d02cb3d7773a28de3bfce2a359e178dd8b90a6c4a2caa",
+      "title": "N05 T16 replays a sign change across numeric formulas [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-ISO_CEILING] [cap:FN-FLOOR_PRECISE] [cap:FN-DEGREES] [cap:FN-RADIANS] [cap:FN-SQRTPI]",
+      "covers": [
+        "behavior",
+        "regression",
+        "agent",
+        "http",
+        "mcp",
+        "retry",
+        "undo"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522",
+      "title": "N05 keeps signs and decimal significance at rounding boundaries [cap:FN-CEILING_PRECISE] [cap:FN-FLOOR_PRECISE] [cap:FN-ISO_CEILING]",
+      "covers": [
+        "behavior",
+        "regression",
+        "boundary",
+        "invalid"
+      ]
+    },
+    {
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522",
+      "title": "N05 recalculates array steps and parity [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-FLOOR_PRECISE] [cap:FN-ISO_CEILING]",
+      "covers": [
+        "behavior",
+        "regression"
+      ]
+    }
+  ],
+  "red": {
+    "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+    "file": "packages/sheet/src/calculator/number-steps.test.ts",
+    "title": "N05 recalculates array steps and parity [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-FLOOR_PRECISE] [cap:FN-ISO_CEILING]",
+    "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ -6, -5, -4, -6, -4 ]",
+    "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,number-steps}.test.ts packages/checks/src/server/rounding-round-trip.test.ts -t \"independent numeric examples|rounding boundaries|numeric transforms|array steps|mathematical spellings|sign change across\" --maxWorkers=1",
+    "log": ".local/evidence/steps-red.log",
+    "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
+  },
+  "build": "1d76a59374fd50de35d090d5f444d1537c34a04c",
+  "results": [
+    "13 selected failures before registration, then 13 passes. All 775 tests passed without a title filter. Server types passed. Corrected the client fixture to the exact Python degree result and reran both client tests and lint successfully.",
+    "Combined focused run passed all 785 tests, with server types and changed-file lint checked separately.",
+    "The combined run logged a PostgreSQL connection termination. All 11 client cases passed on a separate verbose rerun without that message."
+  ],
+  "artifacts": [
+    "packages/sheet/src/calculator/rounding-examples.data.ts uses independent Python integer enumeration, ceil, floor, degrees, radians and square roots. At least 17 cases per function. Integer comparisons are exact. The existing harness rounds angle and root comparisons to 12 significant digits.",
+    "The synthetic workbook stores ISO.CEILING without a prefix, both .PRECISE names with _xlfn. and the five other functions without prefixes. A change from 4.3 to -4.3 after SDK import checks rounding direction, angle sign and the SQRTPI domain error with undo and redo. The two agent clients repeat the edit and verify a stable change ID."
+  ],
+  "logs": [
+    ".local/evidence/steps-red.log",
+    ".local/evidence/steps-green.log",
+    ".local/evidence/steps-regression.log",
+    ".local/evidence/steps-types.log",
+    ".local/evidence/steps-client-final.log",
+    ".local/evidence/steps-lint-final.log",
+    ".local/evidence/native-regression.log",
+    ".local/evidence/native-lint.log",
+    ".local/evidence/native-types.log",
+    ".local/evidence/native-clients.log"
+  ],
+  "limitations": [
+    "No dedicated browser insertion, concurrency or timing claim. Native decimal and extreme magnitude behavior remains to be compared.",
+    "Full pnpm check, native Excel, large benchmarks and release gates pending."
+  ],
+  "dependencies": [
+    "WORK-F3",
+    "N05",
+    "SDK-FORMULAS",
+    "EDITOR-FORMULAS"
+  ],
+  "next": "Main to aggregate claims, refresh shared file digests and run integrated checks and native comparisons. Preserve earlier protected answers.",
+  "implementationBuild": "da8f0678a26ece7a70c2cacb6aab0e8acdace314",
+  "latestRegression": {
+    "tests": 904,
+    "notes": "PostgreSQL administrator disconnect logged during the 904-test run. All tests passed. Four client tests passed without the message on a verbose rerun with assertions moved into the test bodies.",
+    "logs": [
+      ".local/evidence/circle-regression.log",
+      ".local/evidence/circle-replay.log",
+      ".local/evidence/circle-lint.log",
+      ".local/evidence/circle-types.log"
+    ]
+  },
+  "requestedSharedEdit": "The first red changes include a .data.ts module under packages/sheet. Main to separately stage the reference tables, replay and commit the final red cases before integrating the product files. Preserve the original assertions and logs.",
+  "sync": {
+    "build": "54bcd349532a106ae0cb5953917abaa4fa23fbe1",
+    "regression": "21 passes, 11 files, clean verbose rerun, lint and server types passed.",
+    "logs": [
+      ".local/evidence/sync-regression.log",
+      ".local/evidence/sync-lint.log",
+      ".local/evidence/sync-types.log"
+    ]
+  },
+  "redAlternatives": [
+    {
+      "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "title": "N05 recalculates array steps and parity [cap:FN-EVEN] [cap:FN-ODD] [cap:FN-CEILING_PRECISE] [cap:FN-FLOOR_PRECISE] [cap:FN-ISO_CEILING]",
+      "assertion": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ -6, -5, -4, -6, -4 ]",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,number-steps}.test.ts packages/checks/src/server/rounding-round-trip.test.ts -t \"independent numeric examples|rounding boundaries|numeric transforms|array steps|mathematical spellings|sign change across\" --maxWorkers=1",
+      "log": ".local/evidence/steps-red.log",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
+    },
+    {
+      "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+      "file": "packages/sheet/src/calculator/number-steps.test.ts",
+      "title": "N05 keeps signs and decimal significance at rounding boundaries [cap:FN-CEILING_PRECISE] [cap:FN-FLOOR_PRECISE] [cap:FN-ISO_CEILING]",
+      "assertion": "AssertionError: expected null to be '#VALUE!' // Object.is equality",
+      "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/{every-function,number-steps}.test.ts packages/checks/src/server/rounding-round-trip.test.ts -t \"independent numeric examples|rounding boundaries|numeric transforms|array steps|mathematical spellings|sign change across\" --maxWorkers=1",
+      "log": ".local/evidence/steps-red.log",
+      "digest": "28d7729fa2effa20c3a7d04952784289e152b2ee6c8caae4f2f17811aa0f9522"
+    }
+  ],
+  "originalVectorRed": {
+    "commit": "f132eab1895fe26d1564dad81f4180f35aa6649a",
+    "file": "packages/sheet/src/calculator/every-function.test.ts",
+    "title": "N05 compares ISO.CEILING against independent numeric examples [cap:FN-ISO_CEILING]",
+    "assertion": "ISO.CEILING(-4.3): expected null to be -4 // Object.is equality"
+  },
+  "preflightPending": [
+    "table present in red commit"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "BO-47",
+  "kind": "red",
+  "build": "495ebb1acfdf9e2251bfefcce9f701d8768b0317",
+  "run": "pnpm exec vitest run packages/board/src/layout/vector.test.ts --maxWorkers=1",
+  "fixture": "F09 exports clipped paths and literal XML-safe text in a local viewBox [cap:BO-47]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/board/src/layout/vector.test.ts",
+  "title": "F09 exports clipped paths and literal XML-safe text in a local viewBox [cap:BO-47]"
+}

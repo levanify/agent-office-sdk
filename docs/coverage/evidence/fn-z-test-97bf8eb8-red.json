@@ -1,0 +1,11 @@
+{
+  "id": "FN-Z_TEST",
+  "kind": "red",
+  "build": "97bf8eb8c9aa6541f5b9e2c610960e411feeeec5",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/one-tailed-tests.test.ts packages/checks/src/server/zscore-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares Z.TEST with normal tails from rational means [cap:FN-Z_TEST]",
+  "expected": "Z.TEST({1,2,3},2): expected null to be type of 'number'",
+  "actual": "AssertionError: Z.TEST({1,2,3},2): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/one-tailed-tests.test.ts",
+  "title": "N05 compares Z.TEST with normal tails from rational means [cap:FN-Z_TEST]"
+}

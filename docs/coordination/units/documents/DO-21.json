@@ -1,0 +1,79 @@
+{
+  "id": "DO-21",
+  "stage": "partial",
+  "specification": "docs/coordination/units/documents/DO-21.md",
+  "sources": [
+    {
+      "path": "packages/doc/src/edits/sections/set-header-footer.ts",
+      "digest": "61a4d8564c649d6780a5069a85f22b1adc540c7fde8595cf321c901daae075b9"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/doc/src/layout/first-running-head.test.ts",
+      "title": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]",
+      "digest": "57e8d618a96733e74f77ddea1df277e81a5f931a7dfea9e0051536f63c2253b0",
+      "covers": [
+        "behavior",
+        "sdk",
+        "concurrency",
+        "isolation",
+        "undo",
+        "redo",
+        "export",
+        "import",
+        "persist"
+      ]
+    }
+  ],
+  "redCommit": "adc64f6fec8c7fdacccf99bca3903307514e3cc4",
+  "assertion": "AssertionError: expected [ [ 'FirstHead', 'OddFoot' ], …(2) ] to deeply equal [ [ 'EvenFoot', 'FirstHead' ], …(2) ]",
+  "build": "058756a0409bd78837641e6ed85fbb0ec01a615e",
+  "results": [
+    "1 of 1 failed before implementation. All passed in the seven-case rerun.",
+    "149/149 focused cases passed. Engine, browser and server types and focused lint passed."
+  ],
+  "artifacts": [
+    "Adding a first header on page number two kept the even footer. The first and even footer references shared an ID distinct from the default. Replacing the first footer after DOCX reimport left the later even page unchanged."
+  ],
+  "limitations": [
+    "The opening parity is known from explicit numbering or a parity-specific start. A start depending on earlier pagination remains open.",
+    "Native Word, shared browser workflows, installed SDK, discovery, HTTP, MCP and large performance runs remain pending."
+  ],
+  "dependencies": [
+    "Uses public core, OOXML and drawing APIs. Main owns integrated verification, platform owns authorized transport and discovery."
+  ],
+  "next": "Check linked running stories across sections and inferred page parity.",
+  "originalFailures": [
+    {
+      "id": "DO-21",
+      "commit": "adc64f6fec8c7fdacccf99bca3903307514e3cc4",
+      "file": "packages/doc/src/layout/first-running-head.test.ts",
+      "title": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]",
+      "assertion": "AssertionError: expected [ [ 'FirstHead', 'OddFoot' ], …(2) ] to deeply equal [ [ 'EvenFoot', 'FirstHead' ], …(2) ]"
+    }
+  ],
+  "redTest": {
+    "file": "packages/doc/src/layout/first-running-head.test.ts",
+    "title": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]"
+  },
+  "redProof": {
+    "id": "DO-21",
+    "commit": "adc64f6fec8c7fdacccf99bca3903307514e3cc4",
+    "file": "packages/doc/src/layout/first-running-head.test.ts",
+    "title": "W05 retains the visible even footer when the opening page receives its own running head [cap:DO-21]",
+    "assertion": "AssertionError: expected [ [ 'FirstHead', 'OddFoot' ], …(2) ] to deeply equal [ [ 'EvenFoot', 'FirstHead' ], …(2) ]",
+    "run": {
+      "log": ".local/evidence/D2-sections-red.log",
+      "digest": "55cda969af17224a52c81f7bff3e605be659b619e67b87b4bbb2f309439e27b4",
+      "started": "21:56:24",
+      "result": "6 failed | 1 passed (7)",
+      "files": [
+        "packages/doc/src/layout/first-running-head.test.ts",
+        "packages/doc/src/layout/break-kinds.test.ts",
+        "packages/doc/src/layout/unequal-columns.test.ts",
+        "packages/doc/src/layout/print-area.test.ts"
+      ]
+    }
+  }
+}

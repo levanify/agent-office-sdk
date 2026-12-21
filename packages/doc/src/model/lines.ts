@@ -6,15 +6,16 @@ export interface Line { readonly kind: string; readonly width: number; readonly 
 export interface Edges<T> { readonly top: T; readonly left: T; readonly bottom: T; readonly right: T }
 export type Borders = Partial<Edges<Line | undefined>> & { readonly between?: Line | undefined; readonly insideH?: Line | undefined; readonly insideV?: Line | undefined }
 
-export function readLine(theme: Theme, e: Element | undefined): Line | undefined {
+export function readLine(theme: Theme, e: Element | undefined, keepSpace = false): Line | undefined {
   const kind = e?.attributes['w:val']
-  if (e === undefined || kind === undefined || kind === 'nil' || kind === 'none') return undefined
+  if (e === undefined || kind === undefined) return undefined
+  if ((kind === 'nil' || kind === 'none') && (!keepSpace || e.attributes['w:space'] === undefined)) return undefined
   return { kind, width: Math.max(0.25, (wholeOf(e.attributes['w:sz']) ?? 4) / 8), colour: colourIn(theme, e, 'border') ?? '#000000', space: wholeOf(e.attributes['w:space']) ?? 0 }
 }
 export function readBorders(theme: Theme, e: Element | undefined): Borders {
   if (e === undefined) return {}
   const named = [['top', 'w:top'], ['left', 'w:left'], ['left', 'w:start'], ['bottom', 'w:bottom'], ['right', 'w:right'], ['right', 'w:end'], ['between', 'w:between'], ['insideH', 'w:insideH'], ['insideV', 'w:insideV']] as const
-  const found = named.flatMap(([name, tag]) => { const line = child(e, tag); return line === undefined ? [] : [[name, readLine(theme, line)] as const] })
+  const found = named.flatMap(([name, tag]) => { const line = child(e, tag); return line === undefined ? [] : [[name, readLine(theme, line, e.name === 'w:pBdr' && (name === 'left' || name === 'right'))] as const] })
   return Object.fromEntries(found)
 }
 export function readEdges(e: Element | undefined): Partial<Edges<number>> {

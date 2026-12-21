@@ -1,0 +1,11 @@
+{
+  "id": "DO-23",
+  "kind": "red",
+  "build": "4ff88261cc1e2feab7b22486bc4b64649574d6c0",
+  "run": ".local/evidence/DO-23-red.log",
+  "fixture": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]",
+  "expected": "expected 2 to be 1 // Object.is equality",
+  "actual": "AssertionError: expected 2 to be 1 // Object.is equality",
+  "file": "packages/doc/src/editor/continuous-view.test.ts",
+  "title": "W08 reflows a session to the viewport across a page start and restores the exact print layout [cap:DO-23]"
+}

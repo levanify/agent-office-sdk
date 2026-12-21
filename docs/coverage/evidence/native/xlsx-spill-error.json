@@ -1,0 +1,14 @@
+{
+  "id": "XLSX-SPILL-ERROR",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "blocked",
+  "expected": "5 matched",
+  "actual": "5 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK reopens the saved dynamic arrays, errors, blockers and control",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/xlsx-spill-error-cases.json",
+  "digest": "22631830fc0b3c8670d187260c6bb2da318947bfb67f7146b3107cfd9c3fa08c"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-27",
+  "kind": "red",
+  "build": "344503b63e6cef525758d5000ad2191254e6c2bd",
+  "file": "packages/table/src/read/schedule.test.ts",
+  "title": "F09 shifts a whole span across midnight and a leap day with the supplied offset [cap:RT-21] [cap:RT-27]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "F09 shifts a whole span across midnight and a leap day with the supplied offset [cap:RT-21] [cap:RT-27]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-27.json#/red/1"
+}

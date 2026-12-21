@@ -1,0 +1,11 @@
+{
+  "id": "DO-19",
+  "kind": "red",
+  "build": "30ff7b03da9a54845c8e2ecc3464910aeb2e56d9",
+  "run": ".local/evidence/D2-sections-red.log",
+  "fixture": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]",
+  "expected": "expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 2, …(1) } to have property \"refused\" with value 'invalid'",
+  "file": "packages/doc/src/layout/break-kinds.test.ts",
+  "title": "W04 refuses a section start mode on page and column breaks without committing earlier changes [cap:DO-19]"
+}

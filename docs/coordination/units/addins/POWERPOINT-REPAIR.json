@@ -1,0 +1,110 @@
+{
+  "id": "POWERPOINT-REPAIR",
+  "specification": "docs/coordination/units/addins/POWERPOINT-REPAIR.md",
+  "stage": "partial",
+  "sources": [
+    {
+      "path": "packages/office-addins/src/model/read-lease.ts",
+      "digest": "71ac64a8192869840f0f41f6a892e569fc84db329aa9071b927cc809558d7993"
+    },
+    {
+      "path": "packages/office-addins/src/model/edit-lease.ts",
+      "digest": "873385a7fc2de97d210d99540cd59c071d7db599d09fcce44e0a48c9e006b980"
+    },
+    {
+      "path": "packages/office-addins/src/public.ts",
+      "digest": "add332adcbfda01edb439d323c0585da4642ca2a12b290bb53409a0e430d6b33"
+    },
+    {
+      "path": "packages/office-addins/src/powerpoint/presentation.ts",
+      "digest": "9252ea5eacd3f06741963271b4a7965dbf5db4cfac2d15a5141e1119b3ec9596"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "L07 scopes PowerPoint selection, repair and image refresh to individual approved requests [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "discover",
+        "permissions",
+        "retry"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/model/commands.test.ts",
+      "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+      "digest": "695a8b6a64b142e20f4dbd232c0b414f9e2872a122f564127deb6ee6f131eed6",
+      "covers": [
+        "behavior",
+        "permissions",
+        "discover",
+        "isolation"
+      ]
+    },
+    {
+      "file": "packages/office-addins/src/powerpoint/confirmation.test.ts",
+      "title": "L07 confirms PowerPoint repair against a single binding on the reviewed slide before returning IDs [cap:POWERPOINT-REPAIR]",
+      "digest": "c0d77b9e42ec859692584193ea18409e7fb2dc6bb5cc1a3d722b22411b8ac522",
+      "covers": [
+        "behavior",
+        "sdk",
+        "retry",
+        "concurrency",
+        "isolation",
+        "persist"
+      ]
+    }
+  ],
+  "results": {
+    "passed": 3,
+    "failed": 0,
+    "command": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/office-addins/src --maxWorkers=1",
+    "fullCheck": "queued through main"
+  },
+  "artifacts": [
+    "Slide 256 shape 42 with synthetic PowerPoint image and bindings",
+    "Synthetic repair checked fresh binding IDs and parent slide after adding. No receipt on missing, duplicate or redirected link. A fresh pane refreshed a confirmed link. Missing and duplicate IDs at lookup prevented a fill.",
+    "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback"
+  ],
+  "limitations": [
+    "Host-local approval only. No platform transport, durable cross-session deduplication, native Office retention or user-facing grant dialog verified."
+  ],
+  "dependencies": [
+    "Main aggregates claims and runs pnpm check, native Office and performance gates.",
+    "Platform provides authenticated scoped host leases and HTTP/MCP discovery. Sheets and charts supply public contracts."
+  ],
+  "next": "Connect authenticated platform provider and verify grant isolation, audit, durable replay and saved files on actual Office.",
+  "redProof": {
+    "id": "POWERPOINT-REPAIR",
+    "kind": "red",
+    "build": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]",
+    "actual": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+    "expected": "powerpoint.inspect",
+    "fixture": "Simulated host regression. U05 withdraws PowerPoint reads and edits on a provider clock rollback",
+    "run": "strict-red"
+  },
+  "redHistory": [
+    {
+      "commit": "b85bbb1cbc792373c28ef5f731d2f9a536108e52",
+      "assertion": "Missing one-use edit choices."
+    },
+    {
+      "commit": "cb2ecf7306a3d4bf3f799e4c8c2cf8c6f43e1a46",
+      "assertion": "AssertionError: expected { slide: '256', shape: '42', …(1) } to match object { refused: 'changed_since' }"
+    },
+    {
+      "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+      "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []"
+    }
+  ],
+  "red": {
+    "commit": "2596a212e56d8f6740b2fc15f17c38a079092a91",
+    "assertion": "AssertionError: expected [ 'powerpoint.inspect', …(3) ] to deeply equal []",
+    "file": "packages/office-addins/src/model/commands.test.ts",
+    "title": "U05 withdraws PowerPoint reads and edits on a provider clock rollback [cap:POWERPOINT-INSPECT] [cap:POWERPOINT-SELECT] [cap:POWERPOINT-REPAIR] [cap:POWERPOINT-REFRESH] [cap:HOST-2219]"
+  }
+}

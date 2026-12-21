@@ -1,0 +1,11 @@
+{
+  "id": "FN-BETADIST",
+  "kind": "red",
+  "build": "953bc78ecc4cfab8f867a95afb7906b91d528174",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/beta-curves.test.ts packages/checks/src/server/beta-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares BETADIST with finite binomial sums and analytic beta references [cap:FN-BETADIST]",
+  "expected": "BETADIST(0.5,2,3): expected null to be type of 'number'",
+  "actual": "AssertionError: BETADIST(0.5,2,3): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/beta-curves.test.ts",
+  "title": "N05 compares BETADIST with finite binomial sums and analytic beta references [cap:FN-BETADIST]"
+}

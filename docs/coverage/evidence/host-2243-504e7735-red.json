@@ -1,0 +1,11 @@
+{
+  "id": "HOST-2243",
+  "kind": "red",
+  "build": "504e7735df2d1c7d1f4073f63696a37fdd925b91",
+  "run": "recipe-red",
+  "fixture": "H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to deeply equal { definition: { …(3) }, …(1) }",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to deeply equal { definition: { …(3) }, …(1) }",
+  "file": "packages/office-addins/src/excel/pareto.test.ts",
+  "title": "H02 reopens a serialized Pareto recipe and refuses invalid definitions at the host boundary [cap:HOST-2243]"
+}

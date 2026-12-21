@@ -1,0 +1,11 @@
+{
+  "id": "DO-14",
+  "kind": "red",
+  "build": "c2dc847a050ec5a7b41d011831186fcf6f97d97f",
+  "run": ".local/evidence/DO-14-red.log",
+  "fixture": "W08 folds a subtree by identity, moves it past its namesake and restores its nested fold [cap:DO-14]",
+  "expected": "expected 'SalesWestBudgetAmountsTotalSalesEast' to be 'SalesSalesEast' // Object.is equality",
+  "actual": "AssertionError: expected 'SalesWestBudgetAmountsTotalSalesEast' to be 'SalesSalesEast' // Object.is equality",
+  "file": "packages/doc/src/editor/folded-headings.test.ts",
+  "title": "W08 folds a subtree by identity, moves it past its namesake and restores its nested fold [cap:DO-14]"
+}

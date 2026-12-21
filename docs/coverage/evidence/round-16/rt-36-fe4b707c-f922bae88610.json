@@ -1,0 +1,11 @@
+{
+  "id": "RT-36",
+  "kind": "red",
+  "build": "fe4b707c0b37ea27095e8f019d2fdecebd9f5c25",
+  "file": "packages/table/src/read/dashboard.test.ts",
+  "title": "A09 refuses duplicate widgets, a non-duration measure and unsafe dashboard totals [cap:RT-35] [cap:RT-36]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A09 refuses duplicate widgets, a non-duration measure and unsafe dashboard totals [cap:RT-35] [cap:RT-36]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-36.json#/red/2"
+}

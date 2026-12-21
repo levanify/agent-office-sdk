@@ -8,7 +8,7 @@ const checks = ['packages/checks/run/models.mjs', 'packages/checks/run/round-tri
 async function passes(place: Place, models: string, script: string): Promise<boolean> {
   const link = join(place.folder, 'test-files')
   await symlink(models, link)
-  try { return (await runClosed(place, ['node', script], { models, minutes: 30 })).code === 0 } finally { await rm(link) }
+  try { return (await runClosed(place, ['bun', script], { models, minutes: 30 })).code === 0 } finally { await rm(link) }
 }
 export async function judgeWithModels(base: Place, changed: Place, models: string): Promise<readonly Finding[]> {
   const findings: Finding[] = []

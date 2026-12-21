@@ -1,0 +1,11 @@
+{
+  "id": "DO-24",
+  "kind": "red",
+  "build": "e6d4d50fb97c8acd1e6b293ca25436c8d8fe0ca9",
+  "run": ".local/evidence/DO-24-read-red.log",
+  "fixture": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]",
+  "expected": "expected 'Annex 1 of section length 1' to be 'Annex IV of section length 2' // Object.is equality",
+  "actual": "AssertionError: expected 'Annex 1 of section length 1' to be 'Annex IV of section length 2' // Object.is equality",
+  "file": "packages/doc/src/read/section-counters.test.ts",
+  "title": "W05 supplies a body section counter and printed label to a viewer without a document total field [cap:DO-24]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "FN-PDURATION",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-pduration-cases.json",
+  "digest": "1a6bf96a82b3361e43123c665363f7315a147ddbd353dfd22f2a6702a856a599"
+}

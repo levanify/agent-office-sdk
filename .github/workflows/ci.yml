@@ -23,28 +23,53 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
-          node-version: '22.23.4'
-          package-manager-cache: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check:types
-      - run: pnpm check:lint
-      - run: node packages/checks/run/rules.mjs
-      - run: node packages/checks/run/capabilities.mjs
-      - run: node packages/checks/factory/expanded.ts
+          bun-version: '1.5.0'
+      - run: bun install --frozen-lockfile
+      - run: bun run check:types
+      - run: bun run check:lint
+      - run: bun run check:format
+      - run: bun --no-env-file --no-install packages/checks/run/rules.mjs
+      - run: bun --no-env-file --no-install packages/checks/run/capabilities.mjs
+      - run: bun --no-env-file --no-install packages/checks/factory/expanded.ts
       - name: Test SDK, app and packaging
         run: >-
-          pnpm exec vitest run packages/core packages/ooxml packages/draw
+          bun run test packages/core packages/ooxml packages/draw
           packages/sheet packages/deck packages/doc packages/server packages/react
+          packages/board packages/table packages/pdf packages/office-addins
           app/src packages/checks/src/server/packing-a-copy.test.ts
-      - run: pnpm --filter @office/app build
-      - run: node packaging/packages.mjs
+          packages/checks/src/server/table-identity.test.ts
+          packages/checks/src/server/relationship-identity.test.ts
+          packages/checks/src/server/linked-values.test.ts
+          packages/checks/src/server/bun-executable.test.ts
+          packages/checks/src/server/isolated-workers.test.ts
+          packages/checks/src/server/worker-archive.test.ts
+          packages/checks/src/factory/runtime-ci.test.ts
+          packages/checks/src/factory/editor-launch.test.ts
+          packages/checks/src/factory/archive-launcher.test.ts
+          packages/checks/src/factory/native-diagnostics.test.ts
+          packages/checks/src/factory/runtime-environment.test.ts
+          packages/checks/src/factory/runtime-schedule.test.ts
+          packages/checks/src/factory/resource-limits.test.ts
+          packages/checks/src/factory/own-rules.test.ts
+          packages/checks/src/factory/lint-batches.test.ts
+          packages/checks/src/factory/fixture-collection.test.ts
+          packages/checks/src/factory/registered-builders.test.ts
+          packages/checks/src/factory/history-proof.test.ts
+          packages/checks/src/factory/retained-failures.test.ts
+          packages/checks/src/factory/native-comparisons.test.ts
+          packages/checks/src/factory/measured-results.test.ts
+          packages/checks/src/factory/expanded-proof.test.ts
+          packages/checks/src/factory/interruption-order.test.ts
+          packages/checks/src/charts/imported-numbers.test.ts
+          packages/checks/src/charts/timeline-authors.test.ts
+      - run: bun --bun run --filter @office/app build
+      - run: bun --no-env-file --no-install packaging/packages.mjs
       - name: Check that a fresh server describes its API
         run: |
-          node app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
+          bun --no-env-file --no-install app/src/server/start.ts > "$RUNNER_TEMP/office.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; docker compose down --volumes' EXIT
           curl --retry 30 --retry-delay 3 --retry-connrefused --max-time 10 --fail --silent --show-error \
-            http://localhost:4100/v1/description | node -e 'JSON.parse(require("node:fs").readFileSync(0, "utf8"))'
+            http://localhost:4100/v1/description | bun --no-env-file --no-install -e 'JSON.parse(await Bun.stdin.text())'

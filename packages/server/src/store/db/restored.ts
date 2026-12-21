@@ -77,7 +77,7 @@ export const closeRestored = (owner: string, generation: string, accessSince: un
   let again = access
   if (last !== undefined) await client.query({ text: 'update installation set outside_number = $1, outside_print = $2 where outside_number <= $1', values: [last.number, last.print] })
   await client.query('alter table member disable trigger keep_administrator')
-  if (accessSince !== undefined) for (const text of takenAgain) again += (await client.query({ text, values: [JSON.stringify(accessSince)] })).rowCount ?? 0
+  if (accessSince !== undefined) for (const text of takenAgain) again += (await client.query({ text, values: [accessSince] })).rowCount ?? 0
   await client.query('alter table member enable trigger keep_administrator')
   const nobody = (await client.query('select name as text from organisation o where not door.has_administrator(o.id) order by name')).rows.map((r) => Text.parse(r).text)
   await client.query('commit')

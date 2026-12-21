@@ -5,7 +5,7 @@ import { joinedTypes, picturePainter } from '../../server/src/public.ts'
 import { scoreOf } from '../src/engines/page-score.ts'
 import { dotsAnInch, pagesIn, pdfsByLibreOffice } from '../src/engines/read-pages.ts'
 
-// node packages/checks/run/page-scores.mjs FILE ...    (REFERENCE=/folder/with/pdfs/, SHOW=/folder/, NAMES=no)
+// bun --no-env-file --no-install packages/checks/run/page-scores.mjs FILE ...    (REFERENCE=/folder/with/pdfs/, SHOW=/folder/, NAMES=no)
 // Draws each file, and compares every page with the page of an Office program at 150 dots an inch: how alike the pictures are, how many words stand in the same place, and how many lines break at the same word. Every number and label must be there, and beside the same thing.
 // With REFERENCE it takes the file NAME.pdf that a person saved from Excel, PowerPoint or Word. Without it LibreOffice makes the pages, which shows where we differ from LibreOffice and not from Office. SHOW writes both pictures of each page.
 const release = process.env.RELEASE === 'yes' || process.argv.includes('--release')

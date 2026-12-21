@@ -1,0 +1,11 @@
+{
+  "id": "SDK-LOCAL-BATCH",
+  "kind": "red",
+  "build": "b5244fc461fd4bcea3d4c4f6bb7be61c3f118895",
+  "run": "pnpm exec vitest run packages/checks/src/engines/write-policy.test.ts --maxWorkers=1",
+  "fixture": "U01 leaves no style entries behind after a rejected batch in an edited workbook [cap:SDK-LOCAL-BATCH]",
+  "expected": "expected Uint8Array[ 80, 75, 3, 4, 20, 0, …(4377) ] to deeply equal Uint8Array[ 80, 75, 3, 4, 20, 0, …(4351) ]",
+  "actual": "AssertionError: expected Uint8Array[ 80, 75, 3, 4, 20, 0, …(4377) ] to deeply equal Uint8Array[ 80, 75, 3, 4, 20, 0, …(4351) ]",
+  "file": "packages/checks/src/engines/write-policy.test.ts",
+  "title": "U01 leaves no style entries behind after a rejected batch in an edited workbook [cap:SDK-LOCAL-BATCH]"
+}

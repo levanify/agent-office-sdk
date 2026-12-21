@@ -1,0 +1,11 @@
+{
+  "id": "FN-SHEETS",
+  "kind": "red",
+  "build": "b13a3031f704bdae90b399362b8953c1d2b23a95",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/worksheet-positions.test.ts packages/checks/src/server/tabs-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 counts SHEETS in every inclusive span across five tabs [cap:FN-SHEETS]",
+  "expected": "SHEETS(): expected null to be 5 // Object.is equality",
+  "actual": "AssertionError: SHEETS(): expected null to be 5 // Object.is equality",
+  "file": "packages/sheet/src/calculator/worksheet-positions.test.ts",
+  "title": "N05 counts SHEETS in every inclusive span across five tabs [cap:FN-SHEETS]"
+}

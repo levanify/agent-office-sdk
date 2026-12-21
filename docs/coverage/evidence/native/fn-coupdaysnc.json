@@ -1,0 +1,14 @@
+{
+  "id": "FN-COUPDAYSNC",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-coupdaysnc-cases.json",
+  "digest": "5a1b2f22e98bc7b1d3f4b641787c1ceae2b92a3f0e2e8056e5d408899753cd55"
+}

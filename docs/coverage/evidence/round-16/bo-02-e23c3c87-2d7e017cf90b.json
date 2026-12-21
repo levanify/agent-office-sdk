@@ -1,0 +1,11 @@
+{
+  "id": "BO-02",
+  "kind": "red",
+  "build": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
+  "file": "packages/board/src/layout/interaction.test.ts",
+  "title": "A01 previews many pixel moves and releases one world move at the captured offset [cap:BO-02]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A01 previews many pixel moves and releases one world move at the captured offset [cap:BO-02]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-02.json#/red/2"
+}

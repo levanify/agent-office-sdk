@@ -1,0 +1,14 @@
+{
+  "id": "FN-BITAND",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "bits",
+  "expected": "19 matched",
+  "actual": "19 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-bitand-cases.json",
+  "digest": "7e12c80108ec244908434a47e7e03b2b93509445be6b30b02107752974efcf83"
+}

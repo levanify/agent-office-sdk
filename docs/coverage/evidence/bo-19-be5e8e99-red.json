@@ -1,0 +1,11 @@
+{
+  "id": "BO-19",
+  "kind": "red",
+  "build": "be5e8e9963978458f596e115b5a689d1382e9c94",
+  "run": "pnpm exec vitest run packages/board/src/read/calendar.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens an embedded schedule and edits only the child with current grants [cap:BO-19]",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "file": "packages/board/src/read/calendar.test.ts",
+  "title": "A02 reopens an embedded schedule and edits only the child with current grants [cap:BO-19]"
+}

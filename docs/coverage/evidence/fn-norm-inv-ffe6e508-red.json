@@ -1,0 +1,11 @@
+{
+  "id": "FN-NORM_INV",
+  "kind": "red",
+  "build": "ffe6e5080ce68c9cb8badb02c29b4501ccb5eb35",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/normal-probabilities.test.ts packages/checks/src/server/normal-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 retains representable normal quantiles at opposing scales [cap:FN-NORM_INV] [cap:FN-NORMINV]",
+  "expected": "NORM.INV: expected '#NUM!' to be close to 0.9599639845400534, received difference is NaN, but expected 5e-14",
+  "actual": "AssertionError: NORM.INV: expected '#NUM!' to be close to 0.9599639845400534, received difference is NaN, but expected 5e-14",
+  "file": "packages/sheet/src/calculator/normal-probabilities.test.ts",
+  "title": "N05 retains representable normal quantiles at opposing scales [cap:FN-NORM_INV] [cap:FN-NORMINV]"
+}

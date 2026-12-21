@@ -1,0 +1,11 @@
+{
+  "id": "RT-11",
+  "kind": "red",
+  "build": "10dec4def94ead9cdd5c7f717f82082e0aac1ee9",
+  "file": "packages/table/src/read/app.test.ts",
+  "title": "A06 rechecks action scope, current account and selected fields before reads or effects [cap:RT-11] [cap:RT-38] [cap:RT-40]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 rechecks action scope, current account and selected fields before reads or effects [cap:RT-11] [cap:RT-38] [cap:RT-40]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-11.json#/red/1"
+}

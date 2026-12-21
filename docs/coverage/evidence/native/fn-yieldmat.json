@@ -1,0 +1,14 @@
+{
+  "id": "FN-YIELDMAT",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance, protected",
+  "expected": "65 matched",
+  "actual": "65 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-yieldmat-cases.json",
+  "digest": "701d5b356d8545512ee5196b1139e6045589868127eaa480fc9cd90a83b7490d"
+}

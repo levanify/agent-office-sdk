@@ -2,36 +2,35 @@
 
 The workspace is a React component. It shows files with tabs, editors, comments, history and sharing, next to whatever your app has, such as a chat. It talks to our server, which you run yourself. See [run-it.md](run-it.md).
 
-This page builds a small app from an empty folder: our server, your own server that signs people in, a first spreadsheet, and a page that shows it beside a chat. You need Node 22.23 or newer, pnpm 10 and Docker.
+The example starts an Office server, a local sign-in service and a React app that shows a spreadsheet beside a chat. Install Bun 1.5.0 and Docker before you start.
 
-The example uses port 4310 for the page and 4311 for sign-in. You can leave Office chat running on port 4300.
+The page uses port 4310 and the sign-in service uses port 4311. You can leave Office chat running on port 4300.
 
 ## Get the packages
 
-The packages are not on npm yet. They are archives, made in this repository with:
+Build the SDK archives from the repository root.
 
 ```
-pnpm --filter @office/app build
-node packaging/packages.mjs
+bun --bun run --filter @office/app build
+bun --no-env-file --no-install packaging/packages.mjs
 ```
 
-Make an empty folder, and copy `packaging/dist/archives` into it, with its name. All commands from here on are for that folder. Because the packages do not come from npm, pnpm has to be told where they are. Save this as `pnpm-workspace.yaml`:
-
-```yaml
-overrides:
-  "@office/core": file:archives/office-core-0.1.0.tgz
-  "@office/ooxml": file:archives/office-ooxml-0.1.0.tgz
-  "@office/draw": file:archives/office-draw-0.1.0.tgz
-  "@office/sheet": file:archives/office-sheet-0.1.0.tgz
-  "@office/deck": file:archives/office-deck-0.1.0.tgz
-  "@office/doc": file:archives/office-doc-0.1.0.tgz
-```
+Make an empty folder and copy `packaging/dist/archives` into it as `archives`. Run the remaining commands from the new folder. The overrides below tell Bun to resolve each indirect Office dependency from those same archives.
 
 Save this as `package.json`:
 
 ```json
 {
   "name": "customer",
+  "engines": { "bun": "1.5.0" },
+  "overrides": {
+    "@office/core": "file:archives/office-core-0.1.0.tgz",
+    "@office/ooxml": "file:archives/office-ooxml-0.1.0.tgz",
+    "@office/draw": "file:archives/office-draw-0.1.0.tgz",
+    "@office/sheet": "file:archives/office-sheet-0.1.0.tgz",
+    "@office/deck": "file:archives/office-deck-0.1.0.tgz",
+    "@office/doc": "file:archives/office-doc-0.1.0.tgz"
+  },
   "private": true,
   "type": "module",
   "dependencies": {
@@ -71,7 +70,7 @@ Save this as `tsconfig.json`:
 Then:
 
 ```sh
-pnpm install
+bun install --ignore-scripts
 ```
 
 ## Run our server
@@ -113,7 +112,7 @@ process.once('SIGTERM', () => {
 Start it in a terminal window of its own, and leave it running:
 
 ```sh
-node --env-file=.env office.ts
+bun --env-file=.env office.ts
 ```
 
 It prints a link. Open it once, and make an account and an organisation.
@@ -127,10 +126,10 @@ Your users do not need another password. Your own server says who they are.
 An administrator of the organisation makes a signing key. The command asks for the email address and the password of the account that you have just made:
 
 ```sh
-pnpm exec office-signing-key http://localhost:4200 ./office-key.json "Customer app"
+bun run office-signing-key http://localhost:4200 ./office-key.json "Customer app"
 ```
 
-With the container, the same command is in the folder of the bundle: `node tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
+With the container, the same command is in the folder of the bundle: `bun tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
 
 `office-key.json` can sign in as anybody in the organisation. Keep it on your server, and out of your repository.
 
@@ -179,7 +178,7 @@ createServer((request, response) => {
 Start it in a terminal window of its own, and leave it running:
 
 ```sh
-node app-server.ts
+bun app-server.ts
 ```
 
 ## Make the first spreadsheet
@@ -208,7 +207,7 @@ console.log(`http://localhost:4310/?file=${id}`)
 Run it, and keep the address that it prints:
 
 ```sh
-node first-file.ts
+bun first-file.ts
 ```
 
 ## Show the workspace
@@ -299,13 +298,13 @@ export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '
 See that the types fit:
 
 ```sh
-pnpm exec tsc
+bun --no-env-file --no-install check --no-script --all --no-pretty
 ```
 
 Start the page in a terminal window of its own, and leave it running:
 
 ```sh
-pnpm exec vite
+bun --bun run vite
 ```
 
 Now open the address that `first-file.ts` has printed, and click the card "Budget". The spreadsheet opens beside the chat, and you can type in it.
@@ -317,7 +316,7 @@ Now open the address that `first-file.ts` has printed, and click the card "Budge
 - Your page stays small. The editors load when a file is opened.
 - `office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
 
-For your users, `pnpm exec vite build` makes the page as plain files in `dist`. Serve them with your own server, which also has to answer `/office-token`.
+For your users, `bun --bun run vite build` makes the page as plain files in `dist`. Serve them with your own server, which also has to answer `/office-token`.
 
 To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
 
@@ -350,13 +349,13 @@ To talk about what the person has selected, send `now.selection()` with the mess
 `app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. An administrator makes a key in Settings, under "Keys for your own application", and saves it as `office-key.json`. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, then:
 
 ```sh
-cd app && OFFICE_PAGE=chat pnpm build && cd ..
-node app/src/server/start-example-chat.ts office-key.json http://localhost:4100
+OFFICE_PAGE=chat bun --bun run --filter @office/app build
+bun app/src/server/start-example-chat.ts office-key.json http://localhost:4100
 ```
 
 ### Try the chat with OpenAI
 
-Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `pnpm chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
+Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `bun run chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
 
 The local server uses `gpt-6.2-sol` through the US OpenAI Responses API. Requests incur API charges. For new files it sends the prompt and up to six previous ordinary exchanges, including generated file titles. Files stay private by default.
 
@@ -364,7 +363,7 @@ To work on an existing file, open it and select cells, a paragraph, a slide or a
 
 For example, select a cost and ask “Change this to 62”. The spreadsheet recalculates. **Undo all of this** restores the previous value. Changes use the signed-in agent’s permissions and the version read from Office. Select at most 200 cells or text items and 24,000 characters. Formula cells can be read by value only. With **Keep private** the exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
 
-This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds private sign-in information. Press Ctrl+C to stop the servers. Run `pnpm chat` again to reopen the workspace.
+This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds private sign-in information. Press Ctrl+C to stop the servers. Run `bun run chat` again to reopen the workspace.
 
 ## If your page has a content policy
 

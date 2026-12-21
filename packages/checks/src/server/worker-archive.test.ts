@@ -1,0 +1,82 @@
+import { execFile, spawnSync } from 'node:child_process'
+import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import { it, expect } from 'vitest'
+import { z } from 'zod'
+
+it('V01 ships the private Compose worker and its dependencies without exposing them as SDK exports [cap:WORK-H4]', async () => {
+  const root = join(import.meta.dirname, '../../../..')
+  const folder = await mkdtemp(join(tmpdir(), 'office-worker-package-'))
+  const run = promisify(execFile)
+  try {
+    for (const part of ['packaging', 'app/package.json', 'LICENSE', 'tsconfig.base.json'])
+      await cp(join(root, part), join(folder, part), { recursive: true, filter: (file) => !file.endsWith('/dist') })
+    for (const part of ['node_modules', 'app/node_modules']) await symlink(join(root, part), join(folder, part))
+    for (const name of ['core', 'ooxml', 'draw', 'sheet', 'deck', 'doc', 'react', 'server']) {
+      const dir = join(folder, 'packages', name)
+      await mkdir(join(dir, 'src'), { recursive: true })
+      await writeFile(join(dir, 'src/public.ts'), 'export const value=1')
+      await writeFile(join(dir, 'README.md'), name)
+      const manifest = z
+        .looseObject({ name: z.string() })
+        .parse(JSON.parse(await readFile(join(root, 'packages', name, 'package.json'), 'utf8')))
+      await writeFile(
+        join(dir, 'package.json'),
+        JSON.stringify({ ...manifest, exports: { '.': './src/public.ts' }, dependencies: {} }),
+      )
+    }
+    for (const part of [
+      'app/dist/assets',
+      'packages/server/migrations',
+      'packages/draw/fonts',
+      'packages/draw/src/fonts',
+      'packages/server/src/deploy',
+    ])
+      await mkdir(join(folder, part), { recursive: true })
+    for (const file of [
+      'app/dist/index.html',
+      'app/dist/in-chat.html',
+      'packages/draw/src/fonts/font-face.ts',
+      'packages/draw/fonts/LICENCES.txt',
+    ])
+      await writeFile(join(folder, file), '')
+    const deploy = join(folder, 'packages/server/src/deploy')
+    await writeFile(join(deploy, 'worker-slot.ts'), "import './worker-service.ts'")
+    await writeFile(
+      join(deploy, 'worker-service.ts'),
+      "export const task=new URL('./worker-process.ts',import.meta.url)",
+    )
+    for (const file of ['worker-process', 'unrelated'])
+      await writeFile(join(deploy, file + '.ts'), 'export const value=1')
+    const args = ['--no-env-file', '--no-install', 'packaging/packages.mjs']
+    await run(process.execPath, args, { cwd: folder })
+    const archive = join(folder, 'packaging/dist/archives/office-server-0.1.0.tgz')
+    const files = (await run('tar', ['-tzf', archive])).stdout.split('\n')
+    const config = Bun.YAML.parse(await readFile(join(folder, 'packaging/container/compose.yaml'), 'utf8'))
+    const worker = z.object({ command: z.array(z.string()) })
+    const { services } = z.object({ services: z.object({ first: worker, second: worker }) }).parse(config)
+    for (const { command } of Object.values(services)) {
+      const target = z
+        .string()
+        .regex(/^node_modules\/@office\/server\/dist\/deploy\/[a-z-]+\.js$/)
+        .parse(command.at(-1))
+      const path = target.replace('node_modules/@office/server/', 'package/')
+      expect(files.includes(path)).toBe(true)
+    }
+    expect(files).toContain('package/dist/deploy/worker-service.js')
+    expect(files).toContain('package/dist/deploy/worker-process.js')
+    expect(files).not.toContain('package/dist/deploy/unrelated.js')
+    const manifest = (await run('tar', ['-xOf', archive, 'package/package.json'])).stdout
+    expect(
+      Object.keys(z.object({ exports: z.record(z.string(), z.unknown()) }).parse(JSON.parse(manifest)).exports).sort(),
+    ).toEqual(['.', './package.json'])
+    await rm(join(deploy, 'worker-slot.ts'))
+    const missing = spawnSync(process.execPath, args, { cwd: folder, encoding: 'utf8' })
+    expect(missing.status).toBe(1)
+    expect(missing.stderr).toContain('worker-slot.js')
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
+}, 120_000)

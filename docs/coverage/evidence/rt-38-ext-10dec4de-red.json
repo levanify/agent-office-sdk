@@ -1,0 +1,11 @@
+{
+  "id": "RT-38-EXT",
+  "kind": "red",
+  "build": "10dec4def94ead9cdd5c7f717f82082e0aac1ee9",
+  "run": "pnpm exec vitest run packages/table/src/read/app.test.ts --maxWorkers=1",
+  "fixture": "A02 reopens a responsive view and applies a typed control to both grid and metric [cap:RT-38] [cap:RT-38-EXT]",
+  "expected": "expected undefined to be type of 'function'",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "file": "packages/table/src/read/app.test.ts",
+  "title": "A02 reopens a responsive view and applies a typed control to both grid and metric [cap:RT-38] [cap:RT-38-EXT]"
+}

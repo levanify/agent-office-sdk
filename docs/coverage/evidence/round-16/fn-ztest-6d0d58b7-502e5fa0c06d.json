@@ -1,0 +1,11 @@
+{
+  "id": "FN-ZTEST",
+  "kind": "red",
+  "build": "6d0d58b72e42bfafe75549668a3c861595f2cd9f",
+  "file": "packages/sheet/src/calculator/opposing-observations.test.ts",
+  "title": "N05 retains the nonzero tested mean and a small observation in either order [cap:FN-ZTEST]",
+  "actual": "AssertionError: expected 0.5 to be close to 0.8758934605050381, received difference is 0.37589346050503814, but expected 5e-14",
+  "expected": "expected 0.5 to be close to 0.8758934605050381, received difference is 0.37589346050503814, but expected 5e-14",
+  "fixture": "N05 retains the nonzero tested mean and a small observation in either order [cap:FN-ZTEST]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-ZTEST.json#/redAlternatives/1"
+}

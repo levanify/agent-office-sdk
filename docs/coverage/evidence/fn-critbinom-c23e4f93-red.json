@@ -1,0 +1,11 @@
+{
+  "id": "FN-CRITBINOM",
+  "kind": "red",
+  "build": "c23e4f93b8a8272c8b74a09712871c1b3ac3b3d9",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/binomial-thresholds.test.ts packages/checks/src/server/binomq-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares CRITBINOM with the first count reaching an exact rational threshold [cap:FN-CRITBINOM]",
+  "expected": "CRITBINOM(4,0.5,0.3125): expected null to be 1 // Object.is equality",
+  "actual": "AssertionError: CRITBINOM(4,0.5,0.3125): expected null to be 1 // Object.is equality",
+  "file": "packages/sheet/src/calculator/binomial-thresholds.test.ts",
+  "title": "N05 compares CRITBINOM with the first count reaching an exact rational threshold [cap:FN-CRITBINOM]"
+}

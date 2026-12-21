@@ -1,0 +1,11 @@
+{
+  "id": "FN-INTERCEPT",
+  "kind": "red",
+  "build": "b6a73cdb7e8be0197ecca33603cd161b717701b8",
+  "file": "packages/sheet/src/calculator/fit-rescaling.test.ts",
+  "title": "N05 preserves a representable intercept beyond the scale of the observed changes [cap:FN-INTERCEPT]",
+  "actual": "AssertionError: INTERCEPT: expected '#NUM!' to be 1 // Object.is equality",
+  "expected": "INTERCEPT: expected '#NUM!' to be 1 // Object.is equality",
+  "fixture": "N05 preserves a representable intercept beyond the scale of the observed changes [cap:FN-INTERCEPT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-INTERCEPT.json#/redAlternatives/1"
+}

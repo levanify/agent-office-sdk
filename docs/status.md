@@ -1,12 +1,20 @@
 # What exists, and how far it is proven
 
-Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. These local results predate publication. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
+Built and checked locally on macOS with Apple silicon, 18–20 December 2026. The source is public. Local results are tied to the revisions listed below. Use the [revision map](coverage/revisions.csv) to look up the original commit IDs. No hosted service or registry package is provided.
 
 **Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
 ## Expanded verification
 
-The [release record](coverage/verification.md) separates the original 241 capabilities, the 406-feature audit and the expanded registry. The new gate checks 1,438 entries including formula identifiers, commands, variants, host work and enterprise obligations. The current evidence is partial. Run `pnpm check` for development checks and `pnpm ready customers --run --all` for the release decision.
+The combined integration and local main at `3d47d81c` both passed 8,002 cases in 913 files. Follow the [Bun qualification log](coverage/bun-migration.md) for the runtime transition and [six-workstream review](coordination/round-16-review.md) for subsequent corrections. The earlier checkpoints below describe their own revisions.
+
+The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. The combined ledger at `f5439304` passed structural validation across 1,492 specifications. Of the 406 roadmap entries, 210 have partial evidence and 196 remain unassessed. None have cleared all release gates. The six submissions and their exact branches are recorded in [round 16](coordination/round-16.json). A full clean development check is required before promotion and again on local main.
+
+The full run at `894beca7` passed 7,209 of 7,211 tests in 675 files. N22 exposed legacy calculation differences. H11 found that a chart edit followed by undo changed the saved XML in an Excel file. The Vite build configuration also failed lint. After the arithmetic and configuration fixes, 718 focused tests passed, including both public workbook sets. A separate 11 spill tests passed. The changed-file lint, all three type checks and the registry check passed. At `1528352a` all three cases in the two previously failing files passed together, including all 80 chart chains. A complete rerun remains open. No new customer package is qualified.
+
+At `c154ce95` the full run passed 7,066 of 7,067 tests in 634 files. The spreadsheet catalog exceeded its limit and the K21 rules check excluded the real Office build configuration. Both now pass focused checks. Full verification of the integrated changes is pending.
+
+The earlier full run at `8f3b81ed` passed 6,908 of 6,910 tests. Both failing server checks passed on focused rerun after the corrections. A full integrated rerun remains necessary. Earlier package and Office results are historical.
 
 At a1a92d2 the full development check passed 6,844 tests across 563 files. Later changes add formula discovery and editor coverage, reject skipped legacy cases, and trace 58 of 406 product rows to partial behavioral evidence. The [verification record](coverage/verification.md) describes what was exercised. The release decision still requires fresh results on the candidate revision.
 
@@ -56,9 +64,9 @@ The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites
 | Distribution | Eight local packages. An empty project following the guide passed 5/5 checks, including TypeScript compilation, sign-in during file opening and saving an edit. The Linux ARM64 bundle with picture support passed 70/70 checks, backup and restore 21/21, and upgrade and rollback against `dd92f9f` 116/116. The dependency inventory checked 126 libraries. |
 | Contract | The first local baseline records 13 actions, 181 edits and 188 kinds of history step. The comparison found no breaking changes or changes needing review. |
 
-The release gate associates the pending owner checks with 19 build units. The list is in `pnpm ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
+The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `pnpm ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 

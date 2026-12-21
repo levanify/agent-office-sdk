@@ -1,0 +1,11 @@
+{
+  "id": "BO-44",
+  "kind": "red",
+  "build": "6646b89a93e1846c3d9a1a828742d5aa2177f020",
+  "run": "pnpm exec vitest run packages/board/src/file/offline-base.test.ts --maxWorkers=1",
+  "fixture": "E03 keeps independent requests on the current base while dependent requests retain the earlier revision [cap:BO-44]",
+  "expected": "expected { changeId: 'q_C', base: 3, …(1) } to match object { base: 5 }",
+  "actual": "AssertionError: expected { changeId: 'q_C', base: 3, …(1) } to match object { base: 5 }",
+  "file": "packages/board/src/file/offline-base.test.ts",
+  "title": "E03 keeps independent requests on the current base while dependent requests retain the earlier revision [cap:BO-44]"
+}

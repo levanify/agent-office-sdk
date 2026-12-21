@@ -1,0 +1,11 @@
+{
+  "id": "FN-VALUETOTEXT",
+  "kind": "red",
+  "build": "14fac85a9bb25f6e53154e688a8f55e57fceded4",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/typed-text.test.ts packages/checks/src/server/render-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 renders VALUETOTEXT with general numbers and quoted string literals [cap:FN-VALUETOTEXT]",
+  "expected": "VALUETOTEXT(1,0): expected null to be '1' // Object.is equality",
+  "actual": "AssertionError: VALUETOTEXT(1,0): expected null to be '1' // Object.is equality",
+  "file": "packages/sheet/src/calculator/typed-text.test.ts",
+  "title": "N05 renders VALUETOTEXT with general numbers and quoted string literals [cap:FN-VALUETOTEXT]"
+}

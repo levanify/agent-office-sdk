@@ -1,0 +1,11 @@
+{
+  "id": "DO-03",
+  "kind": "red",
+  "build": "8e07a0e48a23f64f3b399483621a5161c5f8e5a8",
+  "run": ".local/evidence/DO-03-red.log",
+  "fixture": "W01 sets a hanging indent while clearing first-line spacing in the same request [cap:DO-03]",
+  "expected": "expected [ 50, 50, 20 ] to deeply equal [ 35, 50, 20 ]",
+  "actual": "AssertionError: expected [ 50, 50, 20 ] to deeply equal [ 35, 50, 20 ]",
+  "file": "packages/doc/src/layout/paragraph-indents.test.ts",
+  "title": "W01 sets a hanging indent while clearing first-line spacing in the same request [cap:DO-03]"
+}

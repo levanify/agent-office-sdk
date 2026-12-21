@@ -6,7 +6,7 @@ const isProblem = /^\/?((?:packages|app|plugin)\/[\w./-]+\.(?:tsx?|md)|exception
 const read = (out: string): readonly Problem[] => out.split('\n').flatMap((line) => { const [, file, says = ''] = isProblem.exec(line.trim()) ?? []; return file === undefined ? [] : [{ file, says: says.replaceAll(/\d+/g, 'n') }] })
 
 async function from(place: Place, name: string, script: string, args: readonly string[]): Promise<readonly Problem[]> {
-  const { code, out, tookTooLong } = await runClosed(place, ['node', script, ...args], { minutes: 15 }), problems = read(out)
+  const { code, out, tookTooLong } = await runClosed(place, ['bun', script, ...args], { minutes: 15 }), problems = read(out)
   return code !== 0 && problems.length === 0 ? [{ file: name, says: tookTooLong ? 'took too long' : out.trim().slice(-800).replaceAll(/\d+/g, 'n') }] : problems
 }
 export const typeProblems = (place: Place): Promise<readonly Problem[]> => from(place, 'the type check', 'packages/checks/run/types.mjs', [])

@@ -1,0 +1,14 @@
+{
+  "id": "FN-FVSCHEDULE",
+  "kind": "native",
+  "build": "deb1e4e789397335598e617a88eb268bf3548ece",
+  "run": "excel-local-synthetic",
+  "fixture": "finance",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "scope": "SDK evaluates the saved expressions, exports XLSX and checks the values again on import",
+  "provider": "Local synthetic workbooks saved by Excel",
+  "path": "docs/coverage/evidence/native/fn-fvschedule-cases.json",
+  "digest": "e45a8498f51976e73439482e153c7da3b28552ab5c42d88ecb4c1a91dd39db57"
+}

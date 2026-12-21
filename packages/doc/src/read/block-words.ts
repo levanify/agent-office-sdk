@@ -13,10 +13,10 @@ export const shorter = (text: string, most = 120): string => { const line = text
 export function textOfParagraph(doc: DocReader, p: Element, live?: LiveField): string {
   const { text, pieces } = doc.inline(p)
   if (live === undefined || !doc.holds(p).fields) return text.replaceAll('\v', '\n')
-  const whole = new Map<Element, string>()
+  const block = idOf(p), whole = new Map<Element, string>()
   for (const x of pieces) if (x.field !== undefined && x.deleted === undefined) whole.set(x.field.start, (whole.get(x.field.start) ?? '') + x.text)
   const shown = pieces.map((x, i) => {
-    const now = x.deleted !== undefined || x.field === undefined ? undefined : live(x.field, whole.get(x.field.start) ?? '')
+    const now = x.deleted !== undefined || x.field === undefined ? undefined : live(x.field, whole.get(x.field.start) ?? '', block)
     return x.deleted !== undefined ? '' : now === undefined ? x.text : x.field?.start === pieces[i - 1]?.field?.start ? '' : now
   })
   return shown.join('').replaceAll('\v', '\n')

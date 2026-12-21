@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineEdit, isRefusal } from '@office/core'
+import { defineEdit, isRefusal, refuse } from '@office/core'
 import { withSeriesAt } from '../../charts/change-series.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import { seriesNamed } from '../../charts/find-in-chart.ts'
@@ -10,13 +10,19 @@ import { asStep } from './put-chart-back.ts'
 
 export const moveSeries = defineEdit<HasCharts, WritesCharts>()({
   ...asStep, name: 'moveSeries', refuses: chartReasons, says: 'Puts a series at another position. In a chart of columns and lines, among those of its own kind. A pie shows the first',
-  input: z.strictObject({ chart: ChartAt, series: SeriesRef, to: z.int().min(1).max(255).describe('1 for the first') }),
+  input: z.strictObject({ chart: ChartAt, series: SeriesRef, to: z.union([z.int().min(1).max(255), z.literal('reverse')]).describe('1 for the first. Use reverse with series all to reverse stacked area layers') }),
   resolve: (file, input) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
-    const chart = dataOf(found), series = seriesNamed(chart, input.series)
+    const chart = dataOf(found)
+    if (input.to === 'reverse') {
+      if (input.series !== 'all') return refuse('invalid', 'Use series all to reverse every layer')
+      const next = withSeriesAt(chart, 'reverse', found.source)
+      return isRefusal(next) ? next : chartStep(found, next)
+    }
+    const series = seriesNamed(chart, input.series)
     if (isRefusal(series)) return series
-    const next = withSeriesAt(chart, series.number, input.to, found.source)
+    const next = withSeriesAt(chart, { number: series.number, to: input.to }, found.source)
     return isRefusal(next) ? next : chartStep(found, next)
   },
   example: { chart: 'Slide 1/Chart 1', series: 'Services', to: 1 },

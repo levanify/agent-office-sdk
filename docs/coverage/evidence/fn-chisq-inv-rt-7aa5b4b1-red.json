@@ -1,0 +1,11 @@
+{
+  "id": "FN-CHISQ_INV_RT",
+  "kind": "red",
+  "build": "7aa5b4b10c3ee74a313b9e8865b94e5a5bf9650c",
+  "run": "python3 -I ../agent-office-sdk/.local/coordination/slot.py node .local/run.mjs exec vitest run packages/sheet/src/calculator/gamma-quantiles.test.ts packages/checks/src/server/quantile-round-trip.test.ts --maxWorkers=1",
+  "fixture": "N05 compares CHISQ.INV.RT with independent inverse probability references [cap:FN-CHISQ_INV_RT]",
+  "expected": "CHISQ.INV.RT(1e-05,2): expected null to be type of 'number'",
+  "actual": "AssertionError: CHISQ.INV.RT(1e-05,2): expected null to be type of 'number'",
+  "file": "packages/sheet/src/calculator/gamma-quantiles.test.ts",
+  "title": "N05 compares CHISQ.INV.RT with independent inverse probability references [cap:FN-CHISQ_INV_RT]"
+}

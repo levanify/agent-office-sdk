@@ -2,7 +2,7 @@ import { caretAt, placeAt, selectionFrames, type Frame } from '@office/draw'
 import type { BlockId } from '../model/ids.ts'
 import { BlocksOnPages } from './blocks-on-pages.ts'
 import { textLayout, textsIn, type SeatedText } from './draw-strips.ts'
-import type { LayoutMemory, PageParts } from './layout-work.ts'
+import type { LayoutMemory, PageParts, Whereabouts } from './layout-work.ts'
 import type { LaidPage } from './paginate.ts'
 import { docOffset, drawnOffset } from './shown-paragraph.ts'
 import type { PlacedStrip } from './strips.ts'
@@ -54,6 +54,7 @@ export class TextPlaces {
     const { strip, block } = line, { at } = placeAt(textLayout(strip, line.x, line.y), x, y), range = strip.laid.lines[strip.line], offset = docOffset(strip.text.segments, at)
     return range !== undefined && at === range.to && at > range.from && strip.line < strip.laid.lines.length - 1 ? { block, offset, endOfLine: true } : { block, offset }
   }
+  readonly countersAt = (block: BlockId): Whereabouts | undefined => this.#blocks.where(block)
   readonly pageOf = (block: BlockId): number | undefined => this.#pagesOf(block, undefined)[0]
   readonly linesOn = (page: number): readonly PageLine[] => this.#on(page).filter((l) => !l.repeated).map((l) => this.#said(l))
   readonly lineOf = (place: BlockPlace, page?: number): PageLine | undefined => { const found = this.#line(place, page); return found === undefined ? undefined : this.#said(found.line) }

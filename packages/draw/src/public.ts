@@ -1,3 +1,4 @@
+export { timeline, Timeline } from './charts/timeline.ts'
 export { distributionOf, validBins, type Distribution, type SampleOptions } from './charts/distribution.ts'
 export { mekko, type Mekko } from './charts/mekko.ts'
 export * from './model/margin.ts'

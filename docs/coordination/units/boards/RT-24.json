@@ -1,0 +1,328 @@
+{
+  "id": "RT-24",
+  "stage": "partial",
+  "specification": "docs/coordination/units/boards/RT-24.md",
+  "sources": [
+    {
+      "path": "packages/table/src/edits/forms/create-form.ts",
+      "digest": "780c14f4cbb6073bd9c8b42148f12d669ceb58185855f919b39776682115cc99"
+    },
+    {
+      "path": "packages/table/src/edits/forms/revise-form.ts",
+      "digest": "be2510b7d13a91bde4cfa35adcfd7912c6446115381deff4a8b378a7ef04392d"
+    },
+    {
+      "path": "packages/table/src/edits/forms/submit-form.ts",
+      "digest": "e895ee27a5caf5419ce432608ea7c0812ad363580dc6d01d0f78a321c9625e37"
+    },
+    {
+      "path": "packages/table/src/edits/margin/add-comment.ts",
+      "digest": "fccf80261aba704a51712c06f24da1d78865e29da2ab8840e8a66ee4db13760f"
+    },
+    {
+      "path": "packages/table/src/edits/records/add-record.ts",
+      "digest": "44ba262035c4dd0c5828229b06c7520d0f71de6a36937b2890ff8d3ab2cf9b6a"
+    },
+    {
+      "path": "packages/table/src/edits/records/collapse-record.ts",
+      "digest": "f065b6c81c5e74e2680cf857789e91f3d1dc8a642c600107e6745f1f31675ed3"
+    },
+    {
+      "path": "packages/table/src/edits/records/create-table.ts",
+      "digest": "8fc31161519a1ece81d7030b87c4f4be0cf1b79492b2c7de52362eba3da0eb67"
+    },
+    {
+      "path": "packages/table/src/edits/records/delete-record.ts",
+      "digest": "ea631d27ad341924b98e3878d08ec5b8290a43ded19b91d309ff65af35452941"
+    },
+    {
+      "path": "packages/table/src/edits/records/move-record.ts",
+      "digest": "337247ddcb6ee2e9e97207f8c52e229b88949db2c615adabdc3e693e27b8baf0"
+    },
+    {
+      "path": "packages/table/src/edits/records/rename-option.ts",
+      "digest": "eb5276c3466d38c85b604e6ba0a763a3bb2556176c238942883013409181ed5a"
+    },
+    {
+      "path": "packages/table/src/edits/records/set-field.ts",
+      "digest": "ccc1319f48badf9dd3a156aa428ea5a1baeb56a9d08469bc772bf0173d92cec3"
+    },
+    {
+      "path": "packages/table/src/edits/relations/create-relation.ts",
+      "digest": "438cc46697fdcc8da037c887ca760094c39e83acaca3eaa002ff331012ca96e7"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-calculations.ts",
+      "digest": "1f5e6f6eb6bb90ebda33bd9275fb6a6e14f6d0b80389ef28327c8cec92caded2"
+    },
+    {
+      "path": "packages/table/src/edits/relations/set-links.ts",
+      "digest": "ffce41e14853188a3b98fe53a77e1fc294c4a627181fc98bbe5084100dd5bf92"
+    },
+    {
+      "path": "packages/table/src/edits/sync/sync-record.ts",
+      "digest": "ef690d505e944d1d07d766596e76ed486c583099ac29eff379c689b6dc2d2bc8"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-calculations.ts",
+      "digest": "8af2da424912ed9c57538e50b9f7aa62a132b56bca27a2628ba92aa38fa9ed35"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-links.ts",
+      "digest": "4264002512246f0631881e163dcf443f581a694d203e48ca12a3a1c052895107"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-outline.ts",
+      "digest": "eb31c993e254e3b38af0bdf1dc5a85b1b8f8dcbc5e2086a0a02d6658238da20b"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-record.ts",
+      "digest": "b54f42c7d9bccd929d75a4cb5e0f98d948ac85fa1ae4bc0c7522bc74ca97c1e6"
+    },
+    {
+      "path": "packages/table/src/edits/undo/restore-sync.ts",
+      "digest": "72a21a1f100fdf25750637507483a57737be21ea24250b58a2b282dda105e295"
+    },
+    {
+      "path": "packages/table/src/file/app.ts",
+      "digest": "3885f7e38a8e42ae239e3ffd3a0b2af25111230feed0250b183b4cd7b7e01471"
+    },
+    {
+      "path": "packages/table/src/file/csv.ts",
+      "digest": "01e03b4aa201ba0d8ce4c6173839e3092a4c5fc6a374adf4c819dd1500558ce4"
+    },
+    {
+      "path": "packages/table/src/file/grid.ts",
+      "digest": "e17c1edfed758a00744666fd17bd3952cd53d5845d68242449ef085864948b0c"
+    },
+    {
+      "path": "packages/table/src/file/history.ts",
+      "digest": "3b9cfeec9d9bbdda1eddde67310e6635c36509159be391e2bd57bf13505dd971"
+    },
+    {
+      "path": "packages/table/src/file/recurrence.ts",
+      "digest": "6f398de630ad1e8c8b3e383b18f5bba4170bc6863f3e56b33542993bc92f2a62"
+    },
+    {
+      "path": "packages/table/src/file/snapshot.ts",
+      "digest": "798ee3d9d46d406c497f5fc33532e536f992170195bed62a6449cb1f4de38cab"
+    },
+    {
+      "path": "packages/table/src/file/workflow.ts",
+      "digest": "22e1181886c235b5649895e3ef6e2a5942563b52ce32c4b5d7f319eca8621be2"
+    },
+    {
+      "path": "packages/table/src/file/xlsx.ts",
+      "digest": "e344424485e6a20bf96244116f32c76ef0f4e6b7bced686093ba3a424dde514e"
+    },
+    {
+      "path": "packages/table/src/model/calculations.ts",
+      "digest": "a9534d65f0454754b0ec5b47a1f7abc36742e542cd50e6b61d1de262df3d4338"
+    },
+    {
+      "path": "packages/table/src/model/contact.ts",
+      "digest": "6e0be8af0ec8840c883dba91071421621a9a025a2ed353770cce0591ddf2834c"
+    },
+    {
+      "path": "packages/table/src/model/form.ts",
+      "digest": "18f5d02b8e2a2342f81fdb68c03fe716745660b777a8d765b51d040a4d7a7c4b"
+    },
+    {
+      "path": "packages/table/src/model/intervals.ts",
+      "digest": "4c7e817fb80d60f40df96f73389d948590939c5d44ddaf92e404db2f6aa851c9"
+    },
+    {
+      "path": "packages/table/src/model/link-change.ts",
+      "digest": "b9255f2ba6a51bf36d288d2863d24e396c49e24c99acc7bb2fd7d60fb1a24af8"
+    },
+    {
+      "path": "packages/table/src/model/outline.ts",
+      "digest": "45f7645f3ad1e89c296855f01c12c49562eb09d27c63ea355c7179b562b0c6d4"
+    },
+    {
+      "path": "packages/table/src/model/record-change.ts",
+      "digest": "f2b10983c7a27a637dfc18997f2321bd8e02debbb4a6b942c23b89f7a93f6dfc"
+    },
+    {
+      "path": "packages/table/src/model/records.ts",
+      "digest": "243ebc6e1dd0c092372eb149448c55b56e7d250a273f7e57b9cefb75859f30e8"
+    },
+    {
+      "path": "packages/table/src/model/reference.ts",
+      "digest": "ebb7e5635d7510289acd4b8630e83a6ad2ea3db0e6ec2d2c0997c8dacbeaac4c"
+    },
+    {
+      "path": "packages/table/src/model/relation.ts",
+      "digest": "8035dc5e478f827814aab58bd72d19dbc25894c0276dccf6c0f68ee0e5e5d394"
+    },
+    {
+      "path": "packages/table/src/model/scalar.ts",
+      "digest": "26211e4fa552ea1253feb1ba62d6e6ec1afb73f26bac5772a9280962efb82277"
+    },
+    {
+      "path": "packages/table/src/model/sync.ts",
+      "digest": "92709f7ea3ac0d6dc9e9da1072cb7dac902aef3d2860a9c01ca08cc02ea18ab6"
+    },
+    {
+      "path": "packages/table/src/model/workflow.ts",
+      "digest": "d8765bb2bd5936f047fe47243ba3e41cf94338aed3cdaa966fd036ed546613af"
+    },
+    {
+      "path": "packages/table/src/public.ts",
+      "digest": "8e627e786c450fcccd7421aae2feb945836c17433064d01fbd70209f08246583"
+    },
+    {
+      "path": "packages/table/src/read/access.ts",
+      "digest": "1363f6b406e6115ec2bc78f0fe405e52cf7c61fe8f8f324d253fa5249f402ae7"
+    },
+    {
+      "path": "packages/table/src/read/app.ts",
+      "digest": "8f03fe68bcf1dc56458327a33f393a655ad470d43918628793ba242436dceae7"
+    },
+    {
+      "path": "packages/table/src/read/audit-fields.ts",
+      "digest": "bc3e2be9db6123ae85af94c1e97674e67e4d076c81839244461ba3bb7874f7e7"
+    },
+    {
+      "path": "packages/table/src/read/calculations.ts",
+      "digest": "80a61a0e4ba42158daee40bca2f163198b3a210a27d872ddb3bab34f71bae9ed"
+    },
+    {
+      "path": "packages/table/src/read/cards.ts",
+      "digest": "3120aaee710d67956ffc03c2f12432297834a95665e9139d5e9da4c47238645d"
+    },
+    {
+      "path": "packages/table/src/read/dashboard.ts",
+      "digest": "bd71286d504c4cf9a59795da828f553d7db307a538218ca6f27534e714072399"
+    },
+    {
+      "path": "packages/table/src/read/delivery.ts",
+      "digest": "d3c41bdd02851f4fb0882b51d94587d08355c5d26cf95036a9cc1397b331073e"
+    },
+    {
+      "path": "packages/table/src/read/grid.ts",
+      "digest": "95c1cc94c941f321ae6b2b85b72b157d04fc0e37308a45d3c03cac53b17ccfa2"
+    },
+    {
+      "path": "packages/table/src/read/intake.ts",
+      "digest": "0591ac272f4be3d886212b53786b15437a697f92586874a0cae3402fe8ba9505"
+    },
+    {
+      "path": "packages/table/src/read/kanban.ts",
+      "digest": "206d8f9d62d14fc4dcc6772a1003713847e6af2c1bd24f9ff62a397229e445d2"
+    },
+    {
+      "path": "packages/table/src/read/publication.ts",
+      "digest": "87ec742584de04f5fbf2732afe91245fb70eafd3e8e7f2dd7baeab4d129852a8"
+    },
+    {
+      "path": "packages/table/src/read/query.ts",
+      "digest": "8b21fb8c6bf64123ddd0e88f05d298f29abdc28d462284ce02a344b14f5332d9"
+    },
+    {
+      "path": "packages/table/src/read/related.ts",
+      "digest": "ed508614158d62d82a53818b55006a17e1d894a29233d14db358ceb9f581dc98"
+    },
+    {
+      "path": "packages/table/src/read/resources.ts",
+      "digest": "727cd7b6ec16b54ecdf7ce399cae05afefbafcc90471142422300d229810aa6b"
+    },
+    {
+      "path": "packages/table/src/read/schedule.ts",
+      "digest": "3dbfe4f6c2f549817460b033b81a8c3f6b640cc161a46c1e57514bc25572efb1"
+    },
+    {
+      "path": "packages/table/src/read/sync.ts",
+      "digest": "fbb28b490d9a01c3caca56e9114733382244af66ced713f31e4d39ad0633a308"
+    },
+    {
+      "path": "packages/table/src/read/transform.ts",
+      "digest": "366b098c3bd97b638156d11f400f10af5942585f2b3a131531f10094b09616fb"
+    },
+    {
+      "path": "packages/table/src/read/view-host.ts",
+      "digest": "bb9890fe957d5b8669b9bb4385f8267b1731b63f9a521532032246adb80b8410"
+    },
+    {
+      "path": "packages/table/src/read/workflow.ts",
+      "digest": "761d792a5a9969d582dd50bd7619b5af677c53d56445cac74bddf7b781913850"
+    }
+  ],
+  "tests": [
+    {
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A01 clips overlapping tasks, resizes record dates and restores the timeline [cap:RT-24] [cap:RT-27]",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d",
+      "covers": [
+        "behavior",
+        "undo",
+        "redo"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A06 rechecks visibility and field writes before applying schedule changes [cap:RT-25] [cap:RT-26] [cap:RT-24]",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d",
+      "covers": [
+        "behavior",
+        "permissions"
+      ]
+    },
+    {
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A09 refuses cycle, invalid interval and oversized timezone offset before editing [cap:RT-21] [cap:RT-24] [cap:RT-25]",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d",
+      "covers": [
+        "invalid",
+        "boundary"
+      ]
+    }
+  ],
+  "redCommit": "344503b63e6cef525758d5000ad2191254e6c2bd",
+  "assertion": "AssertionError: expected undefined to be type of 'function'",
+  "results": {
+    "build": "4f4b9c973582a58992e876d16c64b160256e1c4f",
+    "passed": 3,
+    "failed": 0,
+    "types": "focused strict",
+    "pending": [
+      "pnpm check",
+      "native Office where applicable",
+      "large benchmarks"
+    ],
+    "structural": "passed focused package lint",
+    "oxlint": "passed type-aware"
+  },
+  "artifactEvidence": "Three overlapping tasks over leap day. Verified clipped lanes, duration-preserving civil dates, successor reflow against fixed baseline, access revocation, stale preview, undo and reopen.",
+  "limitations": "Host supplies the UTC offset at each instant. Inclusive all-day dates and finish-to-start lag only. Dependencies and baselines are local to one authorized view. No wire, browser, native or large-scale results.",
+  "dependencies": [
+    "Main to verify table lockfile and aggregate partial evidence",
+    "Platform to connect authorized K2 providers, HTTP, MCP, discovery",
+    "Neutral sheet and chart projections for interop",
+    "Main to register @office/draw workspace:* in table lockfile importer"
+  ],
+  "next": "Integrate the shared timeline renderer, host timezone provider and persistent plan registry.",
+  "red": [
+    {
+      "commit": "344503b63e6cef525758d5000ad2191254e6c2bd",
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A01 clips overlapping tasks, resizes record dates and restores the timeline [cap:RT-24] [cap:RT-27]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d"
+    },
+    {
+      "commit": "344503b63e6cef525758d5000ad2191254e6c2bd",
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A06 rechecks visibility and field writes before applying schedule changes [cap:RT-25] [cap:RT-26] [cap:RT-24]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d"
+    },
+    {
+      "commit": "344503b63e6cef525758d5000ad2191254e6c2bd",
+      "file": "packages/table/src/read/schedule.test.ts",
+      "title": "A09 refuses cycle, invalid interval and oversized timezone offset before editing [cap:RT-21] [cap:RT-24] [cap:RT-25]",
+      "assertion": "AssertionError: expected undefined to be type of 'function'",
+      "digest": "c604947bc8aafb0529fe9bf2a98fc22491e1c9e41722eab0f472a74706b1381d"
+    }
+  ]
+}

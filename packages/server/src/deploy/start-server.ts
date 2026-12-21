@@ -32,8 +32,8 @@ export interface Started { readonly office: Office; readonly address: string; re
 
 export const lineFor = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}${error.cause === undefined ? '' : `\nCaused by: ${lineFor(error.cause)}`}` : String(error))
 const toTheLog = (error: unknown): void => { process.stderr.write(`${lineFor(error)}\n`) }
-export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes'> = {}): WorkerPool =>
-  new WorkerPool({ ...limits, entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
+export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets'> = {}): WorkerPool =>
+  new WorkerPool({ ...limits, ...(process.env['OFFICE_ISOLATED_WORKERS'] === undefined ? {} : { sockets: ['/workers/first/work', '/workers/second/work'] }), entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
 
 const reasons: ReadonlyMap<string, string> = new Map([
   ['ECONNREFUSED', 'The database does not answer. Check its address, and that it is running'], ['ENOTFOUND', 'There is no computer with the name in the address of the database'], ['ETIMEDOUT', 'The database does not answer. Check its address, and the firewall in between'],
