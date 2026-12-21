@@ -50,7 +50,7 @@ import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
 import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
 import { restoreConnector } from './edits/undo/restore-connector.ts'
-import { addFrame } from './edits/frames/add-frame.ts'
+import { addFrame, ordinaryFrame } from './edits/frames/add-frame.ts'
 import { lockFrame } from './edits/frames/lock-frame.ts'
 import { moveFrame } from './edits/frames/move-frame.ts'
 import { renameFrame } from './edits/frames/rename-frame.ts'
@@ -150,12 +150,9 @@ export const frameEngine = defineType<BoardReader, Board>()({
     const state = board.open(bytes)
     if (state.edges.size > 0 || state.margin.comments.length > 0)
       throw new Error('A frame-only board cannot contain connectors or discussions')
-    for (const { id, parent, x, y, width, height, label, clip, locked, ...extra } of state.frames.values()) {
-      if (Object.keys(extra).length > 0) throw new Error('A frame-only board cannot contain extended objects')
+    for (const item of state.frames.values()) {
+      if (!ordinaryFrame(item)) throw new Error('A frame-only board cannot contain extended objects')
     }
     return state
   },
 })
-export function frameSnapshot(state: BoardReader, title = state.title) {
-  return saveBoard(new Board(title, Array.from(state.frames.values())))
-}

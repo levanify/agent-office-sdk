@@ -1,5 +1,6 @@
-import { frameEngine, frameSnapshot, scene, type BoardReader } from '@office/board'
-import { placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { frameEngine, scene, type BoardReader } from '@office/board'
+import { atLeast, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
@@ -13,7 +14,18 @@ function objects(board: BoardReader) {
   }))
 }
 type FrameObject = ReturnType<typeof objects>[number]
-const mark = (item: FrameObject) => JSON.stringify([item.text, item.frame]).replaceAll('|', '\\u007c')
+const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
+function frameSnapshot(state: BoardReader, title = state.title) {
+  return frameEngine.save({
+    title,
+    frames: state.frames,
+    edges: state.edges,
+    children: state.children,
+    margin: state.margin,
+    anchorFor: state.anchorFor,
+    addressOf: state.addressOf,
+  })
+}
 function indexed(board: BoardReader) {
   return new Map<string, FrameObject>(objects(board).map((item) => [item.id, item]))
 }
@@ -53,8 +65,8 @@ function differences(before: BoardReader, after: BoardReader) {
   return [...new Set([...left.keys(), ...right.keys()])].flatMap((place) => {
     const a = left.get(place),
       b = right.get(place),
-      textBefore = a === undefined ? undefined : mark(a),
-      textAfter = b === undefined ? undefined : mark(b)
+      textBefore = a === undefined ? undefined : JSON.stringify([a.text, a.frame]),
+      textAfter = b === undefined ? undefined : JSON.stringify([b.text, b.frame])
     return textBefore === textAfter
       ? []
       : [
@@ -113,6 +125,6 @@ export function boardFrames(): Served<'board'> {
     copy: (board, of) => frameSnapshot(board, of.title),
     guarded: () => [],
     withoutNumbers: () => [],
-    changeFor: (recorded) => recorded,
+    changeFor: (recorded, role) => (atLeast(role, 'editor') ? recorded : 'open it again'),
   })
 }
