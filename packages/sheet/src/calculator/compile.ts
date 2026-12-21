@@ -26,15 +26,19 @@ interface Scope {
 export const compile = (tree: Tree, arrays: boolean, place: Workplace): Run =>
   new Compiler(place).run(tree, { arrays, words: [], last: true })
 
-function holdsList(tree: Tree): boolean {
+function holdsList(tree: Tree, computed = true): boolean {
   if (tree.kind === 'array') return true
   if (tree.kind === 'group' || tree.kind === 'minus' || tree.kind === 'plus' || tree.kind === 'percent')
-    return holdsList(tree.of)
-  if (tree.kind === 'operation') return holdsList(tree.first) || tree.rest.some((r) => holdsList(r.right))
+    return holdsList(tree.of, computed)
+  if (tree.kind === 'operation')
+    return holdsList(tree.first, computed) || tree.rest.some((r) => holdsList(r.right, computed))
   if (tree.kind !== 'call') return false
   const f = functionNamed(tree.name)
   if (f === undefined || !fitsCount(f, tree.inputs.length)) return false
-  return f.gives === 'block' || tree.inputs.some((input, i) => takesOne(f, i) && holdsList(input))
+  return (
+    (computed && f.gives === 'block') ||
+    tree.inputs.some((input, i) => takesOne(f, i) && holdsList(input, computed && f.gives !== 'range'))
+  )
 }
 
 class Compiler {
@@ -131,23 +135,29 @@ class Compiler {
   }
   #operation(firstTree: Tree, rest: NonEmpty<Operand>, scope: Scope): Run {
     const inner = { ...scope, last: false },
-      first = this.run(firstTree, inner),
       place = this.#place
-    let lists = scope.arrays || holdsList(firstTree)
-    const steps = rest.map(({ by, right }, i) => {
-      lists ||= holdsList(right)
-      return { run: this.run(right, inner), work: workFor(by, scope.last && i === rest.length - 1, place), lists }
-    })
-    const taken = (value: Value): Value => (scope.arrays || value instanceof Block ? value : place.one(value))
+    const operand = (tree: Tree): Run => {
+      const run = this.run(tree, inner)
+      if (scope.arrays) return run
+      const list = holdsList(tree)
+      return (frame) => {
+        const value = run(frame)
+        return list && value instanceof Block ? value : place.one(value)
+      }
+    }
+    const first = operand(firstTree)
+    const steps = rest.map(({ by, right }, i) => ({
+      run: operand(right),
+      work: workFor(by, scope.last && i === rest.length - 1, place),
+    }))
     return (frame) => {
       let so: Value = first(frame)
-      for (const { run, work, lists: many } of steps) {
-        const a = many ? taken(so) : place.one(so),
-          b = many ? taken(run(frame)) : place.one(run(frame))
+      for (const { run, work } of steps) {
+        const right = run(frame)
         so =
-          isMany(a) || isMany(b)
-            ? spread(place, blockOf(place, a), blockOf(place, b), work)
-            : work(place.one(a), place.one(b))
+          isMany(so) || isMany(right)
+            ? spread(place, blockOf(place, so), blockOf(place, right), work)
+            : work(place.one(so), place.one(right))
       }
       return so
     }
@@ -176,7 +186,7 @@ class Compiler {
       return callOf(
         f,
         trees.map((t, i) => this.run(t, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope)),
-        scope.arrays ? 'every' : trees.some(holdsList) ? 'lists' : 'none',
+        scope.arrays ? 'every' : trees.some((tree) => holdsList(tree)) ? 'lists' : 'none',
         place,
       )
     }
