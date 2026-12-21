@@ -67,3 +67,9 @@ frames. Measure a last-frame object read at 50, 500 and 5,000 roots.
 Use the same public operations and fixture for both runs. Record 100
 samples per size after ten warm-up reads. Keep the result diagnostic.
 No Board performance budget has been approved for release.
+
+## F06 Office page comparisons
+
+Page comparisons use the same Office provider type as the package
+preservation checks. Retain both spreadsheet and deck fixtures and
+every existing comparison against LibreOffice.
