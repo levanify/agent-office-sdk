@@ -1,0 +1,11 @@
+{
+  "id": "GATE-527",
+  "kind": "red",
+  "build": "2d6f6d57a12f4ca26e563649601211ac436c89a0",
+  "run": "bun run test packages/checks/src/contracts/react-consumers.test.ts",
+  "fixture": "2026-12-19 protected Office and useOffice consumer declarations",
+  "expected": "expect(received).toEqual(expected)",
+  "actual": "AssertionError: expect(received).toEqual(expected)",
+  "file": "packages/checks/src/contracts/react-consumers.test.ts",
+  "title": "C01 C09 keeps React Office and useOffice compatible with published consumers [cap:GATE-527]"
+}
