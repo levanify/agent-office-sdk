@@ -72,7 +72,40 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ['T10', 'Verify guide-only onboarding from an empty project with independent sign-in'],
   ['T11', 'Reject expired, revoked and wrong-audience chat app authorizations'],
   ['T12', 'Account for every editor operation and exclude person-only settings'],
-  ['T13', 'Compare SDK, MCP and HTTP through refusals, conflicts, retries and large replies'],
+  [
+    'T13',
+    [
+      {
+        file: 'packages/core/src/define/action-client.test.ts',
+        title: 'T13 keeps a prepared edit unchanged across ambiguous retries [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/core/src/define/action-client.test.ts',
+        title: 'T13 validates both directions without dispatching unknown fields [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/core/src/define/action-client.test.ts',
+        title: 'T13 preserves transport failures and rejects non-JSON edit data before a call [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/server/typed-actions.test.ts',
+        title: 'T13 restores one acknowledged revision after a lost typed reply and a concurrent edit [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/core/src/define/action-data.test.ts',
+        title: 'T13 refuses circular or over-deep data before dispatch and accepts shared values [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/server/typed-pages.test.ts',
+        title:
+          'T13 pages an oversized reply across typed transports and rejects stale or foreign cursors [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/server/installed-actions.test.ts',
+        title: 'T13 retries through the public entry point of an offline SDK installation [cap:WORK-K1]',
+      },
+    ],
+  ],
   ['U02', 'Open chat links with hidden, deleted, inaccessible and changed targets'],
   ['V02', 'Compare local, hosted and self-hosted behavior with independent backing services'],
 ])
