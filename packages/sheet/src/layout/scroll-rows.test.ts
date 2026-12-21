@@ -4,12 +4,13 @@ import { loadFonts } from '@office/draw'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { columnKey, rowKey, type RowKey } from '../model/ids.ts'
+import { FormatRule } from '../model/sheet-parts.ts'
 import { CellStyle, plainStyle } from '../model/style.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { SheetMetrics } from './sheet-metrics.ts'
 import { viewInstructions } from './view.ts'
 
-it('R03 moving one row reads only exposed rows and pane boundaries while matching a fresh view [cap:GATE-530]', async () => {
+it('R03 scrolling limits whole row reads and follows edits to values and conditional formats [cap:GATE-530]', async () => {
   const fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
   const book = writtenWorkbook({ sheets: { One: { A1: 'Pinned', B4: 'Wide label across three columns', E5: 8 } } })
   const [sheet] = book.sheets
@@ -35,7 +36,15 @@ it('R03 moving one row reads only exposed rows and pane boundaries while matchin
   for (let r = 2; r <= 12; r++) write(r, r)
   const read = new Set<RowKey>()
   const reader: SheetReader = {
-    ...sheet,
+    id: sheet.id,
+    rows: sheet.rows,
+    columns: sheet.columns,
+    rowSizes: sheet.rowSizes,
+    columnSizes: sheet.columnSizes,
+    part: sheet.part,
+    cell: sheet.cell,
+    rowsTouched: sheet.rowsTouched,
+    columnsTouched: sheet.columnsTouched,
     name: sheet.name,
     visibility: sheet.visibility,
     get parts() {
@@ -66,8 +75,32 @@ it('R03 moving one row reads only exposed rows and pane boundaries while matchin
   verify(step / 2)
   verify(step, metrics.columns.size(2))
   verify(0)
+  const colourRange = book.find('E2:E12')?.area
+  if (colourRange === undefined) throw new Error('Missing colour range')
+  book.putPart(sheet.id, 'formatRules', [
+    FormatRule.parse({
+      id: 'e_1',
+      kind: 'colorScale',
+      priority: 1,
+      stop: false,
+      formulas: [],
+      areas: [colourRange],
+      stops: [
+        { at: 'min', colour: { rgb: '#000000' } },
+        { at: 'max', colour: { rgb: '#FFFFFF' } },
+      ],
+    }),
+  ])
+  metrics.changed()
+  verify(0)
+  write(12, 1000)
+  metrics.changed('cells')
+  verify(0)
   write(5, 900)
   metrics.changed('cells')
+  verify(0)
+  book.putPart(sheet.id, 'formatRules', [])
+  metrics.changed()
   verify(0)
   book.putRowSize(sheet.id, rowKey(3), {
     size: undefined,
