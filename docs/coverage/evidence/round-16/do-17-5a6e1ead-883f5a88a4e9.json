@@ -1,0 +1,11 @@
+{
+  "id": "DO-17",
+  "kind": "red",
+  "build": "5a6e1ead423a89359ab25c3e6e66040bdc7823af",
+  "file": "packages/doc/src/layout/print-area.test.ts",
+  "title": "W05 changes paper orientation and returns to the exact fixed print width through DOCX reopen [cap:DO-17]",
+  "actual": "AssertionError: expected [ [ 54, 240 ], [ 318, 240 ] ] to deeply equal [ [ 54, 180 ], [ 258, 300 ] ]",
+  "expected": "expected [ [ 54, 240 ], [ 318, 240 ] ] to deeply equal [ [ 54, 180 ], [ 258, 300 ] ]",
+  "fixture": "W05 changes paper orientation and returns to the exact fixed print width through DOCX reopen [cap:DO-17]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-17.json#/originalFailures/1"
+}

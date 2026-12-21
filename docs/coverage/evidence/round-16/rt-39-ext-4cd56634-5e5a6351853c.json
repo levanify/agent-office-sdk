@@ -1,0 +1,11 @@
+{
+  "id": "RT-39-EXT",
+  "kind": "red",
+  "build": "4cd5663410feebdf74c0473952ee5037229e9c75",
+  "file": "packages/table/src/read/grid.test.ts",
+  "title": "A06 revokes a live grid and refuses hidden detail fields [cap:RT-39-EXT] [cap:RT-19]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 revokes a live grid and refuses hidden detail fields [cap:RT-39-EXT] [cap:RT-19]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-39-EXT.json#/red/1"
+}

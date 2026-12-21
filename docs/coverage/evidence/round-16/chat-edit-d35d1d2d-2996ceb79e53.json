@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-EDIT",
+  "kind": "red",
+  "build": "d35d1d2ddf6127effa884dc0393881d85f431cb7",
+  "file": "packages/checks/src/beside-chat/selection-save.test.ts",
+  "title": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+  "actual": "AssertionError: expected [ [ 99, 35 ] ] to deeply equal [ [ 17, 35 ] ]",
+  "expected": "expected [ [ 99, 35 ] ] to deeply equal [ [ 17, 35 ] ]",
+  "fixture": "T03 rejects a selection proposal when another cell changes just before HTTP save [cap:CHAT-EDIT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/CHAT-EDIT.json#/additionalFailures/2"
+}

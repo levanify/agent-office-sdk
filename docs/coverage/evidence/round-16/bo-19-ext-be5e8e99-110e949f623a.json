@@ -1,0 +1,11 @@
+{
+  "id": "BO-19-EXT",
+  "kind": "red",
+  "build": "be5e8e9963978458f596e115b5a689d1382e9c94",
+  "file": "packages/board/src/read/calendar.test.ts",
+  "title": "F03 rejects invalid calendar dates, duplicate tasks, dependency cycles and substituted links [cap:BO-19-EXT]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "F03 rejects invalid calendar dates, duplicate tasks, dependency cycles and substituted links [cap:BO-19-EXT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-19-EXT.json#/red/2"
+}

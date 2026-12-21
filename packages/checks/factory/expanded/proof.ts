@@ -82,11 +82,17 @@ async function collect(repository: string, claim: Claim, retained: readonly stri
 }
 
 interface Coverage { readonly id: string; readonly file: string; readonly title: string; readonly covers: readonly string[] }
-export function lostCoverage(history: readonly Coverage[], claims: readonly Claim[]): readonly string[] {
-  const byId = new Map(claims.map((one) => [one.id, one.tests]))
-  return history.flatMap(({ id, file, title, covers }) => {
-    const current = byId.get(id)?.find((one) => one.file === file && one.title === title)
+const retainedFailure = z.strictObject({ id: words, path: location, digest })
+export const retainedFailures = z.array(retainedFailure)
+export function lostCoverage(history: readonly Coverage[], claims: readonly Claim[], retained: readonly z.infer<typeof retainedFailure>[] = []): readonly string[] {
+  const byId = new Map(claims.map((one) => [one.id, one]))
+  const errors = retained.flatMap(({ id, path, digest: hash }) => {
+    const kept = byId.get(id)?.receipts.some(({ kind, report }) => kind === 'red' && report.path === path && report.digest === hash)
+    return kept === true ? [] : [id + ' restore prior red evidence ' + path]
+  })
+  return errors.concat(history.flatMap(({ id, file, title, covers }) => {
+    const current = byId.get(id)?.tests.find((one) => one.file === file && one.title === title)
     const retained = new Set<string>(current?.covers)
     return covers.filter((name) => !retained.has(name)).map((name) => id + ' lost ' + name + ' in ' + file + ' ' + title)
-  })
+  }))
 }

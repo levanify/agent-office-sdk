@@ -1,0 +1,11 @@
+{
+  "id": "RT-20",
+  "kind": "red",
+  "build": "3c9b244a52e0723fbe362f238f6879ac666b4abb",
+  "file": "packages/table/src/read/kanban.test.ts",
+  "title": "E03 rejects a stale drop after a concurrent rename and ignores a repeated position [cap:RT-20]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "E03 rejects a stale drop after a concurrent rename and ignores a repeated position [cap:RT-20]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-20.json#/red/1"
+}

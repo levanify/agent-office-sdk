@@ -1,0 +1,11 @@
+{
+  "id": "RT-26",
+  "kind": "red",
+  "build": "344503b63e6cef525758d5000ad2191254e6c2bd",
+  "file": "packages/table/src/read/schedule.test.ts",
+  "title": "A06 rechecks visibility and field writes before applying schedule changes [cap:RT-25] [cap:RT-26] [cap:RT-24]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 rechecks visibility and field writes before applying schedule changes [cap:RT-25] [cap:RT-26] [cap:RT-24]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-26.json#/red/1"
+}

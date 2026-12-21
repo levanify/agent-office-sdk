@@ -1,0 +1,11 @@
+{
+  "id": "BO-12",
+  "kind": "red",
+  "build": "2fd36a3e74a5d49e54f697bf905f4e7a60306b09",
+  "file": "packages/board/src/layout/connector.test.ts",
+  "title": "A02 reconnects a saved edge and rejects dangling snapshot references [cap:BO-12] [cap:BO-43]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A02 reconnects a saved edge and rejects dangling snapshot references [cap:BO-12] [cap:BO-43]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-12.json#/red/1"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-16-EXT",
+  "kind": "red",
+  "build": "c200ca4d42fba5cefd1c36e5e090567893d5cdb8",
+  "file": "packages/table/src/read/calculations.test.ts",
+  "title": "A01 moves one linked task and updates both rollups and distinct counts [cap:RT-15-EXT] [cap:RT-16-EXT] [cap:RT-17-EXT]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A01 moves one linked task and updates both rollups and distinct counts [cap:RT-15-EXT] [cap:RT-16-EXT] [cap:RT-17-EXT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-16-EXT.json#/red/1"
+}

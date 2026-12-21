@@ -1,0 +1,11 @@
+{
+  "id": "DO-20",
+  "kind": "red",
+  "build": "01f67ec17b1eb5c3973fadf8208b0c7dd8d340c3",
+  "file": "packages/doc/src/layout/column-line-width.test.ts",
+  "title": "W04 wraps the same monospaced text in the narrow column only, including after DOCX reimport [cap:DO-20]",
+  "actual": "AssertionError: expected [ 2, 2 ] to deeply equal [ 2, 1 ]",
+  "expected": "expected [ 2, 2 ] to deeply equal [ 2, 1 ]",
+  "fixture": "W04 wraps the same monospaced text in the narrow column only, including after DOCX reimport [cap:DO-20]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-20.json#/wrapRed"
+}

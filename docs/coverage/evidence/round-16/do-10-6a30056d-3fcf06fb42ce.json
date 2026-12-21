@@ -1,0 +1,11 @@
+{
+  "id": "DO-10",
+  "kind": "red",
+  "build": "6a30056d40d67dc24b964f5aa21b3854d01b0cb5",
+  "file": "packages/doc/src/editor/literal-spaces.test.ts",
+  "title": "W08 gives HTML readers literal whitespace rules for indentation across source token boundaries [cap:DO-10]",
+  "actual": "AssertionError: expected '<div data-ao=\"document\"><p data-ao-pa…' to match /<p [^>]*white-space:\\s*(?:pre-wrap|br…/",
+  "expected": "expected '<div data-ao=\"document\"><p data-ao-pa…' to match /<p [^>]*white-space:\\s*(?:pre-wrap|br…/",
+  "fixture": "W08 gives HTML readers literal whitespace rules for indentation across source token boundaries [cap:DO-10]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-10.json#/clipboardRed"
+}

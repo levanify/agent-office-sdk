@@ -1,0 +1,11 @@
+{
+  "id": "BO-15",
+  "kind": "red",
+  "build": "f1330db975f71f878a95a53f6f15591df146a30f",
+  "file": "packages/board/src/file/flow-bounds.test.ts",
+  "title": "A09 refuses unrepresentable flow placement and oversized labels before allocating object IDs [cap:BO-15]",
+  "actual": "AssertionError: expected 7 to be +0 // Object.is equality",
+  "expected": "expected 7 to be +0 // Object.is equality",
+  "fixture": "A09 refuses unrepresentable flow placement and oversized labels before allocating object IDs [cap:BO-15]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-15.json#/red/3"
+}

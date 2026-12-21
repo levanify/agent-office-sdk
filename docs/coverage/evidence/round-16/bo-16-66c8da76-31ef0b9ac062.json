@@ -1,0 +1,11 @@
+{
+  "id": "BO-16",
+  "kind": "red",
+  "build": "66c8da7682ba2caa9c85c3c8c4eac8c40b7060e3",
+  "file": "packages/board/src/file/diagram.test.ts",
+  "title": "A02 preserves typed class ends and ER cardinalities after a rename and reopen [cap:BO-17] [cap:BO-16]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A02 preserves typed class ends and ER cardinalities after a rename and reopen [cap:BO-17] [cap:BO-16]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-16.json#/red/1"
+}

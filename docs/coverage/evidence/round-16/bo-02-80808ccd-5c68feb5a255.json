@@ -1,0 +1,11 @@
+{
+  "id": "BO-02",
+  "kind": "red",
+  "build": "80808ccdee87708041d22f60bbc6a634ca0344f4",
+  "file": "packages/board/src/file/frame-precision.test.ts",
+  "title": "A09 rejects a childless frame whose width vanishes at its world origin [cap:BO-02]",
+  "actual": "AssertionError: expected { kind: 'edit', revision: 1, …(1) } to match object { refused: 'invalid' }",
+  "expected": "expected { kind: 'edit', revision: 1, …(1) } to match object { refused: 'invalid' }",
+  "fixture": "A09 rejects a childless frame whose width vanishes at its world origin [cap:BO-02]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-02.json#/red/1"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "RT-07",
+  "kind": "red",
+  "build": "0c9e4817cf28ca85575ee4f6fbb994233a7f0f92",
+  "file": "packages/table/src/read/audit-fields.test.ts",
+  "title": "A06 denies partial history and mismatched artifact access before exposing row authors [cap:RT-07] [cap:RT-08]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A06 denies partial history and mismatched artifact access before exposing row authors [cap:RT-07] [cap:RT-08]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-07.json#/red/2"
+}

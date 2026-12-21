@@ -1,0 +1,11 @@
+{
+  "id": "RT-05",
+  "kind": "red",
+  "build": "01b205818075526ff4ba81348b7243124ac4bced",
+  "file": "packages/table/src/read/resources.test.ts",
+  "title": "A06 checks the whole patch and gallery projection before contacting a provider [cap:RT-05] [cap:RT-06] [cap:RT-22]",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "fixture": "A06 checks the whole patch and gallery projection before contacting a provider [cap:RT-05] [cap:RT-06] [cap:RT-22]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-05.json#/red/1"
+}

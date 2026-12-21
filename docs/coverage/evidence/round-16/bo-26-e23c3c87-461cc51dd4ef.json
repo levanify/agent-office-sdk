@@ -1,0 +1,11 @@
+{
+  "id": "BO-26",
+  "kind": "red",
+  "build": "e23c3c879a6509d946eb704a38ae241cfbaf6c54",
+  "file": "packages/board/src/layout/interaction.test.ts",
+  "title": "R01 drops temporary trails on expiry, disconnect or reopen [cap:BO-41] [cap:BO-26]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "R01 drops temporary trails on expiry, disconnect or reopen [cap:BO-41] [cap:BO-26]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-26.json#/red/2"
+}

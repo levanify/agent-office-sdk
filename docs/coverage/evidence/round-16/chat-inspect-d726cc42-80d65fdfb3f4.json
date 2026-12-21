@@ -1,0 +1,11 @@
+{
+  "id": "CHAT-INSPECT",
+  "kind": "red",
+  "build": "d726cc42e37721f09f5d90070ae16c3683daaee7",
+  "file": "packages/checks/src/beside-chat/fixed-selection.test.ts",
+  "title": "U05 reads just the fixed and mixed endpoints on a quoted sheet [cap:CHAT-INSPECT]",
+  "actual": "AssertionError: expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "expected": "expected [ 'request', 'error' ] to deeply equal [ 'request', 'text' ]",
+  "fixture": "U05 reads just the fixed and mixed endpoints on a quoted sheet [cap:CHAT-INSPECT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/platform/CHAT-INSPECT.json#/additionalFailures/1"
+}

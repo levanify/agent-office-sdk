@@ -1,0 +1,11 @@
+{
+  "id": "RT-28",
+  "kind": "red",
+  "build": "e6d71f4c36c326db20db4b52709b4ddd21a2df86",
+  "file": "packages/table/src/read/forms.test.ts",
+  "title": "A02 previews the same visible questions after reopen and accepts the hidden branch [cap:RT-28] [cap:RT-29]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A02 previews the same visible questions after reopen and accepts the hidden branch [cap:RT-28] [cap:RT-29]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-28.json#/red/1"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "DO-15",
+  "kind": "red",
+  "build": "3e8e6970579b75a14d96e85f91d9c0788d45a21f",
+  "file": "packages/doc/src/read/contents-destinations.test.ts",
+  "title": "W06 follows separate bookmarks after swapping duplicate headings on pages both numbered one [cap:DO-15]",
+  "actual": "AssertionError: expected [ '_Toc00000009', …(1) ] to deeply equal [ '_Toc00000009', '_Toc00000007' ]",
+  "expected": "expected [ '_Toc00000009', …(1) ] to deeply equal [ '_Toc00000009', '_Toc00000007' ]",
+  "fixture": "W06 follows separate bookmarks after swapping duplicate headings on pages both numbered one [cap:DO-15]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/DO-15.json#/originalFailures/1"
+}

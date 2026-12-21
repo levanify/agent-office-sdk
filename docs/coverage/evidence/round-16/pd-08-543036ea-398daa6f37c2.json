@@ -1,0 +1,11 @@
+{
+  "id": "PD-08",
+  "kind": "red",
+  "build": "543036ead7d518bd244451e33941f2b33c3ecf57",
+  "file": "packages/pdf/src/file/text-font.test.ts",
+  "title": "L09 enumerates a shared Courier font by cross-reference after editing independent page stories twice [cap:PD-08]",
+  "actual": "AssertionError: expected [] to have a length of 2 but got +0",
+  "expected": "expected [] to have a length of 2 but got +0",
+  "fixture": "L09 enumerates a shared Courier font by cross-reference after editing independent page stories twice [cap:PD-08]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/PD-08.json#/originalFailures/4"
+}

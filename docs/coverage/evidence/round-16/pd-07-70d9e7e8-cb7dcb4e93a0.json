@@ -1,0 +1,11 @@
+{
+  "id": "PD-07",
+  "kind": "red",
+  "build": "70d9e7e8dcec44b3ab097fb0c560a8b556ad8b2f",
+  "file": "packages/pdf/src/file/layer-visibility.test.ts",
+  "title": "L09 rejects inconsistent optional content and refuses changes to locked groups without rewriting bytes [cap:PD-07]",
+  "actual": "AssertionError: expected { links: [Function links], …(7) } to have property \"refused\" with value 'invalid'",
+  "expected": "expected { links: [Function links], …(7) } to have property \"refused\" with value 'invalid'",
+  "fixture": "L09 rejects inconsistent optional content and refuses changes to locked groups without rewriting bytes [cap:PD-07]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/documents/PD-07.json#/originalFailures/2"
+}

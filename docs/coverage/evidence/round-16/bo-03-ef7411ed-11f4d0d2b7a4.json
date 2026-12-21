@@ -1,0 +1,11 @@
+{
+  "id": "BO-03",
+  "kind": "red",
+  "build": "ef7411ed35e2928bec65a8f8ac2ed1b402117e54",
+  "file": "packages/board/src/layout/lanes.test.ts",
+  "title": "A09 rejects a clipped member, undersized lane, invalid divider and locked sibling [cap:BO-03]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A09 rejects a clipped member, undersized lane, invalid divider and locked sibling [cap:BO-03]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-03.json#/red/1"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "FN-ARABIC",
+  "kind": "red",
+  "build": "af2807f43d1c75d022fed5a15c7a4c597d63fe4a",
+  "file": "packages/sheet/src/calculator/numerals.test.ts",
+  "title": "N05 checks numeral argument boundaries [cap:FN-ROMAN] [cap:FN-ARABIC]",
+  "actual": "AssertionError: ROMAN(): expected null to be '#VALUE!' // Object.is equality",
+  "expected": "ROMAN(): expected null to be '#VALUE!' // Object.is equality",
+  "fixture": "N05 checks numeral argument boundaries [cap:FN-ROMAN] [cap:FN-ARABIC]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-ARABIC.json#/redAlternatives/2"
+}

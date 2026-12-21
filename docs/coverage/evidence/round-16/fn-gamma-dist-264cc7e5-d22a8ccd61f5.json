@@ -1,0 +1,11 @@
+{
+  "id": "FN-GAMMA_DIST",
+  "kind": "red",
+  "build": "264cc7e555eef983c2911b415248131060f31328",
+  "file": "packages/sheet/src/calculator/gamma-scales.test.ts",
+  "title": "N05 retains a small gamma probability when observation over scale is subnormal [cap:FN-GAMMA_DIST]",
+  "actual": "AssertionError: GAMMA.DIST: expected 2.508114666398276 to be close to 1.9544100476116797, received difference is 0.5537046187865964, but expected 5e-12",
+  "expected": "GAMMA.DIST: expected 2.508114666398276 to be close to 1.9544100476116797, received difference is 0.5537046187865964, but expected 5e-12",
+  "fixture": "N05 retains a small gamma probability when observation over scale is subnormal [cap:FN-GAMMA_DIST]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-GAMMA_DIST.json#/redAlternatives/1"
+}

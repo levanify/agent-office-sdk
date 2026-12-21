@@ -12,7 +12,7 @@ import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
-import { bindingErrors, compareFiles, lostCoverage, product, verifyProofs } from './proof.ts'
+import { bindingErrors, compareFiles, lostCoverage, product, retainedFailures, verifyProofs } from './proof.ts'
 
 const told = z.object({ success: z.literal(true), testResults: z.array(z.object({
   name: z.string(), assertionResults: z.array(z.object({ title: z.string(), status: z.string() })),
@@ -68,7 +68,8 @@ export async function verifyAt(repository: string, ran?: readonly Ran[]) {
   const result = assess({ specs, claims, before: snapshotNow.before, files, changed, harness, titles: [...titles, ...examples], ran })
   const known = new Set([...linesIn(legacy).map(({ id }) => id), ...[...gaps.matchAll(/^\| (K\d{2}) \|/gm)].map(([, id = '']) => id)])
   const retained = history.parse(JSON.parse(await original(repository, 'case-history.json')))
-  const errors = [...result.errors, ...lostCoverage(retained, claims), ...unknownNumbers(known, [...titles, ...ran ?? []])]
+  const failures = retainedFailures.parse(JSON.parse(await original(repository, 'first-failures.json')))
+  const errors = [...result.errors, ...lostCoverage(retained, claims, failures), ...unknownNumbers(known, [...titles, ...ran ?? []])]
   errors.push(...formulaDrift(
     workbooks.formulas().map((f) => f.name), specs.filter((s) => s.family === 'Formula').map((s) => s.id),
     claims.filter((c) => bySpec.get(c.id)?.family === 'Formula').map((c) => c.id),

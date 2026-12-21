@@ -1,0 +1,11 @@
+{
+  "id": "FN-ROUNDBANK",
+  "kind": "red",
+  "build": "2ee37222205266ef984e51125b41329027f88f57",
+  "file": "packages/sheet/src/calculator/bank-rounding.test.ts",
+  "title": "N12 rerounds spilled values when the selected digit changes [cap:FN-ROUNDBANK]",
+  "actual": "AssertionError: expected [ null, null, null, null, null ] to deeply equal [ 2, 4, -4, 6, 8 ]",
+  "expected": "expected [ null, null, null, null, null ] to deeply equal [ 2, 4, -4, 6, 8 ]",
+  "fixture": "N12 rerounds spilled values when the selected digit changes [cap:FN-ROUNDBANK]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-ROUNDBANK.json#/redAlternatives/1"
+}

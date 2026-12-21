@@ -1,0 +1,11 @@
+{
+  "id": "RT-04",
+  "kind": "red",
+  "build": "e449239dbc1cf2db85ad58fbd05f2ce7ca1c39c7",
+  "file": "packages/table/src/read/views.test.ts",
+  "title": "A09 rejects invalid scalars without changing the saved table [cap:RT-02] [cap:RT-04] [cap:RT-09] [cap:RT-10]",
+  "actual": "AssertionError: expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "expected": "expected Refused{ refused: 'invalid', …(3) } to match object { revision: 1 }",
+  "fixture": "A09 rejects invalid scalars without changing the saved table [cap:RT-02] [cap:RT-04] [cap:RT-09] [cap:RT-10]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-04.json#/red/1"
+}

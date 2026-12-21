@@ -1,0 +1,11 @@
+{
+  "id": "FN-KURT",
+  "kind": "red",
+  "build": "d239eccf97839a62f05ea5b3b46d86999aceb8aa",
+  "file": "packages/sheet/src/calculator/spilled-moments.test.ts",
+  "title": "N12 follows growing and shrinking spills without rounding a symmetric sample away from zero [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+  "actual": "AssertionError: expected [ null, null, null ] to deeply equal [ +0, +0, …(1) ]",
+  "expected": "expected [ null, null, null ] to deeply equal [ +0, +0, …(1) ]",
+  "fixture": "N12 follows growing and shrinking spills without rounding a symmetric sample away from zero [cap:FN-SKEW] [cap:FN-SKEW_P] [cap:FN-KURT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/sheets/FN-KURT.json#/redAlternatives/1"
+}

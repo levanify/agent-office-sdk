@@ -1,0 +1,11 @@
+{
+  "id": "BO-25",
+  "kind": "red",
+  "build": "3f7ec2d9ff5152edf4d430a4ccb64d0eedf77c7b",
+  "file": "packages/board/src/layout/matrix.test.ts",
+  "title": "A09 refuses incompatible source columns and text replacing an active measure [cap:BO-24] [cap:BO-25]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A09 refuses incompatible source columns and text replacing an active measure [cap:BO-24] [cap:BO-25]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-25.json#/red/1"
+}

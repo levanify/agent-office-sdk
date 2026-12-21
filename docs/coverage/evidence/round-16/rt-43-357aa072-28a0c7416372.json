@@ -1,0 +1,11 @@
+{
+  "id": "RT-43",
+  "kind": "red",
+  "build": "357aa07256c8d07b7dccbf22e7e7ada6ef4c1124",
+  "file": "packages/table/src/file/history.test.ts",
+  "title": "A09 rejects a historical field reusing a stable ID for an incompatible kind and damaged records [cap:RT-43]",
+  "actual": "AssertionError: expected undefined to be type of 'function'",
+  "expected": "expected undefined to be type of 'function'",
+  "fixture": "A09 rejects a historical field reusing a stable ID for an incompatible kind and damaged records [cap:RT-43]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/RT-43.json#/red/2"
+}

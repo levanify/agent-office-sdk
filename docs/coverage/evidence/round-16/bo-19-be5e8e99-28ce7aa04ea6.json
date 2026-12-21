@@ -1,0 +1,11 @@
+{
+  "id": "BO-19",
+  "kind": "red",
+  "build": "be5e8e9963978458f596e115b5a689d1382e9c94",
+  "file": "packages/board/src/read/calendar.test.ts",
+  "title": "A06 rechecks board authority, ancestor locks, visibility and current revision [cap:BO-19] [cap:BO-19-EXT]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A06 rechecks board authority, ancestor locks, visibility and current revision [cap:BO-19] [cap:BO-19-EXT]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-19.json#/red/2"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "BO-21",
+  "kind": "red",
+  "build": "77a1f20ad6c4bc5dafa1149aac99c4a4562c6eca",
+  "file": "packages/board/src/read/embedded.test.ts",
+  "title": "A09 refuses duplicate projections and malformed persisted source IDs [cap:BO-21]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A09 refuses duplicate projections and malformed persisted source IDs [cap:BO-21]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-21.json#/red/1"
+}

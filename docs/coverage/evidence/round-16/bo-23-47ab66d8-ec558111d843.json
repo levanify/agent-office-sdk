@@ -1,0 +1,11 @@
+{
+  "id": "BO-23",
+  "kind": "red",
+  "build": "47ab66d854d3dff96b97e4b35d5616797bcbd3ee",
+  "file": "packages/board/src/read/sheet.test.ts",
+  "title": "A06 blocks revoked, locked and stale sheet writes and rejects incomplete pages [cap:BO-23]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A06 blocks revoked, locked and stale sheet writes and rejects incomplete pages [cap:BO-23]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-23.json#/red/1"
+}

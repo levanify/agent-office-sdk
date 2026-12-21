@@ -1,0 +1,11 @@
+{
+  "id": "BO-15",
+  "kind": "red",
+  "build": "198886179197980bc133527313bb3a2a77ed4543",
+  "file": "packages/board/src/file/flow.test.ts",
+  "title": "A09 rejects unsupported Mermaid constructs, cycles and conflicting node labels atomically [cap:BO-15]",
+  "actual": "AssertionError: expected undefined to be 'editor' // Object.is equality",
+  "expected": "expected undefined to be 'editor' // Object.is equality",
+  "fixture": "A09 rejects unsupported Mermaid constructs, cycles and conflicting node labels atomically [cap:BO-15]",
+  "run": "3d47d81c67543302c08b29ca29452f164d405720:docs/coordination/units/boards/BO-15.json#/red/2"
+}
