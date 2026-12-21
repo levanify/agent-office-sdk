@@ -40,3 +40,12 @@ Viewer and commenter snapshots describe the current frames. Live updates
 for those roles must omit previous labels and undo data. Require a fresh
 snapshot when a change contains history that cannot be shared.
 Editors retain the complete change for replay and undo.
+
+## WORK-K2 installed metadata
+
+An embedded host must describe the kinds it can serve on both input and
+output. A host without Boards omits Board frame geometry and the board
+kind from the reply descriptions. An installed Board host includes them.
+A host using the same Contract instance for different registries must not
+share the previously selected kinds. A search scoped to an uninstalled
+kind is invalid even when that kind exists on a different server.
