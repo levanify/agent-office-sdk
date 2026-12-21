@@ -17,6 +17,21 @@ export interface ActionClient<D extends Definitions> {
 export type ActionClientFactory<D extends Definitions> = (send: Transport<D>) => ActionClient<D>
 
 const json = z.record(z.string(), z.json())
+const maximumDepth = 64,
+  maximumSeparators = 500_000
+function withinRequestLimits(value: unknown): boolean {
+  let remaining = maximumSeparators
+  function fits(item: unknown, depth: number): boolean {
+    if (item === null || typeof item !== 'object') return true
+    if (depth === maximumDepth) return false
+    const entries: readonly unknown[] = Array.isArray(item) ? item : Object.values(item)
+    remaining -= Math.max(entries.length - 1, 0)
+    if (remaining < 0) return false
+    for (const entry of entries) if (!fits(entry, depth + 1)) return false
+    return true
+  }
+  return fits(value, 0)
+}
 function checkReply<Schema extends z.ZodType>(
   schema: Schema,
   answer: unknown,
@@ -31,6 +46,7 @@ export function clientFor<D extends Definitions>(definitions: D, send: Transport
   function prepare<N extends Key<D>>(name: N, input: Input<D, N>): PreparedAction<Result<D, N>> | Refusal {
     const definition = Object.hasOwn(definitions, name) ? definitions[name] : undefined
     if (definition === undefined) return refuse('invalid', 'Unknown action')
+    if (!withinRequestLimits(input)) return refuse('invalid', 'Check the size and nesting of the action input')
     const checked = definition.input.safeParse(input)
     if (!checked.success) return refuse('invalid', problemWith(checked.error))
     const copy = json.safeParse(checked.data)
