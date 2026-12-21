@@ -40,9 +40,9 @@ export class Site {
   #another: Company | undefined
   private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
 
-  static async open(wishes: Partial<StartOptions> = {}): Promise<Site> {
+  static async open(wishes: Partial<StartOptions> = {}, now?: () => Date): Promise<Site> {
     const [database, chrome, folder, port] = await Promise.all([ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
-    const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes }, folder, database, chrome)
+    const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes, ...(now === undefined ? {} : { now }) }, folder, database, chrome)
     await site.start()
     return site
   }

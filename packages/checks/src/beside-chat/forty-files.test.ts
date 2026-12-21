@@ -8,13 +8,13 @@ import { Site } from './site.ts'
 interface Held { readonly nodes: number; readonly listeners: number; readonly kilobytes: number }
 const ofThePage = new Set(['object', 'closure', 'array', 'string', 'concatenated string', 'sliced string', 'regexp', 'number', 'symbol', 'bigint', 'object shape'])
 const Everything = z.object({ snapshot: z.object({ meta: z.object({ node_fields: z.array(z.string()), node_types: z.tuple([z.array(z.string())]).rest(z.unknown()) }) }), nodes: z.array(z.number()) })
-const untilTheNextMinute = (): number => 60_500 - Date.now() % 60_000
 const kinds = ['spreadsheet', 'deck', 'document'] as const
 
 describe('opening and closing many files', () => {
   let site: Site, boss: Caller, folder: string
+  let time = Date.now()
   beforeAll(async () => {
-    site = await Site.open()
+    site = await Site.open({}, () => new Date(time))
     const acme = await site.found()
     boss = acme.boss
     folder = idIn(await boss.do('create', { type: 'folder', title: 'Many', in: acme.shared }))
@@ -26,7 +26,7 @@ describe('opening and closing many files', () => {
   afterAll(async () => { await site.close() })
   const turn = async (page: Page, times: number): Promise<void> => {
     for (let n = 0; n < times; n++) {
-      if (n % 20 === 0) await page.waitForTimeout(untilTheNextMinute())
+      if (n % 20 === 0) time += 60_500 - time % 60_000
       const title = `A ${kinds[n % kinds.length] ?? ''}`
       await page.getByRole('main').getByRole('button', { name: title, exact: true }).click()
       await saved(page)
