@@ -59,6 +59,7 @@ The [app](app) uses the [React workspace](packages/react) and [server](packages/
 ```sh
 bun run check:types
 bun run check:lint
+bun run check:format
 bun run test packages/core
 ```
 

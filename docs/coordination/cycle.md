@@ -4,7 +4,7 @@ Main owns the local integration branch, common APIs, verification, registries an
 
 ## Current sequence after round 16
 
-Both integration and local main passed the complete check at `3d47d81c67543302c08b29ca29452f164d405720` with identical test inventories. Keep the feature branches idle. The owner has placed a dedicated Bun 1.5 migration between this integration and the next feature batch. Only create feature branches from the updated main after the migration has been merged and verified. Keep the validation records for both baselines.
+Both integration and local main passed the complete check at `3d47d81c67543302c08b29ca29452f164d405720` with identical test inventories. Keep the feature branches idle. The owner has placed a dedicated Bun 1.5 migration between this integration and the next feature batch. **Stop at publication of the verified source on GitHub main.** Keep all workstreams idle until the owner explicitly resumes the next feature round. Do not tag, deploy or publish SDK archives. On resumption, branch only actionable work from verified main. Keep the validation records for both baselines.
 
 ## Repeat until the release ledger closes
 

@@ -17,7 +17,8 @@ Use Bun 1.5.0 and the workspace versions in [package.json](package.json). Start 
 | Command | Scope |
 | --- | --- |
 | `bun run test packages/core` | Example focused suite. Substitute the affected package or test path. The script applies repository discovery and per-file isolation. |
-| `bun run check:types` and `bun run check:lint` | TypeScript, repository rules and Oxlint |
+| `bun run check:types` and `bun run check:lint` | Bun checks the three strict projects. Bun lint and the repository rules run alongside the original type-aware Oxlint suite. |
+| `bun run check:format` and `bun run format` | Check or write changed JavaScript and TypeScript under packages, app, plugin and packaging. Full history is required. Untouched files at `76d30532` retain their original formatting and evidence hashes. |
 | `bun --no-env-file --no-install packages/checks/factory/expanded.ts` | Validate coverage records and commit references. Requires full Git history. |
 | `bun --bun run --filter @office/app build` then `bun --no-env-file --no-install packaging/packages.mjs` | Browser build and all twelve SDK archives |
 | `bun run check` | Full development checks, including browser and database integration. Set `OFFICE_CHECK_SERIAL=1` to run one stage and one test worker at a time. |

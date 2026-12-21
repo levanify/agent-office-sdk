@@ -29,3 +29,11 @@ The prior complete Bun run at `1c9522cb` took 2,924 seconds. A tenfold reduction
 - The two loss modes each checked 51 consecutive wire positions and undo checked 103. The initial independent startup failures overlap while all later cuts remain serial. The original acquisition and transport deadlines, retry identities, saved revisions and final-state checks remain in force.
 
 The complete check must still run on the final exact candidate and again after promotion to local main. Keep the next feature batch on hold pending the Bun milestone, including hard worker isolation. The release ledger remains closed.
+
+## Follow-up on the runtime handoff
+
+The six prompts still repeated the former test command. At `c8cf342d` all six failed the command check, and the embedding guide failed in a clean project without a separate compiler. Each prompt now points to the same [workstation guide](README.md#shared-workstation). CI executes its selection and rejects an unknown suite. The same test compiles a valid consumer with the command from the embedding guide and checks TS2322 on the invalid line. Types alone cannot validate commands printed in Markdown.
+
+The earlier linter and Bun both found 124 diagnostics when pointed directly at the standalone untyped archive checker. It was outside the default project. The checks now own a strictly typed driver. The project includes the launcher, the customer project checks its own Vite preview, and the guide and result cross validated boundaries. At `71dfc4e5` a malformed manifest caused archive access. The same case now rejects the manifest before touching an archive.
+
+At `6ff4405f` the editor address failed to start when launching a browser failed. The server now owns a single pending launch, created on the first page request. A probe covers two overlapping opens, launch failure and listener cleanup. The external Chrome rest trial still has all seven original checks.

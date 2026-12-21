@@ -264,3 +264,11 @@ A caller using only the editor HTTP address must not allocate a browser. Concurr
 ## C09 and WORK-H4 — standalone archive checker
 
 The deployment guide, its archive harness and the browser sample must agree. Validate the guide manifest before copying an archive, validate the returned calculation and browser output, and use the Vite installed in the customer folder. Include the launcher in the server type project and keep the TypeScript implementation in the factory under normal lint. A malformed guide must identify the invalid input even when no archives have been built. Preserve the exact expected values, image decode, Office reopen, undo, valid and invalid type comparisons. Never log local environment values.
+
+## Focused diagnostic qualification
+
+The first run at `433d84cc` exposed seven failures. The project selector silently accepted a typo, the existing runner lacked the native compiler and formatting stage, and only one linter inspected the invalid fixture. Twenty cases passed after cutover. The follow-up set with archive checks passed 23 cases in eight suites. Native checks and the TypeScript reference agreed on all invalid source locations and error codes in the strict fixture, including the last of 55 repeated errors.
+
+The original config resolves to 160 enabled rules. Bun runs 158 directly. Oxlint runs all 160 under Bun, including both rules with divergent behavior. Neither a failure of the native pass nor a failure of the independent pass can be ignored. The custom rules remain separate. TypeScript is also used for declaration emission, compiler APIs and independent comparisons. The development and runtime commands require no Node or pnpm executable.
+
+The formatting gate checks changed JavaScript and TypeScript relative to `76d305320669273486e800357a6eca37853297ea` to preserve byte-exact historical proof. Report-only checks leave the worktree unchanged. The regression covers staged and untracked files, repeated writes and invalid selections.

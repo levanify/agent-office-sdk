@@ -6,6 +6,8 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Th
 
 ## Expanded verification
 
+The combined integration and local main at `3d47d81c` both passed 8,002 cases in 913 files. Follow the [Bun qualification log](coverage/bun-migration.md) for the runtime transition and [six-workstream review](coordination/round-16-review.md) for subsequent corrections. The earlier checkpoints below describe their own revisions.
+
 The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. The combined ledger at `f5439304` passed structural validation across 1,492 specifications. Of the 406 roadmap entries, 210 have partial evidence and 196 remain unassessed. None have cleared all release gates. The six submissions and their exact branches are recorded in [round 16](coordination/round-16.json). A full clean development check is required before promotion and again on local main.
 
 The full run at `894beca7` passed 7,209 of 7,211 tests in 675 files. N22 exposed legacy calculation differences. H11 found that a chart edit followed by undo changed the saved XML in an Excel file. The Vite build configuration also failed lint. After the arithmetic and configuration fixes, 718 focused tests passed, including both public workbook sets. A separate 11 spill tests passed. The changed-file lint, all three type checks and the registry check passed. At `1528352a` all three cases in the two previously failing files passed together, including all 80 chart chains. A complete rerun remains open. No new customer package is qualified.
@@ -62,9 +64,9 @@ The full check at 80968ee passed 6,571 of 6,574 tests. All three affected suites
 | Distribution | Eight local packages. An empty project following the guide passed 5/5 checks, including TypeScript compilation, sign-in during file opening and saving an edit. The Linux ARM64 bundle with picture support passed 70/70 checks, backup and restore 21/21, and upgrade and rollback against `dd92f9f` 116/116. The dependency inventory checked 126 libraries. |
 | Contract | The first local baseline records 13 actions, 181 edits and 188 kinds of history step. The comparison found no breaking changes or changes needing review. |
 
-The release gate associates the pending owner checks with 19 build units. The list is in `pnpm ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
+The release gate associates the pending owner checks with 19 build units. The list is in `bun run ready customers` and [build-units.md](build-units.md). This is separate from approval of lint exceptions.
 
-The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `pnpm ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
+The local artifacts are in `packaging/dist/archives/` and `packaging/dist/office-0.1.0-arm64.tar.gz`. They stay outside Git. Run `bun run ready customers --run` from a clean commit for new evidence. A changed commit invalidates prior release evidence.
 
 ## Where it does not reach its own limits
 

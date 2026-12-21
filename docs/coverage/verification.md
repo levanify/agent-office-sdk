@@ -4,7 +4,7 @@ Customer distribution is on hold. The [standard](standard.md) and [specification
 
 ## Evidence ledger
 
-Use the ID in [claims](claims.json) to find implementation files, case titles, test files, surfaces, hashes and receipts. The live report in `.local/factory/expanded.json` lists every ID and the missing requirements for that candidate. `pnpm ready customers --all` lists remaining IDs even when the last full run belongs to an earlier build. Lack of a mapping means the work still needs assessment. A partial mapping identifies available behavior and leaves unresolved obligations visible.
+Use the ID in [claims](claims.json) to find implementation files, case titles, test files, surfaces, hashes and receipts. The live report in `.local/factory/expanded.json` lists every ID and the missing requirements for that candidate. `bun run ready customers --all` lists remaining IDs even when the last full run belongs to an earlier build. Lack of a mapping means the work still needs assessment. A partial mapping identifies available behavior and leaves unresolved obligations visible.
 
 | Scope | Inventory | Interpretation |
 | --- | ---: | --- |
