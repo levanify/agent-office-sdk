@@ -88,3 +88,46 @@ it('M04 reaches the app build from CI and chat with the pinned Bun command alone
     expect(help.code).toBe(0)
   }
 })
+
+it('M07 uses one tested focused command in all six workstream prompts', async () => {
+  const read = (file: string) => readFile(join(ourRepository, 'docs/coordination', file), 'utf8')
+  const guide = await read('README.md')
+  const stale: string[] = []
+  for (const name of ['sheets', 'documents', 'charts', 'addins', 'boards', 'platform']) {
+    const prompt = await read('prompts/' + name + '.md')
+    if (!prompt.includes('../README.md#shared-workstation') || /\b(?:node|pnpm|vitest)\s/.test(prompt)) stale.push(name)
+  }
+  expect(stale).toEqual([])
+  const command = guide.match(/`(bun run test --workers=1 --list [^\s`]+)`/)?.[1]?.split(' ') ?? []
+  expect(command[0]).toBe('bun')
+  const args = command.slice(1)
+  const result = await run(process.execPath, args, { in: ourRepository })
+  expect(result.code).toBe(0)
+  expect(result.out).toContain('packages/core/src/')
+  expect((await run(process.execPath, [...args, 'missing-suite'], { in: ourRepository })).code).toBe(1)
+})
+
+it('C09 runs the guide compiler in a standalone customer project with no compiler package installed', async () => {
+  const guide = await readFile(join(ourRepository, 'docs/guide/put-it-in-your-app.md'), 'utf8')
+  const command = guide.match(/^bun .*\b(?:tsc|check)\b.*$/m)?.[0]?.split(' ') ?? []
+  expect(command[0]).toBe('bun')
+  const { mkdtemp, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const root = await mkdtemp(join(tmpdir(), 'native-guide-'))
+  try {
+    await writeFile(
+      join(root, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { strict: true, types: [], noEmit: true }, files: ['example.ts'] }),
+    )
+    const invoke = () =>
+      run(process.execPath, command.slice(1), { in: root, env: { HOME: root, PATH: dirname(process.execPath) } })
+    await writeFile(join(root, 'example.ts'), 'export const good:number=1')
+    expect((await invoke()).code).toBe(0)
+    await writeFile(join(root, 'example.ts'), "export const bad:number='wrong'")
+    const bad = await invoke()
+    expect(bad.code).not.toBe(0)
+    expect(bad.out).toContain('TS2322')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
