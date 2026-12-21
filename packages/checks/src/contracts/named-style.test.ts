@@ -5,6 +5,7 @@ import { shelfContext } from '@office/draw'
 import { child, childrenOf, OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
+import { takesDifferently } from './differences.ts'
 import { Saved } from './saved-contract.ts'
 
 const host = { context: shelfContext },
@@ -15,14 +16,21 @@ function done<T>(value: T | Refusal): T {
   return value
 }
 
-it('W01 C01 preserves the published setNamedStyle input including all four name fields [cap:CMD-DOCUMENT-SET-NAMED-STYLE]', () => {
+it('W01 C01 keeps all prior setNamedStyle inputs and the exact four name schemas [cap:CMD-DOCUMENT-SET-NAMED-STYLE]', () => {
   const previous = new URL('../../contract/2026-12-19.json', import.meta.url)
   const saved = Saved.parse(JSON.parse(readFileSync(previous, 'utf8')))
   const old = saved.edits['document']?.find((one) => one.name === 'setNamedStyle')
   const edit = doc.listed('setNamedStyle')
   if (old === undefined || edit === undefined) throw new Error('Missing setNamedStyle')
-  expect(z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' })).toEqual(old.input)
+  const current = z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' })
+  expect(takesDifferently(old.input, current)).toEqual([])
+  const fields = z.object({ properties: z.record(z.string(), z.unknown()), required: z.array(z.string()) })
+  const published = fields.parse(old.input),
+    now = fields.parse(current)
+  expect(now.required).toEqual(published.required)
+  expect(now.properties['kind']).toEqual(published.properties['kind'])
   for (const field of ['name', 'basedOn', 'next', 'newName']) {
+    expect(now.properties[field]).toEqual(published.properties[field])
     const accepts = (value: string | null) => edit.input.safeParse({ name: 'Body', [field]: value }).success
     expect(accepts('')).toBe(false)
     expect(accepts('X'.repeat(200))).toBe(true)
