@@ -140,3 +140,9 @@ The six route contracts follow plan lines 2133–2138. Discovery (ROUTE-ALL) and
 ### M04 • Case builders and runnable suites
 
 The document section-width and seven PDF builders exposed a duplicate discovery register in round 16. A case module is a fixture only when a collected sibling test imports its values directly and the registry binds both current file digests. Missing, changed, type-only and unlinked modules stay in discovery. A module containing tests stays runnable even if another suite imports it. Test against real document and PDF builders in a clean copy, a new name, stale bytes and a runnable case module. Use identical discovery in CI, development, related checks and release. Keep the original case inventory and all protected files unchanged.
+
+### M04 • Verify each first failure against one immutable revision
+
+Each of the six submissions contains multiple receipts. Inspect every one, including each case in shared red builds. Resolve one HEAD per audit. Check ancestry, the first parent, the exact test bytes and previous absence of its title, the earlier specification's own ID, all changed paths and a later change in a claimed source blob. A parent reference alone cannot stand in for a specification. A red commit must not rename or remove a product file under a test name. Source permission changes alone are insufficient. Keep each native, performance and integration comparison independent.
+
+Read Git objects in bounded batches per audit and expire them at the end. Reject missing objects, truncated answers, malformed metadata, revision mismatches and non-local evidence. Test success and failure using temporary Git histories, including multiple claims sharing a build. Inspect real historical reports from each workstream, compare process counts, results, runtime and resident memory and keep failures visible locally and in CI.
