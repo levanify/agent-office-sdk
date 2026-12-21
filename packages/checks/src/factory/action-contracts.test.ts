@@ -23,3 +23,28 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const revisions = await original(ourRepository, 'action-revisions.json')
   expect(revisions).toContain('ACTION-FETCH')
 })
+
+import { evolve } from '../../factory/expanded/action-contracts.ts'
+it('M04 refuses an unrelated action, out-of-order, unchanged or replayed revisions and retains role checks', async () => {
+  const old = z.array(specification).parse(JSON.parse(await original(ourRepository, 'specifications.json')))
+  const source = old.find((row) => row.id === 'ACTION-CREATE')
+  if (source === undefined) throw Error('No create contract')
+  const first = { id: source.id, field: 'inputs', prior: source.inputs.slice(-64), current: 'a'.repeat(64) }
+  for (const changes of [
+    [first, first],
+    [{ ...first, prior: first.current, current: first.prior }],
+    [{ ...first, current: first.prior }],
+    [{ ...first, id: 'CMD-CREATE' }],
+    [{ ...first, field: 'purpose' }],
+  ])
+    expect(() => evolve(old, changes)).toThrow()
+  const contracts = evolve([source], [first])
+  expect(drift([source], contracts)).toContain('ACTION-CREATE changed contract')
+  expect(
+    drift(
+      contracts.map((item) => ({ ...item, inputs: 'admin request under schema ' + first.current })),
+      contracts,
+    ),
+  ).toContain('ACTION-CREATE changed contract')
+  expect(source.inputs.endsWith(first.prior)).toBe(true)
+})
