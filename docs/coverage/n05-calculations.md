@@ -38,3 +38,9 @@ The Apache POI testRVA.xls examples use ordinary formulas at rows 39, 52, 74 and
 ## FN-DGET · empty results
 
 Rows matching a criterion contribute to DGET only when the selected result field is populated. Empty cells and formulas returning the empty string do not count. A single nonempty result wins, including zero, false, a space or an error. No populated result gives #VALUE! and more than one gives #NUM!. Recompute when the result field changes. The saved Apache POI DGet.xls workbook distinguishes each condition at rows 108–119. Counting and aggregation functions keep their own handling of empty values.
+
+## FN-DGET · criteria columns and types
+
+A logical criterion compares with logical values. Text such as FALSE or =TRUE must not select a Boolean. Ignore an unused criteria column only if its cells below the heading are physically blank. A formula yielding empty text is a real condition. It selects text values, including empty text, without matching a blank or numeric zero. A lone equals sign selects a physical blank. Spreadsheet errors in the criteria grid compare by error type.
+
+Match a numeric criteria heading to a database heading by value, including numeric headings supplied as text. Numeric result fields still designate one-based column positions. Reject an unmatched heading or an error used as a heading for a populated condition. The Apache POI DGet.xls controls include rows 18, 52, 68–86 and 93–104. Keep criteria rows as alternatives and conditions on the same row conjunctive.
