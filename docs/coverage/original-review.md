@@ -1,0 +1,9 @@
+# Original capability evidence review
+
+M04 checks original capability evidence on the exact committed revision. Historical test names remain immutable. An original ID in a title is a discovery hint. Review the behavior against the complete acceptance line before claiming V1 qualification.
+
+The first review identified possible gaps in A04, A11, C02, C03, G01, N15, P07, P10, R03, R08, S05, T06, T09, T10, T11, T12, T13, U02 and V02. Keep each open until every specified example has matching reviewed behavioral evidence. An exact file and full case name must identify a unique passing case in the current full run for that ID. Missing, unrelated, duplicate, skipped or failed cases cannot qualify. A focused run does not supply a release receipt.
+
+Keep outstanding review reasons visible in the local feature catalogue even if all named cases pass. Independent Office and unit approval requirements remain in force. For the remaining lines the established automated standing continues to apply. It does not imply manual V1 signoff.
+
+C02 requires an earlier client to read an extended reply with extra fields, new list item kinds and an unknown refusal. C03 requires explicit rejection of misspelled dependencies and future input fields before mutation. Check valid controls alongside refusals. Preserve transport and authorization checks and confirm that a rejected edit leaves the revision and content unchanged. These schema operations require no new storage or network calls.
