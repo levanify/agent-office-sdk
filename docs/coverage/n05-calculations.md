@@ -58,3 +58,36 @@ The first histogram correction exposed a difference at testRVA.xls row 51 and le
 When a criteria heading is blank or does not name a database field, a worksheet formula can select records directly. Support comparisons over individual cell references, literal values and arithmetic. Use the written references for the first record. For each following record advance relative rows by one and leave fixed rows unchanged. Only a true result selects a record. Keep matching a known field against the criterion value, even when a formula produced it.
 
 Verify Apache POI DGet.xls row 46, where the first comparison sees the column heading and the second sees the first numeric entry. Exercise a moving reference outside the table and a fixed threshold. Edit a shifted precedent even when the visible criteria cell stays false, change the threshold, replace the comparison and remove its old inputs. Check mixed criteria and errors. Preserve #VALUE! for unmatched headings with literal values. References that the converter replaced with #NAME? cannot be recovered from a comparison.
+
+## N05 focused replay at 210d76f7
+
+The 30 focused calculation and reader test files passed 930 cases. Changed-source lint and the structural evidence check passed. All 97 saved literal YD probes matched the engine. The unchanged protected Mac Roman comparison matched 15,753 of 15,756 calls across 253 functions. FN-DATEDIF now agrees with the saved answer. FN-XIRR, FN-TREND and FN-CONCAT still disagree for the reasons above.
+
+The targeted public replay used the original Excel caches, the converted input packages and the existing comparison rules. Of 68 compared cells in testRVA.xls, none had an unexplained difference. Of 163 compared cells in DGet.xls, four had unexplained differences.
+
+| FN-DGET row | Observation | Evidence needed |
+| --- | --- | --- |
+| 41 | The double tilde in the exact criterion matches a single literal tilde. The saved Excel result is #VALUE! and the fixture flags a legacy Excel bug. | Check the exact criterion against literal single and double tildes in a native database grid before changing wildcard semantics. |
+| 47–49 | The original binary formula tokens reference the names glasses, age and size. The converted package has no defined names and has #NAME? in each criterion instead. | Exercise named criteria with the original expressions preserved. The direct comparison support covers individual cell references and arithmetic. It cannot infer missing names or evaluate arbitrary formulas. |
+
+This replay covers two workbooks. The broader public comparison, including its 227 insufficient-sample holds, and the remaining release checks stay open.
+
+## FN-XIRR · discounted residuals
+
+A small net present value relative to an undiscounted maturity payment does not establish a root. Compare the residual against the discounted size of the flows before accepting a guess. Keep existing limits on iterative searches and the previous stricter checks when discounting increases the scale.
+
+One unit growing to 10¹⁴ units in fourteen 365-day years grows tenfold each year. Its annual rate is 9. A starting guess of 12 discounts the maturity payment to less than 0.03 units, leaving almost the whole initial payment uncovered. Recalculate for different guesses, reverse the payment signs and split the final payment into same-day installments. Use a second annual rate verified independently by repeated doubling.
+
+## FN-XIRR · workbook calculation budget
+
+Charge the logical input dimensions before expanding sparse references. Charge each discounted cash flow at every trial rate, including convergence checks. A constrained recalculation that runs out of work must report unfinished and must not publish a newly calculated answer. A subsequent edit with the usual budget should settle the workbook. Exercise a modest repeated payment schedule, a sparse reference with absent dates and an ordinary short control.
+
+## SH-42 and FN-IRR · periodic payments
+
+Use the same workbook budget for periodic and dated returns. Charge every payment used to test a candidate rate. Keep the direct result for two periodic payments. Check a long series that doubles the initial outlay after 250 periods and a two-payment control. An exhausted search must report unfinished. Recalculate after a guess change and verify the compounded result independently.
+
+## N05 · XLSX persistence
+
+Recheck FN-DATEDIF, FN-XIRR, FN-IRR, FN-TREND, FN-CONCAT and FN-DGET using generated workbook packages under both date systems. Verify stored expressions and cached results before restarting the calculator. Edit the inputs after reopening and recheck the changed values, spreadsheet errors and expressions after a second save. Inspect the generated packages for structural errors. This is retrospective internal persistence coverage only.
+
+Three comparison holds also have pre-existing test constraints. The XIRR true-rate case in every-function.test.ts requires the leading-zero example to round to 0.1. The TREND entry in statistics-cases.data.ts for the second fitted value of L1:L10 against K1:K10 requires zero. Both published-cases.data.ts and excel-cases.data.ts require #VALUE! for CONCAT over the length limit. Resolving the competing native expectations requires a reference decision.

@@ -20,7 +20,7 @@ export function worthNow(amounts: Numbers, rate: number): number {
   return sum
 }
 const otherGuesses: readonly number[] = [0.1, -1 / 11, 2]
-export function rateOfReturn(given: Numbers, guess: number): number | undefined {
+export function rateOfReturn(desk: Desk, given: Numbers, guess: number): number | undefined {
   if (!hasBothSigns(given)) return undefined
   const amounts = given.slice(given.findIndex((n) => n !== 0))
   if (amounts.length === 2) {
@@ -29,7 +29,10 @@ export function rateOfReturn(given: Numbers, guess: number): number | undefined 
     return Number.isFinite(rate) && rate > -1 ? rate : undefined
   }
   const size = sizeOf(amounts),
-    gap = (rate: number): number => worthNow(amounts, rate)
+    gap = (rate: number): number => {
+      desk.spend(amounts.length)
+      return worthNow(amounts, rate)
+    }
   for (const start of [guess, ...otherGuesses]) {
     const found = rootNear(start, gap(start) < 0 ? 'down' : 'up', gap, size)
     if (found !== undefined && found > closeEnough - 1) return found
@@ -69,21 +72,30 @@ export function datedFlows(
     ? failures.number
     : { amounts, days }
 }
-export function worthOnFirstDay({ amounts, days }: DatedFlows, rate: number): number {
+export function worthOnFirstDay(
+  { amounts, days }: DatedFlows,
+  rate: number,
+  measure: 'net' | 'absolute' = 'net',
+): number {
   const [first = 0] = days
   let sum = 0
-  for (const [i, amount] of amounts.entries()) sum += amount / power(1 + rate, ((days[i] ?? first) - first) / 365)
+  for (const [i, amount] of amounts.entries())
+    sum += (measure === 'net' ? amount : Math.abs(amount)) / power(1 + rate, ((days[i] ?? first) - first) / 365)
   return sum
 }
 const mostHalvings = 100,
   narrow = 1e-8
 const mostSteps = 50,
   nudge = 1e-6
-function steepest(guess: number, gap: (rate: number) => number, size: number): number | undefined {
+function steepest(
+  guess: number,
+  gap: (rate: number) => number,
+  balanced: (rate: number, residual: number) => boolean,
+): number | undefined {
   let rate = guess,
     now = gap(rate)
   for (let i = 0; i < mostSteps && Number.isFinite(now); i++) {
-    if (Math.abs(now) <= size * exact) return rate
+    if (balanced(rate, now)) return rate
     const by = (1 + rate) * nudge,
       slope = (gap(rate + by) - gap(rate - by)) / (2 * by),
       next = Math.max(rate - now / slope, (rate - 1) / 2)
@@ -114,7 +126,7 @@ function nearestRate(guess: number, gap: (rate: number) => number): number | und
     }
   return undefined
 }
-export function datedRateOfReturn(given: DatedFlows, guess: number): number | undefined {
+export function datedRateOfReturn(desk: Desk, given: DatedFlows, guess: number): number | undefined {
   const start = Math.max(
     0,
     given.amounts.findIndex((n) => n !== 0),
@@ -130,8 +142,14 @@ export function datedRateOfReturn(given: DatedFlows, guess: number): number | un
   const flows = { amounts, days: given.days.slice(start) }
   const [first = 0] = amounts,
     rest = amounts.reduce((sum, n) => sum + n, 0) - first
-  const gap = (r: number): number => worthOnFirstDay(flows, r) * Math.sign(first)
-  if (Math.abs(gap(guess)) <= size * exact) return guess
+  const discounted = (rate: number, measure: 'net' | 'absolute'): number => {
+    desk.spend(amounts.length)
+    return worthOnFirstDay(flows, rate, measure)
+  }
+  const gap = (r: number): number => discounted(r, 'net') * Math.sign(first)
+  const balanced = (rate: number, residual: number): boolean =>
+    Math.abs(residual) <= size * exact && Math.abs(residual) <= discounted(rate, 'absolute') * exact
+  if (balanced(guess, gap(guess))) return guess
   let rate = guess === 0 ? 1e-5 : guess
   if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = -rate
   const below = rate < 0
@@ -158,5 +176,5 @@ export function datedRateOfReturn(given: DatedFlows, guess: number): number | un
     }
     rate = low + (high - low) / 2
   }
-  return steepest(guess, gap, size) ?? nearestRate(guess, gap)
+  return steepest(guess, gap, balanced) ?? nearestRate(guess, gap)
 }
