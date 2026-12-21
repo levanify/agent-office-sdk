@@ -99,3 +99,7 @@ For a line through the origin with observations y = 2x, a finite requested coord
 ## FN-TEXTJOIN · separators at the length limit
 
 Keeping N blank fields emits N − 1 separators. A one-character separator must fit exactly between 32,768 blank cells. Adding one character or one more separator must produce the existing length error. Charge the actual emitted separator lengths, including empty entries in a repeating separator array. Preserve the separator position between blocks and distinguish skipping blanks from retaining them. Use sparse references without constructing a dense array of unused delimiters.
+
+## SH-42 and FN-XIRR · admissible negative roots
+
+For a positive return guess with cash flows indicating a loss, keep every negative trial strictly above −1. In even annual periods an invalid negative growth factor can have the same power as a valid positive growth factor. A receipt equal to one sixteenth of the initial outlay after four years has annual return −0.5, independent of the positive guess. Exercise a rate above 1, a boundary guess of 1, sign reversal and a noninteger return period. Preserve refusal of a supplied guess at or below −1.
