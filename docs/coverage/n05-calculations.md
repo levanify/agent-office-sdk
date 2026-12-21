@@ -34,3 +34,7 @@ The same read-only diagnostic gave a near-zero XIRR with a leading zero for two 
 A computed histogram is already an array, including the last bin above the greatest bound. Carry it through unary operations, arithmetic, comparisons, scalar calls and IF when another function consumes the resulting array. A plain reference used as a scalar still intersects at the formula location. An explicit single-value operator must still select one value. Retain the same behavior if a computed count supplies a local binding or a function argument. Recalculate after changing a repeated input.
 
 The Apache POI testRVA.xls examples use ordinary formulas at rows 39, 52, 74 and 80. The saved Excel numbers are 8, 1.875, 0.25 and 2. The first count comes from seven input bounds plus the overflow bin. Verify these cells independently after conversion, with expected answers read from the original workbook.
+
+## FN-DGET · empty results
+
+Rows matching a criterion contribute to DGET only when the selected result field is populated. Empty cells and formulas returning the empty string do not count. A single nonempty result wins, including zero, false, a space or an error. No populated result gives #VALUE! and more than one gives #NUM!. Recompute when the result field changes. The saved Apache POI DGet.xls workbook distinguishes each condition at rows 108–119. Counting and aggregation functions keep their own handling of empty values.
