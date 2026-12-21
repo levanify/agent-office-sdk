@@ -81,3 +81,7 @@ One unit growing to 10¹⁴ units in fourteen 365-day years grows tenfold each y
 ## FN-XIRR · workbook calculation budget
 
 Charge the logical input dimensions before expanding sparse references. Charge each discounted cash flow at every trial rate, including convergence checks. A constrained recalculation that runs out of work must report unfinished and must not publish a newly calculated answer. A subsequent edit with the usual budget should settle the workbook. Exercise a modest repeated payment schedule, a sparse reference with absent dates and an ordinary short control.
+
+## SH-42 and FN-IRR · periodic payments
+
+Use the same workbook budget for periodic and dated returns. Charge every payment used to test a candidate rate. Keep the direct result for two periodic payments. Check a long series that doubles the initial outlay after 250 periods and a two-payment control. An exhausted search must report unfinished. Recalculate after a guess change and verify the compounded result independently.
