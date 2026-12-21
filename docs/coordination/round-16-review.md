@@ -1,0 +1,31 @@
+# Review of the six round 16 submissions
+
+The checkpoints in [round 16](round-16.json) are ancestors of verified local main at `3d47d81c`. This audit compares submitted units with current claims, then exercises specific failure modes. Each link counts a capability and a test together. Multiple units can use the same test. These counts do not measure the number of completed roadmap features.
+
+| Workstream | Checkpoint | Units | Linked cases | Focused checks | Additional first failures recovered |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Sheets | 853edfd8 | 191 | 908 | 19 | 21 |
+| Charts and Decks | 1222a8b6 | 15 | 85 | 6 | 0 |
+| Documents and PDF | 2c4e2fff | 39 | 125 | 14 | 16 |
+| Boards and tables | 99ae6200 | 118 | 311 | 18 | 148 |
+| Platform and agents | d2b08b73 | 6 | 38 | 8 | 10 |
+| Office add-ins | a925ad8e | 49 | 168 | 19 | 0 |
+
+All 1,635 case links retained their recorded surfaces. Historical digests diverged on six Sheets paths, one Charts test, eight Documents paths and seven Boards paths. The factory checks the integrated digests. The older records stay at their own revisions. On `be06619e` all 84 selected cases in 24 files passed. The selections cover calculation generation, spill and sample spread, the 47813 workbook chart cache, concurrent timelines, unequal columns, imported and replaced PDF text, images, board precision and restore, table restore and workflow, caller changes, pending approval, scope, identity and late Office operations. These are targeted checks and a review of the submissions and history. Native host trials and full release review are separate.
+
+## Corrections
+
+- Eight document and PDF builders had a second list of literal fingerprints. The old runner silently dropped an orphaned original and collected the renamed builder as an empty suite. Discovery now uses bound fixture evidence and a runtime value import. The same path supplies related tests, development and release.
+- The proof reader accepted an ID appearing only in a parent list. It now reads specification IDs and all receipts against a single Git snapshot. Git history cannot be inferred from TypeScript types. Original receipts and original direct assertions remain intact.
+- The SDK undo regression at `ce8fabc7` could disappear while the browser retry remained. The new guard preserves each accepted failure separately. The recovered entries refer directly to the historical JSON records at `3d47d81c`. Of 280 additional assertion candidates with matching test bytes, 69 came from seven revisions that also touched non-test paths and 16 already had the test title on the parent. Those 85 remain historical only. Changed tests, setup errors and prose summaries received no credit. The 195 accepted entries were compared to the historical record and verified against Git. They do not add passing coverage.
+- The chart group fix in `75e4d4e8` reserved sibling drawing numbers but missed the imported root. At `bbd0d706` an exported slide had six distinct IDs for seven native objects. The shared allocator in `b5e25117` scans all slide drawing properties before reserving new numbers. The imported timeline, concurrent groups and workbook cache checks passed seven cases together. Reopening the PPTX preserved names and numbers. PowerPoint itself remains a separate gate.
+
+## Runtime observations
+
+The prior complete Bun run at `1c9522cb` took 2,924 seconds. A tenfold reduction requires a complete check within 292.4 seconds at the same coverage. No individual benchmark proves that result.
+
+- Measuring Git reads over the original 1,040 claims and 662 receipts took 129.3 seconds and 3,895 Git invocations. Batches of four took 3.5 seconds and 88 invocations. Peak resident memory increased from 252 to 332 MiB. Batches of two took 4.7 seconds at 318 MiB and were retained. The reconciliation of 195 more assertions passed the same history checks.
+- The 120-open Chromium retention workload took 331.6 seconds before the change and 23.1 and 28.1 seconds in two focused runs. Both kept the three snapshots and the original limits. The second measured zero additional nodes, zero listeners and 0.1 KB. The same visitor was still refused before the minute changed, then succeeded. Stale selection and undo retry passed against the shared harness.
+- The two loss modes each checked 51 consecutive wire positions and undo checked 103. The initial independent startup failures overlap while all later cuts remain serial. The original acquisition and transport deadlines, retry identities, saved revisions and final-state checks remain in force.
+
+The complete check must still run on the final exact candidate and again after promotion to local main. Keep the next feature batch on hold pending the Bun milestone, including hard worker isolation. The release ledger remains closed.

@@ -61,3 +61,15 @@ Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file 
 ## Expanded capabilities
 
 Read [the expanded standard](docs/coverage/standard.md) before adding behavior. Keep specifications, failing cases, product work and proof in separate changes. Every new behavioral case carries its existing capability prefix and a registered marker such as `[cap:SH-42]`. Check the full execution report with `bun run check`. An open row blocks release. Existing Office, owner and protected reference decisions still apply.
+
+## Regression enforcement
+
+| Rule | Enforced by |
+| --- | --- |
+| A case builder needs a current registered value import. Orphaned, changed and runnable modules stay visible. | `runtime/discovery.ts`, `registered-builders.test.ts`, `fixture-collection.test.ts` |
+| Verify each first failure against an actual prior specification, an isolated test commit and subsequent implementation. | `expanded/history.ts`, `history-proof.test.ts` |
+| Preserve each accepted red receipt even when another case proves the same ID. | `expanded/proof.ts`, `first-failures.json`, `retained-failures.test.ts` |
+| Reserve native drawing numbers from the entire imported slide and each newly created group member. | `shapeNumbers`, `imported-numbers.test.ts`, `timeline-authors.test.ts` |
+| Drain every startup failure before testing transaction cuts. Advance only the test server clock across rate windows. | `interruption-order.test.ts`, `rate-clock.test.ts`, `forty-files.test.ts` |
+
+Run `bun run check` on a clean revision. Keep prior handoffs as historical evidence. Add fresh links without overwriting a prior run or changing protected references.
