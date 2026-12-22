@@ -1,3 +1,5 @@
+import { offsetAt, type MotionPath } from '../model/motion-path.ts'
+import type { DeckReader } from '../model/deck.ts'
 import type { Instruction } from '@office/draw'
 import type { Arrival } from './morph-playback.ts'
 import { Followers, Lifetime, motionAllowed } from '@office/draw/editor'
@@ -19,9 +21,20 @@ export class BuildPlayback {
   #at = 0
   #life: Lifetime | undefined
   #stop: (() => void) | undefined
-  #cached: { readonly page: SlidePage; readonly at: number; readonly frame: BuildFrame } | undefined
+  #cached: { readonly page: SlidePage; readonly frame: BuildFrame } | undefined
   readonly #arrival: Arrival | undefined
-  constructor(builds: readonly Build[], arrival?: Arrival) {
+  readonly #durations = new Map<string, number>()
+  readonly #paths: ReadonlyMap<string, MotionPath>
+  readonly #size: DeckReader['size']
+  readonly #elapsed = new Map<string, number>()
+  readonly #stops = new Map<string, () => void>()
+  #version = 0
+  #reduced = false
+  constructor(builds: readonly Build[], paths: readonly MotionPath[], size: DeckReader['size'], arrival?: Arrival) {
+    this.#paths = new Map(paths.map((path) => [path.id, path]))
+    this.#size = size
+    for (const path of paths)
+      this.#durations.set(path.trigger, Math.max(this.#durations.get(path.trigger) ?? 0, path.durationMs))
     this.#arrival = arrival
     const last = builds.at(-1)
     this.length = last === undefined ? 0 : last.startMs + last.durationMs
@@ -33,6 +46,35 @@ export class BuildPlayback {
     }
     this.#tracks = tracks
   }
+  get version(): number {
+    return this.#version
+  }
+  #changed(): void {
+    this.#cached = undefined
+    this.#version++
+    this.followers.tell('frame')
+  }
+  trigger(id: string): (() => void) | undefined {
+    const duration = this.#durations.get(id)
+    if (duration === undefined || this.#at < 0) return undefined
+    return () => {
+      const life = this.#life
+      if (life === undefined) return
+      this.#stops.get(id)?.()
+      let start: number | undefined
+      const tick = (now: number) => {
+        start ??= now
+        const time = Math.min(now - start, duration)
+        this.#elapsed.set(id, time)
+        if (time < duration) this.#stops.set(id, life.frame(tick))
+        else this.#stops.delete(id)
+        this.#changed()
+      }
+      this.#elapsed.set(id, this.#reduced ? duration : 0)
+      if (!this.#reduced) this.#stops.set(id, life.frame(tick))
+      this.#changed()
+    }
+  }
   get at(): number {
     return this.#at
   }
@@ -43,10 +85,13 @@ export class BuildPlayback {
     if (surface === null) return undefined
     const life = new Lifetime()
     this.#life = life
-    if (this.#arrival !== undefined && motionAllowed(surface)) this.#at = -this.#arrival.duration
+    this.#reduced = !motionAllowed(surface)
+    if (this.#arrival !== undefined && !this.#reduced) this.#at = -this.#arrival.duration
     if (this.#at < this.length) this.play()
     return () => {
       life.close()
+      this.#stops.clear()
+      this.#elapsed.clear()
       this.#life = undefined
       this.#stop = undefined
     }
@@ -55,7 +100,7 @@ export class BuildPlayback {
     this.#stop?.()
     this.#stop = undefined
     this.#at = Math.max(0, Math.min(this.length, Math.round(at)))
-    this.followers.tell('frame')
+    this.#changed()
   }
   readonly play = (): void => {
     const life = this.#life
@@ -68,17 +113,18 @@ export class BuildPlayback {
       since ??= now
       this.#at = Math.min(this.length, Math.round(start + now - since))
       this.#stop = this.#at < this.length ? life.frame(tick) : undefined
-      this.followers.tell('frame')
+      this.#changed()
     }
     this.#stop = life.frame(tick)
-    this.followers.tell('frame')
+    this.#changed()
   }
-  frame(page: SlidePage, time = this.#at): BuildFrame {
-    if (this.#cached?.at === time && this.#cached.page === page) return this.#cached.frame
+  frame(page: SlidePage): BuildFrame {
+    let time = this.#at
+    if (this.#cached?.page === page) return this.#cached.frame
     if (time < 0 && this.#arrival !== undefined) {
       const frame = this.#arrival.frame(page, 1 + time / this.#arrival.duration)
       if (frame !== undefined) {
-        this.#cached = { page, at: time, frame }
+        this.#cached = { page, frame }
         return frame
       }
       time = 0
@@ -97,6 +143,13 @@ export class BuildPlayback {
         x = 0,
         y = 0
       for (const target of [id, ...(spots.get(id)?.groups ?? []).toReversed()]) {
+        const path = this.#paths.get(target),
+          elapsed = path === undefined ? undefined : this.#elapsed.get(path.trigger)
+        if (path !== undefined && elapsed !== undefined) {
+          const delta = offsetAt(path, elapsed, this.#size)
+          x += delta.x
+          y += delta.y
+        }
         const builds = this.#tracks.get(target),
           box = spots.get(target)?.position
         if (builds === undefined || box === undefined) continue
@@ -111,7 +164,7 @@ export class BuildPlayback {
       if (opacity !== 0) instructions.push({ kind: 'group', matrix, opacity, inside: shape.instructions })
     }
     const frame = { instructions, placements }
-    this.#cached = { page, at: time, frame }
+    this.#cached = { page, frame }
     return frame
   }
 }

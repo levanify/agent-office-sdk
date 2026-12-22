@@ -28,7 +28,7 @@ export const presentedOn =
         page = entry === undefined ? undefined : shown.page(entry)
       if (surface === undefined) return
       const { context, width, height } = surface,
-        key = [page, pictures.epoch, width, height, clock?.at],
+        key = [page, pictures.epoch, width, height, clock?.version],
         { size } = deck,
         scale = Math.min(width / size.width, height / size.height)
       if (key.length === last.length && key.every((x, i) => x === last[i])) return

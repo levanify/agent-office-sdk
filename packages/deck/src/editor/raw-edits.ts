@@ -6,6 +6,7 @@ import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { ModelViewEdit } from '../model/model-view-input.ts'
+import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import type { MorphMatch } from '../model/pair-shapes.ts'
@@ -260,10 +261,13 @@ export const replaceText = (
     readonly wholeWords: boolean
   },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
-export const setBuilds = (slide: string, builds: readonly BuildInput[]): RawEdit => ({
+export const setBuilds = (
+  slide: string,
+  motion: { readonly builds: readonly BuildInput[] } | { readonly paths: readonly PathInput[] },
+): RawEdit => ({
   edit: 'setBuilds',
   slide,
-  builds,
+  ...motion,
 })
 export const setNavigation = (at: string, trigger: 'click' | 'hover', action: NavigationAction | null): RawEdit => ({
   edit: 'setNavigation',

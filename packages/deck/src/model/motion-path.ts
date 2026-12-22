@@ -35,6 +35,10 @@ export interface MotionPath extends PathDetail {
 const moving = (points: readonly Point[]) => points.some((p) => p.x !== 0 || p.y !== 0)
 const visible = (shape: ShapeView) =>
   ![shape.element, ...shape.groups].some((e) => flagAt(aboutShape(e), 'hidden') === true)
+export const canTrigger = (shape: ShapeView) =>
+  shape.kind !== 'group' &&
+  visible(shape) &&
+  ![shape.element, ...shape.groups].some((e) => child(aboutShape(e), 'a:hlinkClick') !== undefined)
 export function resolvePaths(
   deck: DeckReader,
   slide: SlideEntry,
@@ -57,11 +61,7 @@ export function resolvePaths(
       )
         return refuse('invalid', 'Use whole visible objects on this slide')
     }
-    if (
-      on.shape.kind === 'group' ||
-      [on.shape.element, ...on.shape.groups].some((e) => child(aboutShape(e), 'a:hlinkClick') !== undefined)
-    )
-      return refuse('invalid', 'Choose a single trigger without a click link')
+    if (!canTrigger(on.shape)) return refuse('invalid', 'Choose a single trigger without a click link')
     if (targets.has(from.shape.id) || !moving(input.points))
       return refuse('invalid', 'Use one nonstationary path per moving object')
     targets.add(from.shape.id)
