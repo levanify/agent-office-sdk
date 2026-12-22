@@ -29,6 +29,6 @@ it('M04 withholds unsupported batch, file, calculation and search claims [cap:WO
   const { coverageGap } = await import('../../factory/release/original-review.ts')
   for (const id of ['A08', 'F06', 'N02', 'N20', 'T02', 'T08']) {
     const gap = coverageGap(id, [{ file: 'other.test.ts', title: id + ' reads a file', state: 'passed' }])
-    expect(gap).toContain('Coverage review required for ' + id)
+    expect(gap ?? '').toContain('Coverage review required for ' + id)
   }
 })
