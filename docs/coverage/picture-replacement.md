@@ -34,3 +34,14 @@ frame, media relationship, description and unaffected duplicate, undo,
 redo, snapshot and PPTX reopening. Verify the public SDK and independent
 HTTP and MCP agent operations, discovery, permitted and denied access,
 tenant separation, concurrent retries, undo and imported copy.
+
+## Transport contract
+
+After the local presentation boundary passed, an isolated request at
+`b935f69ace4694fdd30045029c4a38794de70cd4` failed the server reply
+check. The new placement was absent from the shared object and content
+contracts. Include the optional placement shape in both replies.
+Require four numeric source fractions and a frame with numeric x, y,
+nonnegative width and height, rotation and both boolean flips. A
+negative fraction can extend the image canvas. Preserve older entries
+that omit the entire placement. Reject incomplete or mistyped geometry.
