@@ -65,12 +65,14 @@ function Row({
   const next = items[end]?.depth === depth
   const replace = (first: number, last: number, insert: readonly Bookmark[]) =>
     change([...items.slice(0, first), ...insert, ...items.slice(last)])
-  const shift = (by: number) =>
-    replace(
-      index,
-      end,
-      group.map((entry) => ({ ...entry, depth: entry.depth + by })),
-    )
+  const shift = (by: 1 | -1) => {
+    let insert = end
+    if (by === -1) while ((items[insert]?.depth ?? -1) >= depth) insert++
+    replace(index, insert, [
+      ...items.slice(end, insert),
+      ...group.map((entry) => ({ ...entry, depth: entry.depth + by })),
+    ])
+  }
   const name = 'bookmark ' + (index + 1)
   return (
     <li style={{ paddingInlineStart: depth * 12 }}>
@@ -118,7 +120,7 @@ function Row({
       >
         Indent
       </button>
-      <button type="button" aria-label={'Outdent ' + name} disabled={depth === 0 || next} onClick={() => shift(-1)}>
+      <button type="button" aria-label={'Outdent ' + name} disabled={depth === 0} onClick={() => shift(-1)}>
         Outdent
       </button>
       <button type="button" aria-label={'Remove ' + name} onClick={() => replace(index, end, [])}>
