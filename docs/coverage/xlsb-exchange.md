@@ -184,3 +184,24 @@ differences remained among 1,535 live results. Three XLSB and 511
 XLS formulas still rely on caches. Formula-based names, local names,
 relative references, signed expressions and hidden names remain
 outside the supported name subset.
+
+## SH-78 · cell formatting
+
+The retained files have 27 cell style records. Five point at a
+non-default font. One uses vertical centering. Number formats alone
+lose those differences. Read and write ordinary BIFF12 cell style
+records keyed by font, fill, border, alignment and number code.
+Keep point sizes in twentieths, weight, emphasis, text rise,
+underline style, fixed RGB and indexed or theme colors, pattern
+fills, directional borders and text rotation including stacked
+text. Preserve different appearances with the same number format.
+Handle missing style tables with a default only for index zero.
+Refuse invalid style links and truncated records. Warn when a
+gradient must be reduced to a solid fill. Workbook theme palettes,
+conditional formats, rich text runs and gradients remain outside
+this individual cell format comparison.
+
+Compare synthetic binary fields and independently encoded style
+fixtures with styles in the resulting XLSX. Check edit, undo,
+reopen and the retained formula comparisons. Keep external Office
+qualification separate.
