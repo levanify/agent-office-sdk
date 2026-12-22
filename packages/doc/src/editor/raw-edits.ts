@@ -1,4 +1,5 @@
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
+import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
@@ -68,6 +69,7 @@ export const deleteTableColumns = (table: string, columns: readonly number[]): R
 export const mergeTableCells = (table: string, cells: string, merge: boolean): RawEdit =>
   said('mergeTableCells', { table, cells, merge })
 export const setTableLayout = (table: string, layout: Change): RawEdit => said('setTableLayout', { table, ...layout })
+export const changeDiagram = (at: string, change: DiagramChange): RawEdit => said('diagram', { at, change })
 export const addPicture = (
   where: Beside | { readonly in: string },
   picture: { readonly upload: string; readonly description: string; readonly width?: number; readonly align?: string },

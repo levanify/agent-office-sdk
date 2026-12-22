@@ -1,7 +1,7 @@
 import { element, type Element } from '@office/ooxml'
 import type { DiagramTree } from './diagram-tree.ts'
-import { namespaces } from './names.ts'
-import { plain, withPosition, type Box } from './position.ts'
+import type { Frame } from './drawing.ts'
+const units = (points: number) => Math.round(points * 12_700)
 
 export const diagramDrawingNamespace = 'http://schemas.microsoft.com/office/drawing/2008/diagram'
 export const presentationId = (id: number) => 2_000_000 + id
@@ -20,7 +20,7 @@ export function diagramWords(label: string, size?: number): readonly Element[] {
     ]),
   ]
 }
-function drawnItem(modelId: number, id: number, box: Box, text?: string, flipV = false) {
+function drawnItem(modelId: number, id: number, box: Frame, text?: string, flipV = false) {
   const branch = text === undefined
   const size = Math.max(1, Math.min(18, box.height * 0.5, (box.width / Math.max(1, text?.length ?? 0)) * 1.5))
   return element('dsp:sp', { modelId }, [
@@ -29,7 +29,10 @@ function drawnItem(modelId: number, id: number, box: Box, text?: string, flipV =
       element('dsp:cNvSpPr'),
     ]),
     element('dsp:spPr', {}, [
-      withPosition(undefined, 'a:xfrm', { ...plain(box), flipV }),
+      element('a:xfrm', { flipV: flipV ? 1 : undefined }, [
+        element('a:off', { x: units(box.x), y: units(box.y) }),
+        element('a:ext', { cx: units(box.width), cy: units(box.height) }),
+      ]),
       element('a:prstGeom', { prst: branch ? 'line' : 'rect' }, [element('a:avLst')]),
       branch ? element('a:noFill') : colour('accent1'),
       element('a:ln', { w: 19050 }, [branch ? colour('accent1') : element('a:noFill')]),
@@ -37,7 +40,7 @@ function drawnItem(modelId: number, id: number, box: Box, text?: string, flipV =
     ...(text === undefined ? [] : [element('dsp:txBody', {}, diagramWords(text, size))]),
   ])
 }
-export function diagramDrawing(tree: DiagramTree, frame: Box) {
+export function diagramDrawing(tree: DiagramTree, frame: Pick<Frame, 'width' | 'height'>) {
   const locations = new Map<number, { readonly level: number; readonly offset: number }>()
   let leaves = 0,
     levels = 0
@@ -89,13 +92,17 @@ export function diagramDrawing(tree: DiagramTree, frame: Box) {
       ),
     )
   }
-  return element('dsp:drawing', { 'xmlns:dsp': diagramDrawingNamespace, 'xmlns:a': namespaces.a }, [
-    element('dsp:spTree', {}, [
-      element('dsp:nvGrpSpPr', {}, [element('dsp:cNvPr', { id: 1, name: '' }), element('dsp:cNvGrpSpPr')]),
-      element('dsp:grpSpPr'),
-      ...branches,
-      ...items,
-    ]),
-  ])
+  return element(
+    'dsp:drawing',
+    { 'xmlns:dsp': diagramDrawingNamespace, 'xmlns:a': 'http://schemas.openxmlformats.org/drawingml/2006/main' },
+    [
+      element('dsp:spTree', {}, [
+        element('dsp:nvGrpSpPr', {}, [element('dsp:cNvPr', { id: 1, name: '' }), element('dsp:cNvGrpSpPr')]),
+        element('dsp:grpSpPr'),
+        ...branches,
+        ...items,
+      ]),
+    ],
+  )
 }
 export const branchId = (id: number) => 4_000_000 + id

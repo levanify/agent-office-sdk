@@ -1,10 +1,12 @@
-import { element, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, textOf, element, type Element } from '@office/ooxml'
 import { branchId, diagramDrawingNamespace, diagramWords, presentationId } from './diagram-drawing.ts'
-import type { DiagramTree } from './diagram-tree.ts'
-import { namespaces } from './names.ts'
+import { orderedDiagram, type DiagramTree } from './diagram-tree.ts'
 
 export const diagramNamespace = 'http://schemas.openxmlformats.org/drawingml/2006/diagram'
-const declarations = { 'xmlns:a': namespaces.a, 'xmlns:dgm': diagramNamespace } as const
+const declarations = {
+  'xmlns:a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
+  'xmlns:dgm': diagramNamespace,
+} as const
 const family = 'urn:agent-office:diagram:'
 export const diagramLayoutId = (direction: DiagramTree['layout']) => family + direction
 const style = family + 'flat'
@@ -167,4 +169,31 @@ export function diagramData(tree: DiagramTree, relation: string) {
       ]),
     ]),
   ])
+}
+
+export function diagramHierarchy(data: Element, direction: DiagramTree['layout']) {
+  const points = childrenOf(child(data, 'dgm:ptLst'), 'dgm:pt')
+  const edges = childrenOf(child(data, 'dgm:cxnLst'), 'dgm:cxn').filter(
+    (edge) => (attribute(edge, 'type') ?? 'parOf') === 'parOf',
+  )
+  const doc = points.find((point) => attribute(point, 'type') === 'doc')
+  if (
+    attribute(doc, 'modelId') !== '0' ||
+    attribute(child(doc, 'dgm:prSet'), 'loTypeId') !== diagramLayoutId(direction)
+  )
+    return undefined
+  const rows = points.filter((point) => (attribute(point, 'type') ?? 'node') === 'node')
+  if (rows.length > 128 || edges.length !== rows.length) return undefined
+  const labels = new Map(rows.map((p) => [attribute(p, 'modelId'), textOf(child(p, 'dgm:t'))]))
+  const inputs = edges.map((edge) => {
+    const parent = Number(attribute(edge, 'srcId')),
+      id = attribute(edge, 'destId')
+    const order = Number(attribute(edge, 'srcOrd') ?? 0)
+    return { row: { id: Number(id), parent: parent === 0 ? null : parent, text: labels.get(id) ?? '' }, order }
+  })
+  if (inputs.some((entry) => !Number.isInteger(entry.order) || entry.order < 0)) return undefined
+  return orderedDiagram(
+    direction,
+    inputs.sort((a, b) => a.order - b.order).map((entry) => entry.row),
+  )
 }

@@ -1,3 +1,4 @@
+import { InsertHierarchy } from './hierarchy-panel.tsx'
 import { referenceTargets } from './reference-targets.ts'
 import { useState, type ReactNode } from 'react'
 import { Press, Question, usePart, useRead } from '@office/draw/editor'
@@ -59,6 +60,7 @@ function PictureDialog({ view }: Open): ReactNode {
         />
       </label>
       {instead === undefined ? <InsertDrawing view={view} /> : null}
+      {instead === undefined ? <InsertHierarchy view={view} /> : null}
       <p className="ao-quiet">You can also drop pictures on the page, or paste them</p>
     </Question>
   )

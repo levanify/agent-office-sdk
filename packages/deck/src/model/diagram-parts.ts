@@ -1,26 +1,17 @@
-import {
-  at,
-  attribute,
-  child,
-  childrenOf,
-  element,
-  mapElements,
-  withAttributes,
-  textOf,
-  type Element,
-} from '@office/ooxml'
+import { at, attribute, child, element, mapElements, withAttributes, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
-import { diagramDrawing } from './diagram-drawing.ts'
 import {
+  diagramDrawing,
   diagramColours,
   diagramData,
   diagramLayout,
   diagramLayoutId,
   diagramNamespace,
   diagramStyle,
-} from './diagram-model.ts'
-import { orderedDiagram, type DiagramTree } from './diagram-tree.ts'
+  diagramHierarchy,
+  type DiagramTree,
+} from '@office/draw'
 import { seedOf, type ShapeId } from './ids.ts'
 import { namespaces, ownId } from './names.ts'
 import { keptXml, treePart, withRenamedTargets } from './parts.ts'
@@ -100,32 +91,6 @@ export function addDiagram(
     { kind: 'addShape', slide: slide.id, after: topOf(before), xml: keptXml(frame) },
   ]
 }
-function semantic(data: Element, direction: DiagramTree['layout']) {
-  const points = childrenOf(child(data, 'dgm:ptLst'), 'dgm:pt')
-  const edges = childrenOf(child(data, 'dgm:cxnLst'), 'dgm:cxn').filter(
-    (edge) => (attribute(edge, 'type') ?? 'parOf') === 'parOf',
-  )
-  const doc = points.find((point) => attribute(point, 'type') === 'doc')
-  if (
-    attribute(doc, 'modelId') !== '0' ||
-    attribute(child(doc, 'dgm:prSet'), 'loTypeId') !== diagramLayoutId(direction)
-  )
-    return undefined
-  const rows = points.filter((point) => (attribute(point, 'type') ?? 'node') === 'node')
-  if (rows.length > 128 || edges.length !== rows.length) return undefined
-  const labels = new Map(rows.map((p) => [attribute(p, 'modelId'), textOf(child(p, 'dgm:t'))]))
-  const inputs = edges.map((edge) => {
-    const parent = Number(attribute(edge, 'srcId')),
-      id = attribute(edge, 'destId')
-    const order = Number(attribute(edge, 'srcOrd') ?? 0)
-    return { row: { id: Number(id), parent: parent === 0 ? null : parent, text: labels.get(id) ?? '' }, order }
-  })
-  if (inputs.some((entry) => !Number.isInteger(entry.order) || entry.order < 0)) return undefined
-  return orderedDiagram(
-    direction,
-    inputs.sort((a, b) => a.order - b.order).map((entry) => entry.row),
-  )
-}
 export function diagramParts(deck: DeckReader, slide: SlideEntry, shown: Element) {
   const graphic = at(shown, 'a:graphic', 'a:graphicData')
   if (attribute(graphic, 'uri') !== diagramNamespace) return undefined
@@ -161,7 +126,7 @@ export function diagramParts(deck: DeckReader, slide: SlideEntry, shown: Element
     .part(slide.path)
     ?.relations.find((r) => !r.external && r.type === drawingType && r.id === relation)?.target
   if (drawing === undefined || relation === undefined || deck.part(drawing)?.type !== drawingMime) return undefined
-  const tree = semantic(model, direction)
+  const tree = diagramHierarchy(model, direction)
   return tree === undefined ? undefined : { tree, data, layout, drawing, relation }
 }
 export function removeDrawings(

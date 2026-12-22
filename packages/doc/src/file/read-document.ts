@@ -1,3 +1,4 @@
+import { hasForeignHierarchy } from '../model/word-hierarchy.ts'
 import { hasUnsupportedBoxes } from '../model/word-drawing.ts'
 import { Margin } from '@office/draw'
 import {
@@ -137,7 +138,8 @@ function notesFor(pack: OfficePackage, doc: Doc, isStrict: boolean): readonly st
     notes.push('This file has equations. They are kept, and shown as plain text')
   if ((names.has('wps:txbx') && hasUnsupportedBoxes(body)) || names.has('v:textbox'))
     notes.push('This file has text boxes. Plain Word text boxes with one run can be edited. Other text boxes are kept')
-  if (names.has('dgm:relIds')) notes.push('This file has SmartArt. It is kept, and not drawn exactly')
+  if (names.has('dgm:relIds') && hasForeignHierarchy(doc))
+    notes.push('This file has SmartArt. It is kept, and not drawn exactly')
   const protection = settingsOf(doc, 'w:documentProtection')
   if (protection !== undefined && isOn(protection.attributes['w:enforcement'] ?? '0'))
     notes.push('This file asks Word to limit editing. The setting is kept, and it does not stop edits here')

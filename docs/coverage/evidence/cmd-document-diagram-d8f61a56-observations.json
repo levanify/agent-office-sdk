@@ -1,0 +1,1077 @@
+{
+  "id": "CMD-DOCUMENT-DIAGRAM",
+  "build": "d8f61a563521ba15a98238a178bfb5f42044dd4a",
+  "kind": "integration",
+  "fixture": "A four-node Word hierarchy and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-DIAGRAM 5b125d740ed550fc",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover diagram",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry diagram",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "created graph",
+      "expected": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "move branch, rename leaf and reflow",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject parent cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore subtree after rollback",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer diagram",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo diagram",
+      "expected": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 T13 reparents a Word hierarchy through the installed client [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover diagram",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry diagram",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "created graph",
+      "expected": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "move branch, rename leaf and reflow",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject parent cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore subtree after rollback",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer diagram",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo diagram",
+      "expected": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover diagram",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry diagram",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "created graph",
+      "expected": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "move branch, rename leaf and reflow",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject parent cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore subtree after rollback",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer diagram",
+      "expected": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        "right",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ],
+          [
+            20,
+            30,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Retail"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo diagram",
+      "expected": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        "down",
+        [
+          [
+            10,
+            null,
+            "Head"
+          ],
+          [
+            20,
+            10,
+            "Paris"
+          ],
+          [
+            40,
+            20,
+            "Sales"
+          ],
+          [
+            30,
+            10,
+            "London"
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/hierarchy-clients.test.ts",
+      "title": "W01 compares Word diagram nodes and permissions on HTTP and MCP [cap:CMD-DOCUMENT-DIAGRAM] [cap:DO-40]"
+    }
+  ]
+}

@@ -39,6 +39,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   copyChart: raw.copyChart('chart 1', where),
   cropPicture: raw.cropPicture(picture, { left: 0.1 }),
   setPosition: raw.setPosition([picture], { width: 100 }),
+  changeDiagram: raw.changeDiagram(picture, { action: 'move', id: 5, parent: 2, index: 0 }),
   insertBreak: raw.insertBreak(where, 'page'),
   setSection: raw.setSection(section, { columns: 2 }),
   setHeaderFooter: raw.setHeaderFooter(section, 'header', 'all', [{ paragraph: 'Draft' }]),
