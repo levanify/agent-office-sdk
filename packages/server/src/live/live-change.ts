@@ -61,7 +61,7 @@ export async function saveLive(
   if (held.file.signedBy(asked.edits).some((by) => by !== who.person_id))
     return refuse('not_allowed', 'This would be signed with the name of somebody else')
   const manages = asked.edits.some(({ edit }) => opened.type.edits.some((e) => e.name === edit && e.role === 'owner'))
-  const actor = await principalFor(work, role, 'web', manages)
+  const actor = await principalFor(work, role, 'web', manages, opened)
   if (isRefusal(actor)) return actor
   const taken = await claim(work, opened)
   if (taken !== undefined) return taken

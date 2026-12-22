@@ -24,6 +24,7 @@ export interface EditPrincipal {
   readonly person: PersonId
   readonly role: Role
   readonly via: 'person' | 'agent'
+  readonly review?: true
   readonly member: (person: PersonId) => boolean
 }
 export type ProposedChange =
@@ -34,7 +35,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly name: Name
   readonly edits: readonly ListedEdit<Reader, Writer>[]
   readonly inverses: readonly ListedInverse<Reader, Writer>[]
-  readonly restricted?: (state: Reader) => boolean
+  readonly restrictions?: (state: Reader) => readonly unknown[]
   readonly authorize?: (
     state: Reader,
     change: ProposedChange,

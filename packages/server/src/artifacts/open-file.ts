@@ -46,7 +46,7 @@ import type {
 
 export interface OpenFile {
   readonly type: ArtifactKind
-  readonly restricted: () => boolean
+  readonly restrictions: () => string | undefined
   readonly request: (
     edits: readonly RawEdit[],
     context: Context,
@@ -175,7 +175,11 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
-      restricted: () => type.core.restricted?.(file.reader) ?? type.core.authorize !== undefined,
+      restrictions: () => {
+        const rules = type.core.restrictions?.(file.reader)
+        if (rules === undefined) return type.core.authorize === undefined ? undefined : 'unknown'
+        return rules.length === 0 ? undefined : JSON.stringify(rules)
+      },
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
       accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
       replay: (recorded) => {
