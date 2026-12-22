@@ -14,8 +14,10 @@ const makers = new Set(['raw-edits.ts', 'chart-edits.ts']),
     .filter((f) => makers.has(f.name))
     .map((f) => f.text)
     .join('\n')
-const maker = (edit: string): string | undefined =>
-  new RegExp(`export const (\\w+) = [^\\n]*(?:said\\(|edit: )'${edit}'`).exec(made)?.[1]
+const declarations = made
+  .split(/^export const /m)
+  .map((text) => /^(\w+) = \([\s\S]*?\): RawEdit =>\s*(?:said\(\s*|\(\{\s*edit:\s*)'(\w+)'/.exec(text))
+const maker = (edit: string): string | undefined => declarations.find((match) => match?.[2] === edit)?.[1]
 const reasons: ReadonlyMap<string, string> = new Map([
   [
     'rename',
