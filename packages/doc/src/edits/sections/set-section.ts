@@ -5,6 +5,7 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { withLineNumbers } from '../../model/line-numbers.ts'
 import { Making } from '../../model/making.ts'
 import { mirroredMargins, pageShape } from '../../model/measures.ts'
+import { PageBorder, withPageBorder } from '../../model/page-frame.ts'
 import { sectionAt, sectionStep } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
 import { isOn, put, setOrDrop, setting, twips } from '../../model/tree.ts'
@@ -27,7 +28,7 @@ const points = z.number().min(0).max(1_584),
 export const setSection = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSection',
-  says: 'Changes the paper, the direction, the margins and the columns of one section, or of all',
+  says: 'Set paper, margins, binding, borders and columns for one section or all',
   input: z.strictObject({
     section: z
       .union([z.literal('all'), At])
@@ -48,6 +49,9 @@ export const setSection = defineEdit<DocReader, Doc>()({
       .describe(
         'For section "all" only. Swap the left and right margins on even physical pages throughout the document',
       ),
+    gutter: points.optional().describe('Extra binding space in points, in addition to the margin'),
+    gutterSide: z.enum(['left', 'right']).optional(),
+    border: PageBorder.optional(),
     margins: z
       .strictObject({
         top: points.optional(),
@@ -86,6 +90,9 @@ export const setSection = defineEdit<DocReader, Doc>()({
               ? undefined
               : [twips(input.paper.width), twips(input.paper.height)]
       let next = withLineNumbers(properties, input.lineNumbers)
+      if (input.gutterSide !== undefined)
+        next = setOrDrop(next, 'w:rtlGutter', input.gutterSide === 'right' ? true : null)
+      if (input.border !== undefined) next = withPageBorder(next, input.border, doc.formatting.sheet.theme)
       if (paper !== undefined || input.direction !== undefined) {
         const now = pageShape(properties),
           [a, b] = paper ?? [twips(now.width), twips(now.height)],
@@ -107,8 +114,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
           }),
         )
       }
-      if (input.margins !== undefined) {
-        const { top, bottom, left, right, header, footer } = input.margins,
+      if (input.margins !== undefined || input.gutter !== undefined) {
+        const { top, bottom, left, right, header, footer } = input.margins ?? {},
           full = {
             'w:top': 1_440,
             'w:right': 1_440,
@@ -125,6 +132,7 @@ export const setSection = defineEdit<DocReader, Doc>()({
             'w:left': left,
             'w:header': header,
             'w:footer': footer,
+            'w:gutter': input.gutter,
           }).flatMap(([name, value]) => (value === undefined ? [] : [[name, twips(value)] as const]))
         next = put(next, withAttributes(child(next, 'w:pgMar') ?? element('w:pgMar', full), Object.fromEntries(given)))
       }

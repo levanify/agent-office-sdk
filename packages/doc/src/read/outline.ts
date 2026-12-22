@@ -2,11 +2,12 @@ import { isRefusal, type Refusal } from '@office/core'
 import { describe, picturesOf } from '../model/address.ts'
 import { trackedChanges, type ChangeThere } from '../model/change-list.ts'
 import type { DocReader } from '../model/doc.ts'
-import { rowsOf, type Block } from '../model/flow.ts'
+import { rowsOf, type Block, type Section } from '../model/flow.ts'
 import { headingPlaces, headingsOf } from '../model/headings.ts'
 import type { CountersAt } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
-import { pageShape } from '../model/measures.ts'
+import { frameEdges, frameOf } from '../model/page-frame.ts'
+import { bindingOf, mirroredMargins, pageShape } from '../model/measures.ts'
 import { columnCount } from '../model/table-grid.ts'
 import { textOfChange } from '../model/tracked.ts'
 import { idOf } from '../model/tree.ts'
@@ -112,6 +113,34 @@ function entriesIn(
     ]
   })
 }
+function frameTitle(doc: DocReader, properties: Section['properties']): string {
+  const { gutter, gutterSide } = bindingOf(properties),
+    { edges, offsetFrom } = frameOf(properties, doc.formatting.sheet.theme)
+  const lines = frameEdges.flatMap((edge) => {
+    const line = edges[edge]
+    return line === undefined
+      ? []
+      : [
+          edge +
+            ' ' +
+            (line.kind === 'single' ? 'solid' : line.kind) +
+            ' ' +
+            line.width +
+            ' pt ' +
+            line.colour +
+            ' ' +
+            line.space +
+            ' pt from ' +
+            offsetFrom,
+        ]
+  })
+  const parts = [
+    ...(mirroredMargins(doc) ? ['mirrored margins'] : []),
+    ...(gutter > 0 ? [gutter + ' pt ' + gutterSide + ' gutter'] : []),
+    ...lines,
+  ]
+  return parts.length === 0 ? '' : '. ' + parts.join(', ')
+}
 const sections = (doc: DocReader): readonly OutlineEntry[] =>
   doc.sections.map((s) => {
     const { width, height, columns } = pageShape(s.properties),
@@ -119,7 +148,7 @@ const sections = (doc: DocReader): readonly OutlineEntry[] =>
     return {
       place: `section ${s.number}`,
       id: s.id,
-      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}`,
+      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}${frameTitle(doc, s.properties)}`,
     }
   })
 const changes = (doc: DocReader, original: boolean): readonly OutlineEntry[] =>
