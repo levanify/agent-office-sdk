@@ -10,14 +10,26 @@ import {
 } from '../model/link-regions.ts'
 import { LinkId } from '../model/links.ts'
 import { pageId } from '../model/outline.ts'
-import type { PlannedPages } from './inserted-pages.ts'
-import type { ObjectBody } from './objects.ts'
+import { plannedPages } from './inserted-pages.ts'
+import type { ObjectBody, ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 import { pdfReference, directLinks, visibleLinks } from './page-links.ts'
-import { reserve, writeRegions } from './region-objects.ts'
+import { writeRegions } from './region-objects.ts'
 
-export function regionDraft(initial: RegionData, order: PlannedPages, pages: readonly Sheet[], count: number) {
+export function regionDraft(
+  initial: RegionData,
+  file: ObjectFile,
+  pages: readonly Sheet[],
+  bodies: readonly ObjectBody[],
+  available: number,
+) {
   let data = initial
+  const reserved = () => {
+    let last = 0
+    for (const id of data.entries.keys()) last = Math.max(last, Number.parseInt(pdfReference(id), 10))
+    return last
+  }
+  const order = plannedPages(file, pages, bodies, available, reserved)
   const boxes = new Map(pages.map((p) => [pageId(p.id), p]))
   const regions: Regions = {
     get entries() {
@@ -34,10 +46,7 @@ export function regionDraft(initial: RegionData, order: PlannedPages, pages: rea
       return page === undefined ? boxes.get(id) : { left: 0, bottom: 0, right: page.width, top: page.height }
     },
     get next() {
-      let n = count
-      for (const id of data.entries.keys()) n = Math.max(n, Number.parseInt(pdfReference(id), 10))
-      for (const page of order.changes) n = Math.max(n, Number.parseInt(pdfReference(page.id), 10))
-      return LinkId.parse('l_' + (n + 1) + 'g0R')
+      return LinkId.parse('l_' + order.next.slice(2))
     },
     supports: (change) =>
       change.before !== null || (data.entries.size < 4096 && Number.parseInt(pdfReference(change.id), 10) < 49999),
@@ -64,7 +73,8 @@ export function regionDraft(initial: RegionData, order: PlannedPages, pages: rea
     unchanged: () =>
       JSON.stringify([...data.entries]) === JSON.stringify([...initial.entries]) &&
       JSON.stringify([...data.names]) === JSON.stringify([...initial.names]),
-    reserve: (bodies: readonly ObjectBody[]) => reserve(bodies, data),
+    order,
+    reserved,
     save: (output: Uint8Array | Refusal) => (isRefusal(output) ? output : writeRegions(output, initial, data)),
   }
 }

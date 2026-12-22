@@ -3,7 +3,7 @@ import { setPdfLink } from '../edits/links/set-pdf-link.ts'
 import type { RegionState, RegionData } from '../model/link-regions.ts'
 import { insertPage } from '../edits/pages/insert-page.ts'
 import { InsertPage } from '../model/page-insertion.ts'
-import { insertedPages, plannedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
+import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
 import type { PdfDraft } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
@@ -81,7 +81,8 @@ export function draft(
   if (isRefusal(source)) return source
   const { bodies, runs, limited } = source,
     changes = new Map<RunId, Literal>()
-  const pageOrder = plannedPages(file, pages, bodies, available),
+  const links = regionDraft(annotations, file, pages, bodies, available),
+    pageOrder = links.order,
     { targets, slots } = text,
     stories = new Map(text.stories),
     images = new Map(text.images)
@@ -93,7 +94,6 @@ export function draft(
     latestReplacement: string | undefined,
     latestPage: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
-  const links = regionDraft(annotations, pageOrder, pages, file.count)
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
     get layers() {
@@ -384,11 +384,12 @@ export function draft(
         changes.size === 0
       )
         return file.bytes.slice()
-      const ordered = insertedPages(file, pages, replaceStreams(bodies, runs, changes), pageOrder.changes)
+      const streams = replaceStreams(bodies, runs, changes)
+      const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
-      const output = links.reserve(ordered.bodies)
-      if (isRefusal(output)) return output
-      return links.save(savePdf(file, pages, output, bookmarks(), [], groups, layers, text, state, ordered.ordered))
+      return links.save(
+        savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered),
+      )
     },
   }
 }

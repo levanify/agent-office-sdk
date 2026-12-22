@@ -25,15 +25,6 @@ function annotation(id: LinkId, { region: { left, bottom, right, top }, destinat
       ' >>',
   )
 }
-export function reserve(bodies: readonly ObjectBody[], data: RegionData) {
-  const items = [...bodies]
-  for (const id of data.entries.keys()) {
-    const number = Number.parseInt(pdfReference(id), 10)
-    if (number >= 50000) return unsupported()
-    while (items.length < number) items.push({ generation: 1 })
-  }
-  return items
-}
 export function writeRegions(bytes: Uint8Array, before: RegionData, after: RegionData) {
   if (before === after) return bytes
   const file = openObjects(bytes)
