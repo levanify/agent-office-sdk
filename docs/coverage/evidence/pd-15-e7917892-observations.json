@@ -1,0 +1,2463 @@
+{
+  "id": "PD-15",
+  "kind": "integration",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "fixture": "A blank page and a red rectangle on a separate page, plus one 12 by 16 pixel baseline JPEG",
+  "rows": [
+    {
+      "operation": "image discovery insertImage",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image discovery setImageBounds",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no images",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image hints",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "invalid page",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer insertImage",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer setImageBounds",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "different uploader",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "foreign handle",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "incomplete scan",
+      "surface": "sdk",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unsupported artwork",
+      "surface": "sdk",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "missing image",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "negative coordinate",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "mixed rollback",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no partial write",
+      "surface": "sdk",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "two placements once",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer placements",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "paged order",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "opaque data",
+      "surface": "sdk",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "insertion categories",
+      "surface": "sdk",
+      "expected": [
+        "insertImage",
+        "insertImage"
+      ],
+      "actual": [
+        "insertImage",
+        "insertImage"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "one stored JPEG",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "move retry",
+      "surface": "sdk",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "competing move",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "resize summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "comparison",
+      "surface": "sdk",
+      "expected": [
+        "setImageBounds"
+      ],
+      "actual": [
+        "setImageBounds"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unchanged other placement",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "physical coordinates",
+      "surface": "sdk",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no orphan JPEG",
+      "surface": "sdk",
+      "expected": [
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "reused stored bytes",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 inserts one JPEG twice and moves one PDF placement through the installed client [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image discovery insertImage",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image discovery setImageBounds",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no images",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image hints",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "invalid page",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer insertImage",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer setImageBounds",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "different uploader",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "foreign handle",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "incomplete scan",
+      "surface": "http",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unsupported artwork",
+      "surface": "http",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "missing image",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "negative coordinate",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "mixed rollback",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no partial write",
+      "surface": "http",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "two placements once",
+      "surface": "http",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer placements",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "paged order",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "opaque data",
+      "surface": "http",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "insertion categories",
+      "surface": "http",
+      "expected": [
+        "insertImage",
+        "insertImage"
+      ],
+      "actual": [
+        "insertImage",
+        "insertImage"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "one stored JPEG",
+      "surface": "http",
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "move retry",
+      "surface": "http",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "competing move",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "resize summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "comparison",
+      "surface": "http",
+      "expected": [
+        "setImageBounds"
+      ],
+      "actual": [
+        "setImageBounds"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unchanged other placement",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "physical coordinates",
+      "surface": "http",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds undo",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds redo",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no orphan JPEG",
+      "surface": "http",
+      "expected": [
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "reused stored bytes",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image discovery insertImage",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image discovery setImageBounds",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no images",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "image hints",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "invalid page",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer insertImage",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer setImageBounds",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "different uploader",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "foreign handle",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "incomplete scan",
+      "surface": "mcp",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unsupported artwork",
+      "surface": "mcp",
+      "expected": "unsupported",
+      "actual": "unsupported",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "outside crop",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "missing image",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "negative coordinate",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "mixed rollback",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no partial write",
+      "surface": "mcp",
+      "expected": 0,
+      "actual": 0,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "two placements once",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "viewer placements",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "paged order",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "opaque data",
+      "surface": "mcp",
+      "expected": [
+        false,
+        false
+      ],
+      "actual": [
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "insertion categories",
+      "surface": "mcp",
+      "expected": [
+        "insertImage",
+        "insertImage"
+      ],
+      "actual": [
+        "insertImage",
+        "insertImage"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "one stored JPEG",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        1,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "move retry",
+      "surface": "mcp",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "competing move",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "resize summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "comparison",
+      "surface": "mcp",
+      "expected": [
+        "setImageBounds"
+      ],
+      "actual": [
+        "setImageBounds"
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "unchanged other placement",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "physical coordinates",
+      "surface": "mcp",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "bounds redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 30,
+              "y": 20,
+              "width": 36,
+              "height": 48
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "no orphan JPEG",
+      "surface": "mcp",
+      "expected": [
+        [],
+        false,
+        false
+      ],
+      "actual": [
+        [],
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "reused stored bytes",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          {
+            "box": {
+              "x": 12,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ],
+        [
+          "i_B",
+          {
+            "box": {
+              "x": 80,
+              "y": 10,
+              "width": 24,
+              "height": 32
+            },
+            "pixels": {
+              "width": 12,
+              "height": 16
+            },
+            "angle": 0
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    },
+    {
+      "operation": "original unchanged",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-images.test.ts",
+      "title": "L09 compares PDF placement discovery, uploader isolation, bounds, export and reversal over HTTP and MCP [cap:PD-14] [cap:PD-15] [cap:CMD-PDF-INSERT-IMAGE] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+    }
+  ]
+}

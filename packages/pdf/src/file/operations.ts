@@ -3,6 +3,8 @@ import { replaceText } from '../edits/text/replace-text.ts'
 import { defineType } from '@office/core'
 import { SetBookmarks } from '../model/outline.ts'
 import { SetLinkTarget } from '../model/links.ts'
+import { imageCrop } from '../edits/images/image-crop.ts'
+import { imageOrder } from '../edits/images/image-order.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
@@ -19,6 +21,8 @@ import { linkExample, setLinkTarget } from '../edits/collaboration/set-link-targ
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 export {
+  imageCrop,
+  imageOrder,
   insertImage,
   setImageBounds,
   setTextBox,
@@ -39,6 +43,8 @@ export {
 }
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export const pdfCommands = Object.freeze([
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
@@ -72,6 +78,8 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdfOperations = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    imageCrop,
+    imageOrder,
     imageRotation,
     insertImage,
     setImageBounds,

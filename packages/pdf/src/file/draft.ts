@@ -1,3 +1,6 @@
+import { imageCrop } from '../edits/images/image-crop.ts'
+import { imageOrder } from '../edits/images/image-order.ts'
+import { imageCommands } from './image-commands.ts'
 import { regionDraft, regionCommand } from './region-draft.ts'
 import { setPdfLink } from '../edits/links/set-pdf-link.ts'
 import type { RegionState, RegionData } from '../model/link-regions.ts'
@@ -27,16 +30,13 @@ import { setTextBox } from '../edits/text/set-text-box.ts'
 import { sameStory, textBoxes, type StoryState, type TextWriter } from '../model/text-box.ts'
 import type { PageData } from './placed-images.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
-import { ImageRotation, ImageTurn, rotations, type RotationState } from '../model/image-turn.ts'
+import { rotations, type RotationState } from '../model/image-turn.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import {
-  ImageChange,
-  ImageMove,
-  InsertImage,
-  sameBounds,
+  pagePictures,
+  sameIds,
   sameImage,
-  SetImageBounds,
   visibleImages,
   type ImageReader,
   type PlacementState,
@@ -196,6 +196,8 @@ export function draft(
       editText,
       replaceText,
       insertPage,
+      imageCrop,
+      imageOrder,
       imageRotation,
       insertImage,
       setImageBounds,
@@ -242,33 +244,7 @@ export function draft(
       return result
     },
     images: () => visibleImages(state),
-    imageRotation: (request) => {
-      const parsed = ImageRotation.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose an image, angle, center and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = imageRotation.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageTurn.parse(ready.recorded)
-      return apply(ready, base, before === after)
-    },
-    insertImage: (request) => {
-      const parsed = InsertImage.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a placement ID, page, uploaded image, box and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = insertImage.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageChange.parse(ready.recorded)
-      return apply(ready, base, before === after)
-    },
-    setImageBounds: (request) => {
-      const parsed = SetImageBounds.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose an image ID, new box and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = setImageBounds.prepare(state, change, context)
-      if (isRefusal(ready)) return ready
-      const { before, after } = ImageMove.parse(ready.recorded)
-      return apply(ready, base, sameBounds(before, after))
-    },
+    ...imageCommands(state, context, apply),
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
     previewReplace: (request) => {
       const parsed = ReplaceQuery.safeParse(request)
@@ -358,6 +334,9 @@ export function draft(
         [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
       const samePictures =
         images.size === text.images.size &&
+        [...new Set([...images.values()].map((picture) => picture.target))].every((target) =>
+          sameIds(pagePictures(images, target), pagePictures(text.images, target)),
+        ) &&
         [...images].every(([id, image]) => {
           const old = text.images.get(id)
           return old !== undefined && sameImage(old, image)

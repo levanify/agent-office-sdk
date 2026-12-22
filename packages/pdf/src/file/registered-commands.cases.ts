@@ -8,6 +8,8 @@ export function initialCommands() {
     JSON.stringify([
       'deletePages',
       'editText',
+      'imageCrop',
+      'imageOrder',
       'insertImage',
       'insertPage',
       'movePages',

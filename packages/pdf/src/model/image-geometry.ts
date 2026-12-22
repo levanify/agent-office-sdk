@@ -5,6 +5,8 @@ import type { Picture } from './placed-image.ts'
 export type ImagePosition = {
   readonly id: string
   readonly angle: number
+  readonly clip?:
+    { readonly x: number; readonly y: number; readonly width: number; readonly height: number } | undefined
   readonly matrix: readonly number[]
 }
 
@@ -38,10 +40,20 @@ export function imageMatrix(page: Box, item: Picture): Matrix {
   const { x, y, width, height } = item.box
   return [a, b, c, d, points(page.left + x + (width - a - c) / 2), points(page.top - y - (height + b + d) / 2)]
 }
+export function imageClip({ clip, asset: { pixels } }: Picture) {
+  if (clip === undefined) return undefined
+  return {
+    x: clip.x / pixels.width,
+    y: clip.y / pixels.height,
+    width: clip.width / pixels.width,
+    height: clip.height / pixels.height,
+  }
+}
 export function displayed(page: Box, item: Picture, [a, b, c, d, e, f]: Matrix): ImagePosition {
   const [g, h, i, j, k, l] = imageMatrix(page, item)
   return {
     id: item.id,
+    ...(item.clip === undefined ? {} : { clip: imageClip(item) }),
     angle: item.angle ?? 0,
     matrix: [
       a * g + c * h,
@@ -54,12 +66,13 @@ export function displayed(page: Box, item: Picture, [a, b, c, d, e, f]: Matrix):
   }
 }
 export function imageAt(images: readonly ImagePosition[], x: number, y: number): string | undefined {
-  return images.findLast(({ matrix: [a, b, c, d, e, f] }) => {
+  return images.findLast(({ clip, matrix: [a, b, c, d, e, f] }) => {
     if (a === undefined || b === undefined || c === undefined || d === undefined || e === undefined || f === undefined)
       return false
     const det = a * d - b * c,
       u = ((x - e) * d - (y - f) * c) / det,
       v = ((y - f) * a - (x - e) * b) / det
+    if (clip !== undefined) return u >= clip.x && v >= clip.y && u <= clip.x + clip.width && v <= clip.y + clip.height
     return u >= 0 && u <= 1 && v >= 0 && v <= 1
   })?.id
 }

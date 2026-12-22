@@ -22,7 +22,7 @@ export type { PdfEdit } from './file/navigation-batch.ts'
 import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { pictureEdits, type PlacementState, type PlacementUpdate, visibleImages } from './model/placed-image.ts'
-export type { InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
+export type { ImageCrop, ImageOrder, InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
 export type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
 export type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
@@ -75,6 +75,8 @@ export {
   setBookmarks,
   setLinkTarget,
   setLayer,
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
