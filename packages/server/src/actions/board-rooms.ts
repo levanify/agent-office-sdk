@@ -40,15 +40,14 @@ function frame(file: Opened, id: string) {
   const part = file.held.file.read({ what: 'object', place: id, limit: 1, after: undefined, role: file.role })
   if (isRefusal(part)) return undefined
   const item = part.objects?.[0]
-  if (item?.id !== id || !item.frame || item.frame.parent !== null || item.frame.hidden) return undefined
-  return { id, label: item.text, locked: item.frame.locked }
+  return item?.id === id && item.frame ? item : undefined
 }
 function shown(file: Opened, group: Group) {
   const frames = []
   for (const id of group.frames) {
     const item = frame(file, id)
-    if (!item) return undefined
-    frames.push(item)
+    if (item?.frame?.parent !== null || item.frame.hidden) return undefined
+    frames.push({ id, label: item.text, locked: item.frame.locked })
   }
   return { id: file.row.id, revision: file.held.revision, frames }
 }
