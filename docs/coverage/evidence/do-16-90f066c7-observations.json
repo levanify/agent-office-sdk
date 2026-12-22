@@ -1,0 +1,573 @@
+{
+  "id": "DO-16",
+  "kind": "integration",
+  "build": "90f066c7dd97d7f7fe09b91c8ec5bc502806a853",
+  "run": "Bun 1.5.0 isolated clients 90f066c7dd97",
+  "fixture": "Sales and Profit with duplicate names and a section move",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]",
+      "surface": "sdk",
+      "operation": "outline before move",
+      "expected": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]",
+      "surface": "sdk",
+      "operation": "outline after move",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]",
+      "surface": "sdk",
+      "operation": "inspect moved",
+      "expected": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]",
+      "surface": "sdk",
+      "operation": "inspect stationary",
+      "expected": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]",
+      "surface": "sdk",
+      "operation": "outline denied",
+      "expected": {
+        "refused": "not_found"
+      },
+      "actual": {
+        "refused": "not_found"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "http",
+      "operation": "outline before move",
+      "expected": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "http",
+      "operation": "outline after move",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "http",
+      "operation": "inspect moved",
+      "expected": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "http",
+      "operation": "inspect stationary",
+      "expected": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "http",
+      "operation": "outline denied",
+      "expected": {
+        "refused": "not_found"
+      },
+      "actual": {
+        "refused": "not_found"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "mcp",
+      "operation": "outline before move",
+      "expected": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 1,
+        "entries": [
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ],
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "mcp",
+      "operation": "outline after move",
+      "expected": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      },
+      "actual": {
+        "revision": 2,
+        "entries": [
+          [
+            3,
+            3,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            4,
+            4,
+            "Profit",
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            "Sales",
+            1,
+            null
+          ],
+          [
+            2,
+            2,
+            "Profit",
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "mcp",
+      "operation": "inspect moved",
+      "expected": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 2,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "mcp",
+      "operation": "inspect stationary",
+      "expected": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      },
+      "actual": {
+        "revision": 2,
+        "id": 4,
+        "text": "Profit"
+      }
+    },
+    {
+      "file": "packages/checks/src/server/outline-clients.test.ts",
+      "title": "W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]",
+      "surface": "mcp",
+      "operation": "outline denied",
+      "expected": {
+        "refused": "not_found"
+      },
+      "actual": {
+        "refused": "not_found"
+      }
+    }
+  ]
+}

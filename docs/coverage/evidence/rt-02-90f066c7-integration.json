@@ -1,0 +1,14 @@
+{
+  "id": "RT-02",
+  "kind": "integration",
+  "build": "90f066c7dd97d7f7fe09b91c8ec5bc502806a853",
+  "run": "Bun 1.5.0 isolated clients 90f066c7dd97",
+  "fixture": "Ledger with nullable currency, calendar date, decimal units, two choices, rating and toggle",
+  "path": "docs/coverage/evidence/rt-02-90f066c7-observations.json",
+  "digest": "a65e7eb21f005791613385ca7b203d29c76b607d9a609ee1e06679f5256b14ef",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in scalar records provider",
+  "scope": "Compare typed schema, private sorted pages, role checks, invalid batches, retry, concurrent rename, undo, export, restart and re-import.",
+  "expected": "78 matched",
+  "actual": "78 matched"
+}
