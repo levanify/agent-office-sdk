@@ -1,3 +1,4 @@
+import { unsavedWork } from './unsaved-work.ts'
 import {
   atLeast,
   contractVersion,
@@ -393,14 +394,6 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     }
   }
   allKept(): readonly Kept[] {
-    const unsaved = [...this.copy.waiting, ...this.work.waiting]
-      .filter(({ changeId, says }) => says !== '' && !this.drafts.owns(changeId))
-      .map(({ says }) => ({ place: '', text: says, message: 'This was not saved' }))
-    return [
-      ...this.#kept,
-      ...this.drafts.kept,
-      ...this.#lost.map(({ says, message }) => ({ place: '', text: says, message })),
-      ...unsaved,
-    ]
+    return unsavedWork(this.#kept, this.drafts, this.#lost, [...this.copy.waiting, ...this.work.waiting])
   }
 }

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-MOVE-PAGES",
+  "kind": "integration",
+  "build": "48ce0df8e0a1f09fb5b82b25677833e5e6010b39",
+  "run": "Bun 1.5.0 isolated pdf-arrangement 48ce0df8e0a1",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/cmd-pdf-move-pages-48ce0df8-observations.json",
+  "digest": "33cbf2ba421804909b0f0402f14bd76e739520c1175cad1ad57a1384769581d0",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page index, rotation, reorder, deletion, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "150 matched",
+  "actual": "150 matched"
+}

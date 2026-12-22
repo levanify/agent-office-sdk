@@ -38,6 +38,19 @@ export const pdfReply = giving({
     .describe(
       'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
     ),
+  arrangement: giving({
+    angle: z.int().min(0).max(270).multipleOf(90),
+    unit: z.number().positive(),
+    crop: z.array(z.number()).length(4).readonly(),
+    bookmarks: z.array(z.int().positive()).max(512).readonly(),
+    links: z.array(z.string()).max(4096).readonly(),
+    destinations: z.array(z.string()).max(4096).readonly(),
+    fields: z.enum(['none', 'unsupported']),
+  })
+    .optional()
+    .describe(
+      'Effective page orientation, PDF crop and user unit, incoming bookmark numbers, annotation IDs and named destinations, and form handling status',
+    ),
   link: giving({
     target: z.int().positive().optional(),
     name: z

@@ -1,3 +1,4 @@
+import { ArrangementCommand } from '../model/page-arrangement.ts'
 import type { PlannedPages } from './inserted-pages.ts'
 import { insertPage } from '../edits/pages/insert-page.ts'
 import { PageCommand, type PageUpdate } from '../model/page-insertion.ts'
@@ -19,7 +20,9 @@ const command = z
     RotationCommand,
   ])
   .readonly()
-export type PdfEdit = Readonly<z.input<typeof command>>
+const mixed = z.union([command, ArrangementCommand])
+export type PdfEdit = Readonly<z.input<typeof mixed>>
+export const pdfBatch = z.array(mixed).min(1).max(1000)
 const commands = z.array(command).min(1).max(1000)
 type Navigation = { readonly pageOrder: PlannedPages } & LinkWriter & OutlineWriter & RotationState
 

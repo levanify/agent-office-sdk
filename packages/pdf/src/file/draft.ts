@@ -4,11 +4,11 @@ import type { RegionState, RegionData } from '../model/link-regions.ts'
 import { insertPage } from '../edits/pages/insert-page.ts'
 import { InsertPage } from '../model/page-insertion.ts'
 import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
-import type { PdfDraft } from './pdf-draft.ts'
+import type { Edition } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
 import type { Context, Refusal, Role, Undo, Prepared } from '@office/core'
-import { HistoryStep, type PdfChange } from '../model/history.ts'
+import type { HistoryStep, PdfChange } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
@@ -68,7 +68,7 @@ export function draft(
   role: Role,
   context: Context,
   available: number,
-): PdfDraft | Refusal {
+): Edition | Refusal {
   if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   if (groups.size > 0) {
     const failure = checkLayerContent(pages, file.resolve)
@@ -156,7 +156,6 @@ export function draft(
   }
   const past: Entry[] = [],
     future: Entry[] = []
-  let lastStep: HistoryStep | undefined
   function apply(ready: Prepared<Writer> | NavigationBatch, base: number, unchanged: boolean): number | Refusal {
     if (base <= revision && unchanged) return revision
     if (base !== revision) return refuse('changed_since', 'Read the current revision before editing')
@@ -165,7 +164,6 @@ export function draft(
     const inverse = ready.run(state)
     if (isRefusal(inverse)) return inverse
     past.push({ summary: Object.freeze({ change: change.data, edit: ready.edit }), inverse })
-    lastStep = undefined
     latestReplacement = undefined
     latestPage = undefined
     future.length = 0
@@ -188,35 +186,26 @@ export function draft(
     if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
     return edit.confirm(state, step.recorded)
   }
-  function travel(direction: HistoryStep['direction'], request?: HistoryStep): number | Refusal {
-    if (request !== undefined && request.revision !== revision) {
-      if (
-        request.revision === lastStep?.revision &&
-        direction === lastStep.direction &&
-        request.change === lastStep.change
-      )
-        return revision
-      return refuse('changed_since', 'Read the current history before stepping')
-    }
+  function travel(direction: HistoryStep['direction']): number | Refusal {
     const redo = direction === 'redo',
       from = redo ? future : past,
       to = redo ? past : future
     const entry = from.at(-1)
     if (entry === undefined) return refuse('invalid', 'There is no such change')
-    if (request !== undefined && request.change !== entry.summary.change)
-      return refuse('changed_since', 'That change is not next in history')
     const prepared = 'run' in entry.inverse ? entry.inverse : confirmation(entry.inverse)
     if (isRefusal(prepared)) return prepared
     const inverse = prepared.run(state)
     if (isRefusal(inverse)) return inverse
     from.pop()
     to.push({ summary: entry.summary, inverse })
-    lastStep = { revision, direction, change: entry.summary.change }
     latestReplacement = undefined
     latestPage = undefined
     return ++revision
   }
   return {
+    advance: (value) => {
+      revision = value
+    },
     editAt: (base, edits) => {
       const batch = navigationBatch(state, base, edits, context, base + 1 === revision ? latestPage : undefined)
       if (isRefusal(batch)) return batch
@@ -264,11 +253,6 @@ export function draft(
       return apply(ready, base, sameBounds(before, after))
     },
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
-    historyStep: (request) => {
-      const parsed = HistoryStep.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose undo or redo with a change identity and revision')
-      return travel(parsed.data.direction, parsed.data)
-    },
     previewReplace: (request) => {
       const parsed = ReplaceQuery.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a query, replacement and scope of next or all')
