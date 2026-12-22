@@ -49,3 +49,7 @@ Exercise the existing typed operations on both file types through the installed 
 At `7f0bb18e` the [browser restart case](../../packages/checks/src/beside-chat/restarted-recovery.test.ts) passed seven assertions over three sequential headless Chrome processes in one disposable profile. Each launch reestablished the same synthetic web session. The first launch waited for both durable writes. The second reconciled A1 and B1 while a document paragraph conflict stayed unresolved. The third still showed that review, accepted explicit discard and kept the exact workbook revision.
 
 The [client cases](../../packages/checks/src/server/recovery-clients.test.ts) passed 98 assertions, including 48 independent comparisons per file type. The installed SDK, HTTP and MCP agreed. The existing request-bound capability read returned a usable checkpoint and refused a new session of the same editor. The unchanged edit action supplied the authoritative acknowledgement. The synthetic JSON round trip tests the request protocol. It supplies no evidence of a third-party host's key management. Browser and server types, lint and format passed. Joint verification and performance remain open.
+
+## Session changes during storage failure
+
+Check session authority even after a local conditional write fails. While offline, enter a value and verify the storage warning. End the original session before reconnecting. Never resubmit or expose that pending value under the new session. Preserve the useful in-memory fallback when authority has not changed.
