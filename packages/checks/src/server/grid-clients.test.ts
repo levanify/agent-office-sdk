@@ -65,7 +65,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         edits: [...edits],
       }
     }
-    const move = (axis: string, from: number, to: number) => ({
+    const move = (axis: string, from: number | string, to: number) => ({
       edit: 'setTableLayout',
       table,
       move: { axis, from, to },
@@ -108,7 +108,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       ),
     )
     await check('after insert', 3, 'C2', 'A3')
-    const moved = good(await client.act('edit', await command([move('column', 3, 1)])))
+    const moved = good(await client.act('edit', await command([move('column', original.id, 1)])))
     if (moved.change === undefined) throw Error('Missing column move')
     await check('after column', 4, 'A2', 'B3')
     const invalid = await client.act('edit', await command([move('row', 2, 5)]))
