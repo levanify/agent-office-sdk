@@ -91,28 +91,9 @@ function Angle({
 }
 
 export function ImageControls({ host, images, revision, selected, select }: Props): ReactNode {
-  const { canUndo, canRedo } = useRead(host, (view) => ({ canUndo: view.canUndo, canRedo: view.canRedo }))
   const image = images.find((item) => item.id === selected)
   return (
     <nav aria-label="Picture editing">
-      <button
-        type="button"
-        disabled={!canUndo}
-        onClick={() => {
-          void host.undo()
-        }}
-      >
-        Undo
-      </button>
-      <button
-        type="button"
-        disabled={!canRedo}
-        onClick={() => {
-          void host.redo()
-        }}
-      >
-        Redo
-      </button>
       <select aria-label="PDF image" value={selected} onChange={(event) => select(event.currentTarget.value)}>
         <option value="">Select a picture</option>
         {images.map((item, index) => (

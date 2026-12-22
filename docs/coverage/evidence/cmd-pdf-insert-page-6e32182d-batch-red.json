@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-INSERT-PAGE",
+  "kind": "red",
+  "build": "6e32182d98bb2aabf8fe6f855961701ab657f081",
+  "run": "Bun 1.5.0 isolated JUnit pdf insertion batch",
+  "fixture": "A08 targets the newly inserted PDF page in the same atomic edit as its bookmark [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+  "expected": "valid PDF edits",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: Refused {\n  refused: \"invalid\",\n  message: \"Supply one through 1,000 valid PDF edits\",\n  tryAgainIn: undefined,\n  old: [],\n}\n",
+  "file": "packages/pdf/src/file/insert-batch.test.ts",
+  "title": "A08 targets the newly inserted PDF page in the same atomic edit as its bookmark [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]"
+}

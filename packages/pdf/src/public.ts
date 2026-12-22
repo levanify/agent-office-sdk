@@ -1,3 +1,7 @@
+export type { InsertPage, PageState } from './model/page-insertion.ts'
+import type { PageState, PageUpdate } from './model/page-insertion.ts'
+import { insertPage } from './edits/pages/insert-page.ts'
+import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
 import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import { introduction, setBookmarks } from './edits/outline/set-bookmarks.ts'
@@ -18,13 +22,13 @@ import { pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 import { imageRotation } from './edits/images/image-rotation.ts'
-export { imageRotation }
-import { baseObjects, savePdf } from './file/save-pdf.ts'
+export { imageRotation, insertPage }
+import { baseObjects, savePdf, writeObjects } from './file/save-pdf.ts'
 import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
 import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
-import { SetBookmarks, type Bookmark } from './model/outline.ts'
+import { pageId, SetBookmarks, type Bookmark } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
@@ -33,7 +37,7 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation],
+  edits: [imageRotation, insertPage],
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -84,6 +88,7 @@ export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
     imageRotation,
+    insertPage,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -124,8 +129,9 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(file)) return file
   const groups = readGroups(file)
   if (isRefusal(groups)) return groups
-  const pages = pageTree(file.root, file.resolve, groups)
-  if (isRefusal(pages)) return pages
+  const tree = pageTree(file.root, file.resolve, groups)
+  if (isRefusal(tree)) return tree
+  const { pages, available } = tree
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
   const source = readPictures(file, pages, text)
@@ -142,7 +148,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       const data = readOutline(file, pages)
       return isRefusal(data) ? data : data.entries
     },
-    edit: (role, context) => draft(file, pages, links, groups, source, role, context),
+    edit: (role, context) => draft(file, pages, links, groups, source, role, context, available),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
@@ -164,7 +170,16 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     })
     return isRefusal(saved) ? undefined : saved
   }
-  return { reader, source, turned, bytes }
+  const inserted = (change: PageUpdate) => {
+    if (isRefusal(readOutline(file, pages))) return undefined
+    const current = baseObjects(file, new Set(), pages, source)
+    if (isRefusal(current)) return undefined
+    const update = insertedPages(file, pages, current.bodies, [change])
+    if (isRefusal(update)) return undefined
+    const saved = writeObjects(file, update.bodies)
+    return isRefusal(saved) ? undefined : saved
+  }
+  return { reader, source, turned, bytes, inserted, next: pageId(String(file.count + 1) + ' 0 R') }
 }
 
 export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
@@ -172,7 +187,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   return isRefusal(result) ? result : result.reader
 }
 
-export interface PdfSource extends RotationState {
+export interface PdfSource extends RotationState, PageState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -181,17 +196,33 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
   const first = open(bytes.slice())
   if (isRefusal(first)) return first
   let current = first
-  let cached: { readonly turn: ImageTurn; readonly next: typeof current } | undefined
-  const stage = (turn: ImageTurn) => {
-    if (cached?.turn.id === turn.id && cached.turn.after === turn.after) return cached.next
-    const saved = current.turned(turn)
+  let cached: { readonly turn: ImageTurn | PageUpdate; readonly next: typeof current } | undefined
+  const stage = (turn: ImageTurn | PageUpdate) => {
+    if (cached?.turn === turn) return cached.next
+    const saved = 'append' in turn ? current.inserted(turn) : current.turned(turn)
     if (saved === undefined) return undefined
     const next = open(saved)
     if (isRefusal(next)) return undefined
     cached = { turn, next }
     return next
   }
+  const apply = (update: ImageTurn | PageUpdate) => {
+    const next = stage(update)
+    if (next === undefined) throw Error('Cannot replay a checked PDF update')
+    current = next
+    cached = undefined
+  }
   return {
+    pageOrder: {
+      get next() {
+        return current.next
+      },
+      get targets() {
+        return current.source.targets
+      },
+      supports: (change) => stage(change) !== undefined,
+      apply,
+    },
     get reader() {
       return current.reader
     },
@@ -202,12 +233,7 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
         return image === undefined ? undefined : (image.angle ?? 0)
       },
       fits: (turn) => stage(turn) !== undefined,
-      turn: (update) => {
-        const next = stage(update)
-        if (next === undefined) throw Error('Cannot replay a checked PDF rotation')
-        current = next
-        cached = undefined
-      },
+      turn: apply,
     },
   }
 }

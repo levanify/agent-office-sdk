@@ -1,3 +1,4 @@
+import { PageControls } from './insert-page.tsx'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { isRefusal, type FileHost } from '@office/core'
@@ -263,6 +264,7 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
   return (
     <section className="pdf-reader" aria-label="PDF reader">
       <nav aria-label="PDF pages">
+        <PageControls host={host} place={at} />
         <button
           type="button"
           aria-label="Back in PDF"

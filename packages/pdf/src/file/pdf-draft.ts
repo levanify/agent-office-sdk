@@ -1,3 +1,4 @@
+import type { InsertPage } from '../model/page-insertion.ts'
 import type { Refusal } from '@office/core'
 import type { PdfEdit } from './navigation-batch.ts'
 import type { PlacedImage, InsertImage, SetImageBounds } from '../model/placed-image.ts'
@@ -12,6 +13,7 @@ import type { PageLink, SetLinkTarget } from '../model/links.ts'
 import type { Bookmark, SetBookmarks } from '../model/outline.ts'
 export interface PdfDraft {
   readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
+  readonly insertPage: (request: InsertPage) => number | Refusal
   readonly images: () => readonly PlacedImage[]
   readonly imageRotation: (request: ImageRotation) => number | Refusal
   readonly insertImage: (request: InsertImage) => number | Refusal

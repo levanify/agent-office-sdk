@@ -4,6 +4,7 @@ import {
   openPdf,
   openPdfSource,
   imageRotation,
+  insertPage,
   type PdfSource,
   pageManifest,
   pdfPageAt,
@@ -53,6 +54,17 @@ function mark({ reader }: PdfSource, place: Place) {
     ? undefined
     : printOfContent([view.id, view.frame, view.matrix, reader.images().filter((item) => item.page === request.page)])
 }
+function changedPages(
+  { reader, pageOrder }: PdfSource,
+  include: (id: string) => boolean,
+  action: 'Inserted' | 'Removed',
+) {
+  return (pageOrder?.targets ?? []).flatMap((id, i) => {
+    if (!include(id)) return []
+    const page = reader.navigate({ page: i + 1, zoom: 1 })
+    return isRefusal(page) ? [] : [{ place: address(i + 1), category: insertPage.name, detail: action + ' ' + page.id }]
+  })
+}
 function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.find !== undefined || ask.duplicates !== undefined || ask.split !== undefined || ask.filterView !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
@@ -90,6 +102,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
       ...more,
       outline: items,
       notes: [
+        'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
@@ -137,7 +150,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
-    edits: [imageRotation],
+    edits: [imageRotation, insertPage],
     inverses: [],
     empty: () => {
       throw Error('Open an uploaded PDF')
@@ -155,7 +168,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const provider = serve({
     name: 'pdf',
     core,
-    common: [imageRotation.name],
+    common: [imageRotation.name, insertPage.name],
     read,
     pages,
     placeOf,
@@ -164,7 +177,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
     searchEntries: () => [],
     differences: (before, after) => {
       const old = new Map(before.reader.images().map((item) => [item.id, item.angle ?? 0]))
-      return after.reader
+      const rotations = after.reader
         .images()
         .filter((item) => old.get(item.id) !== (item.angle ?? 0))
         .map((item) => ({
@@ -172,21 +185,35 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
           category: 'imageRotation',
           detail: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
         }))
+      const prior = new Set<string>(before.pageOrder?.targets),
+        current = new Set<string>(after.pageOrder?.targets)
+      return [
+        ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
+        ...changedPages(before, (id) => !current.has(id), 'Removed'),
+        ...rotations,
+      ]
     },
-    changed: ({ reader }, recorded, { most }) => {
+    changed: (source, recorded, { most }) => {
+      const { reader } = source
       const written = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [String(t.writes)] : [])))
       const items = reader.images().filter((item) => written.has(item.id))
-      const places = items.slice(0, most).map((item) => ({
+      const pages = changedPages(source, (id) => written.has(id), 'Inserted').map(({ place, detail }) => ({
+        place,
+        shownAt: place,
+        text: detail,
+        wrote: true as const,
+      }))
+      const pictures = items.map((item) => ({
         place: placeFrom(item.id),
         shownAt: address(item.page),
         text: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
         wrote: true as const,
       }))
       return {
-        places,
+        places: [...pages, ...pictures].slice(0, most),
         errors: [],
         notWritten: new Set<string>(),
-        notes: items.length > most ? ['More images changed'] : [],
+        notes: items.length + pages.length > most ? ['More PDF objects changed'] : [],
       }
     },
     snapshotFor: (source) => source.copy(),
