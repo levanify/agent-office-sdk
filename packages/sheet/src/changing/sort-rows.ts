@@ -1,6 +1,6 @@
 import { moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, meet, minus } from '../model/boxes.ts'
+import { areaIn, boxIn, meet, minus, span } from '../model/boxes.ts'
 import type { Cell, Formula } from '../model/cell.ts'
 import type { RowKey, SheetId } from '../model/ids.ts'
 import { areaName, readAreaName } from '../model/place.ts'
@@ -37,7 +37,7 @@ function rowsOf(box: Box, sorted: Box): readonly Box[] {
     ...minus(box, part),
   ]
 }
-export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly RowKey[]): void {
+export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly RowKey[], clipLinks: boolean): void {
   const sheet = to.sheet(id),
     targets = [...order].sort((a, b) => (sheet.rows.positionOf(a) ?? 0) - (sheet.rows.positionOf(b) ?? 0)),
     columns = Array.from(
@@ -80,7 +80,7 @@ export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly R
     }
   }
   splitSources(to, id, (one) => rowsOf(one, box))
-  followRows(to, id, box, landing, new Set<number>(columns))
+  followRows(to, id, clipLinks ? box : undefined, landing, new Set<number>(columns))
   const across = columnRuns(sheet.columns, [[box.fromColumn, box.toColumn]])
   if (landing.size > 0)
     to.went({
@@ -111,7 +111,7 @@ function moved(
 function followRows(
   to: Recording,
   id: SheetId,
-  sorted: Box,
+  sorted: Box | undefined,
   landing: ReadonlyMap<RowKey, RowKey>,
   across: ReadonlySet<number>,
 ): void {
@@ -132,7 +132,11 @@ function followRows(
     parts.links.flatMap((link) => {
       const box = boxIn(sheet, link.area)
       if (box === undefined || landing.size === 0) return [link]
-      const pieces = rowsOf(box, sorted)
+      if (sorted === undefined && (!across.has(link.area.fromColumn) || !across.has(link.area.toColumn))) return [link]
+      const pieces =
+        sorted === undefined
+          ? span(box.fromRow, box.toRow).map((at) => ({ ...box, fromRow: at, toRow: at }))
+          : rowsOf(box, sorted)
       let moved = false
       const mapped = []
       for (const piece of pieces) {

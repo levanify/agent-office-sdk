@@ -45,6 +45,7 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
     sheet: SheetId,
     area: Area,
     order: RowRuns,
+    clipLinks: z.literal(true).optional(),
     by: listOf(record({ column: ColumnKey, down: z.boolean() })),
     oldIsFine: z.boolean().optional(),
   }),
@@ -62,6 +63,7 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
     return {
       sheet: sheet.id,
       area,
+      clipLinks: true as const,
       order: runsInOrder(sortedRows(book, sheet, used, keys)),
       by: keys.map(({ column, down }) => ({ column, down })),
       ...(oldIsFine === true ? { oldIsFine } : {}),
@@ -84,10 +86,10 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, order }) =>
+  apply: (book, { sheet, area, order, clipLinks }) =>
     undoable(book, (to) => {
       const here = hereOf(book, sheet, area)
-      if (here !== undefined) sortInto(to, sheet, here.box, rowsIn(order))
+      if (here !== undefined) sortInto(to, sheet, here.box, rowsIn(order), clipLinks === true)
     }),
   example: { range: 'Deals', by: [{ column: 'Price', descending: true }] },
 })
