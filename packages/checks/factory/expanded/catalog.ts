@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'image-rotation-wording-revisions.json': '0d532e541cf855394e0a668bd3796f8d582c7bd02540f895a7273c8f86d2e5ce',
+    'image-rotation-action-revisions.json': 'd88fda8a384b748a890723b883e297daf011a5fdf6b828b4cebb88a651245f7d',
     'folds-wording-revisions.json': '5b33a0c3759e2b63bd6c08956a55b8d8870d4775a6da419141b451295619751e',
     'folds-action-revisions.json': '88bc03afe50a2f92d6e7d7aaad36f8e5c9aa1d12ae153a1605c91f4d87f47c9a',
     'picture-filters-wording-revisions.json': 'aaa4dbd000a6b8ab010aef89724c87a5e030282d36f5732decd90543ae4e8666',
@@ -93,6 +95,7 @@ export const specification = z
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
 export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
+  ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
   ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
 ])
 
@@ -170,6 +173,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'range-inspection-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'folds-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -185,6 +189,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'folds-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-wording-revisions.json'))),
     ],
   )
   const errors = drift(
