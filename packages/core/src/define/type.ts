@@ -44,6 +44,10 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => Writer
   readonly save: (state: Reader) => Uint8Array
+  readonly selections?: {
+    readonly at: (reader: Reader, address: string) => Place | undefined
+    readonly address: (reader: Reader, place: string) => string | undefined
+  }
   readonly overlaps: (state: Reader, a: Place | Gap, b: Place) => boolean
   readonly settle: (state: Writer, context: SettleContext) => Settled | undefined
   readonly putResults: (state: Writer, results: unknown) => void

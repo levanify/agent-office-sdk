@@ -170,7 +170,7 @@ export function createServer(options: ServerOptions): Office {
     wakeLane = quietly(() => lane.run()),
     settings = new Settings(database, accessChanged)
   const desk: Desk = {
-    handlers: allHandlers(),
+    handlers: allHandlers(rooms.selections),
     problems: (name, reply) => contract.check(name, reply),
     database,
     keeper,

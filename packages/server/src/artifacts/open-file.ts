@@ -80,6 +80,8 @@ export interface OpenFile {
   readonly pages: (place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
   readonly seen: (place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (address: string) => Place | undefined
+  readonly selectionAt: (address: string) => Place | undefined
+  readonly selectionAddress: (place: string) => string | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
@@ -203,6 +205,8 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       seen: (place) =>
         type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),
+      selectionAt: (address) => type.core.selections?.at(file.reader, address),
+      selectionAddress: (place) => type.core.selections?.address(file.reader, place),
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt?.(file.reader, address),
       markOf: (place) => type.marks(file.reader)(place),

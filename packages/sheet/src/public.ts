@@ -74,6 +74,7 @@ import { deleteSheet } from './edits/sheets/delete-sheet.ts'
 import { moveSheet } from './edits/sheets/move-sheet.ts'
 import { protectWorkbook } from './edits/sheets/protect-workbook.ts'
 import { rangePolicy } from './edits/sheets/range-policy.ts'
+import { spreadsheetSelections } from './read/spreadsheet-selections.ts'
 import { authorizeRanges } from './changing/authorize-ranges.ts'
 import { protectSheet } from './edits/sheets/protect-sheet.ts'
 import { renameSheet } from './edits/sheets/rename-sheet.ts'
@@ -168,6 +169,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   restrictions: (book) =>
     book.sheets.flatMap(({ id, parts }) => parts.rangePolicies?.map((rule) => ({ id, rule })) ?? []),
   authorize: authorizeRanges,
+  selections: spreadsheetSelections,
   checkpoint: (book) => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)),
   open: (snapshot) => {
