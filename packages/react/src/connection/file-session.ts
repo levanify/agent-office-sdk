@@ -15,6 +15,7 @@ import type { HasMargin } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
 import { isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
+import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
 import { OwnSteps } from './own-steps.ts'
 import { ServerWork } from './server-work.ts'
@@ -54,7 +55,8 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.#role = parts.snapshot.role
     this.#isSigned = parts.snapshot.signed
     this.#kept = parts.kept
-    this.copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision)
+    const guard = localGuard(parts.me.id, () => this.may)
+    this.copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision, guard)
     this.catchUp = new CatchUp(
       () => this.#wire.snapshot(parts.id),
       (failure) => this.#failed(failure),
