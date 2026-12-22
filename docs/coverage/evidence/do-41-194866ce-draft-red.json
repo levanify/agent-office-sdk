@@ -1,0 +1,11 @@
+{
+  "id": "DO-41",
+  "kind": "red",
+  "build": "194866ce7baf812ae16191f459d562b7ad8c8f19",
+  "run": "Bun 1.5.0 isolated JUnit do41-red",
+  "fixture": "Word chart with an unsaved local draft and a second author changing its numbers over MCP",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/checks/src/beside-chat/word-chart-draft.test.ts:59:43",
+  "file": "packages/checks/src/beside-chat/word-chart-draft.test.ts",
+  "title": "H03 H09 preserves a Word chart draft and blocks stale writes when the latest data has the same size or more rows [cap:DO-41]"
+}

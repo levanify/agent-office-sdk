@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-LINKS",
+  "kind": "red",
+  "build": "dea4f2e0d7cd9f53933c8d41bd00af8a5d14dc04",
+  "run": "Bun 1.5.0 isolated JUnit do41-refresh-red",
+  "fixture": "Word document with two charts and two approved source revisions",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/checks/src/server/reviewed-word-refresh.test.ts:74:32",
+  "file": "packages/checks/src/server/reviewed-word-refresh.test.ts",
+  "title": "H03 L04 L07 guards a two-source Word chart refresh against stale or incomplete review before either value changes [cap:CMD-DOCUMENT-UPDATE-LINKS] [cap:DO-41]"
+}
