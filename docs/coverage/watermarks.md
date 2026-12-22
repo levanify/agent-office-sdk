@@ -1,0 +1,10 @@
+# DO-27 · Repeating Word watermarks
+
+W05 and CMD-DOCUMENT-SET-HEADER-FOOTER cover the command. A writer or an authorized agent uses setHeaderFooter with kind header, pages all and one section or all sections. Existing arrays and null retain their replacement semantics. A content object containing watermark instead changes only the mark. The header panel and SDK, HTTP and MCP submit the same edit.
+
+- Text takes kind text, a single nonblank line of up to 48 characters, and opacity from 0.01 to 1 inclusive. Centre a native text box horizontally and vertically against the page. Retain editable text, including literal angle brackets.
+- Image takes kind image, an upload ID in the caller's authorized file context, a nonblank description up to 200 characters and the same opacity. Keep original bytes and aspect ratio, fit inside the central two thirds of the page and use the header's own relationship. Never fetch a URL.
+- A null watermark removes the managed mark only. Replace it on subsequent writes. Keep the existing header text, fields and formatting, distinct first and even headers, footers, body content and following sections that would otherwise inherit the change. Preserve unrelated drawings or refuse unsupported content atomically.
+- Surface the mark in section inspection. Do not expose upload bytes or local paths. Refuse malformed or oversized input, missing assets, footers, first-only and even-only watermark requests. Apply standard file authorization, atomic revision checks, retry identity, undo and redo to the whole edit. A refusal leaves the previous document and revision intact.
+
+Check page-relative centred anchors, behind-text placement without wrapping, opacity and media bindings both in exported DOCX and after reopening. Check repeated preview painting behind the body, replacement and removal, history, service parity, denied access and the editor. Work per distinct section header, never one copy per physical page. Measure large document costs separately. Native Word appearance, interoperability and release qualification require independent evidence.
