@@ -6,7 +6,8 @@ import { selectablePdf } from '../server/selectable-pdf.cases.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('L09 recovers the correct PDF search revision when undo and redo replies precede the live change [cap:ACTION-UNDO] [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]', async () => {
+async function trial(mode: 'silent' | 'reconnect') {
+  const snapshot = Promise.withResolvers<void>()
   const current = await ownList()
   const site = await Site.open({
     pdfPages: true,
@@ -24,19 +25,34 @@ it('L09 recovers the correct PDF search revision when undo and redo replies prec
     )
     const { page, context } = await site.window()
     await context.addCookies([{ name: 'office', value: team.boss.key, url: site.address }])
-    let drop = false,
-      lost = 0,
-      connections = 0,
-      requests = 0
-    const closing = Promise.withResolvers<() => Promise<void>>()
+    let armed = false,
+      held = false,
+      requests = 0,
+      connections = 0
+    let intercepted = false
+    const lost = Promise.withResolvers<() => Promise<void>>()
     await page.routeWebSocket(/\/live$/, (client) => {
       const server = client.connectToServer()
       connections++
-      closing.resolve(() => client.close())
+      let silent = false
       server.onMessage((message) => {
-        if (drop) lost++
-        else client.send(message)
+        if (armed && mode === 'silent' && String(message).includes('"kind":"closed"')) {
+          silent = true
+          intercepted = true
+          lost.resolve(() => client.close())
+        } else client.send(message)
       })
+      server.onClose(async () => {
+        if (!silent) await client.close()
+      })
+    })
+    await page.route('**/snapshot', async (route) => {
+      if (armed && mode === 'reconnect') {
+        const response = await route.fetch()
+        held = true
+        await snapshot.promise
+        await route.fulfill({ response })
+      } else await route.continue()
     })
     page.on('request', (request) => {
       if (request.url().endsWith('/v1/undo')) requests++
@@ -57,35 +73,47 @@ it('L09 recovers the correct PDF search revision when undo and redo replies prec
     const shown = () => page.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src')
     await until(shown, changed)
     await until(() => query.isEnabled(), true)
-    const take = async (name: string, expected: string | null) => {
-      lost = 0
-      drop = true
-      const reply = page.waitForResponse((r) => r.url().endsWith('/v1/undo') && r.status() === 200)
-      await button(name).click()
-      await (await reply).finished()
-      await until(async () => lost > 0, true)
-      await until(remote, expected)
+    const before = connections
+    armed = true
+    const reply = page.waitForResponse((r) => r.url().endsWith('/v1/undo') && r.status() === 200)
+    await button('Undo').click()
+    await (await reply).finished()
+    await until(remote, original)
+    if (mode === 'silent') {
+      await until(async () => intercepted, true)
+      const close = await lost.promise
       expect(await query.isDisabled()).toBe(true)
+      await until(shown, original)
+      await until(() => query.isEnabled(), true)
+      expect(connections).toBe(before)
+      armed = false
+      await close()
+    } else {
+      await until(async () => held, true)
+      expect(await query.isDisabled()).toBe(true)
+      armed = false
+      snapshot.resolve()
     }
-    await take('Undo', original)
+    await until(async () => connections > before, true)
     await until(shown, original)
     await until(() => query.isEnabled(), true)
-    drop = false
     await query.fill('AB')
     await query.press('Enter')
     await match.waitFor()
     expect(await button('Highlight match').isEnabled()).toBe(true)
-    await take('Redo', changed)
-    const before = connections
-    drop = false
-    await (
-      await closing.promise
-    )()
-    await until(async () => connections > before, true)
+    await button('Redo').click()
+    await until(remote, changed)
     await until(shown, changed)
     await until(() => query.isEnabled(), true)
-    expect(requests).toBe(2)
+    return requests
   } finally {
+    snapshot.resolve()
     await site.close()
   }
+}
+it('L09 recovers PDF search when a silent socket loses the reload after undo [cap:ACTION-UNDO] [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]', async () => {
+  expect(await trial('silent')).toBe(2)
+}, 240000)
+it('L09 waits for the restored PDF snapshot when reconnecting after undo [cap:ACTION-UNDO] [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]', async () => {
+  expect(await trial('reconnect')).toBe(2)
 }, 240000)
