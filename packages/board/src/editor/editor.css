@@ -78,3 +78,8 @@
 .ao-board-card-lanes section { min-width: 200px; padding: 10px; background: var(--desk); border-radius: var(--radius); }
 .ao-board-card-lanes article { padding: 10px; margin: 6px 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
 .ao-board-card-lanes article[draggable=true] { cursor: grab; -webkit-user-drag: element; }
+.ao-board-schedule { min-width: 460px; padding: 6px 12px; }
+.ao-board-task { display: grid; gap: 6px 12px; grid-template-columns: minmax(100px, 1fr) auto; align-items: center; padding-block: 8px; border-bottom: 1px solid var(--line); }
+.ao-board-task span { overflow-wrap: anywhere; }
+.ao-board-track { grid-column: 1 / -1; height: 12px; border-radius: 4px; background: var(--desk); }
+.ao-board-track > div { height: 100%; border-radius: 4px; background: var(--accent); min-width: 2px; }

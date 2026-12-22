@@ -20,6 +20,7 @@ import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
 import type { importFlow } from '../edits/frames/import-flow.ts'
 import type { importDiagram } from '../edits/frames/import-diagram.ts'
 import type { insertDiagram } from '../edits/frames/insert-diagram.ts'
+import type { setCalendar } from '../edits/frames/set-calendar.ts'
 import type { bindRecords } from '../edits/frames/bind-records.ts'
 import type { addBranch } from '../edits/frames/add-branch.ts'
 import type { moveBranch } from '../edits/frames/move-branch.ts'
@@ -41,6 +42,7 @@ export type WorldFrame = Pick<
   | 'branches'
   | 'entity'
   | 'binding'
+  | 'calendar'
 > & {
   readonly mapClip?: Region | undefined
   readonly x: number
@@ -51,6 +53,7 @@ export type Command = EditCommand<
   | typeof importDiagram
   | typeof insertDiagram
   | typeof bindRecords
+  | typeof setCalendar
   | typeof addBranch
   | typeof moveBranch
   | typeof connectFrames
