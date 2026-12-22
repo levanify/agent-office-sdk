@@ -66,10 +66,12 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-SLIDE-NUMBERS', '8241582a4b46d0865ca401f90dcc0f477926e9baf9a7bbb25eacd1957175ce9d'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
+  ['CMD-DOCUMENT-BOOKMARK', '6b87ca21008808f90f083fbaf261f6c3933bbb92d62bec51820f69421c632e3e'],
   ['CMD-DOCUMENT-DIAGRAM', '382ed5a380fd80f6a1fba412bc1d76110d67f29c88e0809d87da656e9af0b53b'],
   ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
   ['CMD-DOCUMENT-ENDNOTE', '2a29743208bd0ea353c3f61056a2114c848bf6d111018c9dd7b6c77e0cf69eba'],
   ['CMD-DOCUMENT-EQUATION', '5a6c07bdcdb816661f04303346b7b0ed86e723cf71eccab13d9642b9da974ddd'],
+  ['CMD-PDF-BATES', 'c9bcb672b691cba0517a4168ec163fee09979e247737ad00d431381c1ea26a16'],
   ['CMD-PDF-DELETE-PAGES', 'e4ab63dbeb17fa007cd2a49b6d23862a946cdfca946c4693c98d75bf02de3d9b'],
   ['CMD-PDF-EDIT-TEXT', '6ff7546d7a96f713d9ba2046d78deea725c5d3e1a45627a63d5cb4455099cd88'],
   ['CMD-PDF-HIGHLIGHT', '8c03c3d669a31dcb8b57fbf21a29aa02a54ddc4084874acd65c978cc086085a7'],
@@ -207,6 +209,7 @@ export async function scopeAt(repository: string) {
       ...z
         .array(z.unknown())
         .parse(JSON.parse(await original(repository, 'annotation-controls-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -233,6 +236,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'annotation-controls-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -254,6 +258,7 @@ export async function scopeAt(repository: string) {
       ...z
         .array(z.unknown())
         .parse(JSON.parse(await original(repository, 'annotation-controls-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-wording-revisions.json'))),
     ],
   )
   const errors = drift(
