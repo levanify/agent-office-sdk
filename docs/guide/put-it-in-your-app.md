@@ -15,6 +15,8 @@ bun --bun run --filter @office/app build
 bun --no-env-file --no-install packaging/packages.mjs
 ```
 
+With third-party dependencies already cached, you can check the archives offline from the repository root with `bun --no-env-file --no-install packaging/follow-guide.mjs --install-only`. This installs the example in a temporary folder, checks its types and removes the folder. It does not start the server or test sign-in.
+
 Make an empty folder and copy `packaging/dist/archives` into it as `archives`. Run the remaining commands from the new folder. The overrides below tell Bun to resolve each indirect Office dependency from those same archives.
 
 Save this as `package.json`:
@@ -29,7 +31,9 @@ Save this as `package.json`:
     "@office/draw": "file:archives/office-draw-0.1.0.tgz",
     "@office/sheet": "file:archives/office-sheet-0.1.0.tgz",
     "@office/deck": "file:archives/office-deck-0.1.0.tgz",
-    "@office/doc": "file:archives/office-doc-0.1.0.tgz"
+    "@office/doc": "file:archives/office-doc-0.1.0.tgz",
+    "@office/board": "file:archives/office-board-0.1.0.tgz",
+    "@office/table": "file:archives/office-table-0.1.0.tgz"
   },
   "private": true,
   "type": "module",
