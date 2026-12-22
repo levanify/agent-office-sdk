@@ -1,7 +1,7 @@
 import { isRefusal, type OfficeActionClient } from '@office/core'
 import { openPdf } from '@office/pdf'
 import { expect, it } from 'vitest'
-import { pdfEdits } from './pdf-edits.cases.ts'
+import { pdfEdits } from './pdf-edits.ts'
 import { placedPdf } from './placed-pdf.cases.ts'
 import { good, idIn } from './test-office.ts'
 

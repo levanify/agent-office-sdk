@@ -1,8 +1,9 @@
-import { expect } from 'vitest'
 import { pdf } from '../public.ts'
 export function initialCommands() {
   const all: string[] = pdf.edits.map((command) => command.name).sort()
   const original = ['imageRotation', 'setBookmarks', 'setLinkTarget']
-  expect(all.filter((name) => !original.includes(name))).toEqual(['insertPage'])
+  const extra = all.filter((name) => !original.includes(name))
+  if (JSON.stringify(extra) !== JSON.stringify(['insertPage']))
+    throw Error('Unexpected PDF commands ' + JSON.stringify(extra))
   return all.filter((name) => original.includes(name))
 }
