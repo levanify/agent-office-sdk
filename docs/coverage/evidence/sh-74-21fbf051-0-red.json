@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "21fbf051ae1e98420dd5e4638ec4275954ae2032",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-currency-red.xml ./packages/checks/src/engines/legacy-currency.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-currency.test.ts",
+  "expected": "-   \"\u00a31,234.50\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"\u00a31,234.50\",\n-   \"-\u00a36.25\",\n-   \"\u00a31,234.50 -\u00a36.25\",\n+   \"$1,234.50\",\n+   \"($6.25)\",\n+   \"$1,234.50 ($6.25)\",\n  ]\n\n- Expected  - 3\n+ Received  + 3\n\n      at packages/checks/src/engines/legacy-currency.test.ts:50:24",
+  "file": "packages/checks/src/engines/legacy-currency.test.ts",
+  "title": "N05 uses the current XLS country and carries both DOLLAR signs and engine identity into XLSX [cap:SH-74] [cap:FN-DOLLAR]"
+}

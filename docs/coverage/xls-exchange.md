@@ -282,3 +282,31 @@ refusals, undo, redo and recalculation of dependent cells. This choice
 affects DOLLAR text in the SDK. Excel uses its own regional settings
 when recalculating. Preserve unrelated workbook extensions. Verify
 both signs, grouping, decimals, unchanged defaults and override.
+
+### Currency comparison and remaining recalculation holds
+
+At 21fbf051a the three engine cases failed. The current country
+was ignored, changing it was refused and an unsupported country had
+no warning. At 9f20ef61e the server refused the same edit. With
+f1504fa75 the 41 focused engine checks, 5 browser checks across
+4 files and 1,084 original formula and edit checks passed. Focused
+engine, server and browser type checks, lint and format passed.
+
+All 13 retained XLS hashes above were identical after the trial.
+Import and converted XLSX reopening reproduced 1,766 of 1,766
+cached results. Forced recalculation now matched 1,249 of 1,255
+live results, up from 1,243. The six additional matches were
+British DOLLAR results. The 12 files eligible for XLS export
+reproduced both counts on binary reopening. TwoSheetsOneHidden
+was still refused. The 511 frozen results are cache evidence only.
+
+Six live differences remain. FormulaEvalTestData.xls has two
+empty AVEDEV results, one SUMPRODUCT coercion, one VALUE parsing
+difference and one FV difference of 0.0001220703125. testRVA.xls
+has one scalar VLOOKUP error difference. The BIFF8 recalculation
+generation for the AVEDEV cases falls outside the two recognized
+generations. Do not infer the newer identity from the matching
+formulas in FormulaEvalTestData_Copy.xlsx. No reference, precision
+rule or native release qualification changed. UK and US currency
+formatting apply to SDK DOLLAR only. Native recalculation can use
+the local Excel region.

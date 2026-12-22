@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "21fbf051ae1e98420dd5e4638ec4275954ae2032",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-currency-red.xml ./packages/checks/src/engines/legacy-currency.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-currency.test.ts",
+  "expected": "Expected substring or pattern: /DOLLAR.*US/",
+  "actual": "AssertionError: expect(received).toMatch(expected)\n\nExpected substring or pattern: /DOLLAR.*US/\nReceived: \"XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.\"\n\n      at packages/checks/src/engines/legacy-currency.test.ts:103:35",
+  "file": "packages/checks/src/engines/legacy-currency.test.ts",
+  "title": "N05 keeps default DOLLAR signs and reports unsupported XLS currency regions [cap:SH-74] [cap:FN-DOLLAR]"
+}
