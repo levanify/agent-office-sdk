@@ -32,8 +32,10 @@ function usePicture(host: Host, place: string) {
     }
     void host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture).then((result) => {
       if (!open) return
-      show(result)
-      if (place.startsWith('pdf.thumbnails ')) return
+      if (place.startsWith('pdf.thumbnails ')) {
+        show(result)
+        return
+      }
       void placements(host, place, result.revision).then((page) => {
         if (open) show({ ...result, page })
       }, report)
