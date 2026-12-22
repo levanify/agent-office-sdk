@@ -1,0 +1,11 @@
+{
+  "id": "SL-16",
+  "kind": "red",
+  "build": "bde0a50da34fea5497af0998b08534a8631da0d1",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl16-red.xml ./packages/checks/src/decks/vertical-writing.test.ts",
+  "fixture": "Inspect upright imported text, preserve it across an unrelated wrap change and reject malformed flow.",
+  "expected": "\"writingMode\": \"stacked\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"display\": {\n-     \"writingMode\": \"stacked\",\n+     \"hanging\": 0,\n+     \"indent\": 0,\n+     \"level\": 1,\n+     \"marker\": null,\n    },\n+   \"from\": 0,\n+   \"kind\": \"run\",\n+   \"paragraph\": 1,\n+   \"paragraphStyle\": {\n+     \"align\": \"centre\",\n+     \"rightToLeft\": true,\n+   },\n+   \"style\": {\n+     \"bold\": true,\n+   },\n+   \"text\": \"Budget 29 שלום\",\n+   \"to\": 14,\n  }\n\n- Expected  - 1\n+ Received  + 16\n",
+  "file": "packages/checks/src/decks/vertical-writing.test.ts",
+  "title": "D07 distinguishes upright imported writing and preserves it across unrelated style changes [cap:SL-16] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

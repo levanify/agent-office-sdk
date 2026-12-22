@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-TEXT-STYLE",
+  "kind": "integration",
+  "build": "a2c26bceeef77088bb7f9cabb690afd01e693fff",
+  "run": "Bun 1.5.0 isolated type comparison 98ca315b71eaad56",
+  "fixture": "A shared title, two editors, a viewer, a commenter and an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Style both words and replace a title. Compare discovery, formatting inspection, invalid selections, permissions, retries, restart, rollback, peer notes and conflicting text edits.",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-text-style-a2c26bce-observations.json",
+  "digest": "46e5cb34157824f26a6b54d6504e0ecdb7132c4d8d60727e287c65a11feea182"
+}
