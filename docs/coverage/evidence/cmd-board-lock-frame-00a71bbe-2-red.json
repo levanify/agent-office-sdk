@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-LOCK-FRAME",
+  "kind": "red",
+  "build": "00a71bbe243eedd526937d90b5974ae5707b0252",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T11:20:53.048Z",
+  "fixture": "packages/checks/src/beside-chat/board-locks.test.ts",
+  "file": "packages/checks/src/beside-chat/board-locks.test.ts",
+  "title": "U02 A09 disables locked Board parent choices through ancestors and restores them after explicit unlock [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]",
+  "expected": "-   true,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   true,\n-   true,\n+   false,\n+   false,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/beside-chat/board-locks.test.ts:42:29\n"
+}
