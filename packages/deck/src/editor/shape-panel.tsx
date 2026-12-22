@@ -1,3 +1,4 @@
+import { FormatPanel } from './format-panel.tsx'
 import { Looks, PicturePart } from './appearance-panel.tsx'
 import { ParagraphPanel } from './paragraph-panel.tsx'
 import type { ReactNode } from 'react'
@@ -349,6 +350,7 @@ function About({ view }: Open): ReactNode {
 export function ShapePanel({ view }: Open): ReactNode {
   return (
     <>
+      <FormatPanel view={view} />
       <PicturePart view={view} />
       <Place view={view} />
       <Looks view={view} />

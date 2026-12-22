@@ -40,6 +40,7 @@ import { setShapePath } from './edits/shapes/set-shape-path.ts'
 import { setDiagram } from './edits/shapes/set-diagram.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
+import { copyFormat } from './edits/shapes/copy-format.ts'
 import { copyShapes } from './edits/shapes/copy-shapes.ts'
 import { deleteShapes } from './edits/shapes/delete-shapes.ts'
 import { groupShapes } from './edits/shapes/group-shapes.ts'
@@ -91,6 +92,7 @@ const registered = [
   addMekko,
   arrangeShapes,
   copyShapes,
+  copyFormat,
   deleteShapes,
   groupShapes,
   setPosition,

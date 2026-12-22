@@ -1,0 +1,11 @@
+{
+  "id": "SL-13",
+  "kind": "red",
+  "build": "5fe5069f787c04d0ea5f501e7f715e9d6e6ce0cc",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl13-red.xml ./packages/checks/src/decks/copy-format.test.ts",
+  "fixture": "Transfer text and paragraph styles between two shapes with distinct hyperlinks.",
+  "expected": "Received value: \"invalid\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/decks/copy-format.test.ts",
+  "title": "D08 takes text and paragraph settings without moving hyperlink actions, words or the background [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]"
+}

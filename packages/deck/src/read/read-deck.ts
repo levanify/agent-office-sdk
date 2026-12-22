@@ -1,3 +1,8 @@
+import { formatTarget, groupsFor, sourceFormat, transferable } from '../model/format-transfer.ts'
+import { paletteOf } from '../model/colour.ts'
+import { readFill } from '../model/read-fill.ts'
+import { readLine, readEffects } from '../model/read-look.ts'
+import { element } from '@office/ooxml'
 import { textAt } from '../model/targets.ts'
 import { textFormats } from './text-formats.ts'
 import { numberDetails } from '../model/slide-numbers.ts'
@@ -64,6 +69,27 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Format of ')) {
+    const target = formatTarget(deck, ask.place.slice('Format of '.length))
+    if (isRefusal(target)) return target
+    const formats = sourceFormat(deck, target)
+    if (isRefusal(formats)) return formats
+    const id = anchorOf(target.found),
+      place = deck.addressOf(id),
+      around = surroundings(deck, target.slide.path)
+    if (place === undefined || around === undefined) return refuse('invalid', 'Name a shape or a table cell')
+    const palette = paletteOf(around)
+    const attributes = groupsFor(target).filter((key) => transferable(formats[key]))
+    const info = {
+      attributes,
+      fill: attributes.includes('fill') ? readFill(formats.fill, palette) : undefined,
+      line: attributes.includes('line') ? (readLine(formats.line, palette) ?? null) : undefined,
+      effects: attributes.includes('effects')
+        ? readEffects(element('p:spPr', {}, [formats.effects]), palette)
+        : undefined,
+    }
+    return { objects: [{ id, place, kind: 'format', text: JSON.stringify(info) }], marks: marksOf(deck, [id]) }
+  }
   if (ask.what === 'object' && ask.place?.startsWith('Text format of ')) {
     const where = textAt(deck, ask.place.slice('Text format of '.length))
     if (isRefusal(where)) return where

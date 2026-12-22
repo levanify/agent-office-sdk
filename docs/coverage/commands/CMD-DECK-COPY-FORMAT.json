@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-COPY-FORMAT",
+  "operation": "deck.edit.copyFormat",
+  "family": "Command",
+  "purpose": "Copy chosen formatting from one object to others without changing text, links or geometry. Fetch Format of Slide 1/Title 1 for available attributes and Text format of Slide 1/Title 1 for text runs.",
+  "inputs": "editor v1 {\"source\":\"Slide 3/Oval 2\",\"targets\":[\"Slide 3/Rectangle 3\"],\"attributes\":[\"fill\",\"line\"]} under schema a60136d02bce410cc913245287a082e3199c3759a11f8f5e8b7d4761d921bfa6",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise copyFormat on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-13"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

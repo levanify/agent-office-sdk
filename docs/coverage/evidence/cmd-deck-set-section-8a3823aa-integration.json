@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SECTION",
+  "kind": "integration",
+  "build": "8a3823aad0409410b3bf869d8e3675a48d116dbd",
+  "run": "Bun 1.5.0 isolated section comparison 683fa9f8a3fd66ac",
+  "fixture": "Four slides, a shared section, two skipped members, an editor with a local agent, two read roles and an outsider.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover, create, move and restore a section with a skipped slide. Compare client retry, denial, rollback, peer notes, conflicting rename and a consented presenter jump to the playable member.",
+  "expected": "96 matched",
+  "actual": "96 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-section-8a3823aa-observations.json",
+  "digest": "f2729f8af16bd5d6cd17cac072fb2181da947fe4d06dc7a49115c73302533e05"
+}

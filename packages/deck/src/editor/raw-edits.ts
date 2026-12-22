@@ -1,6 +1,7 @@
 import type { ShapePathEdit } from '../model/path-input.ts'
 import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
+import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { ModelViewEdit } from '../model/model-view-input.ts'
@@ -305,3 +306,8 @@ export type DiagramChange = Fields<DiagramRequest>
 export const setDiagram = (request: DiagramRequest): RawEdit => ({ edit: 'setDiagram', ...request })
 
 export const setShapePath = (request: z.input<typeof ShapePathEdit>): RawEdit => ({ edit: 'setShapePath', ...request })
+export const copyFormat = (
+  source: string,
+  targets: readonly string[],
+  attributes: readonly FormatGroup[],
+): RawEdit => ({ edit: 'copyFormat', source, targets, attributes })

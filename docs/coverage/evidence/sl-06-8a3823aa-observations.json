@@ -1,0 +1,969 @@
+{
+  "id": "SL-06",
+  "kind": "integration",
+  "build": "8a3823aad0409410b3bf869d8e3675a48d116dbd",
+  "run": "Bun 1.5.0 isolated design comparison 683fa9f8a3fd66ac",
+  "fixture": "A title slide and blank slide, a cloned master, one added body placeholder and two editors.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover setDesignLayout",
+      "expected": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "actual": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "original master and title layout",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "create once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "distinct master with appended placeholder",
+      "expected": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "actual": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "same native ids after restart",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "duplicate name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no position",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse missing slot and roll back master change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refused batch preserves original master",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bind by layout ID and rename master",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "edit box by ID",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo position only",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo position",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "concurrent layout replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retain newer geometry",
+      "expected": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 authors a master, inspects its template and rebinds a slide using the installed client [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setDesignLayout",
+      "expected": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "actual": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "original master and title layout",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "create once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "distinct master with appended placeholder",
+      "expected": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "actual": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "same native ids after restart",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "duplicate name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no position",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse missing slot and roll back master change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "refused batch preserves original master",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "bind by layout ID and rename master",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "edit box by ID",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo position only",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo position",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "concurrent layout replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "http",
+      "operation": "retain newer geometry",
+      "expected": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setDesignLayout",
+      "expected": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "actual": [
+        "deck.setDesignLayout",
+        "editor",
+        "allowed",
+        [
+          "action",
+          "layout",
+          "name",
+          "placeholders"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "original master and title layout",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "create once",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "distinct master with appended placeholder",
+      "expected": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "actual": [
+        7,
+        2,
+        "Research",
+        75
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "same native ids after restart",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing layout",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "duplicate name",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no position",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse missing slot and roll back master change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refused batch preserves original master",
+      "expected": [
+        "Research",
+        75,
+        []
+      ],
+      "actual": [
+        "Research",
+        75,
+        []
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bind by layout ID and rename master",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "edit box by ID",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale request",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo position only",
+      "expected": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        75,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo position",
+      "expected": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        135,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer note remains",
+      "expected": "Keep",
+      "actual": "Keep",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter cannot inspect designs",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setDesignLayout",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setDesignLayout",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "concurrent layout replacement needs review",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retain newer geometry",
+      "expected": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "actual": [
+        "Analysis",
+        188,
+        [
+          "Slide 2"
+        ]
+      ],
+      "file": "packages/checks/src/server/design-clients.test.ts",
+      "title": "D03 compares design access, conflict review and durable template geometry over HTTP and MCP [cap:SL-06] [cap:CMD-DECK-SET-DESIGN-LAYOUT]"
+    }
+  ]
+}
