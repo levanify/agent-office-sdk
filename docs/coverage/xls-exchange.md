@@ -334,3 +334,10 @@ cached results when the region changes. Preserve that change through
 undo, redo, XLS export, XLSX conversion and subsequent edits. Check
 scalar and spilled arguments without changing function discovery or
 the contracts for editing workbook settings.
+
+The How this file calculates dialog and the setCalculation field
+description should identify both affected functions. An editor change
+to GB must be observable from HTTP and MCP. A caller with read access
+can inspect the results and cannot change the setting. A later agent
+edit to US and its undo must restore the correct region-dependent
+answers.
