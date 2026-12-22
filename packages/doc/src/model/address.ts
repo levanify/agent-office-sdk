@@ -8,25 +8,50 @@ import { cellNamed, columnLetters, seatOfCell } from './table-grid.ts'
 import { idOf } from './tree.ts'
 import { isSeparator } from './what-is-drawn.ts'
 
-export interface TextPart { readonly from: TextOffset; readonly to: TextOffset; readonly was: TextMark }
-export interface Spot { readonly block: BlockId; readonly words?: TextPart; readonly drawing?: string; readonly inside?: string }
+export interface TextPart {
+  readonly from: TextOffset
+  readonly to: TextOffset
+  readonly was: TextMark
+}
+export interface Spot {
+  readonly block: BlockId
+  readonly words?: TextPart
+  readonly drawing?: string
+  readonly inside?: string
+}
 
 export function writeSpot(spot: Spot): UserText {
   const { block, words, drawing, inside } = spot
-  return UserText.parse(words !== undefined ? `${block}:${words.from}-${words.to}:${words.was}` : drawing !== undefined ? `${block}/d${drawing}` : inside !== undefined ? `${block}/${inside}` : block)
+  return UserText.parse(
+    words !== undefined
+      ? `${block}:${words.from}-${words.to}:${words.was}`
+      : drawing !== undefined
+        ? `${block}/d${drawing}`
+        : inside !== undefined
+          ? `${block}/${inside}`
+          : block,
+  )
 }
 export function readSpot(anchor: string): Spot | undefined {
-  const found = /^(k_[0-9A-Za-z]+)(?::(\d+)-(\d+):([\w-]+)|\/d([^/]+)|\/([^/]+))?$/.exec(anchor), block = readBlockId(found?.[1])
+  const found = /^(k_[0-9A-Za-z]+)(?::(\d+)-(\d+):([\w-]+)|\/d([^/]+)|\/([^/]+))?$/.exec(anchor),
+    block = readBlockId(found?.[1])
   if (found === null || block === undefined) return undefined
   const [, , from, to, was, drawing, inside] = found
-  if (from !== undefined && to !== undefined && was !== undefined) return { block, words: { from: textOffset(Number(from)), to: textOffset(Number(to)), was: TextMark.parse(was) } }
+  if (from !== undefined && to !== undefined && was !== undefined)
+    return { block, words: { from: textOffset(Number(from)), to: textOffset(Number(to)), was: TextMark.parse(was) } }
   return drawing !== undefined ? { block, drawing } : inside !== undefined ? { block, inside } : { block }
 }
 
 const plain = (text: string): string => text.trim().toLowerCase().replaceAll(/\s+/g, ' ')
-export const textOfBlock = (doc: DocReader, e: Element): string => (e.name === 'w:p' ? doc.inline(e).text : [...paragraphsIn([e])].map((p) => doc.inline(p).text).join('\n'))
+export const textOfBlock = (doc: DocReader, e: Element): string =>
+  e.name === 'w:p' ? doc.inline(e).text : [...paragraphsIn([e])].map((p) => doc.inline(p).text).join('\n')
 
-export interface Picture { readonly block: BlockId; readonly drawing: Element; readonly number: string; readonly chart: boolean }
+export interface Picture {
+  readonly block: BlockId
+  readonly drawing: Element
+  readonly number: string
+  readonly chart: boolean
+}
 export function picturesOf(doc: DocReader): readonly Picture[] {
   const out: Picture[] = []
   for (const p of doc.paragraphs) {
@@ -38,59 +63,131 @@ export function picturesOf(doc: DocReader): readonly Picture[] {
 export function picturesIn(doc: DocReader, p: Element, block: BlockId): readonly Picture[] {
   return doc.inline(p).pieces.flatMap((piece) => {
     if (piece.kind !== 'object') return []
-    const all = [...everyElement(piece.node)], drawing = all.find((e) => e.name === 'w:drawing'), number = all.find((e) => e.name === 'wp:docPr')?.attributes['id']
-    return drawing === undefined || number === undefined ? [] : [{ block, drawing, number, chart: all.some((e) => e.name === 'c:chart') }]
+    const all = [...everyElement(piece.node)],
+      drawing = all.find((e) => e.name === 'w:drawing'),
+      number = all.find((e) => e.name === 'wp:docPr')?.attributes['id']
+    return drawing === undefined || number === undefined
+      ? []
+      : [{ block, drawing, number, chart: all.some((e) => e.name === 'c:chart') }]
   })
 }
 
-const inSeparator = (doc: DocReader, id: BlockId): boolean => { const [note] = doc.storyOf(id)?.pathTo(id) ?? []; return note !== undefined && (note.name === 'w:footnote' || note.name === 'w:endnote') && isSeparator(note) }
+const inSeparator = (doc: DocReader, id: BlockId): boolean => {
+  const [note] = doc.storyOf(id)?.pathTo(id) ?? []
+  return note !== undefined && (note.name === 'w:footnote' || note.name === 'w:endnote') && isSeparator(note)
+}
 export function locate(doc: DocReader, address: string): Spot | undefined {
-  const text = address.trim(), direct = readSpot(text)
-  if (direct !== undefined) return doc.find(direct.block) === undefined || inSeparator(doc, direct.block) ? undefined : direct
+  const text = address.trim(),
+    direct = readSpot(text)
+  if (direct !== undefined)
+    return doc.find(direct.block) === undefined || inSeparator(doc, direct.block) ? undefined : direct
   const quoted = /^([^"“]+)["“](.+)["”]$/s.exec(text)
   if (quoted !== null) {
-    const outer = locate(doc, quoted[1] ?? ''), words = quoted[2] ?? '', p = outer === undefined ? undefined : doc.find(outer.block)
-    if (outer !== undefined && p?.name === 'w:p') { const has = doc.inline(p).text, at = has.indexOf(words); return at < 0 || has.includes(words, at + 1) ? undefined : { block: outer.block, words: { from: textOffset(at), to: textOffset(at + words.length), was: markOf(has) } } }
+    const outer = locate(doc, quoted[1] ?? ''),
+      words = quoted[2] ?? '',
+      p = outer === undefined ? undefined : doc.find(outer.block)
+    if (outer !== undefined && p?.name === 'w:p') {
+      const has = doc.inline(p).text,
+        at = has.indexOf(words)
+      return at < 0 || has.includes(words, at + 1)
+        ? undefined
+        : { block: outer.block, words: { from: textOffset(at), to: textOffset(at + words.length), was: markOf(has) } }
+    }
   }
   const link = /^(.+)\/\s*link\s+(\d+)$/is.exec(text)
   if (link !== null) {
-    const outer = locate(doc, link[1] ?? ''), holder = outer === undefined ? undefined : doc.find(outer.block), inside = holder === undefined ? undefined : linksIn(holder)[Number(link[2]) - 1], at = inside === undefined ? undefined : controlled(doc, inside, outer?.block)
+    const outer = locate(doc, link[1] ?? ''),
+      holder = outer === undefined ? undefined : doc.find(outer.block),
+      inside = holder === undefined ? undefined : linksIn(holder)[Number(link[2]) - 1],
+      at = inside === undefined ? undefined : controlled(doc, inside, outer?.block)
     return at === undefined || inside === undefined ? undefined : { block: at.id, inside }
   }
   const counted = /^(paragraph|table|section|picture|chart|footnote)\s+(\d+)(.*)$/is.exec(text)
-  if (counted !== null) return numbered(doc, (counted[1] ?? '').toLowerCase(), Number(counted[2]), (counted[3] ?? '').trim())
+  if (counted !== null)
+    return numbered(doc, (counted[1] ?? '').toLowerCase(), Number(counted[2]), (counted[3] ?? '').trim())
   const heading = underHeading(doc, text)
   return heading
 }
 function numbered(doc: DocReader, kind: string, n: number, rest: string): Spot | undefined {
-  if (kind === 'section') { const s = doc.sections[n - 1]; return s === undefined || rest !== '' ? undefined : { block: s.id } }
-  if (kind === 'picture' || kind === 'chart') { const found = picturesOf(doc).filter((x) => x.chart === (kind === 'chart'))[n - 1]; return found === undefined || rest !== '' ? undefined : { block: found.block, drawing: found.number } }
-  if (kind === 'footnote') { const id = footnotesIn(doc)[n - 1]; return id === undefined || rest !== '' ? undefined : { block: id } }
+  if (kind === 'section') {
+    const s = doc.sections[n - 1]
+    return s === undefined || rest !== '' ? undefined : { block: s.id }
+  }
+  if (kind === 'picture' || kind === 'chart') {
+    const found = picturesOf(doc).filter((x) => x.chart === (kind === 'chart'))[n - 1]
+    return found === undefined || rest !== '' ? undefined : { block: found.block, drawing: found.number }
+  }
+  if (kind === 'footnote') {
+    const id = footnotesIn(doc)[n - 1]
+    return id === undefined || rest !== '' ? undefined : { block: id }
+  }
   const block = doc.blocks.find((b) => b.kind === kind && b.number === n)
-  return block === undefined ? undefined : rest === '' ? { block: block.id } : block.kind === 'table' ? inTable(block.element, rest) : undefined
+  return block === undefined
+    ? undefined
+    : rest === ''
+      ? { block: block.id }
+      : block.kind === 'table'
+        ? inTable(block.element, rest)
+        : undefined
 }
 function inTable(table: Element, rest: string): Spot | undefined {
-  const row = /^row\s+(\d+)$/i.exec(rest), cell = /^[!,/]?\s*([A-Z]+)(\d+)(?:\s+paragraph\s+(\d+))?$/i.exec(rest)
-  const found = row !== null ? rowsOf(table)[Number(row[1]) - 1] : cell === null ? undefined : cellNamed(table, (cell[1] ?? '').toUpperCase(), Number(cell[2]))
-  const inside = found === undefined || cell?.[3] === undefined ? found : [...paragraphsIn(elementsOf(found))][Number(cell[3]) - 1], id = inside === undefined ? undefined : idOf(inside)
+  const row = /^row\s+(\d+)$/i.exec(rest),
+    cell = /^[!,/]?\s*([A-Z]+)(\d+)(?:\s+paragraph\s+(\d+))?$/i.exec(rest)
+  const found =
+    row !== null
+      ? rowsOf(table)[Number(row[1]) - 1]
+      : cell === null
+        ? undefined
+        : cellNamed(table, (cell[1] ?? '').toUpperCase(), Number(cell[2]))
+  const inside =
+      found === undefined || cell?.[3] === undefined
+        ? found
+        : [...paragraphsIn(elementsOf(found))][Number(cell[3]) - 1],
+    id = inside === undefined ? undefined : idOf(inside)
   return id === undefined ? undefined : { block: id }
 }
 export const footnotesIn = (doc: DocReader): readonly BlockId[] => doc.footnotes
 export const readFootnotes = (doc: DocReader): readonly BlockId[] => {
-  const path = doc.related('footnotes'), notes = path === undefined ? [] : doc.story(path)?.blocks ?? []
-  return [...doc.paragraphs].flatMap((p) => doc.inline(p).pieces).flatMap((piece) => {
-    const number = piece.kind === 'note' && piece.node.name === 'w:footnoteReference' ? piece.node.attributes['w:id'] : undefined, note = number === undefined ? undefined : notes.find((x) => x.attributes['w:id'] === number)
-    const id = note === undefined ? undefined : idOf(note)
-    return id === undefined ? [] : [id]
-  })
+  const path = doc.related('footnotes'),
+    notes = path === undefined ? [] : (doc.story(path)?.blocks ?? [])
+  return [...doc.paragraphs]
+    .flatMap((p) => doc.inline(p).pieces)
+    .flatMap((piece) => {
+      const number =
+          piece.kind === 'note' && piece.node.name === 'w:footnoteReference'
+            ? piece.node.attributes['w:id']
+            : undefined,
+        note = number === undefined ? undefined : notes.find((x) => x.attributes['w:id'] === number)
+      const id = note === undefined ? undefined : idOf(note)
+      return id === undefined ? [] : [id]
+    })
 }
 function underHeading(doc: DocReader, text: string): Spot | undefined {
-  const inner = /^(.*)[,>]\s*(paragraph|table)\s+(\d+)$/is.exec(text), path = (inner?.[1] ?? text).split('>').map(plain).filter((p) => p !== '')
-  const found = headingsOf(doc).filter((h) => { const whole = [...h.above, h.text].map(plain); return path.length > 0 && path.length <= whole.length && path.every((p, i) => p === whole[whole.length - path.length + i]) })
-  const exact = found.length === 1 ? found[0] : found.find((h) => h.above.length + 1 === path.length && found.filter((x) => x.above.length === h.above.length).length === 1)
+  const inner = /^(.*)[,>]\s*(paragraph|table)\s+(\d+)$/is.exec(text),
+    path = (inner?.[1] ?? text)
+      .split('>')
+      .map(plain)
+      .filter((p) => p !== '')
+  const found = headingsOf(doc).filter((h) => {
+    const whole = [...h.above, h.text].map(plain)
+    return (
+      path.length > 0 &&
+      path.length <= whole.length &&
+      path.every((p, i) => p === whole[whole.length - path.length + i])
+    )
+  })
+  const exact =
+    found.length === 1
+      ? found[0]
+      : found.find(
+          (h) =>
+            h.above.length + 1 === path.length && found.filter((x) => x.above.length === h.above.length).length === 1,
+        )
   if (exact === undefined) return undefined
   if (inner === null) return { block: exact.block }
-  const at = doc.blockAt(exact.block) ?? 0, next = headingsOf(doc).find((h) => h.level <= exact.level && (doc.blockAt(h.block) ?? 0) > at), end = next === undefined ? doc.blocks.length : doc.blockAt(next.block) ?? doc.blocks.length
+  const at = doc.blockAt(exact.block) ?? 0,
+    next = headingsOf(doc).find((h) => h.level <= exact.level && (doc.blockAt(h.block) ?? 0) > at),
+    end = next === undefined ? doc.blocks.length : (doc.blockAt(next.block) ?? doc.blocks.length)
   const block = doc.blocks.slice(at + 1, end).filter((b) => b.kind === inner[2]?.toLowerCase())[Number(inner[3]) - 1]
   return block === undefined ? undefined : { block: block.id }
 }
@@ -99,51 +196,108 @@ export function anchorFor(doc: DocReader, address: string): UserText | undefined
   const spot = locate(doc, address)
   return spot === undefined ? undefined : writeSpot(spot)
 }
-const linksIn = (e: Element): readonly string[] => [...everyElement(e)].flatMap((x) => (x.name === 'w:tag' && x.attributes['w:val']?.startsWith('office:l_') === true ? [x.attributes['w:val'].slice(7)] : []))
+const linksIn = (e: Element): readonly string[] =>
+  [...everyElement(e)].flatMap((x) =>
+    x.name === 'w:tag' && x.attributes['w:val']?.startsWith('office:l_') === true
+      ? [x.attributes['w:val'].slice(7)]
+      : [],
+  )
 const holdsTag = (e: Element, link: string): boolean => linksIn(e).includes(link)
-export interface Controlled { readonly id: BlockId; readonly paragraph: Element }
+export interface Controlled {
+  readonly id: BlockId
+  readonly paragraph: Element
+}
 export function controlled(doc: DocReader, link: string, near?: BlockId): Controlled | undefined {
   const here = near === undefined ? undefined : doc.find(near)
-  if (near !== undefined && here !== undefined && here.name === 'w:p' && holdsTag(here, link)) return { id: near, paragraph: here }
-  for (const story of doc.stories) for (const p of paragraphsIn(story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))) { const id = idOf(p); if (id !== undefined && holdsTag(p, link)) return { id, paragraph: p } }
+  if (near !== undefined && here !== undefined && here.name === 'w:p' && holdsTag(here, link))
+    return { id: near, paragraph: here }
+  for (const story of doc.stories)
+    for (const p of paragraphsIn(
+      story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])),
+    )) {
+      const id = idOf(p)
+      if (id !== undefined && holdsTag(p, link)) return { id, paragraph: p }
+    }
   return undefined
 }
-function betweenMarks(doc: DocReader, paragraph: Element, number: string): string {
-  const all = [...everyElement(paragraph)], at = (name: string): number => all.findIndex((x) => x.name === name && x.attributes['w:id'] === number), from = at('w:commentRangeStart'), to = at('w:commentRangeEnd')
-  if (from < 0 || to < from) return ''
+export function betweenMarks(
+  doc: DocReader,
+  paragraph: Element,
+  number: string,
+): { readonly from: number; readonly to: number } | undefined {
+  const all = [...everyElement(paragraph)],
+    at = (name: string): number => all.findIndex((x) => x.name === name && x.attributes['w:id'] === number),
+    from = at('w:commentRangeStart'),
+    to = at('w:commentRangeEnd')
+  if (from < 0 || to < from) return undefined
   const runs = new Set(all.slice(from, to))
-  return doc.inline(paragraph).pieces.flatMap((x) => (x.deleted === undefined && x.run !== undefined && runs.has(x.run) ? [x.text] : [])).join('')
+  const pieces = doc
+    .inline(paragraph)
+    .pieces.filter((x) => x.deleted === undefined && x.run !== undefined && runs.has(x.run))
+  const first = pieces[0],
+    last = pieces.at(-1)
+  return first === undefined || last === undefined ? undefined : { from: first.from, to: last.to }
 }
-const withWords = (where: string, has: string, said: string): string => (said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`)
+const withWords = (where: string, has: string, said: string): string =>
+  said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`
 export function addressOf(doc: DocReader, anchor: UserText): string | undefined {
-  const spot = readSpot(anchor), e = spot === undefined ? undefined : doc.find(spot.block)
-  if (spot?.inside?.startsWith('l_') === true && (e === undefined || !holdsTag(e, spot.inside))) { const moved = controlled(doc, spot.inside); return moved === undefined ? undefined : `${describe(doc, moved.id, moved.paragraph)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}` }
+  const spot = readSpot(anchor),
+    e = spot === undefined ? undefined : doc.find(spot.block)
+  if (spot?.inside?.startsWith('l_') === true && (e === undefined || !holdsTag(e, spot.inside))) {
+    const moved = controlled(doc, spot.inside)
+    return moved === undefined
+      ? undefined
+      : `${describe(doc, moved.id, moved.paragraph)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}`
+  }
   if (spot === undefined || e === undefined) return undefined
   const where = describe(doc, spot.block, e)
-  if (spot.drawing !== undefined) { const all = picturesOf(doc), mine = all.find((p) => p.block === spot.block && p.number === spot.drawing); return mine === undefined ? undefined : `${mine.chart ? 'chart' : 'picture'} ${all.filter((p) => p.chart === mine.chart).indexOf(mine) + 1}` }
+  if (spot.drawing !== undefined) {
+    const all = picturesOf(doc),
+      mine = all.find((p) => p.block === spot.block && p.number === spot.drawing)
+    return mine === undefined
+      ? undefined
+      : `${mine.chart ? 'chart' : 'picture'} ${all.filter((p) => p.chart === mine.chart).indexOf(mine) + 1}`
+  }
   if (spot.inside?.startsWith('l_') === true) return `${where}/link ${linksIn(e).indexOf(spot.inside) + 1}`
   const comment = /^c(-?\d+)$/.exec(spot.inside ?? '')?.[1]
-  if (comment !== undefined) { const said = e.name === 'w:p' ? betweenMarks(doc, e, comment) : '', all = doc.inline(e).text; return said === all ? where : withWords(where, all, said) }
-  if (spot.inside !== undefined) return [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}`) ? where : undefined
-  const words = spot.words, has = words === undefined || e.name !== 'w:p' ? undefined : doc.inline(e).text
+  if (comment !== undefined) {
+    const range = e.name === 'w:p' ? betweenMarks(doc, e, comment) : undefined,
+      all = doc.inline(e).text,
+      said = range === undefined ? '' : all.slice(range.from, range.to)
+    return said === all ? where : withWords(where, all, said)
+  }
+  if (spot.inside !== undefined)
+    return [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}`) ? where : undefined
+  const words = spot.words,
+    has = words === undefined || e.name !== 'w:p' ? undefined : doc.inline(e).text
   if (words === undefined || has === undefined || markOf(has) !== words.was) return where
   return withWords(where, has, has.slice(words.from, words.to))
 }
 export function describe(doc: DocReader, id: BlockId, e: Element): string {
-  const at = doc.blockAt(id), top = at === undefined ? undefined : doc.blocks[at]
+  const at = doc.blockAt(id),
+    top = at === undefined ? undefined : doc.blocks[at]
   if (top !== undefined) return `${top.kind} ${top.number}`
   const note = footnotesIn(doc).indexOf(id)
   if (note >= 0) return `footnote ${note + 1}`
-  const holder = (doc.storyOf(id)?.pathTo(id) ?? []).map(idOf).find((x) => x !== undefined && x !== id && footnotesIn(doc).includes(x))
+  const holder = (doc.storyOf(id)?.pathTo(id) ?? [])
+    .map(idOf)
+    .find((x) => x !== undefined && x !== id && footnotesIn(doc).includes(x))
   if (holder !== undefined) return `footnote ${footnotesIn(doc).indexOf(holder) + 1}`
   const section = doc.sections.find((s) => s.id === id)
   if (section !== undefined) return `section ${section.number}`
-  const path = doc.storyOf(id)?.pathTo(id) ?? [], tableAt = path.findLastIndex((x) => x.name === 'w:tbl' && doc.blockAt(idOf(x) ?? id) !== undefined), table = path[tableAt], tableId = table === undefined ? undefined : idOf(table)
+  const path = doc.storyOf(id)?.pathTo(id) ?? [],
+    tableAt = path.findLastIndex((x) => x.name === 'w:tbl' && doc.blockAt(idOf(x) ?? id) !== undefined),
+    table = path[tableAt],
+    tableId = table === undefined ? undefined : idOf(table)
   if (table === undefined || tableId === undefined) return id
-  const row = path.slice(tableAt).find((x) => x.name === 'w:tr'), cell = path.slice(tableAt).find((x) => x.name === 'w:tc'), name = describe(doc, tableId, table)
+  const row = path.slice(tableAt).find((x) => x.name === 'w:tr'),
+    cell = path.slice(tableAt).find((x) => x.name === 'w:tc'),
+    name = describe(doc, tableId, table)
   if (row === undefined) return name
   if (cell === undefined) return `${name} row ${rowsOf(table).indexOf(row) + 1}`
-  const seat = seatOfCell(table, cell), inside = [...paragraphsIn(elementsOf(cell))], number = inside.findIndex((p) => idOf(p) === id)
+  const seat = seatOfCell(table, cell),
+    inside = [...paragraphsIn(elementsOf(cell))],
+    number = inside.findIndex((p) => idOf(p) === id)
   if (seat === undefined) return id
   return `${name} ${columnLetters(seat.column)}${seat.row + 1}${number <= 0 || e.name !== 'w:p' ? '' : ` paragraph ${number + 1}`}`
 }
