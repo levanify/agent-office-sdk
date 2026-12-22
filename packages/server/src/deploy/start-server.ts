@@ -32,6 +32,7 @@ export interface StartOptions extends Pick<
   readonly boardFrames?: boolean
   readonly contactTables?: boolean
   readonly scalarFields?: boolean
+  readonly recordOutlines?: boolean
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -66,6 +67,7 @@ export const fileWorkers = (
     | 'boardFrames'
     | 'contactTables'
     | 'scalarFields'
+    | 'recordOutlines'
   > = {},
 ): WorkerPool =>
   new WorkerPool({
@@ -141,6 +143,7 @@ export async function startServer({
   boardFrames: frames = false,
   contactTables: contacts = false,
   scalarFields = false,
+  recordOutlines = false,
   licence: given,
   report = toTheLog,
   tell = toTheLog,
@@ -150,6 +153,8 @@ export async function startServer({
   if (typeof contacts !== 'boolean') throw new TypeError('contactTables must be a boolean')
   if (typeof scalarFields !== 'boolean' || (scalarFields && !contacts))
     throw new TypeError('Use scalarFields only with contactTables enabled')
+  if (typeof recordOutlines !== 'boolean' || (recordOutlines && !scalarFields))
+    throw new TypeError('Use recordOutlines only with scalarFields enabled')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : await licenceIn(given),
@@ -173,7 +178,7 @@ export async function startServer({
     types = [
       ...officeTypes,
       ...(frames ? [boardFrames()] : []),
-      ...(contacts ? [contactTables({ scalarFields })] : []),
+      ...(contacts ? [contactTables({ scalarFields, recordOutlines })] : []),
     ],
     office = createServer({
       ...options,
@@ -181,7 +186,12 @@ export async function startServer({
       report,
       origin,
       types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, { boardFrames: frames, contactTables: contacts, scalarFields }),
+      workshop: fileWorkers(fontFolder, report, {
+        boardFrames: frames,
+        contactTables: contacts,
+        scalarFields,
+        recordOutlines,
+      }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

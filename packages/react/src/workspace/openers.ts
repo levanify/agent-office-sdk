@@ -67,7 +67,7 @@ function editors<E extends Extension>(wire: Wire) {
     return openerOf(frameEngine, BoardEditor, loaded, () => [])
   }
   const records = async (): Promise<OpenerOf<E>> => {
-    const [{ scalarEngine }, { ContactEditor, offersScalars }, loaded] = await Promise.all([
+    const [{ outlineEngine }, { ContactEditor, offersScalars }, loaded] = await Promise.all([
       partOf(import('@office/table')),
       partOf(import('@office/table/editor')),
       fonts(),
@@ -80,7 +80,7 @@ function editors<E extends Extension>(wire: Wire) {
       const operation = listing?.operations?.find((item) => item.id === 'records.createTable')
       const scalarFields = operation?.permission === 'allowed' && offersScalars(operation.schema)
       return openerOf(
-        scalarEngine,
+        outlineEngine,
         (props) => createElement(ContactEditor, { ...props, scalarFields }),
         loaded,
         () => [],

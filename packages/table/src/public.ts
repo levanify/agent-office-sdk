@@ -229,7 +229,8 @@ export const tables = Object.freeze({
 
 export type { BaseReader, TableReader, Row } from './model/records.ts'
 export { tableId, recordId, ordered } from './model/records.ts'
-function flatBase(bytes: Uint8Array, accepts: typeof contactFields) {
+export { outline }
+function providerBase(bytes: Uint8Array, accepts: typeof contactFields, nested = false) {
   const base = records.open(bytes)
   if (
     base.margin.comments.length > 0 ||
@@ -241,8 +242,9 @@ function flatBase(bytes: Uint8Array, accepts: typeof contactFields) {
     throw new Error('Expected an ordinary contact base')
   for (const table of base.tables.values()) {
     if (!accepts(table.definition)) throw new Error('Unsupported flat table field')
-    for (const row of table.rows.values())
-      if (row.placement !== undefined) throw new Error('Expected flat contact records')
+    if (!nested)
+      for (const row of table.rows.values())
+        if (row.placement !== undefined) throw new Error('Expected flat contact records')
   }
   return base
 }
@@ -250,13 +252,19 @@ export const contactEngine = defineType<BaseReader, Base>()({
   ...records,
   edits: [createContactTable, addContactRecord, setField, deleteRecord],
   inverses: [restoreRecord],
-  open: (bytes) => flatBase(bytes, contactFields),
+  open: (bytes) => providerBase(bytes, contactFields),
 })
 export const scalarEngine = defineType<BaseReader, Base>()({
   ...records,
   edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption, setDependencies, freezeBaseline],
   inverses: [restoreRecord, restorePlan],
-  open: (bytes) => flatBase(bytes, scalarFields),
+  open: (bytes) => providerBase(bytes, scalarFields),
+})
+export const outlineEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [...scalarEngine.edits, moveRecord, collapseRecord],
+  inverses: [restoreRecord, restorePlan, restoreOutline],
+  open: (bytes) => providerBase(bytes, scalarFields, true),
 })
 export { query }
 export { privateRows, type ProjectedRow } from './read/private-rows.ts'
