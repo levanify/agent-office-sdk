@@ -1,3 +1,5 @@
+import { textAt } from '../model/targets.ts'
+import { textFormats } from './text-formats.ts'
 import { numberDetails } from '../model/slide-numbers.ts'
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { designLayouts, designInfo } from '../model/design-layouts.ts'
@@ -62,6 +64,20 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Text format of ')) {
+    const where = textAt(deck, ask.place.slice('Text format of '.length))
+    if (isRefusal(where)) return where
+    const id = anchorOf(where.found)
+    const place = deck.addressOf(id)
+    if (place === undefined || where.found.mark !== undefined)
+      return refuse('invalid', 'Name a shape or a table cell, such as Text format of Slide 1/Title 1')
+    const { items, next } = cut(textFormats(where.body), ask)
+    return {
+      objects: items.map((format) => ({ id, place, kind: 'textRun', text: JSON.stringify(format) })),
+      marks: marksOf(deck, [id]),
+      ...next,
+    }
+  }
   if (ask.what === 'object' && ask.place === 'Slide numbers') {
     const { items, next } = cut(deck.slides, ask)
     return {

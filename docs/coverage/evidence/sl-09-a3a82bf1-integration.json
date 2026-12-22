@@ -1,0 +1,14 @@
+{
+  "id": "SL-09",
+  "kind": "integration",
+  "build": "a3a82bf1cb0fc3d7610ddc207162f4af3cdaa613",
+  "run": "Bun 1.5.0 isolated number comparison dc1c4f0825191b3a",
+  "fixture": "A three-slide presentation with two editors, a viewer, a commenter and a client from an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Read and write counters on a skipped slide through a peer move. Inspect retry, invalid inputs, rollback, authorization, restart, removal, restoration and conflicting starting values.",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/sl-09-a3a82bf1-observations.json",
+  "digest": "4a2e775c1f6f57e6d172643a71264f77e04ab1c0a09346123aa43a085059998a"
+}
