@@ -14,7 +14,7 @@ const description = z
   .min(1)
   .refine((value) => value.trim() === value)
 const wordingChange = z.strictObject({
-  id: z.union([z.string().startsWith('CMD-'), z.literal('ACTION-SESSION')]),
+  id: z.union([z.string().startsWith('CMD-'), z.literal('ACTION-SESSION'), z.literal('ACTION-DOWNLOAD')]),
   prior: description,
   current: description,
 })
@@ -72,7 +72,14 @@ export function evolve(
           row.outputs.startsWith('writes reply under schema ') &&
           revisions.some((r) => r.id === id && r.field === 'inputs') &&
           revisions.some((r) => r.id === id && r.field === 'outputs')
-        : row?.family === 'Command'
+        : id === 'ACTION-DOWNLOAD'
+          ? row?.family === 'Lifecycle' &&
+            row.route === 'fetch' &&
+            row.operation === 'download' &&
+            row.inputs.startsWith('viewer request under schema ') &&
+            row.outputs.startsWith('reads reply under schema ') &&
+            revisions.some((r) => r.id === id && r.field === 'inputs')
+          : row?.family === 'Command'
     if (!valid || row?.purpose !== prior) throw Error(id + ' review the previous edit description before revising it')
     const prefix = id + ' purpose '
     seen.add(prefix + prior)
