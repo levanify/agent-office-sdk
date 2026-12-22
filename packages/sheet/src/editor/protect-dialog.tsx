@@ -4,6 +4,8 @@ import { protections } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
+import { RangeDialog } from './range-dialog.tsx'
+import type { PersonId } from '@office/core'
 import { protectSheet } from './raw-edits.ts'
 import { isOneCell } from './states/choosing.ts'
 
@@ -25,6 +27,11 @@ const allowedNames: Readonly<Record<(typeof protections)[number], string>> = {
   scenarios: 'Change scenarios',
 }
 export function ProtectDialog({ view }: Open): ReactNode {
+  const [members, setMembers] = useState<readonly { readonly id: PersonId; readonly name: string }[]>()
+  const [loading, setLoading] = useState(false)
+  const directory = useRead(view.host, ({ role, connected }) =>
+    role === 'owner' && connected ? view.host.memberDirectory : undefined,
+  )
   const edit = useEditAsOpened(view)
   const { sheet, sheetName: name } = usePart(view.followers, 'state', () => view.look)
   const policy = useRead(view.host, () => view.sheetOf(sheet).parts.protection)
@@ -34,6 +41,19 @@ export function ProtectDialog({ view }: Open): ReactNode {
   const [allowed, setAllowed] = useState<readonly (typeof protections)[number][]>(
     policy?.allowed ?? ['selectLockedCells', 'selectUnlockedCells'],
   )
+  if (directory !== undefined && members !== undefined) return <RangeDialog view={view} members={members} />
+  const manage = (): void => {
+    if (directory === undefined) return
+    setLoading(true)
+    const report = (error: unknown): void => {
+      setLoading(false)
+      view.refuse(
+        'Range access',
+        error instanceof Error ? error.message : 'Could not load the current members. Try again.',
+      )
+    }
+    void directory().then(setMembers, report)
+  }
   const save = (protect: boolean): void => {
     const key = password === '' ? {} : { password }
     const cells = open
@@ -89,6 +109,9 @@ export function ProtectDialog({ view }: Open): ReactNode {
       }
     >
       <div className="ao-stack">
+        {directory === undefined ? null : (
+          <Press says="Manage range access" off={loading} onPress={manage} look="plain" />
+        )}
         {on ? <p className="ao-quiet">Cells already unlocked stay open when you save.</p> : null}
         <Entry
           says={on ? 'Additional cells to unlock' : 'Cells that stay open'}

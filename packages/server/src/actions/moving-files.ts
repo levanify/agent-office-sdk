@@ -18,6 +18,7 @@ export interface SnapshotSent {
   readonly role: Role
   readonly generation: string
   readonly signed: boolean
+  readonly ownerControls: boolean
   readonly uploaded: boolean
 }
 export interface FileSent {
@@ -43,12 +44,9 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
       const { role, row } = about
       if (role === undefined) return notThere()
       if (row.gone) return refuse('deleted', 'This file is in the bin')
-      const projection =
-        role === 'owner' &&
-        about.type.edits.some((edit) => edit.role === 'owner') &&
-        (who.kind !== 'web' || who.only_reads)
-          ? 'editor'
-          : role
+      const hasControls = role === 'owner' && about.type.edits.some((edit) => edit.role === 'owner')
+      const ownerControls = hasControls && who.kind === 'web' && !who.only_reads
+      const projection = hasControls && !ownerControls ? 'editor' : role
       const editingAs = who.only_reads ? undefined : PersonId.safeParse(who.person_id).data
       const sent = await work.apart('send', projection, async () => {
         const of = await paperOf(work, about)
@@ -57,6 +55,7 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
       return isRefusal(sent)
         ? sent
         : {
+            ownerControls,
             bytes: sent.made,
             revision: sent.revision,
             title: row.title,

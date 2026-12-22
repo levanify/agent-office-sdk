@@ -30,7 +30,11 @@ export const rangePolicy = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: RangeChange,
   refuses: ['deleted', 'not_allowed'],
-  resolve: (book, { range, grants }) => {
+  resolve: (book, { range, grants }, context) => {
+    if (context.leaveToServer !== undefined) {
+      context.leaveToServer()
+      return refuse('not_allowed', 'The server must verify current membership before changing range access')
+    }
     const spot = readSpot(range)
     if (spot?.sheet === undefined || spot.whole !== 'cells')
       return refuse('invalid', 'Give one rectangle on a named sheet, such as Revenue!A1:C2')
