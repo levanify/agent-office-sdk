@@ -1,0 +1,14 @@
+{
+  "id": "SL-02",
+  "kind": "integration",
+  "build": "ed60429d5a8646ac6b641842778286255dbe2838",
+  "run": "Bun 1.5.0 isolated size comparison e9d0c8c5c582f360",
+  "fixture": "A blank landscape slide containing one 180 by 120 rectangle at 90, 60.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Exercise portrait fit and crop with exact geometry, retry, restart, undo, redo, failed batches and stale requests. Inspect the persisted page and object dimensions as an editor, viewer and commenter.",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/sl-02-ed60429d-observations.json",
+  "digest": "77a993ecb5e2254d70c9bf7e242495e0a1f6cd9767238b9d27b1587a38645e8a"
+}

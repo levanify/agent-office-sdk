@@ -1,12 +1,12 @@
 import { timingOf, type SlideTiming } from '../model/transition.ts'
-import { at, child, elementsOf } from '@office/ooxml'
+import { child } from '@office/ooxml'
 import { paletteOf, type Palette } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { findPlace } from '../model/address.ts'
 import { chainOf, layoutsOf, surroundings } from '../model/inherit.ts'
 import { pictureTreatments, type PictureTreatments } from '../model/picture-effects.ts'
 import { cropOf, type Crop } from '../model/picture.ts'
-import { readFill } from '../model/read-fill.ts'
+import { slideBackground, type Background } from '../model/slide-background.ts'
 import { effectsOf, fillOf, lineOf } from '../model/read-look.ts'
 import { aboutShape, shapeElements, treeRoot } from '../model/shape-tree.ts'
 import { placeholderOf, textBodyOf } from '../model/shapes.ts'
@@ -129,7 +129,7 @@ export interface SlideFacts extends SlideTiming {
   readonly layout: string
   readonly layouts: readonly string[]
   readonly hidden: boolean
-  readonly background: string | undefined
+  readonly background: Background | undefined
   readonly number: boolean
   readonly date: string | undefined
   readonly footer: string | undefined
@@ -154,16 +154,13 @@ export function slideFacts(deck: DeckReader, entry: SlideEntry): SlideFacts {
   const layout = layoutsOf(deck).find((l) => l.path === deck.related(entry.path, 'slideLayout')),
     tree = deck.tree(entry.path),
     around = surroundings(deck, entry.path),
-    own = at(tree, 'p:cSld', 'p:bg', 'p:bgPr'),
     section = deck.sections.find((s) => s.id === entry.section)
-  const found = own === undefined || around === undefined ? undefined : elementsOf(own)[0],
-    fill = found === undefined || around === undefined ? undefined : readFill(found, paletteOf(around))
   return {
     ...timingOf(tree),
     layout: layout?.name ?? '',
     layouts: layoutNames(deck, entry),
     hidden: tree?.attributes['show'] === '0',
-    background: fill?.kind === 'solid' ? colour(fill.ink.colour) : fill === undefined ? undefined : 'other',
+    background: around === undefined ? undefined : slideBackground(around),
     number: footText(deck, entry.path, 'sldNum') !== undefined,
     date: footText(deck, entry.path, 'dt'),
     footer: footText(deck, entry.path, 'ftr'),
