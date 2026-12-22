@@ -6,6 +6,7 @@ import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
 import { SlideSheet } from './slide-sheet.tsx'
+import { BoardRecords } from '../review/board-records.tsx'
 import { BoardTemplate } from '../review/board-template.tsx'
 import { BoardDownload } from '../review/board-download.tsx'
 import { openerOf } from './opening.ts'
@@ -71,6 +72,13 @@ function editors<E extends Extension>(wire: Wire) {
       return createElement(BoardEditor, {
         host,
         fonts,
+        records: (options) =>
+          createElement(BoardRecords, {
+            key: options.frame + '/' + options.revision,
+            ...options,
+            id: host.view().id,
+            calls: wire.calls,
+          }),
         template: (labels) =>
           createElement(BoardTemplate, {
             id: host.view().id,
