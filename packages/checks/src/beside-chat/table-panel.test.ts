@@ -48,10 +48,19 @@ it('W03 follows the selected cell as its row and column move in the table panel 
     expect(await read('table 1 A2 paragraph 1')).toEqual(paragraph)
     await page.getByRole('toolbar', { name: 'Editing' }).getByRole('button', { name: /^Undo/ }).click()
     await until(() => read('table 1 B2'), target)
+    await selected('B2')
+    const destination = async () => new URL(page.url()).searchParams.get('place') === paragraph.id
+    const addressed = await destination()
     await page.reload()
     await open()
-    await selected('B2')
     expect(await read('table 1 B2 paragraph 1')).toEqual(paragraph)
+    const region = page.getByRole('region', { name: /^Cell / })
+    await region.waitFor({ timeout: 8000 })
+    expect({ addressed, after: await destination(), name: await region.getAttribute('aria-label') }).toEqual({
+      addressed: true,
+      after: true,
+      name: 'Cell B2',
+    })
   } finally {
     await site.close()
   }
