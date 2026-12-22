@@ -102,7 +102,7 @@ export function locate(doc: DocReader, address: string): Spot | undefined {
       at = inside === undefined ? undefined : controlled(doc, inside, outer?.block)
     return at === undefined || inside === undefined ? undefined : { block: at.id, inside }
   }
-  const counted = /^(paragraph|table|section|picture|chart|footnote)\s+(\d+)(.*)$/is.exec(text)
+  const counted = /^(paragraph|table|section|picture|chart|footnote|endnote)\s+(\d+)(.*)$/is.exec(text)
   if (counted !== null)
     return numbered(doc, (counted[1] ?? '').toLowerCase(), Number(counted[2]), (counted[3] ?? '').trim())
   const heading = underHeading(doc, text)
@@ -117,8 +117,8 @@ function numbered(doc: DocReader, kind: string, n: number, rest: string): Spot |
     const found = picturesOf(doc).filter((x) => x.chart === (kind === 'chart'))[n - 1]
     return found === undefined || rest !== '' ? undefined : { block: found.block, drawing: found.number }
   }
-  if (kind === 'footnote') {
-    const id = footnotesIn(doc)[n - 1]
+  if (kind === 'footnote' || kind === 'endnote') {
+    const id = (kind === 'footnote' ? footnotesIn(doc) : endnotesIn(doc))[n - 1]
     return id === undefined || rest !== '' ? undefined : { block: id }
   }
   const block = doc.blocks.find((b) => b.kind === kind && b.number === n)
@@ -158,14 +158,16 @@ function inTable(table: Element, rest: string): Spot | undefined {
   return id === undefined ? undefined : { block: id }
 }
 export const footnotesIn = (doc: DocReader): readonly BlockId[] => doc.footnotes
-export const readFootnotes = (doc: DocReader): readonly BlockId[] => {
-  const path = doc.related('footnotes'),
+export const readFootnotes = (doc: DocReader): readonly BlockId[] => orderedNotes(doc, 'footnote')
+export const endnotesIn = (doc: DocReader): readonly BlockId[] => orderedNotes(doc, 'endnote')
+function orderedNotes(doc: DocReader, kind: 'footnote' | 'endnote'): readonly BlockId[] {
+  const path = doc.related(kind === 'footnote' ? 'footnotes' : 'endnotes'),
     notes = path === undefined ? [] : (doc.story(path)?.blocks ?? [])
   return [...doc.paragraphs]
     .flatMap((p) => doc.inline(p).pieces)
     .flatMap((piece) => {
       const number =
-          piece.kind === 'note' && piece.node.name === 'w:footnoteReference'
+          piece.kind === 'note' && piece.node.name === 'w:' + kind + 'Reference'
             ? piece.node.attributes['w:id']
             : undefined,
         note = number === undefined ? undefined : notes.find((x) => x.attributes['w:id'] === number)
@@ -290,6 +292,16 @@ export function describe(doc: DocReader, id: BlockId, e: Element, nested = false
   const at = doc.blockAt(id),
     top = at === undefined ? undefined : doc.blocks[at]
   if (top !== undefined) return `${top.kind} ${top.number}`
+  const story = doc.storyOf(id)
+  if (nested && story?.container.name === 'w:endnotes') {
+    const ordered = endnotesIn(doc),
+      parent = story
+        .pathTo(id)
+        .map(idOf)
+        .find((x) => x !== undefined && ordered.includes(x)),
+      index = ordered.indexOf(parent ?? id)
+    if (index >= 0) return 'endnote ' + (index + 1)
+  }
   const note = footnotesIn(doc).indexOf(id)
   if (note >= 0) return `footnote ${note + 1}`
   const holder = (doc.storyOf(id)?.pathTo(id) ?? [])

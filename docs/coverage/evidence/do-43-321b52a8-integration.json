@@ -1,0 +1,14 @@
+{
+  "id": "DO-43",
+  "build": "321b52a832aab1fdad9380c5f494c8fcb3bfca2a",
+  "kind": "integration",
+  "fixture": "Two adjacent Word equations with an indexed root, editor, reader and separate organization",
+  "run": "Bun 1.5.0 isolated DO-43 4f944e42e20b8030",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover math, insert exactly once, inspect both indexes, replace the second, reject stale and malformed changes, remove the first and undo with read and write permission checks.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-43-321b52a8-observations.json",
+  "digest": "fc1ae0aa02e9365bd5db07cd3ff1c0064b807ec2a3fbada043ef03adeef4b37d"
+}

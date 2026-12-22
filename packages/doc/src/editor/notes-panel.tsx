@@ -3,6 +3,7 @@ import { IconPress, Press, usePart, useRead } from '@office/draw/editor'
 import { referenceTargets } from './reference-targets.ts'
 import { Empty, Part, Writing, type Open } from './panel-fields.tsx'
 import { setFootnote } from './raw-edits.ts'
+import { EndnotesPanel } from './endnotes-panel.tsx'
 import { noteText } from './note-text.ts'
 
 export function NotesPanel({ view }: Open): ReactNode {
@@ -70,6 +71,7 @@ export function NotesPanel({ view }: Open): ReactNode {
           ))}
         </div>
       )}
+      <EndnotesPanel view={view} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { withFootnoteRule } from '../../model/footnote-numbers.ts'
+import { withNoteRule } from '../../model/footnote-numbers.ts'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
@@ -11,6 +11,12 @@ import { sectionAt, sectionStep } from '../../model/section-changes.ts'
 import { At } from '../../model/targets.ts'
 import { isOn, put, setOrDrop, setting, twips } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
+
+const noteNumbers = z.strictObject({
+  format: z.enum(['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter']),
+  start: z.int().min(1).max(3999),
+  restart: z.enum(['continuous', 'eachSect']),
+})
 
 const papers: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([
   ['A3', [16_838, 23_811]],
@@ -64,12 +70,9 @@ export const setSection = defineEdit<DocReader, Doc>()({
       })
       .optional()
       .describe('Points'),
-    footnoteNumbers: z
-      .strictObject({
-        format: z.enum(['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter']),
-        start: z.int().min(1).max(3999),
-        restart: z.enum(['continuous', 'eachSect']),
-      })
+    footnoteNumbers: noteNumbers.nullable().optional(),
+    endnoteNumbers: noteNumbers
+      .extend({ placement: z.enum(['section', 'document']) })
       .nullable()
       .optional(),
     lineNumbers: z
@@ -98,7 +101,8 @@ export const setSection = defineEdit<DocReader, Doc>()({
             : input.paper === undefined
               ? undefined
               : [twips(input.paper.width), twips(input.paper.height)]
-      let next = withFootnoteRule(withLineNumbers(properties, input.lineNumbers), input.footnoteNumbers)
+      let next = withNoteRule(withLineNumbers(properties, input.lineNumbers), input.footnoteNumbers, 'footnote')
+      next = withNoteRule(next, input.endnoteNumbers, 'endnote')
       if (input.gutterSide !== undefined)
         next = setOrDrop(next, 'w:rtlGutter', input.gutterSide === 'right' ? true : null)
       if (input.border !== undefined) next = withPageBorder(next, input.border, doc.formatting.sheet.theme)

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 export const documentNote = z.strictObject({
-  kind: z.literal('footnote'),
+  kind: z.enum(['footnote', 'endnote']),
+  placement: z.enum(['section', 'document']).optional(),
   section: z.int().positive(),
   reference: z.string().min(1),
   offset: z.int().nonnegative(),
