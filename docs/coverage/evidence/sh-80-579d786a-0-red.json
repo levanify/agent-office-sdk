@@ -1,0 +1,11 @@
+{
+  "id": "SH-80",
+  "kind": "red",
+  "build": "579d786a8259d6132335743e7cb859a4fd30b9f8",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/print-panel-red.xml ./packages/checks/src/beside-chat/print-review-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/print-review-panel.test.ts",
+  "expected": "Expected path: \"notExact\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"notExact\"\n\nExpected value: ExpectArrayContaining {}\n\nUnable to find property\n\n      at packages/checks/src/beside-chat/print-review-panel.test.ts:56:19",
+  "file": "packages/checks/src/beside-chat/print-review-panel.test.ts",
+  "title": "S16 F11 T14 scopes worksheet PDF review to printed results across the editor, HTTP and MCP [cap:SH-80]"
+}
