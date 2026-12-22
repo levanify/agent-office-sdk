@@ -27,6 +27,7 @@ import {
   writeProtection,
 } from './page-setup.ts'
 import type { View } from './places.ts'
+import { outlineVisibility } from './outline-visibility.ts'
 import { extensions } from './sheet-source.ts'
 import {
   paneOrigin,
@@ -80,7 +81,13 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
       })
   if (cells !== undefined) put('dimension', () => [element('dimension', { ref: cells.dimension })])
   when(
-    ({ sheet }) => [sheet.parts.view.tabColour, fitsOnPages(sheet.parts.page), sheet.parts.oldFormulaRules === true],
+    ({ sheet }) => [
+      sheet.parts.view.tabColour,
+      sheet.parts.view.summaryAbove,
+      sheet.parts.view.summaryLeft,
+      fitsOnPages(sheet.parts.page),
+      sheet.parts.oldFormulaRules === true,
+    ],
     'sheetPr',
     (old) => writeSheetProperties(now, old),
   )
@@ -209,7 +216,9 @@ function writeRules(sliced: Sliced, now: View, before: View, looks: Looks): Slic
   if (written !== undefined && (written.plain.length > 0 || slicesNamed(next, 'conditionalFormatting').length > 0))
     next = replaced(next, ['conditionalFormatting'], written.plain.map(sliceOf), order)
   if (inputs) next = replaced(next, ['dataValidations'], writeInputRules(now).map(sliceOf), order)
-  if (!rules && !inputs && !lines) return next
+  const outlines = outlineVisibility(now.sheet),
+    changed = !sameMeaning(outlines, outlineVisibility(before.sheet))
+  if (!rules && !inputs && !lines && !changed) return next
   const list = treesNamed(next, 'extLst')[0],
     old = list === undefined ? [] : elementsOf(list),
     known =
@@ -237,6 +246,7 @@ function writeRules(sliced: Sliced, now: View, before: View, looks: Looks): Slic
             ),
       ),
     ])
+  if (changed) own.push([extensions.outlines, inside(extensions.outlines, outlines)])
   if (inputs) own.push([extensions.inputRules, undefined])
   if (lines)
     own.push([

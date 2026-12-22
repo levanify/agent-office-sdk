@@ -21,8 +21,11 @@ import { fileWidth, shownOfPixels, shownWidth } from '../model/column-width.ts'
 export function readView(source: SheetSource): ViewPart {
   const view = child(source.one('sheetViews'), 'sheetView'),
     pane = child(view, 'pane'),
+    outline = child(source.one('sheetPr'), 'outlinePr'),
     frozen = (attribute(pane, 'state') ?? '').startsWith('frozen')
   return ViewPart.parse({
+    ...(flagAt(outline, 'summaryBelow') === false ? { summaryAbove: true } : {}),
+    ...(flagAt(outline, 'summaryRight') === false ? { summaryLeft: true } : {}),
     frozenRows: frozen ? (numberAt(pane, 'ySplit') ?? 0) : 0,
     frozenColumns: frozen ? (numberAt(pane, 'xSplit') ?? 0) : 0,
     gridLines: flagAt(view, 'showGridLines') ?? true,
@@ -134,14 +137,25 @@ function withPane(view: Element, rows: number, columns: number, origin: string |
 
 export function writeSheetProperties({ sheet }: View, old: Element | undefined): readonly Element[] {
   const names = ['tabColor', 'outlinePr', 'pageSetUpPr'],
-    { tabColour } = sheet.parts.view,
+    { tabColour, summaryAbove, summaryLeft } = sheet.parts.view,
     fits = fitsOnPages(sheet.parts.page),
     was = without(old ?? element('sheetPr'), 'tabColor'),
     base =
       (flagAt(was, 'transitionEvaluation') === true) === (sheet.parts.oldFormulaRules === true)
         ? was
         : withAttributes(was, { transitionEvaluation: on(sheet.parts.oldFormulaRules === true) })
-  const coloured = tabColour === undefined ? base : withChild(base, writeColour('tabColor', tabColour), names)
+  const outlined =
+    summaryAbove === true || summaryLeft === true
+      ? withChild(
+          base,
+          withAttributes(child(base, 'outlinePr') ?? element('outlinePr'), {
+            summaryBelow: summaryAbove === true ? false : undefined,
+            summaryRight: summaryLeft === true ? false : undefined,
+          }),
+          names,
+        )
+      : base
+  const coloured = tabColour === undefined ? outlined : withChild(outlined, writeColour('tabColor', tabColour), names)
   const setup = withAttributes(child(coloured, 'pageSetUpPr') ?? element('pageSetUpPr'), { fitToPage: on(fits) })
   const next =
     Object.keys(setup.attributes).length === 0 ? without(coloured, 'pageSetUpPr') : withChild(coloured, setup, names)

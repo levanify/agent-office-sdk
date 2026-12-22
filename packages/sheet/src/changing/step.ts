@@ -46,6 +46,8 @@ export const SizeWas = record({
   size: Amount.optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
+  manuallyHidden: z.literal(true).optional(),
+  closedLevels: Amount.optional(),
   level: Amount,
   folded: z.boolean(),
   look: CellStyle.optional(),

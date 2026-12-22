@@ -1,3 +1,4 @@
+import { visibility } from '../../model/line-visibility.ts'
 import { Amount, defineEdit, isRefusal, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { RangeAddress } from '../../changing/inputs.ts'
@@ -55,9 +56,8 @@ export const setSize = defineEdit<WorkbookReader, Workbook>()({
       changeLines(to, lines, ({ size: _old, ...line }, key, way) => {
         const next = size === 'fit' ? widths?.get(key) : way === 'row' ? size : widthOfPoints(book, size)
         return {
-          ...line,
+          ...(size === 0 ? visibility(line, { manual: true }) : line),
           ...(next === undefined ? {} : { size: amount(next) }),
-          ...(size === 0 ? { hidden: true } : {}),
         }
       })
     }),
