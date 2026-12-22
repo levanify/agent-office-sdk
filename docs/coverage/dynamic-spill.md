@@ -22,3 +22,25 @@ Test the observed address separately from Excel's saved width and height
 offsets. Verify shrink, growth, error recovery, refusal, idempotence and
 access from each applicable surface. Keep the existing Office trials and
 release checks independent.
+
+## Focused verification
+
+At bda14e1f the SDK omitted C2 (formula returning empty text), C3 (merge)
+and B2 (competing spill). At e560c535 malformed addresses passed client
+validation. The common room check previously returned only a Boolean.
+cbf5e60e exposes the obstructing coordinate and constrains the reply to a
+local address through XFD1048576. At 16d15902 the editor only displayed the
+error. 2305f396 adds the address to the sheet check. The browser cleared
+C3 using Delete, verified recovery and changed the source in a retried
+agent request. The copied XLSX recalculated independently.
+
+17 SDK, core and calculator cases passed (127 assertions), five editor
+regressions passed (9 assertions) and the isolated PostgreSQL Chromium
+case passed (27 assertions). Lint, formatting, strict engine, server and
+browser types passed. The three focused histories and seven shared
+development histories passed. No protected reference changed.
+
+Shared FETCH and cell schemas affect prior measured receipts for SH-65,
+BO-01, RT-01 and DO-16. Preserve their original build evidence and
+recertify against the combined revision. The blocked XLSX exercise here
+does not replace the independent native application or performance runs.
