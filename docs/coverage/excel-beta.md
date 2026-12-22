@@ -19,3 +19,11 @@ Test Boolean, numeric and arithmetic comparisons, including a row with nonnumeri
 ### FN-DGET verification
 
 The [red test](evidence/fn-dget-337b5bd4-red.json) showed three #VALUE! results with preserved operands. After the change all 25 tests across six focused files passed with 564 assertions. In the disposable copy the three criteria again yielded Scrooge, Huey and Donald and retained those values through XLSX export and import. The original public replay still has four unexplained results among 163 DGet.xls cells. Rows 47–49 lack operands in the conversion. Row 41 needs an independent double-tilde reference decision. The 68 compared testRVA.xls cells had no unexplained results.
+
+## FN-CONCAT, FN-TEXTJOIN and XLSX-SPILL-ERROR · typed calculation errors
+
+An isolated Excel 16.118 save of the diagnostic workbook at `963cd1c3` confirms that A1 and B1 above carry rich error type 13. The first has subtype 3. The dependent has a propagation flag. The overflowing joins each have type 13 and subtype 9 with function numbers 606 and 605, while REPT overflow has no rich value. This confirms the comparison hold for both joins.
+
+Preserve an existing #CALC! value on XLSX export with a compatibility #VALUE! and a value metadata reference to a rich error of type 13. Use the error identity available in the model. Do not infer a subtype from the formula or change an existing #VALUE! result. Retain untouched native records. Keep value metadata independent of dynamic formula metadata. Share identical new records across cells and saves and keep the two-dimensional extents of blocked spills separate.
+
+Exercise ordinary formulas, dynamic arrays, a values-only copy and another save following an edit. Check the cached values without recalculation, clear a blocker and change the criterion to obtain a valid result. Inspect the actual package. Recheck the five retained native comparisons using a disposable duplicate of the original blocked fixture and independently exercise a mixed-error export in Excel. Preserve the previous comparison files.
