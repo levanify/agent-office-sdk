@@ -13,3 +13,7 @@ Store native [relative animation paths](https://learn.microsoft.com/en-us/dotnet
 The three initial path cases at 83d6c5a8b2f341b165405be53f0b0ca0dea23cbb failed because the path edit was refused. The first draft then exposed an incorrect fixture assumption that new drawing numbers are consecutive. The exported trigger and target already matched their generated drawing numbers. The draft did not qualify as a measurement. After setting the product work aside, all three corrected cases at 1bbfe0e720544c1d0553f3f5716308fe7e6e76d1 still failed on the missing command input.
 
 The corrected cases compare the trigger and target with the actual native drawing numbers on export and reopening, after endpoint undo and after invalid edits. They sample the polyline with offsets in slide points, retain ordinary builds and hide inaccessible triggers. The nine focused suites passed with 218 cases and 1,321 assertions. Browser, client, independent PowerPoint and release checks remain separate.
+
+## Independent client comparison
+
+At c7cb39f6 the installed SDK and separate HTTP and MCP case ran on clean disposable servers. The same 25 observations matched across all three surfaces, including stale and invalid requests, retry, the paired origin and motion midpoint after restart, viewer reads and denied writes, workspace isolation, undo and redo. This is one shared comparison for SL-40, SL-41 and their two commands. The two cases passed with 77 assertions. The host was removed after the run.
