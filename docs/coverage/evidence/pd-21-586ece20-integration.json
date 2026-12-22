@@ -1,0 +1,14 @@
+{
+  "id": "PD-21",
+  "kind": "integration",
+  "build": "586ece20c07935f43584175d0b70ea6bdce81465",
+  "run": "Bun 1.5.0 focused PDF service comparisons 586ece20c079",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/pd-21-586ece20-observations.json",
+  "digest": "bfe73db99d77b9a40ad380cd21d95bcb9d34bedf1ec664bdb92780a1b73868a2",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, page index, rotation, reorder, deletion, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "150 matched",
+  "actual": "150 matched"
+}
