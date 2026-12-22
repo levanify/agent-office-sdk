@@ -13,6 +13,7 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const changes = drift(actual, old)
   expect(changes.map((message) => message.split(' ')[0]).sort((a, b) => (a ?? '').localeCompare(b ?? ''))).toEqual([
     'ACTION-CREATE',
+    'ACTION-DOWNLOAD',
     'ACTION-EDIT',
     'ACTION-FETCH',
     'ACTION-MERGE',
@@ -22,6 +23,9 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   ])
   const revisions = await original(ourRepository, 'action-revisions.json')
   expect(revisions).toContain('ACTION-FETCH')
+  const contacts = evolve(old, await original(ourRepository, 'contact-revisions.json'))
+  const current = actual.find((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(current?.inputs).toEqual(contacts.find((row) => row.id === 'ACTION-DOWNLOAD')?.inputs)
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'
