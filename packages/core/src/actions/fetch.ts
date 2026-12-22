@@ -1,3 +1,5 @@
+import { traceSources } from '../define/trace-sources.ts'
+import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { z } from 'zod'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
@@ -9,17 +11,12 @@ import {
   inspectedObjects,
   contentEntries,
   decision,
-  cellFind,
-  filterView,
-  duplicateKeys,
-  splitFields,
   dependents,
   id,
   lately,
   next,
   page,
   staleNumbers,
-  traceState,
   type,
   version,
 } from '../define/fields.ts'
@@ -215,32 +212,7 @@ export const fetch = reads({
       .optional()
       .describe('Only a complete trace can rule out missing sources. Follow next even when sources is empty'),
     stopped: word(['page_limit', 'work_limit']).optional().describe('Why this trace needs another page'),
-    sources: z
-      .array(
-        giving({
-          place: z.string(),
-          id: id.optional(),
-          pivotRow: id
-            .optional()
-            .describe(
-              'Stable source row of a direct pivot contribution. Use as place in a content read to inspect the row.',
-            ),
-          link: z.string().optional().describe('The ID of the link, for a linked number'),
-          from: z.string(),
-          state: word(traceState)
-            .optional()
-            .describe(
-              'cited: a source is named. no_source: typed, and nothing says where it is from. calculated: from what stands below it, one step deeper. The others are about a linked number, as in notCurrent',
-            ),
-          by: z.string().optional().describe('Who typed it last. With "when", for a number without a source'),
-          when: z.string().optional(),
-          depth: z.int().optional(),
-          value: z.string().optional(),
-          lastKnown: z.string().optional().describe('For gone: what the source said last. Not a number to use'),
-          now: z.string().optional().describe('What the source says now, when that has changed'),
-        }),
-      )
-      .optional(),
+    sources: traceSources,
     notCurrent: z.optional(staleNumbers.notCurrent),
     notCheckable: staleNumbers.notCheckable,
     notes: z.array(z.string()).optional(),
