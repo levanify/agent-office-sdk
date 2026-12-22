@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOX",
+  "kind": "red",
+  "build": "74f665a2f877c667dea6737ef5132d0330ef1856",
+  "run": "Bun 1.5.0 isolated JUnit PDF installed",
+  "fixture": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-stories.test.ts",
+  "title": "L09 creates, formats and positions a PDF story through an installed client and preserves the other page [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]"
+}

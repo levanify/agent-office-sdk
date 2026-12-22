@@ -1,0 +1,11 @@
+{
+  "id": "PD-09",
+  "kind": "red",
+  "build": "458cca434d7366ff86a7860dfc777b240b72c8fb",
+  "run": "Bun 1.5.0 isolated JUnit PDF editor",
+  "fixture": "L09 waits for the saved PDF story revision before accepting a range or position change [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]",
+  "expected": "+   false,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   true,\n-   true,\n+   false,\n+   false,\n    true,\n    true,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/beside-chat/pdf-story-ready.test.ts",
+  "title": "L09 waits for the saved PDF story revision before accepting a range or position change [cap:PD-08] [cap:PD-09] [cap:PD-10] [cap:CMD-PDF-SET-TEXT-BOX] [cap:CMD-PDF-SET-TEXT-STYLE] [cap:CMD-PDF-SET-TEXT-BOUNDS]"
+}
