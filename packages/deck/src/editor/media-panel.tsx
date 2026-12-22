@@ -1,3 +1,4 @@
+import { NarrationPanel } from './narration-panel.tsx'
 import { useState, type ReactNode } from 'react'
 import { videoPoster, Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
 import { timelineOn } from '../model/builds.ts'
@@ -110,6 +111,7 @@ function MediaChoices({ view, slideId }: Open & { readonly slideId: string }): R
   }
   return (
     <>
+      <NarrationPanel view={view} slide={slideId} />
       <Part title="Slide audio">
         <label className="ao-press ao-choose-file" data-look="plain">
           Add audio
