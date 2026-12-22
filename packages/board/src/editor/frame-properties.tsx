@@ -5,6 +5,7 @@ import type { addFrame } from '../edits/frames/add-frame.ts'
 import type { lockFrame } from '../edits/frames/lock-frame.ts'
 import type { moveFrame } from '../edits/frames/move-frame.ts'
 import type { renameFrame } from '../edits/frames/rename-frame.ts'
+import type { resizeLane } from '../edits/frames/resize-lane.ts'
 import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
 import type { Frame } from '../model/frame.ts'
 
@@ -13,7 +14,7 @@ export type WorldFrame = Pick<Frame, 'id' | 'parent' | 'label' | 'locked' | 'wid
   readonly y: number
 }
 export type Command = EditCommand<
-  typeof addFrame | typeof lockFrame | typeof moveFrame | typeof renameFrame | typeof reparentFrame
+  typeof addFrame | typeof lockFrame | typeof moveFrame | typeof renameFrame | typeof reparentFrame | typeof resizeLane
 >
 export interface Controls {
   readonly can: (edit: Command['edit']) => boolean

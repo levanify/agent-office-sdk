@@ -159,7 +159,11 @@ export async function startServer({
     )
   const promises = await promisesAt(place, announced ?? (await ownList())),
     officeTypes = await joinedTypes(fontFolder),
-    types = [...officeTypes, ...(frames ? [boardFrames()] : []), ...(contacts ? [contactTables()] : [])],
+    types = [
+      ...officeTypes,
+      ...(frames ? [boardFrames({ layout: promises.has(nameOfEdit('board', 'resizeLane')) })] : []),
+      ...(contacts ? [contactTables()] : []),
+    ],
     office = createServer({
       ...options,
       outside,

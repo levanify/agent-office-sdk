@@ -4,6 +4,7 @@ import { IconPress, Press, pointIn, scrolledTo, useRead, watchSize } from '@offi
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport } from '../model/viewport.ts'
+import { LaneControls } from './lane-controls.tsx'
 import { FrameProperties, type Command, type Controls, type WorldFrame } from './frame-properties.tsx'
 
 type Host = FileHost<BoardReader>
@@ -89,7 +90,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const send: Controls['send'] = (edits, message, since) => {
     if (!edits.every(({ edit }) => can(edit))) return false
     if (since !== undefined && since !== host.view().revision) {
-      setIssue('The Board changed during the drag. Check the new position and drag again.')
+      setIssue('The Board changed. Check the current layout and try again.')
       return false
     }
     const failure = host.edit(edits, message, since)
@@ -282,6 +283,9 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           )
         })}
       </div>
+      {active !== undefined && !active.locked && !blocked.has(active.id) && can('resizeLane') ? (
+        <LaneControls key={active.id} frame={active} frames={frames} revision={view.revision} send={send} />
+      ) : null}
       {active === undefined ? null : (
         <FrameProperties
           key={JSON.stringify([active.id, active.label, active.x, active.y, active.locked, blocked.has(active.id)])}

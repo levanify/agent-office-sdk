@@ -1,4 +1,5 @@
 import {
+  basicFrameEngine,
   frameEngine,
   frameInWorld,
   scene,
@@ -135,11 +136,13 @@ function address(board: BoardReader, key: string) {
 function root(place: Place) {
   return place.split('/')[0] ?? ''
 }
-export function boardFrames(): Served<'board'> {
+export function boardFrames({ layout = false }: { readonly layout?: boolean } = {}): Served<'board'> {
+  if (typeof layout !== 'boolean') throw new TypeError('Board layout must be a boolean')
+  const core = layout ? frameEngine : basicFrameEngine
   return serve({
     name: 'board',
-    core: frameEngine,
-    common: frameEngine.edits.map((edit) => edit.name),
+    core,
+    common: core.edits.map((edit) => edit.name),
     read,
     differences,
     placeOf: address,
