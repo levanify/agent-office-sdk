@@ -13,3 +13,13 @@ Move the third row to second place and insert a column before the second one. Re
 ## CMD-DOCUMENT-SET-TABLE-LAYOUT · Stable source
 
 The move source may also be the stable cell ID from a fetch object reply. Resolve its current row or starting column within the selected table before applying the move. This lets a caller reuse a known ID after another edit inserts columns. Refuse a foreign table cell, a missing ID or an incomplete merged range without changing the file. The destination remains a one-based final position.
+
+## Focused evidence
+
+At `2c6aa958` the document [refused the row move](evidence/do-29-2c6aa958-retained-grid-red.json). After the first implementation the browser followed the selected paragraph through both axes and undo, then opened A1 on reload. The [browser comparison](evidence/do-29-d9ef2b54-table-panel-red.json) at `d9ef2b54` found the URL saved only the table. The document address reader could resolve the bare paragraph ID but lost the nested path, so the host fell back to its table address. The reader now resolves an exact nested path before fallback.
+
+The typed fixture was updated to state the default heading and total-row settings explicitly. At `464f166f` the [stable cell source](evidence/do-29-464f166f-grid-anchor-red.json) was still refused. The [command case](evidence/cmd-document-set-table-layout-464f166f-grid-anchor-red.json) checks both axes and a cell from a different table. The resolver now looks up the retained ID inside the requested table.
+
+The clean product revision `c63f33d7838b08df762cff48839f4f7f2b12181e` passed 113 tests across 11 files with 284 assertions. The browser reopened B2. Merged-cell tests cover a rectangular block, both axes, rollback and DOCX import. The [client report](evidence/do-29-c63f33d7-integration.json) links [30 observations](evidence/do-29-c63f33d7-observations.json) across the installed client, HTTP and MCP. Strict engine, browser and server checks, lint and formatting passed.
+
+Moves that would split a merge, cross a content control or create a gap in an irregular grid are refused. Native Word comparison, quiet measurements, shared contract registration and the combined checks are pending.
