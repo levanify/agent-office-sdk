@@ -1,3 +1,5 @@
+import { DateAxis } from './date-axis.tsx'
+import { GanttTasks } from './gantt-tasks.tsx'
 import { useState, type DragEvent } from 'react'
 import { isRefusal, refuse, type RecordSchedule, type ScheduleWindow } from '@office/core'
 import { Press } from '@office/draw/editor'
@@ -89,10 +91,14 @@ export function ScheduleView({
     event.preventDefault()
     submit(drag, date)
   }
-  function item(entry: Item) {
+  function rowFor(entry: Item) {
     const row = rows.get(entry.id)
     if (row === undefined) throw Error('Missing scheduled record')
-    const name =
+    return row
+  }
+  function title(entry: Item) {
+    const row = rowFor(entry)
+    return (
       columns
         .flatMap((field) => {
           if (field === start || field === end) return []
@@ -100,6 +106,11 @@ export function ScheduleView({
           return row.values[index]?.display ?? []
         })
         .find((label) => label !== '') ?? 'Scheduled item'
+    )
+  }
+  function item(entry: Item) {
+    const row = rowFor(entry),
+      name = title(entry)
     const movable = write !== undefined && !busy && draft === undefined
     return (
       <article
@@ -139,6 +150,12 @@ export function ScheduleView({
       </article>
     )
   }
+  function pick(date: string) {
+    if (draft !== undefined) {
+      setDestination(date)
+      setUtc('')
+    } else setRange({ from: date, through: format((day(date) ?? 0) + 13) ?? '9999-12-31' })
+  }
   const preview =
     draft === undefined || isRefusal(target)
       ? undefined
@@ -164,6 +181,18 @@ export function ScheduleView({
           off={locked}
           onPress={() => switchTo(mode === 'calendar' ? 'timeline' : 'calendar')}
         />
+        {mode === 'gantt' ? (
+          <Press says="Timeline" off={locked} onPress={() => switchTo('timeline')} />
+        ) : (
+          <Press
+            says="Gantt"
+            off={locked}
+            onPress={() => {
+              warn(undefined)
+              switchTo('gantt')
+            }}
+          />
+        )}
         <label>
           Start{' '}
           <select
@@ -264,44 +293,58 @@ export function ScheduleView({
       )}
       {isRefusal(projection) ? (
         <p role="alert">{projection.message}</p>
+      ) : mode === 'gantt' ? (
+        <GanttTasks
+          key={JSON.stringify([start, end, range])}
+          table={table}
+          config={config}
+          dates={dates}
+          entries={projection.entries}
+          revision={revision}
+          write={write}
+          busy={busy}
+          title={title}
+          pick={pick}
+          open={(entry) => choose(rowFor(entry))}
+        />
       ) : (
         <>
           <small>
             {projection.total} scheduled · {projection.lanes} lanes
             {write === undefined ? '' : ' · Drag to a day or choose Move for a UTC instant'}
           </small>
-          <div
-            className={'ao-date-window ao-date-' + mode}
-            style={{
-              gridTemplateColumns:
-                'repeat(' + String(mode === 'calendar' ? 7 : projection.days) + ', minmax(150px, 1fr))',
-            }}
-          >
-            {dates.map((date, index) => (
-              <section
-                key={date}
-                onDragOver={(e) => {
-                  if (drag !== undefined) e.preventDefault()
-                }}
-                onDrop={(e) => drop(e, date)}
-              >
-                <button
-                  type="button"
-                  aria-label={'Day ' + date}
-                  onClick={() => {
-                    if (draft !== undefined) {
-                      setDestination(date)
-                      setUtc('')
-                    } else setRange({ from: date, through: format((day(date) ?? 0) + 13) ?? '9999-12-31' })
+          {mode === 'timeline' ? (
+            <DateAxis
+              dates={dates}
+              dragging={drag !== undefined}
+              entries={projection.entries}
+              drop={drop}
+              pick={pick}
+              render={item}
+            />
+          ) : (
+            <div
+              className={'ao-date-window ao-date-' + mode}
+              style={{
+                gridTemplateColumns: 'repeat(7, minmax(150px, 1fr))',
+              }}
+            >
+              {dates.map((date, index) => (
+                <section
+                  key={date}
+                  onDragOver={(e) => {
+                    if (drag !== undefined) e.preventDefault()
                   }}
+                  onDrop={(e) => drop(e, date)}
                 >
-                  {date}
-                </button>
-                {mode === 'calendar' ? starts.get(index)?.map(item) : null}
-              </section>
-            ))}
-            {mode === 'timeline' ? projection.entries.map(item) : null}
-          </div>
+                  <button type="button" aria-label={'Day ' + date} onClick={() => pick(date)}>
+                    {date}
+                  </button>
+                  {starts.get(index)?.map(item)}
+                </section>
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>

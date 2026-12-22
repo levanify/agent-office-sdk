@@ -2,7 +2,7 @@ import type { ProjectionEditor } from './record-projection.ts'
 import { dateFields, ScheduleView } from './record-schedule.tsx'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { isRefusal, type RecordGrid } from '@office/core'
-import { scrolledTo, watchSize } from '@office/draw/editor'
+import { useRowWindow } from './row-window.ts'
 import { boardFields, RecordBoardView } from './record-board.tsx'
 import { RecordDashboardView } from './record-dashboard.tsx'
 import { Subtotals } from './group-records.tsx'
@@ -13,8 +13,7 @@ import { details } from './scalar-input.tsx'
 import { Columns, usePrivateColumns } from './private-columns.tsx'
 const controls = 96,
   height = 60,
-  width = 184,
-  extra = 8
+  width = 184
 function frozenStyle(index: number, frozen: number): CSSProperties | undefined {
   if (index === -1) return { position: 'sticky', left: 0 }
   return index >= frozen ? undefined : { position: 'sticky', left: controls + index * width }
@@ -44,7 +43,7 @@ export function Grid({
     readonly detailsFor: (layout: RecordGrid) => ReactNode
   }) {
   const settings = usePrivateColumns(scope, props.table.definition.fields)
-  const [mode, open] = useState<'kanban' | 'calendar' | 'timeline'>()
+  const [mode, open] = useState<'kanban' | 'calendar' | 'timeline' | 'gantt'>()
   const { columns, group, filter, rules, order } = settings.layout
   const { groups, ranks } = boardFields(props.table, columns)
   const full = group === undefined && filter === undefined && rules === undefined && order.length === 0
@@ -80,7 +79,7 @@ function Rows({
   choose,
   rename,
 }: GridProps & {
-  readonly schedule: ((mode: 'calendar' | 'timeline') => void) | undefined
+  readonly schedule: ((mode: 'calendar' | 'timeline' | 'gantt') => void) | undefined
   readonly board: (() => void) | undefined
   readonly settings: ReturnType<typeof usePrivateColumns>
 }) {
@@ -90,19 +89,7 @@ function Rows({
     sort,
   } = settings
   const fields = columns.flatMap((id) => all.find((field) => field.id === id) ?? [])
-  const [area, set] = useState({ first: 0, count: 40 })
-  const update = (box: HTMLDivElement) => {
-    const { y, height: size } = scrolledTo(box)
-    const first = Math.max(0, Math.floor(y / height) - extra),
-      count = Math.ceil(size / height) + 2 * extra + 1
-    set((prev) => (prev.first === first && prev.count === count ? prev : { first, count }))
-  }
-  const [measure] = useState(() => (box: HTMLDivElement | null) => {
-    if (box === null) return
-    const change = () => update(box)
-    change()
-    return watchSize(box, change)
-  })
+  const { area, measure, update } = useRowWindow(height)
   const grouping = group?.duration === undefined ? group : { ...group, unit }
   const sorted = privateRows(table, order, settings.layout.filter, grouping, columns, settings.layout.rules)
   const dimensions = grouping?.dimensions ?? []
