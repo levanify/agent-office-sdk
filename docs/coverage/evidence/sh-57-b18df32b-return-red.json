@@ -1,0 +1,11 @@
+{
+  "id": "SH-57",
+  "kind": "red",
+  "build": "b18df32bff310f7aef16473cea73278329b244d7",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh57-return-red.xml ./packages/sheet/src/returned/chart-tabs.test.ts",
+  "fixture": "H14 S09 F11 keeps the same chart ID when an Excel edit moves the chart onto a new tab [cap:SH-57]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: true\nReceived: undefined",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: undefined",
+  "file": "packages/sheet/src/returned/chart-tabs.test.ts",
+  "title": "H14 S09 F11 keeps the same chart ID when an Excel edit moves the chart onto a new tab [cap:SH-57]"
+}
