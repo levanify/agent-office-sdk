@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-STRIKE",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A rotated page with two adjacent text runs and a second cropped page",
+  "scope": "Compare three glyph marks, saved appearances, discovery, permissions, atomic rollback, revision conflicts, retries, restart, undo and redo.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "129 matched",
+  "actual": "129 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-strike-b249744d-observations.json",
+  "digest": "d911edee63501c3ef9f42ce99a5957d849ffc8528f9d9f66fb4ddb76a0446d12"
+}

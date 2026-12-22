@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-REVIEW-ANNOTATION",
+  "kind": "red",
+  "build": "5c0508ce902c48501a5c3e90581de46cc0340ba7",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk1",
+  "fixture": "L09 restores a previous PDF review state as a transition and bounds history per annotation [cap:PD-34] [cap:CMD-PDF-REVIEW-ANNOTATION] [cap:CMD-PDF-REPLY-ANNOTATION]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"editor\"\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/review-history.test.ts",
+  "title": "L09 restores a previous PDF review state as a transition and bounds history per annotation [cap:PD-34] [cap:CMD-PDF-REVIEW-ANNOTATION] [cap:CMD-PDF-REPLY-ANNOTATION]"
+}

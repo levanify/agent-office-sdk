@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-REPLY-ANNOTATION",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A cropped 90 degree page with user unit two and a second page",
+  "scope": "Compare annotation replies, transitions, thread history, attribution, discovery, permissions, atomic rollback, conflicting revisions, retries, restart, undo and redo.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "108 matched",
+  "actual": "108 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-reply-annotation-b249744d-observations.json",
+  "digest": "9c2cff7de750750a7040ac5c33989a4153f63f793171c64c1646f0a5dd2098ce"
+}

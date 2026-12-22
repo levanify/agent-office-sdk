@@ -1,0 +1,1185 @@
+{
+  "id": "CMD-PDF-SET-PDF-LINK",
+  "kind": "integration",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "fixture": "Three-page PDF with rotated, clipped and hidden annotations, a bookmark and a new named destination replaced with a passive web address",
+  "rows": [
+    {
+      "operation": "Region region discovery",
+      "surface": "sdk",
+      "expected": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer permission",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing link",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region mismatch",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region invalid region",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region credentials",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region executable",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing name",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region no partial creation",
+      "surface": "sdk",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named region",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named page",
+      "surface": "sdk",
+      "expected": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region stale creation",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region saved name",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region original unchanged",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region web region",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region URI action",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region hidden annotation preserved",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region restart",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region redo",
+      "surface": "sdk",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region creation undone",
+      "surface": "sdk",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 creates and inspects named and web PDF regions through the installed client [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region region discovery",
+      "surface": "http",
+      "expected": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer permission",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing link",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region mismatch",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region invalid region",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region credentials",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region executable",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing name",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region no partial creation",
+      "surface": "http",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region retry",
+      "surface": "http",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named region",
+      "surface": "http",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named page",
+      "surface": "http",
+      "expected": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region stale creation",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region saved name",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region original unchanged",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region web region",
+      "surface": "http",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region URI action",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region hidden annotation preserved",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region restart",
+      "surface": "http",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region undo",
+      "surface": "http",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region redo",
+      "surface": "http",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region creation undone",
+      "surface": "http",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region region discovery",
+      "surface": "mcp",
+      "expected": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setPdfLink",
+          "revision": 0,
+          "page": 1,
+          "region": {
+            "left": 20,
+            "bottom": 30,
+            "right": 50,
+            "top": 60
+          },
+          "destination": {
+            "kind": "named",
+            "name": "Introduction",
+            "page": 1
+          }
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer permission",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing link",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region mismatch",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region invalid region",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region credentials",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region executable",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region missing name",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region no partial creation",
+      "surface": "mcp",
+      "expected": [
+        0,
+        []
+      ],
+      "actual": [
+        0,
+        []
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named region",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region named page",
+      "surface": "mcp",
+      "expected": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "3 0 R",
+          "Introduction",
+          1
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region stale creation",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region saved name",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region original unchanged",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region web region",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region URI action",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region hidden annotation preserved",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region restart",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "name": "Introduction",
+            "target": 1,
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region redo",
+      "surface": "mcp",
+      "expected": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "l_11g0R",
+          {
+            "url": "https://example.org/a(b)?quarter=1",
+            "region": {
+              "left": 20,
+              "bottom": 30,
+              "right": 50,
+              "top": 60
+            }
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    },
+    {
+      "operation": "Region creation undone",
+      "surface": "mcp",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/pdf-link-regions.test.ts",
+      "title": "L09 compares PDF region edits, web refusals, retry, persistence and undo over HTTP and MCP [cap:PD-06] [cap:CMD-PDF-SET-PDF-LINK]"
+    }
+  ]
+}

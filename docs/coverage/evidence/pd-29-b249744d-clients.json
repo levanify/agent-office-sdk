@@ -1,0 +1,14 @@
+{
+  "id": "PD-29",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A rotated page with two adjacent text runs and a second cropped page",
+  "scope": "Compare three glyph marks, saved appearances, discovery, permissions, atomic rollback, revision conflicts, retries, restart, undo and redo.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "129 matched",
+  "actual": "129 matched",
+  "path": "docs/coverage/evidence/pd-29-b249744d-observations.json",
+  "digest": "72afd31e572df71b8fc4e8d064734a4c20db049a0bc60b6f47b0ce0d1ca353a8"
+}
