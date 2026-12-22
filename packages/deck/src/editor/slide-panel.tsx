@@ -3,6 +3,7 @@ import { Chosen, Colours, Empty, Entry, Part, Press, Tick, usePart, Written } fr
 import type { Open } from './panel-fields.tsx'
 import { printMaster } from '../model/print-master.ts'
 import { setBackground, setFooter, setSlide, setSlideSize, setPrintMaster } from './raw-edits.ts'
+import { SlideGradient } from './slide-gradient.tsx'
 import { inkFor, useTheme } from './theme-ink.ts'
 
 function Canvas({ view }: Open): ReactNode {
@@ -101,13 +102,13 @@ export function SlidePanel({ view }: Open): ReactNode {
           }}
         />
         <div className="ao-row">
-          <span>Background{facts.background === 'other' ? ', a gradient or a picture' : ''}</span>
+          <span>Background</span>
           <Colours
             says="Background colour"
             icon="fill"
-            value={facts.background === 'other' ? undefined : facts.background}
+            value={facts.background?.fill.kind === 'solid' ? facts.background.fill.ink.colour : undefined}
             none="As in the layout"
-            off={off}
+            off={off || !view.can('setBackground')}
             theme={swatches}
             onChoose={(colour) => {
               view.edit(
@@ -117,12 +118,19 @@ export function SlidePanel({ view }: Open): ReactNode {
             }}
           />
         </div>
-        <label className="ao-press ao-choose-file" data-look="plain" data-off={off ? 'yes' : undefined}>
+        {facts.background === undefined ? null : (
+          <SlideGradient view={view} source={facts.background.source} fill={facts.background.fill} />
+        )}
+        <label
+          className="ao-press ao-choose-file"
+          data-look="plain"
+          data-off={off || !view.can('setBackground') ? 'yes' : undefined}
+        >
           Picture as background
           <input
             type="file"
             accept="image/*"
-            disabled={off}
+            disabled={off || !view.can('setBackground')}
             onChange={(event) => {
               const [file] = event.currentTarget.files ?? []
               if (file !== undefined) view.putBackground(file)

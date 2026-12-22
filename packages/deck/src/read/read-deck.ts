@@ -8,7 +8,9 @@ import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { found, partOf, placeOf } from './places.ts'
 import { traceOf } from './trace.ts'
-import { anchorOf } from '../model/address.ts'
+import { slideBackground } from '../model/slide-background.ts'
+import { surroundings } from '../model/inherit.ts'
+import { anchorOf, slideAddress } from '../model/address.ts'
 
 export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
   readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
@@ -56,6 +58,32 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Background of ')) {
+    const name = ask.place.slice('Background of '.length)
+    const where = found(deck, name)
+    if (isRefusal(where)) return where
+    if (where.shape !== undefined || where.notes === true)
+      return refuse('invalid', 'Name a slide, such as Background of Slide 1')
+    const { slide } = where
+    const around = surroundings(deck, slide.path)
+    if (around === undefined) return refuse('invalid', 'The slide has no content')
+    const { source, fill } = slideBackground(around)
+    const visible =
+      fill.kind === 'picture'
+        ? { kind: fill.kind, crop: fill.crop, opacity: fill.opacity, embedded: fill.media !== undefined }
+        : fill
+    return {
+      objects: [
+        {
+          id: slide.id,
+          place: 'Background of ' + slideAddress(deck, slide),
+          kind: 'background',
+          text: JSON.stringify({ source, fill: visible }),
+        },
+      ],
+      marks: new Map(),
+    }
+  }
   if (ask.what === 'object' && (ask.place === 'Notes Master' || ask.place === 'Handout Master')) {
     if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can inspect print templates')
     const kind = ask.place === 'Notes Master' ? 'notes' : 'handout'
