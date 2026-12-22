@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-EDIT",
+  "kind": "red",
+  "build": "8866c060702f796b464aa58fbdcc6e17dc566541",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A commenter attempts to replace a two-input sensitivity grid in a shared workbook",
+  "expected": "Expected: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: \"not_allowed\"\nReceived: \"would_cover\"\n",
+  "file": "packages/checks/src/server/edit-role-first.test.ts",
+  "title": "P10 S15 checks batch roles before grid conflicts over direct calls, HTTP and MCP [cap:ACTION-EDIT] [cap:SH-62] [cap:CMD-SPREADSHEET-SET-SENSITIVITY-TABLE]"
+}
