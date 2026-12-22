@@ -140,7 +140,10 @@ export function savePdf(
   for (const [i, body] of outlines.entries()) output.push(ascii(`${root + i} 0 obj\n${body}\nendobj`))
   return writeObjects(file, output)
 }
-export function writeObjects(file: ObjectFile, bodies: readonly ObjectBody[]): Uint8Array | Refusal {
+export function writeObjects(
+  file: Pick<ObjectFile, 'root' | 'bytes'>,
+  bodies: readonly ObjectBody[],
+): Uint8Array | Refusal {
   const size = bodies.length + 1
   if (size > 50000) return unsupported()
   const newline = Uint8Array.of(10),

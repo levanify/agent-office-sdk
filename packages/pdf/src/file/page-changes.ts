@@ -65,7 +65,7 @@ function reachable(file: ObjectFile, updates: ReadonlyMap<string, Dictionary>) {
   }
   return seen
 }
-function reparent(file: ObjectFile, id: string, root: string) {
+export function reparent(file: ObjectFile, id: string, root: string) {
   const item = file.resolve(id)
   if (isRefusal(item)) return item
   if (item.stream !== undefined) return unsupported()
@@ -136,7 +136,7 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   if ('redirect' in step && step.redirect !== null) return repair(file, updates, picked, step.redirect)
   return undefined
 }
-function pageFields(fields: Dictionary) {
+export function pageFields(fields: Dictionary) {
   if (!fields.has('/AOBox') && !fields.has('/AOImages')) return fields
   const ordered = new Map(fields)
   for (const name of ['/AOBox', '/AOWrap', '/AOImages', '/Resources', '/Contents']) {

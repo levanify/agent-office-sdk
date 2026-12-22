@@ -1,3 +1,4 @@
+import { combine, split, type FileInput } from './file/page-files.ts'
 import { arrange, arrangementOf } from './file/page-changes.ts'
 import { pageIndex } from './file/page-index.ts'
 import { arrangementDraft } from './file/arrangement-draft.ts'
@@ -127,8 +128,9 @@ export type {
   Thumbnail,
   Viewport,
 }
-
 export const pdf = Object.freeze({
+  combine: (files: readonly FileInput[]) => combine(openPdf, files),
+  split: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => split(openPdf, bytes, partitions),
   name: 'pdf',
   edits: Object.freeze([
     imageRotation,
@@ -288,12 +290,10 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     next: pageId(String(file.count + 1) + ' 0 R'),
   }
 }
-
 export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): IndexedPdfReader | Refusal {
   const result = parsePdf(bytes, face, bold)
   return isRefusal(result) ? result : result.reader
 }
-
 type Rewrite =
   | { readonly kind: 'layer'; readonly value: LayerUpdate }
   | { readonly kind: 'region'; readonly value: RegionEdit }
