@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'word-diagrams-wording-revisions.json': '36d227836ac10a1aa13a7aefddbc6d8256a256b67951e67a5c741b41d883239e',
+    'word-diagrams-action-revisions.json': '990a01d8f11e7a1f425e4ea58910f51592283ee62e2d9c8b4e70f81ad1b91a03',
     'page-navigation-action-revisions.json': '9b14f3854e70a6e61a5d3fd3bcc78df0c55f8ea7953b140d585c9b9492d09471',
     'text-stories-wording-revisions.json': 'f8ef8a531586d36b88e4c889e14abcd5bd8ce4ce366fa1f2c37d2e3e76cd4d2d',
     'text-stories-edit-revisions.json': '98909ba0ae15ba9cf8b589c3b39ef3f76101b42ad3081469651553cfb006679a',
@@ -139,6 +141,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-SLIDE-NUMBERS', '8241582a4b46d0865ca401f90dcc0f477926e9baf9a7bbb25eacd1957175ce9d'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
+  ['CMD-DOCUMENT-DIAGRAM', '382ed5a380fd80f6a1fba412bc1d76110d67f29c88e0809d87da656e9af0b53b'],
   ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
   ['CMD-PDF-DELETE-PAGES', 'e4ab63dbeb17fa007cd2a49b6d23862a946cdfca946c4693c98d75bf02de3d9b'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
@@ -250,6 +253,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'drawing-format-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'text-stories-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-navigation-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'word-diagrams-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -280,6 +284,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'catalog-copy-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'text-stories-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'word-diagrams-wording-revisions.json'))),
     ],
   )
   const errors = drift(

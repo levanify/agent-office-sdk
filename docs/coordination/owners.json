@@ -1588,6 +1588,7 @@
     {"id": "CMD-DOCUMENT-REPLACE-PICTURE", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-CROP-PICTURE", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-SET-POSITION", "primary": "documents", "contributors": ["main", "charts", "platform"]},
+    {"id": "CMD-DOCUMENT-DIAGRAM", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-DRAWING", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-INSERT-BREAK", "primary": "documents", "contributors": ["main", "charts", "platform"]},
     {"id": "CMD-DOCUMENT-SET-SECTION", "primary": "documents", "contributors": ["main", "charts", "platform"]},
