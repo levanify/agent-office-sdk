@@ -43,13 +43,13 @@ function columns(binding: Binding) {
     new Set([...binding.fields, binding.group, binding.order, ...(binding.measure === null ? [] : [binding.measure])]),
   )
 }
-function plan(source: Opened, binding: Binding, move?: BoardMove['move']) {
+function plan(source: Opened, binding: Binding, move: BoardMove['move']) {
   if (source.role === undefined || source.row.gone || source.row.type !== 'records' || source.row.id !== binding.source)
     return denied()
   const recordGrid = {
     columns: columns(binding),
     frozen: 0,
-    kanban: { group: binding.group, rank: binding.order, ...(move === undefined ? {} : { move }) },
+    kanban: { group: binding.group, rank: binding.order, move },
   }
   return source.held.file.read({
     what: 'object',
@@ -59,6 +59,30 @@ function plan(source: Opened, binding: Binding, move?: BoardMove['move']) {
     after: undefined,
     recordGrid,
   })
+}
+function checkColumns(source: Opened, binding: Binding): Refusal | undefined {
+  if (source.role === undefined || source.row.gone || source.row.type !== 'records') return denied()
+  let after: string | undefined
+  do {
+    const reply = source.held.file.read({ what: 'object', place: undefined, role: source.role, limit: 500, after })
+    if (isRefusal(reply)) return reply
+    const header = reply.objects?.find((t) => t.id === binding.table)
+    if (header?.fields) {
+      const fields = new Map(header.fields.map((field) => [field.id, field]))
+      const group = fields.get(binding.group)
+      if (
+        group?.kind !== 'choice' ||
+        group.multiple ||
+        fields.get(binding.order)?.kind !== 'decimal' ||
+        (binding.measure !== null && fields.get(binding.measure)?.kind !== 'duration') ||
+        binding.fields.some((id) => !fields.has(id))
+      )
+        return invalid()
+      return undefined
+    }
+    after = reply.next
+  } while (after !== undefined)
+  return invalid()
 }
 export function validateRecordLinks(work: Work, board: Opened, recorded: Recorded): Refusal | undefined {
   const ids = new Set(
@@ -75,8 +99,8 @@ export function validateRecordLinks(work: Work, board: Opened, recorded: Recorde
   for (const binding of targets) {
     const child = work.file(binding.source, 'main', 'source')
     if (isRefusal(child)) return denied()
-    const report = plan(child, binding)
-    if (isRefusal(report)) return report
+    const report = checkColumns(child, binding)
+    if (report !== undefined) return report
   }
   return undefined
 }
