@@ -1,0 +1,5 @@
+# SL-07 · Skipped slides and direct navigation
+
+Normal presentation playback, its slide list, editor selection, template inspector, slide outline, presentation comparison and default print selection must agree on slide visibility. An omitted show flag means visible. Interpret the imported false values 0, false and off consistently and keep 1, true and on visible. The explicit print option includes hidden slides. Hidden slides remain directly navigable by number or stable identity for authorized readers. Existing approval controls still govern presenter sessions.
+
+Verify that a second editor can hide a slide during a normal slide show, skip it when advancing and reveal it again when the flag is restored. Observe exported files before and after a change, preserve the original representation on undo, and confirm stable IDs after reordering. Compare typed SDK, HTTP and MCP discovery, inspection, conflicts, authorization, retries, restart and a reversible edit. Keep native PowerPoint validation separate from this local evidence.
