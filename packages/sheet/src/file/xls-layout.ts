@@ -46,17 +46,16 @@ export function worksheetLayout(data: Biff, start: number, limit: number | undef
     } else if (type === 0x208 && (body.word(12) & 32) !== 0) {
       const key = sheet.rows.keyAt(body.word(0) + 1) ?? badXls('Invalid hidden row.')
       sheet.putRowSize(key, hidden)
-    } else if (type === 0x7d) {
+    } else if (type === 0x7d && (body.word(8) & 1) !== 0) {
       const first = body.word(0),
         last = body.word(2)
       if (first > last || last >= 256) badXls('Invalid column range.')
       axes += last - first + 1
       if (axes > 65536) badXls('Too many column definitions.')
-      if ((body.word(8) & 1) !== 0)
-        for (let i = first; i <= last; i++) {
-          const key = sheet.columns.keyAt(i + 1) ?? badXls('Invalid hidden column.')
-          sheet.putColumnSize(key, hidden)
-        }
+      for (let i = first; i <= last; i++) {
+        const key = sheet.columns.keyAt(i + 1) ?? badXls('Invalid hidden column.')
+        sheet.putColumnSize(key, hidden)
+      }
     } else if (type === 0x225 && (body.word(0) & 2) !== 0) badXls('The default row height hides all rows.')
     anchor = type === 6 ? body : undefined
   }
