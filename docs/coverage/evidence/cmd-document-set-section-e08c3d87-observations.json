@@ -1,0 +1,537 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "integration",
+  "build": "e08c3d8720d7ca9572ba68d0e8ac243f85d22858",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Three paragraphs in two sections with binding on the right and one double rule. Author spelling preference in a shared document, with a separate viewer",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover section binding and frame",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject oversize binding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo frame and binding",
+      "expected": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore frame and binding",
+      "expected": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 T13 binds and frames one section through the installed client [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover section binding and frame",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject oversize binding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo frame and binding",
+      "expected": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore frame and binding",
+      "expected": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover section binding and frame",
+      "expected": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "apply to annex only",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse concurrent overwrite",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject oversize binding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refusals preserve annex",
+      "expected": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        2,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo frame and binding",
+      "expected": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "actual": [
+        3,
+        false,
+        false,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore frame and binding",
+      "expected": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        4,
+        false,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/frame-clients.test.ts",
+      "title": "W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-sdk.test.ts",
+      "title": "W04 T13 finds word breaks in the installed section command and disables dictionary overrides [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-sdk.test.ts",
+      "title": "W04 T13 finds word breaks in the installed section command and disables dictionary overrides [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    }
+  ]
+}
