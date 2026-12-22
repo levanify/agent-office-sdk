@@ -50,3 +50,7 @@ bun --no-env-file --no-install packages/checks/run/board-scroll.mjs
 ```
 
 The timing command creates a unique folder under `.local/factory/board-scroll/`. Preserve each trace and accept measurements only from exit zero on an unchanged build. Timing covers normal camera travel with 32 frames. It does not establish whole-product capacity, Office compatibility or release readiness.
+
+## Integration decision
+
+BO-01 implements a private read. A viewer can search, fetch the outline and execute its region example on each supported interface without an edit grant. The operation list describes mutations and does not grant read access. The outline works even for a new Board. The camera stays out of the snapshot, shared history and other sessions. The tested native format here is SVG for the view. Editable geometry is checked against the Board snapshot. No Office camera conversion is specified. The implementation decision covers this workflow only and remains subject to execution of the complete integrated suite.
