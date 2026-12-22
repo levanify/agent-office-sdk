@@ -1,3 +1,4 @@
+import { ExpressionPanel } from './expression-panel.tsx'
 import { WatchList } from './watch-list.tsx'
 import { useState, type ReactNode } from 'react'
 import { Empty, Part, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
@@ -102,6 +103,9 @@ export function TracePanel({ view }: Open): ReactNode {
               />
             ) : null}
           </Part>
+          {step.evaluation === undefined ? null : (
+            <ExpressionPanel key={step.address + ' ' + version} evaluation={step.evaluation} />
+          )}
           <Part title="It uses">
             {step.inputs.length === 0 ? (
               <p className="ao-quiet">No other cells</p>

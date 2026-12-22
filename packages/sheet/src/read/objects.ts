@@ -1,3 +1,4 @@
+import { expressionSteps } from './expression-steps.ts'
 import { planSplit } from '../model/split-fields.ts'
 import {
   isRefusal,
@@ -223,7 +224,12 @@ export function objectsOf(
     if (r === undefined || c === undefined) return refuse('deleted', 'The cell is outside the sheet')
     const at = { sheet, row, column },
       cell = cellAt(at),
-      reply = withRangeAccess(book, at, inspectCell(book, at, cell), editingAs)
+      inspected = withRangeAccess(book, at, inspectCell(book, at, cell), editingAs),
+      evaluation =
+        place !== undefined && spot.whole === 'cells' && count === 1 && find === undefined
+          ? expressionSteps(book, at)
+          : undefined,
+      reply = evaluation === undefined ? inspected : { ...inspected, evaluation }
     if (find !== undefined && !matches(reply, find)) continue
     if (objects.length === limit) return { objects, marks, next: String(index) }
     const id = placeOfCell(sheet.id, r, c),

@@ -1,3 +1,4 @@
+import { evaluation } from './expression-steps.ts'
 import { z } from 'zod'
 import { forms, giving, word } from './action.ts'
 import { cellCalculation } from './cell-calculation.ts'
@@ -78,6 +79,6 @@ export const contentCell = cell
   })
   .meta(cellForms('rangeAccess?'))
 export const inspectedCell = contentCell
-  .extend({ note: z.string().optional() })
-  .meta(cellForms('rangeAccess?', 'note?'))
+  .extend({ note: z.string().optional(), evaluation })
+  .meta(cellForms('rangeAccess?', 'note?', 'evaluation?'))
 export type CellReply = z.infer<typeof inspectedCell>
