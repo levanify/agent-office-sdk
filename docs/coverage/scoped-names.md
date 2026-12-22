@@ -31,3 +31,31 @@ result. When an agent writes a new consumer, distinguish a circular value
 dependency from a missing definition and refuse the change as unsupported.
 Editing one definition back to a number restores its existing consumers.
 The runtime's existing depth and work limits still apply.
+
+## Focused verification
+
+ecf5a862 showed a workbook name on a cell where a local function hid it.
+f6ec33ed reproduced refusal of the terminating recursive function and the
+incorrect missing-name diagnosis of an existing cycle. 21d7e797 retains
+the runtime work limits and checks the definition path before reporting
+a missing name. A recursive name is admitted only as an unqualified call
+in its own LAMBDA body. 224a07cb indexes addresses by scope and uses the
+calculator's resolver when a user types a name.
+
+The Chromium failure at d1f825d6 selected East and 7 instead of Sheet1
+and 5. The test at 1d9fede0 added the built-in QUOTIENT suggestion, which
+also starts with Quot. At f866ff9c the test waited for the delayed
+accessibility grid after separately checking the active sheet. The
+unfixed editor still chose East. These three test commits are retained
+as diagnostic history. The browser case is recorded as a passing
+regression only, since its final test title already existed before
+f866ff9c. The unchanged first-failure receipts come from the isolated
+editor unit and public SDK cases.
+
+36 engine and SDK cases passed (269 assertions), 8 editor cases passed
+(1,503 assertions), and the isolated browser, PostgreSQL, HTTP and MCP
+workflow passed (27 assertions). Strict engine, server and browser types,
+lint, formatting and six affected histories passed. An independent native
+round trip, performance and combined release checks remain outstanding.
+The recursive function case covers a prerequisite of SH-44. It does not
+close the full import and registration workflows.
