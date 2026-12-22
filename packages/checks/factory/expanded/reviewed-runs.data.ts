@@ -195,4 +195,28 @@ export const reviewedRuns: readonly ReviewedRun[] = [
     setup: 'c4244a30dfc4e4c7251bb35e1fc61ad0542402243b85addb6d116e38b0446d90',
     added: 'fde5c446264adcd48c39581ac9bd44eac3581fa72a6a3e0d6fbaf96c4e187132',
   },
+  {
+    id: 'DO-27',
+    file: 'packages/doc/src/layout/letterhead.test.ts',
+    prior: 'b7dd2708fb3e4eaa9eaf73ed2e4ee5cf9bfc8dc817c5959b2e752c8833744305',
+    current: '4ae679ae072baf95f8235f3942b7c1ebf04292adb733eeb8ab8b3406d19efe68',
+    first: '72601bd63d7d327c3c1de62d7832c21153a7a284',
+    repeat: '475ef20feba68950fa3956c4d16701c348bae591',
+    reports: [
+      '8b0538007ace22b415bc28d10655097137777b00151309b82ff5d1fab0f0e8c7',
+      '56ee9e9ff1b65c7cf1522656d16d92c704d009bc2b15fafa39343e1fdb5d0266',
+    ],
+  },
+  {
+    id: 'CMD-DOCUMENT-SET-HEADER-FOOTER',
+    file: 'packages/doc/src/layout/letterhead.test.ts',
+    prior: 'b7dd2708fb3e4eaa9eaf73ed2e4ee5cf9bfc8dc817c5959b2e752c8833744305',
+    current: '4ae679ae072baf95f8235f3942b7c1ebf04292adb733eeb8ab8b3406d19efe68',
+    first: '72601bd63d7d327c3c1de62d7832c21153a7a284',
+    repeat: '475ef20feba68950fa3956c4d16701c348bae591',
+    reports: [
+      '54ab2b9fe1f15eb347d13bfe07d70ac31bcc2d74e85fbbfe34d8ce906df0c26b',
+      '74103d288aa6f1788cf3c2a53fc6338a98800a479fc4eebb8669cded60e5646f',
+    ],
+  },
 ]
