@@ -1,3 +1,4 @@
+import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { agentOf, idIn } from '../server/test-office.ts'
@@ -16,9 +17,8 @@ it('W05 edits a Word footnote in the panel, changes its printed label, then reop
     const agent = await agentOf(boss)
     const read = async () => {
       const result = await agent.send('fetch', { id, what: 'object', place: 'footnote 1' })
-      const parsed = info.safeParse(result)
-      if (!parsed.success) return []
-      const entry = parsed.data.objects[0]
+      if (isRefusal(result) && result.refused === 'invalid') return []
+      const entry = info.parse(result).objects[0]
       return [entry.text.trim(), entry.documentNote.label]
     }
     const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 980 })
@@ -28,7 +28,7 @@ it('W05 edits a Word footnote in the panel, changes its printed label, then reop
     const box = (name: string) => page.getByRole('textbox', { name, exact: true })
     const picker = (name: string) => page.getByRole('combobox', { name, exact: true })
     await button('Insert').click(limit)
-    await menu('Footnote').click(limit)
+    await page.getByRole('menuitem', { name: /^Footnote\s*(?:⌘⌥F|Ctrl\+Alt\+F)$/ }).click(limit)
     await box('What it says').fill('Preliminary', limit)
     await button('Add').click(limit)
     await until(read, ['Preliminary', '1'], 8)
