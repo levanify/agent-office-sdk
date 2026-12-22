@@ -1,0 +1,5 @@
+# GATE-527 · Dated presentation shape inspection
+
+A stored display selects the output vocabulary of the published history. For the 2026-12-19 display, owners and agents reading text or an individual object must receive only the historical shape address, ID, kind and text. This includes pictures and selected connection targets. Current inspection must still expose picture geometry, effects and connection sites for supported objects. Preserve inherited positions, filtering by role, the saved file and its recorded change.
+
+Use the original presentation from the published rename history. Compare whole content with direct reads of Slide 2/Picture 3 before replay and after undo. Replaying a rename must preserve the same historical picture fields, even after a current read. Refuse the same missing targets and retain the usual access checks. No change to file bytes, XML, authorization, history fingerprints or stored references is permitted. Dated shape inspection must avoid computing unused geometry. Replay all dated cases and check both current and historical behavior.
