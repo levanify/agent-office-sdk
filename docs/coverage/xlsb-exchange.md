@@ -119,3 +119,29 @@ editing, recalculation, saving and style fidelity remain unverified.
 Unsupported formulas lose their tokens with a warning. Conversion
 preserves number formats and omits other style components, objects,
 defined names, unsupported layouts and scripts.
+
+### Provider, client and editor verification
+
+At b26ebed2f the deployment list lacked XLSB and a text provider
+could advertise the extension. At 6a440049e the live MCP tool
+schema lacked the xlsb format. With 15f72d15b all 6 provider
+checks, 8 browser cases and 23 served and installed client tests
+passed. These included previous XLS, ODS and menu inventory tests.
+The isolated database run reported successful cleanup. Targeted
+formatting, lint, browser, server and engine type checks passed.
+
+XLSB follows XLS on the spreadsheet import list and download
+menu. A viewer can request a current copy. The installed client
+test denied historical access to a viewer, allowed the owner to
+repeat a creation without creating duplicates, denied a foreign
+tenant and refused stale outputs even in numbers mode. The live
+HTTP, MCP and browser test verified selection, a mismatched
+extension refusal, original bytes, repeat downloads and editable
+formulas after upload. The SDK inspection module used in these
+tests is packages/checks/src/engines/binary-results.ts at SHA256
+`1b1c5dd76a71185fb2065dcd821552c5efa685bf00dc95b628f65ab6b89f822b`.
+
+SH-78 remains partial. Excel qualification and full fidelity
+for styles, layouts, objects, unsupported formulas and defined
+names are open. The full integration, release and performance
+gates are separate from these focused checks.
