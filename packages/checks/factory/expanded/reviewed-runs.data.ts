@@ -304,4 +304,12 @@ export const reviewedRuns: readonly ReviewedRun[] = [
       'ceb6ca67cb6b45823df094988c6765e496416a3e79bc5a1571a63fd491f2969e',
     ],
   },
+  {
+    id: 'DO-47',
+    file: 'packages/checks/src/beside-chat/word-figure-list.test.ts',
+    prior: '9c680814215015bb70e92a1892a785d977934de2aaab514e154be8fc0e399ef2',
+    current: 'd2b37135ced72291affdb7ed081dafac483d80c3e8bc9f1432fd4403b70f2814',
+    first: '857ce2c577ca988e313e709150b628f1fb981b2a',
+    reports: ['195aac6e0950ffd054e99a3e138963afe9ad959240e932a72aaea844a63a6d9e'],
+  },
 ]
