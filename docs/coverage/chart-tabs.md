@@ -5,3 +5,11 @@ Use spreadsheet.moveChartToSheet with a chart ID or qualified chart name, a new 
 Write a native Excel chartsheet and its drawing relationship with one absolute chart and landscape print settings. Read it back as a chart-only tab. Reorder it, follow edits and renames on the original range, keep chart edits after reopening, and preserve unrelated worksheets. Refuse cell edits, extra drawings and detaching the only chart. Keep existing macro and dialog sheets intact. A returned file must not silently replace a chart tab with a grid.
 
 Expose the move in the selected chart panel. Show the chart without editable cells on its own tab and preserve tab navigation. Exercise browser, local and installed SDK, HTTP and MCP. Inspect the actual exported workbook parts and reopened data. Native application checks, combined regression checks and performance qualification remain independent gates.
+
+## Focused verification
+
+The specification at 83507e61 preceded the missing move command and its missing discovery entry at 9c178114. The initial browser setup advertised a nonexistent command before startup, then a second trial at c4c87c32 omitted it on a restricted server. Neither setup could prove the full workflow. At e54d4bcf the unrestricted editor lacked the button, while the restricted host correctly hid it. The three retained first failures use the engine suite and this final two-host comparison.
+
+At 86c1206c, 289 tests in 15 files passed with 1,411 assertions. This includes the two browser cases, the protected-source and Excel file tests, the command replay and repeated target suites for placeOnSheet and deleteShapes, workbook sessions, rendering caches, workbook chart data, formulas and existing return tests. Engine, server and browser types, lint and formatting passed. The editor and the exported file both follow the agent's source edit. The exported workbook contains a chartsheet relationship with the native content type, landscape print settings, a drawing with one absolute chart anchor and an editable chart with updated XML values after a source rename and change. The move positions the chart inside the printable margins of landscape A4.
+
+The existing return suites do not prove that an independently moved chart is recognized on upload. That workflow, client comparisons, application trials and release checks remain separate.
