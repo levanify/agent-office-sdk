@@ -24,7 +24,7 @@ export type SlideOutput = z.output<typeof slideOutput>
 
 export const download = reads({
   role: 'viewer',
-  does: 'Get a link to the Office file, a PDF, a picture or a CSV',
+  does: 'Get a link to the Office file, a PDF, a picture, a CSV or a TSV',
   order: 'as it stands in the file',
   roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor' },
   input: taking({
@@ -32,7 +32,7 @@ export const download = reads({
     slides: slideOutput
       .optional()
       .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
-    format: z.enum(['office', 'pdf', 'png', 'jpeg', 'csv', 'original', 'records']),
+    format: z.enum(['office', 'pdf', 'png', 'jpeg', 'csv', 'tsv', 'original', 'records']),
     place: z.string().max(2_000).optional(),
     width: z
       .int()

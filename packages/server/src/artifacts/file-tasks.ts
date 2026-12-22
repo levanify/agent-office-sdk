@@ -113,7 +113,11 @@ export interface Tasks {
   readonly write: Task<
     {
       readonly of: Paper
-      readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined }
+      readonly how: {
+        readonly copy: Copy
+        readonly format: 'office' | 'csv' | 'tsv'
+        readonly place: string | undefined
+      }
     },
     Written & WithLinks & { readonly faults: readonly Fault[] }
   >

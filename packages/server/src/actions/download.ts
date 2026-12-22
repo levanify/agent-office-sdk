@@ -113,7 +113,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (format === 'office' || format === 'csv') {
+  if (format === 'office' || format === 'csv' || format === 'tsv') {
+    if (format === 'tsv' && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as TSV')
     const written = await work.apart('write', copy, async () => ({
       takes: { of: await gather(), how: { copy, format, place } },
       revision,
@@ -122,7 +124,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const no = await whyNotGiven(work, about, { copy, revision: written.revision, faults: written.made.faults })
     if (no !== undefined) return no
     const bytes =
-      format === 'csv' || type.cameBack === undefined || its !== undefined
+      format !== 'office' || type.cameBack === undefined || its !== undefined
         ? written.made.bytes
         : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
     return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
@@ -255,9 +257,11 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ),
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
-      if (input.format === 'csv' && old.length > 0) {
+      const delimited = input.format === 'csv' || input.format === 'tsv'
+      if (delimited && old.length > 0) {
+        const kind = input.format.toUpperCase()
         call.confirmations.ask({
-          says: `Give out "${nameOfCopy(opened)}" as a CSV, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A CSV has no notes that could say so`,
+          says: `Give out "${nameOfCopy(opened)}" as a ${kind}, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A ${kind} has no notes that could say so`,
           items: doubtsToConfirm(old),
           belongsTo: { id: row.id, branch, revision },
           rests: [restOf(opened)],
@@ -303,7 +307,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
       const from = Number(input.after ?? 0),
         needsList =
           old.length > 0 &&
-          (input.format === 'csv' ||
+          (delimited ||
             (input.format === 'office' &&
               row.type === 'spreadsheet' &&
               (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true))))

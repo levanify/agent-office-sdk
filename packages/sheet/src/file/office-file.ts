@@ -37,7 +37,8 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
   const title = beforeEnding(name),
     isPlain = /\.(csv|tsv|txt)$/i.test(name)
   try {
-    if (isPlain) return { snapshot: saveSnapshot(readCsv(bytes, title)), notes: [] }
+    if (isPlain)
+      return { snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined)), notes: [] }
     const { book, notes } = readWorkbook(bytes, { title, zone: 'UTC' })
     return { snapshot: saveSnapshot(book), notes }
   } catch (problem) {
@@ -93,12 +94,16 @@ export function leaveAsOffice(
   const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut, title })
   return { bytes, ...(fileKinds.get(kind ?? '') ?? ordinaryFile), notCurrent: listed(notCurrent) }
 }
-export function leaveAsCsv(book: WorkbookReader, sheet: SheetId): Left | Refusal<'too_large'> {
+export function leaveAsCsv(
+  book: WorkbookReader,
+  sheet: SheetId,
+  format: 'csv' | 'tsv' = 'csv',
+): Left | Refusal<'too_large'> {
   try {
     return {
-      bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet)}`),
-      type: 'text/csv; charset=utf-8',
-      ending: 'csv',
+      bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet, format === 'tsv' ? '\t' : ',')}`),
+      type: format === 'tsv' ? 'text/tab-separated-values; charset=utf-8' : 'text/csv; charset=utf-8',
+      ending: format,
       notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet),
     }
   } catch (problem) {

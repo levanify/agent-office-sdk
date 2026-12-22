@@ -73,7 +73,7 @@ export interface OpenFile {
   readonly exportSelection?: (selection: OfficeSelection) => Promise<Written | Refusal>
   readonly writeOffice: (how: {
     readonly copy: Copy
-    readonly format: 'office' | 'csv'
+    readonly format: 'office' | 'csv' | 'tsv'
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
