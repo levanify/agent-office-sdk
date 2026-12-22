@@ -23,7 +23,7 @@ export class SheetMetrics {
   readonly dress: Dress
   readonly pictures: CellPictures
   readonly rowPictures = new RowPictures()
-  readonly objects = new DrawnObjects((drawing, frame) => drawnObject(drawing, frame, this))
+  readonly objects = new DrawnObjects((drawing, frame, previous) => drawnObject(drawing, frame, this, previous))
   readonly pictureLooks = new PictureLooks()
   readonly digit: number
   readonly #answers: FormulaAnswers

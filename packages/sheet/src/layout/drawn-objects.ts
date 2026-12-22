@@ -8,10 +8,12 @@ interface Kept {
   readonly height: number
   readonly made: DrawnObject | string
 }
+type Render = (drawing: Drawing, frame: Frame, previous: DrawnObject | undefined) => DrawnObject | string
 export class DrawnObjects {
-  readonly #make: (drawing: Drawing, frame: Frame) => DrawnObject | string
+  readonly #previous = new WeakMap<Drawing, Kept>()
+  readonly #make: Render
   readonly #kept = new Map<string, Kept>()
-  constructor(make: (drawing: Drawing, frame: Frame) => DrawnObject | string) {
+  constructor(make: Render) {
     this.#make = make
   }
   #upcoming: Kept | undefined
@@ -20,7 +22,12 @@ export class DrawnObjects {
   }
   readonly changed = (): void => {
     this.forgetUpcoming()
-    for (const [id, { made }] of this.#kept) if (typeof made === 'string' || made.readsCells) this.#kept.delete(id)
+    for (const [id, item] of this.#kept) {
+      const { made } = item
+      if (typeof made !== 'string' && !made.readsCells) continue
+      if (typeof made !== 'string' && made.chartKey !== undefined) this.#previous.set(item.drawing, item)
+      this.#kept.delete(id)
+    }
   }
   readonly of = (drawing: Drawing, frame: Frame, use: 'visible' | 'upcoming' = 'visible'): DrawnObject | string => {
     const { width, height } = frame,
@@ -31,12 +38,16 @@ export class DrawnObjects {
     }
     let ready = this.#upcoming
     if (ready?.drawing !== drawing || ready.width !== width || ready.height !== height) {
-      const made = this.#make(drawing, frame)
+      const last = this.#previous.get(drawing)
+      const previous =
+        last?.width === width && last.height === height && typeof last.made !== 'string' ? last.made : undefined
+      const made = this.#make(drawing, frame, previous)
       ready = { drawing, width, height, made }
     }
     if (use === 'upcoming') this.#upcoming = ready
     else {
       if (this.#upcoming?.drawing.id === drawing.id) this.forgetUpcoming()
+      this.#previous.delete(drawing)
       this.#kept.set(drawing.id, ready)
     }
     return ready.made

@@ -52,6 +52,7 @@ export interface DrawnDrawings {
 export interface DrawnObject extends DrawnDrawings {
   readonly targets?: readonly ChartTarget[]
   readonly readsCells: boolean
+  readonly chartKey?: string
 }
 const nameIn = ({ name }: Drawing, otherwise: string): string => (name === '' ? otherwise : nameForAll(name))
 const newerPart = (drawing: Drawing): string | undefined =>
@@ -80,11 +81,21 @@ function newerPicture(
     notExact: [...notExact.map((n) => `${name}: ${n}`), `${name} is of a newer kind. ${savedNumbersOnly}`],
   }
 }
-export const drawnObject = (drawing: Drawing, frame: Frame, metrics: SheetMetrics): DrawnObject | string =>
+export const drawnObject = (
+  drawing: Drawing,
+  frame: Frame,
+  metrics: SheetMetrics,
+  previous: DrawnObject | undefined,
+): DrawnObject | string =>
   isChart(drawing)
-    ? chartPicture(drawing, frame, metrics)
+    ? chartPicture(drawing, frame, metrics, previous)
     : (shapePicture(drawing, frame, metrics, nameIn(drawing, 'A shape')) ?? '')
-function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): DrawnObject | string {
+function chartPicture(
+  drawing: Drawing,
+  frame: Frame,
+  metrics: SheetMetrics,
+  previous: DrawnObject | undefined,
+): DrawnObject | string {
   const path = newerPart(drawing),
     { width, height } = frame,
     { book, looks } = metrics
@@ -95,15 +106,19 @@ function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): Dr
     opened = openChart(files),
     name = nameIn(drawing, 'A chart')
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
+  const old = oldCells(book, files)
+  const { major, minor, colours } = book.theme
+  const chartKey = JSON.stringify([files.xml, files.overlay, major, minor, colours, broken, old])
+  if (previous?.chartKey === chartKey) return previous
   const { instructions, notExact, targets } = drawChart(
-      opened.chart,
-      { x: 0, y: 0, width, height },
-      looks.fonts,
-      chartTheme(book),
-      'sheet',
-    ),
-    old = oldCells(book, files)
+    opened.chart,
+    { x: 0, y: 0, width, height },
+    looks.fonts,
+    chartTheme(book),
+    'sheet',
+  )
   return {
+    chartKey,
     readsCells: true,
     targets,
     instructions,
