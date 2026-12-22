@@ -10,11 +10,28 @@ import type { Sheet } from '../file/page-tree.ts'
 import { transform } from '../model/page-space.ts'
 
 const pageNumber = z.int().positive().optional()
-const Search = z.strictObject({ query: z.string().min(1).max(256).regex(/^[ -~]+$/), first: pageNumber, last: pageNumber, caseSensitive: z.boolean().optional() })
+const Search = z.strictObject({
+  query: z
+    .string()
+    .min(1)
+    .max(256)
+    .regex(/^[ -~]+$/),
+  first: pageNumber,
+  last: pageNumber,
+  caseSensitive: z.boolean().optional(),
+})
 export type Search = z.infer<typeof Search>
-export interface Match { readonly page: number; readonly id: string; readonly text: string; readonly quads: readonly Quad[] }
+export interface Match {
+  readonly page: number
+  readonly id: string
+  readonly text: string
+  readonly quads: readonly Quad[]
+}
 
-function logicalLines(story: Story | undefined, lines: readonly { readonly text: string; readonly glyphs: readonly Glyph[] }[]) {
+function logicalLines(
+  story: Story | undefined,
+  lines: readonly { readonly text: string; readonly glyphs: readonly Glyph[] }[],
+) {
   if (story?.fit !== 'wrap') return lines
   const glyphs = lines.flatMap((line) => line.glyphs)
   let at = 0
@@ -25,14 +42,23 @@ function logicalLines(story: Story | undefined, lines: readonly { readonly text:
   })
 }
 
-export function search(pages: readonly Sheet[], resolve: Resolve, request: Search, stories: Stories): readonly Match[] | Refusal {
+export function search(
+  pages: readonly Sheet[],
+  resolve: Resolve,
+  request: Search,
+  stories: Stories,
+): readonly Match[] | Refusal {
   const parsed = Search.safeParse(request)
-  if (!parsed.success) return refuse('invalid', 'Choose a printable ASCII query of 1 to 256 characters and a valid page range')
+  if (!parsed.success)
+    return refuse('invalid', 'Choose a printable ASCII query of 1 to 256 characters and a valid page range')
   const { first = 1, last = pages.length, query, caseSensitive } = parsed.data
   if (last > pages.length || first > last) return refuse('invalid', 'Choose an ordered page range within the file')
-  const fold = (value: string): string => caseSensitive ? value : value.toLowerCase()
-  const needle = fold(query), output: Match[] = []
-  let remaining = 4 * 1024 * 1024, glyphs = 100000, positions = 50000
+  const fold = (value: string): string => (caseSensitive ? value : value.toLowerCase())
+  const needle = fold(query),
+    output: Match[] = []
+  let remaining = 4 * 1024 * 1024,
+    glyphs = 100000,
+    positions = 50000
   for (let page = first; page <= last; page++) {
     const sheet = pages[page - 1]
     if (sheet === undefined) return unsupported()
@@ -47,10 +73,17 @@ export function search(pages: readonly Sheet[], resolve: Resolve, request: Searc
       const text = fold(line.text)
       glyphs -= text.length
       for (let at = text.indexOf(needle); at !== -1; at = text.indexOf(needle, at + 1)) {
+        const end = at + needle.length
+        const selected = line.glyphs.slice(at, end)
+        if (
+          !selected.every(
+            (g) => g.left >= sheet.left && g.right <= sheet.right && g.bottom >= sheet.bottom && g.top <= sheet.top,
+          )
+        )
+          continue
         positions -= needle.length
         if (output.length >= 10000 || positions < 0) return refuse('unsupported', 'Narrow the query or page range')
-        const end = at + needle.length
-        output.push({ page, id: sheet.id, text: line.text.slice(at, end), quads: line.glyphs.slice(at, end).map((g) => quad(matrix, g)) })
+        output.push({ page, id: sheet.id, text: line.text.slice(at, end), quads: selected.map((g) => quad(matrix, g)) })
       }
     }
   }

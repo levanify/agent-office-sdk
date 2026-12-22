@@ -10,6 +10,8 @@ import {
   pdfPageAt,
   pdfRender,
   pdfThumbnail,
+  pdfSearch,
+  searchAt,
   type PdfReader,
   type Rendition,
 } from '@office/pdf'
@@ -65,11 +67,50 @@ function changedPages(
     return isRefusal(page) ? [] : [{ place: address(i + 1), category: insertPage.name, detail: action + ' ' + page.id }]
   })
 }
+function searchPage(source: PdfSource, ask: ReadAsk, place: string): ReadPart | Refusal {
+  if (ask.what !== 'object') return refuse('invalid', 'Use a PDF search request with object')
+  const request = searchAt(place)
+  if (isRefusal(request)) return request
+  const matches = source.reader.search(request)
+  if (isRefusal(matches)) return matches
+  const start = Number(ask.after ?? 0)
+  if (
+    !Number.isSafeInteger(start) ||
+    start < 0 ||
+    (ask.after !== undefined && (!/^[1-9][0-9]*$/.test(ask.after) || start >= matches.length))
+  )
+    return refuse('invalid', 'Use a PDF search continuation')
+  const end = Math.min(matches.length, start + ask.limit, start + Math.max(1, Math.floor(1000 / request.query.length)))
+  const objects = [],
+    marks = new Map<Place, string>()
+  for (const { id, page, text, quads } of matches.slice(start, end)) {
+    const view = source.reader.navigate({ page, zoom: 1 })
+    if (isRefusal(view)) return view
+    const at = address(page)
+    const fingerprint = mark(source, at)
+    if (fingerprint !== undefined) marks.set(at, fingerprint)
+    objects.push({
+      id,
+      place: at,
+      kind: 'match',
+      pdf: {
+        page,
+        width: view.frame.width,
+        height: view.frame.height,
+        matrix: view.matrix,
+        warnings: [],
+        match: { text, quads },
+      },
+    })
+  }
+  return { objects, marks, ...(end < matches.length ? { next: String(end) } : {}) }
+}
 function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.find !== undefined || ask.duplicates !== undefined || ask.split !== undefined || ask.filterView !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
+  if (ask.place?.startsWith('pdf.search ')) return searchPage(source, ask, ask.place)
   const { reader } = source
   const wanted = ask.place === undefined ? undefined : pdfPageAt(ask.place)
   if (isRefusal(wanted)) return wanted
@@ -96,12 +137,20 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what === 'outline') {
     const example = pdfRender({ page: 1 })
     if (isRefusal(example)) return example
+    const search = pdfSearch({
+      query: 'example',
+      pageRange: { first: 1, last: reader.count },
+      options: { caseSensitive: false },
+    })
+    if (isRefusal(search)) return search
     const preview = pdfThumbnail({ page: 1, size: 90 })
     if (isRefusal(preview)) return preview
     return {
       ...more,
       outline: items,
       notes: [
+        'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
+          JSON.stringify(search),
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +

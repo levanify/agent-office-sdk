@@ -1,3 +1,4 @@
+export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
 import type { PageState, PageUpdate } from './model/page-insertion.ts'
 import { insertPage } from './edits/pages/insert-page.ts'

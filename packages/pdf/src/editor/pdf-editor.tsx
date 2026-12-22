@@ -1,3 +1,4 @@
+import { FindText, HighlightText, type Highlight } from './find-text.tsx'
 import { PageControls } from './insert-page.tsx'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
@@ -136,8 +137,14 @@ function Page({
   place,
   page,
   camera,
+  match,
   move,
-}: Props & { readonly page: number; readonly camera: Camera; readonly move: (next: Camera) => void }): ReactNode {
+}: Props & {
+  readonly page: number
+  readonly match: Highlight | undefined
+  readonly camera: Camera
+  readonly move: (next: Camera) => void
+}): ReactNode {
   const { loaded, start } = usePicture(host, place)
   const [chosen, select] = useState('')
   const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
@@ -178,6 +185,7 @@ function Page({
               }}
             />
 
+            {match === undefined ? null : <HighlightText result={match} />}
             {picked === undefined || art === undefined ? null : (
               <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>
                 <rect
@@ -244,6 +252,7 @@ function PageNumber({
 
 function Reader({ host, count, place: initialPlace }: Props): ReactNode {
   const revision = useRead(host, (v) => v.revision)
+  const [match, select] = useState<Highlight>()
   const [history, show] = useState<History>(() => ({ back: [], current: fit(initialPlace), forward: [] }))
   const { back, current, forward } = history
   const { place: at, zoom } = current
@@ -264,6 +273,16 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
   return (
     <section className="pdf-reader" aria-label="PDF reader">
       <nav aria-label="PDF pages">
+        <FindText
+          key={revision}
+          count={count}
+          host={host}
+          revision={revision}
+          select={(result) => {
+            select(result)
+            if (result !== undefined) turn(result.page)
+          }}
+        />
         <PageControls host={host} place={at} />
         <button
           type="button"
@@ -330,7 +349,16 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
           </button>
         </p>
       ) : (
-        <Page key={at + revision} host={host} count={count} page={page} place={at} camera={current} move={move} />
+        <Page
+          match={match?.revision === revision && match.page === page ? match : undefined}
+          key={at + revision}
+          host={host}
+          count={count}
+          page={page}
+          place={at}
+          camera={current}
+          move={move}
+        />
       )}
       {page === undefined || page > count ? null : (
         <Strip key={revision} host={host} count={count} page={page} turn={turn} />
