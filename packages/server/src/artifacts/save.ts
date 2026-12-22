@@ -28,6 +28,7 @@ import { type About, type Opened, type Work } from './keeper.ts'
 import type { BoundEditor } from './bound-editor.ts'
 import { keepLinks } from './links.ts'
 import { keepSearch } from './entries.ts'
+import { validateRecordLinks } from './board-binding.ts'
 import { keepSources } from './source-files.ts'
 import { packedWays } from './trails.ts'
 import { made, calculated, wentBack } from './prepare-change.ts'
@@ -285,6 +286,10 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
     shut = ends ? plan.endsSignature(opened) : undefined
   if (shut !== undefined) return shut
   if (ends) await work.tx.tell(artifact.signatureEnded, { id: row.id })
+  if (row.type === 'board') {
+    const issue = validateRecordLinks(work, opened, recorded)
+    if (issue !== undefined) return issue
+  }
   const no = await keepSources(work, held.key, held.file.cites(), cited)
   if (no !== undefined) return no
   if (draft === undefined) {

@@ -1,3 +1,4 @@
+import { boardAt } from '../define/board-at.ts'
 import { traceSources } from '../define/trace-sources.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { namedFunction } from '../define/named-function.ts'
@@ -91,6 +92,11 @@ export const fetch = reads({
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
     ...recordReads,
+    boardAt: boardAt
+      .optional()
+      .describe(
+        'Board id, bound frame ID and current Board revision. Supply the Records ID, table ID as place and a matching object grid. Repeat for each page.',
+      ),
     filterView: filterView
       .optional()
       .describe(

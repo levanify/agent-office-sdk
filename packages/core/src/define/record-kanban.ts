@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { taking, giving } from './action.ts'
 import { id } from './fields.ts'
 
-const move = taking({
+export const move = taking({
   record: id,
   destination: id.nullable().describe('Single choice option ID. Use null for an unassigned card.'),
   position: z.int().nonnegative().describe('Zero-based insertion index after removing the moving card.'),
