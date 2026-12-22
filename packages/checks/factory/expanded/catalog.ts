@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'grouped-records-action-revisions.json': 'ae337026d372c366c68787ac55b72c3c8f69d000a8f05c3a1e4ce32469991765',
     'image-rotation-wording-revisions.json': '0d532e541cf855394e0a668bd3796f8d582c7bd02540f895a7273c8f86d2e5ce',
     'image-rotation-action-revisions.json': 'd88fda8a384b748a890723b883e297daf011a5fdf6b828b4cebb88a651245f7d',
     'folds-wording-revisions.json': '5b33a0c3759e2b63bd6c08956a55b8d8870d4775a6da419141b451295619751e',
@@ -174,6 +175,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'folds-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'grouped-records-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
