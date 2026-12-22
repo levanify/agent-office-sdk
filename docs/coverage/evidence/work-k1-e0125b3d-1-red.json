@@ -1,0 +1,11 @@
+{
+  "id": "WORK-K1",
+  "kind": "red",
+  "build": "e0125b3d0014593629d6a42aca24f5784c4742b6",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/quoted-open.test.ts",
+  "fixture": "packages/checks/src/beside-chat/quoted-open.test.ts",
+  "expected": "Received: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/quoted-open.test.ts",
+  "title": "T09 U02 follows the copyable text link to a sheet name containing a quote [cap:WORK-K1]"
+}
