@@ -1,3 +1,5 @@
+import { drawingDetails } from '../model/word-drawing.ts'
+import { DrawingPanel } from './drawing-panel.tsx'
 import type { ReactNode } from 'react'
 import { chartFacts, ChartPanel, Press, usePart, useRead } from '@office/draw/editor'
 import { chartsRead } from '../model/charts.ts'
@@ -48,7 +50,14 @@ const edges = [
 export function PicturePanel({ view }: Open): ReactNode {
   const { picture, chart, canEdit } = usePart(view.followers, 'state', () => view.lookShown),
     facts = useRead(view.host, ({ reader }) => (picture === undefined ? undefined : pictureFacts(reader, picture)))
+  const drawing = useRead(view.host, ({ reader }) =>
+    picture === undefined || chart || facts?.picture ? undefined : drawingDetails(reader, picture),
+  )
   if (picture === undefined || facts === undefined) return <Empty>Click a picture or a chart first</Empty>
+  if (drawing !== undefined)
+    return (
+      <DrawingPanel key={picture} item={drawing} view={view} picture={picture} off={!canEdit || !view.can('drawing')} />
+    )
   const off = !canEdit,
     still = off || facts.locked,
     set = (how: Readonly<Record<string, unknown>>, says: string): void => {

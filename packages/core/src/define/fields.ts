@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { documentDrawing } from './document-drawing.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
 import { frozen } from './refusal.ts'
@@ -273,6 +274,7 @@ export const inspectedObjects = z
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
       documentPicture: documentPicture.optional(),
+      documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

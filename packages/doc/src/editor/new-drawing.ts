@@ -6,8 +6,8 @@ import type { DocView } from './doc-view.ts'
 export function editAndChooseChart(view: DocView, edit: RawEdit, says: string): void {
   editAndChoose(view, edit, says)
 }
-export function addAndSelectPicture(view: DocView, edit: RawEdit, description: string): void {
-  editAndChoose(view, edit, 'Add a picture', description)
+export function addAndSelectPicture(view: DocView, edit: RawEdit, description: string, says = 'Add a picture'): void {
+  editAndChoose(view, edit, says, description)
 }
 function editAndChoose(view: DocView, edit: RawEdit, says: string, description?: string): void {
   const drawings = () =>

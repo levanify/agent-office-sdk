@@ -26,6 +26,7 @@ import { removeLink } from './edits/links/remove-link.ts'
 import { updateLinks } from './edits/links/update-links.ts'
 import { addFootnote } from './edits/notes/add-footnote.ts'
 import { setFootnote } from './edits/notes/set-footnote.ts'
+import { drawing } from './edits/pictures/drawing.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
@@ -58,31 +59,103 @@ import { overlapping } from './model/places.ts'
 import type { Doc, DocReader } from './model/doc.ts'
 import { SettledBlocks } from './model/reference-numbers.ts'
 
-const newCharts = () => [
-  editThrough(addChart, inCharts, { where: 'end', kind: 'column', title: 'Revenue grew every year', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } }),
-  editThrough(copyChart, inCharts, { chart: 'chart 1', where: 'end' }),
-] as const
+const newCharts = () =>
+  [
+    editThrough(addChart, inCharts, {
+      where: 'end',
+      kind: 'column',
+      title: 'Revenue grew every year',
+      data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] },
+    }),
+    editThrough(copyChart, inCharts, { chart: 'chart 1', where: 'end' }),
+  ] as const
 const registered = () => [
-    rename, setText, setTextStyle, setParagraphStyle, replaceText, setHyperlink, splitParagraph, joinParagraphs,
-    insertBlocks, deleteBlocks, moveBlocks, setList, setNamedStyle,
-    addTable, setTableCells, insertTableRows, deleteTableRows, insertTableColumns, deleteTableColumns, mergeTableCells, setTableLayout,
-    addPicture, replacePicture, cropPicture, setPosition, insertBreak, setSection, setHeaderFooter, setPageNumbers,
-    addFootnote, setFootnote, addCaption, addReference, insertContents, updateContents, reviewChanges,
-    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, setBibliographySource, removeSource, ...newCharts(), ...chartEdits(),
-  ]
+  rename,
+  setText,
+  setTextStyle,
+  setParagraphStyle,
+  replaceText,
+  setHyperlink,
+  splitParagraph,
+  joinParagraphs,
+  insertBlocks,
+  deleteBlocks,
+  moveBlocks,
+  setList,
+  setNamedStyle,
+  addTable,
+  setTableCells,
+  insertTableRows,
+  deleteTableRows,
+  insertTableColumns,
+  deleteTableColumns,
+  mergeTableCells,
+  setTableLayout,
+  addPicture,
+  drawing,
+  replacePicture,
+  cropPicture,
+  setPosition,
+  insertBreak,
+  setSection,
+  setHeaderFooter,
+  setPageNumbers,
+  addFootnote,
+  setFootnote,
+  addCaption,
+  addReference,
+  insertContents,
+  updateContents,
+  reviewChanges,
+  linkTo,
+  updateLinks,
+  removeLink,
+  addComment,
+  replyToComment,
+  editComment,
+  resolveComment,
+  deleteComment,
+  citeSource,
+  setBibliographySource,
+  removeSource,
+  ...newCharts(),
+  ...chartEdits(),
+]
 export type DocumentEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const doc = defineType<DocReader, Doc>()({
-  name: 'document', inverses: [putBack, putMarginBack, ...chartInverses()],
+  name: 'document',
+  inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: registered(),
-  empty: (title) => saveSnapshot(emptyDocument(title)), open: openSnapshot, save: saveSnapshot, overlaps: overlapping,
-  settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) },
+  empty: (title) => saveSnapshot(emptyDocument(title)),
+  open: openSnapshot,
+  save: saveSnapshot,
+  overlaps: overlapping,
+  settle: (state) => state.settle(),
+  putResults: (state, results) => {
+    const settled = SettledBlocks.safeParse(results)
+    if (settled.success) state.putSettled(settled.data)
+  },
 })
 export { readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
 export { endings, readOffice, writeOffice, type Arrived, type Left, type NotCurrent } from './file/office-file.ts'
-export { documentPages, layOutInSteps, type DocumentPages, type PagesInSteps, type PageSize } from './layout/document-pages.ts'
-export type { BlockCaret, BlockPlace, PageFrame, PageLine, PagePart, PageRange, UpChoice } from './layout/text-places.ts'
+export {
+  documentPages,
+  layOutInSteps,
+  type DocumentPages,
+  type PagesInSteps,
+  type PageSize,
+} from './layout/document-pages.ts'
+export type {
+  BlockCaret,
+  BlockPlace,
+  PageFrame,
+  PageLine,
+  PagePart,
+  PageRange,
+  UpChoice,
+} from './layout/text-places.ts'
 export type { PageCell, PageDrawn } from './layout/things-on-page.ts'
 export type { Typing } from './layout/typing.ts'
 export { countsPages } from './read/content.ts'
@@ -103,7 +176,17 @@ export { pages } from './read/shown-pages.ts'
 export { seenPage } from './read/seen-page.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'
 export { wordChanges, type WordChange } from './read/word-changes.ts'
-export const common = ['setText', 'replaceText', 'insertBlocks', 'deleteBlocks', 'setParagraphStyle', 'setTextStyle', 'setTableCells', 'insertTableRows', 'linkTo'] as const
+export const common = [
+  'setText',
+  'replaceText',
+  'insertBlocks',
+  'deleteBlocks',
+  'setParagraphStyle',
+  'setTextStyle',
+  'setTableCells',
+  'insertTableRows',
+  'linkTo',
+] as const
 export { chartsRead, chartsWritten } from './model/charts.ts'
 export { Doc, type DocReader } from './model/doc.ts'
 export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
@@ -111,10 +194,15 @@ export { cameBack } from './returned/came-back.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
 
-const factory = () => new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left>({
-  engine: doc, readOffice, writeOffice, read, differences,
-  pages: (reader, place, fonts) => pages(reader, place, documentPages(reader, fonts)),
-})
+const factory = () =>
+  new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left>({
+    engine: doc,
+    readOffice,
+    writeOffice,
+    read,
+    differences,
+    pages: (reader, place, fonts) => pages(reader, place, documentPages(reader, fonts)),
+  })
 
 export const documents = {
   create: (title: string, host: SessionHost) => factory().create(title, host),
