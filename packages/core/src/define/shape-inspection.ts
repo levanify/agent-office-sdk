@@ -1,3 +1,4 @@
+import { tableCell, tableGrid } from './table-grid.ts'
 import { model3d } from './model-view.ts'
 import { z } from 'zod'
 import { shapePath } from './shape-path.ts'
@@ -12,6 +13,8 @@ export const shapeInspection = {
   shapePaint,
   shapePath,
   model3d,
+  tableCell,
+  tableGrid,
   diagram: giving({
     layout: z.enum(['down', 'right']),
     nodes: z

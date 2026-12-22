@@ -1,5 +1,7 @@
 import { DesignPanel } from './design-panel.tsx'
 import { ThemePanel } from './theme-panel.tsx'
+import { TableStylePanel } from './table-style-panel.tsx'
+import { TableGridPanel } from './table-grid-panel.tsx'
 import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
@@ -54,11 +56,13 @@ function Format({ view }: Open): ReactNode {
       {first.kind === 'shape' ? <PathPanel key={first.id} view={view} /> : null}
       {first.kind === 'kept' ? <ModelViewPanel view={view} /> : null}
       {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
+      {first.kind === 'table' ? <TableGridPanel key={first.id} view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
+      {first.kind === 'table' ? <TableStylePanel key={'style/' + first.id} view={view} /> : null}
       {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
       {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
       {first.kind === 'picture' ? <PictureEffectsPanel view={view} /> : null}
-      <ShapePanel key={first.id} view={view} />
+      <ShapePanel key={'shape/' + first.id} view={view} />
     </>
   )
 }
