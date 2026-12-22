@@ -48,13 +48,11 @@ export const merge = (): Carried =>
       const parts = await partsOf(work, its)
       if (isRefusal(parts)) return parts
       if (input.review !== undefined) {
-        const versions = parts.parts
-          .filter(isMine)
-          .map(({ main, branch }) => ({
-            id: main.row.id,
-            revision: branch.held.revision,
-            fileRevision: main.held.revision,
-          }))
+        const versions = parts.parts.filter(isMine).map(({ main, branch }) => ({
+          id: main.row.id,
+          revision: branch.held.revision,
+          fileRevision: main.held.revision,
+        }))
         if (input.review !== reviewOf(its.id, versions))
           return refuse('changed_since', 'A file in the draft changed. Review the current versions before merging')
       }
