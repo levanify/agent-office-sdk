@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'slide-page-wording-revisions.json': '547cea3b11b1630654f5fda6b082d13431ed7d7d36d1d21ead9e4033dbc63844',
+    'slide-page-edit-revisions.json': 'c58f983840b485c15f6d8c31e38336eb52f08f7bb21ec09e113e33c88d1596a4',
+    'slide-page-action-revisions.json': 'f0a26a1b8ccf5bc911be271346ac32a54b42404b014fb9441011af7d3c57f93b',
     'board-stacking-action-revisions.json': '727b4188d45d78bcf2b78d6a31015d553a92d9a1c120a4a8009f1e8bcb38703a',
     'grouped-records-action-revisions.json': 'ae337026d372c366c68787ac55b72c3c8f69d000a8f05c3a1e4ce32469991765',
     'image-rotation-wording-revisions.json': '0d532e541cf855394e0a668bd3796f8d582c7bd02540f895a7273c8f86d2e5ce',
@@ -97,7 +100,9 @@ export const specification = z
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
 export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
+  ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
+  ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
 ])
 
@@ -178,6 +183,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'grouped-records-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-stacking-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -187,6 +193,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -194,6 +201,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'folds-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-wording-revisions.json'))),
     ],
   )
   const errors = drift(
