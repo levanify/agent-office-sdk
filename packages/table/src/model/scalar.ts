@@ -28,16 +28,13 @@ const configured = [
   record({ ...input, kind: z.literal('decimal'), precision: z.number(), unit: z.string() }),
   record({ ...input, kind: z.literal('currency'), precision: z.number(), currency: z.string() }),
   record({ ...input, kind: z.literal('rating'), maximum: z.number() }),
+  record({ ...input, kind: z.literal('barcode'), symbology: z.literal('ean13') }),
 ] as const
 export const scalarFieldInput = z.union([
   record({ ...input, kind: z.enum(['text', 'phone', 'email', 'url', 'date', 'flag', 'duration']) }),
   ...configured,
 ])
-export const fieldInput = z.union([
-  record({ ...input, kind }),
-  ...configured,
-  record({ ...input, kind: z.literal('barcode'), symbology: z.literal('ean13') }),
-])
+export const fieldInput = z.union([record({ ...input, kind }), ...configured])
 export const field = z.union([
   record({ ...stored, kind }),
   record({ ...stored, kind: z.literal('choice'), multiple: z.boolean(), options }),

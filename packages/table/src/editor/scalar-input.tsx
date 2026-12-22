@@ -14,6 +14,7 @@ export function details(field: Field) {
     case 'choice':
       return field.multiple ? 'multiple choices' : 'single choice'
     case 'barcode':
+      return 'EAN-13 · 13 digits'
     case 'duration':
     case 'email':
     case 'file':
@@ -37,6 +38,16 @@ export function ScalarInput({
   readonly change: (value: string | null) => void
 }): ReactNode {
   const props = { 'aria-label': field.label, className: 'ao-input', disabled }
+  if (field.kind === 'barcode')
+    return (
+      <input
+        {...props}
+        type="text"
+        inputMode="numeric"
+        value={value ?? ''}
+        onChange={(e) => change(e.currentTarget.value === '' ? null : e.currentTarget.value)}
+      />
+    )
   if (field.kind === 'duration')
     return (
       <input

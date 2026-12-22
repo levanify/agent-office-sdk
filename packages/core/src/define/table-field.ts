@@ -10,6 +10,7 @@ export function tableFieldOf(id: z.ZodString) {
     precision: z.int().nonnegative().optional(),
     unit: z.string().optional(),
     currency: z.string().optional(),
+    symbology: z.literal('ean13').optional(),
     maximum: z.int().positive().optional(),
     multiple: z.boolean().optional(),
     options: z
