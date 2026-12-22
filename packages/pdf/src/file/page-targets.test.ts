@@ -20,7 +20,7 @@ function usePdf(bytes: Uint8Array) {
   return { draft, targets }
 }
 it('A04 preserves both PDF destination IDs after prepending a page [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]', () => {
-  expect(pdf.edits.map((edit) => edit.name).sort()).toEqual(['setBookmarks', 'setLinkTarget'])
+  expect(pdf.edits.map((edit) => edit.name).sort()).toEqual(['imageRotation', 'setBookmarks', 'setLinkTarget'])
   const { draft, targets } = usePdf(pageBytes(1, false, true, true))
   const [link] = draft.links(),
     [first, second] = targets

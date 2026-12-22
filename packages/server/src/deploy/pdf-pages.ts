@@ -1,14 +1,21 @@
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
-import { openPdf, pageManifest, pdfPageAt, pdfRender, pdfThumbnail, type PdfReader, type Rendition } from '@office/pdf'
+import {
+  openPdf,
+  openPdfSource,
+  imageRotation,
+  type PdfSource,
+  pageManifest,
+  pdfPageAt,
+  pdfRender,
+  pdfThumbnail,
+  type PdfReader,
+  type Rendition,
+} from '@office/pdf'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 
-interface Source {
-  readonly reader: PdfReader
-  readonly copy: () => Uint8Array
-}
 function selected(reader: PdfReader, place: string | undefined): Rendition | Refusal {
   if (place === undefined && reader.count !== 1) return refuse('invalid', 'Choose a PDF page from the outline')
   const request = pdfPageAt(place ?? 'page 1')
@@ -30,17 +37,23 @@ function selected(reader: PdfReader, place: string | undefined): Rendition | Ref
 function address(page: number) {
   return placeFrom('page ' + page)
 }
-function placeOf({ reader }: Source, place: string) {
+function placeOf({ reader }: PdfSource, place: string) {
+  const image = reader.images().find((item) => item.id === String(place))
+  if (image !== undefined) return address(image.page)
   const request = pdfPageAt(place)
   return isRefusal(request) || request.page > reader.count ? undefined : address(request.page)
 }
-function mark({ reader }: Source, place: Place) {
+function mark({ reader }: PdfSource, place: Place) {
+  const image = reader.images().find((item) => item.id === String(place))
+  if (image !== undefined) return printOfContent(image)
   const request = pdfPageAt(place)
   if (isRefusal(request)) return undefined
   const view = reader.navigate({ page: request.page, zoom: 1 })
-  return isRefusal(view) ? undefined : printOfContent([view.id, view.frame, view.matrix])
+  return isRefusal(view)
+    ? undefined
+    : printOfContent([view.id, view.frame, view.matrix, reader.images().filter((item) => item.page === request.page)])
 }
-function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
+function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.find !== undefined || ask.duplicates !== undefined || ask.split !== undefined || ask.filterView !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
@@ -61,7 +74,10 @@ function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
     const place = address(page)
     const view = reader.navigate({ page, zoom: 1 })
     if (isRefusal(view)) return view
-    marks.set(place, printOfContent([view.id, view.frame, view.matrix]))
+    marks.set(
+      place,
+      printOfContent([view.id, view.frame, view.matrix, reader.images().filter((item) => item.page === page)]),
+    )
     items.push({ id: view.id, place, title: 'Page ' + page })
   }
   const more = { marks, ...(end < total ? { next: String(end) } : {}) }
@@ -74,13 +90,14 @@ function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
       ...more,
       outline: items,
       notes: [
+        'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
         'Viewers can fetch pdf.thumbnails. Choose the page and the maximum long edge in pixels from 1 through 512. Use places for several selections. Add the file ID to ' +
           JSON.stringify(preview),
         'Editors can start a private pdf.navigate session. Use the current revision and add the file ID and change ID. Use inspect, poll or resume with the session ID. Supply the current sequence to set a new view, go back, go forward or close. To zoom around a point add both position in PDF coordinates and anchor in screen coordinates to view. ' +
           JSON.stringify({
-            command: { action: 'pdf.navigate', step: 'start', revision: 0, view: { page: 1, zoom: 1 } },
+            command: { action: 'pdf.navigate', step: 'start', revision: ask.revision ?? 0, view: { page: 1, zoom: 1 } },
           }),
       ],
     }
@@ -94,11 +111,18 @@ function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
     drawing: { width, height, notExact },
     matrix,
   } = rendered
-  const pdf = { page: wanted.page, width, height, matrix, warnings: notExact }
+  const pdf = {
+    page: wanted.page,
+    width,
+    height,
+    matrix,
+    warnings: notExact,
+    ...(rendered.images.length === 0 ? {} : { images: rendered.images }),
+  }
   return { ...more, objects: text.map((item) => ({ ...item, place: ask.place ?? item.place, pdf })) }
 }
 
-function pages({ reader }: Source, place: string | undefined): Pages | Refusal {
+function pages({ reader }: PdfSource, place: string | undefined): Pages | Refusal {
   const rendered = selected(reader, place)
   if (isRefusal(rendered)) return rendered
   return {
@@ -111,18 +135,17 @@ function pages({ reader }: Source, place: string | undefined): Pages | Refusal {
 export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const face = (bold: boolean) => fonts?.face({ family: 'Liberation Mono', bold, italic: false })
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
-  const core = defineType<Source, Source>()({
+  const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
-    edits: [],
+    edits: [imageRotation],
     inverses: [],
     empty: () => {
       throw Error('Open an uploaded PDF')
     },
     open: (snapshot) => {
-      const bytes = new Uint8Array(snapshot)
-      const reader = inspect(bytes)
-      if (isRefusal(reader)) throw Error(reader.message)
-      return { reader, copy: () => bytes.slice() }
+      const opened = openPdfSource(snapshot, face(false), face(true))
+      if (isRefusal(opened)) throw Error(opened.message)
+      return opened
     },
     save: (source) => source.copy(),
     overlaps: (_, a, b) => a === b,
@@ -132,15 +155,40 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const provider = serve({
     name: 'pdf',
     core,
-    common: [],
+    common: [imageRotation.name],
     read,
     pages,
     placeOf,
     shownAt: placeOf,
     marks: (source) => (place) => mark(source, place),
     searchEntries: () => [],
-    differences: () => [],
-    changed: () => ({ places: [], errors: [], notWritten: new Set<string>(), notes: [] }),
+    differences: (before, after) => {
+      const old = new Map(before.reader.images().map((item) => [item.id, item.angle ?? 0]))
+      return after.reader
+        .images()
+        .filter((item) => old.get(item.id) !== (item.angle ?? 0))
+        .map((item) => ({
+          place: address(item.page),
+          category: 'imageRotation',
+          detail: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
+        }))
+    },
+    changed: ({ reader }, recorded, { most }) => {
+      const written = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [String(t.writes)] : [])))
+      const items = reader.images().filter((item) => written.has(item.id))
+      const places = items.slice(0, most).map((item) => ({
+        place: placeFrom(item.id),
+        shownAt: address(item.page),
+        text: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
+        wrote: true as const,
+      }))
+      return {
+        places,
+        errors: [],
+        notWritten: new Set<string>(),
+        notes: items.length > most ? ['More images changed'] : [],
+      }
+    },
     snapshotFor: (source) => source.copy(),
     pdfViewport: ({ reader }, request) => reader.navigate(request),
     clientSnapshot: (source) => pageManifest(source.reader.count),

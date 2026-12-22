@@ -1,0 +1,39 @@
+import type { Refusal } from '@office/core'
+import type { PdfEdit } from './navigation-batch.ts'
+import type { PlacedImage, InsertImage, SetImageBounds } from '../model/placed-image.ts'
+import type { ImageRotation } from '../model/image-turn.ts'
+import type { HistoryStep, PdfHistory } from '../model/history.ts'
+import type { ReplacePlan, ReplaceQuery } from '../model/replacement.ts'
+import type { ImportedRun, EditText } from '../model/imported-run.ts'
+import type { TextBox, SetTextBounds, SetTextBox } from '../model/text-box.ts'
+import type { SetTextStyle } from '../model/text-style.ts'
+import type { Layer, SetLayer } from '../model/layers.ts'
+import type { PageLink, SetLinkTarget } from '../model/links.ts'
+import type { Bookmark, SetBookmarks } from '../model/outline.ts'
+export interface PdfDraft {
+  readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
+  readonly images: () => readonly PlacedImage[]
+  readonly imageRotation: (request: ImageRotation) => number | Refusal
+  readonly insertImage: (request: InsertImage) => number | Refusal
+  readonly setImageBounds: (request: SetImageBounds) => number | Refusal
+  readonly history: () => PdfHistory
+  readonly historyStep: (request: HistoryStep) => number | Refusal
+  readonly previewReplace: (request: ReplaceQuery) => ReplacePlan | Refusal
+  readonly replaceText: (request: ReplacePlan) => number | Refusal
+  readonly editableText: () => readonly ImportedRun[]
+  readonly editableTextLimited: boolean
+  readonly editText: (request: EditText) => number | Refusal
+  readonly textBoxes: () => readonly TextBox[]
+  readonly setTextBounds: (request: SetTextBounds) => number | Refusal
+  readonly setTextStyle: (request: SetTextStyle) => number | Refusal
+  readonly setTextBox: (request: SetTextBox) => number | Refusal
+  readonly layers: () => readonly Layer[]
+  readonly setLayer: (request: SetLayer) => number | Refusal
+  readonly setLinkTarget: (request: SetLinkTarget) => number | Refusal
+  readonly links: () => readonly PageLink[]
+  readonly setBookmarks: (request: SetBookmarks) => number | Refusal
+  readonly bookmarks: () => readonly Bookmark[]
+  readonly undo: () => number | Refusal
+  readonly redo: () => number | Refusal
+  readonly save: () => Uint8Array | Refusal
+}

@@ -1,5 +1,5 @@
 export type { PdfEdit } from './file/navigation-batch.ts'
-import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
+import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import { introduction, setBookmarks } from './edits/outline/set-bookmarks.ts'
 import { firstPage, setLinkTarget } from './edits/links/set-link-target.ts'
 import type { FontFace } from '@office/draw'
@@ -15,7 +15,14 @@ import { SetLinkTarget, type PageLink } from './model/links.ts'
 import type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { pageLinks, visibleLinks } from './file/page-links.ts'
-import { draft, type PdfDraft } from './file/draft.ts'
+import type { PdfDraft } from './file/pdf-draft.ts'
+export type { ImageRotation, RotationState } from './model/image-turn.ts'
+import { imageRotation } from './edits/images/image-rotation.ts'
+export { imageRotation }
+import { baseObjects, savePdf } from './file/save-pdf.ts'
+import { checkLayerContent } from './file/content.ts'
+import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
+import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
 import { SetBookmarks, type Bookmark } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
@@ -23,7 +30,21 @@ import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
 import type { PageRequest, Thumbnail } from './model/page-request.ts'
 export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
-export { pdfEngine, pageManifest, type PdfDocument } from './model/pdf-document.ts'
+import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
+export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
+  name: 'pdf',
+  edits: [imageRotation],
+  inverses: [],
+  empty: () => {
+    throw Error('Open an uploaded PDF')
+  },
+  open: openManifest,
+  save: (reader) => pageManifest(reader.count),
+  overlaps: (_, a, b) => a === b,
+  settle: () => undefined,
+  putResults: () => undefined,
+})
+export { pageManifest, type PdfDocument } from './model/pdf-document.ts'
 import { renderPage, type Rendition } from './layout/render-page.ts'
 import { previews } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
@@ -62,6 +83,7 @@ export type {
 export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    imageRotation,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -97,7 +119,7 @@ export interface PdfReader {
   readonly navigate: (request: Navigation) => Viewport | Refusal
 }
 
-export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
+function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const file = openObjects(bytes)
   if (isRefusal(file)) return file
   const groups = readGroups(file)
@@ -110,7 +132,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   if (isRefusal(source)) return source
   const links = pageLinks(pages, file.resolve)
   if (isRefusal(links)) return links
-  return {
+  const reader: PdfReader = {
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
@@ -122,8 +144,70 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
     },
     edit: (role, context) => draft(file, pages, links, groups, source, role, context),
     navigate: (request) => navigate(pages, request),
-    thumbnail: previews(pages, file.resolve, text.stories, face, bold),
-    render: (request) => renderPage(pages, file.resolve, request, text.stories, face, bold),
+    thumbnail: previews(pages, file.resolve, source, face, bold),
+    render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
     search: (request) => search(pages, file.resolve, request, text.stories),
+  }
+  const turned = (turn: ImageTurn): Uint8Array | undefined => {
+    const images = new Map(source.images),
+      access = rotations(images, source, (item) => images.set(item.id, item))
+    if (!access.fits(turn)) return undefined
+    if (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined) return undefined
+    const data = readOutline(file, pages)
+    if (isRefusal(data)) return undefined
+    const base = baseObjects(file, data.objects, pages, source)
+    if (isRefusal(base)) return undefined
+    access.turn(turn)
+    const saved = savePdf(file, pages, base.bodies, data.entries, [], groups, [...groups.values()], source, {
+      ...source,
+      images,
+    })
+    return isRefusal(saved) ? undefined : saved
+  }
+  return { reader, source, turned, bytes }
+}
+
+export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
+  const result = parsePdf(bytes, face, bold)
+  return isRefusal(result) ? result : result.reader
+}
+
+export interface PdfSource extends RotationState {
+  readonly reader: PdfReader
+  readonly copy: () => Uint8Array
+}
+export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
+  const open = (raw: Uint8Array) => parsePdf(raw, face, bold)
+  const first = open(bytes.slice())
+  if (isRefusal(first)) return first
+  let current = first
+  let cached: { readonly turn: ImageTurn; readonly next: typeof current } | undefined
+  const stage = (turn: ImageTurn) => {
+    if (cached?.turn.id === turn.id && cached.turn.after === turn.after) return cached.next
+    const saved = current.turned(turn)
+    if (saved === undefined) return undefined
+    const next = open(saved)
+    if (isRefusal(next)) return undefined
+    cached = { turn, next }
+    return next
+  }
+  return {
+    get reader() {
+      return current.reader
+    },
+    copy: () => current.bytes.slice(),
+    rotations: {
+      current: (id) => {
+        const image = current.source.images.get(id)
+        return image === undefined ? undefined : (image.angle ?? 0)
+      },
+      fits: (turn) => stage(turn) !== undefined,
+      turn: (update) => {
+        const next = stage(update)
+        if (next === undefined) throw Error('Cannot replay a checked PDF rotation')
+        current = next
+        cached = undefined
+      },
+    },
   }
 }

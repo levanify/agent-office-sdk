@@ -1,0 +1,21 @@
+# PD-16 and CMD-PDF-IMAGE-ROTATION
+
+Editors and owners can select a placed PDF picture and set its absolute clockwise angle around its center. The placement belongs to one page. Other placements can share the JPEG and must stay unchanged. Ordinary page art without a managed placement stays read-only.
+
+Use `imageRotation` with a managed object ID, finite degrees from −360 to 360, and origin `center`. Normalize equivalent turns into [0, 360) at six decimal places. Keep the box and JPEG. Compose the placement with the page rotation, crop and requested view. Reject missing targets, invalid input, stale writes to the same target and turns that would clip the image. Refusals leave the file and history intact.
+
+The public reader exposes displayed placement geometry and hit testing. Clicks inside the rotated rectangle select the topmost image. A click in a former corner outside the rectangle clears selection. The editor also provides a keyboard selection and an angle control. A viewer can see the page and cannot submit a rotation. Web snapshots keep only the page count. A page object describes placements by ID, local angle and the six coefficients mapping a unit square into displayed points. It omits JPEG data, upload handles and source objects.
+
+Compare installed client, HTTP and MCP using a synthetic upload and the published edit contract. Exercise command discovery, revision and targeted conflicts, identical retries, undo and reopening after restart. Reject cross-tenant access and writes on hosts without the PDF provider. Preserve existing download restrictions. A permitted editor can download the whole saved PDF, reopen its placements and separately obtain the unchanged original. A viewer can render a selected page without receiving the editable source.
+
+Use independent literal geometry and PDF stream assertions in addition to reopening with the public reader. Verify the center, basis vectors, rendered change and hit targets on a rotated page and a normal page. Keep native reader verification, performance qualification and release approval independent.
+
+## Focused verification
+
+The first failing SDK cases at `8f0bf2b2` found no registered command or draft method. The mixed edit failed at `8ab99857` because atomic batches accepted only destinations. The hand-written file at `758c2b1e` failed to open because the parser rejected managed image pages with a nonzero page rotation. The test host later gained an explicit local announcement and a painter at `1b5f8b01`. The retained first-failure cases are the unchanged SDK and batch tests.
+
+Product `ee10fd10bfbb4cd2001bb352e41402a01cc07239` passed 72 PDF tests, 12 server tests and 5 browser tests, 1,166 assertions in 35 files. The browser exercised a rotated, cropped page and compared the editor with a separate live viewer. The installed client, HTTP and MCP each matched 23 expected observations. These include restarting the server, downloading and reopening a saved PDF, testing the emitted matrix, checking the original bytes separately and reversing the rotation. The published command requires a PDF provider and an explicit host announcement. Those tests made no change to release announcements.
+
+The editor handles existing managed JPEG placements. A page render for viewers omits editable placement records. A page object can describe the visible geometry. Current snapshots are count-only for every role. Source images and the unsanitized whole document remain available only to permitted editors and owners. Independent native-reader proof, measured performance, joint command registration and central validation of the stronger exact inventory at `c514555f` are still open.
+
+All 21 source and case bindings matched this worktree. The history check passed the 17 PDF roadmap entries and ACTION-SESSION. It rejected CMD-PDF-SET-BOOKMARKS and CMD-PDF-SET-LINK-TARGET pending joint review of the stronger inventory assertion in `atomic-edits.test.ts`. It rejected CMD-PDF-IMAGE-ROTATION because the pre-integration checker reads the central catalogue only. Its separate command specification is committed at `44b21b07`, before all red cases. The coordinator owns these three checks on the combined branch. The 355-file engine subset and 2,289-file server and editor subset passed. The manifest encoding fix at `2346861d` remains in the integration branch.

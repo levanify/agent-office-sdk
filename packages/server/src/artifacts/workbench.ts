@@ -116,7 +116,10 @@ export class Workbench {
       return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
     pdf: async ({ of, place, role, slides }) => {
-      const pages = (await this.#asSeenBy(of, role)).pages(place, of.title, slides)
+      const shown = await this.#asSeenBy(of, role)
+      if (shown.type === 'pdf' && place === undefined && mayChange(role))
+        return { bytes: shown.save(), notExact: [], links: [] }
+      const pages = shown.pages(place, of.title, slides)
       if (isRefusal(pages)) return pages
       const made = (await this.#painter?.pdf(pages, of.title)) ?? noPictures()
       return isRefusal(made)

@@ -1,3 +1,4 @@
+import { pdfReply } from './pdf-reply.ts'
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -170,13 +171,6 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
-})
-const pdfReply = giving({
-  page: z.int().positive(),
-  width: z.number().positive(),
-  height: z.number().positive(),
-  matrix: z.array(z.number()).length(6).readonly(),
-  warnings: z.array(z.string()).readonly(),
 })
 export type PdfReply = Readonly<z.infer<typeof pdfReply>>
 const frameReply = giving({

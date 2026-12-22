@@ -281,6 +281,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
         actor.success && work.asking.who?.only_reads === false && needs(role, 'editor') === undefined
           ? actor.data
           : undefined,
+      revision,
       what,
       place: input.place,
       after: input.after,

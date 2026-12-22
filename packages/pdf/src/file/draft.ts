@@ -1,34 +1,21 @@
-import { navigationBatch, type PdfEdit, type NavigationBatch } from './navigation-batch.ts'
+import type { PdfDraft } from './pdf-draft.ts'
+import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
 import type { Context, Refusal, Role, Undo, Prepared } from '@office/core'
-import { HistoryStep, type PdfChange, type PdfHistory } from '../model/history.ts'
+import { HistoryStep, type PdfChange } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
-import {
-  editableText,
-  EditText,
-  RunUpdate,
-  type RunId,
-  type Literal,
-  type ImportedRun,
-  type RunWriter,
-} from '../model/imported-run.ts'
+import { editableText, EditText, RunUpdate, type RunId, type Literal, type RunWriter } from '../model/imported-run.ts'
 import { replaceStreams } from './imported-runs.ts'
 import { setTextBounds } from '../edits/text/set-text-bounds.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
 import { SetTextStyle } from '../model/text-style.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
-import {
-  BoxUpdate,
-  sameStory,
-  SetTextBounds,
-  SetTextBox,
-  textBoxes,
-  type TextBox,
-  type TextWriter,
-} from '../model/text-box.ts'
+import { BoxUpdate, sameStory, SetTextBounds, SetTextBox, textBoxes, type TextWriter } from '../model/text-box.ts'
 import type { PageData } from './placed-images.ts'
+import { imageRotation } from '../edits/images/image-rotation.ts'
+import { ImageRotation, ImageTurn, rotations, type RotationState } from '../model/image-turn.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import {
@@ -40,63 +27,27 @@ import {
   SetImageBounds,
   visibleImages,
   type ImageWriter,
-  type PlacedImage,
 } from '../model/placed-image.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
 import { checkLayerContent } from './content.ts'
 import type { Groups } from './optional-content.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
-import { Retarget, SetLinkTarget, type LinkWriter, type PageLink } from '../model/links.ts'
+import { Retarget, SetLinkTarget, type LinkWriter } from '../model/links.ts'
 import { visibleLinks, type Annotation } from './page-links.ts'
 import { setBookmarks } from '../edits/outline/set-bookmarks.ts'
 import { restoreBookmarks } from '../edits/undo/restore-bookmarks.ts'
-import {
-  Outline,
-  pageId,
-  Replacement,
-  same,
-  SetBookmarks,
-  type Bookmark,
-  type OutlineWriter,
-} from '../model/outline.ts'
+import { Outline, pageId, Replacement, same, SetBookmarks, type OutlineWriter } from '../model/outline.ts'
 import type { ObjectFile } from './objects.ts'
 import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
-type Writer = ImageWriter & RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
+type Writer = RotationState & ImageWriter & RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
 interface Entry {
   readonly summary: PdfChange
   readonly inverse: Undo<Writer> | NavigationBatch
 }
-export interface PdfDraft {
-  readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
-  readonly images: () => readonly PlacedImage[]
-  readonly insertImage: (request: InsertImage) => number | Refusal
-  readonly setImageBounds: (request: SetImageBounds) => number | Refusal
-  readonly history: () => PdfHistory
-  readonly historyStep: (request: HistoryStep) => number | Refusal
-  readonly previewReplace: (request: ReplaceQuery) => ReplacePlan | Refusal
-  readonly replaceText: (request: ReplacePlan) => number | Refusal
-  readonly editableText: () => readonly ImportedRun[]
-  readonly editableTextLimited: boolean
-  readonly editText: (request: EditText) => number | Refusal
-  readonly textBoxes: () => readonly TextBox[]
-  readonly setTextBounds: (request: SetTextBounds) => number | Refusal
-  readonly setTextStyle: (request: SetTextStyle) => number | Refusal
-  readonly setTextBox: (request: SetTextBox) => number | Refusal
-  readonly layers: () => readonly Layer[]
-  readonly setLayer: (request: SetLayer) => number | Refusal
-  readonly setLinkTarget: (request: SetLinkTarget) => number | Refusal
-  readonly links: () => readonly PageLink[]
-  readonly setBookmarks: (request: SetBookmarks) => number | Refusal
-  readonly bookmarks: () => readonly Bookmark[]
-  readonly undo: () => number | Refusal
-  readonly redo: () => number | Refusal
-  readonly save: () => Uint8Array | Refusal
-}
-
 export function draft(
   file: ObjectFile,
   pages: readonly Sheet[],
@@ -144,6 +95,7 @@ export function draft(
     changes,
     limited,
     images,
+    rotations: rotations(images, text, (item) => images.set(item.id, item)),
     hasImages: (target) => [...images.values()].some((image) => image.target === target),
     changeImage: ({ image, after }) => {
       if (after) images.set(image.id, image)
@@ -208,6 +160,7 @@ export function draft(
       setTextBox,
       editText,
       replaceText,
+      imageRotation,
       insertImage,
       setImageBounds,
     ].find((candidate) => candidate.name === step.edit)
@@ -247,6 +200,15 @@ export function draft(
       return isRefusal(batch) ? batch : apply(batch, base, batch.unchanged)
     },
     images: () => visibleImages(state),
+    imageRotation: (request) => {
+      const parsed = ImageRotation.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose an image, angle, center and revision')
+      const { revision: base, ...change } = parsed.data
+      const ready = imageRotation.prepare(state, change, context)
+      if (isRefusal(ready)) return ready
+      const { before, after } = ImageTurn.parse(ready.recorded)
+      return apply(ready, base, before === after)
+    },
     insertImage: (request) => {
       const parsed = InsertImage.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a placement ID, page, uploaded image, box and revision')

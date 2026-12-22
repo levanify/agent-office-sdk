@@ -14,7 +14,7 @@ const open = () => accept(openPdf(pageBytes(1, false, true, true)))
 
 it('A08 offers one revision-bound batch for all registered PDF edits to editors only [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]', () => {
   const document = open()
-  expect(pdf.edits.map((one) => one.name).sort()).toEqual([bookmark.edit, link.edit])
+  expect(pdf.edits.map((one) => one.name).sort()).toEqual(['imageRotation', bookmark.edit, link.edit])
   for (const role of ['viewer', 'commenter'] as const)
     expect(document.edit(role, shelfContext())).toHaveProperty('refused', 'not_allowed')
   const draft = accept(document.edit('editor', shelfContext()))

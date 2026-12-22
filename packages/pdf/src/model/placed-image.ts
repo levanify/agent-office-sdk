@@ -1,6 +1,7 @@
 import { Amount, lastingId, lastingText, record } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
 import { z } from 'zod'
+import { withinCrop } from './image-geometry.ts'
 import { jpegSize } from './jpeg.ts'
 import { Target } from './outline.ts'
 import { Frame, type TextReader } from './text-box.ts'
@@ -19,7 +20,7 @@ export function validAsset(value: Asset): boolean {
   const size = jpegSize(fromBase64(value.data))
   return size?.width === value.pixels.width && size.height === value.pixels.height
 }
-const image = record({ id: ImageId, target: Target, box: Frame, asset })
+const image = record({ id: ImageId, target: Target, box: Frame, asset, angle: Amount.optional() })
 export type Picture = z.infer<typeof image>
 const input = z.strictObject({ id: ImageId, page: z.int().positive(), box: Frame, asset: z.string().min(1).max(256) })
 const bounds = z.strictObject({ id: ImageId, box: Frame })
@@ -36,6 +37,7 @@ export const ImageMove = record({ id: ImageId, before: Frame, after: Frame })
 export type ImageMove = z.infer<typeof ImageMove>
 export interface PlacedImage {
   readonly id: ImageId
+  readonly angle?: number
   readonly page: number
   readonly box: z.infer<typeof Frame>
   readonly pixels: Asset['pixels']
@@ -49,13 +51,27 @@ export interface ImageWriter extends ImageReader {
 }
 export function visibleImages({ images, targets }: ImageReader): readonly PlacedImage[] {
   const numbers = new Map(targets.map((id, i) => [id, i + 1]))
-  return Array.from(images.values(), ({ id, target, box, asset: source }) => ({ id, page: numbers.get(target) ?? 0, box, pixels: source.pixels })).sort((a, b) => a.page - b.page)
+  return Array.from(images.values(), ({ id, target, box, angle, asset: source }) => ({
+    id,
+    ...(angle !== undefined && angle !== 0 ? { angle } : {}),
+    page: numbers.get(target) ?? 0,
+    box,
+    pixels: source.pixels,
+  })).sort((a, b) => a.page - b.page)
 }
-export const sameBounds = (a: Picture['box'], b: Picture['box']) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+export const sameBounds = (a: Picture['box'], b: Picture['box']) =>
+  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 export function sameImage(a: Picture, b: Picture): boolean {
-  return a.id === b.id && a.target === b.target && sameBounds(a.box, b.box) && a.asset.data === b.asset.data
+  return (
+    (a.angle ?? 0) === (b.angle ?? 0) &&
+    a.id === b.id &&
+    a.target === b.target &&
+    sameBounds(a.box, b.box) &&
+    a.asset.data === b.asset.data
+  )
 }
-export function insidePage(state: ImageReader, { target, box }: Picture): boolean {
+export function insidePage(state: ImageReader, item: Picture): boolean {
+  const { target, box } = item
   const space = state.slots.get(target)
-  return space !== undefined && box.width <= 1000000 && box.height <= 1000000 && box.x + box.width <= space.width && box.y + box.height <= space.height
+  return space !== undefined && box.width <= 1000000 && box.height <= 1000000 && withinCrop(item, space)
 }
