@@ -219,4 +219,28 @@ export const reviewedRuns: readonly ReviewedRun[] = [
       '74103d288aa6f1788cf3c2a53fc6338a98800a479fc4eebb8669cded60e5646f',
     ],
   },
+  {
+    id: 'PD-27',
+    file: 'packages/pdf/src/file/watermark.test.ts',
+    prior: '59c00c00e06328e0228914f7e042a57cef4008ba5dfda7a14d50d1e5fcea1136',
+    current: '42457e5cb4c042846c8aa821da198d58a5f931088172b2d8b65eb3eeffa60665',
+    first: '8dec06b1465fe82595f36aef5c97bdc43cbb6a71',
+    repeat: '45d3c0afbe79d9ce469df43429f3254b3635536b',
+    reports: [
+      '3fe6193b59274bc0182d426dd44f759e339fa6fe022572aa21c5ee2096b6e086',
+      'd0105e127fa84c865cce62d427f1020155bdffae163afa327ffa7239bfe7dff0',
+    ],
+  },
+  {
+    id: 'CMD-PDF-WATERMARK',
+    file: 'packages/pdf/src/file/watermark.test.ts',
+    prior: '59c00c00e06328e0228914f7e042a57cef4008ba5dfda7a14d50d1e5fcea1136',
+    current: '42457e5cb4c042846c8aa821da198d58a5f931088172b2d8b65eb3eeffa60665',
+    first: '8dec06b1465fe82595f36aef5c97bdc43cbb6a71',
+    repeat: '45d3c0afbe79d9ce469df43429f3254b3635536b',
+    reports: [
+      '325f25988bc7224d55c1da5f630e840f773b82280be7aa466ca8ee2ca0b4f147',
+      'a862bc39b7bf6a2a77c041c053e5c6e3a3236f2b5df01d426d7be9bdaa54f0b2',
+    ],
+  },
 ]

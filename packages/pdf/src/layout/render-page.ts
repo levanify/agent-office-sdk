@@ -1,3 +1,4 @@
+import { watermarkDrawing } from './watermarks.ts'
 import { labels, letterWidth } from '../model/page-furniture.ts'
 import { markHeight, type Marks } from '../model/markup.ts'
 import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
@@ -141,7 +142,8 @@ export function renderPage(
     return refuse('invalid', 'Choose a smaller region within the page or adjust the scale')
   const target = pageId(sheet.id),
     story = source.stories.get(target)
-  const { image, media } = pageImages(sheet.resources, resolve)
+  const media = new Map<string, Media>()
+  const { image } = pageImages(sheet.resources, resolve, media)
   const pictures = [...source.images.values()].filter((picture) => picture.target === target)
   const artwork =
     story !== undefined
@@ -179,6 +181,18 @@ export function renderPage(
       rows.push({ kind: 'glyphs', font: face.key, size: 9, colour: '#000000', text, glyphs })
     }
     layers.push({ kind: 'group', matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale], inside: rows })
+  }
+  for (const stamp of sheet.watermarks ?? []) {
+    const layer = watermarkDrawing(sheet, stamp, source, face)
+    if (isRefusal(layer)) return layer
+    for (const [key, value] of layer.media) media.set(key, value)
+    const group: Instruction = {
+      kind: 'group',
+      matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale],
+      inside: [layer.item],
+    }
+    if (stamp.layer === 'background') layers.unshift(group)
+    else layers.push(group)
   }
   const annotations: Instruction[] = []
   for (const { mark, glyphs } of source.marks?.values() ?? []) {

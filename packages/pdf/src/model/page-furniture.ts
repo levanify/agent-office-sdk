@@ -1,23 +1,25 @@
+import type { Stamps, StampUpdate } from './watermark.ts'
 import { Amount, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { dimensions, type PageSpace } from './page-space.ts'
 const id = z.string().regex(/^[1-9][0-9]{0,4} 0 R$/)
 const ids = z.array(id).min(1).max(1000).readonly()
-const pages = z.union([z.literal('all'), ids])
+export const PageSelection = z.union([z.literal('all'), ids])
 const text = z
   .string()
   .max(120)
   .regex(/^[ -~]*$/)
 const number = z.strictObject({ start: z.int().min(0).max(999990000), padding: z.int().min(1).max(9) })
-const command = z.strictObject({ pages, header: text, footer: text, number })
+const command = z.strictObject({ pages: PageSelection, header: text, footer: text, number })
 export const Furniture = command.readonly()
 export const FurnitureCommand = command.extend({ edit: z.literal('pageFurniture') })
 export const PageFurniture = command.extend({ revision: z.int().nonnegative() })
 export type PageFurniture = z.input<typeof PageFurniture>
 const reference = lastingText('PageReference', 10, /^[1-9][0-9]{0,4} 0 R$/)
 const label = lastingText('RunningLabel', 120, /^[ -~]*$/)
+export const FurniturePages = z.union([z.literal('all'), z.array(reference).min(1).max(1000).readonly()])
 export const Template = record({
-  pages: z.union([z.literal('all'), z.array(reference).min(1).max(1000).readonly()]),
+  pages: FurniturePages,
   header: label,
   footer: label,
   number: record({ start: z.pipe(number.shape.start, Amount), padding: z.pipe(number.shape.padding, Amount) }),
@@ -28,8 +30,9 @@ export type FurnitureUpdate = z.output<typeof FurnitureUpdate>
 export interface FurnitureState {
   readonly furniture?: {
     readonly template: Template | null
-    readonly check: (update: FurnitureUpdate) => Refusal | undefined
-    readonly apply: (update: FurnitureUpdate) => void
+    readonly watermarks: Stamps
+    readonly check: (update: FurnitureUpdate | StampUpdate) => Refusal | undefined
+    readonly apply: (update: FurnitureUpdate | StampUpdate) => void
   }
 }
 export function validateTemplate(input: z.output<typeof Furniture>, available: readonly string[]) {

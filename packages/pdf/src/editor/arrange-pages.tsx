@@ -21,6 +21,22 @@ const index = z.object({
         pdf: z.object({
           page: z.int().positive(),
           arrangement: z.object({
+            pictures: z.array(z.string().max(64)).max(128).readonly().optional(),
+            watermarks: z
+              .array(
+                z.object({
+                  all: z.boolean(),
+                  layer: z.enum(['background', 'foreground']),
+                  asset: z.union([
+                    z.object({ text: z.string().min(1).max(64) }),
+                    z.object({ image: z.string().max(64) }),
+                  ]),
+                  opacity: z.number().min(0.01).max(1),
+                }),
+              )
+              .max(2)
+              .readonly()
+              .optional(),
             running: z
               .object({
                 header: z.string(),
@@ -49,7 +65,7 @@ const index = z.object({
     .max(64),
 })
 export async function readPages({ host, revision }: Props) {
-  const pages: PageEntry[] = []
+  const pages: (PageEntry & { readonly pictures?: readonly string[] | undefined })[] = []
   let after: string | undefined
   do {
     const part = await host.ask(

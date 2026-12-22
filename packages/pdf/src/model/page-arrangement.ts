@@ -65,8 +65,10 @@ export const PagePatch = record({
 })
 export type PagePatch = z.output<typeof PagePatch>
 export type Transition = PageChange | PagePatch
+import type { VisibleStamp } from './watermark.ts'
 import type { Running } from './page-furniture.ts'
 export interface PageEntry {
+  readonly watermarks?: readonly VisibleStamp[] | undefined
   readonly running?: Running | undefined
   readonly id: string
   readonly page: number

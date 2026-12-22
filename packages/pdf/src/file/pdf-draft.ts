@@ -15,7 +15,9 @@ import type { Bookmark, SetBookmarks } from '../model/outline.ts'
 import type { Highlight, LineMark } from '../model/markup.ts'
 import type { PageFurniture } from '../model/page-furniture.ts'
 import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/page-arrangement.ts'
+import type { Watermark } from '../model/watermark.ts'
 export interface PdfDraft {
+  readonly watermark: (input: Watermark) => number | Refusal
   readonly pageFurniture: (input: PageFurniture) => number | Refusal
   readonly pageBoxes: (input: PageBoxes) => number | Refusal
   readonly rotatePages: (input: RotatePages) => number | Refusal
@@ -57,7 +59,7 @@ export interface PdfDraft {
 }
 export interface Edition extends Omit<
   PdfDraft,
-  'historyStep' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
+  'historyStep' | 'watermark' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
 > {
   readonly running?: boolean
   readonly advance: (value: number) => void

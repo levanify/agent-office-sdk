@@ -98,6 +98,19 @@ export const pdfReply = giving({
       'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
     ),
   arrangement: giving({
+    pictures: z.array(z.string().max(64)).max(128).readonly().optional(),
+    watermarks: z
+      .array(
+        giving({
+          all: z.boolean(),
+          layer: z.enum(['background', 'foreground']),
+          asset: z.union([giving({ text: z.string().min(1).max(64) }), giving({ image: z.string().max(64) })]),
+          opacity: z.number().min(0.01).max(1),
+        }),
+      )
+      .max(2)
+      .readonly()
+      .optional(),
     running: giving({
       header: z.string().max(240),
       footer: z.string().max(240),

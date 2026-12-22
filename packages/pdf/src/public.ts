@@ -37,6 +37,7 @@ import { updated, type Layer, type LayerUpdate } from './model/layers.ts'
 export type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
+export type { Watermark } from './model/watermark.ts'
 export type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 import { baseObjects, savePdf, writeObjects } from './file/save-pdf.ts'
@@ -73,6 +74,7 @@ export {
   replaceText,
   pageBoxes,
   pageFurniture,
+  watermark,
   rotatePages,
   deletePages,
   movePages,
@@ -101,13 +103,13 @@ export type { Highlight, LineMark, PdfMarkup } from './model/markup.ts'
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const opened = openRunning(bytes)
   if (isRefusal(opened)) return opened
-  const { file, template } = opened
+  const { file, markings } = opened
   const groups = readGroups(file)
   if (isRefusal(groups)) return groups
   const tree = pageTree(file.root, file.resolve, groups)
   if (isRefusal(tree)) return tree
   const { available } = tree
-  const pages = runningPages(tree.pages, template)
+  const pages = runningPages(tree.pages, markings)
   if (isRefusal(pages)) return pages
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
@@ -129,7 +131,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     isRefusal(data) ? data : undefined,
   )
   const raw = (role: Role, context: Context) =>
-    runningDraft(draft(file, pages, regions, groups, source, role, context, available), template)
+    runningDraft(draft(file, pages, regions, groups, source, role, context, available), markings)
   const reader: IndexedPdfReader = {
     pageIndex: (include) =>
       isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
@@ -223,13 +225,13 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   return {
     reader,
     bare: file.bytes,
-    template,
+    markings,
     raw,
     rearrange: (change: Transition) => {
       if (isRefusal(data)) return data
       const current = baseObjects(file, new Set(), pages, source)
       if (isRefusal(current)) return current
-      return runningOrder(arrange(file, pages, current.bodies, change), template)
+      return runningOrder(arrange(file, pages, current.bodies, change), markings)
     },
     source,
     rewritten,
@@ -265,7 +267,7 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     if (cached?.turn.value === turn.value) return cached.next
     const saved = turn.kind === 'insertion' ? current.inserted(turn.value) : current.rewritten(turn)
     if (saved === undefined) return undefined
-    const decorated = withRunning(saved, current.template)
+    const decorated = withRunning(saved, current.markings)
     if (isRefusal(decorated)) return undefined
     const next = open(decorated)
     if (isRefusal(next) || next.outline === undefined) return undefined

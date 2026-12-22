@@ -26,6 +26,7 @@ export function initialCommands() {
       'setTextStyle',
       'strike',
       'underline',
+      'watermark',
     ])
   )
     throw Error('Unexpected PDF commands ' + JSON.stringify(extra))
