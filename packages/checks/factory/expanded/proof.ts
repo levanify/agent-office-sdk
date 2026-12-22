@@ -58,6 +58,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/permission-history.test.ts',
     'packages/checks/src/factory/pdf-inventory.test.ts',
     'packages/checks/src/factory/edit-wording.test.ts',
+    'packages/checks/src/factory/command-refusals.test.ts',
     'packages/checks/src/factory/session-wording.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
