@@ -1,4 +1,3 @@
-import { visibility } from '../../model/line-visibility.ts'
 import { defineEdit, isRefusal, placeFrom, record, type Touch } from '@office/core'
 import { z } from 'zod'
 import { hereOf } from '../../changing/edit-parts.ts'
@@ -8,7 +7,7 @@ import { FilterAsk } from '@office/core'
 import { columnsFrom } from '../../calculator/filtering.ts'
 import { keepDrawings } from '../../changing/geometry.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
-import { keptSize, plainSize } from '../../changing/kept-size.ts'
+import { filterSize, keptSize, plainSize } from '../../changing/kept-size.ts'
 import { rowRuns, rowsIn } from '../../changing/new-keys.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { hiddenByFilters, judgedAgain } from '../../changing/released-rows.ts'
@@ -39,7 +38,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
   name: 'setFilter',
   version: 1,
   role: 'editor',
-  says: 'Show only the rows that fit, or take a filter away. Each table has its own filter, and the rest of a sheet has one',
+  says: 'Filter rows by value or displayed fill or font colour, or clear the filter. One per table and one for the rest of a sheet',
   input: z.strictObject({
     range: RangeAddress.describe('The name of a table, or a range with its headings, such as Deals!A1:D20'),
     columns: z
@@ -56,6 +55,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     filter: Filter.nullable(),
     hide: RowRuns,
     show: RowRuns,
+    independent: z.literal(true).optional(),
     replace: z.boolean().optional(),
   }),
   refuses: ['deleted', 'not_allowed', 'elsewhere', 'in_the_way'],
@@ -83,6 +83,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
       isFiltered = (row: number): boolean => sizeOf(row)?.filtered === true
     return {
       sheet: sheet.id,
+      independent: true as const,
       ...(table === undefined ? {} : { table: table.id }),
       area,
       filter,
@@ -90,9 +91,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
       show: rowRuns(
         sheet.rows,
         spansOf(
-          [...rows.filter((r) => !hidden(r) && sizeOf(r)?.hidden === true), ...freed.filter(isFiltered)].sort(
-            (a, b) => a - b,
-          ),
+          [...rows.filter((r) => !hidden(r) && isFiltered(r)), ...freed.filter(isFiltered)].sort((a, b) => a - b),
         ),
       ),
       ...(replace === true ? { replace } : {}),
@@ -104,8 +103,14 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
       ? missing('That range')
       : saysNo(whyNotFilter(here, table, replace === true))
   },
-  touches: (book, { sheet, table, area, hide, show }) => [
+  touches: (book, { sheet, table, area, hide, show, filter, independent }) => [
     { writes: placeFrom(`${sheet}/filter/${table ?? 'sheet'}`), what: 'content' },
+    ...(independent === true && filter?.columns.some((c) => c.fill !== undefined || c.font !== undefined) === true
+      ? [
+          { uses: placeOfArea(sheet, area), what: 'format' } as const,
+          { uses: placeOfArea(sheet, area), what: 'content' } as const,
+        ]
+      : []),
     { uses: placeOfArea(sheet, area), what: 'existence' },
     ...(table === undefined ? [] : [{ uses: placeOfTable(sheet, table), what: 'existence' } as const]),
     ...[...hide, ...show].map((run) => ({
@@ -114,14 +119,16 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     })),
     ...othersJudge(book, sheet, table, show),
   ],
-  apply: (book, { sheet: id, table, filter, hide, show }) =>
+  apply: (book, { sheet: id, table, filter, hide, show, independent }) =>
     undoable(book, (to) => {
       const sheet = to.sheet(id),
         sized =
           (hidden: boolean) =>
           (key: RowKey): readonly [RowKey, LineSize | undefined] => [
             key,
-            keptSize(visibility(sheet.rowSizes.get(key) ?? plainSize(), { filtered: hidden })),
+            independent === true
+              ? filterSize(sheet.rowSizes.get(key), hidden)
+              : keptSize({ ...(sheet.rowSizes.get(key) ?? plainSize()), hidden, filtered: hidden }),
           ]
       if (table === undefined) to.part(id, 'filter', filter)
       else

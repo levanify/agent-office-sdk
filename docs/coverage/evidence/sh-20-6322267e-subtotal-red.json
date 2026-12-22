@@ -1,0 +1,11 @@
+{
+  "id": "SH-20",
+  "kind": "red",
+  "build": "6322267e1d035da5da91e9b1f19343bb05aa41be",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/overlapping.xml ./packages/checks/src/engines/overlapping-masks.test.ts",
+  "fixture": "Two manually hidden rows, one rejected by a filter. Compare SUBTOTAL functions 9 and 109 and retain both reasons across XLSX.",
+  "expected": "-   7,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    12,\n-   7,\n+   12,\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/overlapping-masks.test.ts",
+  "title": "S13 S08 distinguishes manual and filtered rows in both subtotal modes and retains the overlap across XLSX [cap:SH-20] [cap:CMD-SPREADSHEET-SET-HIDDEN] [cap:CMD-SPREADSHEET-SET-FILTER]"
+}
