@@ -1,3 +1,4 @@
+import { PdfFiles } from './pdf-files.tsx'
 import { ArrangePages, offersArrangement } from './arrange-pages.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
@@ -130,6 +131,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   if (role !== 'editor' && role !== 'owner') return null
   const arrange = offersArrangement(host)
   const insert = host.canDo?.('insertPage')
+  const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
   if (
     !arrange &&
     !insert &&
@@ -144,9 +146,10 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('setTextBounds') &&
     !host.canDo?.('setPdfLink')
   )
-    return null
+    return files
   return (
     <>
+      {files}
       {arrange ? (
         <ArrangePages key={'arrange/' + place + revision} host={host} place={place} revision={revision} ready={ready} />
       ) : null}

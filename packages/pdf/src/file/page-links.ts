@@ -1,3 +1,4 @@
+import { jobFields } from './job-fields.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { LinkId, type PageLink } from '../model/links.ts'
 import { Anchor, SavedRegion, type RegionData, type PdfLink } from '../model/link-regions.ts'
@@ -20,6 +21,7 @@ function fit(value: Value | undefined) {
 export function pageLinks(pages: readonly Sheet[], file: ObjectFile): RegionData | Refusal {
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
+  let widgets: ReadonlyMap<string, string> | undefined
   const targets = new Set(pages.map(({ id }) => id))
   const entries = new Map<LinkId, SavedRegion>(),
     names = new Map<Anchor, SavedRegion['page']>()
@@ -46,6 +48,14 @@ export function pageLinks(pages: readonly Sheet[], file: ObjectFile): RegionData
       const object = file.resolve(ref)
       if (isRefusal(object)) return object
       const { fields } = object
+      if (fields.get('/Subtype') === '/Widget') {
+        if (!widgets) {
+          const found = jobFields(file, pages, catalog.fields.get('/AcroForm'))
+          if (isRefusal(found)) return found
+          widgets = found
+        }
+        if (widgets.has(ref)) continue
+      }
       if (
         object.stream !== undefined ||
         fields.size !== 5 ||

@@ -1,3 +1,4 @@
+import { combine, split, type FileInput } from './file/page-files.ts'
 import { arrange, arrangementOf } from './file/page-changes.ts'
 import { pageIndex } from './file/page-index.ts'
 import { arrangementDraft } from './file/arrangement-draft.ts'
@@ -59,8 +60,13 @@ export type { Navigation, Viewport } from './layout/navigation.ts'
 import type { PageRequest, Thumbnail } from './model/page-request.ts'
 export type { PageRequest, Thumbnail } from './model/page-request.ts'
 export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
+import { pdfOperations } from './file/operations.ts'
+export const pdf = Object.freeze({
+  ...pdfOperations,
+  combine: (files: readonly FileInput[]) => combine(openPdf, files),
+  split: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => split(openPdf, bytes, partitions),
+})
 export {
-  pdf,
   pdfEngine,
   pdfCommands,
   setTextBox,

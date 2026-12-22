@@ -63,7 +63,7 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   settle: () => undefined,
   putResults: () => undefined,
 })
-export const pdf = Object.freeze({
+export const pdfOperations = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
     imageRotation,

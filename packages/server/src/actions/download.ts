@@ -1,3 +1,5 @@
+import { pdfExport, validJob } from './pdf-exports.ts'
+import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
@@ -21,6 +23,8 @@ import { branchOf, nameOfCopy } from './which-draft.ts'
 type Input = z.output<typeof actions.download.input>
 interface Made {
   readonly notes?: readonly string[]
+  readonly sources?: PdfInputs['sources']
+  readonly output?: PdfFiles['output']
   readonly bytes: Uint8Array
   readonly type: string
   readonly name: string
@@ -60,6 +64,7 @@ const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }: NotCu
 })
 
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
+  if (input.pdfJob !== undefined) return pdfExport(work, about, input.pdfJob)
   const { row, type, draft: its, role = 'viewer' } = about,
     { place, format } = input,
     revision = input.revision ?? its?.revision ?? row.revision,
@@ -181,6 +186,11 @@ const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit
 export const download = (inspections = new Map<string, Inspection>()): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
+      if (input.pdfJob !== undefined && !validJob(input, input.pdfJob))
+        return refuse(
+          'invalid',
+          'Choose current PDF files, distinct output names and format pdf without other export options',
+        )
       const branch = await branchOf(work, input)
       if (isRefusal(branch)) return branch
       if (branch !== 'main' && (input.revision !== undefined || input.format === 'original'))
@@ -188,7 +198,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
           'invalid',
           'A draft has no older version here. Leave out the revision, and take another format than "original"',
         )
-      const opened = await (input.revision === undefined && input.format !== 'original'
+      const opened = await (input.pdfJob === undefined && input.revision === undefined && input.format !== 'original'
         ? asOfToday(work, input.id, branch, authorOf(call))
         : work.about(input.id))
       if (isRefusal(opened)) return opened
@@ -285,7 +295,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         bytes: Uint8Array,
         name: string,
         type: string,
-      ): Promise<{ readonly url: string; readonly expires: string }> => {
+      ): Promise<{ readonly url: string; readonly expires: string } | undefined> => {
         const id = freshId('e'),
           key = freshKey('ek'),
           path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
@@ -302,8 +312,10 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
           path,
           size: bytes.length,
           print: printOf(key),
+          sources: made.sources === undefined ? null : JSON.stringify(made.sources),
         })
-        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends?.ends_at.toISOString() ?? '' }
+        if (!ends) return undefined
+        return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends.ends_at.toISOString() }
       }
       const from = Number(input.after ?? 0),
         needsList =
@@ -320,7 +332,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
                 `${nameOfCopy(opened)}, numbers that are not current.csv`,
                 'text/csv; charset=utf-8',
               )
-            ).url,
+            )?.url,
           }
         : {}
       const instructions =
@@ -333,8 +345,10 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
               : []
       const notes = [...instructions, ...(made.notes ?? [])]
       const issued = await give(made.bytes, made.name, made.type)
+      if (!issued) return refuse('changed_since', 'Read the current files before exporting')
       const body = {
         status: 'ready',
+        ...(made.output === undefined ? {} : { pdfOutput: made.output }),
         ...issued,
         copy,
         revision,

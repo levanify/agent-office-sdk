@@ -1,3 +1,4 @@
+import type { PdfInputs, PdfFiles } from './pdf-files.ts'
 import type {
   ArtifactId,
   CameBack,
@@ -87,6 +88,7 @@ interface Task<Takes, Gives> {
   readonly gives: Gives
 }
 export interface Tasks {
+  readonly pdfFiles: Task<PdfInputs, PdfFiles>
   readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
   readonly save: Task<{ readonly of: Paper }, Uint8Array>
   readonly send: Task<
