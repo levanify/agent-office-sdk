@@ -12,6 +12,7 @@ const tasks: Readonly<Record<TaskName, true>> = {
   compare: true,
   links: true,
   cites: true,
+  cellHistory: true,
   whoWrote: true,
   entries: true,
   marks: true,

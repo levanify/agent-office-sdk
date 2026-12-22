@@ -14,6 +14,7 @@ import type {
 import type { FontBook, Cut, Pages, SeenPart } from '@office/draw'
 import type { Fault } from '@office/ooxml'
 import type { BoundEditor } from './bound-editor.ts'
+import type { CellWindow, CellPage } from './past-cell.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type {
@@ -99,6 +100,7 @@ export interface Tasks {
     readonly PlacedLink[]
   >
   readonly cites: Task<{ readonly of: Paper; readonly role: Role }, readonly string[]>
+  readonly cellHistory: Task<CellWindow, CellPage>
   readonly whoWrote: Task<
     {
       readonly of: Paper

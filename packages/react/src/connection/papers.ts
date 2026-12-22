@@ -1,3 +1,4 @@
+import { valuePages } from './value-pages.ts'
 import type { SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
@@ -92,6 +93,7 @@ const wordsOf = ({ shown, error, value, lastKnown }: CellShown): string =>
   String(shown ?? error ?? value ?? lastKnown ?? 'empty')
 export class Papers {
   readonly #wire: Wire
+  readonly values: ReturnType<typeof valuePages>
   readonly history: Shelf<readonly PastChange[]>
   readonly draft: Shelf<Draft>
   readonly comparison: Shelf<Comparison>
@@ -109,6 +111,7 @@ export class Papers {
       const [id = '', version, ...place] = key.split(' ')
       return this.#content(id, Number(version), place.join(' '))
     })
+    this.values = valuePages(wire, scope)
     this.history = scope.shelf((id) => this.#history(id))
     this.draft = scope.shelf((key) => {
       const [file = '', draft = ''] = key.split(' ')
@@ -132,6 +135,7 @@ export class Papers {
       this.outline,
       this.content,
       this.history,
+      this.values,
       this.draft,
       this.comparison,
       this.inDraft,

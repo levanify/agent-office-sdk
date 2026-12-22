@@ -7,6 +7,7 @@ import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import { pastCell } from './past-cell.ts'
 import { whoWrote } from './who-wrote.ts'
 import { slideImages } from './slide-images.ts'
 import type { SearchEntry } from './served-type.ts'
@@ -88,6 +89,7 @@ export class Workbench {
       this.#opened(of)
         .cites(role)
         .flatMap((c) => (c.shownAt === undefined ? [] : [c.file])),
+    cellHistory: (window) => pastCell(this.#type(window.of.type), window),
     whoWrote: ({ of, newestFirst, ...rest }) =>
       whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst),
     calculate: ({ of, unsettled, settle }) => {

@@ -81,7 +81,7 @@ export const fetch = reads({
       .max(2_000)
       .optional()
       .describe(
-        'Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full',
+        'Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full. For spreadsheet history, name one cell at revision to follow its values and authors after since through sorts and moves. Keep following next even on empty pages',
       ),
     places: z
       .array(z.string().max(2_000))
@@ -186,6 +186,9 @@ export const fetch = reads({
         giving({
           id,
           revision: z.int(),
+          cellChange: giving({ place: z.string(), before: cell.optional(), after: cell })
+            .optional()
+            .describe('Historical cell address, previous and resulting values for this change'),
           by: z.string(),
           at: z.string(),
           says: z.string().optional(),

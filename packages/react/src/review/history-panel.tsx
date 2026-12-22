@@ -9,6 +9,7 @@ import { useWork } from '../hooks/use-work.ts'
 import { Compare } from './compare.tsx'
 import { canTakeBack, decisionsIn, grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
 
+import { ValueHistory } from './value-history.tsx'
 import { WorkbookVersion } from './workbook-version.tsx'
 interface Restore {
   readonly to: number
@@ -36,6 +37,7 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
     [open, setOpen] = useState<string | undefined>(undefined),
     [back, setBack] = useState<Restore | undefined>(undefined)
   const [preview, setPreview] = useState<Restore | undefined>(undefined)
+  const [values, setValues] = useState(false)
   const mayPreview = workbook && mayChange
   const show = (to: number): void => {
     work.clear()
@@ -48,6 +50,18 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
       setBack({ to, seen: seen ?? revisionOf(id) ?? revision })
     })
   }
+  if (values && mayPreview)
+    return (
+      <ValueHistory
+        key={id + ' ' + revision}
+        id={id}
+        revision={revision}
+        onClose={onClose}
+        onBack={() => {
+          setValues(false)
+        }}
+      />
+    )
   if (preview !== undefined && mayPreview)
     return (
       <WorkbookVersion
@@ -137,6 +151,17 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
   return (
     <Panel title="History" onClose={onClose}>
       <Wrong failure={work.failure} />
+      {mayPreview ? (
+        <div className="ao-panel-part">
+          <Press
+            says="Cell history"
+            look="plain"
+            onPress={() => {
+              setValues(true)
+            }}
+          />
+        </div>
+      ) : null}
       <Loads from={source} says="Getting the history">
         {(changes) => {
           const groups = grouped(changes),

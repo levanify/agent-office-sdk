@@ -13,6 +13,7 @@ import { authorOf } from './edit.ts'
 import { editListing, operationsOf } from './edit-listing.ts'
 import { readFolder } from './folder-reading.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { authorHistory } from './author-history.ts'
 import { history } from './past.ts'
 import { branchOf } from './which-draft.ts'
 import { comparison, now, picture, readingOf, view, type Input, type Found } from './file-reading.ts'
@@ -87,8 +88,13 @@ async function found(
         ? listed
         : here({ ...listed, capabilities: { ...about.type.capabilities, endings: about.type.endings } })
     }
-    case 'history':
-      return here(needs(role, 'editor') ?? (await history(work, about, input)))
+    case 'history': {
+      const denied = needs(role, 'editor')
+      if (denied) return denied
+      return input.place === undefined
+        ? here(await history(work, about, input))
+        : authorHistory(work, about, input, input.place)
+    }
     case 'comparison':
       return comparison(work, about, input)
     case 'dependents':
@@ -249,6 +255,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       )
         return refuse('invalid', 'Choose a spreadsheet for cell search')
       if (
+        (input.what === 'history' && input.place !== undefined) ||
         input.what === 'trace' ||
         input.what === 'capabilities' ||
         input.what === 'object' ||
@@ -264,6 +271,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           branch,
           input.revision ?? now(about),
           input.place,
+          input.since,
           input.only,
           input.find,
           input.split,
