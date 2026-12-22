@@ -1,3 +1,5 @@
+import { buildsOn } from '../model/builds.ts'
+import { BuildPlayer } from './build-player.tsx'
 import { timingOf } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
@@ -27,6 +29,8 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       ),
     ),
     number = usePart(view.followers, 'state', () => view.deck.slides.findIndex((s) => s.id === slide) + 1)
+  const currentSlide = view.deck.slides[number - 1]
+  const builds = currentSlide === undefined ? undefined : buildsOn(view.deck.tree(currentSlide.path))
   const leave = (): void => {
     view.showSlide(slide)
     view.present(undefined)
@@ -153,8 +157,14 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
         <p>End of the slides. Click to leave</p>
       ) : black ? null : (
         <div key={slide} ref={enter} style={{ position: 'absolute', inset: 0 }}>
-          <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
-          <PlaybackLinks view={view} slide={slide} follow={follow} />
+          {builds !== undefined && builds.length > 0 ? (
+            <BuildPlayer key={JSON.stringify(builds)} view={view} slide={slide} builds={builds} follow={follow} />
+          ) : (
+            <>
+              <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
+              <PlaybackLinks view={view} slide={slide} follow={follow} />
+            </>
+          )}
         </div>
       )}
     </div>

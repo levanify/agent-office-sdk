@@ -3,8 +3,9 @@ import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
 import { navigationFor, type Navigation } from '../model/navigation.ts'
-import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
+import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
+import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -45,6 +46,8 @@ export interface TextEntry {
     readonly rendition: Rendition
     readonly effects: PictureAppearance
   }
+  readonly builds?: readonly BuildTiming[]
+  readonly motion?: Motion
   readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
@@ -148,8 +151,13 @@ export function contentOf(
   original = false,
 ): Content | Refusal<'invalid'> {
   if (place === undefined) return { text: deck.slides.flatMap((slide) => slideText(deck, slide, role, original)) }
-  const at = found(deck, place)
+  const direct = found(deck, place)
+  const seek = isRefusal(direct) && !original ? /^(.+)\/at (\d{1,12}) ms$/i.exec(place) : undefined
+  const at = seek?.[1] === undefined ? direct : found(deck, seek[1])
   if (isRefusal(at)) return at
+  const atMs = seek?.[2] === undefined ? undefined : Number(seek[2])
+  if (atMs !== undefined && (at.shape === undefined || at.cell !== undefined || at.mark !== undefined))
+    return isRefusal(direct) ? direct : refuse('invalid', 'Choose a shape to inspect')
   const { slide, shape, cell, notes } = at
   if (notes === true) return { text: ofNotes(deck, slide, role) }
   if (shape === undefined) return { text: slideText(deck, slide, role, original) }
@@ -178,7 +186,13 @@ export function contentOf(
           .filter((s) => s.groups.includes(shape.element))
           .flatMap((s) => ofShape(deck, slide, s, original))
       : []
-  const text = [shapeEntry(deck, slide, shape, original, address, true), ...inside]
+  const text = [
+    {
+      ...shapeEntry(deck, slide, shape, original, address, true),
+      ...(original ? {} : buildInfo(deck.tree(slide.path), shape.id, shape.groups, atMs)),
+    },
+    ...inside,
+  ]
   return shape.kind === 'table'
     ? { text, cells: tableRows(shape).map((row) => row.map(typed)), range: address }
     : { text }

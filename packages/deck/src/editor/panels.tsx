@@ -3,6 +3,7 @@ import { ThemePanel } from './theme-panel.tsx'
 import { TableStylePanel } from './table-style-panel.tsx'
 import { TableGridPanel } from './table-grid-panel.tsx'
 import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
+import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
@@ -43,6 +44,7 @@ function Format({ view }: Open): ReactNode {
         <DesignPanel view={view} />
         <InsertModelView view={view} />
         <SlidePanel view={view} />
+        <BuildPanel view={view} />
       </>
     )
   if (shapes.length > 1)
@@ -63,6 +65,7 @@ function Format({ view }: Open): ReactNode {
       {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
       {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
       {first.kind === 'picture' ? <PictureEffectsPanel view={view} /> : null}
+      <BuildPanel key={'build-' + first.id} view={view} />
       <NavigationPanel view={view} />
       <ShapePanel key={'shape/' + first.id} view={view} />
     </>

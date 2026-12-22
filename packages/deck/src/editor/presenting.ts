@@ -1,4 +1,5 @@
 import { skippedSlide } from '../model/slide-visibility.ts'
+import type { BuildPlayback } from './build-playback.ts'
 import { PagePainter } from '@office/draw'
 import { takeKeys, Lifetime, surfaceOf, watchSize } from '@office/draw/editor'
 import type { DeckView } from './deck-view.ts'
@@ -11,7 +12,7 @@ export function nextShown(view: DeckView, from: string, by: number): string | un
   return Number.isFinite(by) ? shown[Math.abs(by) - 1]?.id : shown.at(-1)?.id
 }
 export const presentedOn =
-  (view: DeckView, slide: string) =>
+  (view: DeckView, slide: string, clock?: BuildPlayback) =>
   (canvas: HTMLCanvasElement): (() => void) => {
     const lifetime = new Lifetime(),
       painter = new PagePainter<Path2D, CanvasImageSource>(
@@ -27,7 +28,7 @@ export const presentedOn =
         page = entry === undefined ? undefined : shown.page(entry)
       if (surface === undefined) return
       const { context, width, height } = surface,
-        key = [page, pictures.epoch, width, height],
+        key = [page, pictures.epoch, width, height, clock?.at],
         { size } = deck,
         scale = Math.min(width / size.width, height / size.height)
       if (key.length === last.length && key.every((x, i) => x === last[i])) return
@@ -43,11 +44,12 @@ export const presentedOn =
       context.clip()
       context.fillStyle = '#ffffff'
       context.fillRect(0, 0, size.width, size.height)
-      painter.draw(context, page.instructions)
+      painter.draw(context, clock?.frame(page).instructions ?? page.instructions)
       context.restore()
     }
     lifetime.until(watchSize(canvas, paint))
     lifetime.follow((go) => view.followers.follow('frame', go), paint)
+    if (clock !== undefined) lifetime.follow((go) => clock.followers.follow('frame', go), paint)
     paint()
     return lifetime.close
   }

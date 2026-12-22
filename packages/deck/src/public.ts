@@ -1,4 +1,5 @@
 import { setModelView } from './edits/shapes/set-model-view.ts'
+import { setBuilds } from './edits/slides/set-builds.ts'
 import { setNavigation } from './edits/shapes/set-navigation.ts'
 import { addMekko } from './edits/shapes/add-mekko.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
@@ -122,6 +123,7 @@ const registered = [
   setTableCells,
   setTableLayout,
   replaceText,
+  setBuilds,
   setNavigation,
   setHyperlink,
   setParagraphStyle,

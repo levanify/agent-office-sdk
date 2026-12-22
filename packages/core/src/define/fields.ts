@@ -5,6 +5,7 @@ import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
+import { buildFields } from './build-fields.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
@@ -155,6 +156,7 @@ export const contentEntries = z
       ...shapeInspection,
       hyperlinks,
       navigation,
+      ...buildFields,
     }),
   )
   .optional()

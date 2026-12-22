@@ -1,3 +1,4 @@
+import type { BuildPlayback } from './build-playback.ts'
 import { navigationFor, type Navigation, type NavigationAction } from '../model/navigation.ts'
 import { everyShape } from '../model/shape-tree.ts'
 import { useId, type ReactNode } from 'react'
@@ -131,12 +132,15 @@ export function PlaybackLinks({
   view,
   slide,
   follow,
+  clock,
 }: {
   readonly view: DeckView
   readonly slide: string
+  readonly clock?: BuildPlayback
   readonly follow: Follow
 }): ReactNode {
   const prefix = useId()
+  const time = usePart(clock?.followers ?? view.followers, 'frame', () => clock?.at ?? 0)
   const page = usePart(view.followers, 'frame', () => {
     const entry = view.deck.slides.find((s) => s.id === slide)
     return entry === undefined ? undefined : view.shown.page(entry)
@@ -159,11 +163,22 @@ export function PlaybackLinks({
       return [id, found] as const
     }),
   )
+  const placements = clock?.frame(page, time).placements
   const links = [
     ...page.drawn.behind.flatMap((shape, i) => hitAreas(shape, prefix + '-background-' + i, run)),
-    ...page.drawn.shapes.flatMap((shape, i) =>
-      hitAreas(shape, prefix + '-' + i, run, shape.id === undefined ? undefined : actions.get(shape.id)),
-    ),
+    ...page.drawn.shapes.flatMap((shape, i): ReactNode[] => {
+      const transform = shape.id === undefined ? undefined : placements?.get(shape.id)
+      if (transform?.opacity === 0) return []
+      const key = prefix + '-' + i,
+        areas = hitAreas(shape, key, run, shape.id === undefined ? undefined : actions.get(shape.id))
+      return transform === undefined || areas.length === 0
+        ? areas
+        : [
+            <g key={key} transform={`matrix(${transform.matrix.join(' ')})`}>
+              {areas}
+            </g>,
+          ]
+    }),
   ]
   return links.length === 0 ? null : (
     <svg

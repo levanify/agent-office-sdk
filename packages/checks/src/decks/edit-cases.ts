@@ -1,3 +1,4 @@
+import { playbackCases } from './playback-cases.ts'
 export interface EditCase {
   readonly edit: string
   readonly proves: string
@@ -294,23 +295,7 @@ export const everyEdit: readonly EditCase[] = [
       { find: 'GREW', replacement: '', matchCase: false },
     ],
   },
-  {
-    edit: 'setNavigation',
-    proves: 'D07',
-    inputs: [
-      { at: title, trigger: 'click', action: { slide: 'Slide 2' } },
-      { at: title, trigger: 'hover', action: { sequence: ['Slide 3', 'Slide 2'] } },
-      { at: title, trigger: 'click', action: { return: true } },
-    ],
-  },
-  {
-    edit: 'setHyperlink',
-    proves: 'D07',
-    inputs: [
-      { at: title, to: 'Slide 3', part: { find: 'grew' } },
-      { at: title, to: 'https://example.com/?a=1&b=2', whole: true },
-    ],
-  },
+  ...playbackCases(title),
   { edit: 'moveParagraphs', proves: 'D07', inputs: [{ at: words, paragraphs: [2], to: 1 }] },
   {
     edit: 'applyProofing',

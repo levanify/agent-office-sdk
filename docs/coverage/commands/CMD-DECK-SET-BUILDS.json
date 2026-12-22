@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-BUILDS",
+  "operation": "deck.edit.setBuilds",
+  "family": "Command",
+  "purpose": "Set ordered slide builds. Fade in, pulse or fade out. [] clears. Inspect a shape at a time with /at 250 ms",
+  "inputs": "editor v1 {\"slide\":\"Slide 1\",\"builds\":[{\"at\":\"Slide 1/Title 1\",\"phase\":\"entrance\",\"durationMs\":500}]} under schema b8a1fb15726efa17940aaca82f8cff7970cffba0a1de32cda49876a313dce46f",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setBuilds on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-39"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}
