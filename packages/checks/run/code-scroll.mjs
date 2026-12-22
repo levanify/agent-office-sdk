@@ -50,12 +50,12 @@ try {
   trace.chrome = page.context().browser().version()
   trace.viewport = page.viewportSize()
   const hand = new Hand(page)
-  const { samples, edits } = codeWorkload()
+  const { samples: paragraphs, edits } = codeWorkload()
   await hand.other(edits)
   await hand.settled()
   const valid = async () => {
     const lines = await hand.texts()
-    return samples.every(({ source }, index) => lines[index]?.replaceAll('\v', '\n') === source)
+    return paragraphs.every(({ source }, index) => lines[index]?.replaceAll('\v', '\n') === source)
   }
   if (!(await valid())) throw Error('Code sample content changed')
   const scroll = page.locator('.ao-doc-scroll')
