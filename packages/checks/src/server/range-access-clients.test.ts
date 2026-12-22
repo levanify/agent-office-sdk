@@ -62,7 +62,9 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     }
     check('write the allowed cell', 'done', await write('Sheet1!B1'))
     check('refuse at the intersection', 'not_allowed', await write('Sheet1!C1'))
-    await boss.edit(id, [{ edit: 'protectSheet', sheet: 'Sheet1', on: true, editable: 'Sheet1!D1' }])
+    const unlock = { edit: 'protectSheet', sheet: 'Sheet1', on: true, editable: 'Sheet1!D1' }
+    expect(await boss.tryEdit(id, [unlock])).toHaveProperty('refused', 'not_allowed')
+    await mia.edit(id, [unlock])
     check('sheet lock still applies', [null, 'denied', 'denied', 'allowed'], await inspect(writer, 'object'))
     check('refuse after locking the cell', 'not_allowed', await write('Sheet1!B1'))
     process.stdout.write('RANGE_ACCESS_RESULTS ' + JSON.stringify(rows) + '\n')
@@ -71,10 +73,10 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     await files.close()
   }
 }
-it('P10 S18 inspects effective cell access with the installed SDK [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]', async () => {
+it('P10 S18 checks installed SDK cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]', async () => {
   expect(await withInstalledClient(async (connect) => exercise('sdk', () => connect))).toHaveLength(9)
 }, 120000)
-it('P10 S18 inspects effective cell access and verifies writes through HTTP and MCP [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]', async () => {
+it('P10 S18 checks HTTP and MCP cell access before and after an authorized unlock [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY] [cap:ACTION-FETCH]', async () => {
   const http = await exercise(
     'http',
     (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
