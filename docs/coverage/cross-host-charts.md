@@ -10,3 +10,9 @@ Run each scenario independently in a spreadsheet, document and deck through the 
 | setChartData | Give a linked category ID range shorter than the linked label and value ranges. Refuse different_lengths before changing data or history. Accept a matching range and verify the saved values. |
 
 The synthetic host supplies exactly two permitted rows. A failed attempt cannot change the original view. Do not count these local checks as customer installation, HTTP, MCP or native Office application tests.
+
+## SH-55 and SL-32 • Change numeric columns to scatter points and back
+
+Allow the author to use numeric category labels as X values in the chart editor. The inverse choice uses shared X values as category labels. Do not offer this shortcut for text categories, incompatible X values between series or bubbles with a size field. Keep the command's existing identity and data-loss checks for unsupported conversions.
+
+For a kind-only setSeries edit, keep the original series numbers, categories as X coordinates, Y values, point keys, individual colors and custom labels. Check two series, with a distinctive mark in just the second one. Write, reopen, inspect and undo the converted chart in a spreadsheet and a deck. Keep the shared document behavior covered. Check the chart panel against the same numeric source in both editors and verify the stored Office chart after each direction.
