@@ -1,7 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import { withHeads, type LineWithHeads } from '@office/draw'
 import { scene, type BoardReader, type FrameId } from '../model/frame.ts'
-import type { Connector } from '../model/connector.ts'
+import { edgeId, type Connector } from '../model/connector.ts'
 
 interface Point {
   readonly x: number
@@ -126,15 +126,21 @@ function route(edge: Connector, source: Box, target: Box, obstacles: readonly Bo
   return { id: edge.id, semantic: link, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
 }
 
-export function routes(state: BoardReader | undefined): readonly Route[] | Refusal {
-  if (state === undefined) return refuse('deleted', 'Open the board before routing')
-  const frames = scene(state)
+export function connectorAt(state: BoardReader, id: string) {
+  const parsed = edgeId.safeParse(id)
+  return parsed.success ? state.edges.get(parsed.data) : undefined
+}
+
+export function routeEach(edges: Iterable<Connector>, frames: ReturnType<typeof scene>) {
   const boxes = new Map(frames.map((frame) => [frame.id, frame]))
-  const result: Route[] = []
-  for (const edge of state.edges.values()) {
+  const result: { readonly edge: Connector; readonly path: Route | Refusal }[] = []
+  for (const edge of edges) {
     const source = boxes.get(edge.from.id),
       target = boxes.get(edge.to.id)
-    if (source === undefined || target === undefined) return refuse('deleted', 'Choose existing endpoints')
+    if (source === undefined || target === undefined) {
+      result.push({ edge, path: refuse('deleted', 'Choose existing endpoints') })
+      continue
+    }
     const containers = new Set<FrameId>()
     for (const endpoint of [source, target]) {
       let parent = endpoint.parent
@@ -144,9 +150,17 @@ export function routes(state: BoardReader | undefined): readonly Route[] | Refus
       }
     }
     const obstacles = containers.size === 0 ? frames : frames.filter((frame) => !containers.has(frame.id))
-    const routed = route(edge, source, target, obstacles)
-    if ('refused' in routed) return routed
-    result.push(routed)
+    result.push({ edge, path: route(edge, source, target, obstacles) })
+  }
+  return result
+}
+
+export function routes(state: BoardReader | undefined): readonly Route[] | Refusal {
+  if (state === undefined) return refuse('deleted', 'Open the board before routing')
+  const result: Route[] = []
+  for (const { path } of routeEach(state.edges.values(), scene(state))) {
+    if ('refused' in path) return path
+    result.push(path)
   }
   return result
 }

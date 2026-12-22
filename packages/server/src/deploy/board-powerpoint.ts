@@ -133,6 +133,10 @@ export async function powerPoint(
         })
       }
     }
+    if (Array.from(board.edges.values()).some((edge) => names.has(edge.from.id) && names.has(edge.to.id))) {
+      if (notExact.length >= 200) return smaller()
+      notExact.push(slide + ' · Board connectors are omitted from this frame export.')
+    }
     const refused = apply(edits)
     if (refused !== undefined) return refused
     images.clear()

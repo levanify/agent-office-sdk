@@ -19,3 +19,39 @@ export const ink = giving({
 })
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
+export const frameAppearance = giving({
+  hidden: z
+    .boolean()
+    .optional()
+    .describe('Hide this frame and its descendants during presentation only. The editor still shows them.'),
+  style: giving({
+    preset: z.enum(['rect', 'diamond', 'note']),
+    fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    size: z.number().positive().max(1000),
+    degrees: z.number().min(-360).max(360).optional(),
+    bold: z.boolean(),
+    italic: z.boolean(),
+  })
+    .optional()
+    .describe('Face style and local clockwise rotation about the frame center'),
+  local: giving({ x: z.number(), y: z.number() })
+    .optional()
+    .describe('Origin relative to the parent, or the world origin of a root frame'),
+  paint: giving({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() })
+    .nullable()
+    .optional()
+    .describe('Visible world bounds after ancestor clipping, or null when fully clipped'),
+})
+const port = giving({ id: z.string(), side: z.enum(['left', 'right', 'top', 'bottom']) })
+const point = giving({ x: z.number(), y: z.number() })
+export const edge = giving({
+  from: port,
+  to: port,
+  route: giving({ points: z.array(point).min(2).max(6), label: point }).optional(),
+  unavailable: z.string().optional(),
+})
+  .optional()
+  .describe(
+    'Connector ports. Read the connector ID directly for the current world route and label center, or the reason no path exists.',
+  )

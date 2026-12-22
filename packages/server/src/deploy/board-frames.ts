@@ -1,6 +1,9 @@
 import {
   basicFrameEngine,
   copyBoard,
+  connectorAt,
+  routeEach,
+  type Connector,
   presentationFrameEngine,
   frameEngineFor,
   frameInWorld,
@@ -60,17 +63,38 @@ function objectOf({
     },
   }
 }
-function objects(board: BoardReader, place?: string) {
-  if (place === undefined) return scene(board).map(objectOf)
-  const frame = frameInWorld(board, place)
-  return frame === undefined ? [] : [objectOf(frame)]
+function connector({ id, label, from, to }: Connector) {
+  return { id, place: placeFrom(id), kind: 'connector', text: label, edge: { from: { ...from }, to: { ...to } } }
 }
-type FrameObject = ReturnType<typeof objects>[number]
-function content(board: BoardReader, item: FrameObject) {
+type FrameObject = ReturnType<typeof objectOf>
+type Item = FrameObject | ReturnType<typeof connector>
+function at(board: BoardReader, place: string): Item | undefined {
+  const edge = connectorAt(board, place)
+  if (edge !== undefined) return connector(edge)
+  const frame = frameInWorld(board, place)
+  return frame === undefined ? undefined : objectOf(frame)
+}
+function objects(board: BoardReader, place?: string): Item[] {
+  if (place === undefined) return [...scene(board).map(objectOf), ...Array.from(board.edges.values(), connector)]
+  const found = at(board, place)
+  return found === undefined ? [] : [found]
+}
+function content(board: BoardReader, item: Item) {
+  if ('edge' in item) return [item.text, item.edge]
   const art = board.frames.get(item.id)?.artwork
   return art === undefined ? [item.text, item.frame] : [item.text, item.frame, printOfContent(art)]
 }
-function withSamples(board: BoardReader, item: FrameObject) {
+function inspect(board: BoardReader, item: Item) {
+  if ('edge' in item) {
+    const edge = connectorAt(board, item.id)
+    if (!edge) return item
+    const path = routeEach([edge], scene(board))[0]?.path
+    if (!path) return item
+    const detail = isRefusal(path)
+      ? { unavailable: path.message }
+      : { route: { points: path.points.map(({ x, y }) => ({ x, y })), label: { x: path.label.x, y: path.label.y } } }
+    return { ...item, edge: { ...item.edge, ...detail } }
+  }
   const art = board.frames.get(item.id)?.artwork
   if (!item.frame.ink || art?.kind !== 'ink') return item
   return {
@@ -94,9 +118,9 @@ function frameSnapshot(state: BoardReader, title = state.title) {
   })
 }
 function indexed(board: BoardReader) {
-  return new Map<string, FrameObject>(objects(board).map((item) => [item.id, item]))
+  return new Map<string, Item>(objects(board).map((item) => [item.id, item]))
 }
-function inView(board: BoardReader, view: Viewport): FrameObject[] | Refusal {
+function inView(board: BoardReader, view: Viewport): Item[] | Refusal {
   const frames = scene(board)
   const index = spatialIndex(
     frames.flatMap(({ id, paint }) =>
@@ -115,7 +139,25 @@ function inView(board: BoardReader, view: Viewport): FrameObject[] | Refusal {
   )
   if (isRefusal(index)) return index
   const visible = new Set(index.visible(view).map((item) => item.id))
-  return frames.filter((frame) => visible.has(frame.id)).map(objectOf)
+  const items: Item[] = frames.filter((frame) => visible.has(frame.id)).map(objectOf)
+  const { left, right, top, bottom } = view.region
+  for (const { edge, path } of routeEach(board.edges.values(), frames)) {
+    if (isRefusal(path)) continue
+    if (
+      path.points.some((p, i) => {
+        const q = path.points[i + 1]
+        return (
+          q !== undefined &&
+          Math.min(p.x, q.x) <= right &&
+          Math.max(p.x, q.x) >= left &&
+          Math.min(p.y, q.y) <= bottom &&
+          Math.max(p.y, q.y) >= top
+        )
+      })
+    )
+      items.push(connector(edge))
+  }
+  return items
 }
 
 function viewportNote(): string {
@@ -138,7 +180,7 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
   const selected = view === undefined ? objects(board, ask.place) : inView(board, view)
   if (isRefusal(selected)) return selected
   if (view === undefined && ask.place !== undefined && selected.length === 0)
-    return refuse('deleted', 'Choose a frame ID from the outline')
+    return refuse('deleted', 'Choose a frame or connector ID from the outline')
   const from = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(from) || from < 0 || from > selected.length)
     return refuse('invalid', 'Use the previous page continuation')
@@ -161,17 +203,17 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
           viewportNote(),
         ...(board.template === undefined ? [] : ['board.template:' + JSON.stringify(board.template)]),
       ],
-      outline: page.map(({ id, place, text, frame: { parent } }) => ({
-        id,
-        place,
-        title: text,
-        ...(parent === null ? {} : { parent }),
+      outline: page.map((item) => ({
+        id: item.id,
+        place: item.place,
+        title: item.text,
+        ...('frame' in item && item.frame.parent !== null ? { parent: item.frame.parent } : {}),
       })),
     }
   if (ask.what === 'object')
     return {
       ...more,
-      objects: ask.place !== undefined && view === undefined ? page.map((item) => withSamples(board, item)) : page,
+      objects: ask.place !== undefined && view === undefined ? page.map((item) => inspect(board, item)) : page,
     }
   return { ...more, text: page.map(({ id, place, text }) => ({ id, place, text })) }
 }
@@ -195,6 +237,7 @@ function differences(before: BoardReader, after: BoardReader) {
   })
 }
 function address(board: BoardReader, key: string) {
+  if (connectorAt(board, key)) return placeFrom(key)
   return board.anchorFor(key) === undefined || key.includes('/') ? undefined : placeFrom(key)
 }
 function root(place: Place) {
@@ -216,8 +259,8 @@ export function boardFrames({
     placeOf: address,
     shownAt: (board, place) => address(board, root(place)),
     marks: (board) => (place) => {
-      const current = frameInWorld(board, root(place))
-      return current === undefined ? undefined : printOfContent(content(board, objectOf(current)))
+      const current = at(board, root(place))
+      return current === undefined ? undefined : printOfContent(content(board, current))
     },
     searchEntries: (board) => [
       ...(board.template === undefined
@@ -231,6 +274,13 @@ export function boardFrames({
               role: 'viewer' as const,
             },
           ]),
+      ...Array.from(board.edges.values(), ({ id, label }) => ({
+        place: id,
+        shownAt: id,
+        title: '',
+        text: label,
+        role: 'viewer' as const,
+      })),
       ...Array.from(board.frames.values(), ({ id, label }) => ({
         place: id,
         shownAt: id,
