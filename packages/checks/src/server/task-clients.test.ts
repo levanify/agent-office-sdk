@@ -4,8 +4,8 @@ import { z } from 'zod'
 import { openFiles } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
-import { overMcp } from './over-mcp.ts'
-import { agentOf, company, good, idIn, type Caller } from './test-office.ts'
+import { askMcp, overMcp } from './over-mcp.ts'
+import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
 const checkbox = z.object({ properties: z.object({ checked: z.object({ type: z.literal('boolean') }) }) })
@@ -15,7 +15,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const { boss, origin } = files
     const agent = await agentOf(boss)
     const client = connect(agent, origin)
-    const id = idIn(await boss.do('create', { type: 'document', title: 'Tasks' }))
+    const id = idIn(await boss.do('create', { type: 'document', title: 'Tasks', in: files.acme.shared }))
     const rows: {
       readonly surface: string
       readonly operation: string
@@ -112,7 +112,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     await inspect('move family', 1, 3)
     good(await client.act('undo', { of: [moved.change], changeId: agent.changeId() }))
     await inspect('undo move', 0, 4)
-    const reader = await agentOf(boss, true),
+    if (surface === 'mcp') {
+      const restricted = await agentOf(boss, true)
+      const reply = await askMcp(origin, restricted.key, 'tools/list')
+      const list = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) }).parse(reply.json)
+      expect(list.result.tools.map((t) => t.name)).not.toContain('edit')
+    }
+    const reader = await agentOf(await joins(files.office, files.acme, 'viewer', 'viewer')),
       viewer = connect(reader, origin)
     const locked = await viewer.act('edit', command((await read(second.id, viewer)).reply, reader, false))
     if (!isRefusal(locked)) throw Error('Viewer changed a task')
