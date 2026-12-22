@@ -132,6 +132,8 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
     )
       throw Error(run.id + ' requires all initial failures and reviewed repetitions')
     if (build === run.first) return { digest: run.prior }
+    if (report === run.added) return { digest: current }
+    if (report === run.setup) return { digest: current, setup: { build: run.first, digest: run.prior } }
     return { digest: current, repeatOf: run.first, correctedFixture: run.correction === report }
   }
   if (

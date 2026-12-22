@@ -6,6 +6,8 @@ interface ReviewedRun {
   readonly first: string
   readonly repeat: string
   readonly correction?: string
+  readonly added?: string
+  readonly setup?: string
   readonly reports: readonly string[]
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
@@ -38,5 +40,74 @@ export const reviewedRuns: readonly ReviewedRun[] = [
       '39be7f2b711159656add308d5d20f591ad0961408daac95a05dda8f2dbaff973',
       '1772d28aa865245b3835cc4cfa3f48cf6ca83ec4b6d66abdbd41e5661001c9b8',
     ],
+  },
+
+  {
+    id: 'SH-71',
+    file: 'packages/checks/src/server/range-policy-draft.test.ts',
+    prior: '672ccb3d662da3cad325ba9129b7aaccbdf045f392b73689d67e8c62dbcda479',
+    current: '3db0723fd2099cf738b4ee3d481a3de4a418fe3bf2d8e58e39f544da002417df',
+    first: '83b691f8dd47277c249c4312872f784ef203fe5d',
+    repeat: 'cf8de6a19a7a6005b13d509f8d6a3d2ac8624611',
+    reports: [
+      '59b53896a756116c6150a1558c96cc0b8871b76bacc07f1405d63eddfa5db24e',
+      'ec578497ad1080ea426933982edeb301232c7afabb55e9bdf3029ffc8a620063',
+      'eb2a358d01480b55235ed47b2a5811cc6c6c5bad51834aa921a7c29c6b472cfa',
+      '42ded629f8309559f3fdb08b79970bba7b3d0a122c51921cedfc6e1ee1dbcac2',
+      '06a8ef13f222ead1b78fac1b3e6162fc18a8d8e960e304b7f844f112c1c9bbf6',
+      '6a836fcc649fde051b62bffb7afb77bbe4969650670cd14dcecb71bb11ad89aa',
+      '4e6b2944f27bdec45b24dcbdef20ac687975a7debb7119c6ab80b0b4561514f2',
+      'b1a442be39e26764435f39d6397ee9344fa27f963acd2e00036f7a202420f8c1',
+      'dfb57eb8e19c0f0207d6cd9e228e225d82b8d3de880d7658c1866c505b528573',
+    ],
+    added: 'dfb57eb8e19c0f0207d6cd9e228e225d82b8d3de880d7658c1866c505b528573',
+  },
+  {
+    id: 'SH-71',
+    file: 'packages/checks/src/server/range-policy-calculation.test.ts',
+    prior: '0fe94aad2f0d887220e3b20bb95c8523e03e41eeb48db3d2f41a2d828aef21cd',
+    current: '459bc9acf7704b7d9bf1fbd6a898ba99889dbac3d07a7939cfb0f6ee126f32aa',
+    first: 'bad968060520f35e208fa5962ed578141fa168af',
+    repeat: '4a6a09faef4fb398c24a048627ecb89ce0300845',
+    reports: [
+      '05fbcfad323cf545503b46921e021af6e83a92bd027a84516dac0192db0b5a58',
+      '4f1f03d4fb76cda3b05eeb3eaeed019a7f4f4bbde829b8b8dd0cf40cfe1531c5',
+    ],
+    setup: '05fbcfad323cf545503b46921e021af6e83a92bd027a84516dac0192db0b5a58',
+    added: '4f1f03d4fb76cda3b05eeb3eaeed019a7f4f4bbde829b8b8dd0cf40cfe1531c5',
+  },
+  {
+    id: 'CMD-SPREADSHEET-RANGE-POLICY',
+    file: 'packages/checks/src/server/range-policy-draft.test.ts',
+    prior: '672ccb3d662da3cad325ba9129b7aaccbdf045f392b73689d67e8c62dbcda479',
+    current: '3db0723fd2099cf738b4ee3d481a3de4a418fe3bf2d8e58e39f544da002417df',
+    first: '83b691f8dd47277c249c4312872f784ef203fe5d',
+    repeat: 'cf8de6a19a7a6005b13d509f8d6a3d2ac8624611',
+    reports: [
+      'ae47c49178f0f52d3cf8cdea3b41c1b72f7f9bb09a16cc24cd99d9c5799224a1',
+      'fc157d561be25e00a348545a4bb1c7bd755a714dd966d024d6f0b3896a11b5e1',
+      'ef367eb35b91051272731fdbec3c85e4f35fc8e6c14ae652f9012790e5b3f1d4',
+      'fe7033df4db83de1fa6c711f5583e814e21aa92056c7c8106985924809b7f131',
+      'ffc8a32f9cd277209c993ca8a92910f14f08d4cce7d070f1454f4f85837cd740',
+      'f67c01e6f16b8b0a348d89b4477e0d0537b1d0993bfc092d1008a0902a51a53b',
+      '36292046acc3b9ad48592312a1365f1d816943002f731dcad4dddecf0eb6a70b',
+      '0381d1b4001abab5071f07b3538e4858ef2250ca202be2bd5479969904ba32fb',
+      '10543049d48dda2136258828958b663cde992ebff7841fdf9961d914f8e1ef95',
+    ],
+    added: '10543049d48dda2136258828958b663cde992ebff7841fdf9961d914f8e1ef95',
+  },
+  {
+    id: 'CMD-SPREADSHEET-RANGE-POLICY',
+    file: 'packages/checks/src/server/range-policy-calculation.test.ts',
+    prior: '0fe94aad2f0d887220e3b20bb95c8523e03e41eeb48db3d2f41a2d828aef21cd',
+    current: '459bc9acf7704b7d9bf1fbd6a898ba99889dbac3d07a7939cfb0f6ee126f32aa',
+    first: 'bad968060520f35e208fa5962ed578141fa168af',
+    repeat: '4a6a09faef4fb398c24a048627ecb89ce0300845',
+    reports: [
+      'c4244a30dfc4e4c7251bb35e1fc61ad0542402243b85addb6d116e38b0446d90',
+      'fde5c446264adcd48c39581ac9bd44eac3581fa72a6a3e0d6fbaf96c4e187132',
+    ],
+    setup: 'c4244a30dfc4e4c7251bb35e1fc61ad0542402243b85addb6d116e38b0446d90',
+    added: 'fde5c446264adcd48c39581ac9bd44eac3581fa72a6a3e0d6fbaf96c4e187132',
   },
 ]
