@@ -76,3 +76,41 @@ return must settle the independent polynomial `100g³ − g² − g − 1 = 0`.
 The scale control −100, 90, −50 also has negative discriminant and fits
 the test range up to a multiplier of 10³⁰⁶. Keep the solver budget and
 the existing guess choices for schedules with multiple solutions.
+
+## Focused evidence
+
+The isolated cases at `28fe424e51b60af6376fb32b5cd63b1456ce2d69`
+recorded six failures. The existing SDK path already passed its four
+retained Excel examples. Each failing calculation has the actual
+assertion stored in the [claims](claims.json) for SH-42 and its function.
+
+At `20e4e9a46ac9d446d92d7ef8c3a53703f745b26d` all six pass.
+
+- FN-IRR now keeps a two-payment loss when the last amount is zero. A
+  bounded search over scaled amounts recovers the negative rate on steep
+  schedules and checks both the total and discounted residual.
+- FN-XIRR rejects the spurious −0.9499358381835881 returned when the
+  discounted values crossed an overflow. The fallback search requires
+  a finite candidate and a settled balance. The leading-zero native
+  conflict above remains open.
+- FN-PMT and FN-PV recover representable payments by scaling the monetary
+  inputs after a non-finite result. Genuine out-of-range results still
+  give `#NUM!`. FN-NPV was checked against a retained saved answer.
+- The [SDK case](../../packages/checks/src/engines/finance-lifecycle.test.ts)
+  verified catalog signatures, payment timing, recalculation, invalid
+  returns, undo, redo, reopening, package checks and four formula caches.
+  The [scale cases](../../packages/sheet/src/calculator/cash-scale.test.ts)
+  include sign reversals and both workbook date systems.
+
+The single-worker focused runner passed 13 tests across eight files,
+including the prior return budgets and XLSX regression. The filtered
+external-answer comparisons in `every-function.test.ts` passed 38 cases
+for IRR, XIRR, PMT, PV, NPV, IPMT, PPMT, CUMPRINC, CUMIPMT, XNPV, RATE
+and FV, including the two specific loss and leading-zero cases. Engine and
+server strict types, focused repository rules, Bun lint, Oxlint and format
+passed on the final sources. No protected data changed.
+
+All six rows remain partial. The focused checks leave the editor,
+transport and permission workflows, agent and concurrency evidence,
+native certification, performance, independent combined execution and
+the owner decision on leading-zero returns open.
