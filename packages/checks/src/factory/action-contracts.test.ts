@@ -56,7 +56,21 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   expect(revisions).toContain('ACTION-FETCH')
   const contacts = evolve(old, await original(ourRepository, 'contact-revisions.json'))
   const current = actual.find((row) => row.id === 'ACTION-DOWNLOAD')
-  expect(current?.inputs).toEqual(contacts.find((row) => row.id === 'ACTION-DOWNLOAD')?.inputs)
+  const priorDownload = contacts.find((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(priorDownload?.inputs).toBe(
+    'viewer request under schema cff98056920d83a71335465be69044811f977f2fab1e171f52c360db577db228',
+  )
+  const delimited = evolve(
+    contacts,
+    await original(ourRepository, 'delimited-action-revisions.json'),
+    [],
+    await original(ourRepository, 'delimited-wording-revisions.json'),
+  )
+  const next = delimited.find((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(next?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV or a TSV')
+  expect(next?.outputs).toBe(priorDownload?.outputs)
+  expect(current?.inputs).toEqual(next?.inputs)
+  expect(current?.purpose).toEqual(next?.purpose)
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'
