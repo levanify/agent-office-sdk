@@ -1,3 +1,4 @@
+import { ImportFunction } from './import-function.tsx'
 import { RegisterForm } from './register-form.tsx'
 import { versionedFunction } from '../calculator/named-in.ts'
 import { useState, type ReactNode } from 'react'
@@ -71,7 +72,7 @@ export function NamesPanel({ view }: Open): ReactNode {
   const names = usePartOfFile(view.host, (v) => v.reader.names),
     may = usePart(view.followers, 'state', () => view.canEdit),
     [search, setSearch] = useState(''),
-    [form, setForm] = useState<DefinedName | 'new' | 'register'>(),
+    [form, setForm] = useState<DefinedName | 'new' | 'register' | 'import'>(),
     { sheet } = usePart(view.followers, 'state', () => view.look)
   const shown = useRead(view.host, ({ reader }) =>
       names
@@ -89,7 +90,14 @@ export function NamesPanel({ view }: Open): ReactNode {
     counted = new Intl.NumberFormat('en').format(shown.length)
   return (
     <>
-      {form === 'register' ? (
+      {form === 'import' ? (
+        <ImportFunction
+          view={view}
+          onDone={() => {
+            setForm(undefined)
+          }}
+        />
+      ) : form === 'register' ? (
         <RegisterForm
           view={view}
           onDone={() => {
@@ -104,6 +112,14 @@ export function NamesPanel({ view }: Open): ReactNode {
             off={!may}
             onPress={() => {
               setForm('new')
+            }}
+          />
+          <Press
+            says="Import function"
+            look="plain"
+            off={!may || !view.can('setName')}
+            onPress={() => {
+              setForm('import')
             }}
           />
           <Press

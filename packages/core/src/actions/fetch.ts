@@ -1,3 +1,4 @@
+import { namedFunction } from '../define/named-function.ts'
 import { z } from 'zod'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
@@ -135,6 +136,7 @@ export const fetch = reads({
           title: z.string(),
           id: z.string().optional(),
           depth: z.int().min(1).max(9).optional(),
+          namedFunction,
           parent: id.optional(),
         }),
       )
