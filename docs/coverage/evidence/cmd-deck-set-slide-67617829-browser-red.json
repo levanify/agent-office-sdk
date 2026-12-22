@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "red",
+  "build": "676178294c8d2bf7ba417e8b5f52d32787a13df4",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl07-pair.xml ./packages/checks/src/decks/skipped-slides.test.ts ./packages/checks/src/beside-chat/slideshow-visibility.test.ts",
+  "fixture": "Import a four-slide deck with the second slide marked show=\"false\". Verify the skipped thumbnail before starting the slideshow.",
+  "expected": "Expected: \"yes\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"yes\"\nReceived: null\n",
+  "file": "packages/checks/src/beside-chat/slideshow-visibility.test.ts",
+  "title": "D06 D12 skips imported and live hidden slides, restores playback and permits direct editing [cap:SL-07] [cap:CMD-DECK-SET-SLIDE]"
+}

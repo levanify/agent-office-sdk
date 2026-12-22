@@ -1,0 +1,14 @@
+{
+  "id": "SL-04",
+  "kind": "integration",
+  "build": "5defe60d14b72515231269f8f0c7fb3452b45ced",
+  "run": "Bun 1.5.0 isolated history comparison aabf0aeada0bca22",
+  "fixture": "Two grouped shapes, a second slide with speaker notes and two editors.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover grouped movement and check stable group and child positions. Verify permissions and isolation, retries, a peer note, restart between undo and redo, rejection of duplicate undo and a conflict with a later movement.",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/sl-04-5defe60d-observations.json",
+  "digest": "dcdfc6c6207c0202cd67b38e46278df90b44b5b1532a6a52e6073ebeba025448"
+}
