@@ -1,3 +1,4 @@
+import { same } from './same.ts'
 import { whyStructure } from './sheet-names.ts'
 import type { Area } from '../model/cell.ts'
 import type { Run } from '../model/axis.ts'
@@ -29,6 +30,8 @@ function areasBack(step: Step): readonly Area[] {
       return step.items.flatMap(({ to }) =>
         to === undefined ? [] : [{ fromRow: to.row, toRow: to.row, fromColumn: to.column, toColumn: to.column }],
       )
+    case 'rangePolicies':
+      return step.to.map((rule) => rule.area)
     case 'scenarios':
     case 'structure':
     case 'calculation':
@@ -122,6 +125,8 @@ export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | 
     if (!('sheet' in step) || step.do === 'went') continue
     if (!sheets.has(step.sheet)) return gone('That sheet is not there any more')
     const sheet = book.sheet(step.sheet)
+    if (step.do === 'rangePolicies' && !same(sheet?.parts.rangePolicies ?? [], step.from))
+      return { reason: 'not_allowed', message: 'The range rules have changed since then' }
     if (step.do === 'sheetOut') {
       if (book.sheets.filter((s) => s.id !== step.sheet && s.visibility === 'visible').length === 0)
         return gone('That is the last sheet that can be seen')

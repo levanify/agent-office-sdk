@@ -1,3 +1,4 @@
+import { RangePolicy } from '../model/range-policy.ts'
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, lastingText, type LastingTextSchema, listOf, record } from '@office/core'
 import { Comment, Link, Source } from '@office/draw'
@@ -118,6 +119,7 @@ export const Step = z.lazy(() =>
     one('filter', Filter.nullable()),
     one('view', View),
     one('page', Page),
+    one('rangePolicies', listOf(RangePolicy)),
     one('protection', Protection.nullable()),
     one('standard', Standard),
     one('self', Self),
