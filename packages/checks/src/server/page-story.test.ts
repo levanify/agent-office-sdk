@@ -1,4 +1,4 @@
-import { openPdf } from '@office/pdf'
+import { openPdf, pdfSearch } from '@office/pdf'
 import { expect, it } from 'vitest'
 import { pdfEdits } from './pdf-edits.ts'
 import { pageStory } from './page-story.cases.ts'
@@ -9,7 +9,7 @@ function compare() {
   return pdfEdits(bytes, async ({ id, viewer, editor, record, next, download, restart }) => {
     const ask = { id, what: 'object', place: 'pdf.pages' } as const
     const first = good(await editor.act('fetch', ask))
-    const query = { ...ask, place: 'pdf.search ' + JSON.stringify({ query: 'Alpha', first: 1, last: 1 }) }
+    const query = { id, ...good(pdfSearch({ query: 'Alpha', pageRange: { first: 1, last: 1 } })) }
     const unturned = [12, 10, 18, 10, 18, 20, 12, 20]
     const turned = [90, 12, 90, 18, 80, 18, 80, 12]
     const search = async () => good(await viewer.act('fetch', query)).objects?.[0]?.pdf?.match?.quads[0]

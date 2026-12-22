@@ -44,6 +44,7 @@ it('L09 paints managed text along the rotated PDF page axis and restores it on u
     const original = [400, 200, true, false]
     const rotated = [200, 400, false, true]
     await until(painted, original)
+    expect(await viewer.page.getByRole('button', { name: 'Arrange pages', exact: true }).count()).toBe(0)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await button('Arrange pages').click()
     await page.getByLabel('Clockwise orientation').selectOption('90')
