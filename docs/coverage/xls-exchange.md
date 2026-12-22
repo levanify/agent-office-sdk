@@ -56,3 +56,33 @@ No protected corpus, thresholds or earlier comparison changed.
 The first reader supports standard BIFF8 worksheets. Earlier BIFF,
 complex names, embedded sheet streams, exact visual fidelity, native
 Office comparison and full release checks remain open.
+
+# SH-75 · Save an Excel 97–2003 copy
+
+Add exportXls(copy, place) to the workbook session and XLS to the
+spreadsheet download formats. Default to the whole workbook. An
+optional worksheet name selects a single worksheet. Preserve existing
+sharing, revision and copy rules and the original uploaded file. Do
+not mutate the workbook, and produce deterministic bytes.
+
+Before conversion, check each selected worksheet against 65,536 rows,
+256 columns, 32,767 characters per cell and a workbook limit of 4,000
+distinct used styles. Count styles before reducing their fidelity.
+Reject overflow with a specific limit and no file. Reject unknown
+worksheets, hidden data, active protections, unconfirmed values and
+refresh-only exports. Leave ordinary XLSX and ODS behavior unchanged.
+
+Write the Workbook stream as BIFF8 records inside OLE compound
+storage. Keep sheet names and order, date system and number formats,
+Unicode text, boolean, error and numeric values. Keep supported live
+formulas, including references to included sheets, with saved answers.
+For unsupported expressions and references beyond the selection,
+retain current values and explain the loss. In a numbers-only copy
+remove all formulas. Never include active content, external resources,
+unselected sheets or private package parts. Explicitly disclose
+omitted styling, layout, names and objects.
+
+Check the actual binary output with the independent test reader,
+then reopen and edit the file through the workbook API. Exercise
+long text, unsupported expressions and limits independently.
+Native Excel verification remains a separate release condition.
