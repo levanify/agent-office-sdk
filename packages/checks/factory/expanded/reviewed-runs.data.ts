@@ -263,4 +263,28 @@ export const reviewedRuns: readonly ReviewedRun[] = [
       'ceb6ca67cb6b45823df094988c6765e496416a3e79bc5a1571a63fd491f2969e',
     ],
   },
+  {
+    id: 'DO-59',
+    file: 'packages/checks/src/beside-chat/preview-saved.test.ts',
+    first: 'a1d4f467b4f8899c9dc06f9d10fb8afbed4809ff',
+    repeat: '493662457ee5a7e1f043ced69cf5ce190e7a99b2',
+    prior: '41a7ffa75c58b4fd199c4efef0b60fd078273c696ed24d58904cca4614a760d7',
+    current: '0f525130930f594a3acdd7d78fff426481e23ec5898e60de397b168a77eda74b',
+    reports: [
+      '7db9f3bf3208b1c5214600e4749f30c0409e67d15888cf66230cb3022f90e253',
+      'c9e9e608373aa5b788d39b3e265a635efe14535eebbb8c91241cbab4c3930d2e',
+    ],
+  },
+  {
+    id: 'SL-53',
+    file: 'packages/checks/src/beside-chat/preview-saved.test.ts',
+    first: 'a1d4f467b4f8899c9dc06f9d10fb8afbed4809ff',
+    repeat: '493662457ee5a7e1f043ced69cf5ce190e7a99b2',
+    prior: '41a7ffa75c58b4fd199c4efef0b60fd078273c696ed24d58904cca4614a760d7',
+    current: '0f525130930f594a3acdd7d78fff426481e23ec5898e60de397b168a77eda74b',
+    reports: [
+      '86f901e79763380c3b0de29fd9228e619fb5b81e91b2e31306be59dfcc0d36a1',
+      'd765fa24b7c3cd34f75c550231ed44b9f4020332fb75023a267521e3083389dc',
+    ],
+  },
 ]

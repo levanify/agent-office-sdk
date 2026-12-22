@@ -1,0 +1,14 @@
+{
+  "id": "DO-59",
+  "kind": "integration",
+  "build": "eaa9cb9e812536eac4dc96a67838bebafeeadf3d",
+  "run": "Bun 1.5.0 one worker against a local database",
+  "fixture": "Two paragraphs with a footnote, followed by a section break",
+  "scope": "Preview, enforce viewer and tenant access, refuse stale or invalid restoration, retry, undo, redo, reopen the earlier and intervening revisions and exchange the Office file.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "51 matched",
+  "actual": "51 matched",
+  "path": "docs/coverage/evidence/do-59-eaa9cb9e-observations.json",
+  "digest": "36a53a201e65f748963ca1b2407318938bae58a0775b2b339379084efc141815"
+}
