@@ -7,6 +7,7 @@ import { BlockId } from '../../model/ids.ts'
 import { Making } from '../../model/making.ts'
 import { roomAt } from '../../model/measures.ts'
 import { mapRows, tableAt, widthsOf, withWidths } from '../../model/table-changes.ts'
+import { TableSort, sortedTable } from '../../model/table-sort.ts'
 import { moveGrid } from '../../model/table-moves.ts'
 import { At, insteadOf } from '../../model/targets.ts'
 import { drop, put, setOrDrop, setting, twips, withProperties } from '../../model/tree.ts'
@@ -27,6 +28,7 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
   name: 'setTableLayout',
   says: 'Changes the widths, the heights, the place and the style of a table, and which rows repeat on each page',
   input: z.strictObject({
+    sort: TableSort.optional(),
     move: z
       .strictObject({
         axis: z.enum(['row', 'column']),
@@ -57,6 +59,12 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
     const at = tableAt(doc, input.table),
       making = new Making(doc, context)
     if (isRefusal(at)) return at
+    if (input.sort !== undefined) {
+      if (Object.keys(input).some((key) => key !== 'table' && key !== 'sort'))
+        return refuse('invalid', 'Send the sort separately from layout changes or moves')
+      const sorted = sortedTable(doc, at.element, input.sort)
+      return isRefusal(sorted) ? sorted : making.steps(insteadOf(doc, [sorted]))
+    }
     const reordered = input.move === undefined ? at.element : moveGrid(at.element, input.move)
     if (isRefusal(reordered)) return reordered
     const before = widthsOf(reordered),

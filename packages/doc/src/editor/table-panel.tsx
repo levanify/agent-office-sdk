@@ -4,6 +4,7 @@ import { merge } from './command-edits.ts'
 import { Amount, Chosen, Empty, Part, Tick, type Open } from './panel-fields.tsx'
 import { setTableCells, setTableLayout } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
+import { SortRows } from './sort-rows.tsx'
 import { tableFacts } from './table-facts.ts'
 
 const sides = [
@@ -151,6 +152,15 @@ export function TablePanel({ view }: Open): ReactNode {
           />
         </div>
       </Part>
+      <SortRows
+        key={[table.table, table.columns, table.fromColumn, facts.headingRows, table.rows].join('/')}
+        initialColumn={table.fromColumn + 1}
+        columns={table.columns}
+        rows={table.rows}
+        initialHeadings={Math.max(facts.headingRows, facts.shows.some((f) => f.name === 'headingRow' && f.on) ? 1 : 0)}
+        off={off}
+        apply={(sort) => whole({ sort }, 'Sort table rows')}
+      />
       <Part title="Whole table">
         {styles.tables.length === 0 ? null : (
           <Chosen
