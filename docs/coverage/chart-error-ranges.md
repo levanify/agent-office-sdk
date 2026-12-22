@@ -15,3 +15,9 @@ At c92b11f8 the workbook resolves both ranges through the local chart source rea
 The focused engine and grid runs passed 5 cases across 4 files with 44 assertions. Related chart, cache, command replay and session controls passed 336 cases across 35 files with 2,269 assertions. The first cache run could not read the Apache POI fixture in this worktree. Rerunning the unchanged controls with read access to the original 47813.xlsx passed all five OFFICE-1 cases and the source digest remained unchanged. The temporary local link was removed. Engine, browser and server type checks, lint and formatting passed.
 
 These checks exercise local Excel files and the browser. Installed-client comparison, combined revision checks, performance and native Excel qualification remain separate. Shared bindings for OFFICE-1, SDK-LOCAL-BATCH, SDK-LOCAL-EVENTS and WORK-K1 belong to integration.
+
+## Client comparison
+
+The isolated installed action client, HTTP and MCP exercised the same chart from three independent workbooks. They agreed on discovery, allowed and denied accesses, organization boundaries, bad source values, exact revision refusals, duplicate submissions, outline addresses, undo, redo, and exported amounts after source edits. A separate input check retained numeric lists, percentages, fixed errors and clearing for all three hosts. Only Sheets accepted both ranges and no host accepted a mixed form.
+
+Both cases passed with 90 assertions in the isolated database run. Server types, lint and formatting passed. These are development checks and leave the combined and native release gates open.
