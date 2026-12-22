@@ -1,3 +1,5 @@
+import { pdfPages } from '@office/server'
+import { mixedPdf } from './mixed-pdf.cases.ts'
 import { isRefusal } from '@office/core'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
@@ -15,7 +17,7 @@ function size(picture: string | undefined) {
 async function compare({ id, reader, outsider, restart, record }: Trial) {
   const outline = good(await reader.act('fetch', { id, what: 'outline' }))
   const note = outline.notes?.find((text) => text.includes('pdf.thumbnails'))
-  expect(note).toContain('pdf.thumbnails')
+  expect(typeof note).toBe('string')
   const text = z.string().parse(note)
   const demo = example.parse(JSON.parse(text.slice(text.indexOf('{'))))
   const image = good(await reader.act('fetch', { id, ...demo }))
@@ -69,3 +71,12 @@ it('L09 discovers bounded PDF previews with the installed action client [cap:PD-
 it('L09 compares authorized PDF preview order, sizing, retry and download on HTTP and MCP [cap:PD-02]', async () => {
   expect(await pdfHttp(compare)).toEqual(await pdfMcp(compare))
 }, 120_000)
+
+it('L09 serves only the selected scan through the PDF preview provider [cap:PD-02]', () => {
+  const open = pdfPages().open(mixedPdf())
+  const scan = open.pages(preview(2, 81), 'Proof')
+  expect(scan).toMatchObject({ count: 1 })
+  if (isRefusal(scan)) throw Error(scan.message)
+  expect(scan.page(0)).toMatchObject({ sourceNumber: 2, width: 40.5, height: 20.25 })
+  expect(scan.page(1)).toBeUndefined()
+})
