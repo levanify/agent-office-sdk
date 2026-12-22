@@ -26,7 +26,7 @@ it('W08 T06 retires deleted folds and enforces private expiry and removal of acc
     const [parent, child] = z.tuple([z.string(), z.string()]).parse(
       z
         .array(z.object({ id: z.string().optional(), depth: z.number().optional() }))
-        .parse((await http.read(id, { what: 'outline' })).outline)
+        .parse((await http.read(id, { what: 'outline' }))['outline'])
         .filter((h) => h.depth !== undefined)
         .map((h) => h.id),
     )
@@ -39,14 +39,20 @@ it('W08 T06 retires deleted folds and enforces private expiry and removal of acc
       id,
       command: { action, step: 'set', session, revision: 1, sequence: 1, headingId: parent, expanded: false },
     })
-    expect(folded.screen).toEqual({ revision: 1, folded: [parent], visible: [parent], canUndo: true, canRedo: false })
+    expect(folded['screen']).toEqual({
+      revision: 1,
+      folded: [parent],
+      visible: [parent],
+      canUndo: true,
+      canRedo: false,
+    })
     expect(await peer.send('session', { id, changeId: peer.changeId(), command: inspect })).toHaveProperty(
       'refused',
       'not_allowed',
     )
     await boss.edit(id, [{ edit: 'deleteBlocks', blocks: [parent] }])
     const remaining = await http.do('session', { id, command: inspect })
-    expect(remaining.screen).toEqual({ revision: 2, folded: [], visible: [child], canUndo: false, canRedo: false })
+    expect(remaining['screen']).toEqual({ revision: 2, folded: [], visible: [child], canUndo: false, canRedo: false })
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
       vi.setSystemTime(Date.parse(idIn(remaining, 'expires')) + 1)
