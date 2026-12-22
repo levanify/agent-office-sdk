@@ -23,32 +23,28 @@ const inStep = (office: Office) => (): (() => void) => {
   const write = (): void => {
     if (screenKey(addressNow()) !== pathNow()) window.history.pushState(null, '', addressNow())
   }
-  const replace = (): void => {
+  const replace = (file: string): void => {
+    if (office.selection()?.file !== file) return
     const address = addressNow()
     if (screenKey(address) === pathNow()) window.history.replaceState(null, '', address)
   }
-  let asked = false
+  const pending = new Set<string>()
   goBy(office)
   write()
-  let previous = office.selection()
+  let previous = office.displayedPlace()
   life.until(subscribe(write))
   life.until(
     whenPlaced(() => {
       const before = previous,
-        now = office.selection()
+        now = office.displayedPlace()
       previous = now
-      if (
-        now !== undefined &&
-        before?.file === now.file &&
-        before.revision !== now.revision &&
-        before.place !== now.place
-      )
-        return replace()
-      if (asked) return
-      asked = true
+      if (now === undefined || (before?.file === now.file && before.place === now.place)) return
+      if (before?.file === now.file && before.version !== now.version) return replace(now.file)
+      if (pending.has(now.file)) return
+      pending.add(now.file)
       life.after(restful, () => {
-        asked = false
-        replace()
+        pending.delete(now.file)
+        replace(now.file)
       })
     }),
   )

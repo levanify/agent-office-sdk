@@ -1,0 +1,483 @@
+{
+  "id": "DO-35",
+  "build": "06b1d4b178a463f2744c4458ed19a21647e70a01",
+  "kind": "integration",
+  "fixture": "A two-row sales statement with a third row inserted above a live total",
+  "run": "Bun 1.5.0 isolated DO-35 190be7cbbf4596f9",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover expression",
+      "expected": [
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry field",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "original total",
+      "expected": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject external",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject circular",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback",
+      "expected": [
+        2,
+        "3"
+      ],
+      "actual": [
+        2,
+        "3"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer total",
+      "expected": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "actual": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "moved total",
+      "expected": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo row",
+      "expected": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 T13 calculates a Word field through the installed client [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover expression",
+      "expected": [
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry field",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "original total",
+      "expected": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject external",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject circular",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback",
+      "expected": [
+        2,
+        "3"
+      ],
+      "actual": [
+        2,
+        "3"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer total",
+      "expected": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "actual": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "moved total",
+      "expected": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo row",
+      "expected": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover expression",
+      "expected": [
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry field",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "original total",
+      "expected": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        2,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject external",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject circular",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback",
+      "expected": [
+        2,
+        "3"
+      ],
+      "actual": [
+        2,
+        "3"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer total",
+      "expected": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "actual": [
+        "8",
+        "=SUM(ABOVE)"
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "moved total",
+      "expected": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        3,
+        "table 1 B5",
+        "20",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo row",
+      "expected": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "actual": [
+        4,
+        "table 1 B4",
+        "8",
+        "=SUM(ABOVE)",
+        true
+      ],
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/field-clients.test.ts",
+      "title": "W03 compares moving totals and field permissions on HTTP and MCP [cap:DO-35]"
+    }
+  ]
+}

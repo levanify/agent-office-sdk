@@ -1,0 +1,11 @@
+{
+  "id": "DO-35",
+  "kind": "red",
+  "build": "f3d17858d41f3e22263dfbcb9a9359248ef4457d",
+  "run": "Bun 1.5.0 isolated JUnit do35-url-red",
+  "fixture": "Immediate link after remote insertion",
+  "expected": "Expected: \"B5\"\nReceived: \"B4\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"B5\"\nReceived: \"B4\"\n\n      at packages/checks/src/beside-chat/moved-total.test.ts:42:37",
+  "file": "packages/checks/src/beside-chat/moved-total.test.ts",
+  "title": "W03 updates a settled link when a remote insertion moves the selected total [cap:DO-35]"
+}

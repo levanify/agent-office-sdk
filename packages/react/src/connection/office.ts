@@ -193,6 +193,14 @@ export class Office {
       : { file: screen.id, place, revision }
   }
 
+  readonly displayedPlace = () => {
+    const selected = this.selection()
+    if (selected === undefined) return undefined
+    const { file, place } = selected
+    const current = this.#connection?.file(file).view()
+    return current?.state === 'open' ? { file, place, version: current.opened.host.view().version } : undefined
+  }
+
   readonly join = (make: (office: Office) => Connection): Connection => {
     if (this.#extended !== undefined) throw new Error('Mount separate Office providers for different editors')
     this.#standard ??= make(this)
