@@ -20,6 +20,7 @@ import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
 import { shapePaint, type ShapePaint } from '../model/shape-paint.ts'
 import { shapePlacement } from './shape-placement.ts'
+import { hyperlinkTargets, type Hyperlink } from './hyperlink-targets.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
 
@@ -43,6 +44,7 @@ export interface TextEntry {
     readonly rendition: Rendition
     readonly effects: PictureAppearance
   }
+  readonly hyperlinks?: readonly Hyperlink[]
 }
 export interface Content {
   readonly text: readonly TextEntry[]
@@ -65,6 +67,7 @@ function shapeEntry(
     id: anchorOf({ slide, shape }),
     kind: kindInWords(shape),
     text: wordsOf(deck, slide, shape, original),
+    ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
   }
   if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry
@@ -152,7 +155,16 @@ export function contentOf(
     const text = bodyText(bodyIn(shape, cell))
     const target = original ? undefined : tableCell(deck, slide.path, shape.shown, cell)
     return {
-      text: [{ place: address, id: anchorOf(at), kind: 'table cell', text, ...(target ? { tableCell: target } : {}) }],
+      text: [
+        {
+          place: address,
+          id: anchorOf(at),
+          kind: 'table cell',
+          text,
+          ...(original ? {} : hyperlinkTargets(deck, shape, cell)),
+          ...(target ? { tableCell: target } : {}),
+        },
+      ],
       cells: [[typed(text)]],
       range: address,
     }
