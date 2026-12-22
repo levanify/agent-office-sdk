@@ -153,6 +153,7 @@ const selections: Readonly<Record<Kind, Fields>> = {
       'setDesignLayout',
       'setDiagram',
       'setShapePath',
+      'setModelView',
       'addTable',
     ],
     scope: ['setTheme'],
@@ -365,12 +366,12 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(58),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(59),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(58),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(59),
   30000,
 )
 it(
