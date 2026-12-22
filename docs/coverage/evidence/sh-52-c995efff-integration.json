@@ -1,0 +1,14 @@
+{
+  "id": "SH-52",
+  "kind": "integration",
+  "build": "c995efff5a745d1b795370c8fc4f189bf8336fcb",
+  "run": "Bun 1.5.0 isolated slicer comparison 3347e09600341af4",
+  "fixture": "Two sales in each of two channels across two quarters, member counts, sums and a linked chart.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Link filters and chart, select and clear a member, restart and trace the linked total. Reject conflicting owners, incompatible sources, occupied expansion, stale writes and unauthorized clients. Undo, redo and detach.",
+  "expected": "81 matched",
+  "actual": "81 matched",
+  "path": "docs/coverage/evidence/sh-52-c995efff-observations.json",
+  "digest": "86165fdcce32adce60fb570209a13878e82180b9a2a199e2a0cca7492aeeb67a"
+}
