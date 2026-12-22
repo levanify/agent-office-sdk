@@ -67,29 +67,26 @@ function directory(data: Uint8Array, relations: readonly Relation[], note: (mess
   const tabs: { readonly sheet: Sheet; readonly relation: Relation }[] = []
   const used = new Set<string>(),
     targets = new Set<string>(),
+    numbers = new Set<number>(),
     byId = new Map(relations.map((r) => [r.id, r]))
   if (byId.size !== relations.length) invalidBinary('Duplicate relationship.')
   let date1904 = false,
     engine: number | undefined,
-    future = 0,
     state: 'before' | 'sheets' | 'after' = 'before'
   const local: boolean[] = [],
     links: { readonly source: number; readonly first: number; readonly last: number }[] = []
   for (const { type, body } of binaryRecords(data, 0x83, 0x84)) {
-    if (type === 0x23) {
-      future++
-      continue
-    }
-    if (type === 0x24 && future > 0) {
-      future--
-      continue
-    }
-    if (future > 0) continue
     if (type === 0x8f && state === 'before') state = 'sheets'
     else if (type === 0x90 && state === 'sheets') state = 'after'
     else if (type === 0x9c && state === 'sheets') {
-      const id = binaryText(body, 8),
-        name = binaryText(body, 12 + 2 * id.length)
+      const offset = body.long(4) === 0 ? 12 : 8
+      const number = body.long(offset - 4)
+      if (number === 0 || numbers.has(number)) invalidBinary('Invalid worksheet identifier.')
+      numbers.add(number)
+      const id = binaryText(body, offset),
+        name = binaryText(body, offset + 4 + 2 * id.length)
+      if (offset + 8 + 2 * (id.length + name.length) !== body.bytes.length)
+        invalidBinary('Invalid worksheet declaration.')
       if (sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
         invalidBinary('Invalid or duplicate worksheet name.')
       used.add(name.toLowerCase())
@@ -114,7 +111,7 @@ function directory(data: Uint8Array, relations: readonly Relation[], note: (mess
         links.push({ source: body.long(4 + i * 12), first: body.long(8 + i * 12), last: body.long(12 + i * 12) })
     } else if (!extras.has(type)) invalidBinary('Unsupported workbook record 0x' + type.toString(16) + '.')
   }
-  if (state !== 'after' || future !== 0 || !tabs.some((tab) => tab.sheet.visibility === 'visible'))
+  if (state !== 'after' || !tabs.some((tab) => tab.sheet.visibility === 'visible'))
     invalidBinary('Incomplete workbook.')
   const sheets = links.map((link) =>
     local[link.source] && link.first === link.last ? tabs[link.first]?.sheet.name : undefined,

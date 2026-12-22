@@ -13,6 +13,7 @@ export function binaryText(body: Biff, at: number) {
 }
 export function* binaryRecords(bytes: Uint8Array, opening: number, closing: number) {
   let at = 0,
+    future = 0,
     count = 0
   function field(limit: number) {
     let n = 0
@@ -32,7 +33,12 @@ export function* binaryRecords(bytes: Uint8Array, opening: number, closing: numb
     if (count === 1) {
       if (type !== opening || length !== (opening === 0x9f ? 8 : 0)) invalidBinary('Missing opening record.')
       if (type === 0x9f) yield { type, body }
-    } else if (type === closing) {
+    } else if (type === 0x23) future++
+    else if (type === 0x24) {
+      if (future === 0) invalidBinary('Missing extension start.')
+      future--
+    } else if (future > 0) continue
+    else if (type === closing) {
       if (at !== bytes.length || length !== 0) invalidBinary('Invalid last record.')
       return
     } else yield { type, body }

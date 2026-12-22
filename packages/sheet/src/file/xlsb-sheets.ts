@@ -40,8 +40,8 @@ function saved(type: number, body: Biff, strings: readonly string[]): Scalar {
   }
 }
 const layout: ReadonlySet<number> = new Set([
-  0x23, 0x24, 0x25, 0x26, 0x85, 0x86, 0x89, 0x8a, 0x93, 0x94, 0x98, 0x9a, 0x186, 0x187, 0x1dc, 0x1dd, 0x1de, 0x1df,
-  0x1e0, 0x1ee, 0x219, 0x226, 0x227, 0x400, 0x415, 0xc00,
+  0x25, 0x26, 0x85, 0x86, 0x89, 0x8a, 0x93, 0x94, 0x98, 0x9a, 0x186, 0x187, 0x1dc, 0x1dd, 0x1de, 0x1df, 0x1e0, 0x1ee,
+  0x219, 0x226, 0x227, 0x400, 0x415, 0xc00,
 ])
 export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) {
   const linked = binaryGroups(data)
@@ -49,18 +49,8 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
   let state: 'before' | 'reading' | 'after' = 'before'
   let row = -1,
     column = -1,
-    axes = 0,
-    future = 0
+    axes = 0
   for (const { type, body } of binaryRecords(data, 0x81, 0x82)) {
-    if (type === 0x23) {
-      future++
-      continue
-    }
-    if (type === 0x24 && future > 0) {
-      future--
-      continue
-    }
-    if (future > 0) continue
     if (type === 0x217) {
       if (body.bytes.length !== 66 || body.long(2) !== 0) invalidBinary('Protected sheets cannot be converted.')
     } else if (type === 0x3c) {
@@ -114,5 +104,5 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
     } else if (!layout.has(type) && !(state === 'reading' && [0x31, 0x1aa, 0x1ab].includes(type)))
       invalidBinary('Unsupported worksheet record 0x' + type.toString(16) + '.')
   }
-  if (state !== 'after' || future !== 0) invalidBinary('Incomplete worksheet.')
+  if (state !== 'after') invalidBinary('Incomplete worksheet.')
 }
