@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-SET-NOTE",
+  "kind": "integration",
+  "build": "4168033257ea120031d380480324cef72956a2cc",
+  "run": "Bun 1.5.0 isolated cell-note-clients 2c004d01bbf36c04",
+  "fixture": "Costs with a value at A1 and an independent discussion at B1",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with isolated PostgreSQL databases",
+  "scope": "File-specific discovery and permission, note edit and retry, stable identity and history after a server restart, restricted roles, unrelated organization, malformed and conflicting requests, concurrent update, removal, undo and redo.",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-set-note-41680332-observations.json",
+  "digest": "dbc04e1f9321a9b9f3284e814497f5bb1d7b38b5de984607a3b296239feecbea"
+}
