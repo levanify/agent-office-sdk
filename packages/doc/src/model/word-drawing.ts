@@ -1,3 +1,4 @@
+import { isHiddenObject } from '@office/draw'
 import { isRefusal, drawingText, type DocumentCanvas } from '@office/core'
 import {
   child,
@@ -69,7 +70,7 @@ function only(parent: Element | undefined, name: string, allowed?: string): Elem
 }
 function editableWord(drawing: Element) {
   const shape = child(dataOf(drawing), 'wps:wsp')
-  if (!shape || child(shape, 'wps:linkedTxbx')) return undefined
+  if (!shape || isHiddenObject(shape) || child(shape, 'wps:linkedTxbx')) return undefined
   const box = child(shape, 'wps:txbx')
   if (!box || box.attributes['id'] !== undefined) return undefined
   const paragraph = only(only(box, 'w:txbxContent'), 'w:p'),
@@ -93,7 +94,7 @@ export function changeBoxWords(drawing: Element, text: string): Element | undefi
 }
 export function drawingDetails(doc: DocReader, at: string) {
   const found = drawingAt(doc, at)
-  if (isRefusal(found)) return undefined
+  if (isRefusal(found) || isHiddenObject(found.drawing)) return undefined
   const { id: paragraph, drawing } = found,
     frame = child(dataOf(drawing), 'wpc:wpc')
   if (frame) {
