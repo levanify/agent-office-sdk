@@ -107,3 +107,11 @@ Under Data and Protect this sheet, offer range management only to a human owner 
 Check browser persistence after reload, enforcement on an allowed and a denied write, removal, and absence of management controls for another editor. Validate all members at the server, including changes queued before a member left the organization. Keep unprotected documents and ordinary sheet protection unchanged.
 
 At `87246c56`, [the owner had no control to review ranges](evidence/sh-71-dialog-87246c56-red.json). At `640fa447`, [the connected browser case](../../packages/checks/src/beside-chat/range-permissions.test.ts) passed 16 assertions. The owner chose an editor, reloaded, blocked changes and then removed the rule. The invited editor could write while granted and had no management controls. Another 31 tests passed in nine files with 1,413 assertions across sheet controls, client access, registry classification and older connections. Strict browser, engine and server types, lint and formatting passed. Joint command and measured evidence remain for integration.
+
+### SH-71 drafts and agreements
+
+A draft contains proposed workbook edits. Change permissions in the live file as a separate human owner action. Refuse grant changes in a draft, including mixed requests and recorded edits. When the live file's rule set has changed since drafting, require a fresh draft before additional edits. Do not allow a stale draft or an older base revision to reintroduce an earlier grant.
+
+Apply the current editor's identity and rights on the live file throughout merge comparison, link updates and final acceptance. For a separate agreement on another file, validate that file's consenting editor against the current members and role. That consent applies only to ordinary edits. Never let a review grant owner powers. Refuse the whole merge when a permission check fails, including if a previously authorized writer or consenting editor has since lost rights. Leave all participating files and their histories unchanged after refusal.
+
+Verify authorized single and multi-edit merges, denied management, stale drafts, revocation before merge, retry, a two-file agreement and rollback across files.
