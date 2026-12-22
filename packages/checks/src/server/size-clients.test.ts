@@ -119,7 +119,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       await send({ ...fit, width: 960, height: 540, orientation: 'landscape', resizePolicy: 'crop' }),
     )
     await canvas(live, 'crop back to landscape', original)
-    record('landscape follows redo', true, restored.revision > retry.revision)
+    record('landscape follows redo by exactly four revisions', [2, 6], [retry.revision, restored.revision])
     good(await send(crop))
     await canvas(live, 'crop portrait', cropped)
     record(
@@ -155,12 +155,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     await place.drop()
   }
 }
-it('D08 undoes a resize after a peer adds the first note and checks off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
+it('D08 checks resize history revisions, independent notes and off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
   await withInstalledClient(async (connect) => {
     expect(await compare('sdk', () => connect)).toHaveLength(26)
   })
 }, 120_000)
-it('D08 checks independent notes, fit, crop, rollback and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
+it('D08 compares fit, crop, undo revisions and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
   const http = await compare(
     'http',
     (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
