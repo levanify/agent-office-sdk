@@ -69,3 +69,18 @@ and full fidelity open. The translator supports local and qualified
 A1 references, selected functions and workbook range names. Styles
 beyond dates and times, local names, charts, objects, macros, advanced
 formulas and layout are outside the demonstrated conversion set.
+
+## Service and editor
+
+Use the installed spreadsheet provider and existing upload, create
+and download actions. Register ODS filename recognition and the
+download format so typed clients and MCP discovery agree. The format
+requires a workbook and omits place, slides and refresh arguments.
+Reject moved linked values before providing an ODS copy. Return the
+ordinary revision, media type, filename and conversion notes with the
+download. Match owner, viewer, previous-revision and tenant rules,
+including attempts to reuse a prior upload request. A numbers-only
+copy contains no formulas. Reimport into a distinct workbook and
+recalculate on edit. Show an Export ODS command beside Download.
+Review the same conversion caveats before saving, with no intervening
+edit or revision change.
