@@ -6,7 +6,7 @@ import { firstOf } from '../gate/first-failure.ts'
 import type { Claim } from './assess.ts'
 import { measuredTests } from './measured.ts'
 import { NativeMismatch, references } from './native.ts'
-import { fingerprint } from './catalog.ts'
+import { commandPins, fingerprint } from './catalog.ts'
 
 const words = z.string().trim().min(1)
 const commit = z.string().regex(/^[a-f0-9]{40}$/)
@@ -32,6 +32,7 @@ export const product = /^(?:packages\/(?!checks\/)|app\/|plugin\/|packaging\/)/
 export const reviewSource = (path: string): boolean =>
   [
     'packages/checks/factory/expanded/catalog.ts',
+    'packages/checks/factory/expanded/history.ts',
     'packages/checks/factory/expanded/v1.ts',
     'packages/checks/factory/release.ts',
     'packages/checks/factory/reports/catalogue-browser.ts',
@@ -47,6 +48,7 @@ export const reviewSource = (path: string): boolean =>
 export const reviewTest = (path: string): boolean =>
   [
     'packages/checks/src/factory/artifact-contracts.test.ts',
+    'packages/checks/src/factory/command-history.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',
@@ -94,7 +96,7 @@ export async function verifyProofs(
   claims: readonly Claim[],
   comparisons: Readonly<Record<string, readonly string[]>>,
 ): Promise<void> {
-  const history = new ProofHistory()
+  const history = new ProofHistory(commandPins)
   for (const claim of claims) await collect(repository, claim, comparisons[claim.id] ?? [], history)
   await history.verify(repository, (path) => (product.test(path) || reviewSource(path)) && !caseFile.test(path))
 }

@@ -1,6 +1,6 @@
 import { evolve } from './action-contracts.ts'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { commands, drift } from './commands.ts'
@@ -76,6 +76,40 @@ export const specification = z
     if (entry.id === 'ROUTE-ALL') return entry.route === 'fetch'
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
+export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([])
+
+async function additions(repository: string, initial: readonly z.infer<typeof specification>[]) {
+  const directory = join(repository, 'docs/coverage')
+  const files = (await readdir(directory)).includes('commands') ? await readdir(join(directory, 'commands')) : []
+  const parents = new Set(
+    initial.filter((row) => row.family === 'Benchmark' || row.family === 'Additional').map((row) => row.id),
+  )
+  const result = []
+  for (const file of files.sort()) {
+    const id = /^([A-Z][A-Z0-9_-]+)\.json$/.exec(file)?.[1]
+    if (id === undefined || !id.startsWith('CMD-') || !commandPins.has(id))
+      throw new Error(file + ' unregistered command')
+    const text = await readFile(join(directory, 'commands', file), 'utf8')
+    if (fingerprint(text) !== commandPins.get(id)) throw new Error(id + ' changed specification')
+    const entry = specification.parse(JSON.parse(text))
+    const features = entry.parents.filter((parent) => parent !== 'ACTION-EDIT')
+    if (
+      entry.id !== id ||
+      entry.family !== 'Command' ||
+      !['edit', 'governed'].includes(entry.route) ||
+      !entry.parents.includes('ACTION-EDIT') ||
+      features.length === 0 ||
+      features.some((parent) => !parents.has(parent)) ||
+      entry.lines.length === 0 ||
+      new Set(entry.parents).size !== entry.parents.length
+    )
+      throw new Error(id + ' requires an edit contract and its roadmap parents')
+    result.push(entry)
+  }
+  if (result.length !== commandPins.size) throw new Error('Missing pinned command specification')
+  return result
+}
+
 const policies = {
   edit: 'Resolve stable targets on the read revision. Apply atomically with an inverse. Refuse stale dependencies, retry once per change ID and verify redo after reconnect.',
   fetch:
@@ -103,7 +137,7 @@ export async function scopeAt(repository: string) {
       .nonempty()
       .parse(JSON.parse(raw ?? ''))
   const entries = evolve(
-    starting,
+    [...starting, ...(await additions(repository, starting))],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'records-revisions.json'))),
