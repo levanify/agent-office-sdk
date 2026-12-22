@@ -104,11 +104,20 @@ export function copiedSlide(
     context,
     origin?.artifact,
   )
+  const reserved = new Set(beside.filter((r) => kindOfRelation(r.type) === 'diagramDrawing').map((r) => r.id))
+  let next = 1
+  function keptId() {
+    while (reserved.has('rIdKept' + next)) next++
+    return 'rIdKept' + next++
+  }
+  const notesId = reserved.has('rIdNotes1') ? keptId() : 'rIdNotes1'
   const relations = [
-    ...(target.path === undefined ? [] : [layoutRelation(target.path)]),
-    ...beside.map((r, i) => ({
+    ...(target.path === undefined
+      ? []
+      : [{ ...layoutRelation(target.path), id: reserved.has('rId1') ? keptId() : 'rId1' }]),
+    ...beside.map((r) => ({
       ...r,
-      id: `rIdKept${i + 1}`,
+      id: reserved.has(r.id) ? r.id : keptId(),
       target: r.external ? r.target : (carried.renamed.get(r.target) ?? r.target),
     })),
   ]
@@ -119,7 +128,7 @@ export function copiedSlide(
       ? relations
       : [
           ...relations,
-          { id: 'rIdNotes1', type: relationTypes.notes, target: notesCopy, external: false, referenced: false },
+          { id: notesId, type: relationTypes.notes, target: notesCopy, external: false, referenced: false },
         ]
   return [
     ...target.changes,
@@ -136,7 +145,7 @@ export function copiedSlide(
             renamed: [{ from: slide.path, to: UserText.parse(path) }, ...renamedTargets(insideNotes, carried.renamed)],
           },
         ]),
-    ...(origin?.notes === undefined ? [] : newNotes(deck, path, 'rIdNotes1', withoutJumps(origin.notes.body), context)),
+    ...(origin?.notes === undefined ? [] : newNotes(deck, path, notesId, withoutJumps(origin.notes.body), context)),
     ...marginCopies(source, slide.id, id, fresh.named, context),
   ]
 }

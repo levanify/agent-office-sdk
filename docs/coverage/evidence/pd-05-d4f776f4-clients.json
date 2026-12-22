@@ -1,0 +1,14 @@
+{
+  "id": "PD-05",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Synthetic two-page PDF with an escaped bookmark title on the second page and a nested replacement with duplicate titles",
+  "scope": "Discover and replace bookmarks, check permission and stale revision refusals, rollback, retries, physical hierarchy, original and current downloads, restart, mixed insertion undo and redo.",
+  "build": "d4f776f4f77f201c69fc574b696afdc3368ac517",
+  "run": "Bun 1.5.0 isolated PDF comparisons 34c47863c814876e",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/pd-05-d4f776f4-observations.json",
+  "digest": "19a80c819066955b0c28bd73749870f7a0c73e159a8887a1f34dd5407395485f"
+}

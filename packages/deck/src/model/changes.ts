@@ -79,7 +79,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('source'), id: SourceId, source: Source.optional() }),
   record({
     kind: z.literal('presentationPiece'),
-    piece: z.enum(['p:sldSz', 'p:notesMasterIdLst', 'p:handoutMasterIdLst']),
+    piece: z.enum(['p:sldMasterIdLst', 'p:sldSz', 'p:notesMasterIdLst', 'p:handoutMasterIdLst']),
     xml: KeptXml.optional(),
   }),
   record({ kind: z.literal('partXml'), path: UserText, xml: KeptXml }),

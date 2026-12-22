@@ -1,0 +1,519 @@
+{
+  "id": "DO-34",
+  "build": "f82fde8838af6d4b949c615281f0e9f970b86b94",
+  "kind": "integration",
+  "fixture": "A French sales column with repeated values, a narrow nonbreaking grouping space, text and a blank",
+  "run": "Bun 1.5.0 isolated DO-34 4aaf5b7257f46ba0",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover sort",
+      "expected": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "actual": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry sort",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "sort and retain ties",
+      "expected": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "follow identity",
+      "expected": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "actual": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "number only rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged after rollback",
+      "expected": [
+        2,
+        "West"
+      ],
+      "actual": [
+        2,
+        "West"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer sort",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "descending",
+      "expected": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 T13 sorts a French sales column through the installed client [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover sort",
+      "expected": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "actual": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry sort",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "sort and retain ties",
+      "expected": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "follow identity",
+      "expected": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "actual": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "number only rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged after rollback",
+      "expected": [
+        2,
+        "West"
+      ],
+      "actual": [
+        2,
+        "West"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer sort",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo",
+      "expected": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "descending",
+      "expected": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover sort",
+      "expected": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "actual": [
+        "allowed",
+        "array",
+        "en-US",
+        "de-DE",
+        "fr-FR"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry sort",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "sort and retain ties",
+      "expected": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "North",
+        "South",
+        "East",
+        "West",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "follow identity",
+      "expected": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "actual": [
+        "West",
+        "table 1 A5",
+        true
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject stale",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "number only rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged after rollback",
+      "expected": [
+        2,
+        "West"
+      ],
+      "actual": [
+        2,
+        "West"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer sort",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "North",
+        "East",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "descending",
+      "expected": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "actual": [
+        "Area",
+        "West",
+        "East",
+        "North",
+        "South",
+        "Other",
+        "Blank"
+      ],
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/sort-clients.test.ts",
+      "title": "W03 compares sorted rows and rollback on HTTP and MCP [cap:DO-34]"
+    }
+  ]
+}

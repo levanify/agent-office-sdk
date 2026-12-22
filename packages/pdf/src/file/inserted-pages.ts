@@ -68,10 +68,18 @@ export function insertedPages(
         rotation +
         ' /Resources << >> >>',
     )
+    const slot = Number.parseInt(ref, 10) - 1
+    if (ref !== String(slot + 1) + ' 0 R') return unsupported()
+    const stored = bodies[slot]
     if (append) {
-      if (ref !== String(bodies.length + 1) + ' 0 R' || bodies.length >= 49998) return unsupported()
+      if (
+        slot === bodies.length
+          ? bodies.length >= 49998
+          : stored === undefined || stored instanceof Uint8Array || stored.generation !== 1
+      )
+        return unsupported()
       parents.set(ref, parent)
-      bodies.push(Uint8Array.from(raw, (c) => c.charCodeAt(0)))
+      bodies[slot] = Uint8Array.from(raw, (c) => c.charCodeAt(0))
       ordered.splice(index, 0, {
         id: ref,
         groups: anchor.groups,
@@ -86,15 +94,9 @@ export function insertedPages(
         angle: rotation,
       })
     } else {
-      const last = bodies.at(-1)
-      if (
-        ref !== String(bodies.length) + ' 0 R' ||
-        ordered[index]?.id !== ref ||
-        !(last instanceof Uint8Array) ||
-        latin(last) !== raw
-      )
-        return unsupported()
-      bodies.pop()
+      if (ordered[index]?.id !== ref || !(stored instanceof Uint8Array) || latin(stored) !== raw) return unsupported()
+      if (slot === bodies.length - 1) bodies.pop()
+      else bodies[slot] = { generation: 1 }
       ordered.splice(index, 1)
     }
     let below = child

@@ -40,6 +40,19 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setDiagram',
+    proves: 'D08',
+    inputs: [
+      {
+        action: 'create',
+        slide: 'Slide 1',
+        layout: 'down',
+        nodes: [{ id: 1, parent: null, text: 'Team' }],
+        position: { x: 100, y: 50, width: 600, height: 280 },
+      },
+    ],
+  },
+  {
     edit: 'arrangeShapes',
     proves: 'D08',
     inputs: [
@@ -150,6 +163,23 @@ export const everyEdit: readonly EditCase[] = [
     inputs: [
       { slide: 'Slide 1', text: '' },
       { slide: 'Slide 2', text: 'New\nnotes' },
+    ],
+  },
+  {
+    edit: 'setDesignLayout',
+    proves: 'D03',
+    inputs: [
+      { action: 'bind', layout: 'Two Content', slide: 'Slide 1' },
+      { action: 'createMaster', layout: 'Blank', name: 'Review' },
+      { action: 'createLayout', layout: 'Title Only', name: 'Start' },
+    ],
+  },
+  {
+    edit: 'setTheme',
+    proves: 'D03',
+    inputs: [
+      { scope: { slide: 'Slide 1' }, colors: { accent1: '#115577' }, fonts: { heading: 'Georgia' } },
+      { scope: 'all', fonts: { body: 'Aptos' } },
     ],
   },
   {

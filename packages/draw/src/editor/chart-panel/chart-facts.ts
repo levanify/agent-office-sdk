@@ -2,7 +2,7 @@ import { bubbleSizing, type BubbleSizing } from '../../charts/bubble-size.ts'
 import { analysisOf, type Analysis } from '../../charts/series-analysis.ts'
 import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
-import { plainChartKinds } from '../../charts/change-kind.ts'
+import { canSwitchPoints, plainChartKinds } from '../../charts/kind-options.ts'
 import { openChart } from '../../charts/chart-files.ts'
 import { barSpacing, percentageBase } from '../../charts/chart-scales.ts'
 import { chartSays } from '../../charts/chart-says.ts'
@@ -63,6 +63,7 @@ export interface AxisFacts {
 }
 export interface ChartFacts {
   readonly editable: boolean
+  readonly canSwitchPoints: boolean
   readonly why: string
   readonly kind: string
   readonly finance: 'bridge' | 'football_field' | 'stacked_totals' | 'growth' | undefined
@@ -97,6 +98,7 @@ export const axisNames = ['labels', 'values', 'second_values'] as const
 export type AxisName = (typeof axisNames)[number]
 const nothing = {
   editable: false,
+  canSwitchPoints: false,
   kind: '',
   finance: undefined,
   title: '',
@@ -258,6 +260,7 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
         }),
     ...(plot.kind === 'dots' && plot.sized ? bubbleSizing(plot) : {}),
     editable: true,
+    canSwitchPoints: canSwitchPoints(plot),
     why: '',
     kind: kindOf(spec),
     finance: finance?.kind,

@@ -77,7 +77,7 @@ it('T12 maps every Sheets command and exercises the public workbook edits after 
   expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([104, 77])
 }, 30000)
 it('T12 maps every Decks command and exercises the public slide edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 56])
+  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 58])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
   expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 58])

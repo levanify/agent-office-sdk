@@ -1,10 +1,12 @@
+export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
 import type { PageState, PageUpdate } from './model/page-insertion.ts'
 import { insertPage } from './edits/pages/insert-page.ts'
 import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
 import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
-import { introduction, setBookmarks } from './edits/outline/set-bookmarks.ts'
+import { setBookmarks, firstOutline } from './edits/collaboration/set-bookmarks.ts'
+export { setBookmarks }
 import { firstPage, setLinkTarget } from './edits/links/set-link-target.ts'
 import type { FontFace } from '@office/draw'
 import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
@@ -28,7 +30,14 @@ import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
 import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
-import { pageId, SetBookmarks, type Bookmark } from './model/outline.ts'
+import {
+  pageId,
+  destinations,
+  SetBookmarks,
+  type Bookmark,
+  type OutlineState,
+  type Replacement,
+} from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
@@ -37,7 +46,7 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage],
+  edits: [imageRotation, insertPage, setBookmarks],
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -96,7 +105,7 @@ export const pdf = Object.freeze({
       says: setBookmarks.says,
       refuses: setBookmarks.refuses,
       input: SetBookmarks,
-      example: Object.freeze({ revision: 0, entries: introduction }),
+      example: firstOutline,
     }),
     Object.freeze({
       name: setLinkTarget.name,
@@ -138,28 +147,35 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(source)) return source
   const links = pageLinks(pages, file.resolve)
   if (isRefusal(links)) return links
+  const data = readOutline(file, pages)
   const reader: PdfReader = {
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
     links: () => visibleLinks(links),
     count: pages.length,
-    bookmarks: () => {
-      const data = readOutline(file, pages)
-      return isRefusal(data) ? data : data.entries
-    },
+    bookmarks: () => (isRefusal(data) ? data : data.entries),
     edit: (role, context) => draft(file, pages, links, groups, source, role, context, available),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
     search: (request) => search(pages, file.resolve, request, text.stories),
   }
+  const outline = isRefusal(data) ? undefined : destinations(source.targets, data.entries)
+  const outlined = (change: Replacement) => {
+    if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    const base = baseObjects(file, data.objects, pages, source)
+    if (isRefusal(base)) return undefined
+    const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
+    const entries = change.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
+    const saved = savePdf(file, pages, base.bodies, entries, [], groups, [...groups.values()], source, source)
+    return isRefusal(saved) ? undefined : saved
+  }
   const turned = (turn: ImageTurn): Uint8Array | undefined => {
     const images = new Map(source.images),
       access = rotations(images, source, (item) => images.set(item.id, item))
     if (!access.fits(turn)) return undefined
     if (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined) return undefined
-    const data = readOutline(file, pages)
     if (isRefusal(data)) return undefined
     const base = baseObjects(file, data.objects, pages, source)
     if (isRefusal(base)) return undefined
@@ -171,7 +187,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     return isRefusal(saved) ? undefined : saved
   }
   const inserted = (change: PageUpdate) => {
-    if (isRefusal(readOutline(file, pages))) return undefined
+    if (isRefusal(data)) return undefined
     const current = baseObjects(file, new Set(), pages, source)
     if (isRefusal(current)) return undefined
     const update = insertedPages(file, pages, current.bodies, [change])
@@ -179,7 +195,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     const saved = writeObjects(file, update.bodies)
     return isRefusal(saved) ? undefined : saved
   }
-  return { reader, source, turned, bytes, inserted, next: pageId(String(file.count + 1) + ' 0 R') }
+  return { reader, source, turned, bytes, inserted, outline, outlined, next: pageId(String(file.count + 1) + ' 0 R') }
 }
 
 export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
@@ -187,7 +203,8 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   return isRefusal(result) ? result : result.reader
 }
 
-export interface PdfSource extends RotationState, PageState {
+type Update = ImageTurn | PageUpdate | Replacement
+export interface PdfSource extends RotationState, PageState, OutlineState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -196,23 +213,34 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
   const first = open(bytes.slice())
   if (isRefusal(first)) return first
   let current = first
-  let cached: { readonly turn: ImageTurn | PageUpdate; readonly next: typeof current } | undefined
-  const stage = (turn: ImageTurn | PageUpdate) => {
+  let cached: { readonly turn: Update; readonly next: typeof current } | undefined
+  const stage = (turn: Update) => {
     if (cached?.turn === turn) return cached.next
-    const saved = 'append' in turn ? current.inserted(turn) : current.turned(turn)
+    const saved =
+      'append' in turn ? current.inserted(turn) : 'id' in turn ? current.turned(turn) : current.outlined(turn)
     if (saved === undefined) return undefined
     const next = open(saved)
-    if (isRefusal(next)) return undefined
+    if (isRefusal(next) || next.outline === undefined) return undefined
     cached = { turn, next }
     return next
   }
-  const apply = (update: ImageTurn | PageUpdate) => {
+  const apply = (update: Update) => {
     const next = stage(update)
     if (next === undefined) throw Error('Cannot replay a checked PDF update')
     current = next
     cached = undefined
   }
   return {
+    get bookmarks() {
+      return current.outline === undefined
+        ? undefined
+        : {
+            targets: current.source.targets,
+            outline: current.outline,
+            supports: (change: Replacement) => stage(change) !== undefined,
+            apply,
+          }
+    },
     pageOrder: {
       get next() {
         return current.next

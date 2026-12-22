@@ -5,7 +5,7 @@ import type { createTable } from '../edits/scalars/create-table.ts'
 
 export type Field = EditCommand<typeof createTable>['fields'][number]
 export const simple = ['text', 'email', 'phone', 'url'] as const
-const extended = ['decimal', 'currency', 'date', 'choice', 'rating', 'flag', 'duration'] as const
+const extended = ['decimal', 'currency', 'date', 'choice', 'rating', 'flag', 'duration', 'barcode'] as const
 export const all = [...simple, ...extended] as const
 const kind = z.object({ const: z.string().optional(), enum: z.array(z.string()).optional() })
 const variant = z.object({ properties: z.object({ kind }) })
@@ -34,6 +34,8 @@ export function withKind({ id, label, required }: Field, kind: Field['kind']): F
       return { ...base, kind, multiple: false, options: options('Open\nClosed') }
     case 'rating':
       return { ...base, kind, maximum: 5 }
+    case 'barcode':
+      return { ...base, kind, symbology: 'ean13' }
     case 'duration':
     case 'date':
     case 'email':
@@ -52,6 +54,7 @@ export function ScalarSettings({
   readonly replace: (field: Field) => void
 }): ReactNode {
   const name = field.label
+  if (field.kind === 'barcode') return <small>EAN-13 · 13 digits including the check digit</small>
   if (field.kind === 'duration') return <small>Elapsed H:MM:SS · hours may exceed 24</small>
   if (field.kind === 'date') return <small>Calendar date · no time zone conversion</small>
   if (field.kind === 'currency' || field.kind === 'decimal') {

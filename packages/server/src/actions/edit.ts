@@ -212,7 +212,7 @@ export const edit = (): Carried =>
         judge,
         endsSignature: endsSignature(call),
         make: (its, given, settle) =>
-          old.through(given, (edits, context) => {
+          old.through({ ...given, baseRevision: base }, (edits, context) => {
             if (base === its.revision) return its.file.request(edits, context, settle, guard)
             const stored = resolvedAt(its, base, edits, context, settle, actor)
             if ('refusal' in stored) return stored

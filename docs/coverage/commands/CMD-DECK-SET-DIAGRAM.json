@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-DIAGRAM",
+  "operation": "deck.edit.setDiagram",
+  "family": "Command",
+  "purpose": "Creates a hierarchy, edits its labels, adds, moves, promotes, demotes or removes a subtree, or changes its layout. Use stable node IDs and zero-based sibling indices.",
+  "inputs": "editor v1 {\"action\":\"create\",\"slide\":\"Slide 1\",\"name\":\"Team\",\"layout\":\"down\",\"position\":{\"x\":80,\"y\":100,\"width\":800,\"height\":360},\"nodes\":[{\"id\":1,\"parent\":null,\"text\":\"Team\"},{\"id\":2,\"parent\":1,\"text\":\"Operations\"}]} under schema fc93aaeca9b2df4a968ad1b965c313dc1e7de362327dbbdfa8e8371fc38fffe4",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, invalid, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setDiagram on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-26"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

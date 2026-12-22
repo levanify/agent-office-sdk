@@ -1,10 +1,11 @@
-import { foldSessions } from './fold-sessions.ts'
 import { pdfSessions } from './pdf-sessions.ts'
+import { foldSessions } from './fold-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import type { z } from 'zod'
 import { needs, notThere } from '../access/roles.ts'
 import { freshKey } from '../store/together/transaction.ts'
-import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
+import { isSelection, type SharedSelections } from '../live/shared-selections.ts'
+import { answered, doneBefore, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 type Command = z.output<typeof actions.session.input>['command']
 interface Show {
@@ -33,7 +34,7 @@ const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected
     ? {}
     : { pending: live ? show.pending : { action: show.pending.action } }),
 })
-export function session(): { readonly control: Carried; readonly presenting: Presenting } {
+export function session(selections: SharedSelections): { readonly control: Carried; readonly presenting: Presenting } {
   const navigate = pdfSessions(),
     fold = foldSessions()
   const shows = new Map<string, Show>()
@@ -48,6 +49,15 @@ export function session(): { readonly control: Carried; readonly presenting: Pre
     )
   }
   const control = carry(actions.session, {
+    again: async (work, call, { id, command }, did) => {
+      if (!isSelection(command)) return doneBefore(did)
+      const opened = work.file(id, 'main', 'save')
+      if (isRefusal(opened)) return opened
+      const no = needs(opened.role, 'editor')
+      if (no !== undefined || opened.row.gone) return no ?? notThere()
+      const body = selections.repeat(opened, call)
+      return isRefusal(body) ? body : { body }
+    },
     wants: ({ id }) => [{ artifact: id, branch: 'main', how: 'save' }],
     run: async (work, call, { id, command }) => {
       const about = await work.about(id, 'main')
@@ -57,6 +67,14 @@ export function session(): { readonly control: Carried; readonly presenting: Pre
       if (about.row.gone) return notThere()
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
+      if (isSelection(command)) {
+        if (about.type.name !== 'spreadsheet')
+          return refuse('unsupported', 'Select a spreadsheet to share a cell selection')
+        const opened = work.file(id, 'main', 'save')
+        if (isRefusal(opened)) return opened
+        const body = selections.change(work, opened, call, command)
+        return isRefusal(body) ? body : { body, did: { rests: [{ id, role: 'editor' }] } }
+      }
       if (about.type.name !== 'deck') return refuse('unsupported', 'Select a deck to control its presentation')
       const { session_id } = call.who,
         key = keyOf(call, id)

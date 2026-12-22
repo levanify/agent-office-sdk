@@ -128,7 +128,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   }))
   if (role !== 'editor' && role !== 'owner') return null
   const insert = host.canDo?.('insertPage')
-  if (!insert && !host.canDo?.('imageRotation')) return null
+  if (!insert && !host.canDo?.('imageRotation') && !host.canDo?.('setBookmarks')) return null
   return (
     <>
       {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}

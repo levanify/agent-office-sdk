@@ -1,6 +1,7 @@
 import { isRefusal, UserText } from '@office/core'
 import { Margin, type HasMargin } from '@office/draw'
 import { z } from 'zod'
+import type { OutlineState } from './outline.ts'
 import type { PageState } from './page-insertion.ts'
 import type { RotationState } from './image-turn.ts'
 import { pdfPageAt } from './page-request.ts'
@@ -12,7 +13,7 @@ export function pageManifest(pages: number) {
   return Uint8Array.from(snapshotText(pages), (letter) => letter.charCodeAt(0))
 }
 
-export interface PdfDocument extends HasMargin, RotationState, PageState {
+export interface PdfDocument extends HasMargin, RotationState, PageState, OutlineState {
   readonly count: number
 }
 

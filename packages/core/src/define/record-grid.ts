@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { taking } from './action.ts'
+import { dashboardLayout } from './record-dashboard.ts'
+import { recordColor } from './record-highlight.ts'
 import { recordDetail } from './record-detail.ts'
 import { recordGroup } from './record-group.ts'
 import { id } from './fields.ts'
@@ -9,16 +11,6 @@ export const recordOrder = z
   .max(64)
 export type RecordOrder = Readonly<z.infer<typeof recordOrder>>
 
-export const recordGrid = taking({
-  detail: recordDetail
-    .optional()
-    .describe(
-      'For a single record address only. Use version 1 and distinct labeled sections with unique field IDs. Return only these fields in section order.',
-    ),
-  columns: z.array(id).min(1).max(256).readonly(),
-  frozen: z.int().nonnegative().max(256),
-})
-export type RecordGrid = Readonly<z.infer<typeof recordGrid>>
 const mode = z.enum(['all', 'any'])
 const condition = taking({ field: id, equals: z.union([z.string().max(32767), z.number(), z.boolean(), z.null()]) })
 const group = taking({ mode, clauses: z.array(condition).min(1).max(64).readonly() })
@@ -31,6 +23,32 @@ export const recordFilter = taking({
     .readonly(),
 })
 export type RecordFilter = Readonly<z.infer<typeof recordFilter>>
+export const recordRules = z
+  .array(taking({ when: recordFilter, color: recordColor }))
+  .min(1)
+  .max(64)
+  .readonly()
+export type RecordRules = z.infer<typeof recordRules>
+export const recordGrid = taking({
+  dashboard: dashboardLayout
+    .optional()
+    .describe(
+      'Use recordGroup at a table ID. Get chart bars and totals from all filtered records at the returned revision. Offset and limit page leaf bars independently of rows. Default 100 bars, maximum 500.',
+    ),
+  rules: recordRules
+    .optional()
+    .describe(
+      'Table rows only. Match conditions on visible columns in order. Return the first matching #RRGGBB color and its 1-based priority.',
+    ),
+  detail: recordDetail
+    .optional()
+    .describe(
+      'For a single record address only. Use version 1 and distinct labeled sections with unique field IDs. Return only these fields in section order.',
+    ),
+  columns: z.array(id).min(1).max(256).readonly(),
+  frozen: z.int().nonnegative().max(256),
+})
+export type RecordGrid = Readonly<z.infer<typeof recordGrid>>
 export const recordReads = Object.freeze({
   recordGroup: recordGroup
     .optional()

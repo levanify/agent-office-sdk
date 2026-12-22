@@ -1,0 +1,11 @@
+{
+  "id": "SH-55",
+  "kind": "red",
+  "build": "800201295d471bb6026005b631b6c648b602b8cf",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh55-switch-red.xml ./packages/checks/src/charts/numeric-to-points.test.ts ./packages/checks/src/beside-chat/numeric-to-points.test.ts",
+  "fixture": "H05 S22 switches numeric spreadsheet columns to points and back in the chart panel [cap:SH-55]",
+  "expected": "expect(received).toContain(expected)\n\nExpected to contain: \"Points\"\nReceived: [\n  \"Columns\", \"Stacked columns\", \"Columns, each 100%\", \"Bars\", \"Stacked bars\", \"Bars, each 100%\",\n  \"Lines\", \"Area\", \"Stacked area\", \"Area, each 100%\", \"Pie\", \"Ring\"\n]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Points\"\nReceived: [\n  \"Columns\", \"Stacked columns\", \"Columns, each 100%\", \"Bars\", \"Stacked bars\", \"Bars, each 100%\",\n  \"Lines\", \"Area\", \"Stacked area\", \"Area, each 100%\", \"Pie\", \"Ring\"\n]",
+  "file": "packages/checks/src/beside-chat/numeric-to-points.test.ts",
+  "title": "H05 S22 switches numeric spreadsheet columns to points and back in the chart panel [cap:SH-55]"
+}

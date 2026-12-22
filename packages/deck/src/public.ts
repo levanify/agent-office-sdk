@@ -35,6 +35,7 @@ import { updateLinks } from './edits/links/update-links.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
+import { setDiagram } from './edits/shapes/set-diagram.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
 import { copyShapes } from './edits/shapes/copy-shapes.ts'
@@ -51,6 +52,8 @@ import { setFooter } from './edits/slides/set-footer.ts'
 import { setPrintMaster } from './edits/slides/set-print-master.ts'
 import { setNotes } from './edits/slides/set-notes.ts'
 import { setSlide } from './edits/slides/set-slide.ts'
+import { setDesignLayout } from './edits/slides/set-design-layout.ts'
+import { setTheme } from './edits/slides/set-theme.ts'
 import { setSlideSize } from './edits/slides/set-slide-size.ts'
 import { addTable } from './edits/tables/add-table.ts'
 import { deleteTableColumns } from './edits/tables/delete-table-columns.ts'
@@ -77,6 +80,7 @@ const registered = [
   cropPicture,
   replacePicture,
   addShape,
+  setDiagram,
   addMekko,
   arrangeShapes,
   copyShapes,
@@ -94,6 +98,8 @@ const registered = [
   setPrintMaster,
   setSlide,
   setSlideSize,
+  setTheme,
+  setDesignLayout,
   addTable,
   deleteTableColumns,
   deleteTableRows,

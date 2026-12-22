@@ -6,18 +6,47 @@ import { TableInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { roomAt } from '../../model/measures.ts'
-import { seatAt, Where } from '../../model/targets.ts'
+import { cellSeat, tableDepth } from '../../model/nested-tables.ts'
+import { At, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const addTable = defineEdit<DocReader, Doc>()({
-  ...asSteps, name: 'addTable',
+  ...asSteps,
+  name: 'addTable',
   says: 'Puts a table into the document. Columns of numbers stand on the right, and the heading rows repeat on each page',
-  input: z.strictObject({ where: Where, ...TableInput.shape }),
+  input: z.strictObject({
+    where: z.union([
+      Where,
+      z.strictObject({
+        inside: At.describe(
+          'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
+        ),
+      }),
+    ]),
+    ...TableInput.shape,
+  }),
   resolve: (doc, { where, ...input }, context) => {
-    const seat = seatAt(doc, where)
+    const inside = typeof where === 'object' && 'inside' in where
+    const seat = inside ? cellSeat(doc, where.inside) : seatAt(doc, where)
     if (isRefusal(seat)) return seat
-    const making = new Making(doc, context, doc.storyOf(seat.inside)?.path), table = tableFor(making, input, roomAt(doc, seat.after ?? (seat.inside === doc.body.id ? null : seat.inside)).width)
+    const depth = tableDepth(doc, seat)
+    if (depth !== undefined) return depth
+    const making = new Making(doc, context, doc.storyOf(seat.inside)?.path),
+      table = tableFor(
+        making,
+        input,
+        roomAt(doc, inside ? seat.inside : (seat.after ?? (seat.inside === doc.body.id ? null : seat.inside))).width,
+      )
     return isRefusal(table) ? table : making.steps(placed(doc, seat, [table], making.block))
   },
-  example: { where: 'end', content: [['Segment', '2025', '2026'], ['Retail', '48', '52'], ['Total', '120', '134']], headingRows: 1, totalRow: true },
+  example: {
+    where: 'end',
+    content: [
+      ['Segment', '2025', '2026'],
+      ['Retail', '48', '52'],
+      ['Total', '120', '134'],
+    ],
+    headingRows: 1,
+    totalRow: true,
+  },
 })

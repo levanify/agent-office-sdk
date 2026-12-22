@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { giving } from './action.ts'
-
 const imagePosition = giving({
   id: z
     .string()
@@ -10,6 +9,15 @@ const imagePosition = giving({
   matrix: z.array(z.number()).length(6).readonly(),
 })
 export const pdfReply = giving({
+  bookmark: giving({ title: z.string().min(1).max(200), depth: z.int().min(0).max(15) })
+    .optional()
+    .describe('Bookmark title and zero-based outline depth, in reading order'),
+  match: giving({
+    text: z.string().min(1).max(256),
+    quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),
+  })
+    .optional()
+    .describe('Visible matched text and one quadrilateral per glyph in displayed PDF page points'),
   images: z
     .array(imagePosition)
     .max(128)
@@ -22,3 +30,4 @@ export const pdfReply = giving({
   matrix: z.array(z.number()).length(6).readonly(),
   warnings: z.array(z.string()).readonly(),
 })
+export type PdfReply = Readonly<z.infer<typeof pdfReply>>

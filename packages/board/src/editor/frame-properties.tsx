@@ -37,7 +37,7 @@ export interface Controls {
 interface Input extends Controls {
   readonly frame: WorldFrame
   readonly frames: readonly WorldFrame[]
-  readonly blocked: boolean
+  readonly blocked: ReadonlySet<string>
 }
 
 export function FrameProperties({ frame, frames, blocked, send, can }: Input): ReactNode {
@@ -45,7 +45,7 @@ export function FrameProperties({ frame, frames, blocked, send, can }: Input): R
   const [label, setLabel] = useState(String(frame.label)),
     [x, setX] = useState(String(frame.x)),
     [y, setY] = useState(String(frame.y))
-  const fixed = blocked || locked,
+  const fixed = blocked.has(id) || locked,
     move = !fixed && can('moveFrame'),
     rename = !fixed && can('renameFrame')
   const edits: Command[] = []
@@ -119,13 +119,13 @@ export function FrameProperties({ frame, frames, blocked, send, can }: Input): R
           {frames
             .filter((item) => item.id !== id)
             .map((item) => (
-              <option key={item.id} value={item.id}>
+              <option key={item.id} value={item.id} disabled={item.locked || blocked.has(item.id)}>
                 {item.label === '' ? item.id : item.label}
               </option>
             ))}
         </select>
       </label>
-      {blocked ? (
+      {blocked.has(id) ? (
         <span>Parent locked</span>
       ) : can('lockFrame') ? (
         <Press

@@ -1,7 +1,7 @@
 import { UserText } from '@office/core'
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
-import { paragraphsIn, rowsOf } from './flow.ts'
+import { flowing, paragraphsIn, rowsOf } from './flow.ts'
 import { headingsOf } from './headings.ts'
 import { markOf, readBlockId, textOffset, TextMark, type BlockId, type TextOffset } from './ids.ts'
 import { cellNamed, columnLetters, seatOfCell } from './table-grid.ts'
@@ -130,7 +130,18 @@ function numbered(doc: DocReader, kind: string, n: number, rest: string): Spot |
         ? inTable(block.element, rest)
         : undefined
 }
+const tablesIn = (cell: Element): readonly Element[] => [...flowing(elementsOf(cell))].filter((e) => e.name === 'w:tbl')
 function inTable(table: Element, rest: string): Spot | undefined {
+  const nested = /^[!,/]?\s*([A-Z]+)(\d+)\s+table\s+(\d+)(.*)$/is.exec(rest)
+  if (nested !== null) {
+    const host = cellNamed(table, nested[1] ?? '', Number(nested[2])),
+      inner = host === undefined ? undefined : tablesIn(host)[Number(nested[3]) - 1],
+      tail = (nested[4] ?? '').trim()
+    if (inner === undefined) return undefined
+    if (tail !== '') return inTable(inner, tail)
+    const id = idOf(inner)
+    return id === undefined ? undefined : { block: id }
+  }
   const row = /^row\s+(\d+)$/i.exec(rest),
     cell = /^[!,/]?\s*([A-Z]+)(\d+)(?:\s+paragraph\s+(\d+))?$/i.exec(rest)
   const found =
@@ -234,7 +245,7 @@ function betweenMarks(doc: DocReader, paragraph: Element, number: string): strin
 }
 const withWords = (where: string, has: string, said: string): string =>
   said === '' || has.indexOf(said) !== has.lastIndexOf(said) ? where : `${where} "${said}"`
-export function addressOf(doc: DocReader, anchor: UserText): string | undefined {
+export function addressOf(doc: DocReader, anchor: UserText, original = false): string | undefined {
   const nested = anchor.includes('/') ? readBlockId(anchor.slice(anchor.lastIndexOf('/') + 1)) : undefined
   const spot: Spot | undefined =
       nested !== undefined && String(doc.placeOf(nested)) === anchor ? { block: nested } : readSpot(anchor),
@@ -243,10 +254,10 @@ export function addressOf(doc: DocReader, anchor: UserText): string | undefined 
     const moved = controlled(doc, spot.inside)
     return moved === undefined
       ? undefined
-      : `${describe(doc, moved.id, moved.paragraph)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}`
+      : `${describe(doc, moved.id, moved.paragraph, !original)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}`
   }
   if (spot === undefined || e === undefined) return undefined
-  const where = describe(doc, spot.block, e)
+  const where = describe(doc, spot.block, e, !original)
   if (spot.drawing !== undefined) {
     const all = picturesOf(doc),
       mine = all.find((p) => p.block === spot.block && p.number === spot.drawing)
@@ -268,7 +279,7 @@ export function addressOf(doc: DocReader, anchor: UserText): string | undefined 
   if (words === undefined || has === undefined || markOf(has) !== words.was) return where
   return withWords(where, has, has.slice(words.from, words.to))
 }
-export function describe(doc: DocReader, id: BlockId, e: Element): string {
+export function describe(doc: DocReader, id: BlockId, e: Element, nested = false): string {
   const at = doc.blockAt(id),
     top = at === undefined ? undefined : doc.blocks[at]
   if (top !== undefined) return `${top.kind} ${top.number}`
@@ -285,14 +296,28 @@ export function describe(doc: DocReader, id: BlockId, e: Element): string {
     table = path[tableAt],
     tableId = table === undefined ? undefined : idOf(table)
   if (table === undefined || tableId === undefined) return id
-  const row = path.slice(tableAt).find((x) => x.name === 'w:tr'),
-    cell = path.slice(tableAt).find((x) => x.name === 'w:tc'),
-    name = describe(doc, tableId, table)
-  if (row === undefined) return name
-  if (cell === undefined) return `${name} row ${rowsOf(table).indexOf(row) + 1}`
-  const seat = seatOfCell(table, cell),
-    inside = [...paragraphsIn(elementsOf(cell))],
-    number = inside.findIndex((p) => idOf(p) === id)
-  if (seat === undefined) return id
-  return `${name} ${columnLetters(seat.column)}${seat.row + 1}${number <= 0 || e.name !== 'w:p' ? '' : ` paragraph ${number + 1}`}`
+  let name = describe(doc, tableId, table),
+    grid = table,
+    deep = false
+  for (let i = tableAt; i < path.length; i++) {
+    const node = path[i]
+    if (node === undefined) return id
+    if (node.name === 'w:tr' && idOf(node) === id) return name + ' row ' + (rowsOf(grid).indexOf(node) + 1)
+    if (node.name !== 'w:tc') continue
+    const seat = seatOfCell(grid, node)
+    if (seat === undefined) return id
+    name += ' ' + columnLetters(seat.column) + (seat.row + 1)
+    const next = nested ? path.slice(i + 1).find((x) => x.name === 'w:tbl') : undefined
+    if (next === undefined) {
+      if (e.name !== 'w:p') return name
+      const number = [...paragraphsIn(elementsOf(node))].findIndex((p) => idOf(p) === id)
+      return number < 0 || (number === 0 && !deep) ? name : name + ' paragraph ' + (number + 1)
+    }
+    const index = tablesIn(node).indexOf(next)
+    if (index < 0) return id
+    name += ' table ' + (index + 1)
+    grid = next
+    deep = true
+  }
+  return name
 }
