@@ -2,28 +2,26 @@ import { link, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { knownModels } from '../src/engines/known-differences.data.ts'
-import { modelFiles } from '../src/engines/model-files.ts'
-import { playChain } from '../src/long-runs/frame.ts'
-import { modelRuns } from '../src/long-runs/model-runs.ts'
+import { run } from './closed/programs.ts'
+import { cleanBuild, identities, measureSeeds, unchanged } from './release/model-trials.ts'
 import { keepsFolder } from './gate/before.ts'
-import { codeNow } from './release/all-tests.ts'
-import { modelCounts } from './release/model-counts.ts'
-
+import {
+  checkedPartition,
+  modelCounts,
+  modelPartitions,
+  orderedModelBatch,
+  workerCount,
+  type comparison,
+} from './release/model-counts.ts'
 const root = process.cwd()
-async function cleanBuild(): Promise<string> {
-  const { isClean, commit } = await codeNow(root)
-  if (!isClean) throw new Error('N02 requires a clean committed build')
-  return commit
+const args = process.argv.slice(2)
+const workerError = 'Choose one to four model workers'
+for (const [index, option] of args.entries()) {
+  if (option === '--workers' && args[index + 1]?.startsWith('-') === true) throw Error(workerError)
 }
-function identities(): string[] {
-  const models = modelFiles().map((file) => file.hash)
-  if (models.length !== knownModels.size || models.some((hash) => !knownModels.has(hash)))
-    throw new Error('N02 requires the complete known model set')
-  return models
-}
-
-const { values } = parseArgs({ options: { chains: { type: 'string' } } })
+const { values } = parseArgs({ args, options: { chains: { type: 'string' }, workers: { type: 'string' } } })
+const workers = Number(values.workers ?? 1)
+if (!workerCount.safeParse(workers).success) throw Error(workerError)
 const size = Number(values.chains ?? 0)
 if (!Number.isSafeInteger(size) || size < 0) throw new Error('Choose a nonnegative number of model chains')
 const build = await cleanBuild(),
@@ -35,26 +33,37 @@ for (const name of (await readdir(folder)).filter((file) => file.endsWith('.json
   batches.push(z.json().parse(JSON.parse(await readFile(join(folder, name), 'utf8'))))
 }
 const previous = modelCounts(build, models, batches)
-async function measure(first: number) {
-  if (first + size > 2_147_483_647) throw new Error('N02 would repeat the random generator')
-  const run = modelRuns['model-changes'],
-    opened = run.opens(),
-    chains = []
-  for (let seed = first; seed < first + size; seed++) {
-    const { wrong, counts, steps } = await playChain(run, opened, { seed, length: 20 })
-    if (wrong !== undefined)
-      throw new Error(
-        'N02 comparison failed at seed ' + String(seed) + ' on model ' + String((seed % models.length) + 1),
-      )
-    chains.push({ seed, model: models[seed % models.length], steps: steps.length, counts })
-  }
-  return { build, models, first, size, chains }
+async function measure(header: z.infer<typeof comparison>) {
+  const parts = modelPartitions(header, workers)
+  const replies = await Promise.allSettled(
+    parts.map(async (seeds, index) => {
+      if (parts.length === 1) return measureSeeds(header.models, seeds)
+      const command = ['--no-env-file', '--no-install', join(root, 'packages/checks/factory/model-worker.ts')]
+      const request = { header, workers, index }
+      const child = await run(process.execPath, command, {
+        in: root,
+        says: JSON.stringify(request),
+        minutes: Math.min(35000, 15 * seeds.length + 2),
+      })
+      if (child.code !== 0 || child.tookTooLong) {
+        const message = /N02 comparison failed at seed \d+ on model \d+/.exec(child.out)?.[0]
+        throw Error(message ?? 'N02 comparison worker failed for partition ' + String(index + 1))
+      }
+      return checkedPartition(request, z.json().parse(JSON.parse(child.out)))
+    }),
+  )
+  return orderedModelBatch(
+    header,
+    replies.map((reply) => {
+      if (reply.status === 'rejected') throw reply.reason
+      return reply.value
+    }),
+  )
 }
 if (size > 0) {
-  const next = await measure(previous.nextSeed)
+  const next = await measure({ first: previous.nextSeed, size, models, build })
   const result = modelCounts(build, models, [...batches, next])
-  if ((await cleanBuild()) !== build || identities().some((hash, i) => hash !== models[i]))
-    throw new Error('N02 model set or build changed during measurement')
+  await unchanged(next)
   const temp = await mkdtemp(join(folder, 'pending-'))
   try {
     const file = join(temp, 'batch.json')
