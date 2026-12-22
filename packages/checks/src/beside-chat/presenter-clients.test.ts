@@ -136,6 +136,7 @@ async function compare(surface: Surface, connect: (origin: string) => Connection
     await button('Allow my agents to control this show').click({ timeout: 6000 })
     record('browser grant', true, (await grant).ok())
     const live = good(await inspect(writer, api))
+    if (live.screen === undefined) throw new Error('An active presentation must include the shared screen')
     const session = live.session
     record(
       'visible neighbors',
