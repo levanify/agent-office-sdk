@@ -3,6 +3,7 @@ import { ThemePanel } from './theme-panel.tsx'
 import { TableStylePanel } from './table-style-panel.tsx'
 import { TableGridPanel } from './table-grid-panel.tsx'
 import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
+import { MediaPanel } from './media-panel.tsx'
 import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
 import type { ReactNode } from 'react'
@@ -44,6 +45,7 @@ function Format({ view }: Open): ReactNode {
         <DesignPanel view={view} />
         <InsertModelView view={view} />
         <SlidePanel view={view} />
+        <MediaPanel view={view} />
         <BuildPanel view={view} />
       </>
     )
@@ -66,6 +68,7 @@ function Format({ view }: Open): ReactNode {
       {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
       {first.kind === 'picture' ? <PictureEffectsPanel view={view} /> : null}
       <BuildPanel key={'build-' + first.id} view={view} />
+      <MediaPanel view={view} key={first.id + '-media'} />
       <NavigationPanel view={view} />
       <ShapePanel key={'shape/' + first.id} view={view} />
     </>
