@@ -13,3 +13,7 @@ SH-20, SH-21 and CMD-SPREADSHEET-SET-FILTER must intersect inclusion and date pr
 ## Overlapping visibility reasons
 
 When a row is both hidden by hand and rejected by a filter, SUBTOTAL with function 9 counts only values accepted by the filter. Function 109 also omits manually hidden rows. Clearing either reason retains the other, in either order. Preserve the overlap through saved SDK state and local XLSX reimport, use the worksheet's own hidden attribute for display and avoid extra extension data for ordinary rows. Existing resolved commands must continue to replay their recorded changes.
+
+## Historical replay
+
+A stored version 1 sort can predate the handling of partially selected hyperlinks. The imported package cases captured at `70d578d9f` document the old visible result. Replay an old resolved permutation and verify the old hyperlink addresses, then make a fresh sort against the same initial workbook and verify the split. Use the recorded positions for historic masks and confirm that manual flags remain optional in earlier row history.
