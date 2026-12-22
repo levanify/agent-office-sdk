@@ -1,3 +1,5 @@
+import type { ArtifactKind } from '@office/core'
+import { OutlineVersion } from './outline-version.tsx'
 import { useState, type ReactNode } from 'react'
 import { Icon, Menu, Panel, Press, Question, type MenuItem } from '@office/draw/editor'
 import type { PastChange } from '../connection/papers.ts'
@@ -16,7 +18,7 @@ interface Restore {
   readonly seen: number
 }
 interface Shown {
-  readonly workbook: boolean
+  readonly kind: ArtifactKind
   readonly id: string
   readonly revision: number
   readonly mayChange: boolean
@@ -28,7 +30,7 @@ interface Comparing {
   readonly to: number | undefined
   readonly title: string
 }
-export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClose }: Shown): ReactNode {
+export function HistoryPanel({ kind, id, revision, mayChange, onGoTo, onClose }: Shown): ReactNode {
   const { papers, follow, say, takeBack: goBack, finished, revisionOf } = useConnection(),
     source = papers.history.of(id),
     work = useWork(),
@@ -38,7 +40,8 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
     [back, setBack] = useState<Restore | undefined>(undefined)
   const [preview, setPreview] = useState<Restore | undefined>(undefined)
   const [values, setValues] = useState(false)
-  const mayPreview = workbook && mayChange
+  const workbook = kind === 'spreadsheet' && mayChange
+  const mayPreview = workbook || (mayChange && (kind === 'document' || kind === 'deck'))
   const show = (to: number): void => {
     work.clear()
     setPreview({ to, seen: revision })
@@ -50,7 +53,7 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
       setBack({ to, seen: seen ?? revisionOf(id) ?? revision })
     })
   }
-  if (values && mayPreview)
+  if (values && workbook)
     return (
       <ValueHistory
         key={id + ' ' + revision}
@@ -62,22 +65,24 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
         }}
       />
     )
-  if (preview !== undefined && mayPreview)
-    return (
-      <WorkbookVersion
-        id={id}
-        revision={preview.to}
-        onBack={() => {
-          setPreview(undefined)
-        }}
-        onClose={onClose}
-        onRestore={() => {
-          askRestore(preview.to, preview.seen)
-        }}
-        busy={work.busy}
-        failure={work.failure}
-      />
-    )
+  if (preview !== undefined && mayPreview) {
+    const options = {
+      id,
+      revision: preview.to,
+      onBack: () => {
+        setPreview(undefined)
+      },
+      onClose,
+      onRestore: () => {
+        askRestore(preview.to, preview.seen)
+      },
+      busy: work.busy,
+      failure: work.failure,
+    }
+    if (kind === 'document' || kind === 'deck')
+      return <OutlineVersion key={id + ' ' + preview.to} kind={kind} {...options} />
+    return <WorkbookVersion {...options} />
+  }
   if (comparing !== undefined)
     return (
       <Compare
@@ -151,7 +156,7 @@ export function HistoryPanel({ workbook, id, revision, mayChange, onGoTo, onClos
   return (
     <Panel title="History" onClose={onClose}>
       <Wrong failure={work.failure} />
-      {mayPreview ? (
+      {workbook ? (
         <div className="ao-panel-part">
           <Press
             says="Cell history"

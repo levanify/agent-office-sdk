@@ -1,0 +1,26 @@
+import type { Scope, Shelf } from './resource.ts'
+import type { Part } from './papers.ts'
+import type { Wire } from './wire.ts'
+import { Failure } from './failure.ts'
+
+interface Page {
+  readonly entries: readonly Part[]
+  readonly next: string | undefined
+}
+export function savedOutlines(wire: Wire, scope: Scope): Shelf<Page> {
+  return scope.shelf<Page>(async (key) => {
+    const [id = '', version, ...cursor] = key.split(' ')
+    const revision = Number(version)
+    const after = cursor.join(' ')
+    const reply = await wire.calls.act('fetch', {
+      id,
+      what: 'outline',
+      revision,
+      limit: 100,
+      ...(after === '' ? {} : { after }),
+    })
+    if (reply.revision !== revision || reply.outline === undefined || reply.next === after)
+      throw new Failure('changed_since', 'The saved outline is unavailable. Open the history again')
+    return { entries: reply.outline, next: reply.next }
+  })
+}

@@ -172,7 +172,7 @@ function FileHistory({
   const { id, revision, role, kind } = useStore(host)
   return (
     <HistoryPanel
-      workbook={kind === 'spreadsheet'}
+      kind={kind}
       id={id}
       revision={revision}
       mayChange={atLeast(role, 'editor')}
