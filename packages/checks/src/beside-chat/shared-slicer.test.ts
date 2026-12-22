@@ -8,7 +8,7 @@ import { Site } from './site.ts'
 
 it('S11 S13 connects two summaries and a chart, selects one member, undoes, redoes and clears in the editor [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]', async () => {
   const announced = Object.fromEntries(
-    ['setCells', 'setPivot', 'addChart'].map((name) => ['edit spreadsheet ' + name, '2026-12-20']),
+    ['setCells', 'setTable', 'setPivot', 'addChart'].map((name) => ['edit spreadsheet ' + name, '2026-12-20']),
   )
   const site = await Site.open({ announced: { announced, able: {} } })
   try {
