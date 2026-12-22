@@ -140,7 +140,7 @@ export { lostNumber } from './model/lost-number.ts'
 export { LinkedNumber, LinkInput, linkFrom, linkReasons, newLink, type LinkAsk } from './changing/linking.ts'
 export { citedLater, eachCitedAgain, linksAgain } from './changing/cited-later.ts'
 export { movedLinks, type LinkChange } from './changing/moved-links.ts'
-export { UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
+export { ReviewedUpdateInput, UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
 export {
   applyStep as applyChartStep,
   chartFromTable,

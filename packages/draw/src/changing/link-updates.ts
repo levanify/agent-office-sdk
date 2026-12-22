@@ -5,7 +5,7 @@ import { Link, type HasMargin } from '../model/margin.ts'
 import { ChartStep } from './chart-step.ts'
 import { canFollow, updatedChart } from './linked-charts.ts'
 import { calledOther, isAnother, isMissing, newestOf } from './following.ts'
-import { linkFrom } from './linking.ts'
+import { LinkedNumber, linkFrom } from './linking.ts'
 import { At, linksAt } from './margin-asks.ts'
 
 export const UpdateInput = z.strictObject({
@@ -19,6 +19,16 @@ export const UpdateInput = z.strictObject({
     .optional()
     .describe(
       'Say true only when a person agreed to take numbers that are out of date, may be old, or stand beside other labels than before',
+    ),
+})
+export const ReviewedUpdateInput = UpdateInput.extend({
+  sourceRevisions: z
+    .array(z.strictObject({ artifact: LinkedNumber.shape.artifact, revision: z.int().nonnegative() }))
+    .min(1)
+    .max(500)
+    .optional()
+    .describe(
+      'For named links, require the reviewed revision of every source file. Give each source once. The whole group is refused if a source has changed.',
     ),
 })
 export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartStep).optional() })
@@ -94,12 +104,9 @@ function selectedLinks(file: HasMargin, links: z.infer<typeof UpdateInput>['link
   }
   return [...selected.values()]
 }
-type Refresh = z.infer<typeof UpdateInput> & {
-  readonly sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[] | undefined
-}
 export function updatedLinks(
   file: HasMargin,
-  { links, oldIsFine, sourceRevisions }: Refresh,
+  { links, oldIsFine, sourceRevisions }: z.infer<typeof ReviewedUpdateInput>,
   context: Context,
   charted?: HasCharts,
 ): UpdatedLinks | Stopped {
