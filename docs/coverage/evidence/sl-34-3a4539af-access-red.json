@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "3a4539af89bbb991e652c7537d8b9bc0e42fce64",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl34-live-red.xml ./packages/checks/src/beside-chat/live-slide-sheet.test.ts",
+  "fixture": "L04 refuses a private live spreadsheet to a slide editor without leaking the workbook title [cap:SL-34]",
+  "expected": "expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/live-slide-sheet.test.ts",
+  "title": "L04 refuses a private live spreadsheet to a slide editor without leaking the workbook title [cap:SL-34]"
+}
