@@ -1,12 +1,20 @@
+import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { fullScreen, usePart } from '@office/draw/editor'
+import { fullScreen, takeKeys, usePart } from '@office/draw/editor'
 import { PlaybackLinks } from './playback-links.tsx'
 import type { DeckView } from './deck-view.ts'
 import { nextShown, presentedOn } from './presenting.ts'
 
+interface Sequence {
+  readonly origin: string
+  readonly destinations: readonly string[]
+  readonly index: number
+}
 function Show({ view, slide }: { readonly view: DeckView; readonly slide: string }): ReactNode {
   const [black, setBlack] = useState(false),
     [ended, setEnded] = useState(false),
+    [previous, setPrevious] = useState<string>(),
+    [sequence, setSequence] = useState<Sequence>(),
     [screen] = useState(() =>
       fullScreen(
         () => {
@@ -22,6 +30,23 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
     view.showSlide(slide)
     view.present(undefined)
   }
+  const jump = (id: string, route?: Sequence): void => {
+    if (view.presenting !== slide || !view.deck.slides.some((s) => s.id === id)) return
+    setPrevious(slide)
+    setSequence(route)
+    view.present(id)
+  }
+  const follow = (action: NavigationAction): void => {
+    const lookup = (address: string) => view.deck.slides[Number(address.slice(6)) - 1]?.id
+    if ('sequence' in action) {
+      const destinations = action.sequence.flatMap((address) => lookup(address) ?? [])
+      const [first] = destinations
+      if (first !== undefined) jump(first, { origin: slide, destinations, index: 0 })
+      return
+    }
+    const target = 'slide' in action ? lookup(action.slide) : previous
+    if (target !== undefined) jump(target)
+  }
   const go = (by: number): void => {
     if (black) {
       setBlack(false)
@@ -32,11 +57,26 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       else setEnded(false)
       return
     }
+    if (sequence !== undefined && Number.isFinite(by)) {
+      const available = new Set<string>(view.deck.slides.map((s) => s.id))
+      for (let index = sequence.index + by; index >= 0 && index < sequence.destinations.length; index += by) {
+        const id = sequence.destinations[index]
+        if (id !== undefined && available.has(id)) {
+          jump(id, { ...sequence, index })
+          return
+        }
+      }
+      if (available.has(sequence.origin)) {
+        jump(sequence.origin)
+        return
+      }
+      setSequence(undefined)
+    }
     const next = nextShown(view, slide, by)
-    if (next !== undefined) view.present(next)
+    if (next !== undefined) jump(next)
     else if (by === 1) setEnded(true)
   }
-  const keys = (event: KeyboardEvent): void => {
+  const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
     event.stopPropagation()
     if (event.metaKey || event.ctrlKey || event.altKey) return
     switch (event.key) {
@@ -69,6 +109,7 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       case 'b':
       case '.':
         event.preventDefault()
+        takeKeys(event.currentTarget)
         setBlack(!black)
         return
       case 'Escape':
@@ -99,7 +140,7 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       ) : black ? null : (
         <>
           <canvas key={slide} tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
-          <PlaybackLinks view={view} slide={slide} />
+          <PlaybackLinks view={view} slide={slide} follow={follow} />
         </>
       )}
     </div>
