@@ -88,3 +88,9 @@ At `7c15fe53` the visible note appeared and disappeared as expected. Scrolling b
 | 82ed1cb6 repeat | 37 / 0 / 297 / 17 | 34 / 0 / 300 / 23 | 36 / 1 / 299 / 31 | 42 / 12 / 299 / 31 |
 
 Both unmodified speed runs still exceeded the zero-miss limit at quarter speed without edits. The lookup improvement alone does not resolve R03.
+
+## Repeated text in different positions
+
+R01, R03 and GATE-530 require the repeated display of a cell, label or heading to preserve the original glyphs and spacing. The previous text path key compared text, typeface, size, glyph count and the rounded distance between the first and last glyph. The positions of intervening glyphs and their vertical offsets can differ even when those fields match. Compare a reused painter with a fresh one using real font outlines for the same text and endpoints, a changed middle glyph position and a return to the first instruction. Require reuse of an unchanged instruction. Verify the browser images across edits and scrolls.
+
+Keep each painter independent. Do not retain more than the existing upper bound of 24,000 text paths. A displaced entry must still reproduce the original geometry when needed again. Keep ordinary shape paths separate. Measure the same large browser workload and distinguish Chrome's memory collection from actual drawing time. The frame limit remains unchanged.
