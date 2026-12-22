@@ -1,0 +1,11 @@
+{
+  "id": "SH-60",
+  "kind": "red",
+  "build": "39b4bff77369e8057a3afbbd7c74f500ed19ac76",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh60-red.xml ./packages/checks/src/engines/chart-error-ranges.test.ts ./packages/checks/src/beside-chat/chart-error-ranges.test.ts",
+  "fixture": "H14 binds both error ranges to a fitted secondary line through undo, source edits, rename and XLSX reopen [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]",
+  "expected": "expect(received).toMatchObject(expected)\n\n- {\n-   \"kind\": \"edit\",\n+ Refused {\n+   \"message\": \"errors.fixed is missing. \"plusRange\" is not known in errors. \"minusRange\" is not known in errors\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"kind\": \"edit\",\n+ Refused {\n+   \"message\": \"errors.fixed is missing. \"plusRange\" is not known in errors. \"minusRange\" is not known in errors\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "file": "packages/checks/src/engines/chart-error-ranges.test.ts",
+  "title": "H14 binds both error ranges to a fitted secondary line through undo, source edits, rename and XLSX reopen [cap:SH-60] [cap:CMD-SPREADSHEET-SET-SERIES]"
+}
