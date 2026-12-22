@@ -6,6 +6,8 @@ export {
   pdf,
   pdfCommands,
   pdfEngine,
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
@@ -71,7 +73,7 @@ import { renderPage, type Rendition } from './layout/render-page.ts'
 import { previews } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type { InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
+export type { ImageCrop, ImageOrder, InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
 export type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
 export type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
 export type { EditText, ImportedRun } from './model/imported-run.ts'

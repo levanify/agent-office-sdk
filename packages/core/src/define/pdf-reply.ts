@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { giving } from './action.ts'
 const imagePosition = giving({
+  clip: giving({
+    x: z.number().min(0).lt(1),
+    y: z.number().min(0).lt(1),
+    width: z.number().positive().max(1),
+    height: z.number().positive().max(1),
+  })
+    .optional()
+    .describe('Visible rectangle as fractions of the full picture from its top left'),
   id: z
     .string()
     .max(64)
@@ -22,6 +30,14 @@ const importedText = giving({
 })
 export const pdfReply = giving({
   placement: giving({
+    clip: giving({
+      x: z.int().nonnegative(),
+      y: z.int().nonnegative(),
+      width: z.int().positive(),
+      height: z.int().positive(),
+    })
+      .optional()
+      .describe('A reversible crop in source pixels from the top left. The full image remains recoverable.'),
     box: giving({
       x: z.int().nonnegative(),
       y: z.int().nonnegative(),

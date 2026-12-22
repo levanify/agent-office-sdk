@@ -1,3 +1,5 @@
+import { imageCrop } from '../edits/images/image-crop.ts'
+import { imageOrder } from '../edits/images/image-order.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
@@ -16,6 +18,8 @@ import { SetLinkTarget } from '../model/links.ts'
 import { defineType } from '@office/core'
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export {
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
@@ -31,6 +35,8 @@ export {
   replaceText,
 }
 export const pdfCommands = Object.freeze([
+  imageCrop,
+  imageOrder,
   imageRotation,
   insertImage,
   setImageBounds,
@@ -61,6 +67,8 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    imageCrop,
+    imageOrder,
     imageRotation,
     insertImage,
     setImageBounds,

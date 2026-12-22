@@ -1,7 +1,7 @@
-import { imageMatrix, withinCrop } from '../model/image-geometry.ts'
+import { imageClip, imageMatrix, withinCrop } from '../model/image-geometry.ts'
 import { Amount, isRefusal, type Refusal } from '@office/core'
 import { fromBase64 } from '@office/draw'
-import { imageAsset, ImageId, type Asset, type ImageReader, type Picture } from '../model/placed-image.ts'
+import { fitsPixels, imageAsset, ImageId, type Asset, type ImageReader, type Picture } from '../model/placed-image.ts'
 import { Frame } from '../model/text-box.ts'
 import { invalid, latin, reference, unsupported, type ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
@@ -20,11 +20,21 @@ function pageData(
 ): string {
   const list = items
     .map(
-      ({ id, box, angle }) =>
+      ({ id, box, angle, clip }) =>
         '[/' +
         id +
         ' ' +
-        [box.x, box.y, box.width, box.height, ...(angle !== undefined && angle !== 0 ? [angle] : [])].join(' ') +
+        [
+          box.x,
+          box.y,
+          box.width,
+          box.height,
+          ...(clip === undefined
+            ? angle !== undefined && angle !== 0
+              ? [angle]
+              : []
+            : [angle ?? 0, clip.x, clip.y, clip.width, clip.height]),
+        ].join(' ') +
         ']',
     )
     .join(' ')
@@ -37,7 +47,14 @@ function operations(page: Sheet, items: readonly Picture[]): string {
     .map((item) => {
       const { id } = item,
         matrix = imageMatrix(page, item)
-      return 'q ' + matrix.join(' ') + ' cm /' + id + ' Do Q'
+      const clip = imageClip(item)
+      const mask =
+        clip === undefined
+          ? ''
+          : [clip.x, 1 - clip.y - clip.height, clip.width, clip.height]
+              .map((n) => String(Number(n.toFixed(9))))
+              .join(' ') + ' re W n '
+      return 'q ' + matrix.join(' ') + ' cm ' + mask + '/' + id + ' Do Q'
     })
     .join('\n')
 }
@@ -92,7 +109,7 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
     if (typeof names !== 'object' || names.kind !== 'dictionary') return invalid()
     const items: Picture[] = []
     for (const entry of entries.items) {
-      if (typeof entry !== 'object' || entry.kind !== 'array' || (entry.items.length !== 5 && entry.items.length !== 6))
+      if (typeof entry !== 'object' || entry.kind !== 'array' || ![5, 6, 10].includes(entry.items.length))
         return invalid()
       const [name, x, y, width, height, angle = 0] = entry.items
       if (typeof angle !== 'number' || angle < 0 || angle >= 360 || angle !== Number(angle.toFixed(6))) return invalid()
@@ -116,7 +133,19 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
         assets.set(address, asset)
         imageRefs.set(asset.data, address)
       }
-      const item = { id: id.data, target, box: box.data, asset, angle: Amount.parse(angle) }
+      const [, , , , , , left, top, across, down] = entry.items
+      const clip = Frame.optional().safeParse(
+        entry.items.length === 10 ? { x: left, y: top, width: across, height: down } : undefined,
+      )
+      if (!clip.success || (clip.data !== undefined && !fitsPixels(clip.data, asset.pixels))) return invalid()
+      const item: Picture = {
+        id: id.data,
+        target,
+        box: box.data,
+        asset,
+        angle: Amount.parse(angle),
+        ...(clip.data === undefined ? {} : { clip: clip.data }),
+      }
       if (!withinCrop(item, space)) return invalid()
       images.set(id.data, item)
       items.push(item)

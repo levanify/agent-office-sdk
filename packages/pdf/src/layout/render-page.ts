@@ -1,5 +1,5 @@
-import { displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
-import type { ImageReader } from '../model/placed-image.ts'
+import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
+import type { Picture, ImageReader } from '../model/placed-image.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { rectangle, type FontFace, type Instruction, type Matrix, type PageDrawing, type Media } from '@office/draw'
 import { Request, type PageRequest } from '../model/page-request.ts'
@@ -84,6 +84,28 @@ function drawnText(page: Sheet, resolve: Resolve, face: FontFace) {
   return { rows, notes: [...notes] }
 }
 
+function pictureCommands(sheet: Sheet, pictures: readonly Picture[], image: ReturnType<typeof pageImages>['image']) {
+  const rows: Instruction[] = []
+  for (const picture of pictures) {
+    const source = image('/' + picture.id)
+    if (isRefusal(source)) return source
+    const clip = imageClip(picture)
+    rows.push({
+      kind: 'group',
+      matrix: imageMatrix(sheet, picture),
+      inside: [
+        clip === undefined
+          ? source
+          : {
+              kind: 'clip',
+              path: rectangle(clip.x, 1 - clip.y - clip.height, clip.width, clip.height),
+              inside: [source],
+            },
+      ],
+    })
+  }
+  return rows
+}
 export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
@@ -115,7 +137,13 @@ export function renderPage(
   const target = pageId(sheet.id),
     story = source.stories.get(target)
   const { image, media } = pageImages(sheet.resources, resolve)
-  const artwork = story === undefined ? commands(sheet, resolve, image, parsed.data.intent) : undefined
+  const pictures = [...source.images.values()].filter((picture) => picture.target === target)
+  const artwork =
+    story !== undefined
+      ? undefined
+      : pictures.length > 0
+        ? pictureCommands(sheet, pictures, image)
+        : commands(sheet, resolve, image, parsed.data.intent)
   const preview =
     story === undefined
       ? isRefusal(artwork) && face !== undefined
@@ -129,9 +157,7 @@ export function renderPage(
   const matrix = transform(sheet, scale, area.x, area.y)
   const placement: Matrix = story === undefined ? matrix : [scale, 0, 0, scale, -area.x * scale, -area.y * scale]
   const notExact = preview?.notes ?? []
-  const images = [...source.images.values()]
-    .filter((picture) => picture.target === target)
-    .map((picture) => displayed(sheet, picture, matrix))
+  const images = pictures.map((picture) => displayed(sheet, picture, matrix))
   return {
     images,
     imageAt: pick,
