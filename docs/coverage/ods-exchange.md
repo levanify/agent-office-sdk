@@ -81,6 +81,6 @@ ordinary revision, media type, filename and conversion notes with the
 download. Match owner, viewer, previous-revision and tenant rules,
 including attempts to reuse a prior upload request. A numbers-only
 copy contains no formulas. Reimport into a distinct workbook and
-recalculate on edit. Show an Export ODS command beside Download.
+recalculate on edit. Append OpenDocument spreadsheet (ODS) to Download, preserving the order of every prior command. Add ODS to the exact provider endings list.
 Review the same conversion caveats before saving, with no intervening
 edit or revision change.
