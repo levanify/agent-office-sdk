@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'scalar-refresh-edit-revisions.json': '7514262e058a1147f36982996f4ddec96519236d6797a947d2737455c205bdb4',
+    'scalar-refresh-action-revisions.json': '10e16e4cacc9f474069cf2dd43fc05910811b90db0457a810a93a06da44453b6',
     'joint-inspection-wording-revisions.json': '8b090ac719c55821d820c2841175495a392a1abd0e31f11bb082b84dd328f2ab',
     'joint-inspection-edit-revisions.json': '917e033afd156540666e3267f5e4615513a50f77c70186095fea0b6cbed908bd',
     'joint-inspection-action-revisions.json': '07144fae8ea46ee09cecc79042e47f5ecde0fee48482f1dc069b8df0a10ac9d4',
@@ -149,11 +151,13 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-place-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-reader-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'series-order-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-edit-revisions.json'))),
     ],
     [...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json')))],
   )
