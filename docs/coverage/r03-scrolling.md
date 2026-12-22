@@ -60,3 +60,14 @@ These focused runs resolve the repeated scroll failure on the candidate. GATE-53
 R03 and GATE-530 require zero missed frames when scrolling without edits at a quarter of normal CPU speed. At `3beeb94f` the full performance check missed four frames and an isolated rerun missed three. An isolated run at the previous `0abfedf5` missed two. Three instrumented cold passes at `3beeb94f` showed chart builds on frames 46, 151 and 255, repeatedly coinciding with missed frames. Scrolling those same regions again without invalidation produced no late frames. A separate trace of 20 chart builds averaged 5.85 ms drawing each chart after refreshing its inputs. The preceding live edits invalidate every rendered chart, including unaffected ones.
 
 Within one sheet view, allow a previously displayed chart to reuse its drawing instructions and hit targets only after refreshing its sources. Require the same drawing identity, dimensions, theme colours and fonts, chart content, overlay and warnings. An unrelated edit must preserve the rendered instructions. Changing a precedent, source label, dimensions or drawing must produce the same result as a new view of the edited file. Revisit the original region after a second edit. Compare canvas output to the previous build on the same input, including a changed plotted value. Retain at most the last visible result per drawing. Discard any unseen preparation on edit. Do not retain deleted drawings through this reuse mechanism or let the cache outlive its view. Preserve warnings for old or broken references. Repeat the original speed measurement without changing its limits or workload.
+
+### Chart reuse results
+
+At `f0547ff4`, the unrelated edit rebuilt the displayed chart. At `bec3e5db` the focused tests passed. All 16 Chrome canvas digests matched `3beeb94f` at the same positions through forward and reverse travel and edits inside and outside the plotted data. Neither build reported a page error.
+
+| Build | Normal | Normal with edits | 4× slowdown | 4× with edits |
+| --- | --- | --- | --- | --- |
+| bec3e5db | 38 / 0 / 297 / 19 | 33 / 0 / 300 / 25 | 44 / 0 / 299 / 25 | 43 / 21 / 299 / 46 |
+| bec3e5db repeat | 34 / 0 / 298 / 18 | 34 / 0 / 301 / 23 | 43 / 1 / 299 / 31 | 44 / 14 / 299 / 47 |
+
+The first speed trial passed. The repeat failed the zero-miss limit at quarter speed without edits. Keep R03 open.
