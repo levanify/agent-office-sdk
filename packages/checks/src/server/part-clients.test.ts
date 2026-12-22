@@ -53,6 +53,7 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
         asNew: true,
       }),
     )
+    const prior = numberIn(await boss.read(id))
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!C1', values: [[41]] }])
     const revision = numberIn(await boss.read(id))
     const download = good(await who.act('download', { id, format: 'office' }))
@@ -74,7 +75,10 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
     check('full retry', retained, good(await who.act('download', { id, format: 'office' })).notes ?? [])
     const other = await foreign.act('download', { id, format: 'office' })
     check('different tenant', 'not_found', isRefusal(other) ? other.refused : other.status)
-    const history = await viewer.act('download', { id, format: 'office', revision })
+    const current = good(await viewer.act('download', { id, format: 'office', revision }))
+    check('explicit current viewer', 'clean', current.copy)
+    expect(prior).toBeLessThan(revision)
+    const history = await viewer.act('download', { id, format: 'office', revision: prior })
     check('historical viewer', 'not_allowed', isRefusal(history) ? history.refused : history.status)
     check('unchanged revision', revision, numberIn(await boss.read(id)))
     process.stdout.write('PART_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
@@ -84,7 +88,7 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
   }
 }
 it('F05 verifies opaque project notices and bytes with the installed SDK [cap:SH-77] [cap:SH-73]', async () => {
-  expect(await withInstalledClient(async (connect) => inspect('sdk', () => connect))).toHaveLength(12)
+  expect(await withInstalledClient(async (connect) => inspect('sdk', () => connect))).toHaveLength(13)
 }, 120000)
 it('F05 reports the same workbook fidelity and access decisions over HTTP and MCP [cap:SH-77] [cap:SH-73]', async () => {
   const http = await inspect(
