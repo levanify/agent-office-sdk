@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "f35d96df9589952308d65d18148b934985bea1fa",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-group-revoked-red.xml ./packages/checks/src/beside-chat/review-linked-objects.test.ts",
+  "fixture": "L04 refuses the entire review after losing access to a previously shared chart source [cap:SL-33]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/review-linked-objects.test.ts",
+  "title": "L04 refuses the entire review after losing access to a previously shared chart source [cap:SL-33]"
+}
