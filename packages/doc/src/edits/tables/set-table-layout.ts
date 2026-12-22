@@ -3,6 +3,7 @@ import { child, element, withAttributes } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { rowsOf } from '../../model/flow.ts'
+import { BlockId } from '../../model/ids.ts'
 import { Making } from '../../model/making.ts'
 import { roomAt } from '../../model/measures.ts'
 import { mapRows, tableAt, widthsOf, withWidths } from '../../model/table-changes.ts'
@@ -11,6 +12,7 @@ import { At, insteadOf } from '../../model/targets.ts'
 import { drop, put, setOrDrop, setting, twips, withProperties } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
+const cellId: z.ZodType<string, string> = BlockId
 const sizes = z.array(z.number().min(1).max(1_584).nullable()).min(1).max(5_000).optional()
 const flags = [
   ['headingRow', 'w:firstRow', 0x20, false],
@@ -28,13 +30,13 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
     move: z
       .strictObject({
         axis: z.enum(['row', 'column']),
-        from: z.int().min(1),
+        from: z.union([z.int().min(1), cellId]),
         count: z.int().min(1).optional(),
         to: z.int().min(1),
       })
       .optional()
       .describe(
-        'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. Count defaults to one. Move merged cells intact.',
+        'Move a block of rows or columns before applying formatting. From and to are one-based starting positions before and after the move. From may instead be a cell ID within this table. Count defaults to one. Move merged cells intact.',
       ),
     table: At,
     columnWidths: sizes.describe('In points. null leaves one as it is'),
