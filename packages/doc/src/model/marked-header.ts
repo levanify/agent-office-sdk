@@ -17,7 +17,7 @@ import { declared, relationTypes } from './parts.ts'
 import { edgePath, edgeRelation, evenPages, hasEdge, sectionStep, withEdge, type EdgePages } from './section-changes.ts'
 import { putting, type Invalid } from './targets.ts'
 import { idOf, switchOf, withId } from './tree.ts'
-import { managedMark, watermarkLabel, watermarkRun, type Mark } from './watermark.ts'
+import { markKind, watermarkLabel, watermarkRun, type Mark } from './watermark.ts'
 
 const variants = (doc: DocReader, s: Section): readonly EdgePages[] => [
   'default',
@@ -103,7 +103,7 @@ function copyHeader(
   const content = (before === undefined ? [] : elementsOf(before)).map((p) =>
     withChildren(
       p,
-      p.children.filter((c) => typeof c === 'string' || !managedMark(c)),
+      p.children.filter((c) => typeof c === 'string' || markKind(c) !== 'watermark'),
     ),
   )
   const inside = making.block()
@@ -145,8 +145,9 @@ export function markHeaders(making: Making, one: Section | undefined, mark: Mark
       const path = edgePath(doc, s, 'header', type)
       const before = path === undefined ? undefined : doc.tree(path)
       if (path !== undefined && !before) return refuse('invalid', 'The header could not be read')
-      if (mark === null && (before === undefined || !elementsOf(before).some((p) => elementsOf(p).some(managedMark))))
-        continue
+      const marks = before === undefined ? [] : elementsOf(before).flatMap((p) => elementsOf(p).map(markKind))
+      if (marks.includes('mixed')) return refuse('invalid', 'Separate the watermark from the other content in its run')
+      if (mark === null && !marks.includes('watermark')) continue
       const key = JSON.stringify([path, shape.width, shape.height])
       const relation = copies.get(key) ?? copyHeader(making, path, before, shape, mark)
       if (isRefusal(relation)) return relation
