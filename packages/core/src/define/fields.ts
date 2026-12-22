@@ -1,7 +1,5 @@
-import { iteration } from './cycle-report.ts'
-import { fixedArray } from './fixed-array.ts'
+import { cellCalculation } from './cell-calculation.ts'
 import { z } from 'zod'
-import { spillBlocker } from './spill-address.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -101,9 +99,8 @@ export const answered = giving({
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
-  spillBlocker,
-  fixedArray,
-  iteration,
+  ...cellCalculation,
+  watched: z.literal(true).optional().describe('Shared worksheet watch on this cell'),
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
@@ -151,7 +148,7 @@ export const cell = giving({
       out_of_date: ['lastKnown'],
       missing: [],
     },
-    ['shown?', 'asOf?', 'formula?', 'fixedArray?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
+    ['shown?', 'asOf?', 'formula?', 'fixedArray?', 'watched?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
   ),
 )
 const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const

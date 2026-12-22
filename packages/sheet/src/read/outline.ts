@@ -1,3 +1,4 @@
+import { watchSpots } from '../model/watched.ts'
 import { portableFunction, type PortableFunction } from './named-functions.ts'
 import type { Refusal } from '@office/core'
 import { textInShape } from '../model/shape-text.ts'
@@ -132,7 +133,11 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
       ),
     })),
   )
-  return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings]
+  const watches = watchSpots(sheet).map(({ row, column }) => ({
+    place: cellName(sheet, row, column),
+    title: 'Watched cell',
+  }))
+  return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings, ...watches]
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing),
