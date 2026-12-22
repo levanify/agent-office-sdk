@@ -1,0 +1,11 @@
+{
+  "id": "SH-67",
+  "kind": "red",
+  "build": "173301fff14aa484cc8e587703ac43c373894958",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A local conditional write fails during an outage. The original session ends before reconnection.",
+  "expected": "Expected length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\n",
+  "file": "packages/react/src/connection/unavailable-recovery.test.ts",
+  "title": "P03 guards the session after a failed journal write during an outage [cap:SH-67] [cap:DO-63]"
+}

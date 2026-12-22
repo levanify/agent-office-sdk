@@ -136,13 +136,9 @@ export class EditJournal {
     generation: string | undefined,
     changed: () => void,
   ): string | undefined {
-    if (this.#failed) {
-      this.#failed = false
-      return this.#stop()
-    }
     const connected = greeted && live.state === 'connected' && !live.catchUp.running
     if (!connected) this.#sent = false
-    if (this.#stopped || (this.#scope === undefined && !connected)) return undefined
+    if (this.#scope === undefined && (!connected || this.#stopped)) return undefined
     try {
       const key = this.#key(live.may, generation)
       if (key === undefined || (this.#scope !== undefined && key !== this.#scope)) {
@@ -155,6 +151,11 @@ export class EditJournal {
           }
           for (const item of live.lost) live.dismissLost(String(item.turn))
         }
+        return this.#stopped ? undefined : this.#stop()
+      }
+      if (this.#stopped) return undefined
+      if (this.#failed) {
+        this.#failed = false
         return this.#stop()
       }
       if (this.#scope === undefined) {
