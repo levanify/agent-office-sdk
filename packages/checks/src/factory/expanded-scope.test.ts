@@ -56,10 +56,11 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-PDF-SET-PDF-LINK': 'pdf.edit.setPdfLink',
+    'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
   })
-  expect(installed).toHaveLength(255)
-  expect(additional).toHaveLength(12)
+  expect(installed).toHaveLength(256)
+  expect(additional).toHaveLength(13)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
