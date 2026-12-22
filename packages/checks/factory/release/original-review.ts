@@ -1,11 +1,12 @@
+import { targetExamples } from './target-examples.data.ts'
 import type { Ran } from './standing.ts'
 
 type Example = Pick<Ran, 'file' | 'title'>
 type Review = string | readonly [Example, ...(readonly Example[])]
 const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
-  ['A04', 'Follow rows, shapes and paragraphs after insertion for every edit'],
+  ['A04', targetExamples.A04],
   ['A08', 'Check atomic rollback after a successful operation followed by a failed edit for every registered edit'],
-  ['A11', 'Reject missing, duplicate and foreign targets for every edit'],
+  ['A11', targetExamples.A11],
   ['F06', 'Observe zero execution and external reads for macros, linked images, web queries and external workbooks'],
   ['N02', 'Compare 10,000 accepted random changes with full recalculation for each model'],
   [

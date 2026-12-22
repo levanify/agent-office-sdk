@@ -32,6 +32,9 @@ export const product = /^(?:packages\/(?!checks\/)|app\/|plugin\/|packaging\/)/
 export const reviewSource = (path: string): boolean =>
   [
     'packages/checks/factory/release/original-review.ts',
+    'packages/checks/factory/release/target-examples.data.ts',
+    'packages/checks/factory/release/model-counts.ts',
+    'packages/checks/factory/model-check.ts',
     'packages/checks/factory/expanded/proof.ts',
     'packages/checks/factory/expanded/verify.ts',
   ].includes(path)
@@ -39,6 +42,7 @@ export const reviewTest = (path: string): boolean =>
   [
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
+    'packages/checks/src/factory/model-counts.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
 export function bindingErrors(claim: Claim, changed: readonly string[], history: readonly Coverage[] = []): string[] {
