@@ -54,12 +54,17 @@ export const updateWordFields = defineEdit<DocReader, Doc>()({
     if (target !== undefined && doc.storyOf(target.id)?.path !== doc.main)
       return refuse('invalid', 'Choose a paragraph in the document body')
     const making = new Making(doc, context)
+    const workspaceTime = () => {
+      context.leaveToServer?.()
+      return refuse('invalid', 'Connect to the workspace to use its date and time')
+    }
     if (insertDate !== undefined) {
       if (target === undefined || instructions !== undefined || updatePolicy !== undefined)
         return refuse('invalid', 'Choose a paragraph and insert a date separately from refreshing fields')
+      if (context.leaveToServer !== undefined) return workspaceTime()
       const code = 'DATE \\@ "' + insertDate + '"',
         shown = clockAnswer(code, context.now)
-      if (shown === undefined) return refuse('invalid', 'The time of this edit must be in UTC')
+      if (shown === undefined) return refuse('invalid', 'Supply a complete edit date and time')
       making.change(target.id, (p) => withChildren(p, [...p.children, ...fieldRuns(code, shown)]))
       return making.steps([])
     }
@@ -82,6 +87,7 @@ export const updateWordFields = defineEdit<DocReader, Doc>()({
             )
           continue
         }
+        if (row.info.state === 'time-dependent' && context.leaveToServer !== undefined) return workspaceTime()
         if (row.contents !== undefined) {
           const { code, paragraphs } = row.contents
           if (target !== undefined && paragraphs.length > 1)

@@ -71,7 +71,7 @@ export function WordFieldsDialog({ view, close }: Open & { readonly close: () =>
       }
     >
       <div className="ao-stack">
-        <p>Dates and times use UTC. Add a date at the end of this paragraph.</p>
+        <p>Dates and times follow the workspace clock. Add a date at the end of this paragraph.</p>
         <Chosen
           says="Date format"
           value={picture}

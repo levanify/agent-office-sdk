@@ -51,7 +51,7 @@ export function clockAnswer(code: string, now: string): string | undefined {
     name === undefined ||
     day === undefined ||
     year === undefined ||
-    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(now)
+    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z?$/.test(now)
   )
     return undefined
   if (picture === undefined) return undefined
