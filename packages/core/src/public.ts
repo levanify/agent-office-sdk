@@ -86,7 +86,6 @@ export {
   type FrameReply,
   type TableFieldReply,
   type RecordReply,
-  type RecordOrder,
   fileKinds,
   artifactKinds,
   type ArtifactKind,
