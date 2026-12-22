@@ -175,8 +175,11 @@ export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
       part = parts.get(entry.path),
       slide = base.tree(entry.path)
     if (slide === undefined || slide.name !== 'p:sld') throw new NotAnOfficeFile('A slide in this file cannot be read')
-    if (saved !== undefined && saved.shapes.size + saved.tables.size > 0 && part !== undefined)
-      parts.set(entry.path, withTree(part, withShapeIds(slide, seedOf(entry.id), saved.shapes, saved.tables)))
+    if (saved !== undefined && saved.shapes.size + saved.tables.size + saved.floors.size > 0 && part !== undefined)
+      parts.set(
+        entry.path,
+        withTree(part, withShapeIds(slide, seedOf(entry.id), saved.shapes, saved.tables, saved.floors)),
+      )
   }
   const core = related(parts, rootPart, 'core-properties'),
     saved =

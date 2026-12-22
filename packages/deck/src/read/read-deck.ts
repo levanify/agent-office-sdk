@@ -12,7 +12,9 @@ import { designLayouts, designInfo } from '../model/design-layouts.ts'
 import { designFor } from '../model/theme-tokens.ts'
 import { printMaster } from '../model/print-master.ts'
 import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
-import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
+import { fitRanges } from '../layout/fit-ranges.ts'
+import { drawPage } from '../layout/draw-page.ts'
+import { ParagraphCache, type FontBook, type SessionRead, type SourceKind, type TraceStep } from '@office/draw'
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
@@ -67,7 +69,7 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
     }),
   )
 }
-export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
+export function read(full: DeckReader, asked: ReadAsk, fonts?: FontBook): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
   if (ask.what === 'object' && ask.place?.startsWith('Proofing ')) {
@@ -122,6 +124,27 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
         : undefined,
     }
     return { objects: [{ id, place, kind: 'format', text: JSON.stringify(info) }], marks: marksOf(deck, [id]) }
+  }
+  if (ask.what === 'object' && ask.place?.startsWith('Text fit of ')) {
+    const where = textAt(deck, ask.place.slice('Text fit of '.length))
+    if (isRefusal(where)) return where
+    if (!fonts) return refuse('unsupported', 'Supply presentation fonts to measure text')
+    const id = anchorOf(where.found),
+      place = deck.addressOf(id)
+    const drawn = drawPage(deck, where.slide, new ParagraphCache(fonts))?.shapes.find(
+      (shape) => shape.id === where.shape.id,
+    )
+    if (place === undefined || where.found.cell !== undefined || !drawn?.text)
+      return refuse('invalid', 'Choose a text shape')
+    const first = Number(ask.after ?? '0'),
+      objects: TextEntry[] = []
+    let index = 0
+    for (const range of fitRanges(drawn.text, drawn.position.height)) {
+      if (index++ < first) continue
+      if (objects.length === ask.limit) return { objects, next: String(index - 1), marks: marksOf(deck, [id]) }
+      objects.push({ id, place, kind: 'textFit', text: JSON.stringify(range) })
+    }
+    return { objects, marks: marksOf(deck, [id]) }
   }
   if (ask.what === 'object' && ask.place?.startsWith('Text format of ')) {
     const where = textAt(deck, ask.place.slice('Text format of '.length))
