@@ -50,9 +50,11 @@ it('S12 S13 S08 sorts and filters by the displayed style while retaining a manua
     const dialog = page.getByRole('dialog', { name: 'Sort A1:C6' })
     const headings = dialog.getByRole('checkbox', { name: 'The first row holds headings' })
     if (!(await headings.isChecked({ timeout: 7000 }))) await headings.press('Space')
-    await dialog.getByLabel('Sort on', { exact: true }).selectOption({ label: 'Displayed fill colour' })
+    await dialog
+      .getByRole('combobox', { name: 'Sort on', exact: true })
+      .selectOption({ label: 'Displayed fill colour' })
     await dialog.getByRole('button', { name: 'Add a column' }).click()
-    await dialog.getByLabel('Then by', { exact: true }).selectOption({ label: 'Region' })
+    await dialog.getByRole('combobox', { name: 'Then by', exact: true }).selectOption({ label: 'Region' })
     await dialog.getByRole('button', { name: 'Sort', exact: true }).click()
     const ordered = [['ink'], ['clip'], ['bag'], ['pen'], ['paper']]
     await until(names, ordered, 9)
@@ -66,7 +68,7 @@ it('S12 S13 S08 sorts and filters by the displayed style while retaining a manua
       await menu.waitFor({ timeout: 8000 })
     }
     await open()
-    await menu.getByLabel('Show', { exact: true }).selectOption({ label: 'Displayed font colour' })
+    await menu.getByRole('combobox', { name: 'Show', exact: true }).selectOption({ label: 'Displayed font colour' })
     await menu.getByRole('button', { name: 'Apply colour' }).click()
     await until(totals, [[18, 9]], 9)
     await page.getByRole('button', { name: /^Undo \(/ }).click()
@@ -76,7 +78,7 @@ it('S12 S13 S08 sorts and filters by the displayed style while retaining a manua
     await page.reload()
     await saved(page)
     await open()
-    expect(await menu.getByLabel('Show', { exact: true }).inputValue()).toBe('font')
+    expect(await menu.getByRole('combobox', { name: 'Show', exact: true }).inputValue()).toBe('font')
     await menu.getByRole('button', { name: 'Show every value' }).click()
     await until(totals, [[29, 20]], 9)
     expect(await names()).toEqual(ordered)
