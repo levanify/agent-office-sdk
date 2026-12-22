@@ -251,7 +251,7 @@ export const scalarEngine = defineType<BaseReader, Base>()({
   open: (bytes) => flatBase(bytes, scalarFields),
 })
 export { query }
-export { privateRows } from './read/private-rows.ts'
+export { privateRows, type ProjectedRow } from './read/private-rows.ts'
 export function contactSnapshot(base: BaseReader, title = base.title) {
   return saveBase({
     title,

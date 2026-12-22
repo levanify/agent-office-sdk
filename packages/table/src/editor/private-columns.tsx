@@ -1,11 +1,23 @@
 import { useState, type ReactNode } from 'react'
-import { isRefusal, recordGrid, recordOrder, type RecordGrid, type RecordFilter, type RecordOrder } from '@office/core'
+import {
+  isRefusal,
+  recordGrid,
+  recordOrder,
+  type RecordGroup,
+  type DurationUnit,
+  type RecordGrid,
+  type RecordFilter,
+  type RecordOrder,
+} from '@office/core'
 import { Press, tabPreference, rememberInTab } from '@office/draw/editor'
 import { z } from 'zod'
+import { GroupRecords, ElapsedUnits } from './group-records.tsx'
 import { FilterRecords } from './filter-records.tsx'
 import type { Definition, TableReader } from '../model/records.ts'
 
 interface Layout extends RecordGrid {
+  readonly group?: RecordGroup | undefined
+  readonly unit?: DurationUnit | undefined
   readonly order: RecordOrder
   readonly filter?: RecordFilter | undefined
 }
@@ -86,6 +98,11 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
     apply({
       ...layout,
       columns,
+      group:
+        layout.group?.dimensions.every((id) => columns.includes(id)) === true &&
+        (layout.group.duration === undefined || columns.includes(layout.group.duration))
+          ? layout.group
+          : undefined,
       frozen: Math.min(frozen, columns.length),
       order: layout.order.filter((key) => columns.includes(key.field)),
     })
@@ -93,6 +110,8 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
   const remove = () => save({ active: Math.max(0, active - 1), views: views.filter((_, i) => i !== active) })
   return {
     layout,
+    group: (group: RecordGroup | undefined) => apply({ ...layout, group }),
+    unit: (unit: DurationUnit) => apply({ ...layout, unit }),
     filter: (filter: RecordFilter | undefined) => apply({ ...layout, filter }),
     sort,
     change,
@@ -115,7 +134,7 @@ export function Columns({
   readonly busy: boolean
 }): ReactNode {
   const fields = table.definition.fields
-  const [panel, open] = useState<'columns' | 'filters'>()
+  const [panel, open] = useState<'columns' | 'filters' | 'groups'>()
   const shown = panel === 'columns'
   const show = (columns: boolean) => open(columns ? 'columns' : undefined)
   const {
@@ -145,6 +164,20 @@ export function Columns({
         </select>
         <Press says="Columns" off={busy} onPress={() => show(!shown)} />
         <Press says="Filter" off={busy} onPress={() => open(panel === 'filters' ? undefined : 'filters')} />
+        <Press says="Group" off={busy} onPress={() => open(panel === 'groups' ? undefined : 'groups')} />
+        {settings.layout.group === undefined ? null : (
+          <Press
+            says="Clear groups"
+            off={busy}
+            onPress={() => {
+              settings.group(undefined)
+              open(undefined)
+            }}
+          />
+        )}
+        {fields.some((field) => field.kind === 'duration') ? (
+          <ElapsedUnits unit={settings.layout.unit ?? 'hours'} set={settings.unit} />
+        ) : null}
         {settings.layout.filter === undefined ? (
           <small>Private to this tab</small>
         ) : (
@@ -159,6 +192,18 @@ export function Columns({
         )}
         {error === undefined ? null : <span role="alert">{error}</span>}
       </div>
+      {panel === 'groups' && !busy ? (
+        <GroupRecords
+          key={active}
+          fields={fields.filter((f) => columns.includes(f.id))}
+          initialGroup={settings.layout.group}
+          close={() => open(undefined)}
+          apply={(group) => {
+            settings.group(group)
+            open(undefined)
+          }}
+        />
+      ) : null}
       {panel === 'filters' && !busy ? (
         <FilterRecords
           key={active}

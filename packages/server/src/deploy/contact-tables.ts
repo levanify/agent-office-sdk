@@ -12,7 +12,7 @@ import {
   contactEngine,
   scalarEngine,
   privateRows,
-  type RecordView,
+  type ProjectedRow,
   contactSnapshot,
   ordered,
   recordId,
@@ -34,7 +34,7 @@ function contact(table: TableReader, row: Row, grid?: RecordGrid) {
   if (isRefusal(cells)) throw new Error(cells.message)
   return record(table.definition.id, { id: row.id, cells }, grid)
 }
-function record(tableKey: string, { id, cells: all }: RecordView, grid?: RecordGrid) {
+function record(tableKey: string, { id, cells: all, groups }: ProjectedRow, grid?: RecordGrid) {
   const cells =
     grid === undefined ? all : grid.columns.flatMap((field) => all.find((cell) => cell.field === field) ?? [])
   return {
@@ -44,6 +44,7 @@ function record(tableKey: string, { id, cells: all }: RecordView, grid?: RecordG
     text: cells.map((cell) => cell.display ?? '').join('\t'),
     record: {
       table: tableKey,
+      ...(groups === undefined ? {} : { groups }),
       ...(grid === undefined ? {} : { frozen: grid.frozen }),
       cells: cells.map(({ field, kind, display, value }) => ({ field, kind, display, value })),
     },
@@ -87,10 +88,10 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     if (grid.columns.some((field) => !visible.has(field)))
       return refuse('invalid', 'Choose columns from the requested table')
   }
-  if (ask.recordOrder !== undefined || ask.recordFilter !== undefined) {
+  if (ask.recordOrder !== undefined || ask.recordFilter !== undefined || ask.recordGroup !== undefined) {
     if (ask.what !== 'object' || table === undefined)
-      return refuse('invalid', 'Sort or filter an existing table using its ID')
-    const rows = privateRows(table, ask.recordOrder, ask.recordFilter)
+      return refuse('invalid', 'Sort, group or filter an existing table using its ID')
+    const rows = privateRows(table, ask.recordOrder, ask.recordFilter, ask.recordGroup, grid?.columns)
     if (isRefusal(rows)) return rows
     size = rows.length
     page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row, grid))

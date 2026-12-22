@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react'
 import { isRefusal } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
-import { privateRows } from '../read/private-rows.ts'
+import { Subtotals } from './group-records.tsx'
+import { elapsed, privateRows } from '../read/private-rows.ts'
 import { type Row, type TableReader } from '../model/records.ts'
 import { type Choice } from './choice-labels.tsx'
 import { details } from './scalar-input.tsx'
@@ -34,7 +35,7 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
   const { label, fields: all } = table.definition
   const settings = usePrivateColumns(scope, all)
   const {
-    layout: { columns, frozen, order },
+    layout: { columns, frozen, order, group, unit = 'hours' },
     sort,
   } = settings
   const fields = columns.flatMap((id) => all.find((field) => field.id === id) ?? [])
@@ -51,14 +52,24 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
     change()
     return watchSize(box, change)
   })
-  const sorted = privateRows(table, order, settings.layout.filter)
-  if (isRefusal(sorted)) return <p role="alert">{sorted.message}</p>
+  const grouping = group?.duration === undefined ? group : { ...group, unit }
+  const sorted = privateRows(table, order, settings.layout.filter, grouping, columns)
+  const dimensions = grouping?.dimensions ?? []
+  const length = dimensions.length + fields.length
+  const tools = <Columns table={table} settings={settings} busy={busy} />
+  if (isRefusal(sorted))
+    return (
+      <section className="ao-record-view" aria-label="Table view">
+        {tools}
+        <p role="alert">{sorted.message}</p>
+      </section>
+    )
   const rows = new Map<string, Row>(table.rows)
   const start = Math.min(area.first, Math.max(0, sorted.length - area.count)),
     stop = start + area.count
   return (
     <section className="ao-record-view" aria-label="Table view">
-      <Columns table={table} settings={settings} busy={busy} />
+      {tools}
       <div
         className="ao-record-grid"
         role="region"
@@ -67,11 +78,14 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
         style={{ scrollPaddingInlineStart: controls + width * frozen }}
         onScroll={(event) => update(event.currentTarget)}
       >
-        <table aria-label={label} aria-rowcount={sorted.length + 1} style={{ width: controls + fields.length * width }}>
+        <table aria-label={label} aria-rowcount={sorted.length + 1} style={{ width: controls + length * width }}>
           <colgroup>
             <col style={{ width: controls }} />
             {fields.map((field) => (
               <col key={field.id} style={{ width }} />
+            ))}
+            {dimensions.map((id) => (
+              <col key={'group-' + id} style={{ width }} />
             ))}
           </colgroup>
           <thead>
@@ -115,11 +129,16 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
                   </small>
                 </th>
               ))}
+              {dimensions.map((id) => (
+                <th key={'group-' + id} scope="col">
+                  {fields.find((field) => field.id === id)?.label} subtotal
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            <Spacer size={start} columns={fields.length} />
-            {sorted.slice(start, stop).map(({ id, cells }, i) => {
+            <Spacer size={start} columns={length} />
+            {sorted.slice(start, stop).map(({ id, cells, groups }, i) => {
               const byId = new Map<string, (typeof cells)[number]>(cells.map((cell) => [cell.field, cell]))
               const shown = columns.flatMap((id) => byId.get(id) ?? [])
 
@@ -139,16 +158,21 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
                       {editable ? 'Edit' : 'View'}
                     </button>
                   </td>
-                  {shown.map(({ field, display, value }, index) => (
+                  {shown.map(({ field, display, value, kind }, index) => (
                     <td key={field} style={frozenStyle(index, frozen)}>
-                      <span title={display ?? undefined}>{display ?? '—'}</span>
-                      {value === display || value === null ? null : <small>{String(value)}</small>}
+                      <span title={display ?? undefined}>
+                        {kind === 'duration' && typeof value === 'number' ? elapsed(value, unit) : (display ?? '—')}
+                      </span>
+                      {kind === 'duration' || value === display || value === null ? null : (
+                        <small>{String(value)}</small>
+                      )}
                     </td>
                   ))}
+                  {groups === undefined ? null : <Subtotals groups={groups} cells={byId} />}
                 </tr>
               )
             })}
-            <Spacer size={sorted.length - stop} columns={fields.length} />
+            <Spacer size={sorted.length - stop} columns={length} />
           </tbody>
         </table>
         {table.rows.size > 0 && sorted.length === 0 ? (

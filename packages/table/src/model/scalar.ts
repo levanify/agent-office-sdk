@@ -30,7 +30,7 @@ const configured = [
   record({ ...input, kind: z.literal('rating'), maximum: z.number() }),
 ] as const
 export const scalarFieldInput = z.union([
-  record({ ...input, kind: z.enum(['text', 'phone', 'email', 'url', 'date', 'flag']) }),
+  record({ ...input, kind: z.enum(['text', 'phone', 'email', 'url', 'date', 'flag', 'duration']) }),
   ...configured,
 ])
 export const fieldInput = z.union([
