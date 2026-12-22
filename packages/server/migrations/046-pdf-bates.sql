@@ -8,4 +8,4 @@ create table pdf_bates (
 create index pdf_bates_by_file on pdf_bates (organisation_id, artifact_id);
 alter table pdf_bates enable row level security;
 create policy own on pdf_bates to office_rows using (organisation_id = (select here())) with check (organisation_id = (select here()));
-grant select (artifact_id), insert, delete on pdf_bates to office_rows;
+grant select (organisation_id, artifact_id), insert, delete on pdf_bates to office_rows;
