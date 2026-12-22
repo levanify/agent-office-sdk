@@ -114,9 +114,16 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (format === 'office' || format === 'csv' || format === 'tsv' || format === 'ods' || format === 'xls') {
-    if (format === 'xls' && row.type !== 'spreadsheet')
-      return refuse('invalid', 'Only a workbook can be downloaded as XLS')
+  if (
+    format === 'office' ||
+    format === 'csv' ||
+    format === 'tsv' ||
+    format === 'ods' ||
+    format === 'xls' ||
+    format === 'xlsb'
+  ) {
+    if ((format === 'xls' || format === 'xlsb') && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as ' + format.toUpperCase())
     if (format === 'ods' && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as ODS')
     if (format === 'tsv' && row.type !== 'spreadsheet')
@@ -262,7 +269,10 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ),
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
-      if ((input.format === 'ods' || input.format === 'xls') && (old.length > 0 || linked.notCheckable > 0))
+      if (
+        (input.format === 'ods' || input.format === 'xls' || input.format === 'xlsb') &&
+        (old.length > 0 || linked.notCheckable > 0)
+      )
         return refuse(
           'unconfirmed',
           'Check and refresh linked values before converting to ' + input.format.toUpperCase(),

@@ -24,7 +24,7 @@ export type SlideOutput = z.output<typeof slideOutput>
 
 export const download = reads({
   role: 'viewer',
-  does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel 97–2003 XLS copy',
+  does: 'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel XLS or XLSB copy',
   order: 'as it stands in the file',
   roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor' },
   input: taking({
@@ -33,9 +33,9 @@ export const download = reads({
       .optional()
       .describe('Deck only. PDF or a ZIP of up to 32 PNG or JPEG files. Use place instead for a single image.'),
     format: z
-      .enum(['office', 'pdf', 'png', 'jpeg', 'csv', 'tsv', 'ods', 'xls', 'original', 'records'])
+      .enum(['office', 'pdf', 'png', 'jpeg', 'csv', 'tsv', 'ods', 'xls', 'xlsb', 'original', 'records'])
       .describe(
-        'Use ODS for a whole spreadsheet. Use XLS for a whole spreadsheet or put a worksheet name in place. Check conversion notes for unsupported features.',
+        'Use ODS for a whole spreadsheet. Use XLS or XLSB for a whole spreadsheet or put a worksheet name in place. Check conversion notes for unsupported features.',
       ),
     place: z.string().max(2_000).optional(),
     width: z

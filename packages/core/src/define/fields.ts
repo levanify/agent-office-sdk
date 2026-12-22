@@ -31,7 +31,7 @@ export const fileFormats = frozen({
     icon: 'sheet',
     office: 'Excel file',
     csv: true,
-    endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods', 'xls'],
+    endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv', 'ods', 'xls', 'xlsb'],
   },
   deck: {
     title: 'Deck',

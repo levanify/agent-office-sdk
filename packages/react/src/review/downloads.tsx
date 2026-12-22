@@ -196,23 +196,25 @@ export function Downloads({
               get({ format: 'ods' })
             },
           },
-          {
-            says: 'Excel 97–2003 workbook (XLS)',
-            onPress: () => {
-              get({ format: 'xls' })
+          ...(['xls', 'xlsb'] as const).flatMap((format) => [
+            {
+              says: format === 'xls' ? 'Excel 97–2003 workbook (XLS)' : 'Excel binary workbook (XLSB)',
+              onPress: () => {
+                get({ format })
+              },
             },
-          },
-          {
-            says: 'This sheet as XLS',
-            onPress: () => {
-              const current = place === undefined ? undefined : sheetOf(place)
-              if (current === undefined) {
-                say('Select a cell on the sheet to download.')
-                return
-              }
-              get({ format: 'xls', place: current })
+            {
+              says: 'This sheet as ' + format.toUpperCase(),
+              onPress: () => {
+                const current = place === undefined ? undefined : sheetOf(place)
+                if (current === undefined) {
+                  say('Select a cell on the sheet to download.')
+                  return
+                }
+                get({ format, place: current })
+              },
             },
-          },
+          ]),
         ]
       : []),
     ...(full && uploaded
