@@ -1,0 +1,14 @@
+{
+  "id": "RT-24",
+  "kind": "integration",
+  "build": "166c1f12d7ceea3a6647b9ff9f164d2bf8817738",
+  "run": "Bun 1.5.0 isolated record-gantt 166c1f12d7ce",
+  "fixture": "Overlapping Gantt tasks with a clipped start, a free lane and an unset pair of dates",
+  "path": "docs/coverage/evidence/rt-24-166c1f12-observations.json",
+  "digest": "635fdacf21545a0f26e7a635b4f3460f99c0fbe3522e50d9d456b251aec73361",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare Gantt task pages, display scales, changed dates, cursor binding, permissions, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "93 matched",
+  "actual": "93 matched"
+}

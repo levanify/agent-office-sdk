@@ -1,0 +1,11 @@
+{
+  "id": "RT-24",
+  "kind": "red",
+  "build": "6a3d170d116dfd9697de51d006d5c3f55b77ca16",
+  "run": "Bun 1.5.0 isolated record gantt provider test",
+  "fixture": "packages/checks/src/served/record-gantt.test.ts",
+  "expected": "+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"next\": \"1\",\n-   \"objects\": [\n-     {\n-       \"id\": \"r_2\",\n-     },\n-   ],\n-   \"recordSchedule\": {\n-     \"days\": 3,\n-     \"edits\": [\n-       {\n-         \"display\": \"2024-03-02\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_2\",\n-         \"record\": \"r_2\",\n-         \"table\": \"t_1\",\n-       },\n-     ],\n-     \"entries\": [\n-       {\n-         \"days\": 2,\n-         \"id\": \"r_2\",\n-         \"lane\": 0,\n-         \"offset\": 0,\n-       },\n-     ],\n-     \"lanes\": 3,\n-     \"total\": 3,\n-   },\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 29\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-gantt.test.ts",
+  "title": "F09 numbers every Gantt task before paging and previews only changed dates [cap:RT-24]"
+}
