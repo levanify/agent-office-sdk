@@ -195,4 +195,22 @@ export const reviewedRuns: readonly ReviewedRun[] = [
     setup: 'c4244a30dfc4e4c7251bb35e1fc61ad0542402243b85addb6d116e38b0446d90',
     added: 'fde5c446264adcd48c39581ac9bd44eac3581fa72a6a3e0d6fbaf96c4e187132',
   },
+  {
+    id: 'SH-78',
+    file: 'packages/checks/src/engines/binary-write.test.ts',
+    prior: '81808ce2fc8c5020dedf599289c6f2165a0266b3b6249f98820b7046cfb89661',
+    current: '57b568f0cfd8b46f76a69d216123a02c7828342a002bf87b753df48ef67dd760',
+    first: 'aa500c10644e2fcd936902c59d09fcc6b874bb55',
+    repeat: '326b41276f9f1ae63e46402231e59f3b272f6bb2',
+    reports: [
+      '452a578c01d11b1a261ea46e99da25517dc164297b8d905a679e8233338b8506',
+      '33b3c8b9c4505a9cc8549ad87d53ba103b1eb53fb6cd6847cdb17660651bcfc4',
+      'd3b898907c8f1e37abca3f5d2a41db65b9045c13159226f5faef429550443291',
+      '491740c3d169368f8c27c06add4b7bf3475c42c8880366fe10714af1b9c9b887',
+      'f50de9e20866f5d9489ee563f99d1802de56ab55bf7818fd6da52debed9e3c58',
+      '2ae062bae4b1924c89f1ab161fcd47f58eef107e13d5820232fe14757ead5df1',
+      '8bbf36a512a6eb1db81ddb1fce5da857015c6d972df9db3b4227cd0c8c6d06f7',
+      '30e53f0dd0e50d71905b2d261d2394c831554fbbeff09ed980319e543e13df5c',
+    ],
+  },
 ]

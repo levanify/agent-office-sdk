@@ -79,3 +79,43 @@ and an array in bug66682.xlsb, and one used a name in testVarious.xlsb.
 The SDK refused protected_passtika.xlsb as locked. All 11 source
 digests remained identical. This measures worksheet values only.
 It does not qualify objects, styles, links or Excel interoperability.
+
+### Writer verification
+
+At aa500c106 all four export tests failed because exportXlsb did
+not exist. The first diagnostic with the writer passed 35 of 36
+tests. One fixture passed the internal mode field instead of the
+public inExcel option. Also, Excel manual calculation does not
+make the SDK stale. At 326b41276 the corrected fixture observes
+a pivot go from current to stale after editing its source. Both
+isolated revisions failed the same four missing method assertions.
+Their eight records and both test digests are retained together in
+reviewed-runs.data.ts. At 0f9a1e3c6 all 36 cases and 11 related
+workbook SDK checks passed. Targeted lint, format, engine and
+server types passed.
+
+In-memory export of the ten readable references kept 468 of 468
+typed values in the independent BIFF12 record reader and after
+SDK reopening. All 280 live formulas matched again after forcing
+recalculation. The three frozen formulas above remain values only.
+Input hashes stayed unchanged. Three synthetic outputs were also
+read by an isolated python-calamine 0.6.1 macOS arm64 wheel with
+the MIT license and PyPI SHA256
+`66373ae273ef356a55b53c2348335274b6d25c08d75a399a3f167d93e13aa1b6`.
+This reader received only generated outputs. An initial setup
+included a leading apostrophe in the literal value. Using the public
+typed text input yielded the requested literal equals sign. The
+unchanged comparison then matched both dates, Unicode text, literal
+text, booleans, sheet order and totals across the three copies.
+
+| Synthetic copy | Bytes | SHA256 |
+| --- | --- | --- |
+| Full | 2167 | `16c984ddd7c7c9c50ba8a987dc938fac58d3c0639bf633489d4fd6d51b7769ba` |
+| Numbers | 2042 | `092e3f061d9e3d4aed3edc3ca0c77c89b90dcceba9bf6fffbbcaf583ee73a664` |
+| Selected sheet | 1686 | `91b3383431a3e01071d89fd1118b3f6b9d85a4d20ce65dc86b69975c390f791e` |
+
+The reader comparison checks caches. Excel opening without repair,
+editing, recalculation, saving and style fidelity remain unverified.
+Unsupported formulas lose their tokens with a warning. Conversion
+preserves number formats and omits other style components, objects,
+defined names, unsupported layouts and scripts.
