@@ -76,3 +76,12 @@ Support `gradientEdit` with action `opacity`, index and normalized
 opacity. Change only the alpha transforms of an explicit stop. Keep
 the native colour type, theme slot, tint or shade and every other
 stop. Verify through the editor and the exported presentation.
+
+`04f700b0` reproduced the missing `accent2` scheme reference in
+the actual file downloaded after the editor changed opacity to 40%.
+`f38f5222` replaces only the stop's alpha transforms. The earlier
+editor limitation above is resolved. The same browser now finds
+`accent2`, 75000 luminance modulation, 25000 offset, 40000 alpha and
+the original second colour. Both PostgreSQL browser cases passed
+alongside four SDK and client checks, three strict type checks,
+lint, formatting and three affected proof histories with 35 hashes.
