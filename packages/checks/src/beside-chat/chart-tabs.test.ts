@@ -7,11 +7,10 @@ import { until } from './hands.ts'
 import { Site } from './site.ts'
 import { OfficePackage } from '@office/ooxml'
 
-it('H14 offers a box snapshot in the grid and keeps its quartiles after an agent edit to the sample [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]', async () => {
+it('H14 S09 moves a chart to a dedicated editor tab and shows edits to its original cells [cap:SH-57]', async () => {
   const site = await Site.open({
     announced: {
       announced: {
-        'edit spreadsheet moveChartToSheet': '2026-12-22',
         'edit spreadsheet setCells': '2026-12-20',
         'edit spreadsheet addChart': '2026-12-20',
       },
