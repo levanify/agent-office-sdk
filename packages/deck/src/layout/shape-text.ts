@@ -1,4 +1,4 @@
-import { baseline, pathText, type Baseline } from './text-path.ts'
+import { baseline, pathText } from './text-path.ts'
 import {
   fullSize,
   layoutText,
@@ -23,7 +23,6 @@ import { paragraphsFor, type TextAround } from './paragraphs.ts'
 export interface LaidText {
   readonly body: Element
   readonly paragraphs: readonly Paragraph[]
-  readonly curve?: Baseline | undefined
   readonly layout: TextLayout
   readonly scale: TextScale
   readonly settings: BodySettings
@@ -135,7 +134,7 @@ export function layReady(
       ? baseline(warp, innerFrame(frame, settings), layout, settings.anchor)
       : undefined
   if (warp !== undefined && warp !== 'none' && !curve) text.note('This text path is preserved but displayed straight')
-  return { ...ready, layout, scale, frame, matrix, curve }
+  return { ...ready, layout: curve ? { ...layout, baseline: curve } : layout, scale, frame, matrix }
 }
 export function grownHeight(ready: ReadyText, width: number, cache: ParagraphCache): number {
   const { insets } = ready.settings,
@@ -153,7 +152,7 @@ export function textExcess({ layout, settings, frame }: LaidText) {
 }
 export function drawnText(text: LaidText): readonly Instruction[] {
   const { layout, settings, frame } = text,
-    inside = pathText(layout, text.curve)
+    inside = pathText(layout, layout.baseline)
   if (!settings.cut && settings.cutSides !== true) return inside
   const excess = textExcess(text),
     clipX = settings.cutSides === true && excess.width > 0,

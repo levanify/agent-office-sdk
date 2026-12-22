@@ -1,3 +1,4 @@
+import { WarpPanel } from './warp-panel.tsx'
 import { FitPanel } from './fit-panel.tsx'
 import { writingMode } from '../model/writing-mode.ts'
 import { FormatPanel } from './format-panel.tsx'
@@ -309,6 +310,7 @@ export function TextPart({ view }: Open): ReactNode {
             />
           </div>
           <FitPanel view={view} />
+          <WarpPanel view={view} />
           <Chosen
             says="Writing mode"
             value={mode}
