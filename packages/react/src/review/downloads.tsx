@@ -1,6 +1,7 @@
+import { warningTitle, staleValue } from './download-warnings.ts'
 import type { DelimitedOutput, SlideOutput } from '@office/core'
 import { useState, type ReactNode } from 'react'
-import { fileFormats, stateWords, type FileKind } from '@office/core'
+import { fileFormats, type FileKind } from '@office/core'
 import { Menu, Press, Question, type MenuItem } from '@office/draw/editor'
 import type { DownloadFormat, DownloadReady } from '../connection/papers.ts'
 import { WorksheetText } from '../controls/worksheet-text.tsx'
@@ -25,21 +26,6 @@ interface Asked {
   readonly skipped: readonly string[]
   readonly start: number
 }
-const titleOf = ({ notCurrent, notCheckable, notExact }: DownloadReady): string =>
-  notCurrent.length > 0
-    ? 'Some numbers in it are not current'
-    : notCheckable > 0
-      ? 'Some numbers in it could not be checked'
-      : notExact.length > 0
-        ? 'Some of it looks different in this file'
-        : 'Before you download'
-const inWords = ({ state, lastKnown, now, formulaRemoved }: DownloadReady['notCurrent'][number]): string =>
-  [
-    `${stateWords[state] ?? state}${lastKnown === undefined || lastKnown === null ? '' : `, shown as ${String(lastKnown)}`}`,
-    ...(now === undefined ? [] : [`now ${now}`]),
-    ...(formulaRemoved === true ? ['its formula is left out'] : []),
-  ].join(', ')
-
 const sheetOf = (place: string): string => {
   const at = place.lastIndexOf('!')
   return at < 0 ? place : place.slice(0, at)
@@ -282,7 +268,7 @@ export function Downloads({
         </Question>
       ) : asked === undefined || doubt === undefined ? null : (
         <Question
-          title={titleOf(doubt)}
+          title={warningTitle(doubt)}
           onLeave={leave}
           buttons={
             <>
@@ -340,7 +326,7 @@ export function Downloads({
                         }}
                       />
                     ) : null}
-                    <b>{n.place}</b> {inWords(n)}
+                    <b>{n.place}</b> {staleValue(n)}
                   </li>
                 ))}
               </ul>
