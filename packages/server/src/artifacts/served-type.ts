@@ -1,5 +1,7 @@
 import type { Navigation, Viewport } from '@office/pdf'
 import type {
+  DelimitedInput,
+  DelimitedOutput,
   CellFind,
   RecordOrder,
   RecordGrid,
@@ -207,6 +209,19 @@ export interface FormulaListing {
 }
 interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly writeXls?: (reader: Reader, copy: Copy, place?: string) => Written | Refusal
+  readonly delimited?: {
+    readonly read: (
+      bytes: Uint8Array,
+      name: string,
+      settings: DelimitedInput,
+    ) => ReturnType<OfficeProvider<Reader>['readOffice']>
+    readonly write: (
+      reader: Reader,
+      format: 'csv' | 'tsv',
+      place: string | undefined,
+      settings: DelimitedOutput,
+    ) => Written | Refusal
+  }
   readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]

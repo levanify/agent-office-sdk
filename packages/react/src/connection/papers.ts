@@ -1,5 +1,5 @@
 import { valuePages } from './value-pages.ts'
-import type { SlideOutput } from '@office/core'
+import type { DelimitedOutput, SlideOutput } from '@office/core'
 import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
@@ -153,6 +153,7 @@ export class Papers {
     id: string,
     format: DownloadFormat,
     more: {
+      readonly delimited?: DelimitedOutput
       readonly slides?: SlideOutput
       readonly encoding?: 'jpeg' | 'png'
       readonly width?: number

@@ -127,7 +127,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     if (format === 'tsv' && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as TSV')
     const written = await work.apart('write', copy, async () => ({
-      takes: { of: await gather(), how: { copy, format, place } },
+      takes: { of: await gather(), how: { copy, format, place, delimited: input.delimited } },
       revision,
     }))
     if (isRefusal(written)) return written
@@ -211,6 +211,8 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         no = older || input.slides?.layout === 'notes' ? needs(role, 'editor') : undefined
       if (role === undefined || no !== undefined) return no ?? notThere()
       if (row.gone) return refuse('deleted', 'This file is in the bin')
+      if (input.delimited !== undefined && (row.type !== 'spreadsheet' || !['csv', 'tsv'].includes(input.format)))
+        return refuse('invalid', 'Choose text settings only for a worksheet CSV or TSV')
       if (input.slides !== undefined) {
         if (row.type !== 'deck' || input.place !== undefined || !['pdf', 'png', 'jpeg'].includes(input.format))
           return refuse('invalid', 'Use slides only for a deck PDF or images, without place')
@@ -238,6 +240,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         input.place,
         input.width,
         input.slides,
+        input.delimited,
         input.numbersOnly,
         input.toRefresh,
         input.revision,

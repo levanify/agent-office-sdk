@@ -1,0 +1,1083 @@
+{
+  "id": "SH-76",
+  "kind": "integration",
+  "build": "86c4f9d043fdd20a1fe3cdac1e1668068117fc82",
+  "run": "2026-12-22T17:32:14Z",
+  "fixture": "Automatic tabular downloads for a writer, viewer and foreign tenant. Configured CSV and TSV with German amounts, a stored formula result, quoted delimiters and non-ASCII names.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "create settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "download settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outsider",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "office is not worksheet text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no empty template",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no workbook copy",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv encoding",
+      "expected": "text/csv; charset=utf-16le",
+      "actual": "text/csv; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv values",
+      "expected": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "csv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv encoding",
+      "expected": "text/tab-separated-values; charset=utf-16le",
+      "actual": "text/tab-separated-values; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv values",
+      "expected": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "tsv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged original",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 round-trips configured text formats and checks tenant isolation with the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "create settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "download settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "outsider",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "no range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "office is not worksheet text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "no empty template",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "no workbook copy",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv encoding",
+      "expected": "text/csv; charset=utf-16le",
+      "actual": "text/csv; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv values",
+      "expected": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "csv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv encoding",
+      "expected": "text/tab-separated-values; charset=utf-16le",
+      "actual": "text/tab-separated-values; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv values",
+      "expected": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "tsv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged original",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "create settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        [
+          "comma",
+          "tab"
+        ]
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "download settings",
+      "expected": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "actual": [
+        [
+          "utf-8",
+          "utf-16le"
+        ],
+        [
+          "en-US",
+          "de-DE"
+        ],
+        null
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outsider",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer",
+      "expected": "ok",
+      "actual": "ok",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "office is not worksheet text",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no empty template",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no workbook copy",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv encoding",
+      "expected": "text/csv; charset=utf-16le",
+      "actual": "text/csv; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv values",
+      "expected": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\",0012,\"2,5\",Schöne Grüße,\"x,y\",\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "csv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv encoding",
+      "expected": "text/tab-separated-values; charset=utf-16le",
+      "actual": "text/tab-separated-values; charset=utf-16le",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv values",
+      "expected": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "actual": "﻿\"1,25\"\t0012\t\"2,5\"\tSchöne Grüße\t\"x,y\"\t\"first\nsecond\"\r\n",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv mismatched encoding",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv one creation on retry",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv imported types",
+      "expected": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "actual": [
+        1.25,
+        "0012",
+        2.5,
+        "Schöne Grüße",
+        "x,y",
+        "first\nsecond"
+      ],
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv no imported formulas",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "tsv changes stay private",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged original",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/worksheet-text-clients.test.ts",
+      "title": "T14 F11 compares explicit encodings, discovery and number locales through HTTP and MCP [cap:SH-76]"
+    }
+  ]
+}

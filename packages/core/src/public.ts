@@ -19,6 +19,7 @@ export {
   type RecordGrid,
 } from './define/record-grid.ts'
 export { recordGroup, type RecordGroup, type DurationUnit, type Subtotal } from './define/record-group.ts'
+export { delimitedInput, delimitedOutput, type DelimitedInput, type DelimitedOutput } from './define/delimited.ts'
 export type { SlideOutput } from './actions/download.ts'
 import { create } from './actions/create.ts'
 import { decide } from './actions/decide.ts'

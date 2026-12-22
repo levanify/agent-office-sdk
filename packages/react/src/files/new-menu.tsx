@@ -1,3 +1,5 @@
+import { WorksheetText } from '../controls/worksheet-text.tsx'
+import type { DelimitedInput } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { Menu } from '@office/draw/editor'
 import { useStore } from '../hooks/use-store.ts'
@@ -17,10 +19,11 @@ export function NewMenu({
 }: {
   readonly into: string | undefined
   readonly off?: boolean
-  readonly onFiles: (files: readonly File[]) => void
+  readonly onFiles: (files: readonly File[], settings?: DelimitedInput) => void
 }): ReactNode {
   const { library, prepare } = useConnection(),
     office = useOffice(),
+    [textSettings, setTextSettings] = useState(false),
     [making, setMaking] = useState<Making | undefined>(undefined)
   const creation = useStore(library.creation)
   const additional = creation.state === 'ready' ? creation.value : []
@@ -54,8 +57,20 @@ export function NewMenu({
               filesChosen(acceptedEndings(additional), onFiles)
             },
           },
+          { says: 'Import worksheet text', icon: 'upload', onPress: () => setTextSettings(true) },
         ]}
       />
+      {textSettings ? (
+        <WorksheetText
+          purpose="import"
+          leave={() => setTextSettings(false)}
+          chooseSettings={(format, settings) =>
+            filesChosen('.csv,.tsv', (files) =>
+              onFiles(files, { ...settings, delimiter: format === 'tsv' ? 'tab' : 'comma' }),
+            )
+          }
+        />
+      ) : null}
       {making === undefined ? null : (
         <AskName
           title={`New ${making}`}

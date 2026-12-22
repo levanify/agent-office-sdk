@@ -1,4 +1,5 @@
 import { pdfJob, pdfOutput } from '../define/pdf-job.ts'
+import { delimitedOutput } from '../define/delimited.ts'
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { answer, basis, id, next, page, staleNumbers, version } from '../define/fields.ts'
@@ -29,6 +30,11 @@ export const download = reads({
   order: 'as it stands in the file',
   roles: { olderVersion: 'editor', original: 'editor', draft: 'editor', speakerNotes: 'editor', pdfJob: 'editor' },
   input: taking({
+    delimited: delimitedOutput
+      .optional()
+      .describe(
+        'Spreadsheet CSV or TSV only. Choose the encoding and number convention. The format sets the separator.',
+      ),
     id,
     pdfJob: pdfJob.optional(),
     slides: slideOutput
