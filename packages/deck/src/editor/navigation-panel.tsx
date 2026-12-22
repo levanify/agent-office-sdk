@@ -1,3 +1,4 @@
+import { setNavigation } from './raw-edits.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart } from '@office/draw/editor'
 import { navigationFor, type NavigationAction } from '../model/navigation.ts'
@@ -20,7 +21,7 @@ function Trigger({ view, at, trigger, current, slides, off }: ActionField): Reac
   const values = text.split(',').map((s) => s.trim())
   const valid = values.length <= 1000 && values.every((s) => /^[1-9]\d*$/.test(s) && Number(s) <= slides)
   const save = (action: NavigationAction | null): void => {
-    view.edit([{ edit: 'setNavigation', at, trigger, action }], 'Set ' + trigger + ' action')
+    view.edit([setNavigation(at, trigger, action)], 'Set ' + trigger + ' action')
   }
   const choose = (choice: string): void => {
     setEditing(choice === 'sequence')

@@ -1,3 +1,4 @@
+import type { NavigationAction } from '../model/navigation.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -200,6 +201,12 @@ export const replaceText = (
   replacement: string,
   how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
+export const setNavigation = (at: string, trigger: 'click' | 'hover', action: NavigationAction | null): RawEdit => ({
+  edit: 'setNavigation',
+  at,
+  trigger,
+  action,
+})
 export const setHyperlink = (
   at: string,
   to: string | null,
