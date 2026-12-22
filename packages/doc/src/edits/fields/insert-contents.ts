@@ -16,7 +16,7 @@ const level = z.int().min(1).max(9)
 export const insertContents = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'insertContents',
-  says: 'Puts a table of contents into the document, made of its headings, with their pages',
+  says: 'Lists headings or captions by label, with links and page numbers',
   input: z.strictObject({
     where: Where,
     label: z
