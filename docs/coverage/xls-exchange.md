@@ -196,3 +196,43 @@ formula work. Continue to ignore such visible width runs, without
 creating another column or relaxing any check on a cell or hidden
 column run. Keep invalid hidden ranges refused. Verify with a positive
 synthetic control and rerun both files.
+
+## SH-74 shared expression and visibility evidence
+
+The three failures at 677ed9721 followed c27f0a7f3. The corrected
+blank-cell assertion uses the SDK empty state. The observed stale
+answers were 9.5 and 9 after an edit should have produced 16.5 and
+16. Hidden row flags were absent. The first repair f21e09e03 passed
+15 cases but refused two retained workbooks with visible trailing
+widths. The added specification 70dbe097d and red cdb5ce0f1 precede
+the visibility fix daf893402. All 16 focused XLS cases now pass,
+including the unchanged invalid hidden-column check. Engine and server
+types, focused lint and format passed.
+
+Thirteen retained files include 1,766 original formula caches. All
+matched after import and XLSX reopen. There were 1,104 live formulas
+before this change and 1,254 after it. All 150 additional shared
+members matched after forced recalculation, including 62 in
+FormulaEvalTestData. Of 1,254 live results, 1,242 were exact. The
+same 12 differences remain. The XLS writer refused TwoSheetsOneHidden
+as specified. The other twelve XLS round trips preserved all 1,766
+immediate answers and the same 1,242 exact live answers.
+
+The following local Apache POI spreadsheet inputs were verified by
+SHA-256 before and after the comparisons. No samples are distributed.
+
+| Retained file | SHA-256 |
+| --- | --- |
+| SimpleWithFormula.xls | `73a99975b9ad250669bd49ffe2223ed50df8324775acfbc612740d38827913c9` |
+| IfFormulaTest.xls | `c8a2cf41c7fff12fa223b76ecd62b5ca3c9f343cfc0bc9efe3b627040c06a772` |
+| FormulaEvalTestData.xls | `c2040c1fac1088f1e112abef197ae1f9bcb03547861783b89c1d4281a42049d1` |
+| DGet.xls | `9a3875f019a0a09b924ebca55da87a09060614fa352bcc49b30ca8ca76681ebe` |
+| testRVA.xls | `9af1ad2b8c4146a019b3eff2b1c48a5b0cde3f2cf413ba5a8463dcfbb93692c2` |
+| StringFormulas.xls | `9f628ae749ce976a408aa211025b5a6a0c906393f7e9d2cdd807f03449d20ce3` |
+| ex47747-sharedFormula.xls | `392a5da284e65a7a68b1e7bf3acbd551026f33526c1fee1850178f0fee2923f4` |
+| shared_formulas.xls | `cb2cbcd9c0cc4424622d36dd63596b963775c9921dfb196772f70622f2474ab1` |
+| SharedFormulaTest.xls | `a4452bc616c909ddb11626e64d618d70617a0c2f252d40f1f8aedd3092e59cdc` |
+| named-cell-in-formula-test.xls | `634f3f646dd532dea1f898db1cee93c022c0cc688ea8b5bb55de1d6ecfcc217a` |
+| namedinput.xls | `0eb5bfa6befe5cef2b9687444ff4001ae901e9589ffcaf0af96a9a112c7f70e6` |
+| TwoSheetsOneHidden.xls | `1fccc0922a322afff95176fb8781df10d07b5d537415f15a09b79bded7a71a0c` |
+| SingleLetterRanges.xls | `2f70b43129876bda6049deb44e301ad65f2e5a806011a3969730d111ea64ca1f` |
