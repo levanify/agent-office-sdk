@@ -199,6 +199,7 @@ export const deckActions = {
     'setTextStyle',
     'setParagraphStyle',
     'moveParagraphs',
+    'copyFormat',
     'replacePicture',
   ],
   slide: [
@@ -283,7 +284,7 @@ export const docActions = {
   page: ['setSection'],
   edges: ['setHeaderFooter', 'setPageNumbers'],
   tableLook: ['setTableLayout', 'setTableCells'],
-  pictureLook: ['setPosition', 'replacePicture', 'cropPicture'],
+  pictureLook: ['drawing', 'setPosition', 'replacePicture', 'cropPicture'],
   rowAbove: ['insertTableRows'],
   rowBelow: ['insertTableRows'],
   columnLeft: ['insertTableColumns'],
