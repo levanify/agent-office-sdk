@@ -6,6 +6,7 @@ import { child } from '@office/ooxml'
 import { placeholderType, surroundings } from '../model/inherit.ts'
 import { ownPosition } from '../model/moving.ts'
 import { cropOf, type Crop } from '../model/picture.ts'
+import { pictureSource, type Rendition } from '../model/picture-media.ts'
 import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
@@ -19,7 +20,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
-  readonly picture?: { readonly crop: Crop; readonly frame: ShapePosition }
+  readonly picture?: { readonly crop: Crop; readonly frame: ShapePosition; readonly rendition: Rendition }
 }
 export interface Content {
   readonly text: readonly TextEntry[]
@@ -46,9 +47,14 @@ function shapeEntry(
   const around = surroundings(deck, slide.path)
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
   if (position === undefined) return entry
+  const fill = child(shape.shown, 'p:blipFill')
   return {
     ...entry,
-    picture: { crop: cropOf(child(shape.shown, 'p:blipFill')), frame: onSlide(position, shape.groups) },
+    picture: {
+      crop: cropOf(fill),
+      rendition: pictureSource(deck, fill).rendition,
+      frame: onSlide(position, shape.groups),
+    },
   }
 }
 function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): readonly TextEntry[] {

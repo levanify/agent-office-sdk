@@ -1,10 +1,9 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { child } from '@office/ooxml'
-import { placeMedia } from '../../model/carry.ts'
+import { pictureMedia, pictureUploads } from '../../model/picture-media.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
-import { uploadedPicture } from '@office/draw'
 import { movedShapes, ownPosition } from '../../model/moving.ts'
 import { cropOf, intoBox, withOtherPicture } from '../../model/picture.ts'
 import { onSlide } from '../../model/position.ts'
@@ -21,7 +20,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   says: 'Replaces a picture while keeping its crop. The cropped part of the new picture fits inside the old frame without stretching.',
   input: z.strictObject({
     picture: At,
-    upload: z.string().min(1).describe('The ID of an upload'),
+    ...pictureUploads.shape,
     description: z
       .string()
       .max(10_000)
@@ -30,7 +29,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   }),
   resolve: (deck, input, context) => {
     const place = shapeAtAddress(deck, input.picture),
-      next = uploadedPicture(context, input.upload)
+      next = pictureMedia(deck, context, input)
     if (isRefusal(place)) return place
     if (isRefusal(next)) return next
     const { slide, shape } = place,
@@ -43,12 +42,11 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
     const width = next.width * (1 - crop.left - crop.right),
       height = next.height * (1 - crop.top - crop.bottom)
     if (width <= 0 || height <= 0) return refuse('invalid', 'Nothing of this picture is left to replace')
-    const media = placeMedia(deck, next.bytes, next.type),
-      now = onSlide(own, shape.groups),
+    const now = onSlide(own, shape.groups),
       { frame } = intoBox({ width, height }, now, false)
     return changes(deck, [
-      ...media.changes,
-      pieceChange(slide.id, shape.id, 'picture', withOtherPicture(fill, media.path)),
+      ...next.changes,
+      pieceChange(slide.id, shape.id, 'picture', withOtherPicture(fill, next.path, next.svg)),
       ...movedShapes(slide.id, around, new Map([[shape.id, { ...now, ...frame }]])),
       ...(input.description === undefined
         ? []

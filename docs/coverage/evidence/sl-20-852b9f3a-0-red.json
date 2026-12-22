@@ -1,0 +1,11 @@
+{
+  "id": "SL-20",
+  "kind": "red",
+  "build": "852b9f3a363571848c80355547b6a0bcc395cefe",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/vector-ui-red.xml ./packages/checks/src/beside-chat/vector-editor.test.ts",
+  "fixture": "packages/checks/src/beside-chat/vector-editor.test.ts",
+  "expected": "-   \"svg\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"svg\",\n- ]\n+ []\n\n- Expected  - 3\n+ Received  + 1\n\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at packages/checks/src/beside-chat/vector-editor.test.ts:45:11\n\nError: Matcher did not succeed in time.\n      at until (packages/checks/src/beside-chat/hands.ts:7:174)\n      at packages/checks/src/beside-chat/vector-editor.test.ts:45:11",
+  "file": "packages/checks/src/beside-chat/vector-editor.test.ts",
+  "title": "D10 inserts artwork, zooms, decodes the PNG rendition and replaces cropped media through the editor [cap:SL-20] [cap:SL-19] [cap:CMD-DECK-ADD-PICTURE] [cap:CMD-DECK-REPLACE-PICTURE]"
+}
