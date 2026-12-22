@@ -155,7 +155,7 @@ export function Columns({
   settings,
   busy,
 }: {
-  readonly schedule: ((mode: 'calendar' | 'timeline') => void) | undefined
+  readonly schedule: ((mode: 'calendar' | 'timeline' | 'gantt') => void) | undefined
   readonly board: (() => void) | undefined
   readonly table: TableReader
   readonly settings: ReturnType<typeof usePrivateColumns>
@@ -194,6 +194,7 @@ export function Columns({
         {schedule === undefined ? null : (
           <>
             <Press says="Calendar" off={busy} onPress={() => schedule('calendar')} />
+            <Press says="Gantt" off={busy} onPress={() => schedule('gantt')} />
             <Press says="Timeline" off={busy} onPress={() => schedule('timeline')} />
           </>
         )}

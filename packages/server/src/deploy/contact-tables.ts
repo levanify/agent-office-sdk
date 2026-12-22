@@ -116,7 +116,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
       !grid.columns.includes(schedule.end)
     )
       return refuse('invalid', 'Choose visible dates on the full table')
-    if (schedule.move !== undefined && !atLeast(ask.role, 'editor'))
+    if ((schedule.move !== undefined || schedule.resize !== undefined) && !atLeast(ask.role, 'editor'))
       return refuse('not_allowed', 'Only an editor can prepare a date change')
     let local: string | undefined
     try {
