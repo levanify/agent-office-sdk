@@ -297,7 +297,7 @@ export const docActions = {
 } as const satisfies Decisions<DocumentEdit['edit']>
 export const sheetControls = {
   tabs: ['addSheet', 'copySheet', 'moveSheet', 'deleteSheet', 'renameSheet'],
-  drawings: ['addShape', 'addPicture', 'copyChart', 'deleteShapes', 'placeOnSheet'],
+  drawings: ['addShape', 'addPicture', 'copyChart', 'deleteShapes', 'placeOnSheet', 'moveChartToSheet'],
   typing: ['setTextStyle'],
   notes: ['setNote'],
   model: ['setScenario', 'setPivot', 'setOutsideLinks', 'confirmResults'],

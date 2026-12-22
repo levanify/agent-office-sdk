@@ -63,6 +63,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     ],
     result: ['goalSeek'],
     rows: ['deleteRows', 'setSize', 'setHidden', 'setGroup'],
+    chart: [...shared.chart, 'moveChartToSheet'],
     shape: ['placeOnSheet'],
     shapes: ['deleteShapes'],
     sheet: [
