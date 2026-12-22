@@ -40,3 +40,30 @@ identical asset bytes. Check undo, redo, reopening, copy independence,
 invalid and conflicting commands, permission boundaries, retry and
 agent/editor workflows. Hold native PowerPoint and release validation
 separate from local rendering or internal round trips.
+
+## Focused evidence
+
+- The four SDK cases at `5d70ceaa` rejected the unknown edit. At
+  `06eb0d49`, 82 cases across model views, the edit inventory and
+  diagram copies passed with 778 assertions. Package checks and
+  direct GLB header, vertex and PNG pixel comparisons covered
+  rotation, zoom, changing occlusion order and copied views. The
+  static page renderer loaded the referenced PNG after both forms
+  of reopen. The published command matched the standalone spec.
+- The browser at `e57c892e` found zero insertion buttons. At
+  `93de7a77`, the PostgreSQL and Chromium case passed 32 assertions
+  in 3.99 s. Creation used an independent mesh, with camera controls,
+  MCP inspection, denied writes, cross-tenant isolation, concurrent
+  retry through HTTP and MCP, undo, redo and a PowerPoint copy.
+  The case uses test-local announcement. Production announcement
+  remains with the owner.
+- Strict engine, server and browser types, changed-file lint and
+  formatting passed. History verification covered 20 locally pinned
+  claims and 153 files. The coordinator checks new command pins,
+  registry and replay on the combined branch.
+- Scope is the indexed single-colour mesh and perspective view in
+  this contract. Coordinates are stored as float32. Unsupported
+  imported models stay untouched. The raster has a longest side of
+  256 pixels. This run did not include native PowerPoint or a second
+  independent Office host. External appearance and release performance
+  remain open.
