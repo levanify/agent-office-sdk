@@ -200,6 +200,8 @@ export function arrangementDraft(
     previewReplace: (req) => current.previewReplace(req),
     setPdfLink: (req) => ordinary(() => current.setPdfLink(req)),
     insertPage: (req) => ordinary(() => current.insertPage(req)),
+    imageCrop: (req) => ordinary(() => current.imageCrop(req)),
+    imageOrder: (req) => ordinary(() => current.imageOrder(req)),
     imageRotation: (req) => ordinary(() => current.imageRotation(req)),
     insertImage: (req) => ordinary(() => current.insertImage(req)),
     setImageBounds: (req) => ordinary(() => current.setImageBounds(req)),
