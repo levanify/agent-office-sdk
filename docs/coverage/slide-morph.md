@@ -11,3 +11,13 @@ Follow Microsoft's [slide transition extensions](https://learn.microsoft.com/en-
 Both cases failed at ba811ae8. The command refused the new transition before 4ade3666. After the change the exported slide retained its wipe fallback through timing edits. Its absent fallback became fade. The deck reopened with an explicit match or a fade for ambiguous names, incompatible shapes and hidden or missing sources. A viewer copy rebuilds the static object choice from the permitted fallback after filtering. Nine suites passed with 217 cases and 1,266 assertions.
 
 The public typed client inspects the same pair after undo, redo, export and reopening. Installed client, HTTP and MCP trials inspect the same origin, deny viewer writes, refuse outsiders and stale revisions, and retry without creating a second change. Engine and client checks leave independent PowerPoint playback and file return open.
+
+## Slide show checks
+
+At 8466dfbf the slide panel had no Morph objects choice. The red rectangle and its link never reached the middle. At f88c0253 the two browser trials passed. The saved control reopened with the selected transition. Both rendered pixels and the interactive link traversed the center. Reduced motion went directly to the destination. The stored revision did not change during playback. The focused runs passed 11 cases with 87 assertions and 10 cases with 78 assertions, with overlap between the runs. Both disposable hosts were cleaned up.
+
+## Directed matches
+
+A caller may supply matches to deck.setSlide with transition morph. Each entry selects one whole visible object on the previous slide and one compatible object on the arriving slide. Both addresses include their slide or use stable object IDs. The field renameBoth is an explicit request to change both native object names to the supplied !! name. This deliberate pair takes priority over automatic identity matches. Setting Morph without matches keeps all names untouched.
+
+The slide panel offers origin and destination choices and shows that both objects will be renamed. Do not accept a blank label, repeated target, duplicate name, collision, invisible source, wrong slide, incompatible geometry or simultaneous layout change. Reject the entire edit if any pair fails. Keep drawing numbers, IDs, links and descriptions. Undo and redo both names and the transition together. Keep named matches on export and reopening.
