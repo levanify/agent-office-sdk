@@ -23,9 +23,9 @@ it('W01 A11 replaces once in the union of literal filters and refuses different 
       accepted(doc.read({ what: 'content' }))
         .text?.slice(0, 3)
         .map((line) => line.text)
-    const replace = (places: string[]): DocumentEdit => ({
+    const replace = (places: readonly string[]): DocumentEdit => ({
       edit: 'replaceText',
-      in: places,
+      in: [...places],
       find: 'a',
       replacement: 'aa',
       wholeWords: false,
