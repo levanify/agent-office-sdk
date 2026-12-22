@@ -100,10 +100,10 @@ function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(sheet, trialsOfSheets(), rename)).toBe(78)
+  expect(verify(sheet, trialsOfSheets(), rename)).toBe(79)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(deck, trialsOfDecks(), rename)).toBe(66)
+  expect(verify(deck, trialsOfDecks(), rename)).toBe(68)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(doc, trialsOfDocuments(), rename)).toBe(60)

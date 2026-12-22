@@ -192,22 +192,22 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
 }
 it(
   'A04 follows every addressed spreadsheet command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(74),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(75),
   30000,
 )
 it(
   'A11 refuses missing and foreign spreadsheet targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(74),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(75),
   30000,
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(63),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(65),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(63),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(65),
   30000,
 )
 it(
