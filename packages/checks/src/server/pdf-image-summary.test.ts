@@ -35,7 +35,7 @@ it('L09 reports a single new PDF picture without claiming a text deletion and re
       'deleted',
     )
     const result = await boss.edit(id, [{ ...image, asset: await sent(boss, 'Photo.jpg', picture) }])
-    expect(result['changes']).toMatchObject([{ place: 'i_New', text: 'i_New at 120, 5 · 24 × 32 pt · 0°' }])
+    expect(result['changes']).toMatchObject([{ place: 'page 2', text: 'i_New at 120, 5 · 24 × 32 pt · 0°' }])
     await boss.do('undo', { of: [idIn(result, 'change')] })
     const download = await boss.do('download', { id, format: 'pdf' })
     const saved = Buffer.from(await (await fetch(idIn(download, 'url'))).arrayBuffer())
