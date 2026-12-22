@@ -1,0 +1,11 @@
+{
+  "id": "SL-13",
+  "kind": "red",
+  "build": "0de718bea0456188f94f313f1c868f7df8b9d58f",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl13-line-red.xml ./packages/checks/src/decks/format-boundaries.test.ts",
+  "fixture": "Copy a theme line between two members of one group and retain the native theme defaults without freezing the cap, dash and join settings.",
+  "expected": "\"cap\": \"flat\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n    \"attributes\": {\n+     \"algn\": \"ctr\",\n+     \"cap\": \"flat\",\n+     \"cmpd\": \"sng\",\n      \"w\": \"50800\",\n    },\n    \"children\": [\n      {\n        \"attributes\": {},\n        \"children\": [\n          {\n            \"attributes\": {\n              \"val\": \"accent3\",\n            },\n            \"children\": [],\n            \"name\": \"a:schemeClr\",\n          },\n        ],\n        \"name\": \"a:solidFill\",\n+     },\n+     {\n+       \"attributes\": {\n+         \"val\": \"solid\",\n+       },\n+       \"children\": [],\n+       \"name\": \"a:prstDash\",\n+     },\n+     {\n+       \"attributes\": {\n+         \"lim\": \"800000\",\n+       },\n+       \"children\": [],\n+       \"name\": \"a:miter\",\n      },\n    ],\n    \"name\": \"a:ln\",\n  }\n\n- Expected  - 0\n+ Received  + 17\n",
+  "file": "packages/checks/src/decks/format-boundaries.test.ts",
+  "title": "D08 retains theme inheritance and native overrides of a copied line between two members of a group [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]"
+}
