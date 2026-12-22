@@ -58,3 +58,24 @@ between visibility and the nonzero tab ID. The string lengths and
 relationship IDs align at offset 12. Require the complete record
 shape and exact relationship binding for either layout. Refuse an
 absent tab ID, trailing bytes and duplicate numeric tab IDs.
+
+### Reader verification
+
+All five initial cases failed at b810336b4. Both alternate tab
+cases failed at 0e6dd0660. The independent binary fixture is
+packages/checks/src/engines/binary-fixture.ts with SHA256
+`71ef30dfdc8cce180f8201c6f9e12c8c7e6e26654dd81b0c24c2891db75a216a`.
+With e8216c59b the targeted suite passed all 32 cases across
+10 files including prior XLS and ODS regression checks. Targeted
+lint, format, engine and server type checks passed.
+
+After independently selecting tab layouts by exact record length
+and relationship match, the local record reader and SDK agreed on
+all 468 typed cells across the 10 unencrypted files above, including
+283 formula caches. Reopening as XLSX preserved the same values.
+All 280 live formulas matched after forced recalculation. The other
+three retained only their caches. Two were an external reference
+and an array in bug66682.xlsb, and one used a name in testVarious.xlsb.
+The SDK refused protected_passtika.xlsb as locked. All 11 source
+digests remained identical. This measures worksheet values only.
+It does not qualify objects, styles, links or Excel interoperability.
