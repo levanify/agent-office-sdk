@@ -53,6 +53,21 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setShapePath',
+    proves: 'D04',
+    inputs: [
+      {
+        operation: 'create',
+        slide: 'Slide 1',
+        vertices: [
+          { x: 10, y: 20 },
+          { x: 50, y: 70 },
+          { x: 10, y: 140 },
+        ],
+      },
+    ],
+  },
+  {
     edit: 'arrangeShapes',
     proves: 'D08',
     inputs: [

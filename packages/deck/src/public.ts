@@ -35,6 +35,7 @@ import { updateLinks } from './edits/links/update-links.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
+import { setShapePath } from './edits/shapes/set-shape-path.ts'
 import { setDiagram } from './edits/shapes/set-diagram.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
@@ -78,6 +79,7 @@ const registered = [
   replacePicture,
   addShape,
   setDiagram,
+  setShapePath,
   addMekko,
   arrangeShapes,
   copyShapes,
