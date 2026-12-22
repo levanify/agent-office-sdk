@@ -37,7 +37,7 @@ export const replaceText = defineEdit<DocReader, Doc>()({
       return refuse('invalid', 'The replacement stays in one paragraph, so it cannot hold a new line')
     const places: Element[] = [],
       seen = new Set<Element>()
-    for (const address of input.in ?? []) {
+    for (const address of new Set(input.in)) {
       const at = found(doc, address)
       if (isRefusal(at)) return at
       if (seen.has(at.element)) return refuse('invalid', `${address} is named twice`)
