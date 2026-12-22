@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "7c15fe53221fb8dfb535a48dbc4df866cb1d6144",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/sheet-editor/empty-marks.test.ts",
+  "fixture": "packages/checks/src/sheet-editor/empty-marks.test.ts",
+  "expected": "Received: 1672",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 0\nReceived: 1672\n\n      at packages/checks/src/sheet-editor/empty-marks.test.ts:49:42",
+  "file": "packages/checks/src/sheet-editor/empty-marks.test.ts",
+  "title": "R03 skips empty cell indicators on scroll and paints a remote note until removal [cap:GATE-530]"
+}
