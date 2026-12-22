@@ -1,10 +1,29 @@
 export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
 import { defineType, type EditCommand } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
-import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'
+import {
+  addComment,
+  citeSource,
+  deleteComment,
+  editComment,
+  removeLink,
+  removeSource,
+  replyToComment,
+  resolveComment,
+  putMarginBack,
+} from '@office/draw'
 import { startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
-import { catchUp, joinedResults, putEarlier, putResults, settledNow, settleWorkbook, startFrom } from './calculator/settle.ts'
+import {
+  catchUp,
+  joinedResults,
+  putEarlier,
+  putResults,
+  settledNow,
+  settleWorkbook,
+  startFrom,
+} from './calculator/settle.ts'
+import { setSeries } from './edits/chart/set-series.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
 import { confirmResults } from './edits/calculation/confirm-results.ts'
 import { goalSeek } from './edits/calculation/goal-seek.ts'
@@ -72,18 +91,96 @@ import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
-    confirmResults, goalSeek, recalculate, setArrayFormula, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSparkline, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, splitText, replaceText, setHyperlink, setNote, setReferences,
-    deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, setTextStyle, moveAxes, linkTo, updateLinks, deleteName, setName, deleteRows,
-    insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectWorkbook, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
-    replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet, addPicture, addShape,
-  ]
+  confirmResults,
+  goalSeek,
+  recalculate,
+  setArrayFormula,
+  setCalculation,
+  setConditionalFormats,
+  setInputRule,
+  setOutsideLinks,
+  setScenario,
+  setSparkline,
+  setSensitivityTable,
+  clearCells,
+  copyCells,
+  deleteCells,
+  fillCells,
+  insertCells,
+  mergeCells,
+  moveCells,
+  setCells,
+  splitText,
+  replaceText,
+  setHyperlink,
+  setNote,
+  setReferences,
+  deleteColumns,
+  insertColumns,
+  setFilter,
+  sort,
+  rename,
+  setGroup,
+  setHidden,
+  setSize,
+  setStyle,
+  setTextStyle,
+  moveAxes,
+  linkTo,
+  updateLinks,
+  deleteName,
+  setName,
+  deleteRows,
+  insertRows,
+  addSheet,
+  copySheet,
+  deleteSheet,
+  moveSheet,
+  protectWorkbook,
+  protectSheet,
+  renameSheet,
+  setPageSetup,
+  setSheetView,
+  removeTable,
+  setTable,
+  setPivot,
+  addComment,
+  replyToComment,
+  editComment,
+  resolveComment,
+  deleteComment,
+  removeLink,
+  citeSource,
+  removeSource,
+  ...chartEdits(setSeries),
+  deleteShapes,
+  placeOnSheet,
+  addPicture,
+  addShape,
+]
 export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const sheet = defineType<WorkbookReader, Workbook>()({
-  name: 'spreadsheet', inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
+  name: 'spreadsheet',
+  inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
   edits: registered(),
-  checkpoint: book => book.checkpoint(),
-  empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
-  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
+  checkpoint: (book) => book.checkpoint(),
+  empty: (title) => saveSnapshot(emptyWorkbook(title)),
+  open: (snapshot) => {
+    const book = openSnapshot(snapshot)
+    startCalculating(book)
+    return book
+  },
+  save: saveSnapshot,
+  begin: (book, edits) => {
+    book.takeAsked()
+    catchUp(book)
+    if (edits === 'said') book.beginBatch()
+  },
+  overlaps: (book, a, b) => book.overlaps(a, b),
+  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }),
+  putResults,
+  startFrom,
+  midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
 })
 export const cameBack = cameBackTo(sheet)
 export { cellsWritten } from './changing/cells-written.ts'
@@ -122,4 +219,10 @@ export const workbooks = new WorkbookFactory<WorkbookEdit>(sheet)
 export type { PivotPage, PivotRow, PivotRows } from './read/pivot-rows.ts'
 export type { ScenarioInfo } from './model/scenario-status.ts'
 export type { PivotInfo } from './model/pivot-status.ts'
-export type { WorkbookEvent, WorkbookHost, WorkbookRange, WorkbookSession, WorkbookSources } from './sdk/workbook-session.ts'
+export type {
+  WorkbookEvent,
+  WorkbookHost,
+  WorkbookRange,
+  WorkbookSession,
+  WorkbookSources,
+} from './sdk/workbook-session.ts'

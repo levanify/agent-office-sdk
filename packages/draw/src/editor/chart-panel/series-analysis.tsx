@@ -8,7 +8,8 @@ const modes = [
   { value: 'percent', says: 'Percentage' },
   { value: 'paired', says: 'Individual amounts' },
 ] as const
-type Mode = (typeof modes)[number]['value']
+const sheetModes = [...modes, { value: 'ranges', says: 'Cell ranges' }] as const
+type Mode = (typeof sheetModes)[number]['value']
 export function SeriesAnalysis({
   one,
   off,
@@ -18,9 +19,19 @@ export function SeriesAnalysis({
   readonly off: boolean
   readonly set: (to: Readonly<Record<string, unknown>>, says: string) => void
 }): ReactNode {
-  const { fit, errors } = one.analysis,
+  const { fit, errors, ranges: initialRanges } = one.analysis,
     paired = errors && 'plus' in errors ? errors : undefined
-  const initial = !errors ? 'none' : 'fixed' in errors ? 'fixed' : 'percent' in errors ? 'percent' : 'paired'
+  const [plusRange, setPlusRange] = useState(initialRanges?.plus ?? '')
+  const [minusRange, setMinusRange] = useState(initialRanges?.minus ?? '')
+  const initial = initialRanges
+    ? 'ranges'
+    : !errors
+      ? 'none'
+      : 'fixed' in errors
+        ? 'fixed'
+        : 'percent' in errors
+          ? 'percent'
+          : 'paired'
   const [mode, choose] = useState<Mode>(initial),
     [size, change] = useState(
       !errors || 'plus' in errors ? '' : String('fixed' in errors ? errors.fixed : errors.percent),
@@ -34,12 +45,23 @@ export function SeriesAnalysis({
     valid = (amount: number): boolean => Number.isFinite(amount) && amount >= 0
   const ready =
     mode === 'none' ||
-    (mode === 'paired'
-      ? plus.length === one.count && minus.length === one.count && plus.every(valid) && minus.every(valid)
-      : size.trim() !== '' && valid(Number(size)))
+    (mode === 'ranges'
+      ? plusRange.trim() !== '' && minusRange.trim() !== ''
+      : mode === 'paired'
+        ? plus.length === one.count && minus.length === one.count && plus.every(valid) && minus.every(valid)
+        : size.trim() !== '' && valid(Number(size)))
   const save = (): void => {
     set(
-      { errors: mode === 'none' ? null : mode === 'paired' ? { plus, minus } : { [mode]: Number(size) } },
+      {
+        errors:
+          mode === 'none'
+            ? null
+            : mode === 'ranges'
+              ? { plusRange: plusRange.trim(), minusRange: minusRange.trim() }
+              : mode === 'paired'
+                ? { plus, minus }
+                : { [mode]: Number(size) },
+      },
       'Change error bars',
     )
   }
@@ -53,8 +75,22 @@ export function SeriesAnalysis({
           set({ fit: on ? 'linear' : null }, 'Linear trendline')
         }}
       />
-      <Chosen says="Error bars" value={mode} options={modes} off={off} onChoose={choose} />
-      {mode === 'paired' ? (
+      <Chosen
+        says="Error bars"
+        value={mode}
+        options={one.canBindErrors ? sheetModes : modes}
+        off={off}
+        onChoose={choose}
+      />
+      {mode === 'ranges' ? (
+        <>
+          <p className="ao-quiet">
+            Use a row or column such as Sheet1!C2:C4 for each side. Include a nonnegative amount for every point.
+          </p>
+          <Entry says="Plus range" value={plusRange} onChange={setPlusRange} />
+          <Entry says="Minus range" value={minusRange} onChange={setMinusRange} />
+        </>
+      ) : mode === 'paired' ? (
         <>
           <p className="ao-quiet">
             Enter {one.count} nonnegative amounts per list, separated by commas. Include blank points.
