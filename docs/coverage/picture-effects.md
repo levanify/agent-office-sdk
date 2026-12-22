@@ -63,3 +63,14 @@ reflection, grayscale, fixed threshold and sepia duotone. Other
 artistic layers and arbitrary reflection transforms are outside the
 verified subset. Native appearance, performance and integrated release
 evidence remain open.
+
+## Replacement after styling
+
+Extend SL-19, SL-20 and SL-21 together. When changing the media behind a
+styled picture, retain the color treatment, transparency and unrelated
+imported filters and extension data. Remove the old source identifiers.
+Switch only the Office SVG extension while keeping other extension
+siblings in their original order. A separate imported image layer that
+points at another asset cannot be safely rebound. Refuse that case
+without altering the deck. Verify vector-to-bitmap and bitmap-to-vector
+edits, exported relationships, agent reads, imported effects and undo.
