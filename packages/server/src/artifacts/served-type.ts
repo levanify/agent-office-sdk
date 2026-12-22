@@ -21,7 +21,7 @@ import type {
   StoredEdit,
   WhatChanged,
 } from '@office/core'
-import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
+import type { FontBook, Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
 export interface ReadAsk {
@@ -110,7 +110,20 @@ export interface NotCurrent {
   readonly formulaRemoved?: true
   readonly noted?: boolean
 }
+export interface OfficeSelection {
+  readonly title: string
+  readonly place: string
+  readonly copy: Copy
+  readonly renderer?: {
+    readonly fonts: FontBook
+    readonly picture: (
+      pages: Pages,
+      index: number,
+    ) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  }
+}
 export interface Written {
+  readonly notExact?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
@@ -161,6 +174,7 @@ export interface FormulaListing {
   readonly syntax: string
 }
 interface ArtifactProvider<Reader, Writer extends Reader> {
+  readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
   readonly name: ArtifactKind
   readonly core: ArtifactType<string, Reader, Writer>

@@ -11,6 +11,7 @@ import {
   type Viewport,
 } from '@office/board'
 import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { powerPoint } from './board-powerpoint.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
@@ -89,7 +90,7 @@ function viewportNote(): string {
   )
 }
 
-function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
+function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Refusal {
   if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
@@ -113,7 +114,11 @@ function read(board: BoardReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what === 'outline')
     return {
       ...more,
-      notes: [viewportNote()],
+      notes: [
+        (layout
+          ? 'Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. '
+          : '') + viewportNote(),
+      ],
       outline: page.map(({ id, place, text, frame: { parent } }) => ({
         id,
         place,
@@ -159,7 +164,8 @@ export function boardFrames({
     name: 'board',
     core,
     common: core.edits.map((edit) => edit.name),
-    read,
+    read: (board, ask) => read(board, ask, layout),
+    ...(layout ? { exportSelection: powerPoint } : {}),
     differences,
     placeOf: address,
     shownAt: (board, place) => address(board, root(place)),
