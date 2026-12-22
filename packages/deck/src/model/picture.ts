@@ -1,7 +1,17 @@
-import { at, child, element, isElement, shareAt, withChild, withChildren, type Element } from '@office/ooxml'
+import {
+  child,
+  element,
+  elementsOf,
+  isElement,
+  shareAt,
+  withAttributes,
+  withChild,
+  withChildren,
+  type Element,
+} from '@office/ooxml'
 import { order } from './order.data.ts'
 import { turnedPoint, type Box, type ShapePosition } from './position.ts'
-import { referenceTo, relationTypes } from './relations.ts'
+import { idsUsed, referenceTo, relationTypes } from './relations.ts'
 
 export const svgUri = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
 function svgExtension(path: string): Element {
@@ -9,13 +19,12 @@ function svgExtension(path: string): Element {
     'xmlns:asvg': 'http://schemas.microsoft.com/office/drawing/2016/SVG/main',
     'r:embed': referenceTo(relationTypes.image, path),
   })
-  return element('a:extLst', {}, [element('a:ext', { uri: svgUri }, [svg])])
+  return element('a:ext', { uri: svgUri }, [svg])
 }
 
-export const blip = (path: string, svg?: string, alpha?: Element): Element =>
+export const blip = (path: string, svg?: string): Element =>
   element('a:blip', { 'r:embed': referenceTo(relationTypes.image, path) }, [
-    alpha,
-    svg === undefined ? undefined : svgExtension(svg),
+    svg === undefined ? undefined : element('a:extLst', {}, [svgExtension(svg)]),
   ])
 export const stretchedPicture = (name: 'a:blipFill' | 'p:blipFill', path: string, svg?: string): Element =>
   element(name, name === 'a:blipFill' ? { dpi: 0, rotWithShape: '1' } : {}, [
@@ -103,13 +112,16 @@ export const withPlaceholder = (picture: Element, ph: Element): Element =>
       )
     }),
   )
-export function withOtherPicture(fill: Element, path: string, svg?: string): Element {
-  const before = child(fill, 'a:blip'),
-    alpha = at(before, 'a:alphaModFix'),
-    next = blip(path, svg, alpha)
-  return withChildren(
-    fill,
-    fill.children.map((c) => (c === before ? next : c)),
-  )
+export function withOtherPicture(fill: Element, path: string, svg?: string): Element | undefined {
+  const before = child(fill, 'a:blip')
+  if (before === undefined) return undefined
+  const effects = elementsOf(before).filter((item) => item.name !== 'a:extLst')
+  const prior = child(before, 'a:extLst') ?? element('a:extLst')
+  const retained = elementsOf(prior).filter((item) => item.attributes['uri']?.toUpperCase() !== svgUri)
+  const extensions = svg === undefined ? retained : [...retained, svgExtension(svg)]
+  if ([...effects, ...retained].some((effect) => idsUsed(effect).size > 0)) return undefined
+  const image = withAttributes(before, { 'r:embed': referenceTo(relationTypes.image, path), 'r:link': undefined })
+  const next = withChildren(image, extensions.length === 0 ? effects : [...effects, withChildren(prior, extensions)])
+  return withChild(fill, next, order.pictureFill)
 }
 export const pictureOf = (fill: Element | undefined): string | undefined => child(fill, 'a:blip')?.attributes['r:embed']
