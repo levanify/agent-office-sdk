@@ -41,3 +41,7 @@ At `f6800b2f277156330c5934c06a54fd50125cd162` the three corrected cases failed b
 ## Offline playback evidence
 
 The video panel case failed at `54c7c25753f1dda3e3d4d767c2fe1065cd01a500`. During repair, Chrome decoded the source but exported a fully transparent poster at the first loaded-data event. The same sample after seeking to the beginning gave the expected red first frame. The extractor now waits for the seek to complete. At `b36e3f95f56d04561fee629e5b2e4c5292f348c0`, ten tests across five suites passed with 118 assertions. The browser reloaded the saved file, sampled its red poster, took the isolated browser session offline and sought between actual red and blue frames. The movie paused at the trimmed end. Leaving the slide released the source without editing the file. No native Office player was involved.
+
+## Movie client evidence
+
+The two tests at `dde3bbc64efdccf6aea101d54d0cdce1d90f0f30` passed with 113 assertions. All 37 observations per client matched through the installed SDK, HTTP and MCP. They include independent cross-editor poster and movie refusals, rejected out-of-range cues, stale edits, retry, expiry, persistence after cleanup and restart, isolation, undo and redo. The typed frame includes rotation and both flip flags. The disposable databases were cleaned up. Native Office and broader codec qualification remain open.
