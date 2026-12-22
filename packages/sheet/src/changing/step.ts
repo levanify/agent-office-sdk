@@ -152,6 +152,6 @@ export const Step = z.lazy(() =>
   ]),
 )
 export type Step = z.infer<typeof Step>
-export const Steps = record({ steps: listOf(Step) })
+export const Steps = record({ steps: listOf(Step), origin: z.literal('setHyperlink').optional() })
 export type Steps = z.infer<typeof Steps>
 export type Swap<T> = { readonly from?: T | undefined; readonly to?: T | undefined; readonly at?: Amount | undefined }
