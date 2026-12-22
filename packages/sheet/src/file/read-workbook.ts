@@ -1,3 +1,4 @@
+import { readCellWatches } from './cell-watches.ts'
 import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
 import { addAll } from '../model/extremes.ts'
@@ -247,7 +248,7 @@ function readParts(
     tables: sheet.parts.tables,
     filter: readFilter(source.one('autoFilter'), styles.ruleStyles) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme, said),
-    view: readView(source),
+    view: { ...readView(source), ...readCellWatches(source) },
     page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }),
     protection: readProtection(source, protections, keptXml),
     drawings: withPreviews(

@@ -1,3 +1,4 @@
+import { setCellWatch } from './edits/calculation/set-cell-watch.ts'
 export type { FunctionImport, NamedFunction } from './read/named-functions.ts'
 import { defineType, type EditCommand } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
@@ -98,6 +99,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 const registered = () => [
   confirmResults,
   goalSeek,
+  setCellWatch,
   recalculate,
   setArrayFormula,
   setCalculation,

@@ -1,3 +1,4 @@
+import { writeCellWatches } from './cell-watches.ts'
 import { writeScenarios } from './scenarios.ts'
 import {
   attribute,
@@ -84,7 +85,12 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
     'sheetPr',
     (old) => writeSheetProperties(now, old),
   )
-  const visible = ({ sheet }: View) => ({ ...sheet.parts.view, tabColour: undefined })
+  const visible = ({ sheet }: View) => ({
+    ...sheet.parts.view,
+    tabColour: undefined,
+    watches: undefined,
+    foreignWatches: undefined,
+  })
   const changed = !sameMeaning(visible(now), visible(before))
   if (changed || now.sheet.parts.view.frozenRows > 0 || now.sheet.parts.view.frozenColumns > 0) {
     const shifted = treesNamed(next, 'sheetViews')[0]
@@ -106,6 +112,7 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
       ),
     })),
   )
+  when(writeCellWatches, 'cellWatches', () => writeCellWatches(now))
   when(writeScenarios, 'scenarios', () => writeScenarios(now))
   when(
     ({ sheet }) => sheet.parts.protection,

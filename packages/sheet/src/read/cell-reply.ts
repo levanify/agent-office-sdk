@@ -1,3 +1,4 @@
+import { watched } from '../model/watched.ts'
 import { iterationAt } from '../calculator/iteration-at.ts'
 import { columnLetters, writeBox } from '../model/address.ts'
 import { fixedArrayBox } from '../model/fixed-array.ts'
@@ -50,7 +51,8 @@ function resultReply(result: Result | undefined): CellReply {
   }
 }
 export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot)): CellReply {
-  const reply = valueOfCell(book, spot, cell)
+  const value = valueOfCell(book, spot, cell),
+    reply: CellReply = watched(spot.sheet, spot.row, spot.column) ? { ...value, watched: true } : value
   for (const rule of spot.sheet.parts.inputRules)
     if (
       rule.checkbox !== undefined &&

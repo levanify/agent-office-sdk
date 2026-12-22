@@ -1,10 +1,10 @@
+import { plain, cell, inspectedCell } from './cell-reply.ts'
+export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
 import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
-import { iteration } from './cycle-report.ts'
-import { fixedArray } from './fixed-array.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
@@ -12,7 +12,6 @@ import { subtotal } from './record-group.ts'
 import { documentDrawing } from './document-drawing.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
-import { spillBlocker } from './spill-address.ts'
 import { frameAppearance, picture, ink, edge } from './board-media.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
@@ -110,76 +109,6 @@ export const answered = giving({
   ...taken,
   ...answer,
 }).meta(forms('status', outcome, ['revision?']))
-
-export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
-const cellForms = (...extra: string[]) =>
-  forms(
-    'state',
-    {
-      empty: [],
-      typed: ['value/error', 'runs?'],
-      calculated: ['value/error', 'spillBlocker?', 'iteration?'],
-      saved: ['value/error', 'spillBlocker?'],
-      may_be_old: ['lastKnown'],
-      out_of_date: ['lastKnown'],
-      missing: [],
-    },
-    ['shown?', 'asOf?', 'formula?', 'fixedArray?', 'checkbox?', 'sparkline?', 'structure?', 'protection?', ...extra],
-  )
-export const cell = giving({
-  spillBlocker,
-  fixedArray,
-  iteration,
-  structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
-  protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
-  sparkline: giving({
-    kind: word(['line', 'column', 'winLoss']),
-    source: z.string(),
-    shared: z.boolean(),
-    empty: word(['gap', 'zero', 'span']),
-    markers: z.boolean(),
-    axis: z.boolean(),
-  }).optional(),
-  checkbox: giving({ checked: z.string(), unchecked: z.string(), on: z.boolean() }).optional(),
-  runs: z
-    .array(
-      giving({
-        text: z.string(),
-        font: giving({
-          name: z.string().optional(),
-          size: z.number().optional(),
-          bold: z.boolean().optional(),
-          italic: z.boolean().optional(),
-          strike: z.boolean().optional(),
-          underline: word(['none', 'single', 'double']).optional(),
-          colour: z.string().optional(),
-          raised: word(['none', 'superscript', 'subscript']).optional(),
-        }).optional(),
-      }),
-    )
-    .optional(),
-  state: word(['empty', 'typed', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing']),
-  value: plain.optional(),
-  shown: z.string().optional(),
-  lastKnown: plain.optional(),
-  asOf: z.string().optional(),
-  error: z.string().optional(),
-  formula: z.string().optional(),
-}).meta(cellForms())
-export const contentCell = cell
-  .extend({
-    rangeAccess: z
-      .enum(['allowed', 'denied'])
-      .optional()
-      .describe(
-        'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',
-      ),
-  })
-  .meta(cellForms('rangeAccess?'))
-export const inspectedCell = contentCell
-  .extend({ note: z.string().optional() })
-  .meta(cellForms('rangeAccess?', 'note?'))
-export type CellReply = z.infer<typeof inspectedCell>
 
 const fontRange = giving({
   from: z.int().nonnegative(),

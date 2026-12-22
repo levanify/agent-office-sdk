@@ -143,6 +143,8 @@ export const Note = record({
 })
 export type Note = z.infer<typeof Note>
 export const View = record({
+  watches: listOf(Area).optional(),
+  foreignWatches: z.boolean().optional(),
   frozenRows: Amount,
   frozenColumns: Amount,
   gridLines: z.boolean(),
