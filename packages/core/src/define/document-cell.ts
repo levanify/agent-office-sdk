@@ -2,7 +2,12 @@ import { z } from 'zod'
 import { giving } from './action.ts'
 
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/)
-const edge = giving({ width: z.number().positive(), colour, kind: z.string().optional() }).nullable()
+const edge = giving({
+  width: z.number().positive(),
+  colour,
+  kind: z.string().optional(),
+  space: z.number().optional(),
+}).nullable()
 const format = giving({
   width: z.number().positive(),
   columnWidths: z.array(z.number().positive()).nonempty(),
