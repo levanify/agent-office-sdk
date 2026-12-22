@@ -384,3 +384,21 @@ and 22 eligible binary copies preserved all 2,234 compared values.
 Forced recalculation matched 1,846 of 1,862 live results. The 16
 differences, 187 cached-only formulas and native checks remain open.
 XLS export still freezes named constants under its existing policy.
+
+## SH-78 · worksheet dimensions
+
+The twenty retained BIFF12 worksheets declare default heights of
+246, 288, 300 or 312 twentieths of a point. One declares a default
+column width of 2,764 units. Six column intervals carry explicit
+widths of 4,729, 4,702, 20,089, 6,080, 2,344 and 5,214 units.
+Each unit is 1/256 of the file's character width. Preserve these
+sizes in XLSX and XLSB, including nondefault physical row heights.
+Keep the existing fallback where the default width is unspecified.
+
+Preserve explicit sizes on cells and sparse, otherwise empty rows
+and columns. Serialize row records in position order, coalesce equal
+adjacent widths and round once to the closest binary unit. Test
+editing, undo, conversion through XLSX, selected-sheet and numbers
+copies. Refuse malformed or oversized geometry. Existing hidden
+row and column export refusals still apply. Outline behavior and
+line-level style overrides are separate from these dimensions.
