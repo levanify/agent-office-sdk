@@ -38,3 +38,73 @@ before changing the narrowest supported matching rule. Exercise other criteria
 consumers and an edited workbook across a save. A fixture-specific lookup, a
 changed expected answer or a general change based on an ambiguous pairing
 does not meet this contract.
+
+## Paired replay at `4ac4c71c8356dc183b73018887a71d6853913aba`
+
+[The existing public runner](../../packages/checks/run/functions-public.mjs)
+converts legacy files with an external LibreOffice process. Its standard
+comparison uses the original Excel answers. Neither the conversion nor the
+comparison rule is changed here. The shared stream reader in
+[old-workbook.ts](../../packages/checks/src/engines/old-workbook.ts)
+is now exported for reuse. The other changes in that file are formatting.
+
+Use a trusted public BIFF8 workbook and its unedited LibreOffice conversion.
+Run this from the repository root with the two paths as arguments.
+
+```sh
+bun --no-env-file --no-install packages/checks/run/criteria-source.mjs "$ORIGINAL_XLS" "$CONVERTED_XLSX"
+```
+
+[The diagnostic](../../packages/checks/run/criteria-source.mjs) compares the
+unmodified conversion first. A [separate reader](../../packages/checks/src/engines/named-criteria.ts)
+uses BOUNDSHEET offsets and NAME records, then reads the FORMULA token
+sequences at the original worksheet positions. The narrow grammar accepts a
+single unbound workbook name, optional division by an integer, a comparison
+and a Boolean or integer literal. For Boolean tokens the converter spells
+the literal as a zero-argument function. The reader requires this spelling
+on the converted side and retains the original Boolean literal on replay.
+
+The second comparison uses the same original XLS and a temporary XLSX. The
+command checks unchanged input hashes and identical reference locations and
+answers. It reports every changed expression and result and removes the
+temporary directory. It exits with status 1 if either run has unexplained
+differences or no operands could be restored.
+
+The [paired observation](evidence/dget-source-4ac4c71c.json) identifies both
+inputs and the disposable package by SHA-256. The old workbook stores three
+unbound names in order, age, glasses and size. Each standalone criterion
+retains the original #NAME? result. The three corresponding DGET formulas
+stay identical in both runs.
+
+| Criteria cell | Original token bytes in hex | Decoded comparison | DGET cell | Converted result | Original Excel cache and replay |
+| --- | --- | --- | --- | --- | --- |
+| H47 | `43020000001d010b` | `glasses=TRUE` | B47 | #VALUE! | Scrooge |
+| I47 | `43010000001e070009` | `age<7` | B48 | #VALUE! | Huey |
+| J47 | `43030000001e0700061e0a000b` | `size/7=10` | B49 | #VALUE! | Donald |
+
+The standard conversion matched 159 of 163 original answers. The separate
+replay matched 162. The original Z22 tokens `1706003d6361707e7e` encode
+the text `=cap~~`. It survived conversion. Both runs matched the single
+literal tilde in I3 and returned Huey at B41. The original answer is #VALUE!.
+No wildcard rule or saved answer was changed. The separate testRVA.xls
+control had no unexplained results in 68 comparisons.
+
+## Verification and hold
+
+The paired diagnostic repeated byte for byte with the expected nonzero exit
+status. The [synthetic tests](../../packages/checks/src/engines/named-criteria.test.ts)
+use a different sheet, fields, addresses and deliberately stale dependent
+caches. Both passed. Together with database records, summaries and the prior
+named-field XLSX test, 21 cases passed in four files with 547 assertions.
+Focused lint and formatting passed. The structural audit reported zero errors
+with 1,492 entries on hold. The tests cover a separate evidence tool and
+exercise existing product behavior. No new product failure is claimed.
+
+The first Mac trial used a new synthetic worksheet with 91 uncached outputs
+including an arithmetic control. Its SHA-256 is
+`d58576610136741de597d0acc053475b563cfc3e1c41337d9c26915fd4a1d294`.
+Excel 16.118 timed out on open with Apple event error −1712. A second private
+location returned no open workbook. Excel reported zero workbooks after the
+attempts. No native result was inferred. Row 41 still requires independent
+evidence. The protected standard conversion remains a separate hold for
+rows 47–49. FN-DGET is partial.
