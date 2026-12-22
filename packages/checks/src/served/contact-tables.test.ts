@@ -109,8 +109,8 @@ it('A02 reopens typed SDK contacts with original displays and stable record page
   const changed = file.request([change], host().context(), settle)
   if ('refusal' in changed) throw new Error(changed.refusal.message)
   expect(file.markOf(place)).not.toBe(mark)
-  expect(file.searchEntries()).toContainEqual(
-    expect.objectContaining({ place, text: expect.stringContaining(change.display) }),
+  expect(file.searchEntries().find((entry) => entry.place === place)?.text).toBe(
+    'L@EXAMPLE.org\t+65 1234-5678\thttps://example.org\tnot a link',
   )
   expect(file.differences(value(local.save()))).toMatchObject([{ place }])
   const saved = value(tables.open(file.save(), host()))
