@@ -1,0 +1,11 @@
+{
+  "id": "BO-01",
+  "kind": "red",
+  "build": "03367fca6c610bbf19ad9d6871a664d757028fd6",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T04:03:47.735Z",
+  "fixture": "packages/checks/src/served/board-region.test.ts",
+  "file": "packages/checks/src/served/board-region.test.ts",
+  "title": "T01 shows only intersecting Board frames at full world bounds including clipped edge contact [cap:BO-01]",
+  "expected": "\"refused\": \"deleted\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"objects\": [\n-     {\n-       \"frame\": {\n-         \"height\": 100,\n-         \"width\": 200,\n-         \"x\": 1000000000000,\n-         \"y\": -1000000000000,\n-       },\n-       \"id\": \"b_1\",\n-     },\n-     {\n-       \"frame\": {\n-         \"height\": 30,\n-         \"parent\": \"b_1\",\n-         \"width\": 80,\n-         \"x\": 1000000000160,\n-         \"y\": -999999999980,\n-       },\n-       \"id\": \"b_2\",\n-     },\n-   ],\n+ Refused {\n+   \"message\": \"Choose a frame ID from the outline\",\n+   \"old\": [],\n+   \"refused\": \"deleted\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 22\n+ Received  + 5\n\n      at packages/checks/src/served/board-region.test.ts:27:18\n"
+}

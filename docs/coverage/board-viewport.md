@@ -19,3 +19,34 @@ Export a local SVG region at each end using the actual Board renderer. Open it i
 ## Rendered travel
 
 Run the real editor on a Board containing frames near opposite world coordinates of magnitude one trillion. Make and acknowledge an edit, then change regions, pan and zoom through editor controls. Check actual displayed position, size, culling, selection and unchanged world bounds. Keep a deterministic browser case and a separate measured run on a clean revision with quiet controls. For the measured run use two startup intervals, the existing 50 ms first picture limit and 300 more consecutive intervals. Keep actual Chrome presentation counts, both 300-frame blank controls, system load, every interval and the existing 60 Hz judge. Require zero misses for the series and each interval. Interrupted, busy or incomplete runs cannot qualify. Do not substitute synthetic intervals or a model-only benchmark.
+
+## Using the read
+
+A viewer starts with the published actions. Search for Boards with `search({ type: 'board' })` and use a returned ID in `fetch({ id })`. The default outline includes a viewer note even on an empty Board. Copy its JSON example, add the file ID and call fetch again. For another region change the center, zoom or dimensions in that address. A typed Board client can construct exactly the same request from a validated camera.
+
+```ts
+const view = viewport({ center: { x: 1e12, y: -1e12 }, width: 400, height: 200, zoom: 2 })
+if (isRefusal(view)) return view
+return client.act('fetch', { id, ...view.request })
+```
+
+The example is discoverable on an authorized file. The separate capabilities operation list only accepts commenter and editor mutations in the current action schema. It has no viewer-read entry. A client restricted to that list would miss this read. The ordinary fetch workflow needs no private command list. The frame provider still requires explicit host installation.
+
+## Evidence
+
+At `03367fca` the [provider case](evidence/bo-01-03367fca-red.json) requested two visible objects. The provider interpreted every place as a frame ID and returned deleted. The region reader validates the camera address before the single-frame lookup, intersects clipped bounds and returns the original world frames. No camera is stored with the file.
+
+The [integration comparison](evidence/bo-01-0bacf523-integration.json) at `0bacf523` records [42 matching observations](evidence/bo-01-0bacf523-observations.json). Each surface searched for the Board and executed its example from an ordinary fetch. The same viewer actions produced the same results after a repeated read, changed zoom, cross-region pan, parent move, invalid scale, unrelated tenant read and attempts to continue after a camera or revision change. World entries list the verified frame label, parent label, x, y, width and height. The cases compare the corresponding frame IDs before normalizing the report.
+
+The same build passed six cases with 254 assertions in the four new suites. The editable check compared every saved property to an independent version 1 fixture and checked clipping, re-edit and undo after reopening. Chrome 159.0.8154.113 independently resized and reopened both SVG documents. The [native report](evidence/bo-01-0bacf523-native.json) links [38 comparisons](evidence/bo-01-0bacf523-svg.json) for path position, dimensions, live text and clipped hit tests. No other native editor, interchange format or Office host was exercised.
+
+The [timing trial](evidence/bo-01-8e937be6-performance.json) used clean `8e937be6`. Only the separate transport test changed before the comparison run. Chrome presented 302 frames, the first picture took 33.3 ms and [all 300 measured intervals](evidence/bo-01-8e937be6-frames.json) met the zero-drop budget. The [raw trace](evidence/bo-01-8e937be6-trace.json) retains the two controls, load, displayed geometry and saved revision. Both controls were quiet. The ordinary browser test initially counted the startup zoom pair as a region change. Fixing the expectation made the displayed positions agree at each step. The measured trial ran once after this correction.
+
+To repeat the behavioral cases, use the frozen Bun 1.5.0 checkout, local fonts, Chrome and an isolated local test database. Use the regular repository runner with one worker. For timing use a clean revision and reserve the quiet workstation for the second command alone.
+
+```sh
+bun run test --workers=1 packages/checks/src/served/board-region.test.ts packages/checks/src/served/board-portable.test.ts packages/checks/src/server/board-clients.test.ts packages/checks/src/beside-chat/board-scroll.test.ts
+bun --no-env-file --no-install packages/checks/run/board-scroll.mjs
+```
+
+The timing command creates a unique folder under `.local/factory/board-scroll/`. Preserve each trace and accept measurements only from exit zero on an unchanged build. Timing covers normal camera travel with 32 frames. It does not establish whole-product capacity, Office compatibility or release readiness.
