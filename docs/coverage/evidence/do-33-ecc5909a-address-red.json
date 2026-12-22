@@ -1,0 +1,11 @@
+{
+  "id": "DO-33",
+  "kind": "red",
+  "build": "ecc5909ab9ca8c88287252a27d9ae0b38b3680fd",
+  "run": "Bun 1.5.0 isolated JUnit do33-red",
+  "fixture": "Duplicate Sales labels in a DOCX outer cell and an existing inner table",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/nested-grids.test.ts:30:67",
+  "file": "packages/doc/src/read/nested-grids.test.ts",
+  "title": "W03 follows the duplicate inner label through both axis insertions and DOCX reopen [cap:DO-33]"
+}

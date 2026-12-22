@@ -150,7 +150,7 @@ export function contentOf(
   if (isRefusal(at)) return at
   if (at.kind === 'blocks') return { text: ofBlocks(doc, at.blocks, original, live) }
   const { id, element } = at,
-    address = describe(doc, id, element),
+    address = describe(doc, id, element, !original),
     own = (element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(
       doc,
       address,
@@ -164,7 +164,7 @@ export function contentOf(
   if (element.name !== 'w:tc') return { text }
   const inside = [...paragraphsIn(elementsOf(element))].flatMap((p) => {
     const own = idOf(p)
-    return own === undefined ? [] : [entry(doc, describe(doc, own, p), own, p, live)]
+    return own === undefined ? [] : [entry(doc, describe(doc, own, p, !original), own, p, live)]
   })
   return {
     text: inside.length > 1 ? [...text, ...inside] : text,
