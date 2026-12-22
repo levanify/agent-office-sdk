@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { ownList, startServer, type Office } from '@office/server'
+import { boardFrames, ownList, startServer, type Office } from '@office/server'
 import { expect, it } from 'vitest'
 import { company, good, idIn, makePlace, openOffice } from './test-office.ts'
 import { sent } from './changed-in-office.ts'
@@ -62,10 +62,10 @@ it('A09 T13 separates imported frame identities, preserves them on retry and app
     const original = await read(id),
       separate = await read(other)
     await host.close()
-    host = await start(names)
+    host = openOffice(place, { types: [boardFrames()] })
     expect(await boss.on(host).send('create', input)).toHaveProperty('refused', 'unsupported')
     await host.close()
-    host = await start(enabled)
+    host = await start(names)
     const owner = boss.on(host)
     expect(await owner.do('create', input)).toHaveProperty('id', id)
     expect(await read(id)).toEqual(original)
