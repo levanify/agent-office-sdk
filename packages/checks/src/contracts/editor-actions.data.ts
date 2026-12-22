@@ -200,7 +200,7 @@ export const deckActions = {
     'setParagraphStyle',
     'replacePicture',
   ],
-  slide: ['setSlide', 'setFooter', 'setBackground', 'setPrintMaster'],
+  slide: ['setSlide', 'setSlideSize', 'setFooter', 'setBackground', 'setPrintMaster'],
   present: ['fetch.presentation', 'session'],
   presentFirst: ['fetch.presentation', 'session'],
   zoomIn: ['screen.zoom'],

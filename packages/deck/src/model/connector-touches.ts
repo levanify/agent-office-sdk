@@ -1,6 +1,7 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import { everyElement } from '@office/ooxml'
-import { touchesOf, type DeckChanges } from './changes.ts'
+import { touchesOf } from './change-touches.ts'
+import type { DeckChanges } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { readKept } from './parts.ts'
 import { everyShape, idOfShape, numberOfShape } from './shape-tree.ts'

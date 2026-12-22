@@ -100,6 +100,13 @@ export const moveSlides = (slides: readonly string[], where: SlideSpot): RawEdit
   where,
 })
 export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'deleteSlides', slides })
+export const setSlideSize = (width: number, height: number, resizePolicy: 'fit' | 'crop'): RawEdit => ({
+  edit: 'setSlideSize',
+  width,
+  height,
+  orientation: width > height ? 'landscape' : 'portrait',
+  resizePolicy,
+})
 export const setSlide = (
   slide: string,
   to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
