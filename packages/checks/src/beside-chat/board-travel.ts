@@ -99,7 +99,7 @@ export function travel(page: Page, cycles: number) {
       const dx = box.x - stage.x + box.width / 2 - width / 2,
         dy = box.y - stage.y + box.height / 2 - height / 2
       if (
-        name !== (Math.floor((i + 3) / 5) % 2 === 0 ? 'East' : 'West') ||
+        name !== (Math.floor(Math.max(0, i - 1) / 5) % 2 === 0 ? 'East' : 'West') ||
         box.width !== 200 * zoom ||
         box.height !== 100 * zoom ||
         Math.abs(dx - (step === 1 ? width / 3 : 0)) > 0.1 ||
