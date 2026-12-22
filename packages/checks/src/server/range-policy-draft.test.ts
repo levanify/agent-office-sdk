@@ -43,7 +43,10 @@ it('P10 E09 accepts two protected draft edits by the current writer and reuses t
     const input = { id, draft, baseRevision: 2, changeId: mia.changeId() }
     const saved = await mia.send('merge', input)
     expect(isRefusal(saved) ? saved.refused : saved['status']).toBe('merged')
-    expect(await mia.send('merge', input)).toEqual(saved)
+    const { seen, ...receipt } = good(saved)
+    const { seen: seenAgain, ...again } = good(await mia.send('merge', input))
+    expect(again).toEqual(receipt)
+    expect(seenAgain).not.toBe(seen)
     expect(await revision(boss, id)).toBe(3)
     expect(await current(boss, id)).toEqual([[4, 3]])
     await mia.do('undo', { of: [idIn(good(saved), 'change')] })
@@ -105,6 +108,23 @@ it('P10 E09 binds the protected file to its agreeing editor and verifies their c
     expect(isRefusal(done) ? done.refused : done['status']).toBe('merged')
     expect(JSON.stringify(done)).not.toContain(privateBook)
     expect([await current(boss, privateBook), await current(boss, shared)]).toEqual([[[1, 5]], [[6, 4]]])
+  } finally {
+    await files.close()
+  }
+}, 120000)
+
+it('P10 E09 refuses the entire merge when an earlier edit of the same draft is unauthorized [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]', async () => {
+  const files = await openFiles()
+  try {
+    const { boss, mia, acme } = files
+    const id = await sheetWith(boss, 'Plans', [[1, 2]], acme.shared)
+    await boss.edit(id, [policy([await member(mia)])])
+    const draft = idIn(await mia.edit(id, [write('B1', 3), write('A1', 4)], { draft: 'new' }), 'draft')
+    await boss.edit(id, [policy([])])
+    const answer = await merges(mia, id, draft)
+    expect(isRefusal(answer) ? answer.refused : answer['status']).toBe('not_allowed')
+    expect(await revision(boss, id)).toBe(3)
+    expect(await current(boss, id)).toEqual([[1, 2]])
   } finally {
     await files.close()
   }
