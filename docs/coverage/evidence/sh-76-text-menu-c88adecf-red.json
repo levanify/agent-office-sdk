@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "c88adecf151b138974c7dab2acefd3dd405162e4",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Select both decimal and encoding settings through the worksheet Download menu.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/worksheet-text-settings.test.ts",
+  "title": "U10 T14 downloads the selected worksheet with explicit separators, decimal marks and encoding [cap:SH-76]"
+}

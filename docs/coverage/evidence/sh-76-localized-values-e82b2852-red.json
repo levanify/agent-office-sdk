@@ -1,0 +1,11 @@
+{
+  "id": "SH-76",
+  "kind": "red",
+  "build": "e82b2852049e644bf29388a020a5dc680c252480",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Round-trip German decimal numbers and formula-like text through a comma-separated or tab-separated UTF-16LE or UTF-8 document.",
+  "expected": "Expected: \"text/csv; charset=utf-16le\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"text/csv; charset=utf-16le\"\nReceived: \"text/csv; charset=utf-8\"\n",
+  "file": "packages/sheet/src/file/worksheet-dialects.test.ts",
+  "title": "T14 exports localized worksheet results as comma or tab separated UTF-16LE and UTF-8 and reopens literal text [cap:SH-76]"
+}
