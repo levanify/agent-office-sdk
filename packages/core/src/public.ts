@@ -80,6 +80,7 @@ export {
   type SplitFields,
   type CellReply,
   type PdfReply,
+  type PdfLayerReply,
   type FrameReply,
   type TableFieldReply,
   type RecordReply,

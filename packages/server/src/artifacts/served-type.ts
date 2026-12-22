@@ -7,6 +7,7 @@ import type {
   CameBack,
   CellReply,
   PdfReply,
+  PdfLayerReply,
   FrameReply,
   TableFieldReply,
   RecordReply,
@@ -56,6 +57,7 @@ export interface ReadPart {
     readonly kind: string
     readonly text?: string
     readonly pdf?: PdfReply
+    readonly pdfLayer?: PdfLayerReply
     readonly frame?: FrameReply
     readonly fields?: readonly TableFieldReply[]
     readonly record?: RecordReply

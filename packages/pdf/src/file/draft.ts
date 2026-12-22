@@ -35,7 +35,7 @@ import {
   type ImageWriter,
 } from '../model/placed-image.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
-import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
+import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerState } from '../model/layers.ts'
 import { checkLayerContent } from './content.ts'
 import type { Groups } from './optional-content.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
@@ -52,7 +52,7 @@ type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   ImageWriter &
   RunWriter &
   TextWriter &
-  LayerWriter &
+  LayerState &
   RegionState &
   LinkWriter &
   OutlineWriter
@@ -92,15 +92,18 @@ export function draft(
   let outline = initial,
     revision = 0,
     latestReplacement: string | undefined,
-    latestPage: string | undefined
+    latestPage: string | undefined,
+    latestLayer: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
-    get layers() {
-      return layers
-    },
-    changeLayer: (update) => {
-      layers = updated(layers, update)
+    layerSettings: {
+      get layers() {
+        return layers
+      },
+      apply: (update) => {
+        layers = updated(layers, update)
+      },
     },
     pageOrder,
     get targets() {
@@ -327,15 +330,16 @@ export function draft(
     setLayer: (request) => {
       const parsed = SetLayer.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a layer, visibility or position and a revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = setLayer.prepare(state, change, context)
+      const base = parsed.data.revision,
+        key = JSON.stringify(parsed.data)
+      if (base + 1 === revision && latestLayer === key) return revision
+      const ready = setLayer.prepare(state, parsed.data, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
       const { before, after } = LayerUpdate.parse(ready.recorded)
-      return apply(
-        ready,
-        base,
-        before.next === after.next && before.view === after.view && before.print === after.print,
-      )
+      const same = before.next === after.next && before.view === after.view && before.print === after.print
+      const result = apply(ready, base, same)
+      if (result === base + 1) latestLayer = key
+      return result
     },
     bookmarks,
     setBookmarks: (request) => {

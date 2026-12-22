@@ -31,7 +31,9 @@ import type { SetTextStyle } from './model/text-style.ts'
 import { textBoxes, type TextBox, type SetTextBounds, type SetTextBox } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
 import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
-import type { Layer, SetLayer } from './model/layers.ts'
+import { updated, type Layer, type LayerState, type LayerUpdate, type SetLayer } from './model/layers.ts'
+import { setLayer } from './edits/layers/set-layer.ts'
+export { setLayer }
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
@@ -59,7 +61,7 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink],
+  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink, setLayer],
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -112,6 +114,7 @@ export const pdf = Object.freeze({
     imageRotation,
     insertPage,
     setPdfLink,
+    setLayer,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -195,9 +198,11 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     const base = baseObjects(file, data.objects, pages, source)
     if (isRefusal(base)) return undefined
     let entries = data.entries
+    let layers: readonly Layer[] = [...groups.values()]
     const images = new Map(source.images)
     const changed = []
-    if (change.kind === 'outline') {
+    if (change.kind === 'layer') layers = updated(layers, change.value)
+    else if (change.kind === 'outline') {
       const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
       entries = change.value.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
     } else if (change.kind === 'link') {
@@ -210,7 +215,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       if (!access.fits(change.value)) return undefined
       access.turn(change.value)
     }
-    const saved = savePdf(file, pages, base.bodies, entries, changed, groups, [...groups.values()], source, {
+    const saved = savePdf(file, pages, base.bodies, entries, changed, groups, layers, source, {
       ...source,
       images,
     })
@@ -246,12 +251,13 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'layer'; readonly value: LayerUpdate }
   | { readonly kind: 'region'; readonly value: RegionEdit }
   | { readonly kind: 'outline'; readonly value: Replacement }
   | { readonly kind: 'link'; readonly value: Retarget }
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
-export interface PdfSource extends RotationState, PageState, OutlineState, LinkState, RegionState {
+export interface PdfSource extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -277,6 +283,13 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get layerSettings() {
+      return {
+        layers: current.reader.layers(),
+        supports: (value: LayerUpdate) => stage({ kind: 'layer', value }) !== undefined,
+        apply: (value: LayerUpdate) => apply({ kind: 'layer', value }),
+      }
+    },
     get regions() {
       return {
         ...current.regions,

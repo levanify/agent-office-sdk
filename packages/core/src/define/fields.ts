@@ -1,5 +1,5 @@
-import { pdfReply } from './pdf-reply.ts'
-export type { PdfReply } from './pdf-reply.ts'
+import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
+export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
@@ -248,6 +248,9 @@ export const inspectedObjects = z
       pdf: pdfReply
         .optional()
         .describe('Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings'),
+      pdfLayer: pdfLayerReply
+        .optional()
+        .describe('PDF layer name, screen visibility, print visibility, lock and one-based position in the layer list'),
       frame: frameReply
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),

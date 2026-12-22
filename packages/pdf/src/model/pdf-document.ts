@@ -1,3 +1,4 @@
+import type { LayerState } from './layers.ts'
 import type { RegionState } from './link-regions.ts'
 import type { LinkState } from './links.ts'
 import { isRefusal, UserText } from '@office/core'
@@ -13,7 +14,8 @@ export function pageManifest(pages: number) {
   return new TextEncoder().encode(JSON.stringify(manifest.parse({ pages })))
 }
 
-export interface PdfDocument extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState {
+export interface PdfDocument
+  extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState, LayerState {
   readonly count: number
 }
 

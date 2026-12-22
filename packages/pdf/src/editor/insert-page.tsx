@@ -133,6 +133,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('imageRotation') &&
     !host.canDo?.('setBookmarks') &&
     !host.canDo?.('setLinkTarget') &&
+    !host.canDo?.('setLayer') &&
     !host.canDo?.('setPdfLink')
   )
     return null
