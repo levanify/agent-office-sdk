@@ -14,6 +14,7 @@ import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
+import { shapePaint, type ShapePaint } from '../model/shape-paint.ts'
 import { shapePlacement } from './shape-placement.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
@@ -24,6 +25,7 @@ export interface TextEntry {
   readonly id: string
   readonly kind: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly shapePaint?: ShapePaint
   readonly shapePlacement?: ReturnType<typeof shapePlacement>
   readonly connector?: ReturnType<typeof endpoints>
   readonly picture?: {
@@ -61,7 +63,13 @@ function shapeEntry(
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
   if (position === undefined || around === undefined) return entry
   const frame = onSlide(position, shape.groups)
-  const placed = inspect ? { ...entry, shapePlacement: shapePlacement(slide, around.slide, shape, frame) } : entry
+  const painted =
+    inspect && (shape.kind === 'shape' || shape.kind === 'text' || shape.kind === 'line')
+      ? { shapePaint: shapePaint(around, shape) }
+      : {}
+  const placed = inspect
+    ? { ...entry, ...painted, shapePlacement: shapePlacement(slide, around.slide, shape, frame) }
+    : entry
   if (shape.kind === 'line')
     return { ...placed, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
   const sites = inspect ? connectionSites(shape, frame) : []

@@ -41,6 +41,14 @@ export function themedFill(reference: Element | undefined, around: Surroundings,
           : undefined
   return e === undefined ? undefined : readFill(e, palette, inkIn(reference, palette))
 }
+export function groupFill(groups: readonly Element[], palette: Palette): Fill | undefined {
+  for (const group of [...groups].reverse()) {
+    const e = fillIn(child(group, 'p:grpSpPr'))
+    if (e !== undefined && e.name !== 'a:grpFill') return readFill(e, palette)
+  }
+  return undefined
+}
+
 export function fillOf(chain: Chain, around: Surroundings, palette: Palette, group: Fill | undefined): Fill {
   const themed = themedFill(child(styleOf(chain), 'a:fillRef'), around, palette),
     e = firstIn(themed === undefined ? chain : uptoStyle(chain), (shape) => fillIn(lookOf(shape)))
