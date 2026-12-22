@@ -1,3 +1,4 @@
+import { areaName } from '../../model/place.ts'
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { hereOf } from '../../changing/edit-parts.ts'
@@ -17,26 +18,78 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
-  name: 'protectSheet', version: 1, role: 'editor', says: 'Protect a sheet, so that locked cells cannot be changed, or take the protection off',
+  name: 'protectSheet',
+  version: 1,
+  role: 'editor',
+  says: 'Protect a sheet, so that locked cells cannot be changed, or take the protection off',
   input: z.strictObject({
-    sheet: SheetName, on: z.boolean(), password: z.string().min(1).max(255).optional().describe('To take a protection off, the password it was made with. We keep only what Excel needs to check it'),
-    editable: z.union([RangeAddress, z.array(RangeAddress).max(200)]).optional().describe('Cells that stay open. All others are locked unless their style says otherwise'), allowed: z.array(z.enum(protections)).optional().describe('What else people may still do'),
+    sheet: SheetName,
+    on: z.boolean(),
+    password: z
+      .string()
+      .min(1)
+      .max(255)
+      .optional()
+      .describe('To take a protection off, the password it was made with. We keep only what Excel needs to check it'),
+    editable: z
+      .union([RangeAddress, z.array(RangeAddress).max(200)])
+      .optional()
+      .describe('Cells that stay open. All others are locked unless their style says otherwise'),
+    allowed: z.array(z.enum(protections)).optional().describe('What else people may still do'),
   }),
   stored: record({ sheet: SheetId, protection: Protection.nullable(), editable: listOf(Area) }),
   refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],
   resolve: (book, { sheet, on, password, editable = [], allowed }, { ids }) => {
-    const id = sheetSaid(book, sheet), now = isRefusal(id) ? undefined : book.sheet(id), areas: Area[] = [], usual: Protection['allowed'] = ['selectLockedCells', 'selectUnlockedCells'], old = now?.parts.protection ?? null, open = old === null ? 'yes' : opens(old.kept, password)
+    const id = sheetSaid(book, sheet),
+      now = isRefusal(id) ? undefined : book.sheet(id),
+      areas: Area[] = [],
+      usual: Protection['allowed'] = ['selectLockedCells', 'selectUnlockedCells'],
+      old = now?.parts.protection ?? null,
+      open = old === null ? 'yes' : opens(old.kept, password)
     if (isRefusal(id)) return id
-    if (open === 'unknown') return refuse('unsupported', 'This protection was made in a way that only Excel can open. Take it off in Excel')
-    if (open === 'no') return refuse('wrong_password', password === undefined ? 'This sheet is protected with a password. Give it to change the protection' : 'That is not the password of this protection')
-    for (const range of typeof editable === 'string' ? [editable] : editable) { const found = locate(book, range); if (isRefusal(found)) return found; if (found.sheet.id !== id) return refuse('invalid', `${range} is on another sheet`); areas.push(found.area) }
-    return { sheet: id, editable: areas, protection: on ? { allowed: allowed ?? usual, ...(password === undefined ? {} : { kept: lockedWith(password, `${seedFrom(ids)}${ids.next()}`) }) } : null }
+    if (open === 'unknown')
+      return refuse('unsupported', 'This protection was made in a way that only Excel can open. Take it off in Excel')
+    if (open === 'no')
+      return refuse(
+        'wrong_password',
+        password === undefined
+          ? 'This sheet is protected with a password. Give it to change the protection'
+          : 'That is not the password of this protection',
+      )
+    for (const range of typeof editable === 'string' ? [editable] : editable) {
+      const found = locate(book, range)
+      if (isRefusal(found)) return found
+      if (found.sheet.id !== id) return refuse('invalid', `${range} is on another sheet`)
+      areas.push(found.area)
+    }
+    if (new Set(areas.map((area) => areaName(id, area))).size !== areas.length)
+      return refuse('invalid', 'Name each editable range only once')
+    return {
+      sheet: id,
+      editable: areas,
+      protection: on
+        ? {
+            allowed: allowed ?? usual,
+            ...(password === undefined ? {} : { kept: lockedWith(password, `${seedFrom(ids)}${ids.next()}`) }),
+          }
+        : null,
+    }
   },
-  check: (book, { sheet }) => { const on = book.sheet(sheet); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on)) },
-  touches: (_book, { sheet }) => [{ writes: placeFrom(`${sheet}/protection`), what: 'content' }, { uses: placeFrom(sheet), what: 'existence' }],
-  apply: (book, { sheet, protection, editable }) => undoable(book, (to) => {
-    for (const area of editable) { const here = hereOf(book, sheet, area); if (here !== undefined) restyle(to, sheet, here.box, { locked: false }) }
-    to.part(sheet, 'protection', protection)
-  }),
+  check: (book, { sheet }) => {
+    const on = book.sheet(sheet)
+    return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on))
+  },
+  touches: (_book, { sheet }) => [
+    { writes: placeFrom(`${sheet}/protection`), what: 'content' },
+    { uses: placeFrom(sheet), what: 'existence' },
+  ],
+  apply: (book, { sheet, protection, editable }) =>
+    undoable(book, (to) => {
+      for (const area of editable) {
+        const here = hereOf(book, sheet, area)
+        if (here !== undefined) restyle(to, sheet, here.box, { locked: false })
+      }
+      to.part(sheet, 'protection', protection)
+    }),
   example: { sheet: 'Revenue', on: true, editable: 'Revenue!B3:C6', allowed: ['formatCells'] },
 })

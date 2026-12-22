@@ -1,0 +1,11 @@
+{
+  "id": "DO-13",
+  "kind": "red",
+  "build": "016b4e00afd8ba65c34c46705c0dfc9a0575553f",
+  "run": "Bun repository execute with one worker",
+  "fixture": "Valid document setList target in paragraphs repeated in the same request after its positive control",
+  "expected": "\"result\": \"invalid\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"result\": \"invalid\",\n-   \"unchanged\": true,\n+   \"result\": \"applied\",\n+   \"unchanged\": false,\n  }\n\n- Expected  - 2\n+ Received  + 2",
+  "file": "packages/checks/src/contracts/repeated-targets.test.ts",
+  "title": "A11 refuses a repeated document setList target in paragraphs [cap:CMD-DOCUMENT-SET-LIST] [cap:DO-12] [cap:DO-13]"
+}
