@@ -176,7 +176,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       [(await snapshot()).recordSchedule?.baseline === baseline, (await snapshot()).recordSchedule?.links?.length ?? 0],
     )
     await reverse(empty)
-    const preview = { ...request, recordGrid: { ...grid, schedule: { ...schedule, preview: true } } }
+    const preview = { ...request, recordGrid: { ...grid, schedule: { ...schedule, preview: true as const } } }
     refusal('viewer preview', 'not_allowed', await client.act('fetch', preview))
     refusal(
       'hidden successor',
