@@ -1,11 +1,12 @@
 import type {
-  SlideOutput,
   ArtifactId,
   CameBack,
+  PersonId,
+  Recorded,
   Refusal,
   Role,
-  Recorded,
   SettleContext,
+  SlideOutput,
   StoredEdit,
   Unsettled,
 } from '@office/core'
@@ -14,7 +15,6 @@ import type { Fault } from '@office/ooxml'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
-
 export interface Paper {
   readonly name: string
   readonly title: string
@@ -75,7 +75,10 @@ interface Task<Takes, Gives> {
 export interface Tasks {
   readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
   readonly save: Task<{ readonly of: Paper }, Uint8Array>
-  readonly send: Task<{ readonly of: Paper; readonly role: Role }, Uint8Array>
+  readonly send: Task<
+    { readonly of: Paper; readonly role: Role; readonly editingAs?: PersonId | undefined },
+    Uint8Array
+  >
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
   readonly links: Task<

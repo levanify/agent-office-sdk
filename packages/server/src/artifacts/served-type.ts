@@ -198,7 +198,13 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
   readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
-  readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter, title?: string) => Uint8Array
+  readonly snapshotFor: (
+    reader: Reader,
+    role: Role,
+    cut?: PictureCutter,
+    title?: string,
+    editingAs?: PersonId,
+  ) => Uint8Array
   readonly cameBack?: (how: Returning) => CameBack | Refusal
   readonly contentIn?: (reader: Reader, place: Place) => ReadonlyMap<Place, string>
   readonly cellsWritten?: (reader: Reader, edit: StoredEdit) => readonly Place[]

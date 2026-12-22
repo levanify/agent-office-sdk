@@ -13,6 +13,7 @@ import {
   type EditRole,
   type ArtifactKind,
   type Guard,
+  type PersonId,
   type Place,
   type RawEdit,
   type Recorded,
@@ -92,7 +93,7 @@ export interface OpenFile {
   readonly copy: (of: CopyOf) => Uint8Array
   readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (role: Role) => Uint8Array
-  readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
+  readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string, editingAs?: PersonId) => Uint8Array
   readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly inNewestShape: (change: Change) => Change
@@ -213,7 +214,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
       ...(clientSnapshot === undefined ? {} : { clientSnapshot: (role: Role) => clientSnapshot(file.reader, role) }),
-      snapshotFor: (role, cut, title) => type.snapshotFor(file.reader, role, cut, title),
+      snapshotFor: (role, cut, title, editingAs) => type.snapshotFor(file.reader, role, cut, title, editingAs),
       shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       inNewestShape: (change) => newestOf(type.core.inNewestShape, change),

@@ -1,5 +1,4 @@
-import { slideImages } from './slide-images.ts'
-import { isRefusal, placeFrom, refuse, type Place, type Role, type Refusal } from '@office/core'
+import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } from '@office/core'
 import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
@@ -8,10 +7,23 @@ import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
 import { whoWrote } from './who-wrote.ts'
+import { slideImages } from './slide-images.ts'
 import type { SearchEntry } from './served-type.ts'
-import type { TaskName, Tasks, PrintedEntry, Painter, Paper, Beginning, Begun, Workshop } from './file-tasks.ts'
-export type * from './file-tasks.ts'
-
+import type { Beginning, Begun, Painter, Paper, PrintedEntry, TaskName, Tasks, Workshop } from './file-tasks.ts'
+export type {
+  Paper,
+  PrintedEntry,
+  Begun,
+  Beginning,
+  Picture,
+  PartSeen,
+  PartRead,
+  Tasks,
+  TaskName,
+  Asked,
+  Workshop,
+  Painter,
+} from './file-tasks.ts'
 type Done<T> = T | Refusal | Promise<T | Refusal>
 type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Done<Tasks[K]['gives']> }
 const keptOpen = 2,
@@ -50,9 +62,9 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
-    send: async ({ of, role }) => {
+    send: async ({ of, role, editingAs }) => {
       const file = this.#opened(of)
-      return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title))
+      return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title, editingAs))
     },
     read: ({ of, ask }) => {
       const file = this.#opened(of),
@@ -258,6 +270,8 @@ export class Workbench {
     return this.#drawnFor.file
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
+    if (from.kind === 'copy' && this.#opened(from.of).restricted())
+      return refuse('not_allowed', 'Remove active range restrictions before making a copy')
     const type = this.#type(name),
       content =
         from.kind === 'empty'
