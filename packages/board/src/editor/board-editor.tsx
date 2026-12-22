@@ -26,6 +26,14 @@ interface Canvas {
   readonly index: SpatialIndex
 }
 
+function paintBoxes(frames: ReturnType<typeof scene>) {
+  return frames.flatMap(({ id, paint }) =>
+    paint === null
+      ? []
+      : [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }],
+  )
+}
+
 export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
   const { view, frames } = useRead(host, (view) => ({ view, frames: scene(view.reader) }))
   const byId = new Map<string, WorldFrame>(),
@@ -35,13 +43,7 @@ export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
     if (frame.parent !== null && (byId.get(frame.parent)?.locked === true || blocked.has(frame.parent)))
       blocked.add(frame.id)
   }
-  const index = spatialIndex(
-    frames.flatMap(({ id, paint }) =>
-      paint === null
-        ? []
-        : [{ id, x: paint.left, y: paint.top, width: paint.right - paint.left, height: paint.bottom - paint.top }],
-    ),
-  )
+  const index = spatialIndex(paintBoxes(frames))
   if (isRefusal(index)) return <p role="alert">{index.message}</p>
   return (
     <FrameCanvas
@@ -68,7 +70,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [issue, setIssue] = useState<string>(),
     [drag, setDrag] = useState<Drag>(),
-    [preview, setPreview] = useState<Position>()
+    [preview, setPreview] = useState<ReturnType<typeof paintBoxes>>()
   const [measure] = useState(() => (box: HTMLDivElement | null) => {
     if (box === null) return
     const read = () => {
@@ -86,6 +88,10 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const can: Controls['can'] = (edit) => atLeast(view.role, 'editor') && host.canDo?.(edit) === true
   const send: Controls['send'] = (edits, message, since) => {
     if (!edits.every(({ edit }) => can(edit))) return false
+    if (since !== undefined && since !== host.view().revision) {
+      setIssue('The Board changed during the drag. Check the new position and drag again.')
+      return false
+    }
     const failure = host.edit(edits, message, since)
     setIssue(failure?.refusal.message)
     return failure === undefined
@@ -143,28 +149,29 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
     setDrag(undefined)
     setPreview(undefined)
   }
-  const move = (event: PointerEvent, done: boolean) => {
+  const move = (event: PointerEvent, done: boolean): void => {
     if (!drag || event.pointerId !== drag.pointer) return
     const x = event.clientX - drag.x,
       y = event.clientY - drag.y
     if (done) cancel()
     const item = drag.frame
     if (item === undefined) navigate(drag.start.pan({ space: 'pixel', x, y }))
-    else if (!done) setPreview({ x, y })
-    else if (x !== 0 || y !== 0)
-      send(
-        [
-          {
-            edit: 'moveFrame',
-            id: item.id,
-            x: item.x + x / drag.start.camera.zoom,
-            y: item.y + y / drag.start.camera.zoom,
-          },
-        ],
-        'Move frame',
-        drag.revision,
-      )
+    else {
+      const target = { id: item.id, x: item.x + x / drag.start.camera.zoom, y: item.y + y / drag.start.camera.zoom }
+      if (!done) setPreview(paintBoxes(scene(host.view().reader, target)))
+      else if (x !== 0 || y !== 0) send([{ edit: 'moveFrame', ...target }], 'Move frame', drag.revision)
+    }
   }
+  const visible =
+    preview === undefined || drag?.revision !== view.revision
+      ? index.visible(current)
+      : preview.filter(
+          ({ x, y, width, height }) =>
+            x <= current.region.right &&
+            x + width >= current.region.left &&
+            y <= current.region.bottom &&
+            y + height >= current.region.top,
+        )
   return (
     <div className="ao-board">
       <div className="ao-board-tools" role="group" aria-label="Board controls">
@@ -230,22 +237,28 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
         onWheel={(event) => {
           if (!drag) scale(event.deltaY < 0 ? 1.125 : 1 / 1.125, pointIn(event.currentTarget, event))
         }}
+        onPointerDownCapture={(event) => {
+          if (event.isPrimary && event.button === 0) event.currentTarget.setPointerCapture(event.pointerId)
+        }}
         onPointerDown={(event) => begin(event)}
         onPointerMove={(event) => move(event, false)}
         onPointerUp={(event) => move(event, true)}
-        onPointerCancel={cancel}
-        onPointerLeave={cancel}
+        onPointerCancel={(event) => {
+          if (event.pointerId === drag?.pointer) cancel()
+        }}
+        onLostPointerCapture={(event) => {
+          if (event.pointerId === drag?.pointer) cancel()
+        }}
       >
         {frames.length === 0 ? (
           <p className="ao-board-empty">
             {can('addFrame') ? 'Add a frame to start your board.' : 'This board has no frames.'}
           </p>
         ) : null}
-        {index.visible(current).map(({ id, x, y, width, height }) => {
+        {visible.map(({ id, x, y, width, height }) => {
           const item = byId.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
-          const shift = drag?.frame?.id === id ? preview : undefined
           return (
             <button
               key={id}
@@ -254,8 +267,8 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
               aria-pressed={id === active?.id}
               className="ao-board-frame"
               style={{
-                left: at.x + (shift?.x ?? 0),
-                top: at.y + (shift?.y ?? 0),
+                left: at.x,
+                top: at.y,
                 width: width * zoom,
                 height: height * zoom,
               }}

@@ -45,8 +45,7 @@ import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, viewportAt, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
 import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
-import { objectId } from './model/spatial-index.ts'
-import { ancestry, origin, Board, type BoardReader } from './model/frame.ts'
+import { Board, type BoardReader } from './model/frame.ts'
 import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
 import { reconnectFrames } from './edits/connectors/reconnect-frames.ts'
@@ -58,7 +57,7 @@ import { renameFrame } from './edits/frames/rename-frame.ts'
 import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
-export { scene, type BoardReader, type Frame } from './model/frame.ts'
+export { frameInWorld, scene, type BoardReader, type Frame } from './model/frame.ts'
 const edits = Object.freeze([
   arrangeFrames,
   bindSheet,
@@ -157,14 +156,3 @@ export const frameEngine = defineType<BoardReader, Board>()({
     return state
   },
 })
-
-export function frameInWorld(board: BoardReader, key: string) {
-  const id = objectId.safeParse(key)
-  if (!id.success) return undefined
-  const chain = ancestry(board, id.data)
-  if (isRefusal(chain)) return undefined
-  const item = chain.at(-1)
-  if (item === undefined) return undefined
-  const { id: place, label, width, height, parent, clip, locked } = item
-  return { id: place, label, width, height, parent, clip, locked, ...origin(chain) }
-}

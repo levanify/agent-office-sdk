@@ -1,0 +1,14 @@
+{
+  "id": "BO-02",
+  "kind": "integration",
+  "build": "b4f6db4b87aff6d9cf01f72199c96045373e5da2",
+  "run": "Bun 1.5.0 focused tests c1f049b949bce640",
+  "fixture": "Independent synthetic Boards with a root and clipped detail, authorized editor, second writer, viewer and outside tenant",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, refusals, identity-preserving retry, competing writes, world and local geometry, restart and undo for four frame commands and detachment.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "150 matched",
+  "actual": "150 matched",
+  "path": "docs/coverage/evidence/bo-02-b4f6db4b-observations.json",
+  "digest": "fa28580b82dbb555531ec795523553cb5514e4967f49ccd8ba1dc12479b16573"
+}

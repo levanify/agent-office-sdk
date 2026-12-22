@@ -213,6 +213,13 @@ const fontRange = giving({
   colour: z.string().optional(),
 })
 const frameReply = giving({
+  local: giving({ x: z.number(), y: z.number() })
+    .optional()
+    .describe('Origin relative to the parent, or the world origin of a root frame'),
+  paint: giving({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() })
+    .nullable()
+    .optional()
+    .describe('Visible world bounds after ancestor clipping, or null when fully clipped'),
   parent: id.nullable(),
   x: z.number(),
   y: z.number(),
