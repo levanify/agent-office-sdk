@@ -14,6 +14,7 @@ export function initialCommands() {
       'insertPage',
       'movePages',
       'pageBoxes',
+      'pageFurniture',
       'replaceText',
       'rotatePages',
       'setImageBounds',
