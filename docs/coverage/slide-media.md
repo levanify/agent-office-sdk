@@ -11,3 +11,9 @@ Check the exported PPTX and reopen it. Retain the original track, poster, both m
 ## Engine evidence
 
 The three cases in `packages/checks/src/decks/audio-track.test.ts` failed on insertion at `b2bd188e1fdc9dd255598005ddcb10b6cff3ebd1`. At `57e5db1db1e5a33aa5473318d858235de091194d` the three passed with 95 assertions. The focused ten-suite run passed 222 tests with 1,424 assertions, including the shared edit trial and returned-file checks. The engine, server and browser types, lint and formatting passed. The original source is a synthetic two-second, 8 kHz mono PCM WAV. These cases inspect the actual PPTX, the reopened deck and the clean download. Browser playback, transport comparisons, independent native playback, scale and combined release gates are separate checks.
+
+## Browser evidence
+
+At `6c8ba5c12ba762cca52bff29c3b3dd5b1760c710` Chromium found neither a slide audio control nor a player. At `bca226ece377a059c4b37f6c516eeee31d60f632` an isolated two-second WAV demonstrated that the default resource policy rejected the local media URL. The application now permits only blob URLs for media. The test compares every other directive to the previous policy.
+
+At `cf5f5cef2ede13c263768d83eb7b272f31e85969` ten tests in five suites passed with 159 assertions. Chromium inserted a WAV through the local upload host, set trims and fades, rejected a bookmark on the excluded end, saved a valid cue, reopened the panel and removed the cue. The player test observed a cue during playback, pause, gain during the fade, both seek bounds, repeat playback, a cleared media source and a paused player after leaving the slide. The browser cannot guarantee autoplay without a user gesture. The manual control remains available.
