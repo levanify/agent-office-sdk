@@ -207,8 +207,12 @@ export function* paginate({ doc, memory, stripsFor, edges, notes }: Plan): Gener
       const columns = filled.map((f, n) => {
         const at = x,
           own = shape.columns[n]
-        x += (own?.width ?? width) + (own?.after ?? 0)
-        return { x: at, width: own?.width ?? width, filled: lines.column(f, section, physical) }
+        const size = own?.width ?? width
+        const gap = shape.columns[n - 1]?.after ?? 0
+        const left = n === 0 ? at : (shape.line ? gap / 2 : gap) - 1
+        const right = n === shape.columns.length - 1 ? shape.width - at - size : 0
+        x += size + (own?.after ?? 0)
+        return { x: at, width: size, filled: lines.column(f, section, physical, { left, width: size, right }) }
       })
       const height = filled.reduce((most, f) => Math.max(most, f.height), 0)
       open = page = {
