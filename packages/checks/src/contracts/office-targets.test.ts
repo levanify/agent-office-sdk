@@ -202,22 +202,22 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(62),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(63),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(62),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(63),
   30000,
 )
 it(
   'A04 follows every addressed document command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(58),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'insert')).toBe(59),
   30000,
 )
 it(
   'A11 refuses missing and foreign document targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(58),
+  () => expect(run('document', players.document, trialsOfDocuments(), 'reject')).toBe(59),
   30000,
 )
 it('A04 keeps the first section boundary on the original slide through PPTX after a peer insertion [cap:CMD-DECK-SET-SLIDE]', () => {

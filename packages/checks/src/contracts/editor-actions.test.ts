@@ -77,10 +77,10 @@ it('T12 maps every Sheets command and exercises the public workbook edits after 
   expect(await exercise('sheet', sheetActions, sheetControls, players.spreadsheet, trialsOfSheets())).toEqual([104, 78])
 }, 30000)
 it('T12 maps every Decks command and exercises the public slide edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 65])
+  expect(await exercise('deck', deckActions, deckControls, players.deck, trialsOfDecks())).toEqual([72, 66])
 }, 30000)
 it('T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]', async () => {
-  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 59])
+  expect(await exercise('doc', docActions, docControls, players.document, trialsOfDocuments())).toEqual([77, 60])
 }, 30000)
 it('T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]', async () => {
   const trees = new SourceTrees()
