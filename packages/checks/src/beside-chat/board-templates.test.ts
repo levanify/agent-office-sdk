@@ -5,7 +5,7 @@ import { idIn, listIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
 import { until } from './hands.ts'
 
-it('U02 A07 publishes a private Board template and opens an editable copy from the toolbar [cap:BO-07] [cap:BO-07-EXT]', async () => {
+it('U02 A07 publishes a private Board template, reloads it and opens an editable copy in a new tab [cap:BO-07] [cap:BO-07-EXT]', async () => {
   const current = await ownList()
   const announced = Object.fromEntries(['addFrame', 'renameFrame'].map((name) => ['edit board ' + name, '2026-12-21']))
   const site = await Site.open({
@@ -21,7 +21,7 @@ it('U02 A07 publishes a private Board template and opens an editable copy from t
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const lookup = async (query: string) =>
       listIn(await boss.do('search', { query, type: 'board' }), 'results', z.object({ id: z.string() }))
-    const original = await label('Choose a frame').inputValue()
+    const original = await page.getByRole('combobox', { name: 'Choose a frame', exact: true }).inputValue()
     expect(await button('Save template').count()).toBe(1)
     await button('Save template').click()
     await label('Template name').fill('Monthly')
@@ -29,15 +29,18 @@ it('U02 A07 publishes a private Board template and opens an editable copy from t
     await button('Save privately').click()
     await until(() => button('Use template').count(), 1)
     expect(await button('Add frame').count()).toBe(0)
-    const template = await label('Choose a frame').inputValue()
+    const template = await page.getByRole('combobox', { name: 'Choose a frame', exact: true }).inputValue()
     expect(template).not.toEqual(original)
     const [entry] = await lookup('NORTHSTAR')
     if (!entry) throw Error('Missing saved template')
+    await page.reload()
+    await until(() => button('Use template').count(), 1)
+    expect(await page.getByRole('combobox', { name: 'Choose a frame', exact: true }).inputValue()).toBe(template)
     await button('Use template').click()
     await label('Board name').fill('September')
     await button('Create Board').click()
     await until(() => button('Add frame').count(), 1)
-    const copy = await label('Choose a frame').inputValue()
+    const copy = await page.getByRole('combobox', { name: 'Choose a frame', exact: true }).inputValue()
     expect([template, original]).not.toContain(copy)
     const [result] = await lookup('September')
     if (!result) throw Error('Missing new Board')
