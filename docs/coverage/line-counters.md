@@ -19,3 +19,9 @@ On `6c0ae253`, the imported document [showed no line numbers](evidence/do-25-6c0
 The browser edited the second section, suppressed the selected paragraph, reloaded and turned numbering off. The [integration report](evidence/do-25-35d32ef1-integration.json) binds [24 normalized results](evidence/do-25-35d32ef1-observations.json) across the installed client, HTTP and MCP. Nine focused cases including the DO-13 replay passed with 106 assertions. A further 145 related cases passed with 558 assertions, including every document edit example, history display, page layout, paragraph inspection, task and list controls. Engine, browser and server type checks, lint and formatting passed.
 
 Keep this row partial. Native Word must confirm the stored start convention and number placement. Direct comparisons for natural wrapping, joined sections, table exclusion and very narrow margins remain open, as do isolated performance measurements, joint contract registration and the final combined checks.
+
+## Shared pages and narrow margins
+
+Count naturally wrapped body lines once per line. A table between paragraphs contributes no numbers. Starting a second section on the same page resets section numbering, but keeps page numbering running. Preserve these results on reopening the DOCX.
+
+Keep line numbers off the body, preceding columns and column separators. Measure the label before drawing it. Compress the spacing when the digits fit the available margin with a point of clearance. If the label cannot fit on the left of the last column, use the right margin and report the placement change. If neither side has room, report the missing label while advancing its count. Preserve body text position, pagination and the stored settings so that widening the margin restores the original display.
