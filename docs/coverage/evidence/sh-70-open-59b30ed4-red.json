@@ -1,0 +1,11 @@
+{
+  "id": "SH-70",
+  "kind": "red",
+  "build": "59b30ed4c21e636b06c8b718523e0c81b9e960c8",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open a sheet that permits unlocked cells only, with C2 hidden, B3 visible and H600000 also editable",
+  "expected": "Expected: \"B3\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"B3\"\nReceived: \"A1\"\n",
+  "file": "packages/checks/src/beside-chat/protected-focus.test.ts",
+  "title": "S18 starts at the first permitted visible cell on load and on tab changes [cap:SH-70]"
+}
