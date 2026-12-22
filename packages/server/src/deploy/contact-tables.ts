@@ -1,6 +1,9 @@
 import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import {
   contactEngine,
+  scalarEngine,
+  query,
+  type RecordView,
   contactSnapshot,
   ordered,
   recordId,
@@ -20,10 +23,12 @@ function header(table: TableReader) {
 function contact(table: TableReader, row: Row) {
   const cells = table.schema.row(row.values)
   if (isRefusal(cells)) throw new Error(cells.message)
-  const tableKey = table.definition.id
+  return record(table.definition.id, { id: row.id, cells })
+}
+function record(tableKey: string, { id, cells }: RecordView) {
   return {
-    id: row.id,
-    place: placeFrom(tableKey + '/' + row.id),
+    id,
+    place: placeFrom(tableKey + '/' + id),
     kind: 'record',
     text: cells.map((cell) => cell.display ?? '').join('\t'),
     record: {
@@ -56,7 +61,13 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
   let size: number, page: Item[]
   const table = tableAt(base, ask.place)
-  if (ask.place === undefined) {
+  if (ask.recordOrder !== undefined) {
+    if (ask.what !== 'object' || table === undefined) return refuse('invalid', 'Sort an existing table using its ID')
+    const rows = query(table, { order: ask.recordOrder })
+    if (isRefusal(rows)) return rows
+    size = rows.length
+    page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row))
+  } else if (ask.place === undefined) {
     size = base.tables.size
     page = [...base.tables.values()].slice(start, start + ask.limit).map(header)
   } else if (table !== undefined) {
@@ -118,11 +129,12 @@ function differences(before: BaseReader, after: BaseReader) {
 function address(base: BaseReader, place: string) {
   return tableAt(base, place) !== undefined || base.anchorFor(place) !== undefined ? placeFrom(place) : undefined
 }
-export function contactTables(): Served<'records'> {
+export function contactTables({ scalarFields = false }: { readonly scalarFields?: boolean } = {}): Served<'records'> {
+  const core = scalarFields === true ? scalarEngine : contactEngine
   const provider = serve({
     name: 'records',
-    core: contactEngine,
-    common: contactEngine.edits.map((edit) => edit.name),
+    core,
+    common: core.edits.map((edit) => edit.name),
     read,
     differences,
     placeOf: address,
@@ -160,9 +172,14 @@ export function contactTables(): Served<'records'> {
     readOffice: (bytes, name) => {
       if (!name.toLowerCase().endsWith('.records')) return refuse('invalid', 'Use a .records contact base')
       try {
-        return { snapshot: contactSnapshot(contactEngine.open(bytes)), notes: [] }
+        return { snapshot: contactSnapshot(core.open(bytes)), notes: [] }
       } catch {
-        return refuse('invalid', 'Supply a valid version 1 base with only flat email, phone, URL or text fields')
+        return refuse(
+          'invalid',
+          scalarFields
+            ? 'Supply a valid version 1 base with flat scalar fields'
+            : 'Supply a valid version 1 base with only flat email, phone, URL or text fields',
+        )
       }
     },
   }

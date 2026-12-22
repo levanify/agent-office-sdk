@@ -169,6 +169,11 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
     run: async (work, call, asked: Input) => {
       const input = fromAddress(call.desk.origin, asked)
       if (
+        input.recordOrder !== undefined &&
+        (input.what !== 'object' || input.place === undefined || !input.id.startsWith('a_'))
+      )
+        return refuse('invalid', 'Sort a records object using the table ID as place')
+      if (
         input.filterView !== undefined &&
         (input.what !== 'object' ||
           input.find !== undefined ||
@@ -231,6 +236,8 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       if (isRefusal(about)) return about
       const { role, row } = about
       if (role === undefined || (row.gone && role !== 'owner')) return notThere()
+      if (input.recordOrder !== undefined && row.type !== 'records')
+        return refuse('invalid', 'Sort a table in a records file')
       if (
         (input.find !== undefined ||
           input.split !== undefined ||
@@ -260,6 +267,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           input.split,
           input.duplicates,
           input.filterView,
+          input.recordOrder,
         ])
         const after = cursor(input.after, scope)
         if (isRefusal(after)) return after

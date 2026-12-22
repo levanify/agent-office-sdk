@@ -31,6 +31,7 @@ export interface StartOptions extends Pick<
   readonly announced?: Announced
   readonly boardFrames?: boolean
   readonly contactTables?: boolean
+  readonly scalarFields?: boolean
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -57,7 +58,14 @@ export const fileWorkers = (
   report: (error: unknown) => void,
   limits: Pick<
     PoolOptions,
-    'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'boardFrames' | 'contactTables'
+    | 'workers'
+    | 'seconds'
+    | 'secondsToStart'
+    | 'megabytes'
+    | 'sockets'
+    | 'boardFrames'
+    | 'contactTables'
+    | 'scalarFields'
   > = {},
 ): WorkerPool =>
   new WorkerPool({
@@ -132,6 +140,7 @@ export async function startServer({
   announced,
   boardFrames: frames = false,
   contactTables: contacts = false,
+  scalarFields = false,
   licence: given,
   report = toTheLog,
   tell = toTheLog,
@@ -139,6 +148,8 @@ export async function startServer({
 }: StartOptions): Promise<Started> {
   if (typeof frames !== 'boolean') throw new TypeError('boardFrames must be a boolean')
   if (typeof contacts !== 'boolean') throw new TypeError('contactTables must be a boolean')
+  if (typeof scalarFields !== 'boolean' || (scalarFields && !contacts))
+    throw new TypeError('Use scalarFields only with contactTables enabled')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : await licenceIn(given),
@@ -159,14 +170,18 @@ export async function startServer({
     )
   const promises = await promisesAt(place, announced ?? (await ownList())),
     officeTypes = await joinedTypes(fontFolder),
-    types = [...officeTypes, ...(frames ? [boardFrames()] : []), ...(contacts ? [contactTables()] : [])],
+    types = [
+      ...officeTypes,
+      ...(frames ? [boardFrames()] : []),
+      ...(contacts ? [contactTables({ scalarFields })] : []),
+    ],
     office = createServer({
       ...options,
       outside,
       report,
       origin,
       types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, { boardFrames: frames, contactTables: contacts }),
+      workshop: fileWorkers(fontFolder, report, { boardFrames: frames, contactTables: contacts, scalarFields }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

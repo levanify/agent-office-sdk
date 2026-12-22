@@ -73,6 +73,7 @@ export {
   FilterAsk,
   filterView,
   type FilterView,
+  type RecordOrder,
   duplicateKeys,
   type DuplicateKeys,
   splitFields,

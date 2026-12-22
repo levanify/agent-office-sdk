@@ -1,4 +1,4 @@
-import type { CellFind, FilterView, DuplicateKeys, SplitFields, SlideOutput } from '@office/core'
+import type { CellFind, RecordOrder, FilterView, DuplicateKeys, SplitFields, SlideOutput } from '@office/core'
 import type {
   Address,
   ArtifactId,
@@ -30,6 +30,7 @@ export interface ReadAsk {
   readonly after: string | undefined
   readonly limit: number
   readonly role: Role
+  readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
   readonly duplicates?: DuplicateKeys | undefined
   readonly split?: SplitFields | undefined

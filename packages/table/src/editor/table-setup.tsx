@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { Press } from '@office/draw/editor'
 import type { EditCommand } from '@office/core'
-import type { createTable } from '../edits/contacts/create-table.ts'
+import type { createTable } from '../edits/scalars/create-table.ts'
+import { ScalarSettings, all, simple, withKind, type Field } from './scalar-settings.tsx'
 
 type Create = EditCommand<typeof createTable>
-type Field = Create['fields'][number]
-const choices = ['text', 'email', 'phone', 'url'] as const
+
 const initial: readonly Field[] = [
   { id: 'f_1', label: 'Name', kind: 'text', required: true },
   { id: 'f_2', label: 'Email', kind: 'email', required: false },
@@ -15,10 +15,13 @@ const initial: readonly Field[] = [
 export function TableSetup({
   onCreate,
   onCancel,
+  scalarFields,
 }: {
+  readonly scalarFields: boolean
   readonly onCreate: (edit: Create) => string | undefined
   readonly onCancel: () => void
 }): ReactNode {
+  const choices = scalarFields ? all : simple
   const [label, setLabel] = useState('Contacts')
   const [fields, setFields] = useState(initial)
   const [problem, setProblem] = useState<string>()
@@ -60,7 +63,7 @@ export function TableSetup({
               value={field.kind}
               onChange={(event) => {
                 const kind = choices.find((item) => item === event.currentTarget.value)
-                if (kind !== undefined) replace({ ...field, kind })
+                if (kind !== undefined) replace(withKind(field, kind))
               }}
             >
               {choices.map((item) => (
@@ -86,6 +89,7 @@ export function TableSetup({
             >
               ×
             </button>
+            <ScalarSettings field={field} replace={replace} />
           </div>
         )
       })}

@@ -222,7 +222,26 @@ const frameReply = giving({
   locked: z.boolean(),
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
-const tableField = giving({ id, label: z.string(), kind: z.string(), required: z.boolean() })
+export const recordOrder = z
+  .array(taking({ field: id, direction: z.enum(['asc', 'desc']) }))
+  .min(1)
+  .max(64)
+export type RecordOrder = Readonly<z.infer<typeof recordOrder>>
+const tableField = giving({
+  id,
+  label: z.string(),
+  kind: z.string(),
+  required: z.boolean(),
+  precision: z.int().nonnegative().optional(),
+  unit: z.string().optional(),
+  currency: z.string().optional(),
+  maximum: z.int().positive().optional(),
+  multiple: z.boolean().optional(),
+  options: z
+    .array(giving({ id, label: z.string() }))
+    .readonly()
+    .optional(),
+})
 const contactRecord = giving({
   table: id,
   cells: z.array(giving({ field: id, kind: z.string(), display: z.string().nullable(), value: plain })),

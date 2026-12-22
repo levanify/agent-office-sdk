@@ -53,7 +53,8 @@ export function publishedAction(
     const id = actions.fetch.input.shape.id.describe(
       'An ID we gave you, or the address of a file, review or approval.' + hint,
     )
-    return { does: action.does, input: inputOf(actions.fetch.input.extend({ id })) }
+    const input = actions.fetch.input.extend({ id })
+    return { does: action.does, input: inputOf(installed.has('records') ? input : input.omit({ recordOrder: true })) }
   }
   return { does: action.does, input: inputOf(action.input) }
 }
