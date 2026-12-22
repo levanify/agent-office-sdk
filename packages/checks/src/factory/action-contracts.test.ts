@@ -62,10 +62,27 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'board.brainstorm',
   ])
     expect(privateBoards[0]?.purpose).toContain(purpose)
+  const selection = z.array(z.object({ id: z.string(), field: z.string() }).passthrough())
+  const sessionChanges = async (name: string) =>
+    selection.parse(JSON.parse(await original(ourRepository, name))).filter((row) => row.id === 'ACTION-SESSION')
+  const rooms = await sessionChanges('rooms-action-revisions.json')
+  expect(rooms.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+  const wording = await sessionChanges('rooms-wording-revisions.json')
+  expect(wording.map((row) => row.field)).toEqual(['purpose'])
+  const breakout = evolve(privateBoards, rooms, [], wording)
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet selection',
+    'board.brainstorm',
+    'board.breakout',
+  ])
+    expect(breakout[0]?.purpose).toContain(purpose)
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      privateBoards,
+      breakout,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
