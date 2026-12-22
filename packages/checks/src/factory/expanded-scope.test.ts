@@ -51,6 +51,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-BUILDS': 'deck.edit.setBuilds',
     'CMD-DECK-SET-DESIGN-LAYOUT': 'deck.edit.setDesignLayout',
     'CMD-DECK-SET-DIAGRAM': 'deck.edit.setDiagram',
+    'CMD-DECK-SET-MEDIA': 'deck.edit.setMedia',
     'CMD-DECK-SET-MODEL-VIEW': 'deck.edit.setModelView',
     'CMD-DECK-SET-NAVIGATION': 'deck.edit.setNavigation',
     'CMD-DECK-SET-SECTION': 'deck.edit.setSection',
@@ -60,6 +61,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
     'CMD-DOCUMENT-DIAGRAM': 'document.edit.diagram',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
+    'CMD-DOCUMENT-EQUATION': 'document.edit.equation',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
     'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
@@ -84,8 +86,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(281)
-  expect(additional).toHaveLength(38)
+  expect(installed).toHaveLength(283)
+  expect(additional).toHaveLength(40)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
