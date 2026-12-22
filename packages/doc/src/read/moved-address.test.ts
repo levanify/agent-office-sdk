@@ -14,6 +14,8 @@ it('W03 resolves the nested paragraph path to its current cell address after a r
     file.edit([
       {
         edit: 'addTable',
+        headingRows: 1,
+        totalRow: false,
         where: 'end',
         content: [
           ['Name', 'Sales'],
