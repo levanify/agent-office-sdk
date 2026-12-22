@@ -1,3 +1,4 @@
+import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
@@ -16,6 +17,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
 export interface Content {
@@ -94,6 +96,7 @@ export function contentOf(
       kind: kindInWords(shape),
       text: wordsOf(deck, slide, shape, original),
       ...(original ? {} : hyperlinkTargets(deck, shape)),
+      ...(original ? {} : navigationFor(deck, shape.element)),
     },
     ...inside,
   ]

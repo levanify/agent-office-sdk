@@ -13,3 +13,12 @@ export const hyperlinks = z
   )
   .optional()
   .describe('Links on the requested slide shape or table cell')
+
+const navigationAction = z.union([
+  giving({ slide: z.string() }),
+  giving({ return: z.literal(true) }),
+  giving({ sequence: z.array(z.string()) }),
+])
+export const navigation = giving({ click: navigationAction.optional(), hover: navigationAction.optional() })
+  .optional()
+  .describe('Internal slide actions on this shape')

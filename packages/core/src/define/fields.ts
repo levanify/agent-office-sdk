@@ -1,4 +1,4 @@
-import { hyperlinks } from './hyperlink-fields.ts'
+import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
@@ -238,6 +238,7 @@ export const contentEntries = z
       id: z.string().optional(),
       kind: z.string().optional(),
       hyperlinks,
+      navigation,
     }),
   )
   .optional()
