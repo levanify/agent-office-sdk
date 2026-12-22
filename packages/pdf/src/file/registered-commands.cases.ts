@@ -14,6 +14,8 @@ export function initialCommands() {
       'insertImage',
       'insertPage',
       'replaceText',
+      'replyAnnotation',
+      'reviewAnnotation',
       'setImageBounds',
       'setLayer',
       'setPdfLink',
