@@ -1,5 +1,7 @@
-import { StoredEdit, type ArtifactKind, type Lost, type Role, type Waiting } from '@office/core'
+import { StoredEdit, type FromBrowser, type ArtifactKind, type Lost, type Role, type Waiting } from '@office/core'
 import { z } from 'zod'
+import type { HasMargin } from '@office/draw'
+import type { FileSession } from './file-session.ts'
 import { report } from './failure.ts'
 
 export interface Recovery {
@@ -38,7 +40,55 @@ const review = ({ changeId, edits, says, reason, message }: Lost): Batch => ({
   base: 0,
   review: { reason, message },
 })
+export const changeMessage = (waiting: Waiting): FromBrowser => ({
+  kind: 'change',
+  turn: waiting.turn,
+  baseRevision: waiting.base,
+  changeId: waiting.changeId,
+  edits: waiting.recorded.edits,
+  says: waiting.says,
+})
+type Live<Reader extends HasMargin, Writer extends Reader> = FileSession<Reader, Writer>
 export class EditJournal {
+  #remaining: readonly Batch[] = []
+  #sent = false
+  #turn = 0
+  get count() {
+    return this.#remaining.length
+  }
+  get pending() {
+    return this.count > 0
+  }
+  committed(changeId: string): void {
+    if (this.#remaining[0]?.changeId !== changeId) return
+    this.#remaining = this.#remaining.slice(1)
+    this.#sent = false
+    this.#version = -1
+  }
+  refused<R extends HasMargin, W extends R>(
+    live: Live<R, W>,
+    why: { readonly refused: string; readonly message: string },
+  ): void {
+    const [first] = this.#remaining
+    if (first === undefined) return
+    for (const item of this.#remaining) live.steps.lost(item.changeId)
+    if (why.refused === 'not_allowed') {
+      this.#stopped = true
+    } else
+      for (const item of this.#remaining) {
+        live.restoreReview({
+          turn: --this.#turn,
+          changeId: item.changeId,
+          edits: item.edits,
+          says: item.says,
+          reason: item === first ? why.refused : 'changed_since',
+          message: item === first ? why.message : 'An earlier batch needs review',
+        })
+      }
+    this.#remaining = []
+    this.#sent = false
+    this.#version = -1
+  }
   readonly #store: Recovery
   readonly #file: File
   #scope: string | undefined
@@ -67,17 +117,28 @@ export class EditJournal {
       return undefined
     return JSON.stringify([service, organisation, session, me.id, generation, id, kind, role])
   }
-  update(
-    connected: boolean,
+  update<R extends HasMargin, W extends R>(
+    live: Live<R, W>,
+    greeted: boolean,
     generation: string | undefined,
-    role: Role,
-    restore: (items: readonly Batch[]) => void,
-    state: () => { readonly version: number; readonly waiting: readonly Waiting[]; readonly lost: readonly Lost[] },
   ): string | undefined {
+    const connected = greeted && live.state === 'connected' && !live.catchUp.running
+    if (!connected) this.#sent = false
     if (this.#stopped || (this.#scope === undefined && !connected)) return undefined
     try {
-      const key = this.#key(role, generation)
-      if (key === undefined || (this.#scope !== undefined && key !== this.#scope)) return this.#stop()
+      const key = this.#key(live.may, generation)
+      if (key === undefined || (this.#scope !== undefined && key !== this.#scope)) {
+        this.#remaining = []
+        if (this.#scope !== undefined) {
+          for (const item of [...live.copy.waiting].reverse()) {
+            live.steps.lost(item.changeId)
+            live.copy.refused(item.turn, { refused: 'not_allowed', message: 'The current session has ended' })
+            live.catchUp.answered(item.turn)
+          }
+          for (const item of live.lost) live.dismissLost(String(item.turn))
+        }
+        return this.#stop()
+      }
       if (this.#scope === undefined) {
         this.#scope = key
         this.#text = this.#store.read()
@@ -90,14 +151,30 @@ export class EditJournal {
             new Set(batches.map((b) => b.changeId)).size !== batches.length
           )
             return this.#stop()
-          restore(batches)
+          for (const { changeId, edits, says, review } of batches)
+            if (review !== undefined) live.restoreReview({ turn: --this.#turn, changeId, edits, says, ...review })
+          this.#remaining = batches.filter((b) => b.review === undefined)
+          for (const item of this.#remaining) live.steps.sent(item.changeId)
         }
       }
-      const { version, waiting, lost } = state()
+      const first = this.#remaining[0]
+      if (first !== undefined && connected && !this.#sent) {
+        this.#sent = true
+        live.line.send({
+          kind: 'change',
+          turn: 0,
+          changeId: first.changeId,
+          baseRevision: first.base,
+          edits: first.edits,
+          says: first.says,
+        })
+      }
+      const { version, waiting } = live.copy,
+        lost = live.lost
       if (version === this.#version && lost === this.#review) return undefined
       this.#version = version
       this.#review = lost
-      const batches = [...lost.map(review), ...waiting.map(pending)]
+      const batches = [...lost.map(review), ...this.#remaining, ...waiting.map(pending)]
       const next = batches.length === 0 ? undefined : JSON.stringify({ version: 1, scope: key, batches })
       if (this.#text !== next && !this.#store.replace(this.#text, next)) return this.#stop()
       this.#text = next
@@ -111,4 +188,3 @@ export class EditJournal {
     return 'Local recovery is unavailable. Keep this file open until your changes are saved.'
   }
 }
-export type { Batch }
