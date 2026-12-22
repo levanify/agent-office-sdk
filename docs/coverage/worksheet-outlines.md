@@ -1,0 +1,5 @@
+# SH-06 · Nested worksheet outlines
+
+Closing a group adds a visibility restriction at that outline level. Reopening removes only that restriction. A manually hidden line stays hidden through outer and inner collapse, filtering, expansion, insertion, undo and redo. Opening a group must not reveal filtered rows. Showing a line manually must not reveal a closed group. Insertion inside the same closed interval inherits that interval on both axes. The summary marker belongs directly beyond the group, respecting worksheets with summary rows above or summary columns to the left. Preserve adjacent groups and check every changed or protected line.
+
+Check saved SDK files and reopened XLSX, including the normal outline and collapsed attributes. For separate hiding causes that a single native hidden flag cannot distinguish, preserve only the additional numeric worksheet state needed to reproduce the decision. Bound the representation, validate it against existing hidden dimensions and ignore missing or stale metadata conservatively. Keep native Office qualification open. Check the editor's outline controls, typed clients, authorization, stale changes, retry and inverse.
