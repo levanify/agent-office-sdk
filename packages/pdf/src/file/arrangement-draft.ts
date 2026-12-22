@@ -1,3 +1,5 @@
+import { watermark } from '../edits/pages/watermark.ts'
+import { Watermark } from '../model/watermark.ts'
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
 import { PageFurniture, type FurnitureState } from '../model/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
@@ -51,6 +53,12 @@ function prepare(
       return imageRotation.prepare(
         state,
         { object: command.object, angle: command.angle, origin: command.origin },
+        context,
+      )
+    case 'watermark':
+      return watermark.prepare(
+        state,
+        { pages: command.pages, asset: command.asset, layer: command.layer, opacity: command.opacity },
         context,
       )
     case 'pageFurniture':
@@ -107,11 +115,12 @@ export function arrangementDraft(
     return result
   }
   function change(
-    op: 'insertPage' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
-    request: Arrangement | PageFurniture | InsertPage,
+    op: 'watermark' | 'insertPage' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
+    request: Watermark | Arrangement | PageFurniture | InsertPage,
   ) {
     const schema = {
       insertPage: InsertPage,
+      watermark: Watermark,
       pageFurniture: PageFurniture,
       pageBoxes: PageBoxes,
       rotatePages: RotatePages,
@@ -179,6 +188,7 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    watermark: (req) => change('watermark', req),
     pageFurniture: (req) => change('pageFurniture', req),
     pageBoxes: (req) => change('pageBoxes', req),
     rotatePages: (req) => change('rotatePages', req),
@@ -204,7 +214,10 @@ export function arrangementDraft(
       if (
         !result.data.some(
           (item) =>
-            'ids' in item || item.edit === 'pageFurniture' || (current.running === true && item.edit === 'insertPage'),
+            'ids' in item ||
+            item.edit === 'watermark' ||
+            item.edit === 'pageFurniture' ||
+            (current.running === true && item.edit === 'insertPage'),
         )
       )
         return ordinary(() => current.editAt(base, edits))

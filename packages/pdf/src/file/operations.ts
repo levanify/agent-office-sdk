@@ -1,3 +1,4 @@
+import { watermark } from '../edits/pages/watermark.ts'
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
 import { editText } from '../edits/text/edit-text.ts'
@@ -34,6 +35,7 @@ export {
   replaceText,
   pageBoxes,
   pageFurniture,
+  watermark,
   rotatePages,
   deletePages,
   movePages,
@@ -64,6 +66,7 @@ export const pdfCommands = Object.freeze([
   replaceText,
   pageBoxes,
   pageFurniture,
+  watermark,
   rotatePages,
   movePages,
   deletePages,
@@ -99,6 +102,7 @@ export const pdfOperations = Object.freeze({
     replaceText,
     pageBoxes,
     pageFurniture,
+    watermark,
     rotatePages,
     movePages,
     deletePages,

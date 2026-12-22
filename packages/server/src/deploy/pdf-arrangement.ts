@@ -11,16 +11,25 @@ export function readPageIndex(reader: IndexedPdfReader, ask: ReadAsk): ReadPart 
   if (!Number.isSafeInteger(start) || start < 0 || start >= rows.length)
     return refuse('invalid', 'Use the PDF page continuation')
   const end = Math.min(rows.length, start + ask.limit, start + 64)
+  const images = reader.images()
   const objects = []
   for (const { id, page, ...arrangement } of rows.slice(start, end)) {
     const view = reader.navigate({ page, zoom: 1 })
     if (isRefusal(view)) return view
+    const pictures = images.filter((item) => item.page === page).map((item) => item.id)
     objects.push({
       id,
       place: placeFrom('page ' + page),
       kind: 'page',
       text: 'Page ' + page,
-      pdf: { page, arrangement, width: view.frame.width, height: view.frame.height, matrix: view.matrix, warnings: [] },
+      pdf: {
+        page,
+        arrangement: pictures.length === 0 ? arrangement : { ...arrangement, pictures },
+        width: view.frame.width,
+        height: view.frame.height,
+        matrix: view.matrix,
+        warnings: [],
+      },
     })
   }
   return {
@@ -55,6 +64,8 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
       was.media?.some((v, i) => v !== item.media?.[i])
     )
       changed.push({ place, category: 'pageBoxes', detail: item.id + ' changed media, crop or unit' })
+    if (JSON.stringify(was.watermarks) !== JSON.stringify(item.watermarks))
+      changed.push({ place, category: 'watermark', detail: item.id + ' changed watermark layers' })
     if (JSON.stringify(was.running) !== JSON.stringify(item.running))
       changed.push({ place, category: 'pageFurniture', detail: item.id + ' changed running text' })
     if (was.angle !== item.angle)
@@ -65,19 +76,21 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
 export function arrangementSummary(recorded: Recorded, count: number) {
   return recorded.edits.flatMap(({ edit }) => {
     const verb =
-      edit === 'pageFurniture'
-        ? 'Updated running text on'
-        : edit === 'pageBoxes'
-          ? 'Resized'
-          : edit === 'movePages'
-            ? 'Reordered'
-            : edit === 'rotatePages'
-              ? 'Rotated'
-              : edit === 'deletePages'
-                ? 'Removed'
-                : edit === 'restorePages'
-                  ? 'Restored'
-                  : undefined
+      edit === 'watermark'
+        ? 'Updated marks on'
+        : edit === 'pageFurniture'
+          ? 'Updated running text on'
+          : edit === 'pageBoxes'
+            ? 'Resized'
+            : edit === 'movePages'
+              ? 'Reordered'
+              : edit === 'rotatePages'
+                ? 'Rotated'
+                : edit === 'deletePages'
+                  ? 'Removed'
+                  : edit === 'restorePages'
+                    ? 'Restored'
+                    : undefined
     return verb === undefined
       ? []
       : [

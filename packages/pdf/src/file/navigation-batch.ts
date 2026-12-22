@@ -1,3 +1,4 @@
+import { WatermarkCommand } from '../model/watermark.ts'
 import { FurnitureCommand } from '../model/page-furniture.ts'
 import { ArrangementCommand } from '../model/page-arrangement.ts'
 import type { PlannedPages } from './inserted-pages.ts'
@@ -21,7 +22,7 @@ const command = z
     RotationCommand,
   ])
   .readonly()
-const mixed = z.union([command, ArrangementCommand, FurnitureCommand])
+const mixed = z.union([command, ArrangementCommand, FurnitureCommand, WatermarkCommand])
 export type PdfEdit = Readonly<z.input<typeof mixed>>
 export const pdfBatch = z.array(mixed).min(1).max(1000)
 const commands = z.array(command).min(1).max(1000)

@@ -1,32 +1,38 @@
 import { isRefusal, type Refusal } from '@office/core'
-import type { FurnitureState, FurnitureUpdate, Template } from '../model/page-furniture.ts'
+import { changeStamp, type StampUpdate, type Markings } from '../model/watermark.ts'
+import type { FurnitureState, FurnitureUpdate } from '../model/page-furniture.ts'
 import type { Edition } from './pdf-draft.ts'
 import type { arrange } from './page-changes.ts'
 import { withRunning } from './running-content.ts'
 
-export function runningDraft(edition: Edition | Refusal, template: Template | null) {
-  if (template === null || isRefusal(edition)) return edition
-  return { ...edition, running: true, save: () => withRunning(edition.save(), template) }
+export function runningDraft(edition: Edition | Refusal, markings: Markings) {
+  if ((markings.template === null && markings.watermarks.length === 0) || isRefusal(edition)) return edition
+  return { ...edition, running: true, save: () => withRunning(edition.save(), markings) }
 }
-export function runningOrder(result: ReturnType<typeof arrange>, template: Template | null) {
-  if (template === null || isRefusal(result)) return result
-  const bytes = withRunning(result.bytes, template)
+export function runningOrder(result: ReturnType<typeof arrange>, markings: Markings) {
+  if ((markings.template === null && markings.watermarks.length === 0) || isRefusal(result)) return result
+  const bytes = withRunning(result.bytes, markings)
   return isRefusal(bytes) ? bytes : { ...result, bytes }
 }
 interface Current {
   readonly bare: Uint8Array
-  readonly template: Template | null
+  readonly markings: Markings
 }
 export function furnitureOf<T extends Current>(
   source: () => T,
   open: (bytes: Uint8Array) => T | Refusal,
   apply: (next: T) => void,
 ): NonNullable<FurnitureState['furniture']> {
-  let saved: { readonly previous: T; readonly change: FurnitureUpdate; readonly next: T } | undefined
-  function prepare(change: FurnitureUpdate) {
+  let saved: { readonly previous: T; readonly change: FurnitureUpdate | StampUpdate; readonly next: T } | undefined
+  function prepare(change: FurnitureUpdate | StampUpdate) {
     const previous = source()
     if (previous === saved?.previous && change === saved.change) return saved
-    const bytes = withRunning(previous.bare, change.after)
+    const { template, watermarks } = previous.markings
+    const nextMarkings =
+      'layer' in change
+        ? { template, watermarks: changeStamp(watermarks, change) }
+        : { template: change.after, watermarks }
+    const bytes = withRunning(previous.bare, nextMarkings)
     if (isRefusal(bytes)) return bytes
     const next = open(bytes)
     if (isRefusal(next)) return next
@@ -35,7 +41,10 @@ export function furnitureOf<T extends Current>(
   }
   return {
     get template() {
-      return source().template
+      return source().markings.template
+    },
+    get watermarks() {
+      return source().markings.watermarks
     },
     check: (change) => {
       const result = prepare(change)
