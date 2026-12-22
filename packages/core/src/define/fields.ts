@@ -187,6 +187,9 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
+  raised: word(['super', 'sub']).optional(),
+  highlight: z.string().optional(),
+  strike: z.boolean().optional(),
 })
 const frameReply = giving({
   ...frameAppearance.shape,
