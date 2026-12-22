@@ -96,7 +96,13 @@ function compare() {
           threads(good(await viewer.act('fetch', { ...query, after: one.next })))?.[0]?.thread !==
             threads(one)?.[0]?.thread,
       )
-      refused('foreign reply', 'not_found', await outsider.act('edit', { ...based(baseline), edits: [note] }))
+      refused('foreign session', 'invalid', await outsider.act('edit', { ...based(baseline), edits: [note] }))
+      const own = good(await outsider.act('search', {}))
+      refused(
+        'foreign reply',
+        'not_found',
+        await outsider.act('edit', { ...based(baseline), request: own.request, seen: [own.seen], edits: [note] }),
+      )
       refused('viewer reply', 'not_allowed', await viewer.act('edit', { ...based(await read(viewer)), edits: [note] }))
       refused('commenter review', 'not_allowed', await commenter.act('edit', { ...based(baseline), edits: [decision] }))
       refused(
