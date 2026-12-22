@@ -4,13 +4,14 @@ import { picturesOf, textOfBlock } from '../model/address.ts'
 import { captionIn } from '../model/captions.ts'
 import type { DocReader } from '../model/doc.ts'
 import { headingsOf } from '../model/headings.ts'
+import { targetsIn } from '../model/named-bookmarks.ts'
 import type { DocView } from './doc-view.ts'
 
 export interface Target {
   readonly at: string
   readonly block: string
   readonly says: string
-  readonly kind: 'heading' | 'caption' | 'footnote' | 'table' | 'picture'
+  readonly kind: 'heading' | 'caption' | 'footnote' | 'bookmark' | 'range' | 'table' | 'picture'
   readonly label?: string
   readonly numbered: boolean
 }
@@ -53,7 +54,14 @@ export function referenceTargets(doc: DocReader): readonly Target[] {
           },
         ]
   })
-  return [...headings, ...captions, ...notes]
+  const bookmarks = targetsIn(doc).targets.map(({ first, last, name }): Target => ({
+    at: 'bookmark ' + name,
+    block: first,
+    says: 'Bookmark ' + name,
+    kind: first === last ? 'bookmark' : 'range',
+    numbered: false,
+  }))
+  return [...headings, ...captions, ...notes, ...bookmarks]
 }
 export function captionTargets(doc: DocReader): readonly Target[] {
   const tables = doc.blocks
@@ -91,6 +99,7 @@ export function shownKinds(target: Target | undefined): readonly { readonly valu
       text,
       page,
     ]
+  if (target?.kind === 'range') return [page]
   if (target?.kind === 'footnote') return [number, page]
   return target?.numbered === true ? [number, text, page] : [text, page]
 }
