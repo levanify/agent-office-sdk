@@ -1,3 +1,4 @@
+import { hyperlinks } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
@@ -229,6 +230,17 @@ const contactRecord = giving({
 })
 export type TableFieldReply = Readonly<z.infer<typeof tableField>>
 export type RecordReply = Readonly<z.infer<typeof contactRecord>>
+export const contentEntries = z
+  .array(
+    giving({
+      place: z.string(),
+      text: z.string(),
+      id: z.string().optional(),
+      kind: z.string().optional(),
+      hyperlinks,
+    }),
+  )
+  .optional()
 export const inspectedObjects = z
   .array(
     giving({

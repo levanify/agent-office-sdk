@@ -7,6 +7,7 @@ import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
+import { hyperlinkTargets, type Hyperlink } from './hyperlink-targets.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
 
@@ -15,6 +16,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly hyperlinks?: readonly Hyperlink[]
 }
 export interface Content {
   readonly text: readonly TextEntry[]
@@ -66,7 +68,15 @@ export function contentOf(
   if (cell !== undefined) {
     const text = bodyText(bodyIn(shape, cell))
     return {
-      text: [{ place: address, id: anchorOf(at), kind: 'table cell', text }],
+      text: [
+        {
+          place: address,
+          id: anchorOf(at),
+          kind: 'table cell',
+          text,
+          ...(original ? {} : hyperlinkTargets(deck, shape, cell)),
+        },
+      ],
       cells: [[typed(text)]],
       range: address,
     }
@@ -83,6 +93,7 @@ export function contentOf(
       id: anchorOf({ slide, shape }),
       kind: kindInWords(shape),
       text: wordsOf(deck, slide, shape, original),
+      ...(original ? {} : hyperlinkTargets(deck, shape)),
     },
     ...inside,
   ]
