@@ -38,20 +38,25 @@ function geometry(shape: ShapeView): string | undefined {
   return preset === undefined ? undefined : shape.kind + '/' + preset
 }
 const visible = (s: ShapeView) => ![s.element, ...s.groups].some((e) => flagAt(aboutShape(e), 'hidden') === true)
+export function compatiblePair(origin: ShapeView, target: ShapeView): boolean {
+  const kind = geometry(target)
+  return kind !== undefined && kind === geometry(origin) && visible(origin) && visible(target)
+}
 export function morphPairs(from: Element | undefined, to: Element | undefined): ReadonlyMap<string, Pair> {
   const previous = shapesOn(from).filter(visible),
     current = shapesOn(to).filter(visible)
   const matched = new Map<string, Pair>(),
     used = new Set<string>()
-  for (const match of ['id', 'name'] as const) {
-    const key = match === 'id' ? identity : (s: ShapeView) => s.name
+  for (const method of ['directed', 'id', 'name'] as const) {
+    const match = method === 'id' ? 'id' : 'name'
+    const key =
+      method === 'id' ? identity : (s: ShapeView) => (s.name.startsWith('!!') === (method === 'directed') ? s.name : '')
     const first = distinct(previous, key),
       last = distinct(current, key)
     for (const [value, shape] of last) {
       const origin = first.get(value)
       if (shape === undefined || origin === undefined || matched.has(shape.id) || used.has(origin.id)) continue
-      const kind = geometry(shape)
-      if (kind === undefined || kind !== geometry(origin)) continue
+      if (!compatiblePair(origin, shape)) continue
       matched.set(shape.id, { origin, match })
       used.add(origin.id)
     }
