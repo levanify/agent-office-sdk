@@ -2,6 +2,7 @@ import type {
   CellFind,
   RecordOrder,
   RecordGrid,
+  RecordDashboard,
   RecordFilter,
   RecordGroup,
   FilterView,
@@ -60,6 +61,7 @@ export interface Comment {
   readonly replyTo?: string
 }
 export interface ReadPart {
+  readonly recordDashboard?: RecordDashboard
   readonly notes?: readonly string[]
   readonly objects?: readonly {
     readonly place: string

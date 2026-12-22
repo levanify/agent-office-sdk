@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { isRefusal, type RecordGrid } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
+import { RecordDashboardView } from './record-dashboard.tsx'
 import { Subtotals } from './group-records.tsx'
 import { elapsed, privateRows } from '../read/private-rows.ts'
 import { type Row, type TableReader } from '../model/records.ts'
@@ -93,6 +94,14 @@ function Rows({
   return (
     <section className="ao-record-view" aria-label="Table view">
       {tools}
+      {grouping === undefined || settings.layout.dashboard === undefined ? null : (
+        <RecordDashboardView
+          key={String(settings.active) + '/' + String(sorted.length)}
+          layout={settings.layout.dashboard}
+          group={grouping}
+          rows={sorted}
+        />
+      )}
       <div
         className="ao-record-grid"
         role="region"

@@ -63,3 +63,12 @@
 .ao-record-colors fieldset button { border-radius:5px; border:1px solid var(--line); padding:4px 6px; cursor:pointer; }
 .ao-record-colors fieldset button:disabled { cursor:default; opacity:.45; }
 .ao-record-grid .ao-rule-mark { position:absolute; left:3px; top:10%; width:6px; height:80%; border-radius:4px; }
+.ao-report-picker label { display:block; padding-top:10px; }
+.ao-record-report { flex:none; display:flex; align-items:flex-start; gap:12px; overflow:auto; max-height:38%; border-bottom:1px solid var(--line); padding:12px; }
+.ao-record-report figure { flex:1 0 310px; min-width:0; margin:0; }
+.ao-record-report figcaption { margin-bottom:8px; font-size:13px; font-weight:600; }
+.ao-record-metric { flex:0 1 auto; display:grid; gap:5px; border:1px solid var(--line); border-radius:10px; padding:12px 18px; background:var(--desk); white-space:nowrap; }
+.ao-record-metric strong { font-size:20px; font-variant-numeric:tabular-nums; }
+.ao-record-bar-value { display:grid; grid-template-columns:minmax(48px,25%) minmax(32px,1fr) auto; gap:12px; align-items:center; margin-top:6px; font-size:13px; font-variant-numeric:tabular-nums; }
+.ao-record-bar-value span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.ao-record-bar-value meter { width:100%; }

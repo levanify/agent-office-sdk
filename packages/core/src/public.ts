@@ -1,3 +1,9 @@
+export {
+  dashboardLayout,
+  type DashboardLayout,
+  type RecordDashboard,
+  type RecordBar,
+} from './define/record-dashboard.ts'
 export type { RecordHighlight } from './define/record-highlight.ts'
 export { recordDetail, type RecordDetail } from './define/record-detail.ts'
 export {

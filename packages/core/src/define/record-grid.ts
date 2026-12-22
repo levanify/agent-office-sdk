@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { taking } from './action.ts'
+import { dashboardLayout } from './record-dashboard.ts'
 import { recordColor } from './record-highlight.ts'
 import { recordDetail } from './record-detail.ts'
 import { recordGroup } from './record-group.ts'
@@ -29,6 +30,11 @@ export const recordRules = z
   .readonly()
 export type RecordRules = z.infer<typeof recordRules>
 export const recordGrid = taking({
+  dashboard: dashboardLayout
+    .optional()
+    .describe(
+      'Use recordGroup at a table ID. Get chart bars and totals from all filtered records at the returned revision. Offset and limit page leaf bars independently of rows. Default 100 bars, maximum 500.',
+    ),
   rules: recordRules
     .optional()
     .describe(
