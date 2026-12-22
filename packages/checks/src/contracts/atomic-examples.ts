@@ -22,6 +22,21 @@ const grid = {
   rows: [{ id: 'r_1', height: 24, cells: ['East', 8] }],
 }
 const entry = { edit: 'addRecord', table: 't_1', values: [{ field: 'f_1', display: 'A' }] }
+const schedule = {
+  ...table,
+  label: 'Tasks',
+  fields: [
+    { id: 'f_1', kind: 'date', label: 'Start', required: true },
+    { id: 'f_2', kind: 'date', label: 'Finish', required: true },
+  ],
+}
+const task = {
+  ...entry,
+  values: [
+    { field: 'f_1', display: '2024-02-28' },
+    { field: 'f_2', display: '2024-02-29' },
+  ],
+}
 const person = { ...table, label: 'Team' }
 const option = {
   ...person,
@@ -55,6 +70,9 @@ function recordExample(edit: RawEdit) {
     case 'resolveComment':
     case 'deleteComment':
       return setup({ ...edit, comment: 'm_3' }, person, entry, comment)
+    case 'setDependencies':
+    case 'freezeBaseline':
+      return setup(edit, schedule, task, task)
     case 'renameOption':
       return setup(edit, option)
     case 'moveRecord':
