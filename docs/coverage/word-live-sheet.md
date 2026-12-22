@@ -10,7 +10,7 @@ A linked Word table stores real table cells and the existing Word linked-number 
 
 ## Editing
 
-Offer a preview in the table workflow. Changing the spreadsheet or range invalidates the preview. Allow an authorized editor to select the live table, use the standard sheet editor in place and change an input. Verify a formula result changes there before updating the Word table. Use the reviewed source revision on every refresh. Returning restores the document caret. Recheck access when opening the source. Keep its cached Word text intact on permission loss or deletion. Do not let a stale preview or inaccessible source overwrite another session's changes.
+Offer a preview in the table workflow. Changing the spreadsheet or range invalidates the preview. Allow an authorized editor to select the live table, use the standard sheet editor in place and change an input. Verify a formula result changes there before updating the Word table. Use the reviewed source revision on every refresh. Returning restores the document caret. Recheck access when opening the source. Keep the existing Word values on permission loss and hide subsequent changes. Follow the missing source rule from the implementation plan on deletion. Show [number missing] and report the links as gone with no current values. Do not let a stale preview or inaccessible source overwrite another session's changes.
 
 ## Proof
 
