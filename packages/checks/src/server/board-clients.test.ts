@@ -29,12 +29,12 @@ const refusal = z.strictObject({
 })
 type Request = {
   readonly id: string
-  readonly what: 'outline' | 'object'
+  readonly what?: 'outline' | 'object'
   readonly place?: string
   readonly limit?: number
   readonly after?: string
 }
-type Read = (who: Caller, ask: Request) => Promise<unknown>
+type Read = (who: Caller, ask: Request | { readonly type: 'board' }) => Promise<unknown>
 async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) => Read) {
   const place = await makePlace(),
     first = openOffice(place)
@@ -49,7 +49,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       reader = await agentOf(await joins(office, own, 'reader', 'viewer'), true)
     const outsider = await agentOf((await company(office, 'separate')).boss, true),
       read = via(origin)
-    const id = idIn(await boss.do('create', { type: 'board', title: 'Regions', in: own.shared }))
+    const created = idIn(await boss.do('create', { type: 'board', title: 'Regions', in: own.shared }))
     const rows: {
       readonly surface: string
       readonly operation: string
@@ -60,7 +60,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       expect(actual).toEqual(expected)
       rows.push({ surface, operation, expected, actual })
     }
-    const discover = outline.parse(await read(reader, { id, what: 'outline' }))
+    const found = z
+      .object({ results: z.tuple([z.object({ id: z.string(), type: z.string(), title: z.string() })]) })
+      .parse(await read(reader, { type: 'board' }))
+    const [{ id, type, title }] = found.results
+    expect(id).toBe(created)
+    record('find board', { type: 'board', title: 'Regions' }, { type, title })
+    const discover = outline.parse(await read(reader, { id }))
     expect(discover.outline).toEqual([])
     const [note] = discover.notes
     const example = z
@@ -105,6 +111,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const root = ['East', null, far, -far, 200, 100],
       child = ['Detail', 'East', far + 160, -far + 20, 80, 30]
     await visible('east', eastView, 2, [root, child])
+    await visible('repeat east', eastView, 2, [root, child])
     await visible('zoom in', region(far + 40, -far + 40, 4), 2, [root])
     await visible('pan west', westView, 2, [['West', null, -far, far, 200, 100]])
     await visible('outside clip', region(far + 225, -far + 35, 10), 2, [])
@@ -145,13 +152,22 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
 
 it('T13 discovers and reads private Board regions through an installed typed viewer [cap:BO-01]', async () => {
   await withInstalledClient(async (connect) => {
-    const actual = await compare('sdk', () => (who, ask) => connect(who).act('fetch', ask))
-    expect(actual).toHaveLength(12)
+    const actual = await compare(
+      'sdk',
+      () => (who, ask) => ('id' in ask ? connect(who).act('fetch', ask) : connect(who).act('search', ask)),
+    )
+    expect(actual).toHaveLength(14)
   })
 }, 120_000)
 
-it('T16 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]', async () => {
-  const http = await compare('http', (origin) => (who, ask) => overHttp(who, origin).caller.send('fetch', ask))
-  const mcp = await compare('mcp', (origin) => (who, ask) => overMcp(who, origin).send('fetch', ask))
+it('T06 T13 discovers and reads private Board regions over HTTP and MCP [cap:BO-01]', async () => {
+  const http = await compare(
+    'http',
+    (origin) => (who, ask) => overHttp(who, origin).caller.send('id' in ask ? 'fetch' : 'search', ask),
+  )
+  const mcp = await compare(
+    'mcp',
+    (origin) => (who, ask) => overMcp(who, origin).send('id' in ask ? 'fetch' : 'search', ask),
+  )
   expect(mcp).toEqual(http)
 }, 120_000)
