@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "5206aa8fae0c056b9637a20d5592583f2367c931",
+  "run": "bun test --no-install --no-env-file --isolate --parallel=1 --timeout=30000 ./packages/checks/src/factory/review-binding.test.ts",
+  "fixture": "packages/checks/src/factory/review-binding.test.ts",
+  "expected": "WORK-G1 invalid product path packages/checks/factory/release/original-review.ts",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"WORK-G1 invalid product path packages/checks/factory/release/original-review.ts\",\n+ ]\n\n- Expected  - 1\n+ Received  + 3\n\n      at packages/checks/src/factory/review-binding.test.ts:16:36",
+  "file": "packages/checks/src/factory/review-binding.test.ts",
+  "title": "M04 binds original review logic only to its own factory capability [cap:WORK-G1]"
+}
