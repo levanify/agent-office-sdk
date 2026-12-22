@@ -92,7 +92,9 @@ export class TryDeck {
               ? syntheticMovie().subarray(0, -1)
               : id === 'u_external'
                 ? externalMovie()
-                : picture,
+                : id === 'u_poster'
+                  ? moviePoster
+                  : picture,
     linked: (id, address) =>
       this.#linked === undefined
         ? undefined
@@ -260,3 +262,10 @@ function externalMovie(): Uint8Array {
   bytes[at + 7] = 0
   return bytes
 }
+
+export const moviePoster = new Uint8Array(
+  Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAGAAAAA2CAIAAAC3LQuFAAAAa0lEQVR4nO3QMQ0AIAwAsHnZMwEzgn8pcCCDJTSpgsauHiXXGUWQIEGCBAkSJEiQIEGCBAkSJEiQIEGCBAkSJEiQIEGCBAkS9DRIkCBBggQJEiRIkCBBggQJEiRIkCBBggQJEiRIkCBBPwRdovsghcygqM0AAAAASUVORK5CYII=',
+    'base64',
+  ),
+)

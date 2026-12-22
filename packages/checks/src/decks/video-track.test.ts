@@ -2,14 +2,14 @@ import { isRefusal } from '@office/core'
 import { read, writeDeck, type DeckReader } from '@office/deck'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
-import { asFile, picture, reopened, syntheticMovie, TryDeck } from './try-deck.ts'
+import { asFile, moviePoster, reopened, syntheticMovie, TryDeck } from './try-deck.ts'
 const slide = 'Slide 1',
   place = slide + '/Clip'
 const movie = {
   edit: 'setMedia',
   at: slide,
   upload: 'u_video',
-  poster: 'u_logo',
+  poster: 'u_poster',
   name: 'Clip',
   position: { x: 135, y: 45, width: 480, height: 270 },
 }
@@ -26,7 +26,7 @@ function info(deck: DeckReader, role: 'editor' | 'viewer' = 'editor') {
   const result = read(deck, { what: 'content', place, role, after: undefined, limit: 100 })
   return isRefusal(result) ? result : result.text?.[0]
 }
-it('D11 D10 D06 keeps the video, poster and independent audio after a trim, reopen, undo and replay [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]', () => {
+it('D11 D10 D06 keeps the video, valid PNG poster and independent audio after a trim, reopen, undo and replay [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]', () => {
   const book = prepared(),
     before = book.save()
   const added = book.tries(movie)
@@ -78,7 +78,7 @@ it('D11 D10 D06 keeps the video, poster and independent audio after a trim, reop
   expect(media).toContain(mp4[0]?.split('/').at(-1))
   expect(link).toContain(mp4[0]?.split('/').at(-1))
   const poster = file.paths.find(
-    (p) => p.endsWith('.png') && Buffer.from(file.bytes(p) ?? []).equals(Buffer.from(picture)),
+    (p) => p.endsWith('.png') && Buffer.from(file.bytes(p) ?? []).equals(Buffer.from(moviePoster)),
   )
   expect(poster).toBeDefined()
   expect(cover).toContain(poster?.split('/').at(-1))
@@ -90,7 +90,7 @@ it('D11 D10 D06 keeps the video, poster and independent audio after a trim, reop
   book.shared.replay(changed)
   expect(info(book.deck)).toEqual(info(again))
 })
-it('D11 P08 keeps a poster instead of exposing source frames, audio or cue names to a viewer [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]', () => {
+it('D11 P08 keeps the complete validated PNG poster instead of exposing source frames, audio or cue names to a viewer [cap:SL-43] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]', () => {
   const book = prepared()
   expect(isRefusal(book.tries({ ...movie, ...trim }))).toBe(false)
   expect(info(book.deck, 'viewer')).not.toHaveProperty('media')
@@ -98,7 +98,7 @@ it('D11 P08 keeps a poster instead of exposing source frames, audio or cue names
   expect(clean.paths.some((path) => path.endsWith('.mp4') || path.endsWith('.wav'))).toBe(false)
   expect(
     clean.paths.some(
-      (path) => path.endsWith('.png') && Buffer.from(clean.bytes(path) ?? []).equals(Buffer.from(picture)),
+      (path) => path.endsWith('.png') && Buffer.from(clean.bytes(path) ?? []).equals(Buffer.from(moviePoster)),
     ),
   ).toBe(true)
   const shown = clean.text(book.deck.slides[0]?.path ?? '')
@@ -107,7 +107,7 @@ it('D11 P08 keeps a poster instead of exposing source frames, audio or cue names
   expect(shown).not.toContain('p14:media')
   expect(shown).not.toContain('p:video')
 })
-it('D11 D10 refuses missing or wrong posters, external video data and truncated media without touching existing clips [cap:SL-43] [cap:CMD-DECK-SET-MEDIA]', () => {
+it('D11 D10 refuses missing, corrupted or wrong posters, external video data and truncated media without touching existing clips [cap:SL-43] [cap:CMD-DECK-SET-MEDIA]', () => {
   const book = prepared()
   expect(isRefusal(book.tries(movie))).toBe(false)
   const before = book.save()
@@ -115,6 +115,7 @@ it('D11 D10 refuses missing or wrong posters, external video data and truncated 
     { poster: undefined },
     { poster: 'u_audio' },
     { poster: 'u_gone' },
+    { poster: 'u_logo' },
     { upload: 'u_external' },
     { upload: 'u_truncated' },
     { upload: 'u_audio' },
