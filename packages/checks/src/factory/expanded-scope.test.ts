@@ -64,13 +64,16 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
     'CMD-DOCUMENT-ENDNOTE': 'document.edit.endnote',
     'CMD-DOCUMENT-EQUATION': 'document.edit.equation',
+    'CMD-DOCUMENT-SET-SUBJECT-INDEX': 'document.edit.setSubjectIndex',
     'CMD-PDF-BATES': 'pdf.edit.bates',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
+    'CMD-PDF-FILL': 'pdf.edit.fill',
     'CMD-PDF-HIGHLIGHT': 'pdf.edit.highlight',
     'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
     'CMD-PDF-IMAGE-ORDER': 'pdf.edit.imageOrder',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
+    'CMD-PDF-INK': 'pdf.edit.ink',
     'CMD-PDF-INSERT-IMAGE': 'pdf.edit.insertImage',
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
@@ -84,6 +87,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-SET-TEXT-BOUNDS': 'pdf.edit.setTextBounds',
     'CMD-PDF-SET-TEXT-BOX': 'pdf.edit.setTextBox',
     'CMD-PDF-SET-TEXT-STYLE': 'pdf.edit.setTextStyle',
+    'CMD-PDF-STAMP': 'pdf.edit.stamp',
     'CMD-PDF-STRIKE': 'pdf.edit.strike',
     'CMD-PDF-UNDERLINE': 'pdf.edit.underline',
     'CMD-PDF-WATERMARK': 'pdf.edit.watermark',
@@ -94,8 +98,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(291)
-  expect(additional).toHaveLength(48)
+  expect(installed).toHaveLength(295)
+  expect(additional).toHaveLength(52)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
