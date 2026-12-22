@@ -21,7 +21,7 @@ const plain = {
   position: { x: 80, y: 90, width: 290, height: 115 },
   text,
   textStyle: { bold: true, size: 24 },
-  paragraphStyle: { align: 'center' },
+  paragraphStyle: { align: 'centre' },
 }
 const style = (warp: unknown) => ({ edit: 'setShapeStyle', shapes: [address], look: { textBox: { warp } } })
 const slide = () => {
