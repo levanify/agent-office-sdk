@@ -23,6 +23,7 @@ import { OutsideBook, Sheet, type Theme, type WorkbookStart } from '../model/wor
 import { doubtIn, readCalculation } from './calculation-settings.ts'
 import { foundChartData } from './chart-data-found.ts'
 import { readColumnSizes } from './column-sizes.ts'
+import { readOutlines } from './outline-visibility.ts'
 import { markFiltered, readFilter } from './filters.ts'
 import { readFormatRules } from './format-rules.ts'
 import { readInputRules } from './input-rules.ts'
@@ -187,7 +188,11 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       margin: new Margin({ comments, links: [], sources: [] }),
     },
     book = new Workbook(start)
-  for (const sheet of sheets) markFiltered(book, sheet)
+  for (const sheet of sheets) {
+    markFiltered(book, sheet)
+    const sliced = slices.get(sheet.id)
+    if (sliced !== undefined) readOutlines(sheet, sliced)
+  }
   for (const sheet of sheets)
     if (sheet.parts.drawings.some((d) => d.kind === 'chart'))
       sheet.putPart(

@@ -145,6 +145,8 @@ export type Note = z.infer<typeof Note>
 export const View = record({
   watches: listOf(Area).optional(),
   foreignWatches: z.boolean().optional(),
+  summaryAbove: z.literal(true).optional(),
+  summaryLeft: z.literal(true).optional(),
   frozenRows: Amount,
   frozenColumns: Amount,
   gridLines: z.boolean(),
@@ -237,6 +239,8 @@ export const LineSize = record({
   size: Amount.optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
+  manuallyHidden: z.literal(true).optional(),
+  closedLevels: Amount.optional(),
   level: Amount,
   folded: z.boolean(),
   style: Amount.optional(),

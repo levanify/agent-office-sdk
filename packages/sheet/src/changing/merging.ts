@@ -84,7 +84,7 @@ export function whyNotMerge(
     const more = lost.length > 10 ? ' Showing the first 10.' : ''
     return {
       reason: 'would_lose',
-      message: `${lost.length} filled ${lost.length === 1 ? 'cell would change' : 'cells would change'}.${more} ${preview}. Review the range with a person before setting "contentMayGo" to true.`,
+      message: `${lost.length} filled ${lost.length === 1 ? 'cell would change' : 'cells would change'}.${more} ${preview}. Review the range with a person before setting "contentMayGo" to true`,
     }
   }
   return whyNotWrite(book, sheet.id, lost, { linksMayGo }) ?? whyLinked(book, sheet, emptiedBy(here, how), linksMayGo)
