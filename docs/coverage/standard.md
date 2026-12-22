@@ -164,3 +164,10 @@ Compare exact repository paths, including the document fixture and original fail
 Fail if a linked test would be filtered out. Keep unrelated factory modules outside the evidence set.
 This check reads tracked claims locally, makes no changes and needs no service or user data.
 A test path alone grants no credit. Source links, titles, executed cases and first failures still apply.
+
+### M04 • WORK-G1 repeated viewer contract failure
+
+Keep the first failing download contract check and its immediately following typed rerun together.
+The two tests must have the same assertions and observations. Only the typed list of invalid inputs
+may differ. Refuse either missing report, a different revision, an altered test or changed feedback.
+Verify the exact source and reports using local Git history and tracked evidence.
