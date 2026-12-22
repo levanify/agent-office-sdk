@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "b4101d3b72e6f943e4f59b3480ccff0e006ce508",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta3/tildes-red.xml ./packages/sheet/src/file/record-tildes.test.ts",
+  "fixture": "packages/sheet/src/file/record-tildes.test.ts",
+  "expected": "+   11,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   29,\n-   \"#VALUE!\",\n+   11,\n+   11,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/sheet/src/file/record-tildes.test.ts:116:36",
+  "file": "packages/sheet/src/file/record-tildes.test.ts",
+  "title": "N05 recalculates literal tilde criteria across edits and saved DGET caches [cap:FN-DGET]"
+}

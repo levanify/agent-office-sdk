@@ -128,3 +128,43 @@ their existing paths. Keep non-database criteria and search operations
 unchanged. Test different input strings, shifted outcomes after edits, and
 reopened XLSX caches alongside the complete observed matrix. Only DGET was
 measured in this trial.
+
+### Results at `4f69f2d6971fb134bb0f8517c89705a296c5bf46`
+
+The [displayed Excel values](evidence/dget-display-4f69f2d6.json) came from
+the 91 cells after worksheet calculation. The workbook generated before the
+fix and the one regenerated after it, both without formula caches, were
+byte-identical. Excel's Save and Save As commands were disabled. Closing the
+synthetic workbook through the normal application and automation commands
+left the window open at the end of the slot. These are display observations
+only. They cannot serve as a native save and reopen receipt.
+
+The [isolated regression](evidence/fn-dget-b4101d3b-red.json) shows an
+independent pair of DGET formulas returning 11 and 11 where the double-tilde
+criterion requires 29 and #VALUE!. In the Excel matrix, the first difference
+was 102 in all three ranges for `=cap~~`. The wildcard and non-database
+controls already passed. All 21 differences in the 91 results involved a
+tilde with neither wildcard character present.
+
+The [database predicate](../../packages/sheet/src/values/database.ts) had
+routed any tilde through the wildcard matcher. Database text conditions
+without asterisk or question mark now use the literal text comparison for
+such values. Exact and prefix checks retain their distinct meanings. The
+shared wildcard matcher and ordinary criteria code are unchanged.
+
+The [tests](../../packages/sheet/src/file/record-tildes.test.ts) now match
+all 91 displayed observations. They verify edited and reopened SDK caches,
+escaped asterisks and question marks, mixed patterns and COUNTIF, SUMIF and
+SEARCH controls. The focused run passed 31 tests in nine files with 619
+assertions. Changed-file lint and formatting passed.
+
+The [new comparison](evidence/dget-source-4f69f2d6.json) matches all 163
+original Excel values with the three original expressions present. The
+unchanged conversion matches 160. Both now agree with the original Excel
+cache for B41. Rows 47–49 still fail for the unmodified conversion and the
+diagnostic retains its nonzero exit. The testRVA.xls control again had
+zero unexplained differences in 68 comparisons. FN-DGET remains partial.
+
+Structural verification reported zero errors and 1,492 entries on hold.
+The twelve database claims retain prior receipts and now reference the
+shared source fingerprint. Only FN-DGET gained new cases.
