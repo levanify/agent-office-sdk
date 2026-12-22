@@ -1,0 +1,14 @@
+{
+  "id": "SL-14",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated find comparison 231a7f09fac3165c",
+  "fixture": "Two slides with private notes, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Apply a scoped edit to repeated terms in a title and notes, compare retries, roles, search visibility, rollback, restart, stale requests and peer changes.",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/sl-14-111a0c02-observations.json",
+  "digest": "12e310574c3e261f61b8073811910598537f574ff940470bbfcf540e19d6fd51"
+}

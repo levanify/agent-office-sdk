@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-REPLACE-TEXT",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated find comparison 231a7f09fac3165c",
+  "fixture": "Two slides with private notes, two editors, a viewer, a commenter and another organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Apply a scoped edit to repeated terms in a title and notes, compare retries, roles, search visibility, rollback, restart, stale requests and peer changes.",
+  "expected": "93 matched",
+  "actual": "93 matched",
+  "path": "docs/coverage/evidence/cmd-deck-replace-text-111a0c02-observations.json",
+  "digest": "1a0bd090761f415298451be433181ffd002286a060122e6660ddd47b74ebe2a4"
+}
