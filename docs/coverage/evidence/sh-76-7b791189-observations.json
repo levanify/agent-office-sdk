@@ -1,0 +1,273 @@
+{
+  "id": "SH-76",
+  "kind": "integration",
+  "build": "7b791189f4f77e3531613485bb2974cd6270c737",
+  "run": "2026-12-22T14:02:44Z",
+  "fixture": "Saved and current worksheet values requested by a writer, viewer and a different tenant.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 reads delimited worksheet values and permissions using the installed SDK [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "http",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "download current",
+      "expected": "ready",
+      "actual": "ready",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "TSV media type",
+      "expected": "text/tab-separated-values",
+      "actual": "text/tab-separated-values",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "UTF8 and leading zeros",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged revision",
+      "expected": 1,
+      "actual": 1,
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read-only viewer",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject range",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved revision",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer history",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new sheet values",
+      "expected": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nTokyo\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "prior download retry",
+      "expected": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "actual": "﻿Store\tCode\tTotal\r\nKyoto\t0007\t42\r\n",
+      "file": "packages/checks/src/server/separated-clients.test.ts",
+      "title": "T14 F11 compares current and historical tab downloads across HTTP and MCP [cap:SH-76]"
+    }
+  ]
+}
