@@ -6,6 +6,8 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Th
 
 ## Expanded verification
 
+The [continuous V1 cycle](coordination/cycle.md) starts from the [third round](coordination/beta3.md) corrections at `ba326716`. Eight focused streams continue while the coordinator integrates their exact revisions. All 406 features are active, including the 196 originally deferred. Keep the historical counts, 241 original capabilities and dependencies separate. New comprehensive checks wait until implementation is complete and combined on local main. Release remains on hold.
+
 The [round 2 submissions](coordination/beta2.md) reached verified local main `0abfedf5` on 22 December 2026. Both complete development checks passed 8,300 cases across 1,048 files. The separate customer run held release. All 241 original capabilities have passing cases and 83 were proven under the release rules. DO-16 qualified individually. The [round 3 register](coordination/beta3.md) tracks later repairs and evidence separately. Use the catalogue generated on the exact candidate for current results.
 
 The combined integration and local main at `3d47d81c` both passed 8,002 cases in 913 files. Follow the [Bun qualification log](coverage/bun-migration.md) for the runtime transition and [six-workstream review](coordination/round-16-review.md) for subsequent corrections. The earlier checkpoints below describe their own revisions.
