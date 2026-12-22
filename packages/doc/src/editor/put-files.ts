@@ -38,7 +38,7 @@ export function putFiles(view: DocView, files: readonly File[], spot: Spot = vie
       behind = { after: spot.block }
     if (first !== undefined) {
       const edit = addPicture(inside ? { in: spot.block } : behind, first)
-      if (others.length === 0) addAndSelectPicture(view, edit)
+      if (others.length === 0) addAndSelectPicture(view, edit, first.description)
       else view.edit([...others.toReversed().map((one) => addPicture(behind, one)), edit], 'Add pictures')
     }
     view.say(undefined)
