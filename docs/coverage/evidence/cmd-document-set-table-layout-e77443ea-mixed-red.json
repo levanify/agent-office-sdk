@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-TABLE-LAYOUT",
+  "kind": "red",
+  "build": "e77443ea9b989212c49a65ff7b7914286d8b13da",
+  "run": "Bun 1.5.0 isolated JUnit do34-red",
+  "fixture": "German decimals, text, blanks, duplicate keys and a linked row before the total",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/sorted-grid.test.ts:43:41",
+  "file": "packages/doc/src/read/sorted-grid.test.ts",
+  "title": "W03 sorts mixed decimals stably with secondary keys, keeping row links, totals and heading [cap:CMD-DOCUMENT-SET-TABLE-LAYOUT] [cap:DO-34]"
+}

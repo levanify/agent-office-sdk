@@ -1,0 +1,11 @@
+{
+  "id": "DO-34",
+  "kind": "red",
+  "build": "e77443ea9b989212c49a65ff7b7914286d8b13da",
+  "run": "Bun 1.5.0 isolated JUnit do34-red",
+  "fixture": "A vertical merge spanning two data rows with a third row sorting above the group",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/sorted-grid.test.ts:92:41",
+  "file": "packages/doc/src/read/sorted-grid.test.ts",
+  "title": "W03 moves vertical spans as groups and refuses a partial header or invalid second request atomically [cap:DO-34]"
+}
