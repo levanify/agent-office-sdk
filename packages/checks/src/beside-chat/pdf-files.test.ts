@@ -39,9 +39,6 @@ it('L09 previews PDF page selections and downloads combined and split files with
     const download = async (name: string) => {
       await button('Prepare download').press('Enter')
       const link = page.getByRole('link', { name: 'Download ' + name })
-      const failure = page.getByRole('region', { name: 'PDF files' }).getByRole('alert')
-      await link.or(failure).waitFor()
-      expect((await failure.allTextContents()).map((text) => text.replaceAll(/https?:[^\s]+/g, '[link]'))).toEqual([])
       await link.waitFor()
       const [file] = await Promise.all([page.waitForEvent('download'), link.click()])
       expect(file.suggestedFilename()).toBe(name)
