@@ -21,3 +21,9 @@ The browser showed the canvas surrendering focus to the page when a hidden slide
 ## Installed clients
 
 At 1b16bfb4 the new client case passed on its first run. The installed SDK, HTTP and MCP reported the same click and hover actions. The editor could inspect and change a sequence while the viewer retained read access and the outside workspace had none. A missing member failed atomically. The stale exact revision was refused and a repeated request returned the original change. Undo and redo restored the expected triggers. The new case and the existing hyperlink case passed with 96 assertions. Server types, lint and format passed and the temporary host was removed. This does not cover concurrent deletion during sequence editing or use in a native slideshow.
+
+## Shared command and editor checks
+
+The protected command record at 4af5877c binds the existing setNavigation behavior to CMD-DECK-SET-NAVIGATION and SL-37. The raw editor builder at b7e2e14f is used by the Format panel. The exported DeckEdit union at b032dec4 is exercised on a fresh three-slide fixture with click, hover and return. Using one shared identifier generator across the edits corrected an initial fixture that had allocated the same slide ID three times.
+
+The local typed trial and the shared Decks edit registry passed 77 tests with 607 assertions. The three registry examples target the prepared title on the first slide and exercise a click jump, hover sequence and return. Both browser cases passed through the builder, including saved playback after reload. Engine, browser and server types, lint and formatting passed. The separate SL-38 playback failures at 561c15c4 remain pending. Native qualification remains open.
