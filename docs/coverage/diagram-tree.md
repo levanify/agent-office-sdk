@@ -91,3 +91,11 @@ to another slide with an existing diagram. Rename only the duplicate,
 delete its source, export, reopen, and inspect both the node labels
 and the part relationships. Check undo, redo and the persisted
 native labels separately. Preserve all other shape-copy behavior.
+
+In `ce76975e` both direct-copy cases exported only two drawings for
+three diagrams. On the same slide renaming the copy also replaced
+the original drawing. `537a4749` reserves drawing IDs across the copy,
+carries the extra relationship target and updates the copied native
+extension. Both cases passed together with 109 more across deck edits,
+cross-deck copying, connectors, hidden content and the initial hierarchy
+tests. Focused lint, formatting, engine and server types passed.
