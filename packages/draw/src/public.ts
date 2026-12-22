@@ -214,3 +214,20 @@ export { readBlock, type ReadBlock, type ShownCell } from './charts/read-data-pl
 export { fromCells as chartFromCells, onCells as chartOnCells } from './charts/chart-on-cells.ts'
 export { OfficeFactory, OfficeSession, type SessionRead } from './sdk/office-session.ts'
 export { rankedCategories } from './charts/pareto.ts'
+export {
+  diagramChanges,
+  diagramFields,
+  orderedDiagram,
+  revisedDiagram,
+  type DiagramTree,
+} from './model/diagram-tree.ts'
+export { diagramDrawing } from './model/diagram-drawing.ts'
+export {
+  diagramColours,
+  diagramData,
+  diagramHierarchy,
+  diagramLayout,
+  diagramLayoutId,
+  diagramNamespace,
+  diagramStyle,
+} from './model/diagram-model.ts'
