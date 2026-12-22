@@ -67,3 +67,7 @@ A recorder may place samples in [movie fragments](https://www.w3.org/TR/mse-byte
 ## Camera evidence
 
 The opt-in camera case failed at `d8848be66cdfd3f1ddf5fcad2223644272d25bee` and passed at `b2ec62ae8d58fee4ee5fb31c688c312c203cceb1`. The microphone, camera, movie, slide builds and presentation suites passed 10 cases with 126 assertions. The generated input used a changing 160 by 90 canvas and a browser tone. Both tracks stopped on discard and before review. Neither consent carried over. Attaching the movie preserved the automatic start, full duration, dimensions and PNG frame after reordering and reopening the PPTX. Invalid fragment extents and track IDs left the revision unchanged. Physical devices, platform codecs outside this browser and native Office still need separate qualification.
+
+## Narration client evidence
+
+At `657025dee0cfab96f30eb98fd89814ecdaf83f51` the isolated installed SDK, HTTP and MCP each matched 33 observations. Two cases passed with 122 assertions, including uploads and PPTX downloads. The checks attached previously generated WAV and MP4 files with different cues, rejected a camera input and a stale order, and compared the results by stable ID, position and reopened file through reorder, undo and redo. The viewer received no track and could not attach one. Device access stays with the consenting local presenter.
