@@ -1,0 +1,14 @@
+{
+  "id": "SH-05",
+  "kind": "integration",
+  "build": "ef988fb8cb85fa10d231e894f62d935276509973",
+  "run": "2026-12-22T15:50:44Z",
+  "fixture": "A shared worksheet with two frozen headers on each axis, two hidden rows and columns and a value at E5.",
+  "scope": "Verify split counts and scrolling origin inside downloaded XLSX after retry, insertion, undo, redo, deletion and showing lines. Refuse a protected, stale or invalid edit.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/sh-05-ef988fb8-integration-results.json",
+  "digest": "c22cb7c3c781b5ef15b443bd39efd165b1c4d986812fe3ef5d29f1c31bcb2c8b"
+}
