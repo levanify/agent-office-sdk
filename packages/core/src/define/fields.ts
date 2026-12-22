@@ -165,6 +165,7 @@ export const contentEntries = z
 export const inspectedObjects = z
   .array(
     giving({
+      ...publicationFields,
       id: z.string(),
       place: z.string(),
       kind: z.string(),
