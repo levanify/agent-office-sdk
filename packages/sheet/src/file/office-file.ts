@@ -1,3 +1,4 @@
+import { readXls } from './read-xls.ts'
 import { readOds } from './read-ods.ts'
 import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
@@ -41,7 +42,11 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
     if (isPlain)
       return { snapshot: saveSnapshot(readCsv(bytes, title, /\.tsv$/i.test(name) ? '\t' : undefined)), notes: [] }
-    const { book, notes } = /\.ods$/i.test(name) ? readOds(bytes, title) : readWorkbook(bytes, { title, zone: 'UTC' })
+    const { book, notes } = /\.xls$/i.test(name)
+      ? readXls(bytes, title)
+      : /\.ods$/i.test(name)
+        ? readOds(bytes, title)
+        : readWorkbook(bytes, { title, zone: 'UTC' })
     return { snapshot: saveSnapshot(book), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
