@@ -1,4 +1,4 @@
-import { actionClient, type OfficeActionClient } from '@office/core'
+import { actionClient, recordDetail, type OfficeActionClient } from '@office/core'
 import { tables } from '@office/table'
 import { contactTables, Contract } from '@office/server'
 import { expect, it } from 'vitest'
@@ -68,7 +68,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const refusal = (operation: string, expected: string, answer: unknown) =>
       record(operation, expected, z.object({ refused: z.string() }).parse(answer).refused)
     const base = good(await client.act('fetch', { id, what: 'object', place: table }))
-    const target = idIn(base.objects?.[0] ?? {})
+    const target = idIn(base.objects?.find((item) => item.text === 'West\tSam\tOmit') ?? {})
     const address = table + '/' + target
     const read = { id, what: 'object', place: address } as const
     const grid = { columns: ['f_3', 'f_1'], frozen: 1 }
@@ -197,6 +197,7 @@ it('T13 reads a private detail layout from the installed client and reopens the 
       .parse(contract.inputOf('fetch', new Set(installed ? ['records'] : []))).properties
     expect(JSON.stringify(fields['recordGrid'] ?? {}).includes('detail')).toBe(installed)
   }
+  expect(recordDetail.safeParse({ version: 2, sections: [{ label: 'Profile', fields: ['f_2'] }] }).success).toBe(false)
   await withInstalledClient(async (connect) => {
     expect(await compare('sdk', () => connect)).toContainEqual(['done', 4, 'Sam\tWest'])
   })
