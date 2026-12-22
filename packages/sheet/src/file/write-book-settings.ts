@@ -60,7 +60,9 @@ export function writeBookSettings({
       state: s.visibility === 'visible' ? undefined : s.visibility,
       'r:id': out.relate(
         file.workbook,
-        relationOf(file.parts.relations(file.workbook), parts.get(s.id) ?? ''),
+        s.parts.chartTab === true
+          ? 'chartsheet'
+          : relationOf(file.parts.relations(file.workbook), parts.get(s.id) ?? ''),
         parts.get(s.id) ?? '',
       ),
     })

@@ -238,6 +238,7 @@ function readParts(
     said = threads === undefined ? undefined : file.tree(threads),
     drawn = drawing === undefined ? undefined : file.text(drawing)
   const parts = SheetParts.parse({
+    ...(sliced.open.includes('<chartsheet') ? { chartTab: true } : {}),
     ...readScenarios(source),
     merges: readMerges(source),
     links: readLinks(source, file.parts.relations(path)),
@@ -260,6 +261,7 @@ function readParts(
     ...given('oldFormulaRules', usesOldRules(source)),
   })
   for (const name of [
+    'chartTab',
     'scenarios',
     'foreignScenarios',
     'merges',

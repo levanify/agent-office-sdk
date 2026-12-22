@@ -5,6 +5,7 @@ import { gridColour, paneInstructions } from '../layout/view.ts'
 import { wholeMerges, overlapping } from './ground.ts'
 import { gridColours as colours } from './grid-colours.data.ts'
 import { outlinesOf, type Outline } from './grid-outlines.ts'
+import { paintChartTab } from './paint-chart-tab.ts'
 import { paintHeads } from './head-paint.ts'
 import { frameInPane, type Pane, type Panes } from './panes.ts'
 import type { SheetView } from './sheet-view.ts'
@@ -35,6 +36,7 @@ export class GridPaint {
     context.globalAlpha = 1
     context.fillStyle = colours.paper
     context.fillRect(0, 0, surface.width, surface.height)
+    if (sheet.parts.chartTab === true) return paintChartTab(view, surface, painter)
     const outlines = outlinesOf(view)
     for (const pane of panes.list)
       within(context, pane.frame, () => {

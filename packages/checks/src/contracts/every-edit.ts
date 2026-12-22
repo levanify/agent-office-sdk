@@ -52,6 +52,7 @@ const chartsOnSheets: readonly RawEdit[] = [
   { edit: 'setChartText', chart: onSheet, title: 'Said better', legend: 'bottom' },
   { edit: 'setChartStyle', chart: onSheet, gap: 60, colours: [{ theme: 'accent3' }] },
   { edit: 'copyChart', chart: onSheet, to: 'Deals!H2' },
+  { edit: 'moveChartToSheet', chart: onSheet, name: 'Dashboard', position: 2 },
   { edit: 'deleteShapes', shapes: [onSheet] },
   { edit: 'placeOnSheet', shape: onSheet, at: 'Revenue!K12', width: 320, height: 200 },
 ]

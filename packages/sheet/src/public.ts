@@ -23,6 +23,7 @@ import {
   settleWorkbook,
   startFrom,
 } from './calculator/settle.ts'
+import { moveChartToSheet } from './edits/chart/move-chart-to-sheet.ts'
 import { addChart } from './edits/chart/add-chart.ts'
 import { setSeries } from './edits/chart/set-series.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
@@ -157,6 +158,7 @@ const registered = () => [
   removeLink,
   citeSource,
   removeSource,
+  moveChartToSheet,
   ...chartEdits(addChart, setSeries),
   deleteShapes,
   placeOnSheet,

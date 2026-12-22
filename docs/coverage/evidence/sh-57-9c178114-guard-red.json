@@ -1,0 +1,11 @@
+{
+  "id": "SH-57",
+  "kind": "red",
+  "build": "9c178114ba1f05a6b3e721ebf300ee16d8088109",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh57-red.xml ./packages/checks/src/engines/chart-tabs.test.ts ./packages/checks/src/beside-chat/chart-tabs.test.ts",
+  "fixture": "H14 S18 keeps hidden and protected drawings in place and rejects grid edits on a chart tab [cap:SH-57]",
+  "expected": "expect(received).toBeDefined()\n\nReceived: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined",
+  "file": "packages/checks/src/engines/chart-tabs.test.ts",
+  "title": "H14 S18 keeps hidden and protected drawings in place and rejects grid edits on a chart tab [cap:SH-57]"
+}

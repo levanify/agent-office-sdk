@@ -294,6 +294,7 @@ export type SavedRowReport = z.infer<typeof SavedRowReport>
 
 export const SheetParts = record({
   rangePolicies: listOf(RangePolicy).optional(),
+  chartTab: z.literal(true).optional(),
   savedRowReports: listOf(SavedRowReport).optional(),
   scenarios: listOf(Scenario).optional(),
   foreignScenarios: z.boolean().optional(),

@@ -1,3 +1,4 @@
+import { HistoryControls } from './history-controls.tsx'
 import type { MouseEvent, ReactNode } from 'react'
 import {
   BarGap,
@@ -8,7 +9,6 @@ import {
   Menu,
   isApple,
   usePart,
-  usePartOfFile,
   useRead,
   type MenuItem,
 } from '@office/draw/editor'
@@ -220,31 +220,6 @@ function Looks({ view }: Open): ReactNode {
     </>
   )
 }
-function History({ view }: Open): ReactNode {
-  const canUndo = usePartOfFile(view.host, (v) => v.canUndo),
-    canRedo = usePartOfFile(view.host, (v) => v.canRedo),
-    apple = isApple()
-  return (
-    <>
-      <IconPress
-        says={`Undo (${shownKeys('undo', apple) ?? ''})`}
-        icon="undo"
-        off={!canUndo}
-        onPress={() => {
-          run(view, 'undo')
-        }}
-      />
-      <IconPress
-        says={`Redo (${shownKeys('redo', apple) ?? ''})`}
-        icon="redo"
-        off={!canRedo}
-        onPress={() => {
-          run(view, 'redo')
-        }}
-      />
-    </>
-  )
-}
 const moved = [
   { until: 1, names: ['strike', 'wrap', 'merge'] },
   { until: 2, names: ['percent', 'thousands', 'fewerDigits', 'moreDigits'] },
@@ -268,12 +243,32 @@ export function Toolbar({ view }: Open): ReactNode {
   })
   const analysis = (needs: 'setPivot' | 'setScenario', says: string): readonly MenuItem[] =>
     view.can(needs) ? [{ says, off: !look.canEdit, onPress: () => view.openPanel('tables') }] : []
+  if (look.parts.chartTab === true) {
+    const chart = look.parts.drawings[0]
+    return (
+      <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Chart tab" onMouseDown={keep}>
+        <HistoryControls view={view} />
+        <BarGap />
+        {chart === undefined ? (
+          <span>This chart cannot be displayed</span>
+        ) : (
+          <Press
+            says="Chart settings"
+            onPress={() => {
+              view.chooseDrawing(chart.id)
+              view.openPanel('drawing')
+            }}
+          />
+        )}
+      </div>
+    )
+  }
   const still = frozenRows > 0 || frozenColumns > 0
   return (
     <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
       <CurrentFilter view={view} />
       <Checkbox view={view} />
-      <History view={view} />
+      <HistoryControls view={view} />
       <BarGap />
       <Looks view={view} />
       <BarGap />

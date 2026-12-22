@@ -209,6 +209,12 @@ export const addPicture = (
 export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeOnSheet', shape, ...to })
 export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
 export type ChartKindName = keyof typeof chartKindNames
+export const moveChartToSheet = (chart: string, name: string, position?: number): RawEdit => ({
+  edit: 'moveChartToSheet',
+  chart,
+  name,
+  ...(position === undefined ? {} : { position }),
+})
 export const addChart = (
   on: string,
   kind: ChartKindName,
