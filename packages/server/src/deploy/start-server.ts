@@ -137,6 +137,8 @@ export async function startServer({
   tell = toTheLog,
   ...options
 }: StartOptions): Promise<Started> {
+  if (typeof frames !== 'boolean') throw new TypeError('boardFrames must be a boolean')
+  if (typeof contacts !== 'boolean') throw new TypeError('contactTables must be a boolean')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : await licenceIn(given),
