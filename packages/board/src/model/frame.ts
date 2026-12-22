@@ -48,13 +48,17 @@ export function commentPoint(at: string) {
   if (y === undefined || !ratio.test(x) || !ratio.test(y)) return undefined
   return { id: id.data, x: Number(x), y: Number(y) }
 }
+export const boardTemplate = record({ tags: z.array(z.string().trim().min(1).max(64)).max(32).readonly() })
+export type BoardTemplate = z.output<typeof boardTemplate>
 export interface BoardReader extends HasMargin {
+  readonly template: BoardTemplate | undefined
   readonly edges: ReadonlyMap<Connector['id'], Connector>
   readonly title: string
   readonly frames: ReadonlyMap<FrameId, Frame>
   readonly children: ReadonlyMap<FrameId, ReadonlySet<FrameId>>
 }
 export class Board implements BoardReader {
+  readonly template: BoardTemplate | undefined
   readonly margin: Margin
   readonly anchorFor = (at: string) => {
     const point = commentPoint(at)
@@ -74,7 +78,8 @@ export class Board implements BoardReader {
   }
   readonly #frames = new Map<FrameId, Frame>()
   readonly #children = new Map<FrameId, Set<FrameId>>()
-  constructor(title: string, frames: readonly Frame[], comments: readonly Comment[] = []) {
+  constructor(title: string, frames: readonly Frame[], comments: readonly Comment[] = [], template?: BoardTemplate) {
+    this.template = template
     this.margin = new Margin({ comments, links: [], sources: [] })
     this.title = title
     for (const item of frames) this.put(item)

@@ -6,6 +6,7 @@ import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
 import { SlideSheet } from './slide-sheet.tsx'
+import { BoardTemplate } from '../review/board-template.tsx'
 import { BoardDownload } from '../review/board-download.tsx'
 import { openerOf } from './opening.ts'
 
@@ -69,6 +70,18 @@ function editors<E extends Extension>(wire: Wire) {
     function Connected({ host }: ComponentProps<typeof BoardEditor>) {
       return createElement(BoardEditor, {
         host,
+        template: (labels) =>
+          createElement(BoardTemplate, {
+            id: host.view().id,
+            tags: labels,
+            create: (title, tags) =>
+              wire.calls.act('create', {
+                type: 'board',
+                title,
+                from: host.view().id,
+                ...(tags === undefined ? {} : { boardTemplate: { tags: [...tags] } }),
+              }),
+          }),
         download: (roots, current, revision) =>
           createElement(BoardDownload, { roots, current, revision, id: host.view().id, address: boardPowerPoint }),
       })

@@ -1,0 +1,11 @@
+{
+  "id": "BO-07-EXT",
+  "kind": "red",
+  "build": "bfe40619df5aff764c71de527736d9ea9bb9e7fa",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T11:52:40.603Z",
+  "fixture": "packages/checks/src/server/board-copy.test.ts",
+  "file": "packages/checks/src/server/board-copy.test.ts",
+  "title": "A02 A07 accepts template metadata only for an installed Board copied from a Board file [cap:BO-07] [cap:BO-07-EXT]",
+  "expected": "\"status\": \"done\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"status\": \"done\",\n-   \"type\": \"board\",\n+ Refused {\n+   \"message\": \"\"boardTemplate\" is not known\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 3\n+ Received  + 5\n\n      at packages/checks/src/server/board-copy.test.ts:59:19\n"
+}

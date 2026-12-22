@@ -168,6 +168,7 @@ export interface GuardedPart {
   readonly from: ArtifactId | undefined
 }
 export interface CopyOf {
+  readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly role: Role
   readonly from: ArtifactId
   readonly cut?: PictureCutter
@@ -214,7 +215,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly changed: (reader: Reader, recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
-  readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
+  readonly copy: (reader: Reader, of: CopyOf) => Uint8Array | Refusal
   readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
   readonly snapshotFor: (

@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-LOCK-FRAME",
+  "kind": "integration",
+  "build": "8f97a4843ff94da1e2a5bb11fc46d712feae48c5",
+  "run": "Bun 1.5.0 focused tests efec948ba7650ed7",
+  "fixture": "A Board with a locked root, nested member and independent frame in a restarted worker",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Verify permission boundaries, typing, independent lock bits, explicit unlock, retry, rollback, stale edit, restart and undo.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "66 matched",
+  "actual": "66 matched",
+  "path": "docs/coverage/evidence/cmd-board-lock-frame-8f97a484-observations.json",
+  "digest": "c912663805fdaf85f13e1363017f511c5811f9e765ec34c5c33dec1e9c94fc03"
+}

@@ -1,17 +1,47 @@
-import { ArtifactId, atLeast, clash, frozen, isRefusal, LocalCopy, PersonId, refuse, RequestId, Revision, roles, StoredEdit, type ArtifactType, type RawEdit, type SessionHost, type Waiting } from '@office/core'
+import {
+  ArtifactId,
+  atLeast,
+  clash,
+  frozen,
+  isRefusal,
+  LocalCopy,
+  PersonId,
+  refuse,
+  RequestId,
+  Revision,
+  roles,
+  StoredEdit,
+  type ArtifactType,
+  type RawEdit,
+  type SessionHost,
+  type Waiting,
+} from '@office/core'
 import { bytesOfText, strictUtf8, textOfBytes } from '@office/ooxml'
 import { z } from 'zod'
 import type { Board, BoardReader } from '../model/frame.ts'
 import { readBoard, saveBoard } from './snapshot.ts'
 
 const access = z.strictObject({ artifact: ArtifactId, subject: PersonId, role: z.enum(roles) })
-export type BoardAccess = () => { readonly artifact: string; readonly subject: string; readonly role: string } | undefined
+export type BoardAccess = () =>
+  { readonly artifact: string; readonly subject: string; readonly role: string } | undefined
 const limit = 256
-const commands = z.array(z.object({ edit: z.string() }).catchall(z.json())).min(1).max(1000)
-const request = z.strictObject({ changeId: RequestId, base: Revision, commands, edits: z.array(StoredEdit).min(1).max(1000) })
+const commands = z
+  .array(z.object({ edit: z.string() }).catchall(z.json()))
+  .min(1)
+  .max(1000)
+const request = z.strictObject({
+  changeId: RequestId,
+  base: Revision,
+  commands,
+  edits: z.array(StoredEdit).min(1).max(1000),
+})
 const checkpoint = z.strictObject({
-  version: z.literal(1), artifact: ArtifactId, subject: PersonId, revision: Revision,
-  snapshot: z.string(), waiting: z.array(request).max(limit),
+  version: z.literal(1),
+  artifact: ArtifactId,
+  subject: PersonId,
+  revision: Revision,
+  snapshot: z.string(),
+  waiting: z.array(request).max(limit),
 })
 const denied = () => refuse('not_allowed', 'Use the current board editor account')
 const invalid = () => refuse('invalid', 'Supply an intact private board checkpoint')
@@ -47,7 +77,12 @@ function editor(host: SessionHost, grant: BoardAccess) {
   return current.data
 }
 
-function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof checkpoint>, host: SessionHost, grant: BoardAccess) {
+function recover<Edit extends RawEdit>(
+  type: Engine,
+  data: z.output<typeof checkpoint>,
+  host: SessionHost,
+  grant: BoardAccess,
+) {
   const { artifact, subject } = data
   function allowed() {
     const current = editor(host, grant)
@@ -56,14 +91,25 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
   if (!allowed()) return denied()
   let snapshot = data.snapshot
   const bytes = bytesOfText(snapshot)
-  if (isRefusal(readBoard(bytes))) return invalid()
+  const reader = readBoard(bytes)
+  if (isRefusal(reader)) return invalid()
+  if (reader.template !== undefined) return denied()
   const copy = new LocalCopy(type, bytes, data.revision)
-  const requests = new Map<string, { readonly base: number; readonly commands: z.output<typeof commands>; readonly signature: string }>()
+  const requests = new Map<
+    string,
+    { readonly base: number; readonly commands: z.output<typeof commands>; readonly signature: string }
+  >()
   for (const entry of data.waiting) {
     const { changeId, base, edits } = entry
     const key = signature(type, entry.commands)
-    if (key === undefined || requests.has(changeId) || base > data.revision || edits.length !== entry.commands.length ||
-      edits.some((step, index) => step.edit !== entry.commands[index]?.edit)) return invalid()
+    if (
+      key === undefined ||
+      requests.has(changeId) ||
+      base > data.revision ||
+      edits.length !== entry.commands.length ||
+      edits.some((step, index) => step.edit !== entry.commands[index]?.edit)
+    )
+      return invalid()
     const attempt = copy.again(edits, changeId, '')
     if ('refusal' in attempt) return invalid()
     requests.set(changeId, { base, commands: entry.commands, signature: key })
@@ -77,11 +123,11 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
     return frozen({ changeId: item.changeId, base: details(item).base, edits: item.recorded.edits })
   }
   return Object.freeze({
-    read: () => allowed() ? readBoard(saveBoard(copy.reader)) : denied(),
-    pending: () => allowed() ? copy.waiting.map(receipt) : denied(),
+    read: () => (allowed() ? readBoard(saveBoard(copy.reader)) : denied()),
+    pending: () => (allowed() ? copy.waiting.map(receipt) : denied()),
     checkpoint() {
       if (!allowed()) return denied()
-      const waiting = copy.waiting.map(item => ({ ...receipt(item), commands: details(item).commands }))
+      const waiting = copy.waiting.map((item) => ({ ...receipt(item), commands: details(item).commands }))
       return bytesOfText(JSON.stringify({ version: 1, artifact, subject, revision: copy.revision, snapshot, waiting }))
     },
     edit(changeId: string, edits: readonly Edit[]) {
@@ -92,7 +138,7 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
       if (!RequestId.safeParse(changeId).success || !batch.success) return invalid()
       const key = signature(type, batch.data)
       if (key === undefined) return refuse('invalid', 'Use valid board commands')
-      const previous = copy.waiting.find(item => item.changeId === changeId)
+      const previous = copy.waiting.find((item) => item.changeId === changeId)
       if (previous !== undefined) return details(previous).signature === key ? receipt(previous) : stale()
       if (requests.size >= limit) return refuse('too_large', 'Reconnect before queuing more board changes')
       const attempt = copy.edit(batch.data, context, changeId, '')
@@ -102,7 +148,11 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
       for (const item of copy.waiting) {
         if (item === attempt) break
         const earlier = details(item).base
-        if (earlier < base && attempt.recorded.touched.some(a => item.recorded.touched.some(b => clash(a, b, overlap)))) base = earlier
+        if (
+          earlier < base &&
+          attempt.recorded.touched.some((a) => item.recorded.touched.some((b) => clash(a, b, overlap)))
+        )
+          base = earlier
       }
       requests.set(changeId, { base, commands: batch.data, signature: key })
       return receipt(attempt)
@@ -110,9 +160,17 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
     reload(server: Uint8Array, revision: number, saved: readonly string[]) {
       if (!allowed()) return denied()
       const acknowledged = z.array(RequestId).safeParse(saved)
-      if (!Revision.safeParse(revision).success || !acknowledged.success || new Set(saved).size !== saved.length || isRefusal(readBoard(server))) return invalid()
+      if (!Revision.safeParse(revision).success || !acknowledged.success || new Set(saved).size !== saved.length)
+        return invalid()
+      const reader = readBoard(server)
+      if (isRefusal(reader)) return invalid()
+      if (reader.template !== undefined) return denied()
       const next = textOfBytes(server)
-      if (revision < copy.revision || (revision === copy.revision && (next !== snapshot || saved.some(id => requests.has(id))))) return stale()
+      if (
+        revision < copy.revision ||
+        (revision === copy.revision && (next !== snapshot || saved.some((id) => requests.has(id))))
+      )
+        return stale()
       const lost = copy.reload(server, revision, new Set(saved))
       snapshot = next
       for (const id of saved) requests.delete(id)
@@ -122,13 +180,24 @@ function recover<Edit extends RawEdit>(type: Engine, data: z.output<typeof check
   })
 }
 
-export function offline<Edit extends RawEdit>(type: Engine, bytes: Uint8Array, revision: number, host: SessionHost, grant: BoardAccess) {
+export function offline<Edit extends RawEdit>(
+  type: Engine,
+  bytes: Uint8Array,
+  revision: number,
+  host: SessionHost,
+  grant: BoardAccess,
+) {
   const current = editor(host, grant)
   if (isRefusal(current)) return current
   const parsed = Revision.safeParse(revision)
   const snapshot = strictUtf8(bytes)
   if (!parsed.success || snapshot === undefined) return invalid()
-  return recover<Edit>(type, { version: 1, artifact: current.artifact, subject: current.subject, revision: parsed.data, snapshot, waiting: [] }, host, grant)
+  return recover<Edit>(
+    type,
+    { version: 1, artifact: current.artifact, subject: current.subject, revision: parsed.data, snapshot, waiting: [] },
+    host,
+    grant,
+  )
 }
 export function resume<Edit extends RawEdit>(type: Engine, bytes: Uint8Array, host: SessionHost, grant: BoardAccess) {
   if (isRefusal(editor(host, grant))) return denied()

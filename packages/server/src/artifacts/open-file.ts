@@ -96,7 +96,7 @@ export interface OpenFile {
   readonly changed: (recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
-  readonly copy: (of: CopyOf) => Uint8Array
+  readonly copy: (of: CopyOf) => Uint8Array | Refusal
   readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (role: Role) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string, editingAs?: PersonId) => Uint8Array

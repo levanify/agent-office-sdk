@@ -1,5 +1,6 @@
 import {
   basicFrameEngine,
+  copyBoard,
   presentationFrameEngine,
   frameEngineFor,
   frameInWorld,
@@ -12,7 +13,7 @@ import {
 } from '@office/board'
 import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { powerPoint } from './board-powerpoint.ts'
-import { printOfContent } from '../store/together/transaction.ts'
+import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
@@ -48,6 +49,7 @@ const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
 function frameSnapshot(state: BoardReader, title = state.title) {
   return presentationFrameEngine.save({
     title,
+    template: state.template,
     frames: state.frames,
     edges: state.edges,
     children: state.children,
@@ -115,9 +117,14 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
     return {
       ...more,
       notes: [
-        (layout
-          ? 'Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. '
-          : '') + viewportNote(),
+        (board.template === undefined
+          ? 'Publish a private template with create, type board, from this file ID and boardTemplate containing tags. '
+          : 'Read-only template. Use create with type board and from this file ID to make an editable copy. ') +
+          (layout
+            ? 'Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. '
+            : '') +
+          viewportNote(),
+        ...(board.template === undefined ? [] : ['board.template:' + JSON.stringify(board.template)]),
       ],
       outline: page.map(({ id, place, text, frame: { parent } }) => ({
         id,
@@ -173,14 +180,26 @@ export function boardFrames({
       const current = frameInWorld(board, root(place))
       return current === undefined ? undefined : mark(objectOf(current))
     },
-    searchEntries: (board) =>
-      Array.from(board.frames.values(), ({ id, label }) => ({
+    searchEntries: (board) => [
+      ...(board.template === undefined
+        ? []
+        : [
+            {
+              place: 'board.template',
+              shownAt: board.frames.keys().next().value ?? 'board.template',
+              title: '',
+              text: ['Board template', ...board.template.tags].join(' '),
+              role: 'viewer' as const,
+            },
+          ]),
+      ...Array.from(board.frames.values(), ({ id, label }) => ({
         place: id,
         shownAt: id,
         title: '',
         text: label,
-        role: 'viewer',
+        role: 'viewer' as const,
       })),
+    ],
     changed: (board, recorded, { most }) => {
       const ids = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [root(t.writes)] : [])))
       const written = [...ids].flatMap((id) => objects(board, id))
@@ -195,7 +214,8 @@ export function boardFrames({
       }
     },
     snapshotFor: (board, _role, _cut, title) => frameSnapshot(board, title),
-    copy: (board, of) => frameSnapshot(board, of.title),
+    copy: (board, of) =>
+      copyBoard(presentationFrameEngine.save(board), of.title ?? board.title, () => freshId('b'), of.boardTemplate),
     guarded: () => [],
     withoutNumbers: () => [],
     changeFor: (recorded, role) => (atLeast(role, 'editor') ? recorded : 'open it again'),

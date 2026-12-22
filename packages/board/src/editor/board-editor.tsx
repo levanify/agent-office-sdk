@@ -22,9 +22,11 @@ interface Drag extends Position {
 }
 interface Editor {
   readonly host: Host
+  readonly template?: (tags: readonly string[] | undefined) => ReactNode
   readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
 }
 interface Canvas extends Editor {
+  readonly tags: readonly string[] | undefined
   readonly view: FileView<BoardReader>
   readonly frames: readonly WorldFrame[]
   readonly byId: ReadonlyMap<string, WorldFrame>
@@ -40,8 +42,12 @@ function paintBoxes(frames: ReturnType<typeof scene>) {
   )
 }
 
-export function BoardEditor({ host, download }: Editor): ReactNode {
-  const { view, frames } = useRead(host, (view) => ({ view, frames: scene(view.reader) }))
+export function BoardEditor({ host, download, template }: Editor): ReactNode {
+  const { view, frames, tags } = useRead(host, (view) => ({
+    view,
+    frames: scene(view.reader),
+    tags: view.reader.template?.tags,
+  }))
   const byId = new Map<string, WorldFrame>(),
     blocked = new Set<string>()
   for (const frame of frames) {
@@ -55,6 +61,8 @@ export function BoardEditor({ host, download }: Editor): ReactNode {
     <FrameCanvas
       key={view.goTo?.turn ?? 0}
       host={host}
+      tags={tags}
+      {...(template === undefined ? {} : { template })}
       {...(download === undefined ? {} : { download })}
       view={view}
       frames={frames}
@@ -69,7 +77,7 @@ function middle(frame: WorldFrame | undefined) {
   return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
 }
 
-function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Canvas): ReactNode {
+function FrameCanvas({ host, view, frames, byId, blocked, index, download, template, tags }: Canvas): ReactNode {
   const destination = view.goTo?.place.split('/')[0]
   const initial = byId.get(destination ?? '') ?? frames[0]
   const [selected, setSelected] = useState(() => initial?.id),
@@ -93,7 +101,8 @@ function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Can
   if (isRefusal(current)) return <p role="alert">{current.message}</p>
   const { zoom, center } = current.camera,
     active = byId.get(selected ?? '')
-  const can: Controls['can'] = (edit) => !presenting && atLeast(view.role, 'editor') && host.canDo?.(edit) === true
+  const can: Controls['can'] = (edit) =>
+    tags === undefined && !presenting && atLeast(view.role, 'editor') && host.canDo?.(edit) === true
   const send: Controls['send'] = (edits, message, since) => {
     if (!edits.every(({ edit }) => can(edit))) return false
     if (since !== undefined && since !== host.view().revision) {
@@ -215,6 +224,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Can
               active?.id,
               view.revision,
             )}
+        {presenting ? null : template?.(tags)}
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
         {presenting || frames.some((frame) => frame.hidden) ? (
           <Press
@@ -295,13 +305,6 @@ function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Can
       >
         {frames.length === 0 ? (
           <p className="ao-board-empty">
-            {presenting
-              ? null
-              : download?.(
-                  frames.filter((frame) => frame.parent === null && !frame.hidden),
-                  active?.id,
-                  view.revision,
-                )}
             {can('addFrame') ? 'Add a frame to start your board.' : 'This board has no frames.'}
           </p>
         ) : null}

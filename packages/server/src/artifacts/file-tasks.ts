@@ -16,7 +16,17 @@ import type { Fault } from '@office/ooxml'
 import type { BoundEditor } from './bound-editor.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
-import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
+import type {
+  CitedFile,
+  Copy,
+  CopyOf,
+  Difference,
+  PlacedLink,
+  ReadAsk,
+  ReadPart,
+  SearchEntry,
+  Written,
+} from './served-type.ts'
 export interface Paper {
   readonly name: string
   readonly title: string
@@ -43,6 +53,7 @@ export type Beginning =
   | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
   | {
       readonly kind: 'copy'
+      readonly boardTemplate?: CopyOf['boardTemplate']
       readonly of: Paper
       readonly role: Role
       readonly from: ArtifactId

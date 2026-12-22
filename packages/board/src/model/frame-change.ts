@@ -127,6 +127,7 @@ export function locate(
 
 const stale = () => refuse('changed_since', 'Read the current frame before changing it')
 export function checkFrame(state: BoardReader, edit: Change) {
+  if (state.template !== undefined) return refuse('locked', 'Make an editable copy of this template first')
   if (edit.kind === 'arrange') return checkArrangement(state, edit)
   if (edit.kind === 'divider') return checkLane(state, edit)
   if (edit.kind === 'create') {
