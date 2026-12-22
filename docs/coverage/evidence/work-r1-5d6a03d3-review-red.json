@@ -1,0 +1,11 @@
+{
+  "id": "WORK-R1",
+  "kind": "red",
+  "build": "5d6a03d388b3aec07fdc3bbaf7762fce62a40483",
+  "run": "Bun 1.5.0 isolated contact-review.test.ts",
+  "fixture": "packages/checks/src/server/contact-review.test.ts",
+  "expected": "- {\n-   \"notCurrent\": [],\n-   \"revision\": 0,\n-   \"status\": \"ready\",\n+ Refused {\n+   \"message\": \"format: Invalid option: expected one of \"office\"|\"pdf\"|\"png\"|\"jpeg\"|\"csv\"|\"original\"\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"notCurrent\": [],\n-   \"revision\": 0,\n-   \"status\": \"ready\",\n+ Refused {\n+   \"message\": \"format: Invalid option: expected one of \"office\"|\"pdf\"|\"png\"|\"jpeg\"|\"csv\"|\"original\"\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 4\n+ Received  + 5",
+  "file": "packages/checks/src/server/contact-review.test.ts",
+  "title": "F11 keeps contact exports outside stale spreadsheet reviews [cap:WORK-R1] [cap:RT-01]"
+}

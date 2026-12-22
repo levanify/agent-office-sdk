@@ -35,6 +35,12 @@ export function publishedAction(
   const action = actions[name],
     kinds = artifactKinds.filter((kind) => installed.has(kind))
   const choices = [...kinds, 'folder']
+  if (name === 'download') {
+    const { input, does } = actions.download
+    return installed.has('records')
+      ? { does: does + ' or a .records contact base', input: inputOf(input) }
+      : { does, input: inputOf(input.extend({ format: input.shape.format.exclude(['records']) })) }
+  }
   if (name === 'create')
     return {
       does: 'Make a ' + choices.join(' or '),

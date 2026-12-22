@@ -119,7 +119,7 @@ function address(base: BaseReader, place: string) {
   return tableAt(base, place) !== undefined || base.anchorFor(place) !== undefined ? placeFrom(place) : undefined
 }
 export function contactTables(): Served<'records'> {
-  return serve({
+  const provider = serve({
     name: 'records',
     core: contactEngine,
     common: contactEngine.edits.map((edit) => edit.name),
@@ -155,4 +155,15 @@ export function contactTables(): Served<'records'> {
     withoutNumbers: () => [],
     changeFor: (recorded, role) => (atLeast(role, 'editor') ? recorded : 'open it again'),
   })
+  return {
+    ...provider,
+    readOffice: (bytes, name) => {
+      if (!name.toLowerCase().endsWith('.records')) return refuse('invalid', 'Use a .records contact base')
+      try {
+        return { snapshot: contactSnapshot(contactEngine.open(bytes)), notes: [] }
+      } catch {
+        return refuse('invalid', 'Supply a valid version 1 base with only flat email, phone, URL or text fields')
+      }
+    },
+  }
 }
