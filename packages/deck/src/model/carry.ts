@@ -87,7 +87,7 @@ export function carryParts(
   const carry = (path: string): void => {
     const part = source.part(path)
     if (part === undefined || renamed.has(path) || stays.test(part.type)) return
-    if (shared.test(part.type)) {
+    if (shared.test(part.type) || part.type === 'model/gltf-binary') {
       if (same || part.content.kind !== 'bytes') return
       const media = placeMedia(target, part.content.bytes, part.type, path.slice(path.lastIndexOf('.') + 1))
       renamed.set(path, media.path)

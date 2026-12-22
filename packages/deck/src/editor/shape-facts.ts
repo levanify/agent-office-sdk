@@ -1,3 +1,4 @@
+import { modelView } from '../model/model-view.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
 import type { DiagramTree } from '../model/diagram-tree.ts'
 import { skippedSlide } from '../model/slide-visibility.ts'
@@ -25,6 +26,7 @@ import { bodyText } from '../model/text-body.ts'
 export type Dash = 'solid' | 'dotted' | 'dashed' | 'dashDot' | 'longDash'
 export type ArrowEnd = 'none' | 'arrow' | 'open' | 'circle' | 'diamond' | 'stealth'
 export interface ShapeFacts {
+  readonly model3d: ReturnType<typeof modelView>
   readonly diagram: DiagramTree | undefined
   readonly gradient: { readonly angle: number; readonly stops: readonly GradientStop[] } | undefined
   readonly fill: string | undefined
@@ -93,6 +95,7 @@ export function shapeFacts(deck: DeckReader, entry: SlideEntry, id: string): Sha
     settings = child(table, 'a:tblPr'),
     style = table === undefined ? undefined : usedStyle(table)
   return {
+    model3d: shape.kind === 'kept' ? modelView(deck, shape) : undefined,
     diagram: shape.kind === 'kept' ? diagramParts(deck, entry, shape.shown)?.tree : undefined,
     gradient:
       fill.kind === 'gradient' && editableGradient(lookOf(shape.shown)) !== undefined

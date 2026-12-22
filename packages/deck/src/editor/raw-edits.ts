@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
+import type { ModelViewEdit } from '../model/model-view-input.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -70,6 +71,7 @@ export const addShape = (
   more: Readonly<Record<string, unknown>> = {},
 ): RawEdit => ({ edit: 'addShape', slide, kind, position: rounded({ ...position }), ...more })
 
+export const setModelView = (input: ModelViewEdit): Say<'setModelView'> => ({ edit: 'setModelView', ...input })
 export const addPicture = (
   at: string,
   upload: string,

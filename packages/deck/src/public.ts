@@ -1,3 +1,4 @@
+import { setModelView } from './edits/shapes/set-model-view.ts'
 import { addMekko } from './edits/shapes/add-mekko.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
@@ -83,6 +84,7 @@ const registered = [
   replacePicture,
   addShape,
   setDiagram,
+  setModelView,
   setShapePath,
   addMekko,
   arrangeShapes,
