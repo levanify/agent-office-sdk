@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
@@ -239,6 +240,7 @@ const tableField = giving({
     .optional(),
 })
 const contactRecord = giving({
+  detail: shownDetail.optional(),
   groups: z.array(subtotal).readonly().optional(),
   frozen: z.int().nonnegative().optional(),
   table: id,

@@ -6,12 +6,14 @@ import {
   type RecordGroup,
   type DurationUnit,
   type RecordGrid,
+  type RecordDetail,
   type RecordFilter,
   type RecordOrder,
 } from '@office/core'
 import { Press, tabPreference, rememberInTab } from '@office/draw/editor'
 import { z } from 'zod'
 import { GroupRecords, ElapsedUnits } from './group-records.tsx'
+import { DetailLayout } from './detail-layout.tsx'
 import { FilterRecords } from './filter-records.tsx'
 import type { Definition, TableReader } from '../model/records.ts'
 
@@ -39,7 +41,8 @@ function load(scope: string | undefined, defaults: Layout): Saved {
     !isRefusal(saved) &&
     saved.active < saved.views.length &&
     saved.views.every(
-      ({ columns, frozen, order }) =>
+      ({ columns, frozen, order, detail }) =>
+        detail?.sections.every((s) => s.fields.every((id) => defaults.columns.includes(id))) !== false &&
         frozen <= columns.length &&
         columns.every((field) => defaults.columns.includes(field)) &&
         new Set(columns).size === columns.length &&
@@ -74,7 +77,7 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
         ? true
         : rememberInTab(scope, {
             active: next.active,
-            views: next.views.map(({ columns, frozen, order }) => ({ columns, frozen, order })),
+            views: next.views.map(({ columns, frozen, order, detail }) => ({ columns, frozen, order, detail })),
           })
     warn(isRefusal(result) ? result.message : undefined)
   }
@@ -110,6 +113,7 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
   const remove = () => save({ active: Math.max(0, active - 1), views: views.filter((_, i) => i !== active) })
   return {
     layout,
+    detail: (detail: RecordDetail | undefined) => apply({ ...layout, detail }),
     group: (group: RecordGroup | undefined) => apply({ ...layout, group }),
     unit: (unit: DurationUnit) => apply({ ...layout, unit }),
     filter: (filter: RecordFilter | undefined) => apply({ ...layout, filter }),
@@ -134,7 +138,7 @@ export function Columns({
   readonly busy: boolean
 }): ReactNode {
   const fields = table.definition.fields
-  const [panel, open] = useState<'columns' | 'filters' | 'groups'>()
+  const [panel, open] = useState<'columns' | 'filters' | 'groups' | 'detail'>()
   const shown = panel === 'columns'
   const show = (columns: boolean) => open(columns ? 'columns' : undefined)
   const {
@@ -163,6 +167,7 @@ export function Columns({
           ))}
         </select>
         <Press says="Columns" off={busy} onPress={() => show(!shown)} />
+        <Press says="Details" off={busy} onPress={() => open(panel === 'detail' ? undefined : 'detail')} />
         <Press says="Filter" off={busy} onPress={() => open(panel === 'filters' ? undefined : 'filters')} />
         <Press says="Group" off={busy} onPress={() => open(panel === 'groups' ? undefined : 'groups')} />
         {settings.layout.group === undefined ? null : (
@@ -192,6 +197,18 @@ export function Columns({
         )}
         {error === undefined ? null : <span role="alert">{error}</span>}
       </div>
+      {panel === 'detail' && !busy ? (
+        <DetailLayout
+          key={active}
+          fields={fields}
+          initialLayout={settings.layout}
+          cancel={() => open(undefined)}
+          apply={(detail) => {
+            settings.detail(detail)
+            open(undefined)
+          }}
+        />
+      ) : null}
       {panel === 'groups' && !busy ? (
         <GroupRecords
           key={active}

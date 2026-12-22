@@ -1,3 +1,4 @@
+export { recordDetail, type RecordDetail } from './define/record-detail.ts'
 export {
   recordFilter,
   type RecordFilter,
