@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { taking } from './action.ts'
+import { recordGroup } from './record-group.ts'
 import { id } from './fields.ts'
 export const recordOrder = z
   .array(taking({ field: id, direction: z.enum(['asc', 'desc']) }))
@@ -25,6 +26,12 @@ export const recordFilter = taking({
 })
 export type RecordFilter = Readonly<z.infer<typeof recordFilter>>
 export const recordReads = Object.freeze({
+  recordGroup: recordGroup
+    .optional()
+    .describe(
+      'Private records object read at a table ID. Group by visible dimensions in order. Supply a visible duration field for complete group sums in seconds and an optional unit for display.',
+    ),
+
   recordFilter: recordFilter
     .optional()
     .describe(

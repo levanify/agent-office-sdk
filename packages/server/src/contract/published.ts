@@ -57,7 +57,9 @@ export function publishedAction(
     return {
       does: action.does,
       input: inputOf(
-        installed.has('records') ? input : input.omit({ recordOrder: true, recordGrid: true, recordFilter: true }),
+        installed.has('records')
+          ? input
+          : input.omit({ recordOrder: true, recordGrid: true, recordFilter: true, recordGroup: true }),
       ),
     }
   }

@@ -3,6 +3,7 @@ import type {
   RecordOrder,
   RecordGrid,
   RecordFilter,
+  RecordGroup,
   FilterView,
   DuplicateKeys,
   SplitFields,
@@ -39,6 +40,7 @@ export interface ReadAsk {
   readonly after: string | undefined
   readonly limit: number
   readonly role: Role
+  readonly recordGroup?: RecordGroup | undefined
   readonly recordFilter?: RecordFilter | undefined
   readonly recordGrid?: RecordGrid | undefined
   readonly recordOrder?: RecordOrder | undefined

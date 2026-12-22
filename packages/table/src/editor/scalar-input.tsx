@@ -37,6 +37,16 @@ export function ScalarInput({
   readonly change: (value: string | null) => void
 }): ReactNode {
   const props = { 'aria-label': field.label, className: 'ao-input', disabled }
+  if (field.kind === 'duration')
+    return (
+      <input
+        {...props}
+        type="text"
+        placeholder="H:MM:SS"
+        value={value ?? ''}
+        onChange={(e) => change(e.currentTarget.value === '' ? null : e.currentTarget.value)}
+      />
+    )
   if (field.kind === 'choice') {
     const selected = value?.split(',') ?? []
     return (
