@@ -7,6 +7,7 @@ import { xlsErrors, xlsFunctions, xlsOperators } from './xls-formulas.data.ts'
 import { Biff } from './xls-records.ts'
 
 interface Tables {
+  readonly shared: boolean
   readonly sheets: readonly (string | undefined)[]
   readonly names: readonly (string | undefined)[]
   readonly lost: (reason: string) => undefined
@@ -81,6 +82,18 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
       at += 4
       if (name === undefined) return unsupported()
       stack.push(name)
+    } else if (tables.shared && (token === 44 || token === 45)) {
+      const relative = (r: number, c: number) => {
+        const row = (c & 0x8000) !== 0 ? ((where.row ?? 1) - 1 + r) & 65535 : r
+        const column = (c & 0x4000) !== 0 ? (((where.column ?? 1) - 1 + c) & 255) | (c & 0xc000) : c
+        return address(row, column)
+      }
+      const first = word()
+      if (token === 44) stack.push(relative(first, word()))
+      else {
+        const last = word()
+        stack.push(relative(first, word()) + ':' + relative(last, word()))
+      }
     } else if (token === 36 || token === 37 || token === 58 || token === 59) {
       const sheet = token >= 58 ? tables.sheets[word()] : ''
       if (sheet === undefined) return unsupported()
