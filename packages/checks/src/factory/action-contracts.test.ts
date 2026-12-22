@@ -46,10 +46,26 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const shared = evolve(registered, selections, [], await original(ourRepository, 'designs-wording-revisions.json'))
   for (const purpose of ['document.collapse', 'pdf.navigate', 'presentation', 'spreadsheet selection'])
     expect(shared[0]?.purpose).toContain(purpose)
+  const dialect = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'brainstorm-action-revisions.json')))
+  const live = dialect.filter((row) => row.id === 'ACTION-SESSION')
+  expect(live.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
+  const privateBoards = evolve(shared, live, [], await original(ourRepository, 'brainstorm-wording-revisions.json'))
+  for (const purpose of [
+    'document.collapse',
+    'pdf.navigate',
+    'presentation',
+    'spreadsheet selection',
+    'board.brainstorm',
+  ])
+    expect(privateBoards[0]?.purpose).toContain(purpose)
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      shared,
+      privateBoards,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
@@ -102,7 +118,15 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'viewer request under schema d0560949a027cf31f7cea51f322fb1c30f4c6fa8b9b9eb9607a4d3bc2b576116',
   )
   expect(legacy?.outputs).toEqual(extended?.outputs)
-  expect(current).toEqual(legacy)
+  if (!legacy) throw Error('Missing XLS request')
+  const settings = dialect.filter((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(settings.map((row) => row.field)).toEqual(['inputs'])
+  const tableText = evolve([legacy], settings)
+  expect(tableText[0]?.inputs).toBe(
+    'viewer request under schema 356dcf75c3f1d2f9306a3385861fcbe922dd9bf3a531d18b30110303f5aa3ba3',
+  )
+  expect(tableText[0]?.purpose).toBe(legacy.purpose)
+  expect(current).toEqual(tableText[0])
   expect(current?.outputs).toEqual(extended?.outputs)
 })
 
