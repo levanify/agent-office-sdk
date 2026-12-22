@@ -1,0 +1,11 @@
+# Editing imported PDF text
+
+## PD-11, PD-12 and PD-12-EXT
+
+A reader can use `fetch` with `what` set to `object` and `place` set to `pdf.runs 1` to inspect editable imported text on page one. Report the stable source stream ID, visible page, original font, size and text in source order. A printable run must be entirely visible in its crop, uniquely referenced, supported by the existing font and mapping checks, and free of managed text or optional layers. Exclude compound, shared, clipped and ambiguous text. Keep the page-count snapshot unchanged. Do not expose hidden glyphs in previews, errors, summaries or marks.
+
+An editor uses `editText` with the revision, run ID, start, end and replacement. Count from zero and exclude the end. Preserve the existing character count, mapped glyphs, total advance, stream structure and neighboring content. Refuse incompatible text, unknown runs, wrong revisions and unsupported rewrites. Replace the original stream in the saved copy so a search no longer finds the old content. Keep the original upload unchanged and both undo and redo available.
+
+For a reviewed replacement, construct a typed `pdfReplace` request for eligible imported text with a query, replacement and policy of `next` or `all`. Support exact case and an optional starting run and offset for next. Preserve the existing discovery and geometry budgets. Return stable, ordered hits with the original glyph quadrilaterals, offsets, page, text, font, size and advance. Partial or overlapping lists must not be applicable. Submit the complete preview as `replaceText` with its revision and imported scope. Recompute the preview before writing. Refuse altered or stale plans, incompatible or hidden matches and invalid positions before any write. Apply all reviewed hits as one undo step.
+
+Exercise the installed SDK, HTTP and MCP on the same synthetic input and verify discovery, refusals, tenant and role checks, concurrent edits, exact retries, mixed rollback, restart, download and reversal. In a live browser search and preview both next and all, edit a selected range, and check a viewer sees the resulting pages without receiving editor controls. Keep native reader, performance and release decisions separate.
