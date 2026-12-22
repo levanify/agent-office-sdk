@@ -1,3 +1,4 @@
+import type { Fill } from '../model/form-field.ts'
 import type { PdfLink, SetPdfLink } from '../model/link-regions.ts'
 import type { InsertPage } from '../model/page-insertion.ts'
 import type { Refusal } from '@office/core'
@@ -18,6 +19,7 @@ import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/pa
 import type { Watermark } from '../model/watermark.ts'
 import type { Bates } from '../model/bates.ts'
 export interface PdfDraft {
+  readonly fill: (input: Fill) => number | Refusal
   readonly bates: (input: Bates) => number | Refusal
   readonly watermark: (input: Watermark) => number | Refusal
   readonly pageFurniture: (input: PageFurniture) => number | Refusal
@@ -61,7 +63,15 @@ export interface PdfDraft {
 }
 export interface Edition extends Omit<
   PdfDraft,
-  'historyStep' | 'bates' | 'watermark' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
+  | 'historyStep'
+  | 'fill'
+  | 'bates'
+  | 'watermark'
+  | 'pageFurniture'
+  | 'pageBoxes'
+  | 'rotatePages'
+  | 'movePages'
+  | 'deletePages'
 > {
   readonly running?: boolean
   readonly advance: (value: number) => void

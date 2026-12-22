@@ -76,6 +76,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  fill,
   bates,
   rotatePages,
   deletePages,
@@ -119,9 +120,10 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(pictures)) return pictures
   const annotations = readMarkup(pages, file)
   if (isRefusal(annotations)) return annotations
-  const source = { ...pictures, marks: annotations.entries, glyphs: glyphReader(pages, file) }
   const regions = pageLinks(annotations.links, file)
   if (isRefusal(regions)) return regions
+  const glyphs = glyphReader(pages, file)
+  const source = { ...pictures, marks: annotations.entries, glyphs, fields: regions.fields }
   const areas = visibleRegions(regions, source.targets)
   const links = directLinks(areas)
   const data = readOutline(file, pages)
@@ -138,6 +140,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     pageIndex: (include) =>
       isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
     ...inspect,
+    fields: () => regions.fields,
     markup: () => visibleMarks(source.marks, source.targets),
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),

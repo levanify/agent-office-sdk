@@ -1,3 +1,4 @@
+import { pagesMark, readFields, formDifferences, formSummary, formHints } from './pdf-forms.ts'
 import { pages } from './pdf-rendition.ts'
 import { readMarkup, markupHints, markupDifferences, markupSummary } from './pdf-markup.ts'
 import { readImages, imageSummary, imageDifferences, imageHints } from './pdf-images.ts'
@@ -36,6 +37,8 @@ function placeOf({ reader, managed }: PdfSource, place: string) {
     const index = managed?.targets.findIndex((id) => id === place) ?? -1
     return index < 0 ? undefined : address(index + 1)
   }
+  if (place === 'pdf.fields' || (place.startsWith('f_') && reader.fields().some((f) => f.fieldId === place)))
+    return placeFrom('pdf.fields')
   if (place === 'pdfPages' || place === 'pdf.pages') return placeFrom('pdf.pages')
   if (
     place === 'pdf.layers' ||
@@ -61,7 +64,7 @@ function mark({ reader }: PdfSource, place: Place) {
   if (String(place).startsWith('r_')) return runMark(reader, String(place))
   if (String(place).startsWith('p_'))
     return printOfContent(reader.textBoxes().find((item) => String(item.id) === String(place)) ?? null)
-  if (String(place) === 'pdfPages') return printOfContent(reader.pageIndex({ media: true }))
+  if (String(place) === 'pdfPages') return pagesMark(reader)
   if (String(place) === 'pdfLayerConfiguration') return printOfContent(reader.layers())
   if (String(place).startsWith('g_')) {
     const layer = reader.layers().find((item) => item.id === String(place))
@@ -172,6 +175,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.place?.startsWith('pdf.images ')) return readImages(source, ask, ask.place)
   if (ask.place?.startsWith('pdf.text ')) return readStory(source, ask, ask.place)
   if (ask.place === 'pdf.pages') return readPageIndex(source.reader, ask)
+  if (ask.place === 'pdf.fields') return readFields(source.reader, ask)
   if (ask.place === 'pdf.layers') return readLayers(source.reader, ask)
   if (ask.place === 'pdf.destinations') return readNames(source.reader, ask)
   if (ask.place?.startsWith('pdf.links ')) return readLinks(source.reader, ask, ask.place)
@@ -218,6 +222,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
           JSON.stringify(search),
         runHints,
+        formHints,
         'Use object with place pdf.text 1 to inspect a blank page or an editable story and its line metrics. Editors can use setTextBox for text, setTextStyle for glyph ranges, and setTextBounds for position and fit. Supply the current revision. Use points from the visible top left.',
         'Use object with place pdf.layers for ordered layer IDs and names, independent view and print choices and lock status. Follow next. Editors can use setLayer with id, revision and view, print or order.',
         'Use object with place pdf.destinations for named PDF pages. Editors can setPdfLink with revision, page, region in PDF coordinates, optional existing id, and destination of kind page, named or web. For named links provide a name and optionally the page to define. A web address is only text.',
@@ -299,6 +304,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       const prior = new Set<string>(before.pageOrder?.targets)
       return [
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
+        ...formDifferences(before.reader, after.reader),
         ...arrangementDifferences(before.reader, after.reader),
         ...markupDifferences(before.reader, after.reader),
         ...imageDifferences(before.reader, after.reader),
@@ -324,6 +330,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         wrote: true as const,
       }))
       const changed = [
+        ...formSummary(reader, recorded),
         ...arrangementSummary(recorded, reader.count),
         ...pages,
         ...markupSummary(reader, recorded),
@@ -359,7 +366,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
     snapshotFor: (source) => source.copy(),
     pdfBates: (source) => source.furniture?.bates?.map((item) => item.label) ?? [],
     pdfViewport: ({ reader }, request) => reader.navigate(request),
-    clientSnapshot: (source) => pageManifest(source.reader.count),
+    clientSnapshot: (source) => pageManifest(source.reader.count, source.reader.fields().length > 0),
     copy: (source) => source.copy(),
     guarded: () => [],
     withoutNumbers: () => [],

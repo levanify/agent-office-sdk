@@ -1,7 +1,7 @@
+import { pagesMark } from './pdf-forms.ts'
 import { isRefusal, placeFrom, refuse, type Refusal, type Recorded } from '@office/core'
 import type { IndexedPdfReader } from '@office/pdf'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
-import { printOfContent } from '../store/together/transaction.ts'
 
 export function readPageIndex(reader: IndexedPdfReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what !== 'object') return refuse('invalid', 'Use an object read to inspect PDF pages')
@@ -34,7 +34,7 @@ export function readPageIndex(reader: IndexedPdfReader, ask: ReadAsk): ReadPart 
   }
   return {
     objects,
-    marks: new Map([[placeFrom('pdfPages'), printOfContent(rows)]]),
+    marks: new Map([[placeFrom('pdfPages'), pagesMark(reader)]]),
     ...(end < rows.length ? { next: String(end) } : {}),
   }
 }

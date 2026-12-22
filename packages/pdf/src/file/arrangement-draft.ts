@@ -1,3 +1,5 @@
+import { fill } from '../edits/forms/fill.ts'
+import { Fill } from '../model/form-field.ts'
 import { bates } from '../edits/pages/bates.ts'
 import { Bates } from '../model/bates.ts'
 import { watermark } from '../edits/pages/watermark.ts'
@@ -57,6 +59,8 @@ function prepare(
         { object: command.object, angle: command.angle, origin: command.origin },
         context,
       )
+    case 'fill':
+      return fill.prepare(state, { fieldId: command.fieldId, value: command.value }, context)
     case 'bates':
       return bates.prepare(
         state,
@@ -124,6 +128,7 @@ export function arrangementDraft(
   }
   function change(
     op:
+      | 'fill'
       | 'bates'
       | 'watermark'
       | 'insertPage'
@@ -132,10 +137,11 @@ export function arrangementDraft(
       | 'rotatePages'
       | 'movePages'
       | 'deletePages',
-    request: Bates | Watermark | Arrangement | PageFurniture | InsertPage,
+    request: Fill | Bates | Watermark | Arrangement | PageFurniture | InsertPage,
   ) {
     const schema = {
       insertPage: InsertPage,
+      fill: Fill,
       bates: Bates,
       watermark: Watermark,
       pageFurniture: PageFurniture,
@@ -205,6 +211,7 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    fill: (req) => change('fill', req),
     bates: (req) => change('bates', req),
     watermark: (req) => change('watermark', req),
     pageFurniture: (req) => change('pageFurniture', req),
@@ -233,6 +240,7 @@ export function arrangementDraft(
         !result.data.some(
           (item) =>
             'ids' in item ||
+            item.edit === 'fill' ||
             item.edit === 'bates' ||
             item.edit === 'watermark' ||
             item.edit === 'pageFurniture' ||

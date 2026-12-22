@@ -1,3 +1,4 @@
+import { FormEditor } from './form-editor.tsx'
 import { BatesEditor } from './bates-editor.tsx'
 import { WatermarkEditor } from './watermark-editor.tsx'
 import { RunningEditor } from './running-editor.tsx'
@@ -124,19 +125,25 @@ function Blank({
 }
 
 export function PageControls({ host, place }: { readonly host: Host; readonly place: string }): ReactNode {
-  const { canUndo, canRedo, role, ready, revision } = useRead(host, (v) => ({
+  const { canUndo, canRedo, role, ready, revision, hasFields } = useRead(host, (v) => ({
     role: v.role,
+    hasFields: v.reader.hasFields,
     canUndo: v.canUndo,
     canRedo: v.canRedo,
     ready: v.connected && v.waiting === 0,
     revision: v.revision,
   }))
-  if (role !== 'editor' && role !== 'owner') return null
+  const editor = role === 'editor' || role === 'owner'
+  const fields = hasFields ? (
+    <FormEditor host={host} revision={revision} ready={ready} editable={editor && host.canDo?.('fill') === true} />
+  ) : null
+  if (!editor) return fields
   const arrange = offersArrangement(host)
   const insert = host.canDo?.('insertPage')
   const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
   if (
     !arrange &&
+    !host.canDo?.('fill') &&
     !host.canDo?.('bates') &&
     !host.canDo?.('watermark') &&
     !host.canDo?.('pageFurniture') &&
@@ -159,9 +166,15 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('setTextBounds') &&
     !host.canDo?.('setPdfLink')
   )
-    return files
+    return (
+      <>
+        {fields}
+        {files}
+      </>
+    )
   return (
     <>
+      {fields}
       {files}
       {host.canDo?.('bates') ? (
         <BatesEditor key={'bates/' + revision} host={host} revision={revision} place={place} ready={ready} />

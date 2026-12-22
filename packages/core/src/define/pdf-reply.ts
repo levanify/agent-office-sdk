@@ -1,3 +1,4 @@
+import { pdfField } from './pdf-field.ts'
 import { z } from 'zod'
 import { giving } from './action.ts'
 const imagePosition = giving({
@@ -29,6 +30,7 @@ const importedText = giving({
   size: z.number().positive(),
 })
 export const pdfReply = giving({
+  field: pdfField.optional().describe('One AcroForm field with all visible widgets in original PDF coordinates'),
   markup: giving({
     kind: z.enum(['highlight', 'underline', 'strike']),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),

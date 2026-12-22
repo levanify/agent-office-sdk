@@ -1,3 +1,4 @@
+import type { FillChange, FormField } from './form-field.ts'
 import {
   Amount,
   lastingText,
@@ -64,7 +65,7 @@ export const PagePatch = record({
     .readonly(),
 })
 export type PagePatch = z.output<typeof PagePatch>
-export type Transition = PageChange | PagePatch
+export type Transition = PageChange | PagePatch | FillChange
 import type { VisibleStamp } from './watermark.ts'
 import type { Running } from './page-furniture.ts'
 export interface PageEntry {
@@ -84,6 +85,7 @@ export interface PageEntry {
 }
 export interface ArrangementState {
   readonly arrangement?: {
+    readonly fields: () => readonly FormField[]
     readonly pages: () => readonly PageEntry[] | Refusal
     readonly check: (step: Transition) => Refusal | undefined
     readonly apply: (step: Transition) => PagePatch
