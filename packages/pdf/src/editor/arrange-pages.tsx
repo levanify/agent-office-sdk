@@ -1,3 +1,4 @@
+import { BoxPreview } from './box-preview.tsx'
 import type { FileHost, RawEdit } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
@@ -21,6 +22,7 @@ const index = z.object({
           page: z.int().positive(),
           arrangement: z.object({
             angle: z.int(),
+            media: z.array(z.number()).length(4).optional(),
             crop: z.array(z.number()).length(4),
             unit: z.number(),
             bookmarks: z.array(z.int()),
@@ -61,7 +63,10 @@ function references(page: PageEntry) {
 }
 export function offersArrangement(host: Props['host']) {
   return (
-    host.canDo?.('rotatePages') === true || host.canDo?.('movePages') === true || host.canDo?.('deletePages') === true
+    host.canDo?.('pageBoxes') === true ||
+    host.canDo?.('rotatePages') === true ||
+    host.canDo?.('movePages') === true ||
+    host.canDo?.('deletePages') === true
   )
 }
 
@@ -99,6 +104,7 @@ export function ArrangePages(props: Props): ReactNode {
     }
   }
   const chosen = new Set(ids)
+  const first = pages?.find((page) => chosen.has(page.id))
   const other = pages?.filter((page) => !chosen.has(page.id)) ?? []
   const unsupported = pages?.some((page) => page.fields !== 'none') ?? false
   const disabled = !ready || ids.length === 0 || unsupported
@@ -159,6 +165,9 @@ export function ArrangePages(props: Props): ReactNode {
               </label>
             ))}
           </div>
+          {first?.media !== undefined && host.canDo?.('pageBoxes') ? (
+            <BoxPreview first={first} key={ids.join(',')} ids={ids} disabled={disabled} submit={submit} />
+          ) : null}
           {host.canDo?.('rotatePages') ? (
             <div>
               <label>

@@ -4,6 +4,7 @@ import type { Groups } from './optional-content.ts'
 import { invalid, reference, unsupported, type Resolve, type Value } from './objects.ts'
 
 export interface Sheet extends PageSpace {
+  readonly media: Box
   readonly groups: Groups
   readonly annotations: Value | undefined
   readonly id: string
@@ -86,6 +87,7 @@ export function pageTree(
       top = Math.min(media.top, clip.top)
     if (right <= left || top <= bottom) return invalid()
     pages.push({
+      media,
       groups,
       unit,
       annotations: fields.get('/Annots'),

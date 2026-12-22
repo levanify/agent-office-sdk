@@ -1,3 +1,4 @@
+import { pageBoxes } from './edits/pages/page-boxes.ts'
 import { combine, split, type FileInput } from './file/page-files.ts'
 import { arrange, arrangementOf } from './file/page-changes.ts'
 import { pageIndex } from './file/page-index.ts'
@@ -7,8 +8,8 @@ import { deletePages } from './edits/pages/delete-pages.ts'
 import { movePages } from './edits/pages/move-pages.ts'
 import { restorePages } from './edits/undo/restore-pages.ts'
 import type { ArrangementState, PageEntry, Transition } from './model/page-arrangement.ts'
-export type { RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
-export { rotatePages, deletePages, movePages, restorePages }
+export type { PageBoxes, RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
+export { pageBoxes, rotatePages, deletePages, movePages, restorePages }
 import { setPdfLink } from './edits/links/set-pdf-link.ts'
 import {
   changedRegions,
@@ -19,7 +20,6 @@ import {
 } from './model/link-regions.ts'
 import { LinkId } from './model/links.ts'
 import { writeRegions } from './file/region-objects.ts'
-export { setPdfLink }
 export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
 export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
@@ -29,9 +29,7 @@ import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
 import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import { setBookmarks, firstOutline } from './edits/collaboration/set-bookmarks.ts'
-export { setBookmarks }
 import { linkExample, setLinkTarget } from './edits/collaboration/set-link-target.ts'
-export { setLinkTarget }
 import type { FontFace } from '@office/draw'
 import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
@@ -44,13 +42,12 @@ import { readTextPages } from './file/text-boxes.ts'
 import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
 import { updated, type Layer, type LayerState, type LayerUpdate, type SetLayer } from './model/layers.ts'
 import { setLayer } from './edits/layers/set-layer.ts'
-export { setLayer }
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 import { imageRotation } from './edits/images/image-rotation.ts'
-export { imageRotation, insertPage }
+export { imageRotation, insertPage, setBookmarks, setLinkTarget, setLayer, setPdfLink }
 import { baseObjects, savePdf, writeObjects } from './file/save-pdf.ts'
 import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
@@ -79,6 +76,7 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
     setLinkTarget,
     setPdfLink,
     setLayer,
+    pageBoxes,
     rotatePages,
     movePages,
     deletePages,
@@ -137,6 +135,7 @@ export const pdf = Object.freeze({
     insertPage,
     setPdfLink,
     setLayer,
+    pageBoxes,
     rotatePages,
     movePages,
     deletePages,
@@ -162,7 +161,7 @@ export const pdf = Object.freeze({
 })
 
 export interface IndexedPdfReader extends PdfReader {
-  readonly pageIndex: () => readonly PageEntry[] | Refusal
+  readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
 }
 export interface PdfReader {
   readonly images: () => readonly PlacedImage[]
@@ -199,7 +198,8 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const data = readOutline(file, pages)
   const raw = (role: Role, context: Context) => draft(file, pages, regions, groups, source, role, context, available)
   const reader: IndexedPdfReader = {
-    pageIndex: () => (isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations())),
+    pageIndex: (include) =>
+      isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
