@@ -1,3 +1,4 @@
+import type { Mark } from '../model/watermark.ts'
 import { addAndSelectPicture } from './new-drawing.ts'
 import type { Spot } from '@office/draw/editor'
 import type { DocView } from './doc-view.ts'
@@ -12,7 +13,7 @@ const nameOnly = (name: string): string => {
     .trim()
   return plain === '' ? 'Picture' : plain
 }
-async function sent(view: DocView, file: File): Promise<string> {
+async function sendPicture(view: DocView, file: File): Promise<string> {
   return view.host.sendFile({
     name: file.name === '' ? 'picture.png' : file.name,
     size: file.size,
@@ -32,7 +33,7 @@ export function putFiles(view: DocView, files: readonly File[], spot: Spot = vie
   const work = async (): Promise<void> => {
     view.say('Adding the picture')
     const uploads: { readonly upload: string; readonly description: string }[] = []
-    for (const file of good) uploads.push({ upload: await sent(view, file), description: nameOnly(file.name) })
+    for (const file of good) uploads.push({ upload: await sendPicture(view, file), description: nameOnly(file.name) })
     const [first, ...others] = uploads,
       inside = textIn(view.doc, spot.block) === '',
       behind = { after: spot.block }
@@ -53,7 +54,17 @@ export function putInstead(view: DocView, picture: string, file: File): void {
     view.say('We could not send that picture. Try it again')
   }
   view.say('Replacing the picture')
-  sent(view, file).then((upload) => {
+  sendPicture(view, file).then((upload) => {
     if (view.edit([replacePicture(picture, upload)], 'Replace a picture')) view.say(undefined)
   }, report)
+}
+
+export async function watermarkPicture(view: DocView, file: File, opacity: number): Promise<Mark | undefined> {
+  const version = view.host.view().version
+  const upload = await sendPicture(view, file)
+  if (view.host.view().version !== version || !view.canEdit) {
+    view.say('The document changed. Choose the picture again')
+    return undefined
+  }
+  return { kind: 'image', upload, description: nameOnly(file.name).slice(0, 200), opacity }
 }

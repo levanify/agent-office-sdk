@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-HEADER-FOOTER",
+  "kind": "red",
+  "build": "1adfeb218c91fd11a17a583ec012b567d40ad24d",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "The existing header command did not describe the mark or its opacity",
+  "expected": "+   false",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"allowed\",\n-   true,\n-   true,\n+   false,\n+   false,\n    true,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/server/watermark-clients.test.ts",
+  "title": "W05 protects and replaces the section watermark on HTTP and MCP [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]"
+}

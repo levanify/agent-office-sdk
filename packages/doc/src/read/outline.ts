@@ -1,3 +1,4 @@
+import { markTitle } from '../model/marked-header.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { describe, picturesOf } from '../model/address.ts'
 import { trackedChanges, type ChangeThere } from '../model/change-list.ts'
@@ -158,7 +159,7 @@ const sections = (doc: DocReader): readonly OutlineEntry[] =>
     return {
       place: `section ${s.number}`,
       id: s.id,
-      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}${frameTitle(doc, s.properties)}`,
+      title: `Pages of ${round(width)} by ${round(height)} points${columns.length > 1 ? `, ${columns.length} columns` : ''}. Paragraphs and tables: ${s.to - s.from}${frameTitle(doc, s.properties)}${markTitle(doc, s)}`,
     }
   })
 const changes = (doc: DocReader, original: boolean): readonly OutlineEntry[] =>

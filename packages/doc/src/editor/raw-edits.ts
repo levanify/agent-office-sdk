@@ -1,3 +1,4 @@
+import type { Mark } from '../model/watermark.ts'
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
 import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
@@ -100,7 +101,7 @@ export const setHeaderFooter = (
   section: string,
   kind: 'header' | 'footer',
   pages: 'all' | 'first' | 'even' | 'others',
-  content: readonly Change[] | null,
+  content: readonly Change[] | { readonly watermark: Mark } | null,
 ): RawEdit => said('setHeaderFooter', { section, kind, pages, content })
 export const setPageNumbers = (
   section: string | undefined,
