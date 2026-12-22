@@ -1,3 +1,4 @@
+import { designFor } from '../model/theme-tokens.ts'
 import { printMaster } from '../model/print-master.ts'
 import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
@@ -58,6 +59,22 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Theme of ')) {
+    const where = found(deck, ask.place.slice('Theme of '.length))
+    if (isRefusal(where)) return where
+    if (where.shape !== undefined || where.notes === true)
+      return refuse('invalid', 'Name a slide, such as Theme of Slide 1')
+    const { slide } = where
+    const design = designFor(deck, slide)
+    if (design === undefined) return refuse('invalid', 'This slide has no theme')
+    const visible = seesNotes(ask.role) ? design : { colors: design.colors, slides: design.slides }
+    return {
+      objects: [
+        { id: slide.id, place: 'Theme of ' + slideAddress(deck, slide), kind: 'theme', text: JSON.stringify(visible) },
+      ],
+      marks: new Map(),
+    }
+  }
   if (ask.what === 'object' && ask.place?.startsWith('Background of ')) {
     const name = ask.place.slice('Background of '.length)
     const where = found(deck, name)

@@ -1,3 +1,4 @@
+import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -111,6 +112,12 @@ export const setSlide = (
   slide: string,
   to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setTheme = (scope: 'all' | { readonly slide: string }, { colors, fonts }: ThemeTokens): RawEdit => ({
+  edit: 'setTheme',
+  scope,
+  colors,
+  fonts,
+})
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({
   edit: 'setBackground',
   slides,

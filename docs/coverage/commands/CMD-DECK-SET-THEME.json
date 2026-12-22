@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-THEME",
+  "operation": "deck.edit.setTheme",
+  "family": "Command",
+  "purpose": "Change theme colors and fonts for all slide masters or the shared design of one slide. Inspect Theme of Slide 1 for values and affected slides. Explicit overrides stay fixed.",
+  "inputs": "editor v1 {\"scope\":{\"slide\":\"Slide 1\"},\"colors\":{\"accent1\":\"#135724\"},\"fonts\":{\"heading\":\"Georgia\"}} under schema cd2a115aa87bf7d5eee6c511c4a526ddb88b243ec54b2d073531a442292071d6",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setTheme on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-05"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

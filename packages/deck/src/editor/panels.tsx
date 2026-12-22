@@ -1,3 +1,4 @@
+import { ThemePanel } from './theme-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
 import { GradientPanel } from './gradient-panel.tsx'
@@ -26,7 +27,13 @@ const titles: Readonly<Record<PanelName, string>> = {
 function Format({ view }: Open): ReactNode {
   const shapes = usePart(view.followers, 'state', () => view.look.shapes),
     [first] = shapes
-  if (first === undefined) return <SlidePanel view={view} />
+  if (first === undefined)
+    return (
+      <>
+        <ThemePanel view={view} />
+        <SlidePanel view={view} />
+      </>
+    )
   if (shapes.length > 1) return <ShapePanel view={view} />
   return (
     <>
