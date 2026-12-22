@@ -15,3 +15,7 @@ Measure the cost of actual container edits and clipped reads against declared fi
 ## Frame reads
 
 ACTION-FETCH returns each frame's parent-relative origin in `frame.local`, its world origin and size in `frame.x`, `frame.y`, `frame.width` and `frame.height`, and its clipped world rectangle in `frame.paint`. A fully clipped frame retains its identity and local geometry and has null paint. Use the same shape for object lists, individual addresses and visible camera results. Older payloads without these additive fields remain readable. A single address walks its ancestor chain. A whole scene visits each frame in hierarchy order. The frame edit response and stale-read checks use the same geometry as the authorized read.
+
+## Representable origins
+
+When moving or attaching an object, converting the requested world origin to a parent-relative offset and back must reproduce both world coordinates. If the parent is so far away that the nearest local offset erases a coordinate, refuse the edit as invalid. Preserve all prior identities, coordinates, revision and undo history. A nearby exactly representable offset must still succeed. Retaining the same parent and world position must preserve the original local coordinates.
