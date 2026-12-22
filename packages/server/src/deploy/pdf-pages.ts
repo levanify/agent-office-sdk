@@ -1,3 +1,4 @@
+import { readLinks, changedLinks, linkSummary } from './pdf-links.ts'
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import {
@@ -6,6 +7,7 @@ import {
   imageRotation,
   insertPage,
   setBookmarks,
+  setLinkTarget,
   type PdfSource,
   pageManifest,
   pdfPageAt,
@@ -45,6 +47,8 @@ function placeOf({ reader }: PdfSource, place: string) {
   if (place === 'pdfOutline' || place === 'pdf.bookmarks') return placeFrom('pdf.bookmarks')
   const image = reader.images().find((item) => item.id === String(place))
   if (image !== undefined) return address(image.page)
+  const link = reader.links().find((item) => item.id === place)
+  if (link !== undefined) return address(link.page)
   const request = pdfPageAt(place)
   return isRefusal(request) || request.page > reader.count ? undefined : address(request.page)
 }
@@ -52,6 +56,8 @@ function mark({ reader }: PdfSource, place: Place) {
   if (String(place) === 'pdfOutline' || String(place) === 'pdf.bookmarks') return printOfContent(reader.bookmarks())
   const image = reader.images().find((item) => item.id === String(place))
   if (image !== undefined) return printOfContent(image)
+  const link = reader.links().find((item) => item.id === String(place))
+  if (link !== undefined) return printOfContent(link)
   const request = pdfPageAt(place)
   if (isRefusal(request)) return undefined
   const view = reader.navigate({ page: request.page, zoom: 1 })
@@ -145,6 +151,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
+  if (ask.place?.startsWith('pdf.links ')) return readLinks(source.reader, ask, ask.place)
   if (ask.place === 'pdf.bookmarks') return bookmarks(source, ask)
   if (ask.place?.startsWith('pdf.search ')) return searchPage(source, ask, ask.place)
   const { reader } = source
@@ -187,6 +194,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
       notes: [
         'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
           JSON.stringify(search),
+        'Use object with place pdf.links 1 for visible internal links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
         'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
@@ -236,7 +244,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
-    edits: [imageRotation, insertPage, setBookmarks],
+    edits: [imageRotation, insertPage, setBookmarks, setLinkTarget],
     inverses: [],
     empty: () => {
       throw Error('Open an uploaded PDF')
@@ -254,7 +262,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const provider = serve({
     name: 'pdf',
     core,
-    common: [imageRotation.name, insertPage.name, setBookmarks.name],
+    common: [imageRotation.name, insertPage.name, setBookmarks.name, setLinkTarget.name],
     read,
     pages,
     placeOf,
@@ -277,6 +285,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
         ...changedPages(before, (id) => !current.has(id), 'Removed'),
         ...rotations,
+        ...changedLinks(before, after),
         ...(printOfContent(before.reader.bookmarks()) === printOfContent(after.reader.bookmarks())
           ? []
           : [{ place: placeFrom('pdf.bookmarks'), category: setBookmarks.name, detail: 'Updated PDF bookmarks' }]),
@@ -298,7 +307,14 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         text: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
         wrote: true as const,
       }))
-      const changed = [...pages, ...pictures]
+      const changed = [
+        ...pages,
+        ...pictures,
+        ...reader
+          .links()
+          .filter((link) => written.has(link.id))
+          .map(linkSummary),
+      ]
       if (written.has('pdfOutline')) {
         const entries = reader.bookmarks()
         if (!isRefusal(entries))

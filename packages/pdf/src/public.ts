@@ -7,7 +7,8 @@ export type { PdfEdit } from './file/navigation-batch.ts'
 import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
 import { setBookmarks, firstOutline } from './edits/collaboration/set-bookmarks.ts'
 export { setBookmarks }
-import { firstPage, setLinkTarget } from './edits/links/set-link-target.ts'
+import { linkExample, setLinkTarget } from './edits/collaboration/set-link-target.ts'
+export { setLinkTarget }
 import type { FontFace } from '@office/draw'
 import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
@@ -17,7 +18,7 @@ import type { EditText, ImportedRun } from './model/imported-run.ts'
 import type { SetTextStyle } from './model/text-style.ts'
 import { textBoxes, type TextBox, type SetTextBounds, type SetTextBox } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
-import { SetLinkTarget, type PageLink } from './model/links.ts'
+import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
 import type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { pageLinks, visibleLinks } from './file/page-links.ts'
@@ -46,7 +47,7 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage, setBookmarks],
+  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget],
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -114,7 +115,7 @@ export const pdf = Object.freeze({
       says: setLinkTarget.says,
       refuses: setLinkTarget.refuses,
       input: SetLinkTarget,
-      example: Object.freeze({ revision: 0, ...firstPage }),
+      example: linkExample,
     }),
   ]),
 })
@@ -162,25 +163,28 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     search: (request) => search(pages, file.resolve, request, text.stories),
   }
   const outline = isRefusal(data) ? undefined : destinations(source.targets, data.entries)
-  const outlined = (change: Replacement) => {
+  const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
+  const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
     const base = baseObjects(file, data.objects, pages, source)
     if (isRefusal(base)) return undefined
-    const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
-    const entries = change.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
-    const saved = savePdf(file, pages, base.bodies, entries, [], groups, [...groups.values()], source, source)
-    return isRefusal(saved) ? undefined : saved
-  }
-  const turned = (turn: ImageTurn): Uint8Array | undefined => {
-    const images = new Map(source.images),
-      access = rotations(images, source, (item) => images.set(item.id, item))
-    if (!access.fits(turn)) return undefined
-    if (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined) return undefined
-    if (isRefusal(data)) return undefined
-    const base = baseObjects(file, data.objects, pages, source)
-    if (isRefusal(base)) return undefined
-    access.turn(turn)
-    const saved = savePdf(file, pages, base.bodies, data.entries, [], groups, [...groups.values()], source, {
+    let entries = data.entries
+    const images = new Map(source.images)
+    const changed = []
+    if (change.kind === 'outline') {
+      const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
+      entries = change.value.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
+    } else if (change.kind === 'link') {
+      const original = links.find((item) => item.id === change.value.id)
+      const target = source.targets.indexOf(change.value.after) + 1
+      if (original === undefined || target === 0) return undefined
+      changed.push({ ...original, target })
+    } else {
+      const access = rotations(images, source, (item) => images.set(item.id, item))
+      if (!access.fits(change.value)) return undefined
+      access.turn(change.value)
+    }
+    const saved = savePdf(file, pages, base.bodies, entries, changed, groups, [...groups.values()], source, {
       ...source,
       images,
     })
@@ -195,7 +199,16 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     const saved = writeObjects(file, update.bodies)
     return isRefusal(saved) ? undefined : saved
   }
-  return { reader, source, turned, bytes, inserted, outline, outlined, next: pageId(String(file.count + 1) + ' 0 R') }
+  return {
+    reader,
+    source,
+    rewritten,
+    bytes,
+    inserted,
+    outline,
+    targetIds,
+    next: pageId(String(file.count + 1) + ' 0 R'),
+  }
 }
 
 export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
@@ -203,8 +216,12 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   return isRefusal(result) ? result : result.reader
 }
 
-type Update = ImageTurn | PageUpdate | Replacement
-export interface PdfSource extends RotationState, PageState, OutlineState {
+type Rewrite =
+  | { readonly kind: 'outline'; readonly value: Replacement }
+  | { readonly kind: 'link'; readonly value: Retarget }
+  | { readonly kind: 'rotation'; readonly value: ImageTurn }
+type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
+export interface PdfSource extends RotationState, PageState, OutlineState, LinkState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -215,9 +232,8 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
   let current = first
   let cached: { readonly turn: Update; readonly next: typeof current } | undefined
   const stage = (turn: Update) => {
-    if (cached?.turn === turn) return cached.next
-    const saved =
-      'append' in turn ? current.inserted(turn) : 'id' in turn ? current.turned(turn) : current.outlined(turn)
+    if (cached?.turn.value === turn.value) return cached.next
+    const saved = turn.kind === 'insertion' ? current.inserted(turn.value) : current.rewritten(turn)
     if (saved === undefined) return undefined
     const next = open(saved)
     if (isRefusal(next) || next.outline === undefined) return undefined
@@ -231,14 +247,22 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get destinations() {
+      return {
+        targets: current.source.targets,
+        links: current.targetIds,
+        supports: (value: Retarget) => stage({ kind: 'link', value }) !== undefined,
+        apply: (value: Retarget) => apply({ kind: 'link', value }),
+      }
+    },
     get bookmarks() {
       return current.outline === undefined
         ? undefined
         : {
             targets: current.source.targets,
             outline: current.outline,
-            supports: (change: Replacement) => stage(change) !== undefined,
-            apply,
+            supports: (value: Replacement) => stage({ kind: 'outline', value }) !== undefined,
+            apply: (value: Replacement) => apply({ kind: 'outline', value }),
           }
     },
     pageOrder: {
@@ -248,8 +272,8 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
       get targets() {
         return current.source.targets
       },
-      supports: (change) => stage(change) !== undefined,
-      apply,
+      supports: (value: PageUpdate) => stage({ kind: 'insertion', value }) !== undefined,
+      apply: (value: PageUpdate) => apply({ kind: 'insertion', value }),
     },
     get reader() {
       return current.reader
@@ -260,8 +284,8 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
         const image = current.source.images.get(id)
         return image === undefined ? undefined : (image.angle ?? 0)
       },
-      fits: (turn) => stage(turn) !== undefined,
-      turn: apply,
+      fits: (value) => stage({ kind: 'rotation', value }) !== undefined,
+      turn: (value) => apply({ kind: 'rotation', value }),
     },
   }
 }

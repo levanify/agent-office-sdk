@@ -9,6 +9,16 @@ const imagePosition = giving({
   matrix: z.array(z.number()).length(6).readonly(),
 })
 export const pdfReply = giving({
+  link: giving({
+    target: z.int().positive(),
+    bounds: z
+      .array(z.number().nonnegative())
+      .length(4)
+      .refine((values) => (values[2] ?? 0) > 0 && (values[3] ?? 0) > 0)
+      .readonly(),
+  })
+    .optional()
+    .describe('Page destination and visible left, top, width and height in displayed points'),
   bookmark: giving({ title: z.string().min(1).max(200), depth: z.int().min(0).max(15) })
     .optional()
     .describe('Bookmark title and zero-based outline depth, in reading order'),
