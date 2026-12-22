@@ -82,8 +82,27 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const formats = evolve(delimited, download, [], await original(ourRepository, 'pdf-workflows-wording-revisions.json'))
   const extended = formats.find((row) => row.id === 'ACTION-DOWNLOAD')
   expect(extended?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV, a TSV or an ODS workbook')
-  expect(current?.inputs).toEqual(extended?.inputs)
-  expect(current?.purpose).toEqual(extended?.purpose)
+  expect(extended?.inputs).toBe(
+    'viewer request under schema acdd47de3f6d790900a36108ba03a4bd3883e26898857830c29831c4b2eb3166',
+  )
+  const changes = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'page-xls-action-revisions.json')))
+  const binary = changes.filter((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(binary.map((r) => r.field)).toEqual(['inputs'])
+  const legacy = evolve(formats, binary, [], await original(ourRepository, 'page-xls-wording-revisions.json')).find(
+    (row) => row.id === 'ACTION-DOWNLOAD',
+  )
+  expect(legacy?.purpose).toBe(
+    'Get a link to the Office file, a PDF, a picture, a CSV, a TSV, an ODS workbook or an Excel 97–2003 XLS copy',
+  )
+  expect(legacy?.inputs).toBe(
+    'viewer request under schema d0560949a027cf31f7cea51f322fb1c30f4c6fa8b9b9eb9607a4d3bc2b576116',
+  )
+  expect(legacy?.outputs).toEqual(extended?.outputs)
+  expect(current).toEqual(legacy)
   expect(current?.outputs).toEqual(extended?.outputs)
 })
 

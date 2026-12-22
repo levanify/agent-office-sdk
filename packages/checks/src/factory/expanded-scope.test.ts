@@ -71,6 +71,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
     'CMD-PDF-PAGE-BOXES': 'pdf.edit.pageBoxes',
+    'CMD-PDF-PAGE-FURNITURE': 'pdf.edit.pageFurniture',
     'CMD-PDF-REPLACE-TEXT': 'pdf.edit.replaceText',
     'CMD-PDF-ROTATE-PAGES': 'pdf.edit.rotatePages',
     'CMD-PDF-SET-IMAGE-BOUNDS': 'pdf.edit.setImageBounds',
@@ -86,8 +87,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(283)
-  expect(additional).toHaveLength(40)
+  expect(installed).toHaveLength(284)
+  expect(additional).toHaveLength(41)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
