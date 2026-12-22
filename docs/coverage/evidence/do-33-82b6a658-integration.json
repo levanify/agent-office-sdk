@@ -1,0 +1,14 @@
+{
+  "id": "DO-33",
+  "build": "82b6a658ddd286c9d7a67d840c993dd2182a9aad",
+  "kind": "integration",
+  "fixture": "An inner sales and costs table in the second cell of a document grid",
+  "run": "Bun 1.5.0 isolated DO-33 3514c0fdd5136caa",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Discover explicit placement by host ID. Retry once, edit the retained inner cell, insert a row and undo. Compare refusals for stale, invalid, viewer and unrelated tenant requests.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-33-82b6a658-observations.json",
+  "digest": "4c71771ad4ce04eab13118e89edb6229cf2f58a8761b98bf827c0db830cb3828"
+}
