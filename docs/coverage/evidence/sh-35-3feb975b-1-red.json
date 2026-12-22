@@ -1,0 +1,11 @@
+{
+  "id": "SH-35",
+  "kind": "red",
+  "build": "3feb975b2c0d4eae3e96cf5217931d35f38a1295",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/query-totals-red.xml ./packages/sheet/src/calculator/query-totals.test.ts ./packages/checks/src/engines/query-totals.test.ts",
+  "fixture": "packages/checks/src/engines/query-totals.test.ts",
+  "expected": "9e+307",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n      \"Office\",\n      \"sum Payment\",\n      \"avg Payment\",\n      \"count Payment\",\n    ],\n    [\n      \"East\",\n-     9e+307,\n-     3.0000000000000003e+307,\n+     \"#NUM!\",\n+     \"#NUM!\",\n      4,\n    ],\n    [\n      \"West\",\n      1e+307,\n      1e+307,\n      1,\n    ],\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at check (packages/checks/src/engines/query-totals.test.ts:34:20)\n      at packages/checks/src/engines/query-totals.test.ts:74:5",
+  "file": "packages/checks/src/engines/query-totals.test.ts",
+  "title": "N05 S02 orders hand-calculated payment groups across row insertion, snapshot and XLSX replay [cap:SH-35] [cap:FN-QUERY]"
+}

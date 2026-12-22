@@ -15,3 +15,22 @@ invalid inputs and echo on saved snapshots and XLSX reimport. Confirm
 the original SQLite examples against unchanged expected values. QUERY is
 an extension. Our own recalculation after XLSX import cannot demonstrate
 that an external application can evaluate it.
+
+## Focused evidence
+
+At 3feb975b both the engine and public workbook returned #NUM! for a
+representable sum and mean. The grouped path checked the running total
+after an overflowing addition. e89255d7 shares scaled addition with
+SUM and AVERAGE, keeping the scale outside the mean until division.
+The final sum still refuses unrepresentable results. The original SQLite
+examples, the two new previously failing cases and related workbook tests
+passed in 128 cases with 354 assertions. The six retained comparisons
+for SUM, AVERAGE and COUNT also passed.
+
+At d532aa8f the isolated Chromium test passed 20 assertions including
+the HTTP and MCP insertion, permission checks, undo, redo and a new XLSX
+copy. The test site advertises both setCells and insertRows. An earlier
+test setup omitted the second operation, and discovery correctly refused
+it. Strict engine and server types, lint, format and all five affected
+proof histories passed. Combined release and performance evidence remains
+outstanding.
