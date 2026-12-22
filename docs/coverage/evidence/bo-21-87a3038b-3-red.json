@@ -1,0 +1,11 @@
+{
+  "id": "BO-21",
+  "kind": "red",
+  "build": "87a3038b07ffc23543ef66c826c06a5807a66bd1",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T15:45:14.779Z",
+  "fixture": "packages/checks/src/server/board-binding-guard.test.ts",
+  "file": "packages/checks/src/server/board-binding-guard.test.ts",
+  "title": "A07 T13 checks current source access at binding, detach, undo and revision restore [cap:BO-18] [cap:BO-21] [cap:CMD-BOARD-BIND-RECORDS]",
+  "expected": "\"refused\": \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"refused\": \"not_allowed\",\n+ Refused {\n+   \"message\": \"A board has no edit called bindRecords. The edits are: addFrame, lockFrame, moveFrame, renameFrame, reparentFrame\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5\n\n      at packages/checks/src/server/board-binding-guard.test.ts:43:46\n"
+}
