@@ -120,6 +120,8 @@ export async function layoutHost(
     return {
       record,
       apply,
+      attempt: async (first: Edit, ...rest: readonly Edit[]) =>
+        client(editor).act('edit', { ...(await proposal(editor, first)), edits: [first, ...rest] }),
       inspect,
       close,
       seed: (edits: readonly Edit[]) => team.boss.edit(id, edits),
