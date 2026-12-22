@@ -1,3 +1,4 @@
+import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
@@ -112,6 +113,11 @@ export const setSlide = (
   slide: string,
   to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setDesignLayout = (
+  action: 'createMaster' | 'createLayout' | 'editMaster' | 'editLayout' | 'bind',
+  layout: number,
+  fields: { readonly name?: string; readonly slide?: string; readonly placeholders?: readonly PlaceholderEdit[] },
+): RawEdit => ({ edit: 'setDesignLayout', action, layout, ...fields })
 export const setTheme = (scope: 'all' | { readonly slide: string }, { colors, fonts }: ThemeTokens): RawEdit => ({
   edit: 'setTheme',
   scope,

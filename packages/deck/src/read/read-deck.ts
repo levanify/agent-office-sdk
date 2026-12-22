@@ -1,3 +1,4 @@
+import { designLayouts, designInfo } from '../model/design-layouts.ts'
 import { designFor } from '../model/theme-tokens.ts'
 import { printMaster } from '../model/print-master.ts'
 import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
@@ -59,6 +60,20 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place === 'Slide designs') {
+    if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can inspect slide templates')
+    const { items, next } = cut(designLayouts(deck), ask)
+    return {
+      objects: items.map((item) => ({
+        id: 'layout-' + item.id,
+        kind: 'slideLayout',
+        place: 'Slide designs',
+        text: JSON.stringify(designInfo(deck, item)),
+      })),
+      marks: new Map(),
+      ...next,
+    }
+  }
   if (ask.what === 'object' && ask.place?.startsWith('Theme of ')) {
     const where = found(deck, ask.place.slice('Theme of '.length))
     if (isRefusal(where)) return where
