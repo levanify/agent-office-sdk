@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-COLLAPSE-RECORD",
+  "kind": "integration",
+  "build": "53c7cc78718333a3e515d49bb39cf01ee3e18414",
+  "run": "Bun 1.5.0 isolated record-outline 53c7cc787183",
+  "fixture": "A scalar table with four records and a collapsed subtree moved between branches",
+  "path": "docs/coverage/evidence/cmd-records-collapse-record-53c7cc78-observations.json",
+  "digest": "b34cc053981b65f6898edb33f16436598eebabca4f15f7c073bbc8edb538f3b5",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare outline discovery, nested and flat projections, parent moves, sibling positions, expansion, rejected cycles, cursor binding, permissions, tenant isolation, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "105 matched",
+  "actual": "105 matched"
+}
