@@ -62,6 +62,31 @@ it('L09 checks editing rights on all PDF inputs at issuance and consumption with
       expect(response.ok).toBe(true)
       return good(openPdf(new Uint8Array(await response.arrayBuffer()))).count
     }
+    const outline = await writer.read(id, { what: 'outline' })
+    expect(outline['notes']).toContainEqual(expect.stringContaining('pdf.combine'))
+    expect(outline['notes']).toContainEqual(expect.stringContaining('pdf.split'))
+    const document = idIn(await boss.do('create', { type: 'document', title: 'Letter', in: team.shared }))
+    expect(
+      await writer.send('download', {
+        ...combined,
+        pdfJob: { ...combined.pdfJob, files: [{ id: document, revision: 0 }] },
+      }),
+    ).toHaveProperty('refused', 'invalid')
+    for (const options of [
+      { place: 'page 1' },
+      { draft: 'd_1' },
+      { revision: 0 },
+      { after: '1' },
+      { numbersOnly: true },
+      { toRefresh: true },
+      { width: 200 },
+    ])
+      expect(await writer.send('download', { ...split, ...options })).toHaveProperty('refused', 'invalid')
+    for (const name of ['../private', 'NUL', 'page.pdf', 'part '])
+      expect(await writer.send('download', { ...split, pdfJob: { ...split.pdfJob, name } })).toHaveProperty(
+        'refused',
+        'invalid',
+      )
     expect(await writer.send('download', combined)).toHaveProperty('refused', 'not_found')
     await allow('editor')
     expect(await pages(await link(combined))).toBe(4)
@@ -85,7 +110,14 @@ it('L09 checks editing rights on all PDF inputs at issuance and consumption with
     if (down['approvalUrl'] !== undefined) good(await boss.approve(down))
     expect((await fetch(single)).ok).toBe(false)
     expect(await writer.send('download', split)).toHaveProperty('refused', 'not_allowed')
-    expect(await pages(await link(primary))).toBe(2)
+    expect(await writer.send('download', primary)).toHaveProperty('refused', 'invalid')
+    const page = await fetch(await link({ ...primary, place: 'page 1' }))
+    expect(page.status).toBe(200)
+    expect(
+      Buffer.from(await page.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe('%PDF-')
   } finally {
     await office.close()
     await place.drop()
