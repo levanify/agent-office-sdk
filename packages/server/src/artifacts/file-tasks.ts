@@ -12,6 +12,7 @@ import type {
 } from '@office/core'
 import type { Cut, Pages, SeenPart } from '@office/draw'
 import type { Fault } from '@office/ooxml'
+import type { BoundEditor } from './bound-editor.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
@@ -131,6 +132,7 @@ export interface Tasks {
   >
   readonly goBack: Task<
     {
+      readonly editor: BoundEditor
       readonly of: Paper
       readonly edits: readonly StoredEdit[]
       readonly startsFrom: readonly unknown[]
