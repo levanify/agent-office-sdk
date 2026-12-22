@@ -27,3 +27,5 @@ Baseline `b0078251c9b112b32cfa6cfd46cf2e6b4c048ec9` on codex/beta2-sharing. The 
 | ACTION-SHARE, CMD-DECK-DUPLICATE-SLIDE, CMD-DECK-LINK-TO | Workspace moves, initial filtering of slide notes and rejection of a reviewed linked draft passed on the first focused run. | Retained as acceptance coverage without first-failure receipts. |
 
 All four expanded claims remain partial. These cases cover specified P10 scenarios, using synthetic agent sessions without model calls. They do not establish release qualification, a complete role permutation matrix, browser or native Office results, measured performance, or permission to publish.
+
+The nine existing sharing and approval cases and five link-change cases also passed. The first passing multi-file run printed a database connection closure. A second run passed all seven assertions without that message. The first formatting check requested another pass over the revision mapping in merge.ts. The second pass changed only whitespace and all five changed files passed the formatter check. The coordinator still needs the combined clean-revision run.
