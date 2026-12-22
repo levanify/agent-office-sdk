@@ -32,10 +32,9 @@ function Test({
   readonly remove: (() => void) | undefined
 }): ReactNode {
   const { field, equals } = condition
-  const index = data.fields.findIndex((f) => f.id === field)
   const values = new Map<Option, string>([[null, 'Unset']])
   for (const row of data.rows) {
-    const cell = row.cells[index]
+    const cell = row.cells.find((cell) => cell.field === field)
     if (cell !== undefined && !values.has(cell.value)) values.set(cell.value, valueLabel(cell.value, cell.display))
   }
   if (!values.has(equals)) values.set(equals, String(equals))
@@ -105,15 +104,17 @@ function Match({
 export function FilterRecords({
   table,
   initialFilter,
+  columns,
   apply,
   close,
 }: {
   readonly table: TableReader
+  readonly columns?: readonly string[]
   readonly initialFilter: RecordFilter | undefined
   readonly apply: (next: RecordFilter) => void
   readonly close: () => void
 }): ReactNode {
-  const fields = table.definition.fields
+  const fields = table.definition.fields.filter((f) => columns === undefined || columns.includes(f.id))
   const blank = { field: fields[0]?.id ?? '', equals: null }
   const [draft, set] = useState<RecordFilter>(initialFilter ?? { mode: 'all', clauses: [blank] })
   const rows = query(table, {})
@@ -164,7 +165,11 @@ export function FilterRecords({
       </div>
       <div className="ao-record-actions">
         <Press says="Cancel" onPress={close} />
-        <Press says="Apply filters" look="main" onPress={() => apply(draft)} />
+        <Press
+          says={columns === undefined ? 'Apply filters' : 'Use conditions'}
+          look="main"
+          onPress={() => apply(draft)}
+        />
       </div>
     </section>
   )

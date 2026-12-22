@@ -1,7 +1,10 @@
+export type { RecordHighlight } from './define/record-highlight.ts'
 export { recordDetail, type RecordDetail } from './define/record-detail.ts'
 export {
   recordFilter,
   type RecordFilter,
+  recordRules,
+  type RecordRules,
   recordGrid,
   recordOrder,
   type RecordOrder,

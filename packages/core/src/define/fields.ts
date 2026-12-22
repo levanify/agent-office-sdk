@@ -1,3 +1,4 @@
+import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
@@ -227,6 +228,7 @@ const frameReply = giving({
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
 const tableField = tableFieldOf(id)
 const contactRecord = giving({
+  highlight: recordHighlight.optional(),
   detail: shownDetail.optional(),
   groups: z.array(subtotal).readonly().optional(),
   frozen: z.int().nonnegative().optional(),
