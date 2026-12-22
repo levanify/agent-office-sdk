@@ -55,7 +55,7 @@ workFor(async (report) => {
       }
       if (!uses('board', task.takes)) return defaults.carryOut(task)
       if (task.boardFrames !== true) return refuse('unsupported', 'Install the Board frame provider to use a Board')
-      boards ??= new Workbench(registryOf([boardFrames({ layout: true })]), painter, report)
+      boards ??= new Workbench(registryOf([boardFrames({ layout: true, allow: () => true })]), painter, report)
       return boards.carryOut(task)
     },
   }

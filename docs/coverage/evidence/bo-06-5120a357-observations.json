@@ -1,0 +1,1383 @@
+{
+  "id": "BO-06",
+  "kind": "integration",
+  "build": "5120a3576958646fade31641742dbec480b1e962",
+  "run": "Bun 1.5.0 focused tests 58be6b6ba18bea33",
+  "fixture": "A Board with a locked root, nested member and independent frame in a restarted worker",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "start",
+      "expected": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame discovery",
+      "expected": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "persisted lock",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "root move",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "batch rollback",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "attach to descendant",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unlock under ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown frame",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unchanged",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lockFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo root",
+      "expected": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "nested locks",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit group unlock",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "independent locks",
+      "expected": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "member still locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "explicit member unlock and move",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "released",
+      "expected": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks through the installed client [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "start",
+      "expected": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame discovery",
+      "expected": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "persisted lock",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "root move",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "batch rollback",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "attach to descendant",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "unlock under ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown frame",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "unchanged",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "lockFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo root",
+      "expected": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "nested locks",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit group unlock",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "independent locks",
+      "expected": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "member still locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "explicit member unlock and move",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "released",
+      "expected": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "start",
+      "expected": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        2,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame discovery",
+      "expected": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.lockFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "persisted lock",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "root move",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "batch rollback",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "attach to descendant",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unlock under ancestor",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown frame",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unchanged",
+      "expected": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          [
+            "Root",
+            true,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lockFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo root",
+      "expected": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        4,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "nested locks",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit group unlock",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "independent locks",
+      "expected": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        6,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            true,
+            40,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "member still locked",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "explicit member unlock and move",
+      "expected": "saved",
+      "actual": "saved",
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "released",
+      "expected": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        7,
+        [
+          [
+            "Root",
+            false,
+            0,
+            false
+          ],
+          [
+            "Member",
+            false,
+            80,
+            true
+          ],
+          [
+            "Next",
+            false,
+            400,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-locks.test.ts",
+      "title": "T13 A09 locks a Board subtree, restarts and explicitly unlocks over HTTP and MCP [cap:BO-06] [cap:CMD-BOARD-LOCK-FRAME]"
+    }
+  ]
+}

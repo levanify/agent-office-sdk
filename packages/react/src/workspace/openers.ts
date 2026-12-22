@@ -62,7 +62,7 @@ function editors<E extends Extension>(wire: Wire) {
     return openerOf(doc, DocumentEditor, loaded, documentFaces)
   }
   const board = async (): Promise<OpenerOf<E>> => {
-    const [{ presentationFrameEngine, boardPowerPoint }, { BoardEditor }, loaded] = await Promise.all([
+    const [{ frameEngineFor, boardPowerPoint }, { BoardEditor }, loaded] = await Promise.all([
       partOf(import('@office/board')),
       partOf(import('@office/board/editor')),
       fonts(),
@@ -87,10 +87,14 @@ function editors<E extends Extension>(wire: Wire) {
           createElement(BoardDownload, { roots, current, revision, id: host.view().id, address: boardPowerPoint }),
       })
     }
-    return openerOf(presentationFrameEngine, Connected, loaded, () =>
-      [false, true].flatMap((bold) =>
-        [false, true].map((italic) => ({ key: { family: 'Arial', bold, italic }, letters: '0 ' })),
-      ),
+    return openerOf(
+      frameEngineFor(() => true),
+      Connected,
+      loaded,
+      () =>
+        [false, true].flatMap((bold) =>
+          [false, true].map((italic) => ({ key: { family: 'Arial', bold, italic }, letters: '0 ' })),
+        ),
     )
   }
   const records = async (): Promise<OpenerOf<E>> => {

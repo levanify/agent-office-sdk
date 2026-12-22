@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import type { EditCommand } from '@office/core'
 import { Press } from '@office/draw/editor'
+import type { drawStroke } from '../edits/frames/draw-stroke.ts'
+import type { setInkPoint } from '../edits/frames/set-ink-point.ts'
+import type { insertPicture } from '../edits/frames/insert-picture.ts'
+import type { resizePicture } from '../edits/frames/resize-picture.ts'
 import type { arrangeFrames } from '../edits/frames/arrange-frames.ts'
 import type { stackFrame } from '../edits/frames/stack-frame.ts'
 import type { hideFrame } from '../edits/frames/hide-frame.ts'
@@ -13,11 +17,18 @@ import type { resizeLane } from '../edits/frames/resize-lane.ts'
 import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
 import type { Frame } from '../model/frame.ts'
 
-export type WorldFrame = Pick<Frame, 'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden'> & {
+export type WorldFrame = Pick<
+  Frame,
+  'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden' | 'artwork'
+> & {
   readonly x: number
   readonly y: number
 }
 export type Command = EditCommand<
+  | typeof drawStroke
+  | typeof setInkPoint
+  | typeof insertPicture
+  | typeof resizePicture
   | typeof addFrame
   | typeof lockFrame
   | typeof moveFrame

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-SET-INK-POINT",
+  "kind": "red",
+  "build": "e5f61137c986c8e8216201d409a3f5930f0d3063",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T13:04:44.573Z",
+  "fixture": "packages/checks/src/served/board-media.test.ts",
+  "file": "packages/checks/src/served/board-media.test.ts",
+  "title": "A02 T13 isolates Board stroke samples from lists and updates marks when editing only local pressure [cap:BO-10] [cap:CMD-BOARD-DRAW-STROKE] [cap:CMD-BOARD-SET-INK-POINT]",
+  "expected": "Expected path: not \"refusal\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refusal\"\n\nReceived value: Refused {\n  refused: \"invalid\",\n  message: \"A board has no edit called drawStroke\",\n  tryAgainIn: undefined,\n  old: [],\n}\n\n      at packages/checks/src/served/board-media.test.ts:79:55\n"
+}
