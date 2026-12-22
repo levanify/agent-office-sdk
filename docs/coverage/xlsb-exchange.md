@@ -145,3 +145,28 @@ SH-78 remains partial. Excel qualification and full fidelity
 for styles, layouts, objects, unsupported formulas and defined
 names are open. The full integration, release and performance
 gates are separate from these focused checks.
+
+## SH-78 · workbook names and dependencies
+
+Carry ordinary visible, unique workbook names for absolute cells
+and ranges through XLSB. Include numeric, Boolean and text constants
+on whole-file copies. Preserve definition indices, tab binding,
+absolute positions on the wide grid and case-insensitive lookup.
+After import, editing a dependency must update dependent formulas,
+including SUM. Undo and a subsequent XLSX conversion must preserve
+the name references.
+
+Keep unsupported, ambiguous, hidden, local, relative, external,
+empty and executable definitions out of the editable name map.
+Prevent an omitted entry from changing another entry's index.
+Disclose omitted definitions and frozen formulas. Numbers-only
+copies must contain no definitions. Keep only absolute references
+within the selected sheet on a single-sheet export. Refuse malformed
+record lengths. Validate with synthetic records, workbook edits
+and independent scans of the resulting workbook and sheet streams.
+
+Of the three frozen results in the retained sample, the internal
+name operand in testVarious.xlsb points to a hidden definition
+with no formula. bug66682.xlsb uses an external reference and an
+array invoking a function outside the workbook. None is evidence
+for making hidden or externally bound operands live.
