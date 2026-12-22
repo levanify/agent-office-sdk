@@ -276,7 +276,46 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
       },
     ],
   ],
-  ['T12', 'Account for every editor operation and exclude person-only settings'],
+  [
+    'T12',
+    [
+      {
+        file: 'packages/checks/src/server/registered-operations.test.ts',
+        title:
+          'T12 exposes an added provider edit with an executable example and keeps private inverses hidden [cap:WORK-K2]',
+      },
+      {
+        file: 'packages/checks/src/contracts/editor-actions.test.ts',
+        title:
+          'T12 maps every Sheets command and exercises the public workbook edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]',
+      },
+      {
+        file: 'packages/checks/src/contracts/editor-actions.test.ts',
+        title:
+          'T12 maps every Decks command and exercises the public slide edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]',
+      },
+      {
+        file: 'packages/checks/src/contracts/editor-actions.test.ts',
+        title:
+          'T12 maps every Docs command and exercises the public document edits after reopen [cap:ACTION-EDIT] [cap:ACTION-FETCH] [cap:ACTION-UNDO]',
+      },
+      {
+        file: 'packages/checks/src/server/registered-operations.test.ts',
+        title:
+          'T12 lists every public Office edit with its role and version over typed HTTP and MCP calls [cap:ACTION-FETCH]',
+      },
+      {
+        file: 'packages/checks/src/contracts/editor-actions.test.ts',
+        title:
+          'T12 rejects missing routes, unsupported controls and screen exclusions that hide file edits [cap:ACTION-EDIT]',
+      },
+      {
+        file: 'packages/checks/src/contracts/editor-actions.test.ts',
+        title:
+          'T12 checks each presenter command against the public session input and rejects implicit control [cap:ACTION-SESSION]',
+      },
+    ],
+  ],
   [
     'T13',
     [
