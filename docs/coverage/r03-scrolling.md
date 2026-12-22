@@ -107,3 +107,9 @@ In instrumented trials Chrome spent 19.8 and 19.1 ms on major garbage collection
 | b9fe5284 repeat | 34 / 0 / 299 / 17 | 35 / 0 / 301 / 24 | 37 / 1 / 299 / 30 | 48 / 18 / 299 / 27 |
 
 Both unmodified runs failed one interval at quarter speed without edits. The geometry correction stands independently. R03 remains open.
+
+## R08 chart timing control
+
+At `d6f1cd50` the real R08 test could no longer build its deliberately slow chart variant. The chart reuse change added an input at the point where the existing test repeats construction. Keep drawing selection and drawing construction separate. The latter must check for a compatible prior result every time, including repeated requests from the timing control. Preserve the original slow variants, their attribution checks, the comparison with main, the same-build control and the speed limits.
+
+Run the unmodified slower group and the chart regression together with the new performance gate. This is a repair of the existing R08 case. Retain the separate failures on d6f1cd50 for R03 (one missed frame), R05 (59.45 ms at the 95th percentile during the large transfer) and the outline performance repeat (one dropped frame). The code sample repeat showed 301 frames without a drop.
