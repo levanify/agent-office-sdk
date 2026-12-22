@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "c6bca356b0e89597faa59a8fcf4165a676a66ff6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/command-refusals.test.ts",
+  "fixture": "packages/checks/src/factory/command-refusals.test.ts",
+  "expected": "unrecognized_keys",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"ZodError\"\nError message: \"[\\n  {\\n    \\\"code\\\": \\\"unrecognized_keys\\\",\\n    \\\"keys\\\": [\\n      \\\"field\\\"\\n    ],\\n    \\\"path\\\": [\\n      0\\n    ],\\n    \\\"message\\\": \\\"Unrecognized key: \\\\\\\"field\\\\\\\"\\\"\\n  },\\n  {\\n    \\\"code\\\": \\\"unrecognized_keys\\\",\\n    \\\"keys\\\": [\\n      \\\"field\\\"\\n    ],\\n    \\\"path\\\": [\\n      1\\n    ],\\n    \\\"message\\\": \\\"Unrecognized key: \\\\\\\"field\\\\\\\"\\\"\\n  }\\n]\"\n\n      at packages/checks/src/factory/command-refusals.test.ts:21:43",
+  "file": "packages/checks/src/factory/command-refusals.test.ts",
+  "title": "C02 M04 publishes additional picture refusals without changing existing edit guarantees [cap:WORK-G1]"
+}
