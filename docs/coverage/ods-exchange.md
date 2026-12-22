@@ -35,3 +35,37 @@ fresh import, repeated cells, sparse limits, invalid packages and
 numbers-only output. Verify generated artifacts independently. Keep
 the third-party application comparison, complete service and editor
 coverage, performance and integrated release evidence separate.
+
+## Local evidence
+
+Specification 19799636 preceded four failures in dd228c55f. The first
+fixture run at 16c8a1319 also failed four assertions. Its type annotation
+triggered a strict lint error when the method became available. Retained
+that local revision and repeated the same cases with only the adapter
+type corrected, against the original implementation.
+
+Implementation 635c0bbf3 passed all four SDK cases with 46 assertions.
+The focused run passed 41 cases including CSV, workbook sessions,
+batch revision, formula explanations, transfer, registration and
+refresh. Engine and server type checks and targeted format and lint
+passed. These are development checks.
+
+On this machine, the unchanged Apache POI SampleSS.ods at SHA-256
+`a551ef35d3faddae4bf135960bde419f4a0140f9398c2218614b089ae8a4b46f`
+opened, recalculated, exported and reopened. Its three sheets,
+eleven string cells, four numeric cells and single formula matched
+the independently counted input. One warm observation was 13 ms.
+This isolated observation is not a performance qualification.
+
+A separate synthetic two-row workbook with inputs 15 and 25,
+a 2024-02-29 date, an Amounts range, a sum and a mixed-reference
+product produced 1,270 bytes at SHA-256
+`5535c39930c984e20e5013158f40d29719a78f19cebbe843ce90bc89e93b70ec`.
+An independent Python ZIP and namespace-aware XML reader checked
+the media type, compression, CRC, manifest, sheet name, date value,
+absolute named range, formula text and cached results of 40 and 375.
+No external application ran. Keep third-party application compatibility
+and full fidelity open. The translator supports local and qualified
+A1 references, selected functions and workbook range names. Styles
+beyond dates and times, local names, charts, objects, macros, advanced
+formulas and layout are outside the demonstrated conversion set.

@@ -1,0 +1,11 @@
+{
+  "id": "SH-79",
+  "kind": "red",
+  "build": "dd228c55f215c53e62961fe0e79ceebb0c180c86",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/ods-red.xml ./packages/checks/src/engines/ods-exchange.test.ts",
+  "fixture": "packages/checks/src/engines/ods-exchange.test.ts",
+  "expected": "Expected path: \"exportOds\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"exportOds\"\n\nUnable to find property\n\n      at send (packages/checks/src/engines/ods-exchange.test.ts:61:16)\n      at exported (packages/checks/src/engines/ods-exchange.test.ts:67:24)\n      at packages/checks/src/engines/ods-exchange.test.ts:107:18",
+  "file": "packages/checks/src/engines/ods-exchange.test.ts",
+  "title": "F11 gives a stored ODS media type and a numbers copy without formulas or names [cap:SH-79]"
+}
