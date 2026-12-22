@@ -1,3 +1,4 @@
+import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
@@ -29,6 +30,8 @@ export interface TextEntry {
   readonly kind: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
   readonly shapePath?: ShapePath
+  readonly tableGrid?: ReturnType<typeof tableGrid>
+  readonly tableCell?: ReturnType<typeof tableCell>
   readonly model3d?: ReturnType<typeof modelView>
   readonly diagram?: import('../model/diagram-tree.ts').DiagramTree
   readonly shapePaint?: ShapePaint
@@ -73,6 +76,7 @@ function shapeEntry(
       ? { shapePaint: shapePaint(around, shape) }
       : {}
   const polygon = inspect && !original ? shapePath(shape) : undefined
+  const grid = inspect && !original && shape.kind === 'table' ? tableGrid(shape.shown) : undefined
   const model3d = inspect && !original && shape.kind === 'kept' ? modelView(deck, shape) : undefined
   const diagram =
     inspect && !original && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
@@ -81,6 +85,7 @@ function shapeEntry(
         ...entry,
         ...painted,
         ...(polygon ? { shapePath: polygon } : {}),
+        ...(grid ? { tableGrid: grid } : {}),
         ...(model3d ? { model3d } : {}),
         ...(diagram ? { diagram } : {}),
         shapePlacement: shapePlacement(slide, around.slide, shape, frame),
@@ -145,8 +150,9 @@ export function contentOf(
   const address = deck.addressOf(anchorOf(at)) ?? place
   if (cell !== undefined) {
     const text = bodyText(bodyIn(shape, cell))
+    const target = original ? undefined : tableCell(shape.shown, cell)
     return {
-      text: [{ place: address, id: anchorOf(at), kind: 'table cell', text }],
+      text: [{ place: address, id: anchorOf(at), kind: 'table cell', text, ...(target ? { tableCell: target } : {}) }],
       cells: [[typed(text)]],
       range: address,
     }
