@@ -7,7 +7,12 @@ const setup = z.strictObject({
   gives: z.unknown().optional(),
   megabytes: z.number().positive().finite(),
 })
-const task = z.strictObject({ name: z.string().min(1), takes: z.unknown(), boardFrames: z.literal(true).optional() })
+const task = z.strictObject({
+  name: z.string().min(1),
+  takes: z.unknown(),
+  boardFrames: z.literal(true).optional(),
+  contactTables: z.literal(true).optional(),
+})
 
 function start(input: unknown): void {
   const { megabytes, entry, gives } = setup.parse(input)

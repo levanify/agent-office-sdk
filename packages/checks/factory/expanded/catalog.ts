@@ -10,6 +10,7 @@ export const fingerprint = (value: string): string => createHash('sha256').updat
 const locked = new Map(
   Object.entries({
     'edit-revisions.json': 'e5941c30ac3748e715730a4d856fc006aec1ee8d385aa8b4f67c1166c8f71f1d',
+    'records-revisions.json': 'fa158e12ef2b32b177990cc6e1b18ee3f16b319035c2ff30764a6c2f87927d11',
     'action-revisions.json': '156e3d5f2ef6b4a02cd4bdf5a5fee328161a84ecf17a195574854aa25b4dcedd',
     'v1-baseline.json': '32ae486f4720d45972e54d097be17d125d982692abcbe7c5aa56ae3d3ebd943e',
     'speed-inventory.json': '53325898067dc5ee53aef2e1277450c33bfb8491adda9557223cb24c46ccba9a',
@@ -98,7 +99,10 @@ export async function scopeAt(repository: string) {
       .parse(JSON.parse(raw ?? ''))
   const entries = evolve(
     starting,
-    await original(repository, 'action-revisions.json'),
+    [
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'records-revisions.json'))),
+    ],
     await original(repository, 'edit-revisions.json'),
   )
   const errors = drift(

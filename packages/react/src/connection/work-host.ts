@@ -12,6 +12,7 @@ import type {
 } from '@office/core'
 import type { Kept } from '@office/draw/editor'
 import type { Comment, Source } from '@office/draw'
+import type { EditorKind } from './library.ts'
 import type { Finished } from './standing.ts'
 import type { Snapshot, Wire } from './wire.ts'
 export interface CitedPage {
@@ -19,7 +20,7 @@ export interface CitedPage {
   readonly page: number | undefined
 }
 export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
-export interface WorkView<Reader, K extends ArtifactKind = ArtifactKind> extends FileView<Reader> {
+export interface WorkView<Reader, K extends ArtifactKind = EditorKind> extends FileView<Reader> {
   readonly kind: K
   readonly ended: Ended | undefined
   readonly hasRole: Role
@@ -32,7 +33,7 @@ export interface WorkView<Reader, K extends ArtifactKind = ArtifactKind> extends
   readonly sources: readonly Source[]
   readonly addressOf: (anchor: string) => string | undefined
 }
-export interface WorkHost<Reader, K extends ArtifactKind = ArtifactKind> extends FileHost<Reader> {
+export interface WorkHost<Reader, K extends ArtifactKind = EditorKind> extends FileHost<Reader> {
   readonly view: () => WorkView<Reader, K>
   readonly goTo: (place: string) => void
   readonly showSource: (source: CitedPage | undefined) => void

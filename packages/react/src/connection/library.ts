@@ -1,4 +1,4 @@
-import { fileFormats, fileKindForName, fileKinds, artifactKinds, type FileKind, type ArtifactKind } from '@office/core'
+import { fileFormats, fileKindForName, fileKinds, type FileKind, type ArtifactKind } from '@office/core'
 import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
@@ -6,7 +6,9 @@ import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
-export type Extension = Exclude<ArtifactKind, FileKind>
+export const editorKinds = [...fileKinds, 'board'] as const satisfies readonly ArtifactKind[]
+export type EditorKind = (typeof editorKinds)[number]
+export type Extension = Exclude<EditorKind, FileKind>
 export type EntryKind<E extends Extension = Extension> = FileKind | E | 'folder' | 'workspace'
 interface Lately {
   readonly at?: string | undefined
@@ -51,7 +53,7 @@ const nothingChanged = (): Changed => ({ isAll: false, named: new Set() })
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
-export const isFile = (kind: EntryKind): boolean => artifactKinds.some((k) => k === kind)
+export const isFile = (kind: EntryKind): boolean => editorKinds.some((k) => k === kind)
 export const acceptedEndings = (): string =>
   fileKinds.flatMap((kind) => fileFormats[kind].endings.map((ending) => `.${ending}`)).join(',')
 export const kindOfName = fileKindForName
@@ -92,7 +94,7 @@ export class Library<E extends Extension = never> {
       upload: this.upload,
       bringBack: this.bringBack,
       boardCreation: this.#boardCreation,
-      create: async (type: ArtifactKind | 'folder', title: string, into: string | undefined) => {
+      create: async (type: EditorKind | 'folder', title: string, into: string | undefined) => {
         const kind = requireKind(type)
         if (kind === 'workspace') throw new Failure('unsupported', 'Create a file or folder here')
         return this.create(kind, title, into)
@@ -220,7 +222,7 @@ export class Library<E extends Extension = never> {
     return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
   }
   readonly copy = async (entry: Entry<E>, into: string | undefined): Promise<Outcome> => {
-    const kind = artifactKinds.find((k) => k === entry.kind)
+    const kind = editorKinds.find((k) => k === entry.kind)
     if (kind === undefined) throw new Failure('unsupported', 'Only files can be copied')
     const made = await this.#wire.calls.act('create', {
       type: kind,

@@ -1,0 +1,158 @@
+import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import {
+  contactEngine,
+  contactSnapshot,
+  ordered,
+  recordId,
+  tableId,
+  type BaseReader,
+  type TableReader,
+  type Row,
+} from '@office/table'
+import { printOfContent } from '../store/together/transaction.ts'
+import { serve, type Served } from '../artifacts/open-file.ts'
+import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
+
+function header(table: TableReader) {
+  const { id, label, fields } = table.definition
+  return { id, place: placeFrom(id), kind: 'table', text: label, fields }
+}
+function contact(table: TableReader, row: Row) {
+  const cells = table.schema.row(row.values)
+  if (isRefusal(cells)) throw new Error(cells.message)
+  const tableKey = table.definition.id
+  return {
+    id: row.id,
+    place: placeFrom(tableKey + '/' + row.id),
+    kind: 'record',
+    text: cells.map((cell) => cell.display ?? '').join('\t'),
+    record: {
+      table: tableKey,
+      cells: cells.map(({ field, kind, display, value }) => ({ field, kind, display, value })),
+    },
+  }
+}
+type Item = ReturnType<typeof header> | ReturnType<typeof contact>
+function tableAt(base: BaseReader, key: string | undefined) {
+  const table = tableId.safeParse(key)
+  return table.success ? base.tables.get(table.data) : undefined
+}
+function itemAt(base: BaseReader, place: string) {
+  const [key, id, field] = place.split('/')
+  const table = tableAt(base, key)
+  if (table === undefined) return undefined
+  if (id === undefined) return header(table)
+  if (field !== undefined && base.anchorFor(place) === undefined) return undefined
+  const parsed = recordId.safeParse(id)
+  const row = parsed.success ? table.rows.get(parsed.data) : undefined
+  return row === undefined ? undefined : contact(table, row)
+}
+function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
+  if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
+    return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
+  if (ask.what === 'comments' || ask.what === 'trace')
+    return refuse('unsupported', 'Read table schemas, records or the outline')
+  const start = Number(ask.after ?? 0)
+  if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
+  let size: number, page: Item[]
+  const table = tableAt(base, ask.place)
+  if (ask.place === undefined) {
+    size = base.tables.size
+    page = [...base.tables.values()].slice(start, start + ask.limit).map(header)
+  } else if (table !== undefined) {
+    size = table.rows.size
+    page = ordered(table.rows)
+      .slice(start, start + ask.limit)
+      .map((row) => contact(table, row))
+  } else {
+    const item = itemAt(base, ask.place)
+    if (item === undefined) return refuse('deleted', 'Choose an existing table or record')
+    size = 1
+    page = [item].slice(start, start + ask.limit)
+  }
+  if (start > size) return refuse('invalid', 'Use the previous page continuation')
+  const end = start + page.length
+  const more = {
+    marks: new Map(page.map((item) => [item.place, printOfContent(item)])),
+    ...(end < size ? { next: String(end) } : {}),
+  }
+  if (ask.what === 'object') return { ...more, objects: page }
+  if (ask.what === 'outline')
+    return {
+      ...more,
+      outline: page.map((item) => ({
+        id: item.id,
+        place: item.place,
+        title: item.text,
+        ...('record' in item ? { parent: item.record.table } : {}),
+      })),
+    }
+  return { ...more, text: page.map(({ id, place, text, kind }) => ({ id, place, text, kind })) }
+}
+function* items(base: BaseReader) {
+  for (const table of base.tables.values()) {
+    yield header(table)
+    for (const row of table.rows.values()) yield contact(table, row)
+  }
+}
+function indexed(base: BaseReader) {
+  return new Map(Array.from(items(base), (item) => [item.place, JSON.stringify(item)]))
+}
+function differences(before: BaseReader, after: BaseReader) {
+  const left = indexed(before),
+    right = indexed(after)
+  return [...new Set([...left.keys(), ...right.keys()])].flatMap((place) => {
+    const textBefore = left.get(place),
+      textAfter = right.get(place)
+    return textBefore === textAfter
+      ? []
+      : [
+          {
+            place,
+            ...(textBefore === undefined ? {} : { textBefore }),
+            ...(textAfter === undefined ? {} : { textAfter }),
+          },
+        ]
+  })
+}
+function address(base: BaseReader, place: string) {
+  return tableAt(base, place) !== undefined || base.anchorFor(place) !== undefined ? placeFrom(place) : undefined
+}
+export function contactTables(): Served<'records'> {
+  return serve({
+    name: 'records',
+    core: contactEngine,
+    common: contactEngine.edits.map((edit) => edit.name),
+    read,
+    differences,
+    placeOf: address,
+    shownAt: address,
+    marks: (base) => (place) => {
+      const item = itemAt(base, place)
+      return item === undefined ? undefined : printOfContent(item)
+    },
+    searchEntries: (base) =>
+      Array.from(items(base), ({ place, text }) => ({ place, shownAt: place, title: '', text, role: 'viewer' })),
+    changed: (base, recorded, { most }) => {
+      const written = new Map<Place, Item>()
+      for (const touch of recorded.touched) {
+        if (!('writes' in touch)) continue
+        const item = itemAt(base, touch.writes)
+        if (item !== undefined) written.set(item.place, item)
+      }
+      return {
+        places: [...written.values()]
+          .slice(0, most)
+          .map(({ place, text }) => ({ place, text, shownAt: place, wrote: true as const })),
+        errors: [],
+        notWritten: new Set<string>(),
+        notes: written.size > most ? [`${written.size - most} more table objects changed`] : [],
+      }
+    },
+    snapshotFor: (base, _role, _cut, title) => contactSnapshot(base, title),
+    copy: (base, of) => contactSnapshot(base, of.title),
+    guarded: () => [],
+    withoutNumbers: () => [],
+    changeFor: (recorded, role) => (atLeast(role, 'editor') ? recorded : 'open it again'),
+  })
+}

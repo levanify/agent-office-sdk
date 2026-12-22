@@ -6,6 +6,8 @@ import type {
   CameBack,
   CellReply,
   FrameReply,
+  TableFieldReply,
+  RecordReply,
   ChangesAsked,
   Context,
   ArtifactKind,
@@ -50,6 +52,8 @@ export interface ReadPart {
     readonly kind: string
     readonly text?: string
     readonly frame?: FrameReply
+    readonly fields?: readonly TableFieldReply[]
+    readonly record?: RecordReply
     readonly cell?: CellReply
     readonly numberFormat?: string
   }[]

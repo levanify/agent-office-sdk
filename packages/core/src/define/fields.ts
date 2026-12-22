@@ -3,7 +3,7 @@ import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
-export const artifactKinds = [...fileKinds, 'board'] as const
+export const artifactKinds = [...fileKinds, 'board', 'records'] as const
 export type ArtifactKind = (typeof artifactKinds)[number]
 export const kinds = [...artifactKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]
@@ -222,6 +222,13 @@ const frameReply = giving({
   locked: z.boolean(),
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
+const tableField = giving({ id, label: z.string(), kind: z.string(), required: z.boolean() })
+const contactRecord = giving({
+  table: id,
+  cells: z.array(giving({ field: id, kind: z.string(), display: z.string().nullable(), value: plain })),
+})
+export type TableFieldReply = Readonly<z.infer<typeof tableField>>
+export type RecordReply = Readonly<z.infer<typeof contactRecord>>
 export const inspectedObjects = z
   .array(
     giving({
@@ -229,6 +236,13 @@ export const inspectedObjects = z
       place: z.string(),
       kind: z.string(),
       text: z.string().optional(),
+      fields: z
+        .array(tableField)
+        .optional()
+        .describe('Table schema in field order. Use the table ID as place to read its records'),
+      record: contactRecord
+        .optional()
+        .describe('Cells with original display and validated value. Use this object’s place to reread the record'),
       frame: frameReply
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),

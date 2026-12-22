@@ -1,14 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { Menu } from '@office/draw/editor'
-import { artifactKinds, type ArtifactKind } from '@office/core'
 import { useStore } from '../hooks/use-store.ts'
 import { icons, kindNames } from '../controls/kind-icon.tsx'
-import { acceptedEndings } from '../connection/library.ts'
+import { acceptedEndings, editorKinds, type EditorKind } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
 import { filesChosen } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 
-type Making = ArtifactKind | 'folder'
+type Making = EditorKind | 'folder'
 
 export function NewMenu({
   into,
@@ -23,7 +22,7 @@ export function NewMenu({
     office = useOffice(),
     [making, setMaking] = useState<Making | undefined>(undefined)
   const boards = useStore(library.boardCreation)
-  const available = artifactKinds.filter((kind) => kind !== 'board' || (boards.state === 'ready' && boards.value))
+  const available = editorKinds.filter((kind) => kind !== 'board' || (boards.state === 'ready' && boards.value))
   const start = (what: Making) => (): void => {
     setMaking(what)
     if (what !== 'folder') prepare(what)

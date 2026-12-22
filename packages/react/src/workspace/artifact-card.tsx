@@ -1,17 +1,18 @@
-import { fileFormats, type ArtifactKind } from '@office/core'
+import type { EditorKind } from '../connection/library.ts'
+import { kindNames } from '../controls/kind-icon.tsx'
 import type { ReactNode } from 'react'
 import { useOffice } from '../hooks/use-office.ts'
 
 export interface ArtifactCardProps {
   readonly id: string
-  readonly kind: ArtifactKind
+  readonly kind: EditorKind
   readonly title: string
   readonly place?: string
   readonly says?: string
 }
 export function ArtifactCard({ id, kind, title, place, says }: ArtifactCardProps): ReactNode {
   const office = useOffice(),
-    description = kind === 'board' ? 'Board' : fileFormats[kind].title
+    description = kindNames[kind]
   return (
     <button
       type="button"

@@ -79,6 +79,8 @@ export {
   type SplitFields,
   type CellReply,
   type FrameReply,
+  type TableFieldReply,
+  type RecordReply,
   fileKinds,
   artifactKinds,
   type ArtifactKind,
