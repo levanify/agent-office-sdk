@@ -73,3 +73,9 @@ This verifies current-revision service writes. Stale requests, automatic retries
 ### SH-71 rebase and retry
 
 An authorized B1 write after an unrelated A1 change [failed at `3e4ed25f`](evidence/sh-71-rebase-3e4ed25f-red.json) because the earlier revision was opened without a caller. At `9b82ea25`, resolution at the earlier revision receives the authenticated actor. Acceptance still checks the current file. [The rebase test](../../packages/checks/src/server/range-policy-rebase.test.ts) and three exact-revision cases passed with 37 assertions. The server refused an unlisted owner's immediate undo, denied a pending edit after revocation and returned the original receipt for a completed request without replaying its writes. Strict server types, lint and formatting passed.
+
+### SH-71 read contract
+
+For ACTION-FETCH, add `rangeAccess` to a governed spreadsheet cell in `content` and `object` replies. It is `allowed` if every covering rule permits the signed-in editor, the client can write and sheet protection permits changing the cell's value. It is `denied` if any of those permission checks fails, including for a read-only agent or an owner outside the list. Omit it for an ungoverned cell. This describes permission to edit a value. A merge, formula, other cell dependency or later change can still prevent a particular edit.
+
+Supply the trusted actor from the authenticated request. Do not accept a member identity as a fetch parameter. Do not emit member lists in either response. Keep notes confined to authorized inspection. Leave saved history, comparison and conflict shapes alone. Verify overlapping rules, blank cells, read-only connections, lower roles, denied and allowed writes and subsequent protection changes using the installed SDK, HTTP and MCP.
