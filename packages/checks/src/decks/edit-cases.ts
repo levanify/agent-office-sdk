@@ -55,6 +55,11 @@ export const everyEdit: readonly EditCase[] = [
       { shapes: [table, 'Slide 2/Picture 3'], to: 'Slide 2' },
     ],
   },
+  {
+    edit: 'copyFormat',
+    proves: 'D08',
+    inputs: [{ source: 'Slide 3/TextBox 4', targets: ['Slide 3/Oval 2'], attributes: ['fill', 'line'] }],
+  },
   { edit: 'deleteShapes', proves: 'D11', inputs: [{ shapes: [title] }, { shapes: [chart, 'Slide 3/Title 1'] }] },
   {
     edit: 'groupShapes',
