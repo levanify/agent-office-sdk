@@ -54,7 +54,7 @@ it('S18 P10 rechecks a new principal before applying recorded writes or inverses
 })
 
 it('S18 P10 rolls back a recalculation that reports a restricted derived write [cap:SH-71]', () => {
-  const bytes = start()
+  const bytes = calculated(writtenWorkbook({ sheets: { Plan: { A1: '=B1*2', B1: 3 } } }))
   const check: Policy = (_reader, change, subject) =>
     change.kind === 'settled' && subject?.via === 'agent' && change.touches.length > 0 ? refuseInput() : undefined
   const file = new OpenArtifact(
