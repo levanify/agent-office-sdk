@@ -1,3 +1,4 @@
+import { ProofingPanel } from './proofing-panel.tsx'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Empty, Entry, IconPress, Press, Tick, usePart, useRead } from '@office/draw/editor'
 import { foundIn, type Match } from './deck-checks.ts'
@@ -180,6 +181,7 @@ export function FindPanel({ view }: Open): ReactNode {
           </p>
         )}
       </div>
+      {may ? <ProofingPanel view={view} /> : null}
       <div className="ao-panel-part">
         {asked ? <Places view={view} list={list.slice(0, most)} /> : <Empty>Press Enter to find</Empty>}
         {list.length > most ? <p className="ao-quiet">These are the first {most}</p> : null}
