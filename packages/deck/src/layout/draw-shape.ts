@@ -14,6 +14,8 @@ import { mixed } from '../model/colour.ts'
 import { chainOf, lookOf, type Chain } from '../model/inherit.ts'
 import { onSlide, positionIn, type ShapePosition } from '../model/position.ts'
 import { toPoints } from '../model/ids.ts'
+import { pictureTreatments } from '../model/picture-effects.ts'
+import { behindPicture } from './picture-effects.ts'
 import { pictureSource } from '../model/picture-media.ts'
 import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
 import { effectsOf, fillOf, lineOf, type OuterShadow } from '../model/read-look.ts'
@@ -146,7 +148,12 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
         ? { kind: 'none' }
         : fillOf(chain, work.around, work.palette, groupFill(groups, work))
   const line = lineOf(chain, work.around, work.palette),
-    effects = effectsOf(chain, work.around, work.palette),
+    treatments = shape.name === 'p:pic' ? pictureTreatments(shape, work.palette) : undefined,
+    effects = effectsOf(chain, work.around, work.palette, [
+      ...(treatments?.glow === undefined ? [] : ['a:glow']),
+      ...(treatments?.reflection === undefined ? [] : ['a:reflection']),
+    ]),
+    images: Instruction[] = [],
     inside: Instruction[] = [],
     outlines: Outline[] = []
   effects.notes.forEach(work.note)
@@ -159,8 +166,11 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
     const closed = part.fill !== 'none',
       stroke = line === undefined || !part.stroke ? undefined : strokeOf(line, line.ink)
     if (closed) inside.push(...filled(part.path, frame, shaded(fill, part.fill), rotation, painting))
-    if (closed && photo?.kind === 'picture')
-      inside.push(...picture(photo, preset === 'rect' ? undefined : part.path, frame, painting))
+    if (closed && photo?.kind === 'picture') {
+      const marks = picture(photo, preset === 'rect' ? undefined : part.path, frame, painting)
+      images.push(...marks)
+      inside.push(...marks)
+    }
     if (stroke !== undefined && line !== undefined) inside.push(...drawnLine(part.path, stroke, line, owned(of)))
     if ((closed && (fill.kind !== 'none' || photo !== undefined)) || stroke !== undefined)
       outlines.push({
@@ -176,6 +186,8 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
     work.note(shadowNote)
     out.push(...shadowOf(effects.shadow, outlines, position))
   }
+  if (treatments !== undefined && (treatments.glow !== undefined || treatments.reflection !== undefined))
+    inside.unshift(...behindPicture(treatments, frame, outlines, images))
   if (inside.length > 0) out.push({ kind: 'group', matrix: matrixOf(position), inside, ...owned(of) })
   const laid =
     ready === undefined || (!hasWords(ready.paragraphs) && of === '')
