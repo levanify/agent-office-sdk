@@ -1,0 +1,7 @@
+# SH-59 • Shared inline scales
+
+An editor or agent can bind a range of sparkline targets to rows or columns, then change just one source while keeping the same shared scale. Under setSparkline, shared set to true on a target or subset already in one compatible shared group retains that membership. The untouched peers continue to use the same bounds as the changed trend. A source edit leaves other target bindings and unrelated groups alone. Keep an imported group's matching appearance, including its theme when the color is omitted.
+
+Share only when every affected cell belongs to the same existing group and the displayed settings agree. Do not merge distinct surrounding groups or silently change peer styles. A new destination or changed style creates its own group as before. Disabling shared for a cell makes its scale independent. A null source still removes the targeted sparkline. Respect source and destination bounds, cell-format permissions and existing command limits.
+
+Check the Office group and source formulas in exported XLSX and after reopening, with gaps and all three plot modes. For line and column trends, changing the maximum of one member must rescale its unedited peer. Undo and redo must restore the previous binding and chart behavior. Use the browser dialog with an agent-created group, verify its readback and exported group and check that a viewer cannot change it. Desktop Excel verification and release qualification require separate evidence.
