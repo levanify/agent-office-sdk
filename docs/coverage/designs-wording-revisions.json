@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ACTION-SESSION",
+    "prior": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session",
+    "current": "Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, or share a live spreadsheet selection"
+  }
+]
