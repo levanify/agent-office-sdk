@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-RECONNECT-FRAMES",
+  "kind": "red",
+  "build": "959ca2bec494dea9c281905e66e10725baa2583b",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T13:34:31.222Z",
+  "fixture": "packages/checks/src/served/board-connectors.test.ts",
+  "file": "packages/checks/src/served/board-connectors.test.ts",
+  "title": "A08 refuses to detach a locked original endpoint during reconnection and rolls back the entire request [cap:BO-12] [cap:CMD-BOARD-RECONNECT-FRAMES]",
+  "expected": "\"refused\": \"locked\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refused\": \"locked\",\n+   \"kind\": \"edit\",\n+   \"recalculated\": 0,\n+   \"revision\": 2,\n  }\n\n- Expected  - 1\n+ Received  + 3\n\n      at packages/checks/src/served/board-connectors.test.ts:87:82\n"
+}
