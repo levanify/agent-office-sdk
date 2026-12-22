@@ -72,7 +72,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [issue, setIssue] = useState<string>(),
     [drag, setDrag] = useState<Drag>(),
-    [preview, setPreview] = useState<ReturnType<typeof paintBoxes>>()
+    [preview, setPreview] = useState<ReturnType<typeof scene>>()
   const [measure] = useState(() => (box: HTMLDivElement | null) => {
     if (box === null) return
     const read = () => {
@@ -160,14 +160,16 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
     if (item === undefined) navigate(drag.start.pan({ space: 'pixel', x, y }))
     else {
       const target = { id: item.id, x: item.x + x / drag.start.camera.zoom, y: item.y + y / drag.start.camera.zoom }
-      if (!done) setPreview(paintBoxes(scene(host.view().reader, target)))
+      if (!done) setPreview(scene(host.view().reader, target))
       else if (x !== 0 || y !== 0) send([{ edit: 'moveFrame', ...target }], 'Move frame', drag.revision)
     }
   }
+  const moving = drag?.revision === view.revision ? preview : undefined
+  const displayed = moving === undefined ? byId : new Map(moving.map((frame) => [frame.id, frame]))
   const visible =
-    preview === undefined || drag?.revision !== view.revision
+    moving === undefined
       ? index.visible(current)
-      : preview.filter(
+      : paintBoxes(moving).filter(
           ({ x, y, width, height }) =>
             x <= current.region.right &&
             x + width >= current.region.left &&
@@ -264,7 +266,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           </p>
         ) : null}
         {visible.map(({ id, x, y, width, height }) => {
-          const item = byId.get(id),
+          const item = displayed.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
           const style = item.style
