@@ -1,8 +1,8 @@
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import { artifact, type Artifact } from '../store/artifact.ts'
 import { sharing } from '../store/together/sharing.ts'
 import type { Opened, Work } from './keeper.ts'
-import type { PlacedLink } from './served-type.ts'
+import type { GuardedPart, PlacedLink } from './served-type.ts'
 
 export interface Exactly {
   readonly mark?: string
@@ -84,17 +84,25 @@ export async function unconfirmed(
     return left < right ? -1 : left === right ? 0 : 1
   })
 }
-export async function partsFromElsewhere(
+const partKey = (part: GuardedPart): string => JSON.stringify([part.from, part.what, part.place, part.role])
+export const existingParts = (opened: Opened): ReadonlySet<string> => new Set(opened.held.file.guarded().map(partKey))
+export const addedParts = (opened: Opened, before: ReadonlySet<string>): readonly GuardedPart[] =>
+  opened.held.file
+    .guarded()
+    .filter((part) => part.from !== undefined && part.from !== opened.row.id && !before.has(partKey(part)))
+
+export async function protectedParts(
   work: Work,
   opened: Opened,
-  among: ReadonlySet<string>,
-): Promise<readonly Crossing[] | Refusal> {
+  parts: readonly GuardedPart[],
+  among?: ReadonlySet<string>,
+): Promise<Crossing[] | Refusal> {
   const out: Crossing[] = []
-  for (const part of opened.held.file.guarded()) {
+  for (const part of parts) {
     if (part.from === undefined || part.from === opened.row.id) continue
     const people = await work.tx
       .all(sharing.cannotRead, { artifact: opened.row.id, source: part.from, role: part.role === 'editor' ? 3 : 2 })
-      .then((all) => all.filter((p) => among.has(p.id)))
+      .then((all) => (among === undefined ? all : all.filter((p) => among.has(p.id))))
     if (people.length === 0) continue
     const its = await work.tx.one(artifact.one, { id: part.from })
     if (its?.role !== 4)
@@ -109,6 +117,15 @@ export async function partsFromElsewhere(
       exactly: { people: people.map((p) => p.id).toSorted() },
     })
   }
+  return out
+}
+export async function partsFromElsewhere(
+  work: Work,
+  opened: Opened,
+  among: ReadonlySet<string>,
+): Promise<readonly Crossing[] | Refusal> {
+  const out = await protectedParts(work, opened, opened.held.file.guarded(), among)
+  if (isRefusal(out)) return out
   let source = opened.row.first_from
   while (source !== null) {
     const original: Artifact | undefined = await work.tx.one(artifact.one, { id: source })
