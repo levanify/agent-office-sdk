@@ -52,7 +52,7 @@ it('W05 retains a letterhead table, image and page field through watermark repla
       {
         ...base,
         content: [
-          { table: { content: [['Letterhead']] } },
+          { table: { headingRows: 1, totalRow: false, content: [['Letterhead']] } },
           { picture: { upload: 'u_logo', description: 'Company logo', width: 36 } },
           { paragraph: [{ field: 'page' }] },
         ],
