@@ -1,0 +1,14 @@
+{
+  "id": "SH-51",
+  "kind": "integration",
+  "build": "b143de8c161ec1273bd9e7eb88f2d5ac14605fa5",
+  "run": "Bun 1.5.0 isolated measure comparison bfcd07665a6b1a0b",
+  "fixture": "Orders with three teams sharing two quarters, two tied totals and an excluded outlier sale.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect denominator scope, ties and running totals after filtering. Verify discovery, contributors, restart, retry, invalid requests, undo, redo, role and tenant boundaries.",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/sh-51-b143de8c-observations.json",
+  "digest": "7f94f96aac7b7ac35c5f36132bca9bf5b9c917d080f12dc709cdcd29c7a6f20f"
+}

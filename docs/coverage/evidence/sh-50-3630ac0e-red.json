@@ -1,0 +1,11 @@
+{
+  "id": "SH-50",
+  "kind": "red",
+  "build": "3630ac0e79d112e0f7b20720587ba77e5d4ed969",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/p51-linked.xml ./packages/checks/src/engines/linked-pivot-sums.test.ts",
+  "fixture": "Two linked quarter reports, an Open selection and a date window with a small sale between opposite large values. Check the shared subtotal, calculated amount and chart.",
+  "expected": "-   1,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   1,\n-   2,\n+   0,\n+   0,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/engines/linked-pivot-sums.test.ts",
+  "title": "S11 S13 carries a small filtered quarter through shared date controls and a calculated chart [cap:SH-49] [cap:SH-50] [cap:SH-52] [cap:SH-53] [cap:SH-54] [cap:SH-56]"
+}
