@@ -11,3 +11,7 @@ Use a period decimal mark with comma grouping for en-US and a comma decimal mark
 ## Verification
 
 Use the same first worksheet containing decimal numbers, a literal decimal string, a leading-zero identifier and a result. Compare independent expected bytes for both separators and encodings. Reopen each configured download, confirm types, verify quoted decimal fields and distinguish 1.234 from 1234 in the two locales. Refuse an invalid input before creating or downloading a workbook. Confirm authorization, retry and history isolation, unchanged original revision, the installed SDK, HTTP and MCP, and an actual editor download. Retain the previous automatic import, standard PDF and Office outputs and ordinary quick downloads.
+
+## Explicit editor import
+
+Keep the ordinary Upload files command and drag-and-drop behavior automatic. Offer Import worksheet text separately in New for a writable folder. A person chooses the separator, encoding and number format before selecting one or more CSV or TSV files. Cancel leaves the folder unchanged. Apply the chosen options only to that selection. Existing upload failures stay visible. Use the authenticated import path with the chosen destination. Verify that explicit tab selection wins over a misleading CSV extension, locale choices survive reopen and an imported formula-looking field remains literal.
