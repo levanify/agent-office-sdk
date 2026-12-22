@@ -1,6 +1,7 @@
+import { timingOf } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { fullScreen, takeKeys, usePart } from '@office/draw/editor'
+import { Lifetime, slideTransition, fullScreen, takeKeys, usePart } from '@office/draw/editor'
 import { PlaybackLinks } from './playback-links.tsx'
 import type { DeckView } from './deck-view.ts'
 import { nextShown, presentedOn } from './presenting.ts'
@@ -76,6 +77,19 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
     if (next !== undefined) jump(next)
     else if (by === 1) setEnded(true)
   }
+  const enter = (surface: HTMLDivElement): (() => void) => {
+    const life = new Lifetime()
+    const current = view.deck.slides.find((s) => s.id === slide)
+    if (current === undefined) return life.close
+    const { transition, transitionSpeed, advanceMs } = timingOf(view.deck.tree(current.path))
+    const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
+    life.until(slideTransition(surface, transition, duration))
+    if (advanceMs !== undefined && advanceMs !== null)
+      life.after(advanceMs, () => {
+        if (view.presenting === slide) go(1)
+      })
+    return life.close
+  }
   const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
     event.stopPropagation()
     if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -138,10 +152,10 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
       {ended ? (
         <p>End of the slides. Click to leave</p>
       ) : black ? null : (
-        <>
-          <canvas key={slide} tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
+        <div key={slide} ref={enter} style={{ position: 'absolute', inset: 0 }}>
+          <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
           <PlaybackLinks view={view} slide={slide} follow={follow} />
-        </>
+        </div>
       )}
     </div>
   )
