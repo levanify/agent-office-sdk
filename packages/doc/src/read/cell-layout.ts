@@ -1,6 +1,7 @@
 import { child, childrenOf } from '@office/ooxml'
 import type { DocumentPages } from '../layout/document-pages.ts'
 import { columnWidths, TableLook } from '../layout/table-look.ts'
+import { expressionIn } from '../model/table-values.ts'
 import { describeCell } from '../model/cell-span.ts'
 import type { DocReader } from '../model/doc.ts'
 import { rowsOf } from '../model/flow.ts'
@@ -28,7 +29,10 @@ const alignments = {
 export function cellLayout(doc: DocReader, id: BlockId, pagesFor: PagesForCells | undefined) {
   const cell = describeCell(doc, id)
   if (cell === undefined) return undefined
-  const { grid, seat, ...span } = cell
+  const { grid, seat, ...geometry } = cell
+  const expression = expressionIn(seat.cell)
+  const span: typeof geometry & { readonly expression?: string } =
+    expression === undefined ? geometry : { ...geometry, expression }
   const rows = rowsOf(grid)
   const row = rows[seat.row]
   const key = row === undefined ? undefined : idOf(row)

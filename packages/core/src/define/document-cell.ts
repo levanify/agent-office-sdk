@@ -37,6 +37,13 @@ const flow = giving({
     ),
 })
 export const documentCell = giving({
+  expression: z
+    .string()
+    .min(2)
+    .max(256)
+    .regex(/^=[A-Za-z0-9 +*():./-]+$/)
+    .optional()
+    .describe('Live arithmetic field in this cell. The text is the displayed result.'),
   table: z.string().min(1),
   anchor: z.string().regex(/^[A-Z]+[1-9][0-9]*$/),
   rowSpan: z.int().positive(),
