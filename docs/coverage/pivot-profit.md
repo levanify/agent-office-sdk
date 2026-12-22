@@ -1,0 +1,5 @@
+# SH-54 · Recalculate each pivot subtotal
+
+Use the existing setPivot expression with a unique name, source fields in brackets, arithmetic and an explicit scope. For group scope, aggregate the referenced source columns in the current intersection before evaluating the formula. For row scope, evaluate each contributing row and aggregate the results. Rebuild row totals, column totals and the grand total from their own source rows. Never sum displayed ratios to obtain a grouped ratio. Compute subtotal order on the result.
+
+Change formulas and scopes from the editor and the installed SDK, HTTP and MCP clients. Compare the whole matrix with an independent grouped calculation, inspect dependencies and reopen a saved report. Retain duplicates and reordered headings by field identity. Verify invalid formulas, self-reference, permission failures, retry, stale revisions, failed batch rollback, undo and redo. Distinguish editable session snapshots and baked Excel results from an editable native calculated measure.
