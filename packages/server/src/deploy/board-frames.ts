@@ -14,8 +14,14 @@ import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 type WorldFrame = NonNullable<ReturnType<typeof frameInWorld>>
-function objectOf({ id, label, x, y, width, height, parent, clip, locked }: WorldFrame) {
-  return { id, place: placeFrom(id), kind: 'frame', text: label, frame: { x, y, width, height, parent, clip, locked } }
+function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint }: WorldFrame) {
+  return {
+    id,
+    place: placeFrom(id),
+    kind: 'frame',
+    text: label,
+    frame: { x, y, width, height, parent, clip, locked, local, paint: paint === null ? null : { ...paint } },
+  }
 }
 function objects(board: BoardReader, place?: string) {
   if (place === undefined) return scene(board).map(objectOf)
