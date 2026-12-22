@@ -37,6 +37,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   readonly catchUp: CatchUp
   readonly drafts: Drafts
   readonly work: ServerWork
+  #acknowledged = 0
   #state: LineState = 'connecting'
   #ended: Exclude<Ended, 'checking'> | undefined
   #isHidden = false
@@ -120,6 +121,8 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
       connection: () => this.#lastConnection,
       online: () => this.#state === 'connected',
       done: (changeId, reply) => {
+        if (reply.status === 'done' && reply.revision !== undefined)
+          this.#acknowledged = Math.max(this.#acknowledged, reply.revision)
         if (reply.status === 'done' && reply.change !== undefined) this.steps.saved(changeId, reply.change)
         else
           parts.toApprove(reply.approvalUrl, () => {
@@ -136,6 +139,9 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
         this.#activity.changed()
       },
     })
+  }
+  get awaitingRevision() {
+    return this.#acknowledged > this.copy.revision
   }
   get state() {
     return this.#state
@@ -301,8 +307,10 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     if (why === 'maintenance' || why === 'moved') {
       this.holds.lineLost()
       this.line.closedBy(why)
-    } else if (why === 'restored') this.line.dial()
-    else if (why === 'deleted') this.#end(why)
+    } else if (why === 'restored') {
+      this.#acknowledged = 0
+      this.line.dial()
+    } else if (why === 'deleted') this.#end(why)
     else {
       const doubt = (this.#doubt = {}),
         still = (then: () => void): void => {

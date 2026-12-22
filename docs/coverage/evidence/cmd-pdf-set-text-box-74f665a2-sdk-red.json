@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOX",
+  "kind": "red",
+  "build": "74f665a2f877c667dea6737ef5132d0330ef1856",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 discovers PDF text creation and replacement and retains both baselines after reopening [cap:PD-08] [cap:CMD-PDF-SET-TEXT-BOX]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/registered-stories.test.ts",
+  "title": "L09 discovers PDF text creation and replacement and retains both baselines after reopening [cap:PD-08] [cap:CMD-PDF-SET-TEXT-BOX]"
+}

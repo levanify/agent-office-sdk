@@ -8,7 +8,36 @@ const imagePosition = giving({
   angle: z.number().nonnegative().lt(360),
   matrix: z.array(z.number()).length(6).readonly(),
 })
+const storyRange = giving({
+  start: z.int().nonnegative(),
+  end: z.int().positive(),
+  font: z.literal('Courier'),
+  weight: z.enum(['normal', 'bold']),
+  color: z.string().regex(/^#[a-f0-9]{6}$/),
+})
 export const pdfReply = giving({
+  story: giving({
+    box: giving({
+      x: z.int().nonnegative(),
+      y: z.int().nonnegative(),
+      width: z.int().positive(),
+      height: z.int().positive(),
+    }),
+    text: z.string().min(1).max(4096),
+    size: z.int().positive().max(144),
+    font: z.literal('Courier'),
+    fit: z.enum(['strict', 'wrap']),
+    styles: z.array(storyRange).max(128).readonly(),
+    lines: z
+      .array(giving({ start: z.int().nonnegative(), baseline: z.number().positive(), width: z.number().nonnegative() }))
+      .min(1)
+      .max(128)
+      .readonly(),
+  })
+    .optional()
+    .describe(
+      'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
+    ),
   link: giving({
     target: z.int().positive().optional(),
     name: z
