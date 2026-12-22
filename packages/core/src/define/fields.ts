@@ -5,6 +5,7 @@ export type { PdfReply } from './pdf-reply.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
+import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
 import { picture, ink } from './board-media.ts'
 import { spillBlocker } from './spill-address.ts'
@@ -274,6 +275,7 @@ export const inspectedObjects = z
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
+      documentPicture: documentPicture.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

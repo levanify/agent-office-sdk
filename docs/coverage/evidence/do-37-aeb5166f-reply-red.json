@@ -1,0 +1,11 @@
+{
+  "id": "DO-37",
+  "kind": "red",
+  "build": "aeb5166f3e5c005250a68632f4e29bb2cebfd039",
+  "run": "Bun 1.5.0 isolated JUnit do37-red",
+  "fixture": "Strict picture dimensions and wrapping on a document object",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/picture-reply.test.ts:24:27",
+  "file": "packages/core/src/define/picture-reply.test.ts",
+  "title": "T13 accepts anchored picture geometry and rejects nonpositive sizes and unknown wraps [cap:DO-37]"
+}

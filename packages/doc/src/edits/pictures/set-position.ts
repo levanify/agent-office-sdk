@@ -5,6 +5,7 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { drawingSeat, turnedBy, withoutOldCopy, withPlace, withSize, withTurn } from '../../model/drawing-place.ts'
 import { Making } from '../../model/making.ts'
 import { changedDrawing, drawingAt, withDescription } from '../../model/picture-tree.ts'
+import { Wrap, withWrap } from '../../model/picture-wrap.ts'
 import { At, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
@@ -22,6 +23,7 @@ export const setPosition = defineEdit<DocReader, Doc>()({
     rotation: z.number().min(-3_600).max(3_600).optional().describe('Degrees, to the right'),
     flipH: z.boolean().optional(),
     flipV: z.boolean().optional(),
+    wrap: Wrap.optional(),
     x: point.describe('Points from the left edge of the page. Only for a drawing that floats'),
     y: point.describe('Points from the top edge of the page'),
     moveX: point,
@@ -29,13 +31,14 @@ export const setPosition = defineEdit<DocReader, Doc>()({
     description: z.string().max(2_000).optional().describe('What it shows, for people who cannot see it'),
   }),
   resolve: (doc, input, context) => {
-    const { width, height, rotation, flipH, flipV, x, y, moveX, moveY, description } = input,
+    const { width, height, rotation, flipH, flipV, x, y, moveX, moveY, description, wrap } = input,
       resizes = width !== undefined || height !== undefined,
       turns = rotation !== undefined || flipH !== undefined || flipV !== undefined,
       moves = x !== undefined || y !== undefined || moveX !== undefined || moveY !== undefined,
       changed = new Map<string, Element>(),
       seen = new Set<Element>()
-    if (!resizes && !turns && !moves && description === undefined)
+    if (wrap !== undefined && moves) return refuse('invalid', 'Change wrapping separately from the page offsets')
+    if (!resizes && !turns && !moves && description === undefined && wrap === undefined)
       return refuse('invalid', 'Say what should change: a size, a turn, a place or a description')
     for (const address of input.shapes) {
       const at = drawingAt(doc, address)
@@ -43,7 +46,11 @@ export const setPosition = defineEdit<DocReader, Doc>()({
       if (seen.has(at.drawing)) return refuse('invalid', `${address} is named twice`)
       seen.add(at.drawing)
       const seat = drawingSeat(at.drawing)
-      if ((resizes && seat.locked.size) || (moves && seat.locked.place) || (turns && seat.locked.turn))
+      if (
+        (resizes && seat.locked.size) ||
+        ((moves || wrap !== undefined) && seat.locked.place) ||
+        (turns && seat.locked.turn)
+      )
         return refuse('not_allowed', `${address} is locked in the file`)
       if (turns && !seat.turns)
         return refuse('invalid', `${address} is a chart or a diagram, and those cannot be turned`)
@@ -54,6 +61,7 @@ export const setPosition = defineEdit<DocReader, Doc>()({
           'invalid',
           `${address} stands in the text like a letter. Move it with moveBlocks, or align its paragraph`,
         )
+      if (wrap !== undefined && at.picture === undefined) return refuse('invalid', 'Text wrapping requires a picture')
       const { box } = at,
         ratio = box.width > 0 && box.height > 0 ? box.width / box.height : 1,
         next = {
@@ -67,12 +75,15 @@ export const setPosition = defineEdit<DocReader, Doc>()({
           'invalid',
           `${address} is placed against a margin or by a share of the page. Say x and y instead of how far to move it`,
         )
-      const sized = resizes ? withSize(placed, next, turn.rotation) : placed,
+      const wrapped = wrap === undefined ? placed : withWrap(placed, wrap)
+      if (wrapped === undefined)
+        return refuse('unsupported', 'The picture has placement extensions that cannot be converted safely')
+      const sized = resizes ? withSize(wrapped, next, turn.rotation) : wrapped,
         turned = turns ? withTurn(sized, next, turn) : sized,
         done = description === undefined ? turned : withDescription(turned, description),
         before = changed.get(at.id) ?? at.element,
         after = changedDrawing(before, at.number, () => done)
-      changed.set(at.id, resizes || turns ? withoutOldCopy(after, at.number) : after)
+      changed.set(at.id, resizes || turns || wrap !== undefined ? withoutOldCopy(after, at.number) : after)
     }
     return new Making(doc, context).steps(insteadOf(doc, [...changed.values()]))
   },
