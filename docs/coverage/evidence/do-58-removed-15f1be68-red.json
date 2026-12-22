@@ -1,0 +1,11 @@
+{
+  "id": "DO-58",
+  "kind": "red",
+  "build": "15f1be68b62a6eeeb533a416530b5f501da8f514",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Erase only the cited text of a root and reply while retaining another comment on the same paragraph",
+  "expected": "\"place\": \"A place that was deleted\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    {\n      \"id\": \"m_8PDGH9pYxLHzCP3z7EH1CE\",\n-     \"place\": \"A place that was deleted\",\n+     \"place\": \"paragraph 1\",\n      \"text\": \"Amount?\",\n    },\n    {\n      \"id\": \"m_8XStA7lUMyVkOZGP6POfpN\",\n-     \"place\": \"A place that was deleted\",\n+     \"place\": \"paragraph 1\",\n      \"replyTo\": \"m_8PDGH9pYxLHzCP3z7EH1CE\",\n      \"text\": \"Confirmed\",\n    },\n    {\n      \"id\": \"m_q3PzC7fMvxLgtByfwYm0W8\",\n      \"place\": \"paragraph 1\",\n      \"text\": \"Overall\",\n    },\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/server/deleted-selection.test.ts",
+  "title": "M01 labels only the erased selection as deleted and reverses the full thread with its exact quote [cap:DO-58]"
+}
