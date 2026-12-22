@@ -20,7 +20,7 @@ const fields = [
   },
   { id: 'f_3', kind: 'decimal', label: 'Rank', precision: 0, unit: '', required: true },
 ]
-it('U02 A02 binds an editable Board, filters grouped records and moves a card in the source table by drag and keyboard [cap:BO-18] [cap:BO-21]', async () => {
+it('U02 A02 binds an editable Board, filters grouped records and moves a card in the source table by drag and keyboard with explicit title order [cap:BO-18] [cap:BO-21]', async () => {
   const current = await ownList()
   const names = ['board addFrame', 'board bindRecords', 'records createTable', 'records addRecord', 'records setField']
   const edits = Object.fromEntries(names.map((name) => ['edit ' + name, '2026-12-21']))
@@ -53,7 +53,7 @@ it('U02 A02 binds an editable Board, filters grouped records and moves a card in
     await boss.edit(id, [{ edit: 'addFrame', x: 10, y: 20, width: 420, height: 210, label: 'Backlog', clip: true }])
     const read = async () =>
       listIn(
-        await viewer.read(source, { what: 'object', place: table }),
+        await viewer.read(source, { what: 'object', place: table, recordOrder: [{ field: 'f_1', direction: 'asc' }] }),
         'objects',
         z.object({ record: z.object({ cells: z.array(z.object({ value: z.unknown() })) }) }),
       ).map((row) => row.record.cells.map((c) => c.value))
@@ -78,6 +78,11 @@ it('U02 A02 binds an editable Board, filters grouped records and moves a card in
       ['Estimate', 'o_2', '1'],
       ['Review', 'o_2', '2'],
     ])
+    const done = page.getByRole('region', { name: 'Done', exact: true }).getByRole('article')
+    await until(
+      () => done.evaluateAll((cards) => cards.map((c) => c.getAttribute('aria-label'))),
+      ['Estimate', 'Review'],
+    )
     await button('Move Estimate').click()
     await label('Move to lane').selectOption('o_1')
     await label('Lane position').fill('0')
