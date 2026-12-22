@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-IMAGE-BOUNDS",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF service with local painter and isolated PostgreSQL",
+  "fixture": "A blank page and a red rectangle on a separate page, plus one 12 by 16 pixel baseline JPEG",
+  "scope": "Compare inspection, upload permissions, retry, JPEG reuse, independent placement, physical transforms, rollback, restart and reversal.",
+  "build": "518cccf2b9f46d226cb65f61eb62dbab220ae64b",
+  "run": "Bun 1.5.0 isolated PDF comparisons b13d1144feef4d12",
+  "expected": "105 matched",
+  "actual": "105 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-image-bounds-518cccf2-observations.json",
+  "digest": "6b8f45d6c525c742776942c85a45ea2aacc8a6438069944324c8aaa44213342e"
+}
