@@ -1,3 +1,4 @@
+import { diagram } from './edits/pictures/diagram.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
@@ -93,6 +94,7 @@ const registered = () => [
   setTableLayout,
   addPicture,
   drawing,
+  diagram,
   replacePicture,
   cropPicture,
   setPosition,

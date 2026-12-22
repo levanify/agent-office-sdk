@@ -1,3 +1,4 @@
+import { diagramDetails } from '../model/word-hierarchy.ts'
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { addressOf, readSpot } from '../model/address.ts'
@@ -61,6 +62,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
   readonly documentCell?: NonNullable<ReturnType<typeof cellLayout>>
@@ -77,6 +79,8 @@ function objectOf(
   if (!original && entry.kind === 'picture') {
     const documentPicture = pictureLayout(doc, entry.id)
     if (documentPicture !== undefined) return { ...entry, documentPicture }
+    const diagram = diagramDetails(doc, entry.id)
+    if (diagram) return { ...entry, diagram }
     const documentDrawing = drawingDetails(doc, entry.id)
     return documentDrawing === undefined ? entry : { ...entry, documentDrawing }
   }
