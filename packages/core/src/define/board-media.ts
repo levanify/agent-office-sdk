@@ -20,6 +20,23 @@ export const ink = giving({
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
 export const frameAppearance = giving({
+  mindMap: giving({
+    count: z.int().min(1).max(1000),
+    nodes: z
+      .array(
+        giving({
+          id: z.string(),
+          parent: z.string().nullable(),
+          label: z.string().max(2048),
+          x: z.number(),
+          y: z.number(),
+        }),
+      )
+      .max(1000)
+      .optional(),
+  })
+    .optional()
+    .describe('Fetch this frame ID for ordered nodes and world centers. Null parent means the root frame.'),
   noteOwner: z
     .string()
     .min(1)

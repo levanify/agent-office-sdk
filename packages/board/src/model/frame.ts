@@ -226,6 +226,7 @@ function locations(frames: readonly Frame[], preview?: FramePreview) {
       x,
       y,
       local: { x: item.x, y: item.y },
+      ...(item.branches !== undefined && parent?.clip !== undefined ? { mapClip: parent.clip } : {}),
       paint: paint.left < paint.right && paint.top < paint.bottom ? paint : null,
     }
   })

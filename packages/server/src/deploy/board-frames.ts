@@ -2,6 +2,8 @@ import {
   basicFrameEngine,
   copyBoard,
   connectorAt,
+  mapNodes,
+  mapDiagram,
   routeEach,
   type Connector,
   presentationFrameEngine,
@@ -37,6 +39,7 @@ function objectOf({
   hidden,
   artwork,
   noteOwner,
+  branches,
 }: WorldFrame) {
   return {
     id,
@@ -53,6 +56,7 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(branches === undefined ? {} : { mindMap: { count: branches.length } }),
       ...(noteOwner === undefined ? {} : { noteOwner }),
       ...(style === undefined ? {} : { style: { ...style } }),
       ...(hidden === true ? { hidden } : {}),
@@ -83,8 +87,13 @@ function objects(board: BoardReader, place?: string): Item[] {
 }
 function content(board: BoardReader, item: Item) {
   if ('edge' in item) return [item.text, item.edge]
-  const art = board.frames.get(item.id)?.artwork
-  return art === undefined ? [item.text, item.frame] : [item.text, item.frame, printOfContent(art)]
+  const frame = board.frames.get(item.id)
+  return [
+    item.text,
+    item.frame,
+    ...(frame?.artwork === undefined ? [] : [printOfContent(frame.artwork)]),
+    ...(frame?.branches === undefined ? [] : [printOfContent(frame.branches)]),
+  ]
 }
 function inspect(board: BoardReader, item: Item) {
   if ('edge' in item) {
@@ -98,12 +107,20 @@ function inspect(board: BoardReader, item: Item) {
     return { ...item, edge: { ...item.edge, ...detail } }
   }
   const art = board.frames.get(item.id)?.artwork
-  if (!item.frame.ink || art?.kind !== 'ink') return item
+  const tree = item.frame.mindMap
+  const frame =
+    tree === undefined
+      ? item.frame
+      : {
+          ...item.frame,
+          mindMap: { ...tree, nodes: mapNodes({ ...item.frame, branches: board.frames.get(item.id)?.branches }) },
+        }
+  if (!frame.ink || art?.kind !== 'ink') return { ...item, frame }
   return {
     ...item,
     frame: {
-      ...item.frame,
-      ink: { ...item.frame.ink, samples: art.samples.map(({ x, y, pressure }) => ({ x, y, pressure })) },
+      ...frame,
+      ink: { ...frame.ink, samples: art.samples.map(({ x, y, pressure }) => ({ x, y, pressure })) },
     },
   }
 }
@@ -141,7 +158,11 @@ function inView(board: BoardReader, view: Viewport): Item[] | Refusal {
   )
   if (isRefusal(index)) return index
   const visible = new Set(index.visible(view).map((item) => item.id))
-  const items: Item[] = frames.filter((frame) => visible.has(frame.id)).map(objectOf)
+  const items: Item[] = frames
+    .filter(
+      (frame) => visible.has(frame.id) || (frame.branches !== undefined && mapDiagram(frame, view.region).length > 0),
+    )
+    .map(objectOf)
   const { left, right, top, bottom } = view.region
   for (const { edge, path } of routeEach(board.edges.values(), frames)) {
     if (isRefusal(path)) continue

@@ -154,23 +154,25 @@ export { boardPowerPoint, slideSelection, clippedFace } from './layout/powerpoin
 export { plain as plainFrame } from './layout/pages.ts'
 export { interact } from './layout/interaction.ts'
 export type { Connector } from './model/connector.ts'
+export { mapNodes, mapDiagram } from './layout/mind-map.ts'
 export { routes, routeEach, connectorAt } from './layout/routes.ts'
 
 function openFrames(
   bytes: Uint8Array,
-  { styled = false, visibility = false, pictures = false, ink = false, connectors = false } = {},
+  { styled = false, visibility = false, pictures = false, ink = false, connectors = false, maps = false } = {},
 ) {
   const state = board.open(bytes)
   if ((!connectors && state.edges.size > 0) || state.margin.comments.length > 0)
     throw new Error('A frame-only board cannot contain connectors or discussions')
   for (const edge of state.edges.values())
     if (edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
-  for (const { style, noteOwner, hidden, artwork, ...item } of state.frames.values()) {
+  for (const { style, noteOwner, hidden, artwork, branches, ...item } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
     if (
       (!styled && (style !== undefined || noteOwner !== undefined)) ||
       (!visibility && hidden !== undefined) ||
+      (!maps && branches !== undefined) ||
       !ordinaryFrame(item)
     )
       throw new Error('A frame-only board cannot contain extended objects')
@@ -204,6 +206,8 @@ export function frameEngineFor(allow: (name: string) => boolean) {
     setInkPoint,
     connectFrames,
     reconnectFrames,
+    addBranch,
+    moveBranch,
   ].filter((edit) => allow(edit.name))
   const connectors = layout.includes(connectFrames) || layout.includes(reconnectFrames)
   return defineType<BoardReader, Board>()({
@@ -213,6 +217,7 @@ export function frameEngineFor(allow: (name: string) => boolean) {
     open: (bytes) =>
       openFrames(bytes, {
         styled: layout.includes(styleFrame),
+        maps: layout.includes(addBranch) || layout.includes(moveBranch),
         visibility: layout.includes(hideFrame),
         pictures: layout.includes(insertPicture) || layout.includes(resizePicture),
         ink: layout.includes(drawStroke) || layout.includes(setInkPoint),

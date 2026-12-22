@@ -74,6 +74,10 @@ export async function powerPoint(
       if (++count * 2 + frames.length > 1000 || item.id.length > 200) return smaller()
       const name = item.id
       names.set(item.id, name)
+      if (item.branches !== undefined) {
+        if (notExact.length >= 200) return smaller()
+        notExact.push(slide + ' · The mind map on ' + name + ' includes its root only.')
+      }
       const style = item.style ?? plainFrame
       const size = style.size * scale
       if (item.artwork !== undefined || area.clipped || size < 1 || size > 4000 || scale > 1584) {
