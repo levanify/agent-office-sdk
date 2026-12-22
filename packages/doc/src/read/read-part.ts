@@ -2,6 +2,8 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
+import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
+import { sectionOf } from '../model/measures.ts'
 import { taskOf, type Task } from '../model/list-task.ts'
 import { scriptOf, textBackground } from '../model/run-format.ts'
 import { readBlockId } from '../model/ids.ts'
@@ -58,6 +60,7 @@ interface FontRange {
 interface DocumentObject extends TextEntry {
   readonly runs?: readonly FontRange[]
   readonly task?: Task
+  readonly lineNumbers?: LineNumbers & { readonly suppressed: boolean }
 }
 function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
   const id = readBlockId(entry.id),
@@ -88,7 +91,15 @@ function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
     ]
   })
   const task = taskOf(block.element, entry.text)
-  return { ...entry, runs, ...(task === undefined ? {} : { task }) }
+  const rule = lineNumbersOf(sectionOf(doc, block.id)?.properties)
+  return {
+    ...entry,
+    runs,
+    ...(rule === undefined
+      ? {}
+      : { lineNumbers: { ...rule, suppressed: doc.formatting.paragraph(block.element).suppressLineNumbers } }),
+    ...(task === undefined ? {} : { task }),
+  }
 }
 interface Cut<T> {
   readonly items: readonly T[]
