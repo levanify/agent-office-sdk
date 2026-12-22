@@ -9,3 +9,7 @@ Keep the existing five-command Board provider by default. A host can explicitly 
 ## Editor
 
 For an authorized editor selecting a lane with an adjacent sibling, offer the shared divider, first lane size and common minimum. Show only matching siblings. Use the selected frame as the first lane. The orientation follows the edge. A single apply sends one resize at the revision where the person began editing. A concurrent change must not apply a prepared size to new geometry. Exclude viewers, locked lanes, locked pools and unannounced operations. Check a rendered member and the stored parent-relative position through undo and redo. Keep native interchange and timed checks distinct.
+
+## Arrows across lane boundaries
+
+A card inside a containing lane can connect to a card in another lane. The connector may pass through its own source and destination containers, including nested ancestors. Unrelated objects remain obstacles even if their bounds enclose a port. Verify endpoint positions after a divider resize and restore, plus a negative control where a different object covers the source. The first independent file trial on `98aaff99` refused the unblocked path before the divider moved. Preserve that case.
