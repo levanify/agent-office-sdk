@@ -1,0 +1,14 @@
+{
+  "id": "CMD-RECORDS-CREATE-TABLE",
+  "kind": "integration",
+  "build": "68e24a8e84f1f2ccccee1a35a21841ed036df925",
+  "run": "Bun 1.5.0 isolated clients 68e24a8e84f1",
+  "fixture": "Friends contact table with email, phone, optional URL and Unicode notes",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare discovery, schema limits, access, exact revision conflicts, replay, restart, export and re-import of definitions and undo.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/cmd-records-create-table-68e24a8e-observations.json",
+  "digest": "49ae1c7e07a7b6a6acfb8b63b49cebda7b40066f8160f0475473e06f17e3d11f"
+}
