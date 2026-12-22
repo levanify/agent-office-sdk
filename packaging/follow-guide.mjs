@@ -11,10 +11,9 @@ const installOnly = process.argv[2] === '--install-only'
 if (process.argv.length !== (installOnly ? 3 : 2)) throw new Error('Usage: follow-guide.mjs [--install-only]')
 const here = fileURLToPath(new URL('.', import.meta.url))
 const guide = await readFile(join(here, '../docs/guide/put-it-in-your-app.md'), 'utf8')
-const begin = guide.indexOf('Save this as `package.json`:'),
-  end = guide.indexOf('## Let your agent work in the files')
-if (begin < 0 || end <= begin) throw new Error('Missing customer installation steps')
-const steps = guide.slice(begin, end)
+const customer = /^Save this as `package\.json`:[\s\S]*?(?=^## Let your agent work in the files$)/m
+const steps = customer.exec(guide)?.[0]
+if (steps === undefined) throw new Error('Missing customer installation steps')
 const folder = await mkdtemp(join(tmpdir(), 'office-guide-'))
 const boss = { email: 'olga@customer.example', password: 'a long password for trying' }
 const { check, done } = tried(),
