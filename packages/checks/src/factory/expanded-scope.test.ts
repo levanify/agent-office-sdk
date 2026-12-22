@@ -61,9 +61,11 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
     'CMD-DOCUMENT-DIAGRAM': 'document.edit.diagram',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
+    'CMD-DOCUMENT-ENDNOTE': 'document.edit.endnote',
     'CMD-DOCUMENT-EQUATION': 'document.edit.equation',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
+    'CMD-PDF-HIGHLIGHT': 'pdf.edit.highlight',
     'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
     'CMD-PDF-IMAGE-ORDER': 'pdf.edit.imageOrder',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
@@ -80,6 +82,9 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-SET-TEXT-BOUNDS': 'pdf.edit.setTextBounds',
     'CMD-PDF-SET-TEXT-BOX': 'pdf.edit.setTextBox',
     'CMD-PDF-SET-TEXT-STYLE': 'pdf.edit.setTextStyle',
+    'CMD-PDF-STRIKE': 'pdf.edit.strike',
+    'CMD-PDF-UNDERLINE': 'pdf.edit.underline',
+    'CMD-PDF-WATERMARK': 'pdf.edit.watermark',
     'CMD-RECORDS-FREEZE-BASELINE': 'records.edit.freezeBaseline',
     'CMD-RECORDS-SET-DEPENDENCIES': 'records.edit.setDependencies',
     'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
@@ -87,8 +92,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(284)
-  expect(additional).toHaveLength(41)
+  expect(installed).toHaveLength(289)
+  expect(additional).toHaveLength(46)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
