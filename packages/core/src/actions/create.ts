@@ -1,3 +1,4 @@
+import { boardPages } from '../define/board-pages.ts'
 import { z } from 'zod'
 import { forms, giving, taking, word, writes } from '../define/action.ts'
 import { answer, basis, callId, id, kinds, taken, type, version } from '../define/fields.ts'
@@ -23,6 +24,11 @@ export const create = writes({
     asNew: z.boolean().optional().describe('Make a new file of the upload, wherever it came from'),
     changeId: callId,
     ...basis,
+    boardPages: boardPages
+      .optional()
+      .describe(
+        'board.importPages creates a Board from your completed PDF or PPTX uploads. Use from for the first file and supply ordered page placements.',
+      ),
     boardTemplate: z
       .strictObject({ tags: z.array(z.string().trim().min(1).max(64)).max(32) })
       .optional()
