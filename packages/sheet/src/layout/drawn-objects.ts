@@ -11,10 +11,16 @@ interface Kept {
 type Render = (drawing: Drawing, frame: Frame, previous: DrawnObject | undefined) => DrawnObject | string
 export class DrawnObjects {
   readonly #previous = new WeakMap<Drawing, Kept>()
-  readonly #make: Render
+  readonly #make: (drawing: Drawing, frame: Frame) => DrawnObject | string
   readonly #kept = new Map<string, Kept>()
   constructor(make: Render) {
-    this.#make = make
+    this.#make = (drawing, frame) => {
+      const { width, height } = frame
+      const last = this.#previous.get(drawing)
+      const previous =
+        last?.width === width && last.height === height && typeof last.made !== 'string' ? last.made : undefined
+      return make(drawing, frame, previous)
+    }
   }
   #upcoming: Kept | undefined
   readonly forgetUpcoming = (): void => {
@@ -38,10 +44,7 @@ export class DrawnObjects {
     }
     let ready = this.#upcoming
     if (ready?.drawing !== drawing || ready.width !== width || ready.height !== height) {
-      const last = this.#previous.get(drawing)
-      const previous =
-        last?.width === width && last.height === height && typeof last.made !== 'string' ? last.made : undefined
-      const made = this.#make(drawing, frame, previous)
+      const made = this.#make(drawing, frame)
       ready = { drawing, width, height, made }
     }
     if (use === 'upcoming') this.#upcoming = ready
