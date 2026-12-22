@@ -73,7 +73,11 @@ it('A09 T13 separates imported frame identities, preserves them on retry and app
     const undo = await owner.do('undo', { of: [idIn(made, 'change')] })
     expect(undo).toHaveProperty('status', 'waiting_for_approval')
     good(await owner.approve(undo))
-    expect(await owner.send('fetch', { id, what: 'object' })).toHaveProperty('refused')
+    expect(await read(id)).toEqual(original)
+    expect(await owner.tryEdit(id, [{ edit: 'renameFrame', id: original[1], label: 'Not live' }])).toHaveProperty(
+      'refused',
+      'deleted',
+    )
     expect(await read(other)).toEqual(separate)
     expect(new Set([...original, ...separate]).size).toBe(4)
   } finally {
