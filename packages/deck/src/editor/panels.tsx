@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
+import { InsertPolygon, PathPanel } from './path-panel.tsx'
 import { DiagramPanel, InsertDiagram } from './diagram-panel.tsx'
 import { GradientPanel } from './gradient-panel.tsx'
 import { ConnectorPanel } from './connector-panel.tsx'
@@ -30,13 +31,21 @@ function Format({ view }: Open): ReactNode {
   if (first === undefined)
     return (
       <>
+        <InsertPolygon view={view} />
         <InsertDiagram view={view} />
         <SlidePanel view={view} />
       </>
     )
-  if (shapes.length > 1) return <ShapePanel view={view} />
+  if (shapes.length > 1)
+    return (
+      <>
+        <PathPanel key={first.id} view={view} />
+        <ShapePanel view={view} />
+      </>
+    )
   return (
     <>
+      {first.kind === 'shape' ? <PathPanel key={first.id} view={view} /> : null}
       {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
       {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
