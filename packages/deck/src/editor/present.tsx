@@ -1,3 +1,4 @@
+import { SlideMedia } from './media-player.tsx'
 import { timelineOn } from '../model/builds.ts'
 import { morphArrival } from './morph-playback.ts'
 import { BuildPlayer } from './build-player.tsx'
@@ -178,6 +179,9 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
               <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />
               <PlaybackLinks view={view} slide={slide} follow={follow} />
             </>
+          )}
+          {currentSlide === undefined || timeline === undefined ? null : (
+            <SlideMedia view={view} entry={currentSlide} tracks={timeline.media} />
           )}
         </div>
       )}

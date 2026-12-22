@@ -1,3 +1,4 @@
+import { MediaPanel } from './media-panel.tsx'
 import { BuildPanel } from './build-panel.tsx'
 import { NavigationPanel } from './navigation-panel.tsx'
 import type { ReactNode } from 'react'
@@ -29,6 +30,7 @@ function Format({ view }: Open): ReactNode {
     return (
       <>
         <SlidePanel view={view} />
+        <MediaPanel view={view} />
         <BuildPanel view={view} />
       </>
     )
@@ -37,6 +39,7 @@ function Format({ view }: Open): ReactNode {
     <>
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
       <BuildPanel key={'build-' + first.id} view={view} />
+      <MediaPanel view={view} key={first.id + '-media'} />
       <NavigationPanel view={view} />
       <ShapePanel key={first.id} view={view} />
     </>
