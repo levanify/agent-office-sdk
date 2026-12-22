@@ -1,0 +1,11 @@
+{
+  "id": "SH-19",
+  "kind": "red",
+  "build": "70d578d9fb98bc423c1b5671e00c71bf6d84a7c5",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/order/imported.xml ./packages/checks/src/engines/imported-order.test.ts",
+  "fixture": "Sort a clipped hyperlink spanning two columns and two rows in an imported workbook. Keep the two unsorted cells at their original positions.",
+  "expected": "-   \"C4\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  Set {\n-   \"C3\",\n-   \"C4\",\n+   \"C2\",\n    \"D2\",\n+   \"C3\",\n    \"D3\",\n  }\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/engines/imported-order.test.ts",
+  "title": "S12 splits the retained hyperlink over two columns when only the linked region follows the imported records [cap:SH-19] [cap:CMD-SPREADSHEET-SORT]"
+}
