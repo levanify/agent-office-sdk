@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { documentCell } from './document-cell.ts'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
 
@@ -269,6 +270,7 @@ export const inspectedObjects = z
       task: giving({ checked: z.boolean(), label: z.string() })
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
+      documentCell: documentCell.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

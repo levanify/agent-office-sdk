@@ -1,6 +1,7 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
+import { describeCell, type DocumentCell } from '../model/cell-span.ts'
 import type { DocReader } from '../model/doc.ts'
 import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
 import { sectionOf } from '../model/measures.ts'
@@ -58,13 +59,18 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly documentCell?: DocumentCell
   readonly runs?: readonly FontRange[]
   readonly task?: Task
   readonly lineNumbers?: LineNumbers & { readonly suppressed: boolean }
 }
-function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
+function objectOf(doc: DocReader, entry: TextEntry, original: boolean): DocumentObject {
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
+  if (!original && id !== undefined && entry.kind === 'table cell') {
+    const documentCell = describeCell(doc, id)
+    return documentCell === undefined ? entry : { ...entry, documentCell }
+  }
   const block = index === undefined ? undefined : doc.blocks[index]
   if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
   const inline = doc.inline(block.element)
@@ -164,7 +170,7 @@ export function read(
         here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
       return {
         ...(ask.what === 'object'
-          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) }
+          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original)) }
           : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
