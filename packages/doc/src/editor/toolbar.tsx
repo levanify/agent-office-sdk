@@ -237,7 +237,7 @@ const moved = [
 export function Toolbar({
   view,
   onInsert,
-}: Open & { readonly onInsert: (name: 'code' | 'equation') => void }): ReactNode {
+}: Open & { readonly onInsert: (name: 'code' | 'equation' | 'bookmark') => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
     outsideParagraph =
       look.where !== 'body' ||
@@ -293,6 +293,9 @@ export function Toolbar({
                 'contents',
                 'special',
               ]),
+              ...(view.can('bookmark')
+                ? [{ says: 'Bookmark', off: outsideParagraph, onPress: () => onInsert('bookmark') }]
+                : []),
               ...(view.can('endnote')
                 ? [
                     {
