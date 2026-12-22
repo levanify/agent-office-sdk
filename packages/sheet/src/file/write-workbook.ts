@@ -11,7 +11,7 @@ import { ChangedPackage, sameBytes } from './changed-package.ts'
 import { chartDataIn } from './chart-data-found.ts'
 import { withChartData } from './chart-data-sheet.ts'
 import { cleanBook } from './clean-copy.ts'
-import { blankPackage } from './empty-workbook.ts'
+import { blankPackage, chartPage } from './empty-workbook.ts'
 import { contentTypes } from './part-kinds.data.ts'
 import type { View } from './places.ts'
 import { spillingMarks } from './read-cells.ts'
@@ -179,6 +179,11 @@ class WorkbookWriter {
   #partOf(sheet: SheetReader): string {
     const before = this.#before(sheet)
     if (before.known) return before.view.sheet.part ?? ''
+    if (sheet.parts.chartTab === true) {
+      const tab = this.#out.freePath('xl/chartsheets/sheet#.xml')
+      this.#out.write(tab, '', contentTypes.chartsheet)
+      return tab
+    }
     const path = this.#out.freePath('xl/worksheets/sheet#.xml')
     this.#out.write(path, before.text, contentTypes.worksheet)
     return path
@@ -190,6 +195,13 @@ class WorkbookWriter {
       now: View = { book: this.#now, sheet },
       part = this.#parts.get(sheet.id) ?? '',
       out = this.#out
+    if (sheet.parts.chartTab === true) {
+      const original = attribute(treesNamed(before.sliced, 'drawing')[0], 'r:id')
+      const link = this.#drawings.write(now, before.view, part, before.known, original)
+      if (!before.known && link !== undefined)
+        out.write(part, chartPage(sheet.parts.page, link), contentTypes.chartsheet)
+      return
+    }
     if (!before.sliced.open.includes('<worksheet')) return
     const cells = writeCells(now, before.view, before.text, {
       texts: this.#texts,

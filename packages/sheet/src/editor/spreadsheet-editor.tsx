@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { goRound, QuestionRoom } from '@office/draw/editor'
+import { usePart, goRound, QuestionRoom } from '@office/draw/editor'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { ContextMenus } from './context-menus.tsx'
 import { FormulaBar } from './formula-bar.tsx'
@@ -38,6 +38,7 @@ function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
 }
 function Opened(input: SpreadsheetEditorInput): ReactNode {
   const [view] = useState(() => openView(input)),
+    grid = usePart(view.followers, 'state', () => view.sheet.parts.chartTab !== true),
     id = useId(),
     { root } = view
   return (
@@ -49,17 +50,17 @@ function Opened(input: SpreadsheetEditorInput): ReactNode {
       }}
     >
       <Toolbar view={view} />
-      <FormulaBar view={view} />
+      {grid ? <FormulaBar view={view} /> : null}
       <div className="ao-sheet-middle">
         <GridArea view={view} id={id} />
         <Panels view={view} />
       </div>
       <div className="ao-sheet-foot">
         <SheetTabs view={view} />
-        <StatusLine view={view} />
+        {grid ? <StatusLine view={view} /> : null}
       </div>
-      <Field view={view} id={id} />
-      <Help view={view} id={id} />
+      {grid ? <Field view={view} id={id} /> : null}
+      {grid ? <Help view={view} id={id} /> : null}
       <ContextMenus view={view} />
       <QuestionRoom keysAfterwards={view.keysAfterQuestion}>
         <Dialogs view={view} />
