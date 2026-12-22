@@ -1,0 +1,13 @@
+# SL-18 · Editable text on a path
+
+Use `addShape` or `setShapeStyle` with `look.textBox.warp`. A preset selects the path. Choose an upward or downward curve, wave, double wave, upward or downward slant. An optional bend in percent adjusts its depth within the printable shape. Use `none` to restore straight writing. Do not change font runs, position, rotation, margins or editable text. Unsupported native presets stay unchanged on unrelated edits and must remain distinguishable in the reader and editor. Preserve their original adjustments until the user explicitly changes the warp.
+
+Store standard `a:prstTxWarp` and adjustment guides in the body properties. Full and clean PowerPoint copies must preserve editable runs and bounds. Draw glyphs on the selected baseline in the canvas and exported page instructions. Use that same curve for the insertion caret, pointer mapping, selection, links and highlighting. Make the current preset and depth inspectable through `Text format of`. Check the installed SDK, HTTP and MCP for discovery, validity, permissions, retries, atomicity, undo, persistence and peer edits. Reopening in desktop PowerPoint and comparing the actual application rendering remain external checks.
+
+## Focused verification
+
+The original fixture at `a0233f12` used the unsupported paragraph spelling `center`. After switching to the existing `centre` option, `7654faf1` isolated six missing behaviors including duplicate preservation, replay after undo and inspection of an imported guide. At `d381b1ad`, a caret on a curved line still appeared at 12 points instead of 44.335. Selection and pointer hits now use the same path as glyph placement. Flat layouts retain their existing geometry.
+
+Measured on `88c0134da6184026f3bc8a8277e36616b123dab7`, 280 focused tests passed across 46 files with 3,439 assertions. The browser selected and replaced the sixth letter on the curve, switched back to straight text, verified unchanged extents, undid, redid and reopened the saved file. Ordinary cross-editor typing, rotated writing and mixed direction also passed. SDK, HTTP and MCP matched all 120 new observations and 504 repeat observations. Strict engine, browser and server typing, lint and formatting passed. The two shape schemas added 104 characters to the full catalogue on this source branch. The integrated limit still requires verification.
+
+The renderer offsets shaped glyph baselines along six adjustable presets. It preserves unsupported preset XML and reports a straight display fallback. Native package round trips cover all six presets, reset, editable runs, adjustments and original bounds. Comparison with desktop PowerPoint's own envelope rendering, release performance and combined checks remain open.

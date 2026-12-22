@@ -1,0 +1,14 @@
+{
+  "id": "SL-18",
+  "kind": "integration",
+  "build": "88c0134da6184026f3bc8a8277e36616b123dab7",
+  "run": "Bun 1.5.0 isolated warp comparison 578defbe7f4b9ce3",
+  "fixture": "A rotated rectangle with words, a private note, two editors, two read-only roles and an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover native curve inputs. Compare editable text and path geometry, invalid edits, roles, restart, rollback, retries, undo, redo and peer changes.",
+  "expected": "120 matched",
+  "actual": "120 matched",
+  "path": "docs/coverage/evidence/sl-18-88c0134d-observations.json",
+  "digest": "99576da032d153edabb7d2b6abdab1703a4f100b99373c43a9e5f1b289ae5940"
+}
