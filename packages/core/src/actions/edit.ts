@@ -1,4 +1,4 @@
-import { boardMove } from '../define/board-at.ts'
+import { boardUpdate } from '../define/board-at.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes } from '../define/action.ts'
 import {
@@ -19,10 +19,10 @@ export const edit = writes({
   role: 'commenter',
   does: 'Apply edits together, or none of them',
   input: taking({
-    boardAt: boardMove
+    boardAt: boardUpdate
       .optional()
       .describe(
-        'Send the same Board id, frame and revision with the move planned on this table. Include every returned setField edit and exactRevision true.',
+        'Send the same Board id, frame and revision with the move or Gantt schedule containing the resize planned on this table. Include every returned setField edit and exactRevision true.',
       ),
     id,
     draft: z.string().max(200).optional().describe('"new" starts a private copy, and its ID goes on with it'),

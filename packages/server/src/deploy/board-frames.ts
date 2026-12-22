@@ -42,6 +42,7 @@ function objectOf({
   noteOwner,
   branches,
   binding,
+  calendar,
   entity,
 }: WorldFrame) {
   return {
@@ -59,6 +60,7 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(calendar === undefined ? {} : { calendarKind: calendar.kind }),
       ...(binding === undefined ? {} : { binding: { ...binding, fields: [...binding.fields] } }),
       ...(entity === undefined ? {} : { entity }),
       ...(branches === undefined ? {} : { mindMap: { count: branches.length } }),
@@ -103,6 +105,7 @@ function content(board: BoardReader, item: Item) {
     item.text,
     item.frame,
     ...(frame?.artwork === undefined ? [] : [printOfContent(frame.artwork)]),
+    ...(frame?.calendar === undefined ? [] : [printOfContent(frame.calendar)]),
     ...(frame?.branches === undefined ? [] : [printOfContent(frame.branches)]),
   ]
 }
@@ -117,14 +120,16 @@ function inspect(board: BoardReader, item: Item) {
       : { route: { points: path.points.map(({ x, y }) => ({ x, y })), label: { x: path.label.x, y: path.label.y } } }
     return { ...item, edge: { ...item.edge, ...detail } }
   }
-  const chain = item.frame.binding === undefined ? [] : ancestry(board, item.id)
+  const calendar = board.frames.get(item.id)?.calendar
+  const linked = item.frame.binding !== undefined || calendar !== undefined
+  const chain = linked ? ancestry(board, item.id) : []
   const linkState =
     isRefusal(chain) || chain.some((entry) => entry.hidden)
       ? 'hidden'
       : board.template !== undefined || chain.some((entry) => entry.locked)
         ? 'locked'
         : 'visible'
-  const current = item.frame.binding === undefined ? item.frame : { ...item.frame, linkState }
+  const current = !linked ? item.frame : { ...item.frame, linkState, ...(calendar === undefined ? {} : { calendar }) }
   const art = board.frames.get(item.id)?.artwork
   const tree = item.frame.mindMap
   const frame =

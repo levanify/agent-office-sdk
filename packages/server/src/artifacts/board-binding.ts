@@ -4,7 +4,8 @@ import {
   isRefusal,
   refuse,
   type BoardAt,
-  type BoardMove,
+  type BoardUpdate,
+  type ScheduleWindow,
   type FrameReply,
   type RecordGrid,
   type RecordFilter,
@@ -16,7 +17,8 @@ import {
 import type { Work, Opened } from './keeper.ts'
 import type { ReadPart } from './served-type.ts'
 
-type Binding = NonNullable<FrameReply['binding']>
+type Binding = Pick<NonNullable<FrameReply['binding']>, 'source' | 'table' | 'fields' | 'order' | 'measure' | 'group'>
+type Timeline = Extract<FrameReply['calendar'], { readonly kind: 'records' }>
 const denied = () => refuse('not_allowed', 'Choose an accessible record view on a visible Board frame')
 const invalid = () => refuse('invalid', 'Choose the linked table, fields and board settings')
 function frameAt(board: Opened, place: string) {
@@ -33,34 +35,47 @@ function link(work: Work, at: BoardAt, write: boolean) {
   if (board.held.revision !== at.revision)
     return refuse('changed_since', 'Refresh the Board before using its record view')
   const frame = frameAt(board, at.frame)
-  if (!frame?.binding || frame.linkState === undefined || frame.linkState === 'hidden') return denied()
+  if (!frame || frame.linkState === undefined || frame.linkState === 'hidden') return denied()
   if (write && frame.linkState === 'locked')
-    return refuse('locked', 'Unlock this frame and its ancestors before moving a card')
-  return frame.binding
+    return refuse('locked', 'Unlock this frame and its ancestors before editing records')
+  return frame
 }
 function columns(binding: Binding) {
   return Array.from(
     new Set([...binding.fields, binding.group, binding.order, ...(binding.measure === null ? [] : [binding.measure])]),
   )
 }
-function plan(source: Opened, binding: Binding, move: BoardMove['move']) {
-  if (source.role === undefined || source.row.gone || source.row.type !== 'records' || source.row.id !== binding.source)
-    return denied()
-  const recordGrid = {
+function scheduleGrid(calendar: Timeline, schedule: ScheduleWindow) {
+  if (
+    schedule.mode !== 'gantt' ||
+    schedule.start !== calendar.start ||
+    schedule.end !== calendar.end ||
+    schedule.preview !== undefined ||
+    schedule.move !== undefined
+  )
+    return invalid()
+  return { columns: [calendar.start, calendar.end], frozen: 0, schedule }
+}
+function plan(source: Opened, frame: FrameReply, change: BoardUpdate) {
+  if (source.role === undefined || source.row.gone || source.row.type !== 'records') return denied()
+  const role = source.role
+  const read = (table: string, recordGrid: RecordGrid) =>
+    source.held.file.read({ what: 'object', place: table, role, limit: 1, after: undefined, recordGrid })
+  if ('schedule' in change) {
+    const calendar = frame.calendar
+    if (calendar?.kind !== 'records' || calendar.source !== source.row.id) return denied()
+    const grid = scheduleGrid(calendar, change.schedule)
+    return isRefusal(grid) ? grid : read(calendar.table, grid)
+  }
+  const binding = frame.binding
+  if (!binding || binding.source !== source.row.id) return denied()
+  return read(binding.table, {
     columns: columns(binding),
     frozen: 0,
-    kanban: { group: binding.group, rank: binding.order, move },
-  }
-  return source.held.file.read({
-    what: 'object',
-    place: binding.table,
-    role: source.role,
-    limit: 1,
-    after: undefined,
-    recordGrid,
+    kanban: { group: binding.group, rank: binding.order, move: change.move },
   })
 }
-function checkColumns(source: Opened, binding: Binding): Refusal | undefined {
+function checkColumns(source: Opened, binding: Binding | Timeline): Refusal | undefined {
   if (source.role === undefined || source.row.gone || source.row.type !== 'records') return denied()
   let after: string | undefined
   do {
@@ -69,6 +84,10 @@ function checkColumns(source: Opened, binding: Binding): Refusal | undefined {
     const header = reply.objects?.find((t) => t.id === binding.table)
     if (header?.fields) {
       const fields = new Map(header.fields.map((field) => [field.id, field]))
+      if ('kind' in binding)
+        return fields.get(binding.start)?.kind === 'date' && fields.get(binding.end)?.kind === 'date'
+          ? undefined
+          : invalid()
       const group = fields.get(binding.group)
       if (
         group?.kind !== 'choice' ||
@@ -85,15 +104,17 @@ function checkColumns(source: Opened, binding: Binding): Refusal | undefined {
   return invalid()
 }
 export function validateRecordLinks(work: Work, board: Opened, recorded: Recorded): Refusal | undefined {
-  const ids = new Set(
-    recorded.touched.flatMap((t) => ('writes' in t && t.writes.endsWith('/binding') ? [t.writes.slice(0, -8)] : [])),
-  )
-  const targets = []
-  for (const id of ids) {
+  const targets: (Binding | Timeline)[] = []
+  const writes = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [t.writes] : [])))
+  for (const key of writes) {
+    const [id, which] = key.split('/')
+    if (id === undefined || (which !== 'calendar' && which !== 'binding')) continue
     const frame = frameAt(board, id)
-    if (!frame?.binding) continue
+    if (!frame) continue
+    const value = which === 'calendar' ? frame.calendar : frame.binding
+    if (!value) continue
     if (frame.linkState === 'hidden') return denied()
-    targets.push(frame.binding)
+    if (!('kind' in value) || value.kind === 'records') targets.push(value)
   }
   work.needed(targets.map((b) => ({ artifact: b.source, branch: 'main', how: 'source' })))
   for (const binding of targets) {
@@ -114,17 +135,35 @@ interface Read {
 }
 export function boardProjection(work: Work, at: BoardAt, input: Read) {
   const { id, place, recordGrid: grid, recordGroup: group, recordOrder, recordFilter } = input
-  const binding = link(work, at, grid?.kanban?.move !== undefined)
-  if (isRefusal(binding)) return binding
+  const frame = link(work, at, grid?.kanban?.move !== undefined || grid?.schedule?.resize !== undefined)
+  if (isRefusal(frame)) return frame
+  if (!grid || grid.detail || grid.rules || grid.dashboard || grid.outline || recordOrder) return invalid()
+  if (grid.schedule) {
+    const { calendar } = frame
+    if (calendar?.kind !== 'records') return denied()
+    if (
+      calendar.source !== id ||
+      calendar.table !== place ||
+      grid.kanban ||
+      group ||
+      recordFilter ||
+      grid.columns.length !== 2 ||
+      grid.columns[0] !== calendar.start ||
+      grid.columns[1] !== calendar.end
+    )
+      return invalid()
+    const recordGrid = scheduleGrid(calendar, grid.schedule)
+    return isRefusal(recordGrid) ? recordGrid : { recordGrid }
+  }
+  const binding = frame.binding
+  if (!binding) return denied()
   if (
     binding.source !== id ||
     binding.table !== place ||
-    !grid ||
     grid.columns.length !== binding.fields.length ||
     grid.columns.some((field, i) => binding.fields[i] !== field)
   )
     return invalid()
-  if (grid.detail || grid.rules || grid.schedule || grid.dashboard || grid.outline || recordOrder) return invalid()
   const recordGrid = { ...grid, columns: columns(binding) }
   if (grid.kanban) {
     if (group || recordFilter || grid.kanban.group !== binding.group || grid.kanban.rank !== binding.order)
@@ -150,17 +189,17 @@ export function visibleCells(part: Omit<ReadPart, 'marks'>, fields: readonly str
   })
   return { ...part, objects }
 }
-export function verifyCardMove(
+export function verifyBoardUpdate(
   work: Work,
   source: Opened,
-  at: BoardMove,
+  at: BoardUpdate,
   edits: readonly unknown[],
 ): Refusal | undefined {
   const binding = link(work, at, true)
   if (isRefusal(binding)) return binding
-  const result = plan(source, binding, at.move)
+  const result = plan(source, binding, at)
   if (isRefusal(result)) return result
-  const current = result.recordBoard?.edits
+  const current = 'schedule' in at ? result.recordSchedule?.edits : result.recordBoard?.edits
   const said = cardEdits.safeParse(edits)
   if (
     !current ||
