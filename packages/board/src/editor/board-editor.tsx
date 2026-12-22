@@ -1,4 +1,5 @@
 import type { FontBook } from '@office/draw'
+import { DiagramControls } from './diagrams.tsx'
 import { FrameFace } from './frame-face.tsx'
 import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
 import { ConnectorLayer, ConnectorControls } from './connectors.tsx'
@@ -237,6 +238,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
           can={can}
           send={send}
         />
+        <DiagramControls {...styling} center={center} />
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
         {presenting || frames.some((frame) => frame.hidden) ? (
           <Press

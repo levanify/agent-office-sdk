@@ -58,3 +58,18 @@
 .ao-board-frame[data-art][aria-pressed="true"] { outline: 2px solid var(--accent); }
 .ao-board-ports { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ao-board-ports select[aria-label$="side"] { width: 88px; }
+.ao-board-diagrams {
+  display: grid;
+  gap: 12px;
+  max-height: min(52vh, 440px);
+  overflow: auto;
+  flex-basis: 100%;
+  padding: 12px;
+  background: var(--desk);
+  border-radius: var(--radius);
+}
+.ao-board-diagrams label { display: grid; gap: 4px; color: var(--ink-2); }
+.ao-board-diagrams select.ao-input { width: auto; }
+.ao-board-diagrams textarea { font: var(--mono); }
+.ao-board-diagram-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ao-board-diagram-row .ao-input { max-width: 172px; }

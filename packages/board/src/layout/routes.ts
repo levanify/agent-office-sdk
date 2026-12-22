@@ -126,7 +126,7 @@ function route(edge: Connector, source: Box, target: Box, obstacles: readonly Bo
   return { id: edge.id, semantic: link, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
 }
 
-const counts = Object.freeze({ one: '1', zeroOrOne: '0..1', oneOrMany: '1..*', zeroOrMany: '0..*' })
+export const counts = Object.freeze({ one: '1', zeroOrOne: '0..1', oneOrMany: '1..*', zeroOrMany: '0..*' })
 export function semanticLabels({ points, origin, label, semantic }: Route) {
   if (semantic === undefined) return []
   if (semantic.kind !== 'er')

@@ -13,9 +13,13 @@ interface Label {
 
 export function FrameLabel({ item, fonts, left, top, zoom }: Label): ReactNode {
   const { label, width, height } = item
-  if (label === '') return null
+  if (label === '' && item.entity !== 'sequence') return null
   const { preset, colour, size, bold, italic } = item.style ?? plain
-  const shape = shapePath(preset === 'diamond' ? 'diamond' : 'rect', width, height)
+  const shape = shapePath(
+    preset === 'diamond' ? 'diamond' : 'rect',
+    width,
+    item.entity === 'sequence' ? Math.min(height, 40) : height,
+  )
   if (shape === undefined) return null
   const font = { family: 'Arial', bold, italic }
   const box = shape.textFrame
@@ -26,6 +30,9 @@ export function FrameLabel({ item, fonts, left, top, zoom }: Label): ReactNode {
       viewBox={'0 0 ' + String(width) + ' ' + String(height)}
       style={{ position: 'absolute', pointerEvents: 'none', left, top, width: width * zoom, height: height * zoom }}
     >
+      {item.entity === 'sequence' && height > 40 ? (
+        <line x1={width / 2} x2={width / 2} y1={40} y2={height} strokeDasharray="5 3" stroke={colour} />
+      ) : null}
       {layout.lines.map(({ line, laid, top, paragraph }) => (
         <text
           key={String(paragraph) + '/' + String(line.from)}
