@@ -106,3 +106,14 @@ field names. DGet.xls fell from 163 exact live answers on the XLSX
 route to 157 exact out of 160 live on the XLS route. The three static
 criteria still read #NAME? by themselves. This is a conversion defect
 even though all immediate values matched.
+
+## SH-75 unresolved criteria operands
+
+Encode a valid unqualified field operand without a workbook or sheet
+definition as a BIFF8 name with an empty expression and refer to its
+one-based index from the cell formula. Preserve case-insensitive name
+identity, arithmetic and comparisons. On reopen its standalone value
+must remain #NAME? while DGET evaluates it against each database row.
+A change to a matching row must update the caller. Never substitute
+an unresolved name for an actual defined name or an external name.
+Retain the earlier result and repeat the independent comparison.
