@@ -23,3 +23,5 @@ The focused run passed 163 tests in six files, with 351 assertions. Installed SD
 ## Hidden drawings
 
 A visible worksheet can contain a chart that Excel marks hidden. Refuse a move of such a chart even if the caller knows its address. For an imported chart tab whose only drawing is hidden, full export preserves the hidden drawing. A clean or numbers-only copy must omit that drawing and its data while keeping a valid, non-grid chartsheet and drawing relationship. Never expose a hidden drawing in the chart tab editor.
+
+At cde02d4c the move accepted a hidden chart, and a shared copy of a hidden chart tab wrote an empty XML part. At 7426ff62 the move refuses the hidden drawing. Full export preserves it. Both clean and numbers-only exports reopen with a valid tab and drawing relationship and no hidden chart payload. The settings button and canvas use the visible drawing selection. The focused run passed 43 cases across ten files with 317 assertions, including two browser cases, installed SDK, HTTP, MCP, upload, private inspection and workbook copies. Three type groups, lint and format passed. Native Office and release gates remain pending.
