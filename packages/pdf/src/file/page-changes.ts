@@ -137,9 +137,9 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   return undefined
 }
 function pageFields(fields: Dictionary) {
-  if (!fields.has('/AOBox')) return fields
+  if (!fields.has('/AOBox') && !fields.has('/AOImages')) return fields
   const ordered = new Map(fields)
-  for (const name of ['/AOBox', '/AOWrap', '/Resources', '/Contents']) {
+  for (const name of ['/AOBox', '/AOWrap', '/AOImages', '/Resources', '/Contents']) {
     const value = ordered.get(name)
     if (value !== undefined) {
       ordered.delete(name)

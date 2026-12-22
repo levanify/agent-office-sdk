@@ -31,3 +31,11 @@ For PD-22 and CMD-PDF-ROTATE-PAGES, permit a quarter turn when the page contains
 ## Managed text evidence
 
 At 0282c394 the first page turn on a wrapped editable story was refused as unsupported. The reader rejected rotated text boxes, the dictionary writer placed new page attributes after the validated story block, and glyph drawing ignored the page transform. At 06945731 a saved and reopened quarter turn keeps the text and editable bounds, search quadrilaterals and cropped drawing aligned. In the browser, the viewer checked decoded foreground pixels before and after the turn, on reload and after undo. All 100 focused tests passed across 39 files with 1,247 assertions. The installed client, HTTP and MCP matched 27 additional observations for a total of 177. Engine, server and browser types, custom lint, Bun, Oxlint and formatting passed. Forms, native readers and release performance remain open.
+
+## Orientation of an originally upright image page
+
+PD-22 and CMD-PDF-ROTATE-PAGES must add a page rotation when the source page has no explicit angle. Retain canonical managed image references, the original JPEG, image placement coordinates and the image’s own rotation. After a clockwise quarter turn, hit testing must follow the page transform. Save, reopen and undo must preserve these identities.
+
+## First image angle evidence
+
+The isolated 0614dc79 case observed an invalid object when adding rotation to an upright image page. The writer had appended the new angle after the managed image metadata. At 9d9e2923 it keeps that metadata in the validated order. All 101 focused tests in 40 files passed with 1,259 assertions. The 177 service observations and both browser trials passed. The first-angle case checked unchanged JPEG content and image angle, transformed hit testing, reopening, undo and redo. Separate PD-07 regression testing observed one timeout waiting for a layer movement in a second viewer. An isolated rerun passed. This branch predates the shared acknowledgement change and the cause of that timeout remains unconfirmed.
