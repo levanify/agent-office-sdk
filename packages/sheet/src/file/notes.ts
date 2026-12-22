@@ -21,6 +21,10 @@ import { readText, writtenText } from './rich-text.ts'
 import { guidFor, threadRef, type Thread } from './threaded-comments.ts'
 
 export const ourName = 'Agent Office'
+const explained =
+  'Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924'
+const fallbackHeader = `[Threaded comment]\n\n${explained}\n\nComment:\n    `
+const threadAuthor = /^tc=\{[A-Fa-f0-9]{8}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{4}-[A-Fa-f0-9]{12}\}$/
 const authorsIn = (tree: Element | undefined): readonly string[] =>
   childrenOf(child(tree, 'authors'), 'author').map(textOf)
 export function readNotes(tree: Element, theme: Theme, threads: Element | undefined): readonly Note[] {
@@ -37,18 +41,16 @@ export function readNotes(tree: Element, theme: Theme, threads: Element | undefi
       cell = attribute(c, 'ref') ?? '',
       area = areaIn(cell),
       said = child(c, 'text')
-    return area === undefined ||
+    if (
+      area === undefined ||
       (by.startsWith('tc=') && placeholders.has(cell.toUpperCase() + ':tc=' + by.slice(3).toUpperCase()))
-      ? []
-      : [
-          Note.parse({
-            row: area.fromRow,
-            column: area.fromColumn,
-            text: said === undefined ? '' : readText(said, theme).text,
-            by,
-            ...(by === ourName ? { ours: true } : {}),
-          }),
-        ]
+    )
+      return []
+    const text = said === undefined ? '' : readText(said, theme).text
+    if (threads === undefined && threadAuthor.test(by) && text.startsWith(fallbackHeader)) return []
+    return [
+      Note.parse({ row: area.fromRow, column: area.fromColumn, text, by, ...(by === ourName ? { ours: true } : {}) }),
+    ]
   })
 }
 
@@ -76,10 +78,7 @@ export function notesOn({ sheet }: View): readonly PlacedNote[] {
   }
   return [...found.values()]
 }
-const explained =
-  'Your version of Excel allows you to read this threaded comment; however, any edits to it will get removed if the file is opened in a newer version of Excel. Learn more: https://go.microsoft.com/fwlink/?linkid=870924'
-const threadText = (t: Thread): string =>
-  `[Threaded comment]\n\n${explained}\n\n${t.said.map((s, i) => `${i === 0 ? 'Comment' : 'Reply'}:\n    ${s.text}`).join('\n')}`
+const threadText = (t: Thread): string => fallbackHeader + t.said.map(({ text }) => text).join('\nReply:\n    ')
 const font = (): Element =>
   element('rPr', {}, [
     element('sz', { val: 9 }),
