@@ -1,0 +1,11 @@
+{
+  "id": "RT-25",
+  "kind": "red",
+  "build": "ec36d4d4be8f72c1c2827087fd42d5d2cf77e032",
+  "run": "Bun 1.5.0 isolated record planning provider test",
+  "fixture": "packages/checks/src/served/record-planning.test.ts",
+  "expected": "Expected path: \"snapshot\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"snapshot\"\n\nUnable to find property",
+  "file": "packages/checks/src/served/record-planning.test.ts",
+  "title": "A09 refuses to import or erase a date required by a task constraint [cap:RT-25] [cap:CMD-RECORDS-SET-DEPENDENCIES]"
+}
