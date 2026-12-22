@@ -1,0 +1,19 @@
+{
+  "id": "CMD-DECK-SET-MEDIA",
+  "operation": "deck.edit.setMedia",
+  "family": "Command",
+  "purpose": "Add uploaded PCM WAV audio to a slide or change its playback by shape address. Times are absolute milliseconds, end exclusive.",
+  "inputs": "editor v1 {\"at\":\"Slide 1\",\"upload\":\"u_audio\",\"name\":\"Voice\",\"startMs\":200,\"endMs\":1600} under schema 6c4dfd6c4411063e3901b1e447b4272d5a69b68ec14fdcf3a291fc6dc24c7399",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals deleted, unsupported",
+  "route": "edit",
+  "acceptance": "Insert a local PCM WAV and change trims, fades and bookmarks without replacing the source. Check timing after reopening, retry, undo and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-42",
+    "SL-44"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}

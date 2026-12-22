@@ -10,6 +10,11 @@ const title = 'Slide 1/Title 1',
   words = 'Slide 1/Content Placeholder 2'
 const data = { labels: ['a', 'b'], series: [{ name: 'Services', values: [1, -2] }] }
 export const everyEdit: readonly EditCase[] = [
+  {
+    edit: 'setMedia',
+    proves: 'D11',
+    inputs: [{ at: 'Slide 1', upload: 'u_audio', name: 'Voice', startMs: 200, endMs: 1600 }],
+  },
   { edit: 'rename', proves: 'E01', inputs: [{ title: 'Näme & <more>' }] },
   {
     edit: 'addPicture',

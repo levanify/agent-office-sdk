@@ -6,6 +6,7 @@ import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { ModelViewEdit } from '../model/model-view-input.ts'
+import type { Clip } from '../model/media.ts'
 import type { PathInput } from '../model/motion-path.ts'
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
@@ -261,6 +262,14 @@ export const replaceText = (
     readonly wholeWords: boolean
   },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
+export const setMedia = (
+  at: string,
+  options: Partial<Omit<Clip, 'kind' | 'format' | 'durationMs'>> & {
+    readonly upload?: string
+    readonly name?: string
+    readonly position?: Box
+  },
+): RawEdit => ({ edit: 'setMedia', at, ...options })
 export const setBuilds = (
   slide: string,
   motion: { readonly builds: readonly BuildInput[] } | { readonly paths: readonly PathInput[] },

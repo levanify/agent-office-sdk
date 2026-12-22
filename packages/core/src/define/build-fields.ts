@@ -2,6 +2,17 @@ import { z } from 'zod'
 import { giving } from './action.ts'
 const pathPoint = giving({ x: z.number(), y: z.number() })
 export const buildFields = {
+  media: giving({
+    kind: z.literal('audio'),
+    format: z.literal('audio/wav'),
+    durationMs: z.int().positive(),
+    playback: z.enum(['click', 'automatic']),
+    startMs: z.int().nonnegative(),
+    endMs: z.int().positive(),
+    fadeInMs: z.int().nonnegative(),
+    fadeOutMs: z.int().nonnegative(),
+    bookmarks: z.array(giving({ name: z.string(), atMs: z.int().nonnegative() })),
+  }).optional(),
   motionPath: giving({ trigger: z.string(), durationMs: z.int().positive(), points: z.array(pathPoint) }).optional(),
   morph: z
     .union([

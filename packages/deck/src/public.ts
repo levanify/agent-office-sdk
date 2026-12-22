@@ -1,4 +1,5 @@
 import { setModelView } from './edits/shapes/set-model-view.ts'
+import { setMedia } from './edits/pictures/set-media.ts'
 import { setBuilds } from './edits/slides/set-builds.ts'
 import { setNavigation } from './edits/shapes/set-navigation.ts'
 import { addMekko } from './edits/shapes/add-mekko.ts'
@@ -86,6 +87,7 @@ import type { Deck, DeckReader } from './model/deck.ts'
 const registered = [
   rename,
   addPicture,
+  setMedia,
   cropPicture,
   replacePicture,
   addShape,

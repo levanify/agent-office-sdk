@@ -1,3 +1,4 @@
+import type { Clip } from '../model/media.ts'
 import type { PathDetail } from '../model/motion-path.ts'
 import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
@@ -49,6 +50,7 @@ export interface TextEntry {
     readonly effects: PictureAppearance
   }
   readonly morph?: MorphTarget
+  readonly media?: Clip
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
   readonly motionPath?: PathDetail
@@ -194,7 +196,7 @@ export function contentOf(
   const text = [
     {
       ...shapeEntry(deck, slide, shape, original, address, true),
-      ...(original ? {} : buildInfo(deck, slide, shape.id, shape.groups, atMs)),
+      ...(original ? {} : buildInfo(deck, slide, shape, seesNotes(role), atMs)),
     },
     ...inside,
   ]

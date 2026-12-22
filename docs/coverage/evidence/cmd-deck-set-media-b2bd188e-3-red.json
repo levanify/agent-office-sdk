@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-MEDIA",
+  "kind": "red",
+  "build": "b2bd188e1fdc9dd255598005ddcb10b6cff3ebd1",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl42-red.xml ./packages/checks/src/decks/audio-track.test.ts",
+  "fixture": "D11 D10 refuses missing or invalid sources and out-of-clip bookmarks without changing stored media [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true",
+  "file": "packages/checks/src/decks/audio-track.test.ts",
+  "title": "D11 D10 refuses missing or invalid sources and out-of-clip bookmarks without changing stored media [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+}
