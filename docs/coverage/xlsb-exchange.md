@@ -184,3 +184,52 @@ differences remained among 1,535 live results. Three XLSB and 511
 XLS formulas still rely on caches. Formula-based names, local names,
 relative references, signed expressions and hidden names remain
 outside the supported name subset.
+
+## SH-78 · cell formatting
+
+The retained files have 27 cell style records. Five point at a
+non-default font. One uses vertical centering. Number formats alone
+lose those differences. Read and write ordinary BIFF12 cell style
+records keyed by font, fill, border, alignment and number code.
+Keep point sizes in twentieths, weight, emphasis, text rise,
+underline style, fixed RGB and indexed or theme colors, pattern
+fills, directional borders and text rotation including stacked
+text. Preserve different appearances with the same number format.
+Handle missing style tables with a default only for index zero.
+Refuse invalid style links and truncated records. Warn when a
+gradient must be reduced to a solid fill. Workbook theme palettes,
+conditional formats, rich text runs and gradients remain outside
+this individual cell format comparison.
+
+Compare synthetic binary fields and independently encoded style
+fixtures with styles in the resulting XLSX. Check edit, undo,
+reopen and the retained formula comparisons. Keep external Office
+qualification separate.
+
+### Cell format verification
+
+The four cases failed at 1dd24fed8. The imported face was Calibri
+instead of Aptos, an incomplete cell style passed, RGB bytes were
+absent and gradient reduction had no warning. At 814a8e3bd all 34
+focused binary and authoring checks passed with lint, formatting
+and strict engine and server types. A separate record reader matched
+the font name digest, weight, size, italic and strike flags, rise,
+underline, color kind and index or RGB, scheme, ordinary alignment
+bits, indent and angle for all 468 nonblank cells in stream order
+across ten files. Of these, 291 used a nonzero input style index.
+Only synthetic cases exercise non-default fills and borders.
+No reference input changed.
+
+All 468 values and 280 live calculations still matched. The same
+independent synthetic Calamine comparison passed again. The
+additional style records change the output digests.
+
+| Synthetic copy | Bytes | SHA256 |
+| --- | --- | --- |
+| Full | 2190 | `b2712c438021688bad6d8ccf936d7787888f6927fb927a44ee72e5205dd36305` |
+| Numbers | 2065 | `3e8d4d31301482e01ed2f1030862299ae84b3c9bc38d01fc67ad4dfcb3080f15` |
+| Selected sheet | 1704 | `0a479ee14d474ea3453ca12c414a30a647da037579000649846d8e2773bba198` |
+
+Visual parity remains unverified. Theme palette
+translation, conditional formatting, rich text and gradients still
+need independent support and native confirmation.

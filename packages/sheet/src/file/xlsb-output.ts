@@ -1,5 +1,4 @@
 import type { WorkbookReader } from '../model/workbook.ts'
-import { builtInFormats } from './number-formats.data.ts'
 import { joinXls, long, numberBytes, unicode, words } from './xls-binary.ts'
 
 function field(value: number) {
@@ -15,44 +14,6 @@ export function binaryRecord(id: number, ...parts: readonly Uint8Array[]) {
   return joinXls([field(id), field(length), ...parts])
 }
 export const binaryString = (text: string) => joinXls([long(text.length), unicode(text)])
-function section(id: number, items: readonly Uint8Array[]) {
-  return joinXls([binaryRecord(id, long(items.length)), ...items, binaryRecord(id + 1)])
-}
-export function binaryStyles(formats: readonly string[]) {
-  const codes = new Map([...builtInFormats].map(([id, name]) => [name, id]))
-  const custom: Uint8Array[] = []
-  const xf = (parent: number, format: number) =>
-    binaryRecord(0x2f, words(parent, format, 0, 0, 0, 0, 0x1010, format === 0 ? 0 : 1))
-  const cells = formats.map((format) => {
-    let index = codes.get(format)
-    if (index === undefined) {
-      index = 164 + custom.length
-      custom.push(binaryRecord(0x2c, words(index), binaryString(format)))
-    }
-    return xf(0, index)
-  })
-  const font = binaryRecord(
-    0x2b,
-    words(220, 0, 400, 0),
-    Uint8Array.of(0, 2, 0, 0),
-    new Uint8Array(8),
-    Uint8Array.of(0),
-    binaryString('Calibri'),
-  )
-  const fill = (pattern: number) => binaryRecord(0x2d, long(pattern), new Uint8Array(64))
-  const border = binaryRecord(0x2e, new Uint8Array(51))
-  return joinXls([
-    binaryRecord(0x116),
-    ...(custom.length === 0 ? [] : [section(0x267, custom)]),
-    section(0x263, [font]),
-    section(0x25b, [fill(0), fill(17)]),
-    section(0x265, [border]),
-    section(0x272, [xf(65535, 0)]),
-    section(0x269, cells),
-    section(0x26b, [binaryRecord(0x30, long(0), words(1), Uint8Array.of(0, 255), binaryString('Normal'))]),
-    binaryRecord(0x117),
-  ])
-}
 export function binaryBook(
   tabs: readonly Uint8Array[],
   settings: WorkbookReader['calculation'],
