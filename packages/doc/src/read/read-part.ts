@@ -7,6 +7,7 @@ import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
 import { sectionOf } from '../model/measures.ts'
 import { taskOf, type Task } from '../model/list-task.ts'
 import { scriptOf, textBackground } from '../model/run-format.ts'
+import { pictureLayout } from '../model/picture-wrap.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
 import { readerFor } from './for-role.ts'
@@ -59,6 +60,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
   readonly documentCell?: NonNullable<ReturnType<typeof cellLayout>>
   readonly runs?: readonly FontRange[]
   readonly task?: Task
@@ -70,6 +72,10 @@ function objectOf(
   original: boolean,
   pagesFor: PagesForCells | undefined,
 ): DocumentObject {
+  if (!original && entry.kind === 'picture') {
+    const documentPicture = pictureLayout(doc, entry.id)
+    return documentPicture === undefined ? entry : { ...entry, documentPicture }
+  }
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
   if (!original && id !== undefined && entry.kind === 'table cell') {
