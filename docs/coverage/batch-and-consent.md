@@ -5,3 +5,7 @@ T02 extends ACTION-EDIT. An editor acting through an agent inserts two named row
 T11 extends ACTION-SEARCH. Require explicit consent for a read-only connection. An expired consent form cannot issue a code. A current grant permits a search only through its authorized service. Revocation and expiry stop subsequent searches. Use a synthetic identity, local callback handling and a disposable database. Move only the relevant test expiry timestamps. Never retain keys or submit data to an external app. Use the existing ordinary service timeouts.
 
 M04 requires both named cases in their respective files before crediting these IDs. Missing, failed, duplicate or unrelated cases must leave them open. Existing interoperability, timing and owner decisions still apply. These retrospective checks do not supply a historical first failure for existing product code.
+
+## Evidence for the original checker itself
+
+WORK-G1 owns the mapping of the original IDs to qualifying cases. Include the actual original review module and its new tests in the digest, first failure, and change checks. A product capability must still reject a factory file as its implementation. Refuse any other test, fixture, or unrelated factory source as the WORK-G1 implementation. The original review remains partial while any evidence gaps remain.
