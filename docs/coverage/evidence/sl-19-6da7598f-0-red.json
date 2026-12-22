@@ -1,0 +1,11 @@
+{
+  "id": "SL-19",
+  "kind": "red",
+  "build": "6da7598f41c81201bdb11949a3638a794ee5cea6",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/picture-agent-red.xml ./packages/checks/src/server/cropped-pictures.test.ts ./packages/core/src/define/picture-placement.test.ts",
+  "fixture": "packages/checks/src/server/cropped-pictures.test.ts",
+  "expected": "+   \"refused\": \"server\",",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"objects\": [\n-     {\n-       \"picture\": {\n-         \"crop\": {\n-           \"bottom\": 0.375,\n-           \"left\": 0.25,\n-           \"right\": 0.125,\n-           \"top\": 0.125,\n-         },\n-         \"frame\": {\n-           \"height\": 40,\n-           \"width\": 100,\n-           \"x\": 80,\n-           \"y\": 30,\n-         },\n-       },\n-       \"text\": \"First\",\n-     },\n-   ],\n+ Refused {\n+   \"message\": \"We could not finish this. Send the same again, with the same changeId. It is never done twice\",\n+   \"old\": [],\n+   \"refused\": \"server\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 20\n+ Received  + 5\n\n      at packages/checks/src/server/cropped-pictures.test.ts:52:19",
+  "file": "packages/checks/src/server/cropped-pictures.test.ts",
+  "title": "D10 A07 T16 replaces a cropped picture once through two agent transports and retains the imported copy [cap:SL-19] [cap:CMD-DECK-REPLACE-PICTURE]"
+}

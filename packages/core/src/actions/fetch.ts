@@ -7,6 +7,7 @@ import {
   basis,
   cell,
   inspectedObjects,
+  contentEntries,
   decision,
   cellFind,
   filterView,
@@ -141,9 +142,7 @@ export const fetch = reads({
     cells: z.array(z.array(cell)).optional(),
     objects: inspectedObjects,
     range: z.string().optional(),
-    text: z
-      .array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() }))
-      .optional(),
+    text: contentEntries,
     picture: z.string().optional().describe('A PNG as base64'),
     notExact: z.array(z.string()).optional().describe('What the picture could not show exactly'),
     pictures: z
