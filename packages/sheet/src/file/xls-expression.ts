@@ -18,6 +18,7 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
     stack: string[] = []
   const pop = () => stack.pop() ?? badXls('Incomplete expression.')
   let at = 0
+  let areas: 'value' | 'other' | undefined
   function byte() {
     return data.byte(at++)
   }
@@ -52,6 +53,8 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
   while (at < bytes.length) {
     const raw = byte(),
       token = raw >= 32 ? 32 + (raw & 31) : raw
+    if ((token === 37 || token === 45 || token === 59) && areas !== 'other')
+      areas = (raw & 0x60) === 0x40 ? 'value' : 'other'
     const unsupported = () => tables.lost('token 0x' + raw.toString(16).padStart(2, '0'))
     if (token >= 3 && token <= 14) {
       const right = pop(),
@@ -125,5 +128,9 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
     if (char === ')') depth--
   }
   const result = readFormula(expression, where)
-  return isRefusal(result) || result.kind !== 'plain' ? tables.lost('formula expression') : result
+  if (!isRefusal(result)) {
+    if (result.kind === 'plain') return result
+    if (result.kind === 'dynamic' && areas === 'value') return { ...result, kind: 'plain' }
+  }
+  return tables.lost('formula expression')
 }
