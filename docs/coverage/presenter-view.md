@@ -1,0 +1,15 @@
+# Separate presenter and audience windows
+
+## SL-46, SL-47 and SL-48
+
+The presenter can start from the selected slide, jump directly to a visible slide and navigate in either window. Skip hidden slides, including in the jump choices and next preview. The audience can enter fullscreen by clicking its window. Blackout and restore apply only to the audience. Escape, closing the audience window and End show leave the original editor selection and file revision intact. This contract applies to the separate Presenter view. Ordinary single-window playback keeps its existing return to the last shown slide.
+
+Show the current note and next-slide preview only in the private presenter console. An authorized note edit while presenting must reach the private view without requiring a slide change. Test saved notes on reopening the file. Do not copy the editor, notes, next-slide preview, private timer or controls to the audience window. Pausing the timer keeps elapsed time fixed across slide changes. Resume from that time. Stop on exit.
+
+Keep presentation control local until the editor grants agent control for that session. Expose only the existing permitted screen fields. Verify the presenter and audience acknowledge the same visible slide, including after a jump, hidden destination refusal and blackout. Check stale requests, retries, revocation and exit on the existing session action. Do not grant a viewer control or put presentation navigation in file history.
+
+## Browser evidence
+
+The first trial at `050377757` closed the popup on Escape before the test sent keyup. The next trial at `27bf0ff30` matched the word “Private” in the public title despite an empty viewer note list. The corrected suite at `5fb73be0b1e6c0666d6176c4c7698c005d200ad7` uses Escape keydown and separately checks the public title and empty viewer entries. It reproduced three defects. The selection moved to slide 3, the visible slide menu was absent and the presenter retained an old note after the coauthor's change reached the editor.
+
+At `a60807115a9fafb6d02b0258871e456e42cffaf6` seven focused suites passed 32 tests with 194 assertions. The audience entered fullscreen, skipped the hidden slide, went black, restored its slide and closed on Escape. The editor still selected slide 1. The private jump choices were slides 1, 3 and 4. The elapsed clock held its value across a jump while paused and advanced again on resume. Coedited text reached the private console and the reopened PPTX. Neither the audience nor the viewer received the notes. Independent host and native Office validation remain separate.

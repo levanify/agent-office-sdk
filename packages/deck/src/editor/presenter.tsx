@@ -15,12 +15,16 @@ export interface Showing {
   readonly state: ShowState
   readonly leave: () => void
 }
+const destinations = (view: DeckView) =>
+  view.deck.slides.flatMap((slide, index) =>
+    skippedSlide(view.deck.tree(slide.path)) ? [] : [{ id: String(slide.id), number: index + 1 }],
+  )
 export function beginShow(
   view: DeckView,
   session: PresentationSession,
   update: (show: Showing | undefined) => void,
 ): void {
-  const slides = view.deck.slides.filter((s) => !skippedSlide(view.deck.tree(s.path))).map((s) => String(s.id))
+  const slides = destinations(view).map(({ id }) => id)
   const first = slides.includes(view.choice.slide) ? view.choice.slide : slides[0]
   if (first === undefined || !view.canEdit) {
     view.say('Choose a visible slide in a deck you can edit')
@@ -57,11 +61,10 @@ export function beginShow(
     return
   }
   const timings = new Map(view.deck.slides.map((s) => [String(s.id), timingOf(view.deck.tree(s.path))]))
-  let last = first
   const life = new Lifetime(),
     detach = view.lifetime.until(life.close)
   life.follow(view.host.subscribe, () => {
-    const current = view.deck.slides.filter((s) => !skippedSlide(view.deck.tree(s.path)))
+    const current = destinations(view)
     if (!view.canEdit || current.length !== slides.length || current.some((s, i) => s.id !== slides[i])) leave()
   })
   const release = session.begin(
@@ -72,10 +75,9 @@ export function beginShow(
         detach()
         audience.close()
         update(undefined)
-        if (view.lifetime.open && view.deck.slides.some((s) => s.id === last)) view.showSlide(last)
         return
       }
-      last = state.slide
+      const last = state.slide
       const timing = timings.get(last)
       audience.show(
         view.deck.slides.findIndex((s) => s.id === last) + 1,
@@ -155,8 +157,10 @@ export function Presenter({
     point(next)
   }
   const [paused, pause] = useState(false)
-  const role = usePartOfFile(view.host, (f) => f.role),
-    current = view.deck.slides.find((s) => s.id === state.slide)
+  const current = view.deck.slides.find((s) => s.id === state.slide)
+  const notes = usePartOfFile(view.host, ({ role, reader }) =>
+    current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(reader, current.path) : '',
+  )
   const move = (action: Exclude<ShowCommand['action'], 'jump' | 'laser' | 'ink'>): void => {
     session.send({ action, revision: state.revision })
   }
@@ -248,6 +252,21 @@ export function Presenter({
         </div>
       </div>
       <div className="ao-row">
+        <label>
+          Jump to slide
+          <select
+            value={state.slide}
+            onChange={(event) => {
+              session.send({ action: 'jump', revision: state.revision, slide: event.currentTarget.value })
+            }}
+          >
+            {destinations(view).map(({ id, number }) => (
+              <option key={id} value={id}>
+                Slide {number}
+              </option>
+            ))}
+          </select>
+        </label>
         <Press
           says="Previous slide"
           off={state.previous === undefined}
@@ -301,9 +320,7 @@ export function Presenter({
       </div>
       <section>
         <h3>Speaker notes</h3>
-        <p>
-          {current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(view.deck, current.path) : ''}
-        </p>
+        <p>{notes}</p>
       </section>
       <small>Share only the Audience window. Click inside it to enter full screen.</small>
     </div>
