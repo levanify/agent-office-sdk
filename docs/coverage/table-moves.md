@@ -9,3 +9,7 @@ In the Table panel move the selected rows up or down and columns left or right. 
 ## Acceptance
 
 Move the third row to second place and insert a column before the second one. Read the original B3 cell in C2 under its previous ID. Move its column to the first position and check identity after undo and redo. Check widths, retained values, repeated headings and merged regions on DOCX reopen. Exercise refused moves, stale edits and replay of the same request. Compare independent cell IDs and content across the installed SDK, HTTP, MCP and the editor.
+
+## CMD-DOCUMENT-SET-TABLE-LAYOUT · Stable source
+
+The move source may also be the stable cell ID from a fetch object reply. Resolve its current row or starting column within the selected table before applying the move. This lets a caller reuse a known ID after another edit inserts columns. Refuse a foreign table cell, a missing ID or an incomplete merged range without changing the file. The destination remains a one-based final position.
