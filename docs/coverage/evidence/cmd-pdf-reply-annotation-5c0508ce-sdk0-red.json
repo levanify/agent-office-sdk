@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-REPLY-ANNOTATION",
+  "kind": "red",
+  "build": "5c0508ce902c48501a5c3e90581de46cc0340ba7",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk0",
+  "fixture": "L09 reopens a native PDF annotation reply with context attribution and rejects dangling references [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"commenter\"\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/review-history.test.ts",
+  "title": "L09 reopens a native PDF annotation reply with context attribution and rejects dangling references [cap:PD-34] [cap:CMD-PDF-REPLY-ANNOTATION]"
+}

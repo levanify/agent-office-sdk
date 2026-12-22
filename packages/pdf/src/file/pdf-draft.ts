@@ -1,3 +1,4 @@
+import type { ReplyAnnotation, ReviewAnnotation } from '../model/annotation-review.ts'
 import type { Ink, Stamp } from '../model/page-drawing.ts'
 import type { Fill } from '../model/form-field.ts'
 import type { PdfLink, SetPdfLink } from '../model/link-regions.ts'
@@ -19,6 +20,7 @@ import type { PageFurniture } from '../model/page-furniture.ts'
 import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/page-arrangement.ts'
 import type { Watermark } from '../model/watermark.ts'
 import type { Bates } from '../model/bates.ts'
+export type PdfCommentDraft = Pick<PdfDraft, 'replyAnnotation' | 'save' | 'undo' | 'redo' | 'history' | 'historyStep'>
 export interface PdfDraft {
   readonly fill: (input: Fill) => number | Refusal
   readonly bates: (input: Bates) => number | Refusal
@@ -28,6 +30,8 @@ export interface PdfDraft {
   readonly rotatePages: (input: RotatePages) => number | Refusal
   readonly movePages: (input: MovePages) => number | Refusal
   readonly deletePages: (input: DeletePages) => number | Refusal
+  readonly replyAnnotation: (input: ReplyAnnotation) => number | Refusal
+  readonly reviewAnnotation: (input: ReviewAnnotation) => number | Refusal
   readonly ink: (input: Ink) => number | Refusal
   readonly stamp: (input: Stamp) => number | Refusal
   readonly highlight: (input: Highlight) => number | Refusal

@@ -1,5 +1,6 @@
 import type { FormField } from '../model/form-field.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
+import type { PdfReview } from '../model/annotation-review.ts'
 import type { PdfAnnotation } from '../model/drawing-geometry.ts'
 import type { PdfMarkup } from '../model/markup.ts'
 import type { PdfLink } from '../model/link-regions.ts'
@@ -10,7 +11,7 @@ import type { ImportedRun } from '../model/imported-run.ts'
 import type { TextBox } from '../model/text-box.ts'
 import type { PageLink } from '../model/links.ts'
 import type { Layer } from '../model/layers.ts'
-import type { PdfDraft } from '../file/pdf-draft.ts'
+import type { PdfDraft, PdfCommentDraft } from '../file/pdf-draft.ts'
 import type { Bookmark } from '../model/outline.ts'
 import type { Navigation, Viewport } from '../layout/navigation.ts'
 import type { PageRequest, Thumbnail } from '../model/page-request.ts'
@@ -21,6 +22,8 @@ export interface IndexedPdfReader extends PdfReader {
   readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
 }
 export interface PdfReader {
+  readonly reviews: () => readonly PdfReview[]
+  readonly comment: (role: Role, context: Context) => PdfCommentDraft | Refusal
   readonly annotations: () => readonly PdfAnnotation[]
   readonly markup: () => readonly PdfMarkup[]
   readonly editableText: () => readonly ImportedRun[] | Refusal

@@ -1,0 +1,14 @@
+{
+  "id": "PD-10",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter, Liberation Mono and isolated PostgreSQL",
+  "fixture": "Two pages with empty space for one editable story and imported rectangular artwork on its neighbor",
+  "scope": "Create, replace, style and reflow a PDF story, inspect line geometry and substitute faces, retain other artwork, verify access, refusals, restart and history.",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "expected": "123 matched",
+  "actual": "123 matched",
+  "path": "docs/coverage/evidence/pd-10-b249744d-observations.json",
+  "digest": "737cbb84bf85122265355e8217326541674fcfdab97647a3d8806537127e67f2"
+}

@@ -1,0 +1,1185 @@
+{
+  "id": "CMD-PDF-IMAGE-ROTATION",
+  "kind": "integration",
+  "build": "b249744d9570bb7d2323c838e41fc9e5686e4365",
+  "run": "Bun 1.5.0 isolated PDF comparisons 2733a045abb7d9a3",
+  "fixture": "Two handmade managed images sharing one JPEG on a cropped page rotated 90 degrees and on a second upright page",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover",
+      "expected": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "origin": "center",
+          "angle": 90
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "actual": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "angle": 90,
+          "origin": "center"
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "placed image",
+      "expected": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer writes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other tenant export",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer original",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing placement",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside a turn",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown pivot",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unexpected upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rejected batches atomic",
+      "expected": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "one revision on retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "competing turn",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer redraw",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "manifest only",
+      "expected": {
+        "pages": 2
+      },
+      "actual": {
+        "pages": 2
+      },
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "original untouched",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer rendering omits placements",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "native stream",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved placements",
+      "expected": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart",
+      "expected": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo",
+      "expected": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 rotates a managed PDF image through the installed client and reopens the saved document [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover",
+      "expected": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "origin": "center",
+          "angle": 90
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "actual": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "angle": 90,
+          "origin": "center"
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "placed image",
+      "expected": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer writes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "other tenant export",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer original",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing placement",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside a turn",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown pivot",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "unexpected upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "rejected batches atomic",
+      "expected": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "one revision on retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "competing turn",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer redraw",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "manifest only",
+      "expected": {
+        "pages": 2
+      },
+      "actual": {
+        "pages": 2
+      },
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "original untouched",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer rendering omits placements",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "native stream",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved placements",
+      "expected": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart",
+      "expected": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo",
+      "expected": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo",
+      "expected": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover",
+      "expected": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "origin": "center",
+          "angle": 90
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "actual": [
+        {
+          "edit": "imageRotation",
+          "object": "i_A",
+          "angle": 90,
+          "origin": "center"
+        },
+        "editor",
+        1,
+        "edit",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "placed image",
+      "expected": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "actual": [
+        {
+          "id": "i_A",
+          "angle": 0,
+          "matrix": [
+            0,
+            60,
+            -20,
+            0,
+            70,
+            40
+          ]
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer writes",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other tenant export",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer original",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing placement",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside a turn",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown pivot",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unexpected upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rejected batches atomic",
+      "expected": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "one revision on retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "competing turn",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer redraw",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "manifest only",
+      "expected": {
+        "pages": 2
+      },
+      "actual": {
+        "pages": 2
+      },
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "original untouched",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer rendering omits placements",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "native stream",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved placements",
+      "expected": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          90
+        ],
+        [
+          "i_B",
+          0
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart",
+      "expected": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "actual": [
+        2,
+        [
+          {
+            "id": "i_A",
+            "angle": 0,
+            "matrix": [
+              0,
+              60,
+              -20,
+              0,
+              70,
+              40
+            ]
+          }
+        ],
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo",
+      "expected": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "actual": [
+        3,
+        [
+          {
+            "id": "i_A",
+            "angle": 90,
+            "matrix": [
+              -60,
+              0,
+              0,
+              -20,
+              90,
+              80
+            ]
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-rotation.test.ts",
+      "title": "L09 compares PDF image selection, editing, permissions and history over HTTP and MCP [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]"
+    }
+  ]
+}
