@@ -79,3 +79,9 @@ that distinction. Restore the explicit native source rectangle for
 replacements with no prior rectangle. Keep an existing rectangle,
 including asymmetric proportions and native attributes, unchanged.
 Check the exported slide XML as well as exact undo and replay.
+
+At `8bc5a5c2`, the exported logo had no source rectangle after
+replacement. `3866c2a9` fills only the missing rectangle and preserves
+one that is already present. The exact D10 round trip and focused
+matching-upload case passed in the 81-case SL-26 run including
+asymmetric crops, undo and replay. Original assertions are unchanged.

@@ -47,3 +47,36 @@ switch orientation, undo, redo, duplicate, reopen and check agent
 real-time behavior and authorization. Native PowerPoint validation
 and high-load performance are separate holds. Do not assume arbitrary
 imported templates can be rewritten by a bounded layout engine.
+
+## Focused results through 241fb5aa
+
+The three independent SDK failures in `60f0b2f0` rejected creation.
+`8056d014` binds the new command to SL-26. `acd77feb` supplies the
+native graph, layout, rendering, slide copy and targeted replies.
+The SDK reopened exported PowerPoint packages, checked package
+relationships and presentation points separately from labels and
+glyphs, and rejected stale conflicting edits. The deck edit matrix
+also exercised exact undo, replay, snapshot and clean export.
+
+The initial browser attempt at `1dab45fe` used an unannounced
+server. The button was missing before the change and disabled after
+it as required by the release boundary. For the accepted reproduction
+`a62ff0da` enabled addSlide and setDiagram **only in the test
+server**. It still found zero Insert hierarchy buttons before the
+editor change. All 41 assertions passed after `241fb5aa` in a local
+Chromium session against an isolated temporary database. This covers
+the Format panel, agent access and discovery, invalid and denied edits,
+cross-client idempotency, undo, redo and a downloaded PPTX reimport.
+Cleanup passed. No production announcement was added.
+
+The focused SDK run passed 81 cases, including the D10 regression
+reported separately. Strict engine, server and browser types, targeted
+lint and formatting passed. The coordinator checks the new command
+pin and its first-failure history during integration. The local branch
+predates the registry for new command files.
+
+The two layouts are original, limited hierarchy definitions. Editing is
+restricted to the supported native model. Other imported templates
+remain display-only. Keep the release hold for a native PowerPoint
+edit, layout regeneration, save and reopen, integrated checks,
+performance and the existing release announcement process.
