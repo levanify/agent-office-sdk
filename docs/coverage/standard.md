@@ -179,3 +179,11 @@ of layer, link, page arrangement and text box commands. Preserve the earlier
 accepted inventories. Compare the merged additions to both individual revisions.
 Reject a missing operation, extra operation, changed initial assertion or substituted
 fixture. Verify from local Git objects without reading user files or starting a service.
+
+### M04 • WORK-G1 Imported PDF text and page operations
+
+Retain the two original PDF batch failures when the reviewed imported text edits
+join page arrangement and managed text. Compare the whole fixture to each
+independent revision including ordering. Reject changes to the original tests,
+missing commands, other additions and unreviewed fixture fingerprints.
+Use committed synthetic inputs only. Verify locally without Office or a service.
