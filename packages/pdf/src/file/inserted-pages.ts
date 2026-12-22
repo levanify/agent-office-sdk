@@ -8,7 +8,7 @@ import type { Sheet } from './page-tree.ts'
 
 const object = (ref: string, body: string) => ref.slice(0, -1) + 'obj\n' + body + '\nendobj'
 const pageReference = (id: PageUpdate['id']) => id.slice(2, -1).replace('g', ' ') + ' R'
-function literal(value: Value): string | undefined {
+export function literal(value: Value): string | undefined {
   if (typeof value === 'string') return value
   if (typeof value === 'number') return String(value).includes('e') ? undefined : String(value)
   if (value.kind === 'array') {

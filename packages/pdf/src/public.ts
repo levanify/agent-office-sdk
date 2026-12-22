@@ -1,3 +1,15 @@
+import { setPdfLink } from './edits/links/set-pdf-link.ts'
+import {
+  changedRegions,
+  visibleRegions,
+  type PdfLink,
+  type RegionState,
+  type RegionEdit,
+} from './model/link-regions.ts'
+import { LinkId } from './model/links.ts'
+import { writeRegions } from './file/region-objects.ts'
+export { setPdfLink }
+export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
 export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
 import type { PageState, PageUpdate } from './model/page-insertion.ts'
@@ -21,7 +33,7 @@ import { readTextPages } from './file/text-boxes.ts'
 import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
 import type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
-import { pageLinks, visibleLinks } from './file/page-links.ts'
+import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 import { imageRotation } from './edits/images/image-rotation.ts'
@@ -47,7 +59,7 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget],
+  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink],
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -99,6 +111,7 @@ export const pdf = Object.freeze({
   edits: Object.freeze([
     imageRotation,
     insertPage,
+    setPdfLink,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -125,6 +138,8 @@ export interface PdfReader {
   readonly textBoxes: () => readonly TextBox[]
   readonly layers: () => readonly Layer[]
   readonly links: () => readonly PageLink[]
+  readonly pdfLinks: () => readonly PdfLink[]
+  readonly namedDestinations: () => readonly { readonly name: string; readonly page: number }[]
   readonly bookmarks: () => readonly Bookmark[] | Refusal
   readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
   readonly search: (request: Search) => readonly Match[] | Refusal
@@ -146,17 +161,23 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(text)) return text
   const source = readPictures(file, pages, text)
   if (isRefusal(source)) return source
-  const links = pageLinks(pages, file.resolve)
-  if (isRefusal(links)) return links
+  const regions = pageLinks(pages, file)
+  if (isRefusal(regions)) return regions
+  const areas = visibleRegions(regions, source.targets)
+  const links = directLinks(areas)
   const data = readOutline(file, pages)
   const reader: PdfReader = {
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
     links: () => visibleLinks(links),
+    pdfLinks: () =>
+      areas.map((item) => ({ ...item, region: { ...item.region }, destination: { ...item.destination } })),
+    namedDestinations: () =>
+      Array.from(regions.names, ([name, target]) => ({ name, page: source.targets.indexOf(target) + 1 })),
     count: pages.length,
     bookmarks: () => (isRefusal(data) ? data : data.entries),
-    edit: (role, context) => draft(file, pages, links, groups, source, role, context, available),
+    edit: (role, context) => draft(file, pages, regions, groups, source, role, context, available),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
@@ -166,6 +187,11 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'region') {
+      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
+      const output = writeRegions(bytes, regions, changedRegions(regions, change.value))
+      return isRefusal(output) ? undefined : output
+    }
     const base = baseObjects(file, data.objects, pages, source)
     if (isRefusal(base)) return undefined
     let entries = data.entries
@@ -207,6 +233,9 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     inserted,
     outline,
     targetIds,
+    regions,
+    boxes: new Map(pages.map((p) => [pageId(p.id), p])),
+    nextLink: LinkId.parse('l_' + (file.count + 1) + 'g0R'),
     next: pageId(String(file.count + 1) + ' 0 R'),
   }
 }
@@ -217,11 +246,12 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'region'; readonly value: RegionEdit }
   | { readonly kind: 'outline'; readonly value: Replacement }
   | { readonly kind: 'link'; readonly value: Retarget }
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
-export interface PdfSource extends RotationState, PageState, OutlineState, LinkState {
+export interface PdfSource extends RotationState, PageState, OutlineState, LinkState, RegionState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -247,6 +277,16 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get regions() {
+      return {
+        ...current.regions,
+        targets: current.source.targets,
+        bounds: (id: NonNullable<RegionEdit['after']>['page']) => current.boxes.get(id),
+        next: current.nextLink,
+        supports: (value: RegionEdit) => stage({ kind: 'region', value }) !== undefined,
+        apply: (value: RegionEdit) => apply({ kind: 'region', value }),
+      }
+    },
     get destinations() {
       return {
         targets: current.source.targets,

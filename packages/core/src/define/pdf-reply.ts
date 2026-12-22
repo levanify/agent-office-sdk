@@ -10,15 +10,28 @@ const imagePosition = giving({
 })
 export const pdfReply = giving({
   link: giving({
-    target: z.int().positive(),
+    target: z.int().positive().optional(),
+    name: z
+      .string()
+      .regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/)
+      .optional(),
+    url: z
+      .string()
+      .regex(/^https?:\/\/[!-~]+$/)
+      .max(2000)
+      .optional(),
+    region: giving({ left: z.int(), bottom: z.int(), right: z.int(), top: z.int() }),
     bounds: z
       .array(z.number().nonnegative())
       .length(4)
       .refine((values) => (values[2] ?? 0) > 0 && (values[3] ?? 0) > 0)
       .readonly(),
   })
+    .refine((item) =>
+      item.url === undefined ? item.target !== undefined : item.target === undefined && item.name === undefined,
+    )
     .optional()
-    .describe('Page destination and visible left, top, width and height in displayed points'),
+    .describe('Page, named or passive web destination and visible left, top, width and height in displayed points'),
   bookmark: giving({ title: z.string().min(1).max(200), depth: z.int().min(0).max(15) })
     .optional()
     .describe('Bookmark title and zero-based outline depth, in reading order'),

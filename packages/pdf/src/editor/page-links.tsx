@@ -1,3 +1,4 @@
+import { LinkRegion } from './link-region.tsx'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -12,7 +13,10 @@ const area = z.object({
     width: z.number().positive(),
     height: z.number().positive(),
     link: z.object({
-      target: z.int().positive(),
+      target: z.int().positive().optional(),
+      name: z.string().optional(),
+      url: z.string().optional(),
+      region: z.object({ left: z.int(), bottom: z.int(), right: z.int(), top: z.int() }),
       bounds: z.tuple([z.number(), z.number(), z.number().positive(), z.number().positive()]),
     }),
   }),
@@ -90,6 +94,8 @@ function Destination({
 export function usePageLinks(host: Host, place: string, turn: (target: number) => void) {
   const [areas, show] = useState<readonly Area[]>([])
   const [editing, edit] = useState(false)
+  const [selected, select] = useState<Area | 'add'>()
+  const [address, inspect] = useState<string>()
   const [error, warn] = useState<string>()
   const [load] = useState(() => () => {
     let current = true
@@ -103,16 +109,51 @@ export function usePageLinks(host: Host, place: string, turn: (target: number) =
       current = false
     }
   })
-  const canEdit = useRead(host, (v) => v.role === 'editor' || v.role === 'owner') && host.canDo?.('setLinkTarget')
+  const writer = useRead(host, (v) => v.role === 'editor' || v.role === 'owner')
+  const canEdit = writer && host.canDo?.('setLinkTarget')
+  const request = pdfPageAt(place)
+  const page =
+    isRefusal(request) || 'size' in request || request.region !== undefined || request.intent === 'print'
+      ? undefined
+      : request.page
+  const manage = writer && host.canDo?.('setPdfLink')
   const controls = (
     <div ref={load}>
       {error === undefined ? null : <span role="alert">{error}</span>}
-      {canEdit && areas.length > 0 ? (
+      {address === undefined ? null : <output>{address}</output>}
+      {page !== undefined && manage ? (
+        <nav aria-label="PDF link regions">
+          <button type="button" onClick={() => select('add')}>
+            Add link
+          </button>
+          {areas.map((item, i) => (
+            <button key={item.id} type="button" onClick={() => select(item)}>
+              Edit region {i + 1}
+            </button>
+          ))}
+          {selected === undefined ? null : (
+            <LinkRegion
+              key={selected === 'add' ? 'new' : selected.id}
+              host={host}
+              page={page}
+              current={selected === 'add' ? undefined : selected}
+              close={() => select(undefined)}
+            />
+          )}
+        </nav>
+      ) : null}
+      {canEdit && areas.some((item) => item.pdf.link.name === undefined && item.pdf.link.target !== undefined) ? (
         <nav aria-label="PDF links">
           <button type="button" aria-expanded={editing} onClick={() => edit(!editing)}>
             Edit links
           </button>
-          {editing ? areas.map((area, i) => <Destination key={area.id} host={host} area={area} index={i + 1} />) : null}
+          {editing
+            ? areas.map((item, i) =>
+                item.pdf.link.name === undefined && item.pdf.link.target !== undefined ? (
+                  <Destination key={item.id} host={host} area={item} index={i + 1} />
+                ) : null,
+              )
+            : null}
         </nav>
       ) : null}
     </div>
@@ -127,26 +168,39 @@ export function usePageLinks(host: Host, place: string, turn: (target: number) =
           link: {
             bounds: [x, y, w, h],
             target,
+            name,
+            url,
           },
         },
       },
       i,
-    ) => (
-      <button
-        key={id}
-        type="button"
-        className="pdf-link"
-        aria-label={'Link ' + (i + 1) + ' to page ' + target}
-        title={'Go to page ' + target}
-        style={{
-          left: (x * 100) / width + '%',
-          top: (y * 100) / height + '%',
-          width: (w * 100) / width + '%',
-          height: (h * 100) / height + '%',
-        }}
-        onClick={() => turn(target)}
-      />
-    ),
+    ) => {
+      const label =
+        url !== undefined
+          ? 'Inspect web link ' + (i + 1)
+          : name === undefined
+            ? 'Link ' + (i + 1) + ' to page ' + target
+            : name + ', page ' + target
+      return (
+        <button
+          key={id}
+          type="button"
+          className="pdf-link"
+          aria-label={label}
+          title={label}
+          style={{
+            left: (x * 100) / width + '%',
+            top: (y * 100) / height + '%',
+            width: (w * 100) / width + '%',
+            height: (h * 100) / height + '%',
+          }}
+          onClick={() => {
+            if (url !== undefined) inspect(url)
+            else if (target !== undefined) turn(target)
+          }}
+        />
+      )
+    },
   )
   return { controls, regions }
 }
