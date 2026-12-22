@@ -1,3 +1,4 @@
+import { cellAppearance } from './cell-appearance.ts'
 import { z } from 'zod'
 import { giving } from './action.ts'
 
@@ -11,6 +12,7 @@ export const tableGrid = giving({
     .describe('Merged rectangles in A1 notation'),
 }).optional()
 export const tableCell = giving({
+  appearance: cellAppearance.optional(),
   owner: z.string().regex(/^[A-Z]+[1-9][0-9]*$/),
   covered: z.boolean(),
   rowSpan: z.number().int().positive(),
