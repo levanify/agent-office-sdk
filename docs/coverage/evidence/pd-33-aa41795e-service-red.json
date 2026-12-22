@@ -1,0 +1,11 @@
+{
+  "id": "PD-33",
+  "kind": "red",
+  "build": "aa41795e3e79aad416873bb08c5856fde8c4efdb",
+  "run": "Bun 1.5.0 isolated JUnit PDF service",
+  "fixture": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/checks/src/server/pdf-ink-and-stamps.test.ts",
+  "title": "L09 checks ink and stamp permissions, conflicting revisions, print appearances and independent undo over HTTP and MCP [cap:PD-32] [cap:PD-33] [cap:CMD-PDF-INK] [cap:CMD-PDF-STAMP]"
+}

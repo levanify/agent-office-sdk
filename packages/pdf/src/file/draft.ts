@@ -1,3 +1,5 @@
+import { drawingCommands, drawingDraft, drawingEdits } from './drawing-draft.ts'
+import type { DrawingState, Figures } from '../model/page-drawing.ts'
 import { highlight } from '../edits/markup/highlight.ts'
 import { underline } from '../edits/markup/underline.ts'
 import { strike } from '../edits/markup/strike.ts'
@@ -63,6 +65,7 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   MarkupState &
+  DrawingState &
   ImageReader &
   PlacementState &
   RunWriter &
@@ -81,7 +84,7 @@ export function draft(
   pages: readonly Sheet[],
   annotations: RegionData,
   groups: Groups,
-  text: PageData & { readonly marks: Marks },
+  text: PageData & { readonly marks: Marks; readonly figures: Figures },
   role: Role,
   context: Context,
   available: number,
@@ -112,9 +115,11 @@ export function draft(
     latestLayer: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
+  const art = drawingDraft(text.figures, pages, () => pageOrder.targets)
   const marks = markDraft(text.marks, pages, file, () => pageOrder.targets, text.stories, stories, changes, runs)
   const state: Writer = {
     marking: marks.marking,
+    drawings: art.drawings,
     supportsRuns: marks.supportsRuns,
     get imported() {
       return state
@@ -207,6 +212,7 @@ export function draft(
       insertPage,
       imageCrop,
       imageOrder,
+      ...drawingEdits,
       highlight,
       underline,
       strike,
@@ -256,6 +262,7 @@ export function draft(
       return result
     },
     images: () => visibleImages(state),
+    ...drawingCommands(state, context, () => revision, apply),
     ...markCommands(state, context, () => revision, apply),
     ...imageCommands(state, context, apply),
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
@@ -361,6 +368,7 @@ export function draft(
         original &&
         same(initial, outline) &&
         marks.unchanged() &&
+        art.unchanged() &&
         links.unchanged() &&
         changes.size === 0
       )
@@ -368,9 +376,8 @@ export function draft(
       const streams = replaceStreams(bodies, runs, changes)
       const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
-      return marks.save(
-        links.save(savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered)),
-      )
+      const saved = savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered)
+      return art.save(marks.save(links.save(saved)))
     },
   }
 }

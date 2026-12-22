@@ -1,3 +1,4 @@
+import type { DrawingState, FigureEdit } from './page-drawing.ts'
 import type { ArrangementState } from './page-arrangement.ts'
 import type { RunState, RunUpdate } from './imported-run.ts'
 import type { RegionState, RegionEdit } from './link-regions.ts'
@@ -11,6 +12,7 @@ import type { OutlineState, Replacement } from './outline.ts'
 import type { FurnitureState } from './page-furniture.ts'
 import type { MarkupState, MarkUpdate } from './markup.ts'
 export type Rewrite =
+  | { readonly kind: 'drawing'; readonly value: FigureEdit }
   | { readonly kind: 'markup'; readonly value: MarkUpdate }
   | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
   | { readonly kind: 'story'; readonly value: BoxUpdate }
@@ -27,6 +29,7 @@ export interface PdfWriter
     FurnitureState,
     PlacementState,
     RotationState,
+    DrawingState,
     MarkupState,
     PageState,
     OutlineState,

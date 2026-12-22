@@ -5,20 +5,9 @@ import { pageId } from '../model/outline.ts'
 import { transform } from '../model/page-space.ts'
 import { contents } from './content.ts'
 import { letters } from './letters.ts'
-import {
-  invalid,
-  latin,
-  openObjects,
-  reference,
-  unsupported,
-  type ObjectBody,
-  type ObjectFile,
-  type Value,
-} from './objects.ts'
-import { pdfReference } from './page-links.ts'
+import { invalid, latin, reference, unsupported, type ObjectFile, type Value } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
-import { annotationBody, annotationPage } from './annotation-page.ts'
-import { writeObjects } from './save-pdf.ts'
+import { writeAnnotations } from './annotation-page.ts'
 
 export function glyphReader(pages: readonly Sheet[], file: ObjectFile) {
   const targets = new Map(pages.map((sheet) => [pageId(sheet.id), sheet]))
@@ -191,52 +180,5 @@ export function changedMarks(initial: Marks, update: MarkUpdate, read: ReturnTyp
   return next
 }
 export function writeMarkup(bytes: Uint8Array | Refusal, pages: readonly Sheet[], before: Marks, after: Marks) {
-  if (isRefusal(bytes) || before === after) return bytes
-  const file = openObjects(bytes)
-  if (isRefusal(file)) return file
-  const bodies: ObjectBody[] = []
-  for (let i = 1; i <= file.count; i++) {
-    const ref = i + ' 0 R'
-    const generation = file.free.get(i)
-    if (generation !== undefined) {
-      bodies.push({ generation })
-      continue
-    }
-    if (isRefusal(file.resolve(ref))) return unsupported()
-    const body = file.raw(ref)
-    if (body === undefined) return unsupported()
-    bodies.push(body)
-  }
-  const changed = new Set<Mark['target']>()
-  const remove = new Set<string>()
-  const add = new Map<Mark['target'], string[]>()
-  for (const [id, item] of before) {
-    if (after.has(id)) continue
-    if (item.annotation === undefined || item.appearance === undefined) return unsupported()
-    for (const ref of [item.annotation, item.appearance]) {
-      remove.add(ref)
-      bodies[Number.parseInt(ref, 10) - 1] = { generation: 1 }
-    }
-    changed.add(item.mark.target)
-  }
-  const units = new Map(pages.map((page) => [pageId(page.id), page.unit]))
-  for (const [id, item] of after) {
-    if (before.has(id)) continue
-    const target = item.mark.target,
-      unit = units.get(target)
-    if (unit === undefined) return unsupported()
-    const ref = String(bodies.length + 1) + ' 0 R',
-      appearance = String(bodies.length + 2) + ' 0 R'
-    const result = objects(item, appearance, unit)
-    bodies.push(annotationBody(ref, result.annotation), annotationBody(appearance, result.form))
-    changed.add(target)
-    add.set(target, [...(add.get(target) ?? []), ref])
-  }
-  for (const target of changed) {
-    const ref = pdfReference(target)
-    const page = annotationPage(file, ref, remove, add.get(target) ?? [])
-    if (page === undefined) return unsupported()
-    bodies[Number.parseInt(ref, 10) - 1] = page
-  }
-  return writeObjects(file, bodies)
+  return writeAnnotations(bytes, pages, before, after, (item) => item.mark.target, objects)
 }

@@ -7,6 +7,8 @@ import { replaceText } from '../edits/text/replace-text.ts'
 import { defineType } from '@office/core'
 import { SetBookmarks } from '../model/outline.ts'
 import { SetLinkTarget } from '../model/links.ts'
+import { ink } from '../edits/markup/ink.ts'
+import { stamp } from '../edits/markup/stamp.ts'
 import { highlight } from '../edits/markup/highlight.ts'
 import { underline } from '../edits/markup/underline.ts'
 import { strike } from '../edits/markup/strike.ts'
@@ -28,6 +30,8 @@ import { linkExample, setLinkTarget } from '../edits/collaboration/set-link-targ
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 export {
+  ink,
+  stamp,
   highlight,
   underline,
   strike,
@@ -57,6 +61,8 @@ export {
 }
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export const pdfCommands = Object.freeze([
+  ink,
+  stamp,
   highlight,
   underline,
   strike,
@@ -99,6 +105,8 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdfOperations = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    ink,
+    stamp,
     highlight,
     underline,
     strike,

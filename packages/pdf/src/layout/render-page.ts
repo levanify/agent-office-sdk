@@ -1,5 +1,7 @@
 import { watermarkDrawing } from './watermarks.ts'
 import { labels, letterWidth } from '../model/page-furniture.ts'
+import { geometry } from '../model/drawing-geometry.ts'
+import type { Figures } from '../model/page-drawing.ts'
 import { markHeight, type Marks } from '../model/markup.ts'
 import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
 import type { Picture, ImageReader } from '../model/placed-image.ts'
@@ -116,7 +118,7 @@ export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
   request: PageRequest,
-  source: ImageReader & { readonly marks?: Marks },
+  source: ImageReader & { readonly marks?: Marks; readonly figures?: Figures },
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
@@ -211,6 +213,16 @@ export function renderPage(
         path: glyphs
           .map((g) => 'M' + g.left + ' ' + markHeight(mark, g) + ' L' + g.right + ' ' + markHeight(mark, g))
           .join(' '),
+      })
+  }
+  for (const { figure } of source.figures?.values() ?? []) {
+    if (figure.target !== target) continue
+    const { lines, color } = geometry(figure)
+    for (const { from, to, width } of lines)
+      annotations.push({
+        kind: 'path',
+        stroke: { colour: color, width },
+        path: 'M' + from.x + ' ' + from.y + ' L' + to.x + ' ' + to.y,
       })
   }
   if (annotations.length > 0) layers.push({ kind: 'group', matrix, inside: annotations })

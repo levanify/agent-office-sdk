@@ -1,3 +1,4 @@
+import type { Ink, Stamp } from '../model/page-drawing.ts'
 import type { PdfLink, SetPdfLink } from '../model/link-regions.ts'
 import type { InsertPage } from '../model/page-insertion.ts'
 import type { Refusal } from '@office/core'
@@ -25,6 +26,8 @@ export interface PdfDraft {
   readonly rotatePages: (input: RotatePages) => number | Refusal
   readonly movePages: (input: MovePages) => number | Refusal
   readonly deletePages: (input: DeletePages) => number | Refusal
+  readonly ink: (input: Ink) => number | Refusal
+  readonly stamp: (input: Stamp) => number | Refusal
   readonly highlight: (input: Highlight) => number | Refusal
   readonly underline: (input: LineMark) => number | Refusal
   readonly strike: (input: LineMark) => number | Refusal

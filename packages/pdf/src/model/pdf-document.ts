@@ -1,3 +1,4 @@
+import type { DrawingState } from './page-drawing.ts'
 import type { MarkupState } from './markup.ts'
 import type { PlacementState } from './placed-image.ts'
 import type { RunState } from './imported-run.ts'
@@ -29,6 +30,7 @@ export interface PdfDocument
     PlacementState,
     HasMargin,
     MarkupState,
+    DrawingState,
     RotationState,
     PageState,
     OutlineState,

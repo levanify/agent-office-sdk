@@ -28,7 +28,25 @@ const importedText = giving({
   font: z.string().max(32),
   size: z.number().positive(),
 })
+const sample = giving({ x: z.number(), y: z.number(), pressure: z.number().min(0).max(1) })
 export const pdfReply = giving({
+  annotation: z
+    .discriminatedUnion('kind', [
+      giving({
+        kind: z.literal('ink'),
+        paths: z.array(z.array(sample).min(2).max(512).readonly()).min(1).max(16).readonly(),
+        stroke: giving({ color: z.string().regex(/^#[0-9A-Fa-f]{6}$/), width: z.number().min(0.25).max(12) }),
+      }),
+      giving({
+        kind: z.literal('stamp'),
+        template: z.enum(['DRAFT', 'PAID', 'RECEIVED']),
+        date: z.iso.date(),
+        verified: z.literal(false),
+        box: giving({ x: z.number(), y: z.number(), width: z.number().positive(), height: z.number().positive() }),
+      }),
+    ])
+    .optional()
+    .describe('Ink or a visual stamp in displayed page points. A stamp is not a verified signature.'),
   markup: giving({
     kind: z.enum(['highlight', 'underline', 'strike']),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),

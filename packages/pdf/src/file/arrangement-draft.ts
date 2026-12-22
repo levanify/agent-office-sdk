@@ -256,6 +256,8 @@ export function arrangementDraft(
     setPdfLink: (req) => ordinary(() => current.setPdfLink(req)),
     insertPage: (req) =>
       current.running === true ? change('insertPage', req) : ordinary(() => current.insertPage(req)),
+    ink: (req) => ordinary(() => current.ink(req)),
+    stamp: (req) => ordinary(() => current.stamp(req)),
     highlight: (req) => ordinary(() => current.highlight(req)),
     underline: (req) => ordinary(() => current.underline(req)),
     strike: (req) => ordinary(() => current.strike(req)),
