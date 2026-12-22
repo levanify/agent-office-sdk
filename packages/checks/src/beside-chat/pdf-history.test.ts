@@ -62,6 +62,8 @@ it('L09 keeps the author on the next PDF page during undo and redo while a reade
     expect(await selected.getAttribute('src')).toBe(artwork)
     for (const action of ['Undo', 'Redo', 'Save text']) expect(await button(reader, action).count()).toBe(0)
     await page.reload()
+    await button(page, 'Show page 1').click()
+    await until(() => page.getByRole('img', { name: 'PDF page 1 of 2', exact: true }).getAttribute('src'), changed)
     await button(page, 'Text box').click()
     await until(() => text(page).inputValue(), 'Gamma')
   } finally {
