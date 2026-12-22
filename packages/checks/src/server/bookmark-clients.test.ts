@@ -108,7 +108,9 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     )
     const person = await agentOf(await joins(files.office, files.acme, 'reader', 'viewer'))
     const viewer = connect(person, origin)
-    record('viewer targets', series, await inspect(viewer))
+    record('viewer names stay private', [], await inspect(viewer))
+    const hidden = await viewer.act('fetch', { id, what: 'object', place: 'bookmark Turnover' })
+    record('private name lookup', 'invalid', isRefusal(hidden) ? hidden.refused : 'disclosed')
     await reject(
       'viewer cannot edit',
       'not_allowed',
@@ -139,7 +141,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
 }
 it('W09 T13 edits and inspects a renamed Word bookmark through the installed client [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]', async () => {
   await withInstalledClient(async (connect) => {
-    expect(await compare('sdk', connect)).toHaveLength(14)
+    expect(await compare('sdk', connect)).toHaveLength(15)
   })
 }, 120_000)
 it('W09 compares inbound links and Word bookmark deletion on HTTP and MCP [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]', async () => {
