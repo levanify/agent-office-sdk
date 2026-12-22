@@ -3,11 +3,18 @@ import { contentMark } from './encoding.ts'
 import { marksIn } from './link-fields.ts'
 import { order } from './order.data.ts'
 import { acrossOf, bareCell, downOf, isCovered } from './table-cells.ts'
+import { rowIds, columnIds } from './table-ids.ts'
 import { bodyText, paragraphsOf } from './text-body.ts'
 
 const uri = 'urn:agent-office:merged-paragraphs:1'
 const bodyOf = (cell: Element) => child(cell, 'a:txBody')
 const mark = (body: Element) => contentMark(bytesOfText(bodyText(body)))
+function slotMark(table: Element) {
+  const rows = rowIds(table),
+    columns = columnIds(table)
+  return (y: number, x: number, across: number, down: number) =>
+    contentMark(bytesOfText(JSON.stringify([rows.slice(y, y + down), columns.slice(x, x + across)])))
+}
 function reset(cell: Element) {
   const extensions = child(cell, 'a:extLst')
   if (!extensions) return cell
@@ -25,7 +32,14 @@ export function emptied(cell: Element) {
   const blank = bodyOf(bareCell(cell))
   return blank ? withChild(reset(cell), blank, order.cell) : reset(cell)
 }
-export function joinedCell(first: Element, cells: readonly Element[], across: number) {
+export function joinedCell(
+  table: Element,
+  first: Element,
+  cells: readonly Element[],
+  top: number,
+  left: number,
+  across: number,
+) {
   const portions = cells.map((cell) => {
     if (isCovered(cell)) return []
     const paragraphs = paragraphsOf(bodyOf(cell))
@@ -40,7 +54,7 @@ export function joinedCell(first: Element, cells: readonly Element[], across: nu
     return joined
   const grouping = element('ao:paragraphs', {
     'xmlns:ao': uri,
-    across,
+    slots: slotMark(table)(top, left, across, cells.length / across),
     counts: portions.map((p) => p.length).join(','),
     mark: mark(body),
   })
@@ -48,7 +62,7 @@ export function joinedCell(first: Element, cells: readonly Element[], across: nu
   const list = child(joined, 'a:extLst') ?? element('a:extLst')
   return withChild(joined, withChildren(list, [...list.children, extension]), order.cell)
 }
-function separate(cells: readonly Element[]) {
+function separate(cells: readonly Element[], matches: (owner: Element) => string) {
   const owner = cells[0]
   if (!owner) return cells
   const extensions = child(owner, 'a:extLst')
@@ -60,7 +74,7 @@ function separate(cells: readonly Element[]) {
   if (
     !body ||
     !saved ||
-    Number(saved.attributes['across']) !== acrossOf(owner) ||
+    saved.attributes['slots'] !== matches(owner) ||
     acrossOf(owner) * downOf(owner) !== cells.length ||
     saved.attributes['mark'] !== mark(body) ||
     marksIn(body).length > 0
@@ -87,19 +101,28 @@ interface GridCell {
   readonly cell: Element
   readonly owner: string
 }
-export function unjoined(lines: readonly (readonly GridCell[])[], owners: ReadonlySet<string>) {
+export function unjoined(table: Element, lines: readonly (readonly GridCell[])[], owners: ReadonlySet<string>) {
+  const stamp = slotMark(table)
   const groups = new Map<string, Element[]>()
-  for (const entry of lines.flat())
-    if (owners.has(entry.owner)) {
-      const group = groups.get(entry.owner)
-      if (group) group.push(entry.cell)
-      else groups.set(entry.owner, [entry.cell])
-    }
-  const values = new Map([...groups].map(([id, cells]) => [id, separate(cells).values()]))
+  for (const line of lines)
+    for (const entry of line)
+      if (owners.has(entry.owner)) {
+        const group = groups.get(entry.owner)
+        if (group) group.push(entry.cell)
+        else groups.set(entry.owner, [entry.cell])
+      }
+  const values = new Map<string, Iterator<Element>>()
   return lines.map((line, y) =>
     line.map((entry, x) => {
-      const next = values.get(entry.owner)?.next()
-      return next && !next.done ? { cell: next.value, owner: 'apart' + y + '/' + x } : entry
+      const cells = groups.get(entry.owner)
+      if (!cells) return entry
+      let group = values.get(entry.owner)
+      if (!group) {
+        group = separate(cells, (owner) => stamp(y, x, acrossOf(owner), downOf(owner))).values()
+        values.set(entry.owner, group)
+      }
+      const next = group.next()
+      return next.done ? entry : { cell: next.value, owner: 'apart' + y + '/' + x }
     }),
   )
 }

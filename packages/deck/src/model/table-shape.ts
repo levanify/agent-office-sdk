@@ -191,8 +191,11 @@ export function mergedCells(table: Element, range: CellRange): Element | Refusal
   const first = chosen[0]
   if (first === undefined) return refuse('invalid', 'There are no cells there')
   const joined = joinedCell(
+    table,
     first.cell,
     chosen.map((p) => p.cell),
+    range.top,
+    range.left,
     range.right - range.left + 1,
   )
   return rebuilt(
@@ -214,5 +217,5 @@ export function splitCells(table: Element, range: CellRange): Element | Refusal<
   const owners = new Set(lines.flatMap((line, y) => line.filter((_, x) => inside(y, x)).map((p) => p.owner))),
     all = lines.flat().filter((p) => owners.has(p.owner)).length
   if (all === owners.size) return refuse('invalid', 'None of those cells is merged')
-  return rebuilt(table, rowsOf(table), unjoined(lines, owners))
+  return rebuilt(table, rowsOf(table), unjoined(table, lines, owners))
 }
