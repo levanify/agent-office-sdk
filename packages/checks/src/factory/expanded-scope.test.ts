@@ -45,10 +45,11 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(new Map(edits.map((row) => [row.id, row.operation]))).toEqual(baseline)
   const additional = installed.filter((row) => !baseline.has(row.id))
   expect(Object.fromEntries(additional.map((row) => [row.id, row.operation]))).toEqual({
+    'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
   })
-  expect(installed).toHaveLength(244)
-  expect(additional).toHaveLength(1)
+  expect(installed).toHaveLength(245)
+  expect(additional).toHaveLength(2)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
