@@ -39,7 +39,7 @@ it('N02 M04 requires ten thousand accepted changes per model and resumes by seed
 })
 
 it('N02 M04 excludes refusals, immediate reversals and unchecked undo from the comparison floor [cap:WORK-G1]', () => {
-  const counts = { ...changes, numbers: 3, refused: 2, undone: 3, 'new circles taken back': 1 }
+  const counts = { ...changes, numbers: 4, refused: 2, undone: 3, 'new circles taken back': 1 }
   const one = { ...batch(1, 1), chains: [{ ...chain(1), counts }] }
   expect(modelCounts(build, models, [one])).toMatchObject({
     complete: false,
