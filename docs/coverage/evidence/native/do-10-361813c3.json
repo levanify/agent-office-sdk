@@ -1,0 +1,14 @@
+{
+  "id": "DO-10",
+  "build": "361813c3e6eeac36837a54ee9b0205ac07a2f848",
+  "kind": "native",
+  "run": "word-code-361813c3",
+  "fixture": "literal-json-and-plain",
+  "client": "Microsoft Word 16.118 for Mac",
+  "provider": "Local desktop Word save, close, reopen and public SDK import",
+  "scope": "Compare both literal paragraphs, their fonts and three representative token colours to the SDK import. Compare each paragraph fill with the selected theme.",
+  "expected": "12 matched",
+  "actual": "12 matched",
+  "path": "docs/coverage/evidence/native/do-10-361813c3-cases.json",
+  "digest": "d68180153f297f5191fe5e675f4d5dc6de8368efdf1302fc3629e9365289825a"
+}
