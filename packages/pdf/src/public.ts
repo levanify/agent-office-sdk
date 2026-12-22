@@ -1,5 +1,5 @@
-import type { IndexedPdfReader } from './file/pdf-reader.ts'
-export type { IndexedPdfReader, PdfReader } from './file/pdf-reader.ts'
+import type { IndexedPdfReader } from './read/pdf-reader.ts'
+export type { IndexedPdfReader, PdfReader } from './read/pdf-reader.ts'
 import { combine, split, type FileInput } from './file/page-files.ts'
 import { arrange, arrangementOf } from './file/page-changes.ts'
 import { pageIndex } from './file/page-index.ts'

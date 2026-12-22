@@ -7,12 +7,12 @@ import type { ImportedRun } from '../model/imported-run.ts'
 import type { TextBox } from '../model/text-box.ts'
 import type { PageLink } from '../model/links.ts'
 import type { Layer } from '../model/layers.ts'
-import type { PdfDraft } from './pdf-draft.ts'
+import type { PdfDraft } from '../file/pdf-draft.ts'
 import type { Bookmark } from '../model/outline.ts'
 import type { Navigation, Viewport } from '../layout/navigation.ts'
 import type { PageRequest, Thumbnail } from '../model/page-request.ts'
 import type { Rendition } from '../layout/render-page.ts'
-import type { Match, Search } from '../read/search.ts'
+import type { Match, Search } from './search.ts'
 export interface IndexedPdfReader extends PdfReader {
   readonly pageIndex: () => readonly PageEntry[] | Refusal
 }
