@@ -195,6 +195,11 @@ export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
     }
   if (/macroEnabled/i.test(mainPart.type) || [...parts.values()].some((p) => /vbaProject/.test(p.type)))
     notes.push('This file has macros. They are kept and never run')
+  for (const part of parts.values()) {
+    if (!/^application\/vnd\.ms-office\.activeX(?:\+xml)?$/i.test(part.type)) continue
+    notes.push('This file contains ActiveX controls. They are preserved and never run')
+    break
+  }
   for (const path of own.parts) parts.delete(path)
   if (own.parts.length > 0)
     parts.set(main, {
