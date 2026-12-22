@@ -1,11 +1,9 @@
-import { footnoteMarks } from '../model/footnote-numbers.ts'
+import { noteMarks } from '../model/footnote-numbers.ts'
 import { child, childrenOf, elementsOf, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
-import { numberText } from '../model/number-text.ts'
 import { evenPages } from '../model/section-changes.ts'
 import { lengthOf, switchOf, valueOf, wholeOf } from '../model/tree.ts'
 import type { LayoutRules } from './layout-work.ts'
-import { noteKey } from './shown-paragraph.ts'
 
 const narrowestSpace = 0.75
 export function rulesOf(doc: DocReader, known: WeakMap<Element, LayoutRules>): LayoutRules {
@@ -38,38 +36,31 @@ export interface Notes {
   readonly elements: ReadonlyMap<string, Element>
   readonly separator: Element | undefined
   readonly continuation: Element | undefined
-  readonly ends: readonly string[]
+  readonly ends: ReadonlyMap<number, readonly string[]>
   readonly paths: Readonly<Record<'f' | 'e', string>>
 }
 export function notesOf(doc: DocReader): Notes {
   const numbers = new Map<string, string>(),
     elements = new Map<string, Element>(),
-    ends: string[] = [],
-    paths = { f: doc.related('footnotes') ?? '', e: doc.related('endnotes') ?? '' },
-    settings = doc.tree(doc.related('settings') ?? ''),
-    last = doc.sections.at(-1)?.properties
-  const look = (name: string, usual: string): string =>
-      valueOf(child(last, name), 'w:numFmt') ?? valueOf(child(settings, name), 'w:numFmt') ?? usual,
-    end = look('w:endnotePr', 'lowerRoman')
+    ends = new Map<number, string[]>(),
+    paths = { f: doc.related('footnotes') ?? '', e: doc.related('endnotes') ?? '' }
   for (const kind of ['f', 'e'] as const) {
     const tree = doc.tree(paths[kind])
     for (const e of tree === undefined ? [] : elementsOf(tree)) elements.set(`${kind}${e.attributes['w:id'] ?? ''}`, e)
   }
-  const feet = footnoteMarks(doc)
-  if (elements.size > 0)
-    for (const p of doc.paragraphs)
-      if (doc.holds(p).notes)
-        for (const piece of doc.inline(p).pieces) {
-          if (piece.kind !== 'note' || piece.deleted !== undefined) continue
-          const key = noteKey(piece.node),
-            own = piece.node.attributes['w:customMarkFollows'] !== undefined
-          if (key.startsWith('e')) ends.push(key)
-          if (!numbers.has(key))
-            numbers.set(
-              key,
-              own ? '' : key.startsWith('e') ? numberText(ends.length, end) : (feet.get(key.slice(1))?.label ?? ''),
-            )
-        }
+  for (const [id, entry] of noteMarks(doc)) numbers.set('f' + id, entry.label)
+  for (const [id, entry] of noteMarks(doc, 'endnote')) {
+    const target =
+      entry.placement === 'section'
+        ? (doc.sections.find(
+            (section) => section.number >= entry.section && switchOf(section.properties, 'w:noEndnote') !== true,
+          )?.number ?? doc.sections.length)
+        : doc.sections.length
+    const keys = ends.get(target) ?? []
+    keys.push('e' + id)
+    ends.set(target, keys)
+    numbers.set('e' + id, entry.label)
+  }
   const ruleOf = (type: string): Element | undefined =>
     [...elements].find(([key, e]) => key.startsWith('f') && e.attributes['w:type'] === type)?.[1]
   return {

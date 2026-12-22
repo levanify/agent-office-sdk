@@ -1,4 +1,4 @@
-import { footnoteDetails } from '../model/footnote-numbers.ts'
+import { noteDetails } from '../model/footnote-numbers.ts'
 import { equationsIn } from '../model/equations.ts'
 import { diagramDetails } from '../model/word-hierarchy.ts'
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
@@ -64,7 +64,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
-  readonly documentNote?: NonNullable<ReturnType<typeof footnoteDetails>>
+  readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
@@ -90,9 +90,9 @@ function objectOf(
   }
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
-  if (!original && id !== undefined && entry.kind === 'footnote') {
+  if (!original && id !== undefined && (entry.kind === 'footnote' || entry.kind === 'endnote')) {
     const note = doc.find(id)
-    const documentNote = note === undefined ? undefined : footnoteDetails(doc, note)
+    const documentNote = note === undefined ? undefined : noteDetails(doc, note)
     return documentNote === undefined ? entry : { ...entry, documentNote }
   }
   if (!original && id !== undefined && entry.kind === 'table cell') {

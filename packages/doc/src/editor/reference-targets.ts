@@ -1,4 +1,4 @@
-import { footnoteMarks } from '../model/footnote-numbers.ts'
+import { noteMarks } from '../model/footnote-numbers.ts'
 import { elementsOf } from '@office/ooxml'
 import { picturesOf, textOfBlock } from '../model/address.ts'
 import { captionIn } from '../model/captions.ts'
@@ -31,7 +31,7 @@ export function referenceTargets(doc: DocReader): readonly Target[] {
       ? [{ at: b.id, block: b.id, says: short(doc.inline(b.element).text), kind: 'caption', numbered: true }]
       : [],
   )
-  const marks = footnoteMarks(doc)
+  const marks = noteMarks(doc)
   const notes = doc.footnotes.flatMap((id, i): readonly Target[] => {
     const e = doc.find(id)
     const mark = marks.get(e?.attributes['w:id'] ?? '')
