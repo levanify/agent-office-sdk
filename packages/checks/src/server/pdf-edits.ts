@@ -1,3 +1,4 @@
+import type { FontBook } from '@office/draw'
 import { actionClient, type OfficeActionClient } from '@office/core'
 import { pdfPages, picturePainter, type Office } from '@office/server'
 import { expect } from 'vitest'
@@ -59,11 +60,17 @@ export async function pdfReaders(office: Office, bytes: Uint8Array) {
   const other = await agentOf((await company(office, 'other')).boss, true)
   return { id, agent, other }
 }
-async function compare(surface: Surface, via: (origin: string) => Connect, bytes: Uint8Array, trial: Test) {
+async function compare(
+  surface: Surface,
+  via: (origin: string) => Connect,
+  bytes: Uint8Array,
+  trial: Test,
+  fonts?: FontBook,
+) {
   const { place, port } = await pdfPlace()
   const origin = 'http://127.0.0.1:' + port
   const painter = await picturePainter(new URL('../../../draw/fonts/', import.meta.url))
-  const launch = () => openOffice(place, { types: [pdfPages()], origin, painter })
+  const launch = () => openOffice(place, { types: [pdfPages(fonts)], origin, painter })
   let office = launch()
   try {
     await office.listen({ port })
@@ -107,15 +114,16 @@ async function compare(surface: Surface, via: (origin: string) => Connect, bytes
     await place.drop()
   }
 }
-export function pdfEdits(bytes: Uint8Array, trial: Test) {
+export function pdfEdits(bytes: Uint8Array, trial: Test, fonts?: FontBook) {
   return {
-    sdk: () => withInstalledClient((connect) => compare('sdk', () => connect, bytes, trial)),
+    sdk: () => withInstalledClient((connect) => compare('sdk', () => connect, bytes, trial, fonts)),
     http: () =>
       compare(
         'http',
         (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
         bytes,
         trial,
+        fonts,
       ),
     mcp: () =>
       compare(
@@ -123,6 +131,7 @@ export function pdfEdits(bytes: Uint8Array, trial: Test) {
         (origin) => (who) => actionClient((name, body) => overMcp(who, origin).send(name, body)),
         bytes,
         trial,
+        fonts,
       ),
   }
 }
