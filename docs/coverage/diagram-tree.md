@@ -80,3 +80,14 @@ restricted to the supported native model. Other imported templates
 remain display-only. Keep the release hold for a native PowerPoint
 edit, layout regeneration, save and reopen, integrated checks,
 performance and the existing release announcement process.
+
+## Direct diagram copy · SL-26 D08
+
+Copying one hierarchy through copyShapes must allocate a separate
+native drawing and copy the model's drawing relationship along with
+the ordinary slide references. Test two diagrams on one slide,
+including an independent duplicate on the same slide, plus copying
+to another slide with an existing diagram. Rename only the duplicate,
+delete its source, export, reopen, and inspect both the node labels
+and the part relationships. Check undo, redo and the persisted
+native labels separately. Preserve all other shape-copy behavior.
