@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'navigation-wording-revisions.json': '0e2b5b53bd6867a0f72a1e9bd7a14c72e35c69edf06c57e72badfc4cd6109c8b',
+    'navigation-edit-revisions.json': '7e60bd44409037ea0a541d48796012ccf714dc8eb1b378ec2236d1dc103d34ff',
+    'navigation-action-revisions.json': '7e542721c9c0d3c7beb1dd947e182ef4a96640a99e7630c67f32edbac808f051',
     'scalar-refresh-edit-revisions.json': '7514262e058a1147f36982996f4ddec96519236d6797a947d2737455c205bdb4',
     'scalar-refresh-action-revisions.json': '10e16e4cacc9f474069cf2dd43fc05910811b90db0457a810a93a06da44453b6',
     'joint-inspection-wording-revisions.json': '8b090ac719c55821d820c2841175495a392a1abd0e31f11bb082b84dd328f2ab',
@@ -152,14 +155,19 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-reader-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'series-order-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-edit-revisions.json'))),
     ],
-    [...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json')))],
+    [
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-wording-revisions.json'))),
+    ],
   )
   const errors = drift(
     commands(),
