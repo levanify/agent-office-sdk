@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
-import { connectorFields } from './connector-fields.ts'
+import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
 
@@ -239,7 +239,7 @@ export const contentEntries = z
       id: z.string().optional(),
       kind: z.string().optional(),
       picture: picturePlacement,
-      ...connectorFields,
+      ...shapeInspection,
     }),
   )
   .optional()
@@ -261,7 +261,7 @@ export const inspectedObjects = z
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
       picture: picturePlacement,
-      ...connectorFields,
+      ...shapeInspection,
       runs: z.array(fontRange).optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
