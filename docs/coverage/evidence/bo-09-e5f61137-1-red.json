@@ -1,0 +1,11 @@
+{
+  "id": "BO-09",
+  "kind": "red",
+  "build": "e5f61137c986c8e8216201d409a3f5930f0d3063",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T13:04:44.573Z",
+  "fixture": "packages/checks/src/served/board-media.test.ts",
+  "file": "packages/checks/src/served/board-media.test.ts",
+  "title": "A02 T13 serves announced Board pictures from authorized bytes across resize and reopen without exposing uploads [cap:BO-09] [cap:CMD-BOARD-INSERT-PICTURE] [cap:CMD-BOARD-RESIZE-PICTURE]",
+  "expected": "\"insertPicture\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"insertPicture\",\n-   \"resizePicture\",\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1\n\n      at packages/checks/src/served/board-media.test.ts:54:5\n"
+}
