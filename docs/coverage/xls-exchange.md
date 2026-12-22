@@ -166,3 +166,23 @@ inventory assertions retain all previous formats and menu choices.
 Remaining qualifications include native Excel, broader conversion
 fidelity, benchmark performance and combined release checks. This
 evidence is specific to the tested revision and synthetic examples.
+
+## SH-74 shared formulas and hidden axes
+
+A shared BIFF8 formula points to a worksheet-local definition. Apply
+each relative row and column against the current cell using legacy
+grid dimensions. Preserve absolute components, range endpoints and
+independent saved answers. Require an explicit in-range formula
+record. Never populate blank cells by expanding a rectangle. Keep
+unsupported array expressions separate. Reject missing bounds and
+invalid shared ranges. The three additional retained files
+ex47747-sharedFormula, shared_formulas and SharedFormulaTest held 88
+shared members with matching static answers and zero live members
+before this change.
+
+Preserve hidden row and column flags from ROW and COLINFO on the
+converted sheet, including empty axes. Validate legacy bounds before
+expanding column runs. A document with default-hidden rows cannot be
+faithfully represented in this subset and should be refused. Preserve
+the existing refusal to emit a legacy copy of hidden or protected
+data. Verify the hidden flags independently in modern worksheet XML.
