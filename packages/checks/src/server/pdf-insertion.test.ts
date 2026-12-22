@@ -50,6 +50,13 @@ function compare() {
     const request = good(editor.prepare('edit', { ...based(before), edits: [insert] }))
     const result = good(await request.send()),
       change = idIn(result, 'change')
+    record('change summary', ['page 2', 'Inserted 8 0 R'], [result.changes?.[0]?.place, result.changes?.[0]?.text])
+    const compared = good(await editor.act('fetch', { id, what: 'comparison', since: 0 }))
+    record(
+      'saved comparison',
+      [{ place: 'page 2', category: 'insertPage', detail: 'Inserted 8 0 R' }],
+      compared.differences,
+    )
     const retry = good(await request.send())
     record('retry', [1, 1, true], [result.revision, retry.revision, retry.change === change])
     denied(
