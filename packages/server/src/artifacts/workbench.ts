@@ -310,7 +310,9 @@ export class Workbench {
                 ),
                 notes: [],
               }
-            : this.#read(name, from)
+            : from.kind === 'boardPages'
+              ? await this.#pages(name, from)
+              : this.#read(name, from)
     if (isRefusal(content)) return content
     if (isRefusal(content.snapshot)) return content.snapshot
     const file = type.open(content.snapshot),
@@ -325,6 +327,12 @@ export class Workbench {
       cites: file.cites(),
       signed,
     }
+  }
+  async #pages(name: string, from: Extract<Beginning, { readonly kind: 'boardPages' }>) {
+    const read = this.#type(name).importPages,
+      painter = this.#painter
+    if (!read || !painter?.fonts) return refuse('unsupported', 'Choose a Board with PDF and PowerPoint import enabled')
+    return read(from, { fonts: painter.fonts, picture: painter.picture })
   }
   #read(
     type: string,

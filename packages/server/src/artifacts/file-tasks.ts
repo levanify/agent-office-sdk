@@ -21,6 +21,7 @@ import type { CellWindow, CellPage } from './past-cell.ts'
 import type { Placed } from './placed-marks.ts'
 import type { Looked, Sought, Written as WrittenChange } from './who-wrote.ts'
 import type {
+  BoardSource,
   CitedFile,
   Copy,
   CopyOf,
@@ -54,6 +55,7 @@ export interface Begun {
   readonly signed: boolean
 }
 export type Beginning =
+  | BoardSource
   | { readonly kind: 'empty'; readonly title: string }
   | {
       readonly kind: 'office'

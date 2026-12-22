@@ -1,3 +1,5 @@
+import { boardPageEdits } from '@office/core'
+import { BoardImportPages } from '../review/board-import-pages.tsx'
 import { BoardBreakout } from '../review/board-breakout.tsx'
 import { BoardBrainstorm } from '../review/board-brainstorm.tsx'
 import { createElement, Fragment, useState, type ComponentProps } from 'react'
@@ -81,6 +83,9 @@ function editors<E extends Extension>(wire: Wire) {
           createElement(
             Fragment,
             null,
+            ...(boardPageEdits.every((edit) => host.canDo?.(edit) === true)
+              ? [createElement(BoardImportPages, { wire })]
+              : []),
             createElement(BoardBrainstorm, { center, revision, id: host.view().id, calls: wire.calls }),
             createElement(BoardBreakout, {
               active,

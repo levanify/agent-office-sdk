@@ -1,7 +1,7 @@
 import { actions, type ActionName } from '@office/core'
 import type { Entered } from '../access/sign-in.ts'
 import { commonEdits, renaming } from '../actions/edit-listing.ts'
-import { publishedAction } from '../contract/published.ts'
+import { importsPages, publishedAction } from '../contract/published.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView } from './file-view.ts'
 import { toolWords } from './tools.data.ts'
@@ -77,6 +77,11 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
         : words.title
     const help = [
       ...(name !== 'session' || present ? [words.says] : []),
+      ...(name === 'create' && importsPages(doors.types)
+        ? [
+            'Use board.importPages with type board, from for the first upload, and boardPages.pages to place PDF pages and PowerPoint slides as editable text or locked backdrops.',
+          ]
+        : []),
       ...(board
         ? [
             'Use board.brainstorm on a Board with step start, its revision and scope board. Set the private batch of addFrame edits. To reveal to all Board readers submit its exact edits with boardReveal, session, sequence, scope board and exactRevision true.',
