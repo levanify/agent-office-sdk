@@ -19,7 +19,7 @@ export function ChatPage({
       <OfficeProvider server={server} signIn={signIn}>
         <div className="beside">
           <Chat model={model} />
-          <OfficeWorkspace boardFrames contactTables files={model !== undefined} />
+          <OfficeWorkspace boardFrames contactTables pdfPages files={model !== undefined} />
         </div>
       </OfficeProvider>
     </StrictMode>

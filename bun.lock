@@ -152,6 +152,7 @@
         "@office/deck": "workspace:*",
         "@office/doc": "workspace:*",
         "@office/draw": "workspace:*",
+        "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
         "@office/table": "workspace:*",
         "react": "19.3.1",

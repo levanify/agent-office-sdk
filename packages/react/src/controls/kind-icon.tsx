@@ -9,6 +9,7 @@ export const icons: Readonly<Record<EntryKind, IconName>> = {
   document: fileFormats.document.icon,
   board: 'shape',
   records: 'table',
+  pdf: 'file',
   folder: 'folder',
   workspace: 'people',
 }

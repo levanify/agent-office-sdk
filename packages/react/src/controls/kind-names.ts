@@ -7,6 +7,7 @@ export const kindNames: Readonly<Record<EntryKind, string>> = {
   document: fileFormats.document.title,
   board: 'Board',
   records: 'Contact tables',
+  pdf: 'PDF',
   folder: 'Folder',
   workspace: 'Workspace',
 }

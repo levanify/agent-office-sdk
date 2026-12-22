@@ -13,7 +13,7 @@ import { useConnection, useOffice } from '../hooks/use-office.ts'
 import { usePart, useStore } from '../hooks/use-store.ts'
 import { useTitle } from '../hooks/use-title.ts'
 import { CommentsPanel } from '../review/comments-panel.tsx'
-import { ContactDownloads } from '../review/contact-downloads.tsx'
+import { ArtifactDownloads } from '../review/artifact-downloads.tsx'
 import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
 import { KeptWithout, KeptWords } from '../review/kept-words.tsx'
@@ -227,7 +227,7 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
           if (person.place !== undefined) host.goTo(person.place)
         }}
       />
-      {kind !== 'board' && kind !== 'records' && atLeast(hasRole, 'commenter') ? (
+      {kind !== 'board' && kind !== 'records' && kind !== 'pdf' && atLeast(hasRole, 'commenter') ? (
         <span className="ao-counted">
           <IconPress
             says={open === 0 ? 'Comments' : `Comments, ${open} open`}
@@ -244,8 +244,8 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
       {kind === 'spreadsheet' && sources.length > 0 ? (
         <IconPress says="Sources" icon="source" on={beside === 'sources'} onPress={onToggle('sources')} />
       ) : null}
-      {kind === 'board' ? null : kind === 'records' ? (
-        <ContactDownloads id={id} original={uploaded && atLeast(hasRole, 'editor')} />
+      {kind === 'board' ? null : kind === 'records' || kind === 'pdf' ? (
+        <ArtifactDownloads kind={kind} id={id} original={uploaded && atLeast(hasRole, 'editor')} />
       ) : (
         <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} uploaded={uploaded} place={place} />
       )}

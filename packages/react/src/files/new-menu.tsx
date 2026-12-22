@@ -24,7 +24,9 @@ export function NewMenu({
     [making, setMaking] = useState<Making | undefined>(undefined)
   const creation = useStore(library.creation)
   const additional = creation.state === 'ready' ? creation.value : []
-  const available = editorKinds.filter((kind) => (kind !== 'board' && kind !== 'records') || additional.includes(kind))
+  const available = editorKinds.filter(
+    (kind) => kind !== 'pdf' && ((kind !== 'board' && kind !== 'records') || additional.includes(kind)),
+  )
   const start = (what: Making) => (): void => {
     setMaking(what)
     if (what !== 'folder') prepare(what)
@@ -49,7 +51,7 @@ export function NewMenu({
             icon: 'upload',
             lineAbove: true,
             onPress: () => {
-              filesChosen(acceptedEndings(additional.includes('records')), onFiles)
+              filesChosen(acceptedEndings(additional), onFiles)
             },
           },
         ]}

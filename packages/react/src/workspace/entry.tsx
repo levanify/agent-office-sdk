@@ -10,13 +10,19 @@ import { Workspace, type WorkspaceProps } from './workspace.tsx'
 export default function WorkspaceInside({
   boardFrames,
   contactTables,
+  pdfPages,
   ...props
-}: WorkspaceProps & { readonly boardFrames: boolean; readonly contactTables: boolean }): ReactNode {
+}: WorkspaceProps & {
+  readonly boardFrames: boolean
+  readonly contactTables: boolean
+  readonly pdfPages: boolean
+}): ReactNode {
   const host = useOffice()
   const door = (office: Office) => webDoor(office.settings.server, office.token)
   const additional: Extension[] = []
   if (boardFrames) additional.push('board')
   if (contactTables) additional.push('records')
+  if (pdfPages) additional.push('pdf')
   const connection =
     additional.length > 0
       ? Connection.forWorkspace(

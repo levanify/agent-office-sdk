@@ -74,7 +74,15 @@ function editors<E extends Extension>(wire: Wire) {
     ])
     return openerOf(contactEngine, ContactEditor, loaded, () => [])
   }
-  return { spreadsheet, deck, document: writing, board, records }
+  const pdf = async (): Promise<OpenerOf<E>> => {
+    const [{ pdfEngine }, { PdfEditor }, loaded] = await Promise.all([
+      partOf(import('@office/pdf')),
+      partOf(import('@office/pdf/editor')),
+      fonts(),
+    ])
+    return openerOf(pdfEngine, PdfEditor, loaded, () => [])
+  }
+  return { spreadsheet, deck, document: writing, board, records, pdf }
 }
 export function openersFor(wire: Wire): Openers {
   const defaults = editors<never>(wire)

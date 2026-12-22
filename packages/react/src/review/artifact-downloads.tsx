@@ -5,18 +5,28 @@ import { startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
-export function ContactDownloads({ id, original }: { readonly id: string; readonly original: boolean }): ReactNode {
+export function ArtifactDownloads({
+  id,
+  original,
+  kind,
+}: {
+  readonly id: string
+  readonly original: boolean
+  readonly kind: 'records' | 'pdf'
+}): ReactNode {
   const { calls, finished } = useConnection(),
     work = useWork()
   const save = (format: 'records' | 'original') => () =>
     work.run(async () => {
       await finished(id)
       const { url } = await calls.act('download', { id, format })
-      if (url === undefined) throw Error('Missing contact download address')
+      if (url === undefined) throw Error('Missing download address')
       startDownload(url)
     })
-  const items: MenuItem[] = [{ says: 'Contact file (.records)', icon: 'table', onPress: save('records') }]
+  const items: MenuItem[] = []
+  if (kind === 'records') items.push({ says: 'Contact file (.records)', icon: 'table', onPress: save('records') })
   if (original) items.push({ says: 'The file as it was uploaded', onPress: save('original') })
+  if (items.length === 0) return null
   return (
     <>
       <Menu says="Download" icon="download" items={items} off={work.busy} />

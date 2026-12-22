@@ -45,7 +45,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
   if (space === undefined || here === undefined) return null
   const take = (files: readonly File[]): void => {
     const good = files.filter(
-      (file) => kindOfName(file.name, creation.state === 'ready' && creation.value.includes('records')) !== undefined,
+      (file) => kindOfName(file.name, creation.state === 'ready' ? creation.value : []) !== undefined,
     )
     if (good.length < files.length)
       say(
