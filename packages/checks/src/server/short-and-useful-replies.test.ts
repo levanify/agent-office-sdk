@@ -105,7 +105,7 @@ describe('what an agent reads is short, in order and complete', () => {
   const catalogLength = async (type: keyof typeof asked): Promise<number> => {
     const { edits, of, most } = asked[type]
     const privateNames = of.edits.filter((e) => e.role === 'owner').map((e) => e.name)
-    expect(privateNames).toEqual(type === 'spreadsheet' ? ['rangePolicy'] : [])
+    expect(privateNames).toEqual(type === 'spreadsheet' ? ['rangePolicy'] : type === 'document' ? ['form'] : [])
     const advertised = of.edits.filter((e) => e.role !== 'owner')
     const has = advertised.map((e) => e.name)
     const discovery = await agent.does('fetch', { id: id(type), what: 'edits' })
