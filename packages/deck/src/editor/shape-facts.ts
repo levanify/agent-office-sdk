@@ -1,5 +1,6 @@
 import { diagramParts } from '../model/diagram-parts.ts'
 import type { DiagramTree } from '../model/diagram-tree.ts'
+import { skippedSlide } from '../model/slide-visibility.ts'
 import { timingOf, type SlideTiming } from '../model/transition.ts'
 import { child } from '@office/ooxml'
 import { paletteOf, type Palette } from '../model/colour.ts'
@@ -170,7 +171,7 @@ export function slideFacts(deck: DeckReader, entry: SlideEntry): SlideFacts {
     ...timingOf(tree),
     layout: layout?.name ?? '',
     layouts: layoutNames(deck, entry),
-    hidden: tree?.attributes['show'] === '0',
+    hidden: skippedSlide(tree),
     background: around === undefined ? undefined : slideBackground(around),
     number: footText(deck, entry.path, 'sldNum') !== undefined,
     date: footText(deck, entry.path, 'dt'),

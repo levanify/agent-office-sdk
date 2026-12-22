@@ -1,3 +1,4 @@
+import { skippedSlide } from '../model/slide-visibility.ts'
 import { timingOf } from '../model/transition.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
@@ -39,7 +40,7 @@ function slideEntry(deck: DeckReader, slide: SlideEntry): OutlineEntry {
     ...(transition === 'none' ? [] : [(transitionSpeed ?? 'fast') + ' ' + (transition ?? 'imported effect')]),
     ...(named === undefined ? [] : [`layout ${named}`]),
     ...(section === undefined ? [] : [`section ${section}`]),
-    ...(deck.tree(slide.path)?.attributes['show'] === '0' ? ['hidden'] : []),
+    ...(skippedSlide(deck.tree(slide.path)) ? ['hidden'] : []),
   ]
   return {
     place: slideAddress(deck, slide),

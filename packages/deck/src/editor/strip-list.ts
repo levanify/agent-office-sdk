@@ -1,3 +1,4 @@
+import { skippedSlide } from '../model/slide-visibility.ts'
 import { Lifetime, pointIn, scrollTo, scrolledTo, takeKeys, watchSize } from '@office/draw/editor'
 import type { DeckReader } from '../model/deck.ts'
 import type { DeckView } from './deck-view.ts'
@@ -118,7 +119,7 @@ export class StripList {
               number: s.number,
               top: s.top,
               height: s.height,
-              hidden: deck.tree(deck.slides[s.number - 1]?.path ?? '')?.attributes['show'] === '0',
+              hidden: skippedSlide(deck.tree(deck.slides[s.number - 1]?.path ?? '')),
               shown: s.id === choice.slide,
               chosen: choice.slides.includes(s.id),
               marked: lost.has(s.id),
