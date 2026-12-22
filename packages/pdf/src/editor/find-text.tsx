@@ -105,7 +105,7 @@ export function FindText({
       aria-label="PDF text"
       onSubmit={(event) => {
         event.preventDefault()
-        void find()
+        if (ready && !waiting) void find()
       }}
     >
       <input
@@ -115,7 +115,7 @@ export function FindText({
         aria-label="Find in PDF"
         placeholder="Find in PDF"
         value={query}
-        disabled={waiting}
+        disabled={!ready || waiting}
         onChange={(e) => {
           clear()
           change(e.currentTarget.value)
