@@ -114,7 +114,9 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
       revision: sent.revision,
     }
   }
-  if (format === 'office' || format === 'csv' || format === 'tsv') {
+  if (format === 'office' || format === 'csv' || format === 'tsv' || format === 'ods') {
+    if (format === 'ods' && row.type !== 'spreadsheet')
+      return refuse('invalid', 'Only a workbook can be downloaded as ODS')
     if (format === 'tsv' && row.type !== 'spreadsheet')
       return refuse('invalid', 'Only a workbook can be downloaded as TSV')
     const written = await work.apart('write', copy, async () => ({
@@ -258,6 +260,8 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
         ),
         old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)],
         { revision, notExact = [] } = made
+      if (input.format === 'ods' && (old.length > 0 || linked.notCheckable > 0))
+        return refuse('unconfirmed', 'Check and refresh linked values before converting to ODS')
       const delimited = input.format === 'csv' || input.format === 'tsv'
       if (delimited && old.length > 0) {
         const kind = input.format.toUpperCase()

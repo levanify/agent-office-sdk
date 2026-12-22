@@ -188,6 +188,16 @@ export function Downloads({
           },
         }))
       : []),
+    ...(kind === 'spreadsheet'
+      ? [
+          {
+            says: 'OpenDocument spreadsheet (ODS)',
+            onPress: () => {
+              get({ format: 'ods' })
+            },
+          },
+        ]
+      : []),
     ...(full && uploaded
       ? [
           {
