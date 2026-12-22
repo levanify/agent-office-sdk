@@ -22,7 +22,7 @@ const story = {
 }
 const insert = { edit: 'insertPage', after: '3 0 R', size: { width: 612, height: 792 }, rotation: 0 }
 const original = ['3 0 R', '4 0 R']
-const added = ['3 0 R', '6 0 R', '4 0 R']
+const added = ['3 0 R', '8 0 R', '4 0 R']
 
 function compare() {
   return pdfEdits(
