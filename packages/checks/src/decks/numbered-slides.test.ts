@@ -83,7 +83,7 @@ it('D06 keeps a date and footer while changing the first slide number and select
     { edit: 'duplicateSlide', slide: 'Slide 2', where: 'end' },
     { edit: 'deleteSlides', slides: ['Slide 3'] },
   )
-  expect(labels(file.deck)).toEqual([null, 'Page 10 of report', 'Page 11 of report', 'Page 12 of report'])
+  expect(labels(file.deck)).toEqual(['Page 9 of report', 'Page 10 of report', 'Page 11 of report', 'Page 12 of report'])
   file.shared.takeBack(changed)
   expect(labels(file.deck)).toEqual(titles)
   file.shared.takeBack(numbered)
