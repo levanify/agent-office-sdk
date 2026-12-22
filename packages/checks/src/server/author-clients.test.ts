@@ -58,7 +58,7 @@ async function inspect(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
     check('stable workbook revision', top, read.revision)
     const page = good(await who.act('fetch', { ...query, limit: 1 }))
     check('first page', [latter], summary(page))
-    if (!page.next) throw Error('Missing continuation')
+    if (page.next === undefined || page.next === '') throw Error('Missing continuation')
     check('next page', [initial], summary(good(await who.act('fetch', { ...query, after: page.next }))))
     check('revision range', [latter], summary(good(await who.act('fetch', { ...query, since: first }))))
     const old = { ...query, revision: second, place: 'Sheet1!B2' }
