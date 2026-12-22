@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { isRefusal, placeFrom, refuse, type Refusal, type PdfReply, type Recorded } from '@office/core'
 import { setTextBox, setTextStyle, setTextBounds, type PdfReader, type PdfSource } from '@office/pdf'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
@@ -40,9 +41,14 @@ export function readStory({ reader, managed }: PdfSource, ask: ReadAsk, place: s
     marks: new Map([[placeFrom(id), printOfContent(item ?? null)]]),
   }
 }
+const storyTarget = z.object({ id: z.string() })
 export function storySummary(source: PdfSource, recorded: Recorded) {
   const edited = new Set(
-    recorded.touched.flatMap((t) => ('writes' in t && t.what === 'content' ? [String(t.writes)] : [])),
+    recorded.edits.flatMap(({ edit, recorded }) =>
+      edit === setTextBox.name || edit === setTextStyle.name || edit === setTextBounds.name
+        ? [storyTarget.parse(recorded).id]
+        : [],
+    ),
   )
   return (source.managed?.targets ?? []).flatMap((id, index) => {
     if (!edited.has(id)) return []

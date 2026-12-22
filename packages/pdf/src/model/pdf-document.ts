@@ -1,3 +1,4 @@
+import type { PlacementState } from './placed-image.ts'
 import type { RunState } from './imported-run.ts'
 import type { StoryState } from './text-box.ts'
 import type { ArrangementState } from './page-arrangement.ts'
@@ -22,6 +23,7 @@ export function pageManifest(pages: number) {
 export interface PdfDocument
   extends
     ArrangementState,
+    PlacementState,
     HasMargin,
     RotationState,
     PageState,

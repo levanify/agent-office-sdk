@@ -1,4 +1,5 @@
 import { pages } from './pdf-rendition.ts'
+import { readImages, imageSummary, imageDifferences, imageHints } from './pdf-images.ts'
 import { runAddress, runMark, readImported, runSummary, runDifferences, runHints } from './pdf-imported.ts'
 import { readStory, storySummary, storyDifferences } from './pdf-stories.ts'
 import { arrangementSummary, arrangementDifferences, readPageIndex } from './pdf-arrangement.ts'
@@ -160,6 +161,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
   if (ask.place?.startsWith('pdf.runs ') || ask.place?.startsWith('pdf.replace '))
     return readImported(source.reader, ask, ask.place)
+  if (ask.place?.startsWith('pdf.images ')) return readImages(source, ask, ask.place)
   if (ask.place?.startsWith('pdf.text ')) return readStory(source, ask, ask.place)
   if (ask.place === 'pdf.pages') return readPageIndex(source.reader, ask)
   if (ask.place === 'pdf.layers') return readLayers(source.reader, ask)
@@ -216,6 +218,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Editors can download format pdf with pdfJob. Use action pdf.combine with name, revision, optional ordered pages from pdf.pages and files of id, revision and optional pages. Use pdf.split with name, revision, output pdf or zip and named partitions of name and distinct pages. Each file requires editor access. Read pdfOutput to trace each output page and check omitted links.',
         'Read object at pdf.pages before editing. Follow next for page IDs, orientation, crop and references. Editors can rotatePages with ids and absolute clockwise angle, movePages with ids and before or null, and deletePages with ids and destinationPolicy set to reject or an object with redirect set to a surviving page ID.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
+        imageHints,
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. For print preview set intent to print. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
@@ -280,20 +283,11 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
     marks: (source) => (place) => mark(source, place),
     searchEntries: () => [],
     differences: (before, after) => {
-      const old = new Map(before.reader.images().map((item) => [item.id, item.angle ?? 0]))
-      const rotations = after.reader
-        .images()
-        .filter((item) => old.get(item.id) !== (item.angle ?? 0))
-        .map((item) => ({
-          place: address(item.page),
-          category: 'imageRotation',
-          detail: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
-        }))
       const prior = new Set<string>(before.pageOrder?.targets)
       return [
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
         ...arrangementDifferences(before.reader, after.reader),
-        ...rotations,
+        ...imageDifferences(before.reader, after.reader),
         ...changedLinks(before, after),
         ...layerDifferences(before.reader, after.reader),
         ...storyDifferences(before.reader, after.reader),
@@ -306,7 +300,6 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
     changed: (source, recorded, { most }) => {
       const { reader } = source
       const written = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [String(t.writes)] : [])))
-      const items = reader.images().filter((item) => written.has(item.id))
       const inserted = new Set(
         recorded.touched.flatMap((t) => ('writes' in t && t.what === 'existence' ? [String(t.writes)] : [])),
       )
@@ -316,16 +309,10 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         text: detail,
         wrote: true as const,
       }))
-      const pictures = items.map((item) => ({
-        place: placeFrom(item.id),
-        shownAt: address(item.page),
-        text: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
-        wrote: true as const,
-      }))
       const changed = [
         ...arrangementSummary(recorded, reader.count),
         ...pages,
-        ...pictures,
+        ...imageSummary(reader, written, recorded),
         ...storySummary(source, recorded),
         ...runSummary(reader, written),
         ...reader

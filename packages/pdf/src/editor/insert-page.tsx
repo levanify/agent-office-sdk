@@ -135,6 +135,8 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   if (
     !arrange &&
     !insert &&
+    !host.canDo?.('insertImage') &&
+    !host.canDo?.('setImageBounds') &&
     !host.canDo?.('imageRotation') &&
     !host.canDo?.('setBookmarks') &&
     !host.canDo?.('setLinkTarget') &&

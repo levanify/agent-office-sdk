@@ -38,7 +38,9 @@ import {
   sameImage,
   SetImageBounds,
   visibleImages,
-  type ImageWriter,
+  type ImageReader,
+  type PlacementState,
+  pictureEdits,
 } from '../model/placed-image.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerState } from '../model/layers.ts'
@@ -55,7 +57,8 @@ import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
-  ImageWriter &
+  ImageReader &
+  PlacementState &
   RunWriter &
   RunState &
   TextWriter &
@@ -93,7 +96,7 @@ export function draft(
     pageOrder = links.order,
     { targets, slots } = text,
     stories = new Map(text.stories),
-    images = new Map(text.images)
+    { images, apply: changePlacement } = pictureEdits(text.images)
   const initial = Outline.parse(
     data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })),
   )
@@ -137,14 +140,14 @@ export function draft(
     images,
     rotations: rotations(images, text, (item) => images.set(item.id, item)),
     hasImages: (target) => [...images.values()].some((image) => image.target === target),
-    changeImage: ({ image, after }) => {
-      if (after) images.set(image.id, image)
-      else images.delete(image.id)
-    },
-    moveImage: ({ id, after }) => {
-      const image = images.get(id)
-      if (image === undefined) throw new Error('Missing checked PDF placement')
-      images.set(id, { ...image, box: after })
+    get placements() {
+      return {
+        images,
+        slots,
+        stories,
+        targets: state.targets,
+        apply: changePlacement,
+      }
     },
     rewrite: (updates) => {
       for (const { runId, after } of updates) {

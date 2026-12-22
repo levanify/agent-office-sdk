@@ -8,10 +8,12 @@ export function initialCommands() {
     JSON.stringify([
       'deletePages',
       'editText',
+      'insertImage',
       'insertPage',
       'movePages',
       'replaceText',
       'rotatePages',
+      'setImageBounds',
       'setLayer',
       'setPdfLink',
       'setTextBounds',

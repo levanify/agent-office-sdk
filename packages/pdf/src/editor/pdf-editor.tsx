@@ -1,3 +1,4 @@
+import { InsertPicture } from './image-placement.tsx'
 import { ImportedText } from './import-controls.tsx'
 import { StoryControls } from './story-controls.tsx'
 import { LayerControls } from './layer-controls.tsx'
@@ -169,7 +170,14 @@ function Page({
         <>
           {links.controls}
           {art === undefined ? null : (
-            <ImageControls host={host} images={art.images} revision={art.revision} selected={chosen} select={select} />
+            <ImageControls
+              page={page}
+              host={host}
+              images={art.images}
+              revision={art.revision}
+              selected={chosen}
+              select={select}
+            />
           )}
           <div
             className="pdf-canvas"
@@ -292,6 +300,9 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
         <Bookmarks host={host} revision={revision} count={count} turn={turn} />
         <LayerControls host={host} revision={revision} place={at} preview={(place) => move(fit(place))} />
         {page === undefined ? null : <StoryControls host={host} page={page} revision={revision} />}
+        {page === undefined ? null : (
+          <InsertPicture key={page + ':' + revision} host={host} revision={revision} page={page} />
+        )}
         <PageControls host={host} place={at} />
         <button
           type="button"

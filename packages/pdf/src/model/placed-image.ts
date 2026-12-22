@@ -45,9 +45,26 @@ export interface PlacedImage {
 export interface ImageReader extends TextReader {
   readonly images: ReadonlyMap<ImageId, Picture>
 }
-export interface ImageWriter extends ImageReader {
-  readonly changeImage: (update: ImageChange) => void
-  readonly moveImage: (update: ImageMove) => void
+export type PlacementUpdate = ImageChange | ImageMove
+export interface PlacementState {
+  readonly placements?: ImageReader & {
+    readonly supports?: (update: PlacementUpdate) => boolean
+    readonly apply: (update: PlacementUpdate) => void
+  }
+}
+export function pictureEdits(original: ReadonlyMap<ImageId, Picture>) {
+  const images = new Map(original)
+  const apply = (update: PlacementUpdate) => {
+    if ('image' in update) {
+      if (update.after) images.set(update.image.id, update.image)
+      else images.delete(update.image.id)
+      return
+    }
+    const item = images.get(update.id)
+    if (item === undefined) throw Error('Missing checked PDF placement')
+    images.set(update.id, { ...item, box: update.after })
+  }
+  return { images, apply }
 }
 export function visibleImages({ images, targets }: ImageReader): readonly PlacedImage[] {
   const numbers = new Map(targets.map((id, i) => [id, i + 1]))

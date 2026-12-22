@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-IMAGE-BOUNDS",
+  "kind": "red",
+  "build": "846b359dd6ca352cf748ce5716ac2ee90dbec1da",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 scales just one registered PDF image on a shared asset and checks transformed corners [cap:PD-15] [cap:CMD-PDF-SET-IMAGE-BOUNDS]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/registered-images.test.ts",
+  "title": "L09 scales just one registered PDF image on a shared asset and checks transformed corners [cap:PD-15] [cap:CMD-PDF-SET-IMAGE-BOUNDS]"
+}

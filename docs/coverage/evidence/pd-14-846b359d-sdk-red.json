@@ -1,0 +1,11 @@
+{
+  "id": "PD-14",
+  "kind": "red",
+  "build": "846b359dd6ca352cf748ce5716ac2ee90dbec1da",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 reopens a registered PDF insertion, reverses its only JPEG and restores the same placement [cap:PD-14] [cap:CMD-PDF-INSERT-IMAGE]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/registered-images.test.ts",
+  "title": "L09 reopens a registered PDF insertion, reverses its only JPEG and restores the same placement [cap:PD-14] [cap:CMD-PDF-INSERT-IMAGE]"
+}
