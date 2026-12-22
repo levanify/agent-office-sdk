@@ -1,3 +1,4 @@
+import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { SlideTiming } from '../model/transition.ts'
@@ -286,3 +287,9 @@ export const citeSource = (at: string, source: Readonly<Record<string, unknown>>
   ...source,
 })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
+
+export const copyFormat = (
+  source: string,
+  targets: readonly string[],
+  attributes: readonly FormatGroup[],
+): RawEdit => ({ edit: 'copyFormat', source, targets, attributes })

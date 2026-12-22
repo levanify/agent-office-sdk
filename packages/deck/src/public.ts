@@ -37,6 +37,7 @@ import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
+import { copyFormat } from './edits/shapes/copy-format.ts'
 import { copyShapes } from './edits/shapes/copy-shapes.ts'
 import { deleteShapes } from './edits/shapes/delete-shapes.ts'
 import { groupShapes } from './edits/shapes/group-shapes.ts'
@@ -85,6 +86,7 @@ const registered = [
   addMekko,
   arrangeShapes,
   copyShapes,
+  copyFormat,
   deleteShapes,
   groupShapes,
   setPosition,
