@@ -24,3 +24,9 @@ At `80020129`, switching from columns to scatter dropped the color on Costs poin
 At `9ba37583`, the [engine comparison](../../packages/checks/src/charts/numeric-to-points.test.ts) verified all three Office packages, both directions and undo. The [browser comparison](../../packages/checks/src/beside-chat/numeric-to-points.test.ts) created the chart over HTTP, set the individual mark over MCP and changed kind both ways in the editor. Downloaded files showed that the color and label remained together. Additional [choice checks](../../packages/checks/src/charts/point-choices.test.ts) excluded text categories, different X values and sized bubbles from this shortcut.
 
 The 15 focused suites passed 125 cases and 630 assertions. Strict engine, server and browser types, scoped lint and formatting passed. The current behavior covers kind-only switches. Supplying replacement data, verifying installed clients and checking rendering in desktop Office are separate concerns.
+
+### Installed client and transport comparison
+
+The [client cases](../../packages/checks/src/server/chart-kind-clients.test.ts) on `11a79c31` exercised the same two hosts with a freshly packaged, offline-installed core SDK, HTTP and MCP. Each client discovered setSeries, read the existing chart, refused a viewer and an invalid kind, and denied discovery and inspection from a different organization. Another person's mark invalidated the older proposal. A fresh exact-revision request and its retry returned one saved change. The anchor, custom label and color survived the conversion, undo and redo in reopened files. All three clients returned matching data.
+
+Two cases passed with 222 assertions. Server strict types, scoped lint, formatting and isolated host cleanup passed. This comparison used local synthetic agents. It does not establish desktop Office or release qualification.
