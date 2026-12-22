@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-UNDO",
+  "kind": "red",
+  "build": "e81b1ff3bb41ed2e23c6ea5c66629322450f45aa",
+  "run": "Bun 1.5.0 isolated JUnit PDF silent",
+  "fixture": "L09 recovers PDF search when a silent socket loses the reload after undo [cap:ACTION-UNDO] [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]",
+  "expected": "Expected: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/beside-chat/pdf-markup-live.test.ts",
+  "title": "L09 recovers PDF search when a silent socket loses the reload after undo [cap:ACTION-UNDO] [cap:PD-04] [cap:PD-29] [cap:CMD-PDF-HIGHLIGHT]"
+}
