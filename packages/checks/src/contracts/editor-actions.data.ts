@@ -97,7 +97,7 @@ export const sheetActions = {
   above: ['setCells'],
   edit: ['setCells'],
   find: ['fetch.content', 'setCells', 'replaceText'],
-  format: ['setStyle'],
+  format: ['setStyle', 'recordOperations'],
   rules: ['setConditionalFormats'],
   input: ['setInputRule'],
   names: ['setName', 'deleteName'],
