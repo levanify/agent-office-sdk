@@ -49,9 +49,13 @@ it('S10 N05 A07 maps a source function once, requires explicit replacement and p
     await button('Import function').click()
     await page.getByLabel('Find a spreadsheet').fill('LibraryCost')
     await button('Find').click()
-    await until(() => page.getByLabel('Spreadsheet', { exact: true }).inputValue({ timeout: 8000 }), source, 10)
+    await until(
+      () => page.getByRole('combobox', { name: 'Spreadsheet', exact: true }).inputValue({ timeout: 8000 }),
+      source,
+      10,
+    )
     await button('Load functions').click()
-    const map = page.getByLabel('Map Rates to', { exact: true }),
+    const map = page.getByRole('combobox', { name: 'Map Rates to', exact: true }),
       save = button('Use function')
     await map.waitFor({ timeout: 8000 })
     expect(await save.isDisabled()).toBe(true)
