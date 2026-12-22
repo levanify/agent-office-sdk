@@ -64,11 +64,11 @@ function Canvas({ view }: Open): ReactNode {
 function Counters({
   view,
   first,
-  label,
+  initialFormat,
   number,
-}: Open & { readonly first: number; readonly label: string; readonly number: number }): ReactNode {
+}: Open & { readonly first: number; readonly initialFormat: string; readonly number: number }): ReactNode {
   const [begin, setBegin] = useState(String(first)),
-    [format, setFormat] = useState(label),
+    [format, setFormat] = useState(initialFormat),
     [all, changeAll] = useState(false)
   const start = Number(begin),
     validStart = /^\d+$/.test(begin) && start <= 1000000
@@ -251,7 +251,7 @@ export function SlidePanel({ view }: Open): ReactNode {
             view={view}
             key={JSON.stringify([number, facts.numbering])}
             first={facts.numbering.start}
-            label={facts.numbering.format ?? '{n}'}
+            initialFormat={facts.numbering.format ?? '{n}'}
             number={number}
           />
         ) : null}
