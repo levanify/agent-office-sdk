@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "SH-65",
+  "build": "a5a69ea5c18484d95c52902a7fdc4d2b8a307680",
+  "run": "Replayed the 4875c9a9 synthetic moved note after matching discussion roots by cell and identity",
+  "fixture": "moved-note",
+  "client": "Bun 1.5.0 workbook SDK and independent XML inspection",
+  "provider": "Retained Excel 16.118 for Mac output",
+  "scope": "Check the original input and output hashes and B3 drawing anchors, then reopen the saved note at B3. No new Excel save in this replay.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-a5a69ea5.json",
+  "digest": "79326c9a302e83baecf9a9c4f81d4f26800e2ba18154fd71c7dd01d8af37776b"
+}
