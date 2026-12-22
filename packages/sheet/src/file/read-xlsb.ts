@@ -4,10 +4,9 @@ import { OfficePackage, type Relation } from '@office/ooxml'
 import { SheetId } from '../model/ids.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
 import { emptyParts } from '../model/sheet-parts.ts'
-import { CellStyle, plainStyle } from '../model/style.ts'
+import { readBinaryStyles } from './xlsb-styles.ts'
 import { Calculation, legacyGeneration, Sheet, visibilities } from '../model/workbook.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
-import { builtInFormats } from './number-formats.data.ts'
 import { relationKinds } from './part-kinds.data.ts'
 import { binaryRecords, binaryText, binaryType, invalidBinary } from './xlsb-records.ts'
 import { readBinarySheet } from './xlsb-sheets.ts'
@@ -35,32 +34,6 @@ function shared(data: Uint8Array | undefined) {
   }
   if (values.length !== expected) invalidBinary('Incomplete shared text.')
   return values
-}
-function styles(data: Uint8Array | undefined) {
-  const formats = new Map(builtInFormats),
-    styleIds: number[] = []
-  let count: number | undefined
-  if (data !== undefined)
-    for (const { type, body } of binaryRecords(data, 0x116, 0x117)) {
-      if (type === 0x2c) {
-        const code = binaryText(body, 2)
-        if (code.length > 255 || formats.size > 65535) invalidBinary('Invalid number format.')
-        formats.set(body.word(0), code)
-      } else if (type === 0x269) {
-        if (count !== undefined || styleIds.length > 0) invalidBinary('Duplicate style table.')
-        count = body.long(0)
-        if (count > 65536) invalidBinary('Too many styles.')
-      } else if (type === 0x2f && count !== undefined) {
-        if (styleIds.length >= count) invalidBinary('Invalid style count.')
-        styleIds.push(body.word(2))
-      } else if (type === 0x26a) {
-        if (styleIds.length !== count) invalidBinary('Incomplete style table.')
-        count = undefined
-      }
-    }
-  if (count !== undefined) invalidBinary('Missing style table end.')
-  if (styleIds.length === 0) styleIds.push(0)
-  return { formats, styleIds }
 }
 const extras: ReadonlySet<number> = new Set([
   0x25, 0x26, 0x80, 0x87, 0x88, 0x9a, 0x9b, 0x9e, 0x161, 0x162, 0x229, 0x817, 0xc00, 0xc01, 0x13e7, 0x13e8, 0x13e9,
@@ -139,7 +112,7 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   ])
   const { tabs, sheets, date1904, engine, entries } = directory(data, relations)
   const strings = shared(optional('sharedStrings'))
-  const { formats, styleIds } = styles(optional('styles'))
+  const styles = readBinaryStyles(optional('styles'), (message) => notes.add(message))
   const book = emptyWorkbook(title)
   book.putSheets(tabs.map((tab) => tab.sheet))
   const { names, definitions } = readBinaryNames(entries, sheets, {
@@ -157,16 +130,10 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   )
   const ids = new Map<number, number>()
   function styleAt(index: number) {
-    const id = styleIds[index] ?? invalidBinary('Unknown cell style.')
-    const previous = ids.get(id)
+    const previous = ids.get(index)
     if (previous !== undefined) return previous
-    const format = formats.get(id)
-    if (format === undefined) notes.add('Unknown number formats were replaced by General.')
-    const result =
-      format === undefined || format === 'General'
-        ? 0
-        : book.numberOfStyle(CellStyle.parse({ ...plainStyle(), numberFormat: format }))
-    ids.set(id, result)
+    const result = book.numberOfStyle(styles[index] ?? invalidBinary('Unknown cell style.'))
+    ids.set(index, result)
     return result
   }
   function lost(reason: string): undefined {

@@ -1,3 +1,4 @@
+import { binaryStyles } from './xlsb-styles.ts'
 import { writeBinaryNames } from './xlsb-names.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
@@ -9,7 +10,7 @@ import { relationKinds } from './part-kinds.data.ts'
 import type { Copy } from './what-leaves.ts'
 import { joinXls, long, numberBytes, words } from './xls-binary.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
-import { binaryBook, binaryRecord, binaryString, binaryStyles, binaryView } from './xlsb-output.ts'
+import { binaryBook, binaryRecord, binaryString, binaryView } from './xlsb-output.ts'
 import { binaryType } from './xlsb-records.ts'
 
 function rowHeader(cells: readonly Positioned[], first: Positioned, start: number) {
@@ -60,7 +61,7 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
   const root = 'xl/workbook.bin'
   packageFile.relate('', relationKinds.workbook, root)
   const labels: Uint8Array[] = []
-  const formats = new Map([['General', 0]])
+  const styles = new Map([[0, 0]])
   const notes = new Set([
     'XLSB conversion keeps values, number formats and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
@@ -108,10 +109,14 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
         notes.add(
           'Unsupported formulas and links outside the selection were converted to cached values and will not update.',
         )
-      const format = book.style(cell.style).numberFormat
+      const look = book.style(cell.style)
+      const format = look.numberFormat
       if (format.length > 255) return refuse('too_large', 'An XLSB number format must fit in 255 characters')
-      const style = formats.get(format) ?? formats.size
-      formats.set(format, style)
+      if (look.fill.pattern === 'gradient') notes.add('Gradient fills were converted to solid fills.')
+      if (look.font.name.length > 31 || look.font.size < 1 || look.font.size > 409)
+        return refuse('unsupported', 'XLSB cannot preserve this font name or size')
+      const style = styles.get(cell.style) ?? styles.size
+      styles.set(cell.style, style)
       const bytes = valueRecord(column - 1, style, value, tokens)
       budget -= bytes.length
       if (budget < 0) return refuse('too_large', 'XLSB cell records exceed the conversion limit')
@@ -131,7 +136,11 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
     binaryType + 'sheet.binary.macroEnabled.main',
   )
   packageFile.relate(root, relationKinds.styles, 'xl/styles.bin')
-  packageFile.setBytes('xl/styles.bin', binaryStyles([...formats.keys()]), binaryType + 'styles')
+  packageFile.setBytes(
+    'xl/styles.bin',
+    binaryStyles([...styles.keys()].map((index) => book.style(index))),
+    binaryType + 'styles',
+  )
   return {
     bytes: packageFile.save(),
     ending: 'xlsb',
