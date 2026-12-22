@@ -1,0 +1,19 @@
+{
+  "id": "CMD-DOCUMENT-UPDATE-WORD-FIELDS",
+  "operation": "document.edit.updateWordFields",
+  "family": "Command",
+  "purpose": "Refresh selected body fields. Use at for one paragraph and requireAll to stop on unsupported or locked fields. Use insertDate with at alone to append a date.",
+  "inputs": "editor v1 {\"at\":\"paragraph 1\",\"insertDate\":\"yyyy-MM-dd\"} under schema 9e16f69655029f9a135d9b91294461c938ae74ec2172cd6117d9d389e46eb339",
+  "outputs": "Change only resolved document targets. Compare the stored revision and undo. Check refusals deleted, changed_since",
+  "route": "edit",
+  "acceptance": "Exercise updateWordFields on an independent document fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "DO-51"
+  ],
+  "lines": [
+    1536,
+    2135,
+    2189
+  ]
+}

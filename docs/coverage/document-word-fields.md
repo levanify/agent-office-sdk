@@ -1,0 +1,7 @@
+# DO-51 · Refresh Word fields
+
+An editor can inspect each supported or unsupported instruction in a body paragraph and its stored answer. Distinguish answers known to be stale from locked, unsupported, live layout, time-dependent and current results. Do not expose hidden instructions to readers without editing rights. Inspection changes nothing.
+
+Use `updateWordFields` to refresh a body paragraph or the body, optionally limited to instruction names. Append a DATE to one paragraph using `insertDate` separately. Use the edit's UTC time and a bounded set of English date and clock pictures. Resolve REF, NOTEREF and SEQ through the existing document counters. Compare literal text or decimal values in IF, including a nested reference operand. Use layout to resolve page fields, and regenerate standalone supported contents lists from their headings.
+
+Keep unknown codes, unknown switches, locked fields and unsafe nesting intact with their stored results. Do not execute instructions or load external content. Require all selected fields to be supported and unlocked when `updatePolicy` is `requireAll`. Refuse the entire edit on failure. Preserve instructions, unchanged neighboring text and original results through Word export, reopening, undo and redo. Verify the editor, direct SDK, HTTP and MCP with roles, stale revisions, retry and refusals. Native Word and release qualification remain separate.
