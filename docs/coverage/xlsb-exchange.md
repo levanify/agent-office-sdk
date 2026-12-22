@@ -233,3 +233,32 @@ additional style records change the output digests.
 Visual parity remains unverified. Theme palette
 translation, conditional formatting, rich text and gradients still
 need independent support and native confirmation.
+
+## Binary function operands for SH-74, SH-75 and SH-78
+
+When opening and saving ordinary cell formulas in XLS or XLSB, retain
+the following functions as editable calculations. Preserve their saved
+answers on import and recompute after a dependency changes or the caller
+explicitly recalculates. Keep the calculations live after saving a modern
+workbook. Leave unrecognized or external functions on the existing
+disclosed cached-value path.
+
+| Function form | Selectors |
+| --- | --- |
+| Fixed, one argument | ISREF 105, SINH 229, COSH 230, TANH 231, ASINH 232, ACOSH 233, ATANH 234, ERROR.TYPE 261 |
+| Fixed, two arguments | SUMXMY2 303, SUMX2MY2 304, SUMX2PY2 305, INTERCEPT 311, SLOPE 315, PERCENTILE 328 |
+| Fixed, three arguments | POISSON 300 |
+| Argument count in the call | IPMT 167, PPMT 168, RANK 216, DAYS360 220, DEVSQ 318, AVERAGEA 361, MAXA 362, MINA 363 |
+
+Encode range and cell operands of the three paired sums and two regression
+functions as arrays. ISREF, DEVSQ, AVERAGEA, MAXA, MINA, the first argument
+of PERCENTILE and the second argument of RANK take references. Other direct
+references in these functions supply values. Verify token classes and
+selectors independently of the importer's interpretation.
+
+The retained FormulaEvalTestData.xls section labels and binary calls
+establish these selectors. For 361 the corresponding three formulas in
+FormulaEvalTestData_Copy.xlsx identify AVERAGEA. Other rows in the two
+files can be shifted, so a matching address alone cannot establish a
+mapping. Native compatibility and exact recalculation equivalence remain
+separate checks.
