@@ -2,10 +2,12 @@ import { expect, it } from 'vitest'
 import { documents, documentPages, openSnapshot } from '../public.ts'
 import { host, fonts, done } from './section-widths.cases.ts'
 const stamp = {
+  section: 'all',
+  pages: 'all',
   edit: 'setHeaderFooter',
   kind: 'header',
   content: { watermark: { kind: 'text', text: 'SAMPLE', opacity: 0.5 } },
-}
+} as const
 it('W05 starts a watermark without a prior header and protects the section after it [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]', () => {
   const file = documents.create('Section', host)
   done(
@@ -23,8 +25,9 @@ it('W05 starts a watermark without a prior header and protects the section after
 })
 it('W05 keeps title, even, usual and footer text separate when the mark changes [cap:DO-27] [cap:CMD-DOCUMENT-SET-HEADER-FOOTER]', () => {
   const file = documents.create('Three headers', host)
-  const edge = (pages: string, paragraph: string, kind = 'header') => ({
-    edit: 'setHeaderFooter',
+  const edge = (pages: 'all' | 'first' | 'even', paragraph: string, kind: 'header' | 'footer' = 'header') => ({
+    edit: 'setHeaderFooter' as const,
+    section: 'all',
     kind,
     pages,
     content: [{ paragraph }],

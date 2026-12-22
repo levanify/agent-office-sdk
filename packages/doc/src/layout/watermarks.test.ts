@@ -9,14 +9,15 @@ const bytes = Uint8Array.from(
   (c) => c.charCodeAt(0),
 )
 const host = { context: () => ({ ...shelfContext(), upload: (id: string) => (id === 'u_stamp' ? bytes : undefined) }) }
-const mark = (watermark: unknown, section = 'all') => ({
-  edit: 'setHeaderFooter',
+const mark = <T>(watermark: T, section = 'all') => ({
+  edit: 'setHeaderFooter' as const,
   section,
-  kind: 'header',
+  pages: 'all' as const,
+  kind: 'header' as const,
   content: { watermark },
 })
-const text = { kind: 'text', text: 'DRAFT <1>', opacity: 0.25 }
-const picture = { kind: 'image', description: 'Logo', upload: 'u_stamp', opacity: 0.3 }
+const text = { kind: 'text' as const, text: 'DRAFT <1>', opacity: 0.25 }
+const picture = { kind: 'image' as const, description: 'Logo', upload: 'u_stamp', opacity: 0.3 }
 function sample() {
   const file = documents.create('Draft', host)
   done(
@@ -28,7 +29,7 @@ function sample() {
       },
       { edit: 'insertBreak', kind: 'section', where: { before: 'paragraph 2' } },
       { edit: 'insertBreak', kind: 'page', where: { before: 'paragraph 3' } },
-      { edit: 'setHeaderFooter', section: 'all', kind: 'header', content: [{ paragraph: 'Kept' }] },
+      { edit: 'setHeaderFooter', section: 'all', kind: 'header', pages: 'all', content: [{ paragraph: 'Kept' }] },
     ]),
   )
   return file
