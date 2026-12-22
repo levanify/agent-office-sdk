@@ -1,0 +1,7 @@
+# SH-07 · Selective paste and protected destinations
+
+Exercise the same source and target using values, rebased formulas, formats and full copies. Preserve untouched target attributes, repeat over larger selections and verify transposition, visible-only, blank skipping and all four arithmetic operators. Preserve formula references including absolute and mixed references. Inspect the actual result after native SDK and XLSX reopen, undo and redo.
+
+Apply the existing S18 permissions to each destination change. A format-only paste on a protected sheet requires formatting permission. That permission does not allow changing cell locks, formula hiding, input validation or merges. Notes and links use their own permissions. An unlocked cell can receive values without a formatting permission. A locked cell may receive authorized formatting while its value, formula and protection stay intact. Reject a forbidden part before committing any other part. Direct style edits must respect the same separation between visual formatting and protection. After authorized sheet protection removal, normal protection flag editing remains available.
+
+Compare installed SDK, HTTP and MCP results using shared and isolated workbooks. Check discovery, viewer denial, overlapping cell restrictions, atomic refusal, stale revisions and repeated submissions. Use the real grid clipboard with a synthetic workbook, exercise the paste dialog, compare outcomes after reload and keep native Excel qualification separate.
