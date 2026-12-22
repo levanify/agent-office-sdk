@@ -13,6 +13,14 @@ interface ReviewedRun {
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
+    id: 'SH-68',
+    file: 'packages/checks/src/server/cell-history.test.ts',
+    prior: '739ad3ef5321a04ba8fd49c2c052af924b6db602d0fb58f07f65fbcc0f291b44',
+    current: '23c71ad9f2d39d5b09f48461057bd4fe29774340af8bd3b4e638dca3ae732b91',
+    first: '9d369e4e52b7f9437ff8af10a6a99ec83909de89',
+    reports: ['bc6c2be0c306e2fbe2953deab1e39eeca8e76ed86f93790e7db939022629ed1a'],
+  },
+  {
     id: 'DO-58',
     file: 'packages/checks/src/server/deleted-selection.test.ts',
     prior: '4c7f53643e51901660204ee447548888bea8c878d4c8a85991dc3f787b715c20',
