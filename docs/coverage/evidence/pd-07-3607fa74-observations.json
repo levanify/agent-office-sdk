@@ -1,0 +1,2085 @@
+{
+  "id": "PD-07",
+  "kind": "integration",
+  "build": "3607fa746dddfa56091c48e3465354faa228e3c8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 97ec71969649dee7",
+  "fixture": "One PDF page with two independently switched layers and one locked stamp",
+  "rows": [
+    {
+      "operation": "layer discovery",
+      "surface": "sdk",
+      "expected": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer discovery",
+      "surface": "sdk",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer guide",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "screen and print settings",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "continued groups",
+      "surface": "sdk",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "unknown continuation",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "wrong layer request",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "lock",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "position",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "missing",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "empty choice",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "mismatched revision",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "sdk",
+      "expected": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different original pixels",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "ordered settings",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different screen and print after save",
+      "surface": "sdk",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer differences",
+      "surface": "sdk",
+      "expected": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "actual": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "native order and locks",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "editable groups",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "locked": false,
+          "order": 1
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "locked": false,
+          "order": 2
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "locked": true,
+          "order": 3
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "original preserved",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "restart",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "undo",
+      "surface": "sdk",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "redo",
+      "surface": "sdk",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 edits hidden and visible PDF layers with separate print settings and a locked stamp through the installed client [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer discovery",
+      "surface": "http",
+      "expected": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer discovery",
+      "surface": "http",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer guide",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "screen and print settings",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "continued groups",
+      "surface": "http",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "unknown continuation",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "wrong layer request",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "lock",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "position",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "missing",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "empty choice",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "mismatched revision",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "http",
+      "expected": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different original pixels",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "retry",
+      "surface": "http",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "ordered settings",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different screen and print after save",
+      "surface": "http",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer differences",
+      "surface": "http",
+      "expected": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "actual": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "native order and locks",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "editable groups",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "locked": false,
+          "order": 1
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "locked": false,
+          "order": 2
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "locked": true,
+          "order": 3
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "original preserved",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "restart",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "undo",
+      "surface": "http",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "redo",
+      "surface": "http",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer discovery",
+      "surface": "mcp",
+      "expected": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "actual": [
+        {
+          "edit": "setLayer",
+          "revision": 0,
+          "id": "g_5g0R",
+          "view": true,
+          "print": false
+        },
+        "allowed",
+        "editor",
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer discovery",
+      "surface": "mcp",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer guide",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "screen and print settings",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "continued groups",
+      "surface": "mcp",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          }
+        ],
+        [
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "unknown continuation",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "wrong layer request",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "viewer",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "lock",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "position",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "missing",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "empty choice",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "mismatched revision",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "atomic rollback",
+      "surface": "mcp",
+      "expected": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "actual": [
+        0,
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different original pixels",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "ordered settings",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "different screen and print after save",
+      "surface": "mcp",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "layer differences",
+      "surface": "mcp",
+      "expected": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "actual": [
+        [
+          "g_6g0R",
+          "setLayer"
+        ],
+        [
+          "g_5g0R",
+          "setLayer"
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "native order and locks",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "editable groups",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "locked": false,
+          "order": 1
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "locked": false,
+          "order": 2
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "locked": true,
+          "order": 3
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "original preserved",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "restart",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "undo",
+      "surface": "mcp",
+      "expected": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "actual": [
+        [
+          {
+            "id": "g_5g0R",
+            "name": "Proof",
+            "view": true,
+            "print": false,
+            "order": 1,
+            "locked": false
+          },
+          {
+            "id": "g_6g0R",
+            "name": "Detail",
+            "view": false,
+            "print": true,
+            "order": 2,
+            "locked": false
+          },
+          {
+            "id": "g_7g0R",
+            "name": "Stamp",
+            "view": true,
+            "print": true,
+            "order": 3,
+            "locked": true
+          }
+        ],
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    },
+    {
+      "operation": "redo",
+      "surface": "mcp",
+      "expected": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "actual": [
+        {
+          "id": "g_6g0R",
+          "name": "Detail",
+          "view": true,
+          "print": false,
+          "order": 1,
+          "locked": false
+        },
+        {
+          "id": "g_5g0R",
+          "name": "Proof",
+          "view": false,
+          "print": true,
+          "order": 2,
+          "locked": false
+        },
+        {
+          "id": "g_7g0R",
+          "name": "Stamp",
+          "view": true,
+          "print": true,
+          "order": 3,
+          "locked": true
+        }
+      ],
+      "file": "packages/checks/src/server/pdf-layers.test.ts",
+      "title": "L09 compares PDF layer visibility, order, access, saved pixels and undo through HTTP and MCP [cap:PD-07] [cap:CMD-PDF-SET-LAYER]"
+    }
+  ]
+}

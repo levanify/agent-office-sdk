@@ -26,9 +26,11 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
   const draft: Writer = done(reader.edit('owner', shelfContext()))
   expect(pdf.edits.map((item) => item.name).sort()).toEqual([
     'deletePages',
+    'editText',
     'imageRotation',
     'insertPage',
     'movePages',
+    'replaceText',
     'rotatePages',
     'setBookmarks',
     'setLayer',

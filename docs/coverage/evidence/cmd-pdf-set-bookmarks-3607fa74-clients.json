@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-BOOKMARKS",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Synthetic two-page PDF with an escaped bookmark title on the second page and a nested replacement with duplicate titles",
+  "scope": "Discover and replace bookmarks, check permission and stale revision refusals, rollback, retries, physical hierarchy, original and current downloads, restart, mixed insertion undo and redo.",
+  "build": "3607fa746dddfa56091c48e3465354faa228e3c8",
+  "run": "Bun 1.5.0 isolated PDF comparisons 97ec71969649dee7",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-bookmarks-3607fa74-observations.json",
+  "digest": "6cef88ece660dc42ad2371a57d36c4e37156867de5a1b8f10c4c0e3eef9ba127"
+}

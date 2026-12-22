@@ -1,3 +1,4 @@
+import type { RunState } from './imported-run.ts'
 import type { StoryState } from './text-box.ts'
 import type { ArrangementState } from './page-arrangement.ts'
 import type { LayerState } from './layers.ts'
@@ -28,7 +29,8 @@ export interface PdfDocument
     LinkState,
     RegionState,
     LayerState,
-    StoryState {
+    StoryState,
+    RunState {
   readonly count: number
 }
 

@@ -7,8 +7,10 @@ export function initialCommands() {
     JSON.stringify(extra) !==
     JSON.stringify([
       'deletePages',
+      'editText',
       'insertPage',
       'movePages',
+      'replaceText',
       'rotatePages',
       'setLayer',
       'setPdfLink',

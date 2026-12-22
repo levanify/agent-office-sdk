@@ -1,0 +1,11 @@
+{
+  "id": "PD-12",
+  "kind": "red",
+  "build": "2b6adae1d5e2d6d2ebff0b2f8d372840f7bc6653",
+  "run": "Bun 1.5.0 isolated JUnit PDF crop",
+  "fixture": "L09 excludes an imported PDF run crossing the crop boundary from editing and replacement [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]",
+  "expected": "\"text\": \"BEFORE\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"font\": \"Courier\",\n+     \"page\": 1,\n+     \"runId\": \"r_5g0R\",\n+     \"size\": 10,\n+     \"text\": \"BEFORE\",\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 9\n",
+  "file": "packages/pdf/src/file/registered-imports.test.ts",
+  "title": "L09 excludes an imported PDF run crossing the crop boundary from editing and replacement [cap:PD-11] [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-EDIT-TEXT] [cap:CMD-PDF-REPLACE-TEXT]"
+}

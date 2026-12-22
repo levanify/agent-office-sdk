@@ -1,3 +1,5 @@
+import { editText } from '../edits/text/edit-text.ts'
+import { replaceText } from '../edits/text/replace-text.ts'
 import { defineType } from '@office/core'
 import { SetBookmarks } from '../model/outline.ts'
 import { SetLinkTarget } from '../model/links.ts'
@@ -18,6 +20,8 @@ export {
   setTextBox,
   setTextStyle,
   setTextBounds,
+  editText,
+  replaceText,
   rotatePages,
   deletePages,
   movePages,
@@ -40,6 +44,8 @@ export const pdfCommands = Object.freeze([
   setTextBox,
   setTextStyle,
   setTextBounds,
+  editText,
+  replaceText,
   rotatePages,
   movePages,
   deletePages,
@@ -67,6 +73,8 @@ export const pdf = Object.freeze({
     setTextBox,
     setTextStyle,
     setTextBounds,
+    editText,
+    replaceText,
     rotatePages,
     movePages,
     deletePages,

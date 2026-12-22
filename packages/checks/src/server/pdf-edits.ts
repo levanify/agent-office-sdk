@@ -7,7 +7,7 @@ import { sent } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, company, good, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
+import { agentOf, company, good, idIn, joins, makePlace, openOffice, Caller } from './test-office.ts'
 
 interface Trial {
   readonly id: string
@@ -75,7 +75,9 @@ async function compare(
   try {
     await office.listen({ port })
     const team = await company(office, 'editor'),
-      connect = via(origin)
+      client = via(origin)
+    const connect = (who: Caller) =>
+      client(new Caller(office, who.key, (key, name, input) => office.act(key, name, input)))
     const writer = await agentOf(await joins(office, team, 'writer', 'editor'))
     const id = idIn(
       await team.boss.do('create', {
