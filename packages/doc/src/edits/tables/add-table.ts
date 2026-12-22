@@ -11,24 +11,24 @@ import { Conversion, convertTable } from '../../model/table-conversion.ts'
 import { At, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
+const placement = z.strictObject({
+  where: z.union([
+    Where,
+    z.strictObject({
+      inside: At.describe(
+        'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
+      ),
+    }),
+  ]),
+  ...TableInput.shape,
+})
+const conversion = z.strictObject({ convert: Conversion })
+const fields = z.toJSONSchema(placement.extend(conversion.shape), { io: 'input' })
 export const addTable = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addTable',
   says: 'Puts a table into the document. Columns of numbers stand on the right, and the heading rows repeat on each page',
-  input: z.union([
-    z.strictObject({
-      where: z.union([
-        Where,
-        z.strictObject({
-          inside: At.describe(
-            'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
-          ),
-        }),
-      ]),
-      ...TableInput.shape,
-    }),
-    z.strictObject({ convert: Conversion }),
-  ]),
+  input: z.union([placement, conversion]).meta({ type: 'object', properties: fields.properties }),
   resolve: (doc, request, context) => {
     if ('convert' in request) return convertTable(doc, request.convert, context)
     const { where, ...input } = request
