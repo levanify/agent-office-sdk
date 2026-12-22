@@ -21,3 +21,9 @@ At 8466dfbf the slide panel had no Morph objects choice. The red rectangle and i
 A caller may supply matches to deck.setSlide with transition morph. Each entry selects one whole visible object on the previous slide and one compatible object on the arriving slide. Both addresses include their slide or use stable object IDs. The field renameBoth is an explicit request to change both native object names to the supplied !! name. This deliberate pair takes priority over automatic identity matches. Setting Morph without matches keeps all names untouched.
 
 The slide panel offers origin and destination choices and shows that both objects will be renamed. Do not accept a blank label, repeated target, duplicate name, collision, invisible source, wrong slide, incompatible geometry or simultaneous layout change. Reject the entire edit if any pair fails. Keep drawing numbers, IDs, links and descriptions. Undo and redo both names and the transition together. Keep named matches on export and reopening.
+
+## Directed match checks
+
+Two cases failed at e9d63d65. Existing invalid list refusals continued to work. At 308abef9 the two pairs reopened with stable drawing targets and navigation. Undo restored names and redo restored the matches. Hidden and incompatible objects, overlapping targets, duplicate names and invalid combinations stayed unchanged. The ten focused suites passed with 220 cases and 1,303 assertions.
+
+The browser had no Match objects controls at 03f8c2f9. At 0bde51c65 the panel selected two existing objects and assigned a single shared name. Its saved result reopened without affecting another match. Ten tests passed with 83 assertions. Three additional client cases passed with 73 assertions, covering typed explicit pairs, discovery, invalid lists, retry, inspection and undo. Disposable hosts cleaned up. Direct PowerPoint validation, the combined development checks and release gates remain open.
