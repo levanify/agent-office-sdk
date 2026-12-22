@@ -254,7 +254,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       refuses: e.refuses,
       input: e.input,
       example: readyToSend(e.name, e.example),
-      isSaid: true,
+      isSaid: e.role !== 'owner',
     })),
     records: [...type.core.edits, ...type.core.inverses].flatMap((s) =>
       [s, ...s.older].map((o) => `${s.name} ${o.version}`),
@@ -263,7 +263,10 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
   })
 }
 export const saying = (types: readonly Served[], isSaid: (type: string, edit: string) => boolean): readonly Served[] =>
-  types.map((t) => ({ ...t, edits: t.edits.map((e) => ({ ...e, isSaid: isSaid(t.name, e.name) })) }))
+  types.map((t) => ({
+    ...t,
+    edits: t.edits.map((e) => ({ ...e, isSaid: e.role !== 'owner' && isSaid(t.name, e.name) })),
+  }))
 const readyToSend = (edit: string, example: unknown): unknown => ({
   edit,
   ...(typeof example === 'object' ? example : {}),
