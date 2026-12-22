@@ -9,3 +9,7 @@ M04 requires both named cases in their respective files before crediting these I
 ## Evidence for the original checker itself
 
 WORK-G1 owns the mapping of the original IDs to qualifying cases. Include the actual original review module and its new tests in the digest, first failure, and change checks. A product capability must still reject a factory file as its implementation. Refuse any other test, fixture, or unrelated factory source as the WORK-G1 implementation. The original review remains partial while any evidence gaps remain.
+
+## Additional original evidence gaps
+
+Require a batch rollback sweep for each registered edit (A08), observable absence of external reads or execution on opening files (F06), 10,000 successful random changes compared with full recalculation per model (N02), result state checks for current, historical and downloaded copies (N20), and a search that excludes drafts, removed text and deleted files (T08). Keep each review open until these behaviors are covered. No passing test for another behavior can substitute for them.
