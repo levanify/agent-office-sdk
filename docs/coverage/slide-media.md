@@ -57,3 +57,9 @@ The complete local recording supplies duration and a slide-relative start. Narra
 ## Microphone evidence
 
 The two narration panel cases failed at `10c4733857494ad7e3bbcfd021a43befac4ed4b0`. At `b7425601fdc7571832bb79d840eb2248d1c40860`, all 11 tests across five suites passed with 182 assertions. A generated browser tone supplied the only input. The cases covered fresh consent, denial, cancellation, active and late stream release, review before saving, no deck change before attachment, and the same recorded timing after moving the slide and reopening its PPTX. The test did not access a physical microphone. Independent hardware, camera and Office evidence remain separate.
+
+## Camera recording contract
+
+Choose microphone and camera explicitly for each take. Do not ask the browser for camera access until the user opts in. Reject unavailable recording formats before requesting a stream. Stop every audio and video track on cancellation and before review. Include camera only for a browser that supports combined H.264 and AAC in MP4. Keep the complete recording and a locally extracted poster separate. Attaching follows the same authorized upload and automatic timing rules as audio.
+
+A recorder may place samples in [movie fragments](https://www.w3.org/TR/mse-byte-stream-format-isobmff/). Validate local data references and every run against its adjacent media bytes. Refuse missing or foreign tracks and incomplete ranges. Test with an isolated generated tone and a solid-color canvas stream, no physical devices or prior permissions. Reopen the exported movie and its poster after a slide move.
