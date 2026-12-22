@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-SET-TEXT-BOX",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter, Liberation Mono and isolated PostgreSQL",
+  "fixture": "Two pages with empty space for one editable story and imported rectangular artwork on its neighbor",
+  "scope": "Create, replace, style and reflow a PDF story, inspect line geometry and substitute faces, retain other artwork, verify access, refusals, restart and history.",
+  "build": "4713e8376c61c80280b57d75edf96dcae7dcf0e1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3382bc48bc16c003",
+  "expected": "123 matched",
+  "actual": "123 matched",
+  "path": "docs/coverage/evidence/cmd-pdf-set-text-box-4713e837-observations.json",
+  "digest": "e06373744f39ecf306db7ff238d5eda10e7212dc7614517740a9d2d429217aca"
+}

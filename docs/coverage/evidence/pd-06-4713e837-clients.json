@@ -1,0 +1,14 @@
+{
+  "id": "PD-06",
+  "kind": "integration",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "PDF-only Office service with local painter and isolated PostgreSQL",
+  "fixture": "Three-page PDF with rotated, clipped and hidden annotations, a bookmark and a new named destination replaced with a passive web address",
+  "scope": "Create and inspect links, check revision refusals, access, retries and rollback, verify physical annotations, original and editable downloads, restart and history.",
+  "build": "4713e8376c61c80280b57d75edf96dcae7dcf0e1",
+  "run": "Bun 1.5.0 isolated PDF comparisons 3382bc48bc16c003",
+  "expected": "156 matched",
+  "actual": "156 matched",
+  "path": "docs/coverage/evidence/pd-06-4713e837-observations.json",
+  "digest": "445906f5cb160c4c57a36731fc37fe5d94e095e4a42f0022637505b99ae178c2"
+}
