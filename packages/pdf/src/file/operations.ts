@@ -1,3 +1,4 @@
+import { formField } from '../edits/forms/form-field.ts'
 import { fill } from '../edits/forms/fill.ts'
 import { bates } from '../edits/pages/bates.ts'
 import { watermark } from '../edits/pages/watermark.ts'
@@ -44,6 +45,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  formField,
   fill,
   bates,
   rotatePages,
@@ -80,6 +82,7 @@ export const pdfCommands = Object.freeze([
   pageBoxes,
   pageFurniture,
   watermark,
+  formField,
   fill,
   bates,
   rotatePages,
@@ -121,6 +124,7 @@ export const pdfOperations = Object.freeze({
     pageBoxes,
     pageFurniture,
     watermark,
+    formField,
     fill,
     bates,
     rotatePages,

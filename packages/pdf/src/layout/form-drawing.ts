@@ -26,6 +26,12 @@ export function formDrawing(fields: readonly FormField[], page: number, face?: F
           })
         continue
       }
+      if (widget.framed)
+        items.push({
+          kind: 'path',
+          path: rectangle(left + 1, bottom + 1, width - 2, height - 2),
+          stroke: { width: 1, colour: '#000000' },
+        })
       if (field.value === '') continue
       if (!face || face.key.bold || face.key.italic)
         return refuse('unsupported', 'Supply a regular PDF font for form answers')

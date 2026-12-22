@@ -6,14 +6,15 @@ import { encode } from './pdf-string.ts'
 import { invalid, unsupported, reference, dictionary, type ObjectFile, type Value } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
 
-function appearance(widget: Widget, text: string) {
+export function appearance(widget: Pick<Widget, 'left' | 'right' | 'top' | 'bottom' | 'framed'>, text: string) {
   const width = widget.right - widget.left,
     height = widget.top - widget.bottom,
     size = sizeFor(widget, text)
   const escaped = text
     .replaceAll(/[()\\]/g, '\\$&')
     .replaceAll(/[\xA0-\xFF]/g, (ch) => '\\' + ch.charCodeAt(0).toString(8))
-  const body = `q 0 0 ${width} ${height} re W n BT /F1 ${size} Tf 0 g 3 ${Math.floor((height - size) / 2) + 2} Td (${escaped}) Tj ET Q`
+  const border = widget.framed ? `1 1 ${width - 2} ${height - 2} re S ` : ''
+  const body = `q ${border}0 0 ${width} ${height} re W n BT /F1 ${size} Tf 0 g 3 ${Math.floor((height - size) / 2) + 2} Td (${escaped}) Tj ET Q`
   return `<< /Type /XObject /Subtype /Form /BBox [0 0 ${width} ${height}] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >> >> >> /Length ${body.length} >>\nstream\n${body}\nendstream`
 }
 function references(file: ObjectFile) {

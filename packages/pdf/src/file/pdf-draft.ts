@@ -1,3 +1,4 @@
+import type { DesignField } from '../model/widget-design.ts'
 import type { Fill } from '../model/form-field.ts'
 import type { PdfLink, SetPdfLink } from '../model/link-regions.ts'
 import type { InsertPage } from '../model/page-insertion.ts'
@@ -19,6 +20,7 @@ import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/pa
 import type { Watermark } from '../model/watermark.ts'
 import type { Bates } from '../model/bates.ts'
 export interface PdfDraft {
+  readonly formField: (input: DesignField) => number | Refusal
   readonly fill: (input: Fill) => number | Refusal
   readonly bates: (input: Bates) => number | Refusal
   readonly watermark: (input: Watermark) => number | Refusal
@@ -64,6 +66,7 @@ export interface PdfDraft {
 export interface Edition extends Omit<
   PdfDraft,
   | 'historyStep'
+  | 'formField'
   | 'fill'
   | 'bates'
   | 'watermark'

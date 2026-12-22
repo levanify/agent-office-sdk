@@ -4,6 +4,8 @@ import { giving } from './action.ts'
 const widget = giving({
   id: z.string().regex(/^[1-9][0-9]{0,4} 0 R$/),
   page: z.int().positive(),
+  tab: z.int().positive().max(4096),
+  framed: z.boolean().optional(),
   pageId: z.string().regex(/^[1-9][0-9]{0,4} 0 R$/),
   left: z.number(),
   bottom: z.number(),

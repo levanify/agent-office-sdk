@@ -24,6 +24,8 @@ const field = z.object({
       z.object({
         id: z.string(),
         pageId: z.string(),
+        tab: z.int().positive(),
+        framed: z.boolean().optional(),
         page: z.int().positive(),
         left: z.number(),
         right: z.number(),
