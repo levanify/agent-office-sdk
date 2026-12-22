@@ -1,0 +1,11 @@
+{
+  "id": "DO-34",
+  "kind": "red",
+  "build": "36991ef75e2ac1dd5a8bf9c87c2bb32f4a99000b",
+  "run": "Bun 1.5.0 isolated JUnit do34-settled-red",
+  "fixture": "Decimal sort after the B2 link has settled",
+  "expected": "Expected: \"B3\"\nReceived: \"B2\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"B3\"\nReceived: \"B2\"\n\n      at packages/checks/src/beside-chat/settled-sort.test.ts:41:19",
+  "file": "packages/checks/src/beside-chat/settled-sort.test.ts",
+  "title": "W03 changes the settled B2 address at first display of B3 on a local sort [cap:DO-34]"
+}
