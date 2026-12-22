@@ -14,3 +14,9 @@ Check page-relative centred anchors, behind-text placement without wrapping, opa
 The section and header cases at e391f09af stopped on the old array-only contract. Those errors are diagnostic history. The isolated assertion failures at 1adfeb218 cover missing discovery fields and the missing editor control. The revised product passed 17 focused cases including four files of layout regressions, the existing header and edit checks, two client cases and a browser case. The two claims share 39 measured results. The image was a synthetic PNG.
 
 Headers with tables, other drawings, tracked content or references outside the managed mark return a refusal. This preserves the original header. Rich header composition, independent inspection of the written package, picture selection through the browser, native Word rendering and performance qualification remain open.
+
+## DO-27 · Letterheads with tables and embedded pictures
+
+When a header already contains a table, page field or embedded picture, changing the mark must retain each unrelated item and its formatting. Reuse the original media bytes. An image reference in the copied header must resolve from that header to the correct internal image. Preserve each picture's description and give its copy a separate drawing identity. Anchor the mark in the first top-level paragraph, adding one if necessary. Leave every table cell untouched. A missing, external or unrecognized image relationship must produce an atomic refusal. Continue refusing tracked content or unsupported graphical objects that cannot be copied faithfully.
+
+Verify a title table, a logo and a page field through replacement, removal, native package inspection and reopening. In the browser choose a PNG through Picture watermark, inspect the new mark after reload and remove it. The file must remain editable. Check original and marked media separately so an accidental replacement cannot appear to pass.
