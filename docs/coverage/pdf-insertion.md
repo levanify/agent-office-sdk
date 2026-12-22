@@ -1,0 +1,7 @@
+# PD-19 and CMD-PDF-INSERT-PAGE
+
+An editor or owner can insert a blank page after a page in the outline. Use `null` for the start, or the actual generation-zero PDF reference returned by the reader. Width and height are whole points from 1 to 14,400. Set the page rotation to 0, 90, 180 or 270 degrees. The inserted page has its own media box, crop, resources and rotation. The page reference is assigned when the command resolves and preserved on replay. Existing page references, outlines, annotations and image placements keep their identities, even where their displayed page numbers change.
+
+Require an uploaded classic PDF whose affected page tree and destinations can be written without losing unsupported content. Reject a missing anchor, invalid size or orientation, exhausted capacity and conflicting page-tree changes without mutation. A repeated change ID cannot insert two pages. Undo removes only the page allocated by the operation. Redo returns that page at its prior position. Other edits remain present.
+
+Test a document with a page tree, destinations and existing art. Inspect the underlying page tree, render the new page and look up its neighbors before and after reopening. Compare discovery, editing, persistence, retries, concurrent changes, undo, roles and tenant boundaries with the installed client, HTTP, MCP and the announced browser host. Keep counts separate from the private source bytes. Native inspection, performance measurements, public announcements and release approval remain distinct.
