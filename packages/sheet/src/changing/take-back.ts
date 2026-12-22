@@ -185,6 +185,9 @@ function back(to: Recording, step: Step): void {
     case 'filter':
       to.part(step.sheet, 'filter', maybeBack(to.sheet(step.sheet).parts.filter, step.from, step.to, readFilter))
       return
+    case 'rangePolicies':
+      to.part(step.sheet, 'rangePolicies', step.to.length === 0 ? undefined : step.to)
+      return
     case 'protection':
       to.part(
         step.sheet,

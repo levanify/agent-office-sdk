@@ -48,6 +48,7 @@ const selections: Readonly<Record<Kind, Fields>> = {
     on: ['addChart'],
     position: ['addSheet'],
     range: [
+      'rangePolicy',
       'splitText',
       'fillCells',
       'clearCells',
@@ -306,7 +307,7 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
         kind === 'document' && name !== 'reviewChanges'
           ? command.parse(JSON.parse(JSON.stringify(edit).replaceAll('"paragraph 1"', '"k_s00001"')))
           : edit
-      expect(source.request([valid], author(context), settle), name).not.toHaveProperty('refusal')
+      expect(source.request([valid], author(context), settle, trial.guard), name).not.toHaveProperty('refusal')
       const elsewhere = new OpenArtifact(type, type.empty('Elsewhere'))
       for (const [target, attempt] of [
         [copy, missing(kind, valid, field)],
@@ -319,20 +320,20 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
             ?.input.safeParse(Object.fromEntries(Object.entries(attempt).filter(([key]) => key !== 'edit'))).success,
           name,
         ).toBe(true)
-        const result = target.request([attempt], author(context), settle)
+        const result = target.request([attempt], author(context), settle, trial.guard)
         expect('refusal' in result, name + ' ' + JSON.stringify(attempt)).toBe(true)
         expect(target.save(), name).toEqual(was)
       }
     } else {
-      const planned = source.request([edit], author(context), settle)
+      const planned = source.request([edit], author(context), settle, trial.guard)
       if ('refusal' in planned) throw Error(name + ': ' + planned.refusal.message)
       const { insert, after } = shift(kind, edit)
       const peer = author(context, 'peer')
       for (const item of insert) expect(copy.request([item], peer, settle), name).not.toHaveProperty('refusal')
       const shifted = copy.save()
       const ref = new OpenArtifact(type, shifted)
-      expect(ref.request([after], author(context), settle), name).not.toHaveProperty('refusal')
-      const arrived = copy.accept(Recorded.parse(JSON.parse(JSON.stringify(planned))).edits, settle)
+      expect(ref.request([after], author(context), settle, trial.guard), name).not.toHaveProperty('refusal')
+      const arrived = copy.accept(Recorded.parse(JSON.parse(JSON.stringify(planned))).edits, settle, trial.guard)
       expect(arrived, name).not.toHaveProperty('refusal')
       expect(Buffer.from(copy.save()).equals(ref.save()), name).toBe(true)
     }
@@ -342,12 +343,12 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
 }
 it(
   'A04 follows every addressed spreadsheet command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(72),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(73),
   30000,
 )
 it(
   'A11 refuses missing and foreign spreadsheet targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(72),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(73),
   30000,
 )
 it(
