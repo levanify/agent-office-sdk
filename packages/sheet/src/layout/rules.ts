@@ -22,14 +22,22 @@ export interface RuleLook {
   readonly icon: Icon | undefined
   readonly valueHidden: boolean
 }
-export type Asker = (formula: Formula, at: { readonly sheet: SheetId; readonly row: number; readonly column: number }) => Scalar | undefined
-interface Ready { readonly rule: FormatRule; readonly boxes: readonly Box[]; readonly formulas: readonly Formula[]; readonly stops: readonly (StoredFormula | undefined)[] }
+export type Asker = (
+  formula: Formula,
+  at: { readonly sheet: SheetId; readonly row: number; readonly column: number },
+) => Scalar | undefined
+interface Ready {
+  readonly rule: FormatRule
+  readonly boxes: readonly Box[]
+  readonly formulas: readonly Formula[]
+  readonly stops: readonly (StoredFormula | undefined)[]
+}
 const wide = 20_000
 
 export class Rules {
   readonly #book: WorkbookReader
   readonly #sheet: SheetReader
-  readonly #looks: CellLooks
+  readonly #looks: Pick<CellLooks, 'colour'>
   readonly #ask: Asker
   #ready: readonly Ready[]
   readonly #values = new Map<FormatRule, RuleValues>()
@@ -38,7 +46,7 @@ export class Rules {
   readonly #styles = new Map<CellStyle, Map<string, CellStyle>>()
   readonly #doubts = new Set<string>()
   #seen: SheetMoment | undefined
-  constructor(book: WorkbookReader, sheet: SheetReader, looks: CellLooks, ask: Asker) {
+  constructor(book: WorkbookReader, sheet: SheetReader, looks: Pick<CellLooks, 'colour'>, ask: Asker) {
     this.#book = book
     this.#sheet = sheet
     this.#looks = looks
@@ -46,7 +54,9 @@ export class Rules {
     this.#ready = this.#prepare()
     this.#seen = sheet.columnsTouched?.(undefined).now
   }
-  get doubts(): readonly string[] { return [...this.#doubts] }
+  get doubts(): readonly string[] {
+    return [...this.#doubts]
+  }
   readonly changed = (): void => {
     this.#limits.clear()
     this.#known.clear()
@@ -63,29 +73,82 @@ export class Rules {
     return look
   }
   #forgetValues(): void {
-    const touched = this.#sheet.columnsTouched?.(this.#seen), places = touched?.columns?.map((column) => this.#sheet.columns.positionOf(column) ?? 0), boxes = new Map(this.#ready.map((r) => [r.rule, r.boxes]))
+    const touched = this.#sheet.columnsTouched?.(this.#seen),
+      places = touched?.columns?.map((column) => this.#sheet.columns.positionOf(column) ?? 0),
+      boxes = new Map(this.#ready.map((r) => [r.rule, r.boxes]))
     this.#seen = touched?.now
-    for (const rule of this.#values.keys()) if (places === undefined || boxes.get(rule)?.every((box) => places.every((at) => at < box.fromColumn || at > box.toColumn)) !== true) this.#values.delete(rule)
+    for (const rule of this.#values.keys())
+      if (
+        places === undefined ||
+        boxes.get(rule)?.every((box) => places.every((at) => at < box.fromColumn || at > box.toColumn)) !== true
+      )
+        this.#values.delete(rule)
   }
   #prepare(): readonly Ready[] {
-    return this.#sheet.parts.formatRules.map((rule): Ready => ({ rule, boxes: rule.areas.flatMap((area) => boxIn(this.#sheet, area) ?? []), formulas: rule.formulas.map(loadFormula), stops: rule.stops.map((s) => s.value) })).filter((r) => r.boxes.length > 0).sort((a, b) => a.rule.priority - b.rule.priority)
+    return this.#sheet.parts.formatRules
+      .map((rule): Ready => ({
+        rule,
+        boxes: rule.areas.flatMap((area) => boxIn(this.#sheet, area) ?? []),
+        formulas: rule.formulas.map(loadFormula),
+        stops: rule.stops.map((s) => s.value),
+      }))
+      .filter((r) => r.boxes.length > 0)
+      .sort((a, b) => a.rule.priority - b.rule.priority)
   }
-  #work(row: number, column: number, cell: Cell | undefined, style: CellStyle): RuleLook | undefined {
-    const value = shownValue(cell), dressed: FormatRule[] = []
-    let bar: Bar | undefined, icon: Icon | undefined, scale: string | undefined, valueHidden = false
+  inspect(row: number, column: number, cell: Cell | undefined, style: CellStyle) {
+    const matched: string[] = []
+    const result = this.#work(row, column, cell, style, (id) => {
+      matched.push(id)
+    })
+    return { matched, result }
+  }
+  #work(
+    row: number,
+    column: number,
+    cell: Cell | undefined,
+    style: CellStyle,
+    matched?: (id: string) => void,
+  ): RuleLook | undefined {
+    const value = shownValue(cell),
+      dressed: FormatRule[] = []
+    let bar: Bar | undefined,
+      icon: Icon | undefined,
+      scale: string | undefined,
+      valueHidden = false
     for (const ready of this.#ready) {
       const { rule, boxes } = ready
       if (!boxes.some((box) => insideOf(box, row, column))) continue
-      const met = holds(rule, value, () => this.#valuesOf(ready), (n) => this.#asked(ready, n, row, column), this.#today())
-      if (met === undefined) this.#doubts.add('A conditional format was left out, because its formula could not be worked out')
+      const met = holds(
+        rule,
+        value,
+        () => this.#valuesOf(ready),
+        (n) => this.#asked(ready, n, row, column),
+        this.#today(),
+      )
+      if (met === undefined)
+        this.#doubts.add('A conditional format was left out, because its formula could not be worked out')
       if (met !== true) continue
-      if (typeof value === 'number' && (rule.kind === 'colorScale' || rule.kind === 'dataBar' || rule.kind === 'iconSet')) {
+      if (
+        typeof value === 'number' &&
+        (rule.kind === 'colorScale' || rule.kind === 'dataBar' || rule.kind === 'iconSet')
+      ) {
         const limits = this.#limitsOf(ready)
-        if (limits === undefined) { this.#doubts.add('A conditional format was left out, because its formula could not be worked out'); continue }
+        if (limits === undefined) {
+          this.#doubts.add('A conditional format was left out, because its formula could not be worked out')
+          continue
+        }
         if (rule.kind === 'colorScale') scale ??= scaled(value, limits, rule, this.#looks)
-        else if (rule.kind === 'dataBar') { if (bar === undefined) { bar = barOf(value, limits, rule, this.#looks); valueHidden ||= rule.valueShown === false } }
-        else if (icon === undefined) { icon = iconOf(value, limits, rule); valueHidden ||= rule.valueShown === false }
+        else if (rule.kind === 'dataBar') {
+          if (bar === undefined) {
+            bar = barOf(value, limits, rule, this.#looks)
+            valueHidden ||= rule.valueShown === false
+          }
+        } else if (icon === undefined) {
+          icon = iconOf(value, limits, rule)
+          valueHidden ||= rule.valueShown === false
+        }
       } else dressed.push(rule)
+      matched?.(rule.id)
       if (rule.stop) break
     }
     if (dressed.length === 0 && bar === undefined && icon === undefined && scale === undefined) return undefined
@@ -99,39 +162,80 @@ export class Rules {
   #limitsOf(ready: Ready): readonly number[] | undefined {
     const { rule, stops } = ready
     if (this.#limits.has(rule)) return this.#limits.get(rule)
-    const values = this.#valuesOf(ready), limits: number[] = []
+    const values = this.#valuesOf(ready),
+      limits: number[] = []
     for (const [i, stop] of rule.stops.entries()) {
-      const stored = stops[i], needs = stop.at !== 'min' && stop.at !== 'max', answer = stored === undefined || !needs ? undefined : this.#answer(loadFormula(stored), 1, 1)
-      if (needs && typeof answer !== 'number') { this.#limits.set(rule, undefined); return undefined }
-      const limit: Limit = { at: stop.at, value: typeof answer === 'number' ? answer : undefined, inclusive: stop.inclusive !== false }
+      const stored = stops[i],
+        needs = stop.at !== 'min' && stop.at !== 'max',
+        answer = stored === undefined || !needs ? undefined : this.#answer(loadFormula(stored), 1, 1)
+      if (needs && typeof answer !== 'number') {
+        this.#limits.set(rule, undefined)
+        return undefined
+      }
+      const limit: Limit = {
+        at: stop.at,
+        value: typeof answer === 'number' ? answer : undefined,
+        inclusive: stop.inclusive !== false,
+      }
       limits.push(values.placeOf(limit))
     }
     this.#limits.set(rule, limits)
     return limits
   }
   #asked({ boxes, formulas }: Ready, n: number, row: number, column: number): Scalar | undefined {
-    const formula = formulas[n], corner = boxes[0]
+    const formula = formulas[n],
+      corner = boxes[0]
     if (formula === undefined || corner === undefined) return undefined
     const by = { rows: row - corner.fromRow, columns: column - corner.fromColumn }
-    return this.#answer(by.rows === 0 && by.columns === 0 ? formula : moveFormula(formula, by, { book: this.#book, from: this.#sheet, to: this.#sheet }), row, column)
+    return this.#answer(
+      by.rows === 0 && by.columns === 0
+        ? formula
+        : moveFormula(formula, by, { book: this.#book, from: this.#sheet, to: this.#sheet }),
+      row,
+      column,
+    )
   }
   #answer(formula: Formula, row: number, column: number): Scalar | undefined {
     const plain = plainAnswer(formula, this.#book, this.#sheet)
     return plain === undefined ? this.#ask(formula, { sheet: this.#sheet.id, row, column }) : plain.value
   }
   #today(): { readonly serial: number | undefined; readonly date1904: boolean } {
-    const { day, date1904 } = this.#book.calculation, found = day === undefined ? null : /^(\d{4})-(\d\d)-(\d\d)/.exec(day)
-    return { serial: found === null ? undefined : serialOf(Number(found[1]), Number(found[2]), Number(found[3])) - (date1904 ? 1462 : 0), date1904 }
+    const { day, date1904 } = this.#book.calculation,
+      found = day === undefined ? null : /^(\d{4})-(\d\d)-(\d\d)/.exec(day)
+    return {
+      serial:
+        found === null
+          ? undefined
+          : serialOf(Number(found[1]), Number(found[2]), Number(found[3])) - (date1904 ? 1462 : 0),
+      date1904,
+    }
   }
   #dress(style: CellStyle, rules: readonly FormatRule[], scale: string | undefined): CellStyle {
     if (rules.length === 0 && scale === undefined) return style
-    const key = `${rules.map((r) => r.id).join()}|${scale ?? ''}`, made = this.#styles.get(style) ?? new Map<string, CellStyle>(), known = made.get(key)
+    const key = `${rules.map((r) => r.id).join()}|${scale ?? ''}`,
+      made = this.#styles.get(style) ?? new Map<string, CellStyle>(),
+      known = made.get(key)
     if (known !== undefined) return known
-    let { font, fill, borders, numberFormat } = style, ownFill: Fill | undefined = scale === undefined ? undefined : { pattern: 'solid', colour: { rgb: FixedColour.parse(scale.toUpperCase()) } }, edges: Borders | undefined
+    let { font, fill, borders, numberFormat } = style,
+      ownFill: Fill | undefined =
+        scale === undefined ? undefined : { pattern: 'solid', colour: { rgb: FixedColour.parse(scale.toUpperCase()) } },
+      edges: Borders | undefined
     for (const { style: next } of [...rules].reverse()) {
       if (next === undefined) continue
-      const { bold = font.bold, italic = font.italic, strike = font.strike, underline = font.underline } = next.font ?? {}
-      font = { ...font, bold, italic, strike, underline, ...(next.fontColour === undefined ? {} : { colour: next.fontColour }) }
+      const {
+        bold = font.bold,
+        italic = font.italic,
+        strike = font.strike,
+        underline = font.underline,
+      } = next.font ?? {}
+      font = {
+        ...font,
+        bold,
+        italic,
+        strike,
+        underline,
+        ...(next.fontColour === undefined ? {} : { colour: next.fontColour }),
+      }
       if (next.fill !== undefined && next.fill.pattern !== 'none') ownFill = next.fill
       edges = edges === undefined ? next.borders : joinedBorders(edges, next.borders)
       numberFormat = next.numberFormat ?? numberFormat
@@ -144,10 +248,21 @@ export class Rules {
     return dressed
   }
 }
-function scaled(value: number, limits: readonly number[], rule: FormatRule, looks: CellLooks): string | undefined {
-  const colours = rule.stops.map((s) => looks.colour(s.colour) ?? '#FFFFFF'), above = limits.findIndex((limit) => value < limit)
+function scaled(
+  value: number,
+  limits: readonly number[],
+  rule: FormatRule,
+  looks: Pick<CellLooks, 'colour'>,
+): string | undefined {
+  const colours = rule.stops.map((s) => looks.colour(s.colour) ?? '#FFFFFF'),
+    above = limits.findIndex((limit) => value < limit)
   if (above === 0) return colours[0]
   if (above < 0) return colours.at(-1)
-  const low = limits[above - 1] ?? 0, high = limits[above] ?? low
-  return mixed(colours[above - 1] ?? '#FFFFFF', colours[above] ?? '#FFFFFF', high === low ? 1 : (value - low) / (high - low))
+  const low = limits[above - 1] ?? 0,
+    high = limits[above] ?? low
+  return mixed(
+    colours[above - 1] ?? '#FFFFFF',
+    colours[above] ?? '#FFFFFF',
+    high === low ? 1 : (value - low) / (high - low),
+  )
 }

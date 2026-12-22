@@ -1,4 +1,5 @@
 import { expressionSteps } from './expression-steps.ts'
+import { formatObjects } from './format-objects.ts'
 import { planSplit } from '../model/split-fields.ts'
 import {
   isRefusal,
@@ -30,7 +31,7 @@ interface CellObject {
   readonly numberFormat: string
 }
 interface RowObject {
-  readonly kind: 'duplicate' | 'visibleRow'
+  readonly kind: 'duplicate' | 'visibleRow' | 'conditionalFormat' | 'cellFormat'
   readonly id: Place
   readonly place: string
   readonly text: string
@@ -69,6 +70,16 @@ export function objectsOf(
     readonly find?: CellFind | undefined
   },
 ): ObjectPage | Refusal {
+  if (place !== undefined && place.includes('!@formats')) {
+    const formats = formatObjects(
+      book,
+      place,
+      limit,
+      after,
+      filterView !== undefined || duplicates !== undefined || split !== undefined || find !== undefined,
+    )
+    if (formats !== undefined) return formats
+  }
   if (filterView !== undefined) {
     if (place === undefined || duplicates !== undefined || split !== undefined || find !== undefined)
       return refuse('invalid', 'Use a private view on a single range')
