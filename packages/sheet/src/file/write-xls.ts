@@ -1,4 +1,5 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import type { Where } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -132,6 +133,27 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     strings.set(text, index)
     return index
   }
+  const defined = new Set(book.names.map((n) => n.name.toLowerCase()))
+  const fields = new Map<string, number>(),
+    names: Uint8Array[] = []
+  function encoded(formula: NonNullable<Cell['formula']>, where: Where) {
+    const extra = new Map<string, string>()
+    const tokens = formulaBytes(formula, where, sheets, (name) => {
+      const key = name.toLowerCase()
+      if (defined.has(key)) return undefined
+      const existing = fields.get(key)
+      if (existing !== undefined) return existing
+      if (!extra.has(key)) extra.set(key, name)
+      if (fields.size + extra.size > 4096) return undefined
+      return fields.size + [...extra.keys()].indexOf(key) + 1
+    })
+    if (tokens === undefined) return undefined
+    for (const [key, name] of extra) {
+      fields.set(key, fields.size + 1)
+      names.push(record(0x18, words(0, 256 * name.length, 0, 0, 0, 0, 0), Uint8Array.of(1), unicode(name)))
+    }
+    return tokens
+  }
   const pages: Uint8Array[] = []
   for (const [index, sheet] of sheets.entries()) {
     const records: Uint8Array[] = []
@@ -142,8 +164,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
       let value = shownValue(cell)
       if (value === null && cell.formula !== undefined)
         return refuse('unconfirmed', 'Calculate formulas before exporting XLS')
-      let tokens =
-        cell.formula === undefined ? undefined : formulaBytes(cell.formula, { book, sheet, row, column }, sheets)
+      let tokens = cell.formula === undefined ? undefined : encoded(cell.formula, { book, sheet, row, column })
       if (value !== null && typeof value === 'object' && errorByte(value.error) === undefined) {
         value = value.error
         tokens = undefined
@@ -176,7 +197,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
   }
   const labels = sheets.map((sheet) => sheetLabel(0, sheet.name))
   const head = joinXls(globalRecords(sheets, [...formats.keys()], book.calculation.date1904))
-  const tail = joinXls([stringRecords([...strings.keys()], count), record(10)])
+  const tail = joinXls([...names, stringRecords([...strings.keys()], count), record(10)])
   let offset = head.length + tail.length + labels.reduce((size, item) => size + item.length, 0)
   for (const [i, label] of labels.entries()) {
     label.set(long(offset), 4)

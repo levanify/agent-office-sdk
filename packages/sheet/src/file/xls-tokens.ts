@@ -4,7 +4,8 @@ import { Unreadable } from '../calculator/formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from '../calculator/formula-tree.ts'
 import type { ErrorCode, Formula, Reference, Scalar } from '../model/cell.ts'
 import type { SheetReader } from '../model/workbook.ts'
-import { joinXls, numberBytes, unicode, words } from './xls-binary.ts'
+import { whyBadName } from '../model/defined-name.ts'
+import { joinXls, long, numberBytes, unicode, words } from './xls-binary.ts'
 import { xlsErrors, xlsFunctions, xlsOperators } from './xls-formulas.data.ts'
 
 const functions: ReadonlyMap<string, readonly [number, number | undefined]> = new Map(
@@ -96,7 +97,12 @@ function referenceInput(name: string, index: number): boolean {
   if (['VLOOKUP', 'HLOOKUP', 'MATCH'].includes(name)) return index === 1
   return index === 0 && ['COUNTIF', 'INDEX', 'IRR', 'MIRR'].includes(name)
 }
-export function formulaBytes(formula: Formula, where: Where, sheets: readonly SheetReader[]): Uint8Array | undefined {
+export function formulaBytes(
+  formula: Formula,
+  where: Where,
+  sheets: readonly SheetReader[],
+  field: (name: string) => number | undefined,
+): Uint8Array | undefined {
   if (formula.kind !== 'plain' || writeFormula(formula, where).length > 1024) return undefined
   let tree: Tree
   try {
@@ -109,6 +115,10 @@ export function formulaBytes(formula: Formula, where: Where, sheets: readonly Sh
   function emit(t: Tree, depth: number, byReference = false): Uint8Array | undefined {
     if (t.kind === 'omitted') return token(22)
     if (t.kind === 'value') return literal(t.value)
+    if (t.kind === 'name' && t.sheet === undefined && whyBadName(t.name) === undefined) {
+      const index = field(t.name)
+      return index === undefined ? undefined : joinXls([token(byReference ? 0x23 : 0x43), long(index)])
+    }
     if (t.kind === 'reference') {
       const reference = references[t.at]
       return reference === undefined ? undefined : point(reference, where.sheet, sheets, byReference)
