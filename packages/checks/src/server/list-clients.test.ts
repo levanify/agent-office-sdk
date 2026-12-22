@@ -56,7 +56,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       if (entry === undefined) throw Error('Missing list item')
       return entry
     }
-    const original = []
+    const original: string[] = []
     for (let n = 1; n <= 5; n++) original.push((await paragraph(n)).id)
     const [start, nested, , back, end] = z
       .tuple([z.string(), z.string(), z.string(), z.string(), z.string()])
