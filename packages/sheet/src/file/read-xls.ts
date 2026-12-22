@@ -8,6 +8,7 @@ import { Sheet, visibilities } from '../model/workbook.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import { badXls, workbookStream } from './xls-container.ts'
+import { worksheetLayout } from './xls-layout.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
 import { Biff, records, strings } from './xls-records.ts'
@@ -127,6 +128,7 @@ export function readXls(bytes: Uint8Array, title: string) {
   let left = 200000,
     characters = 16000000
   for (const { sheet, start } of tabs) {
+    const sharedAt = worksheetLayout(data, start, limits.get(start), sheet)
     let pending:
       | { readonly row: number; readonly column: number; readonly style: number; readonly formula: Formula | undefined }
       | undefined
@@ -183,11 +185,13 @@ export function readXls(bytes: Uint8Array, title: string) {
       } else {
         const length = body.word(20)
         if (length === 0 || length + 22 > body.bytes.length) badXls('Truncated cell formula.')
-        characters -= length
+        const shared = sharedAt(body, row, column)
+        const tokens = shared ?? body.bytes.subarray(22, 22 + length)
+        characters -= tokens.length
         const formula = xlsFormula(
-          body.bytes.subarray(22, 22 + length),
+          tokens,
           { book, sheet, row: row + 1, column: column + 1 },
-          { names, sheets, lost },
+          { names, sheets, lost, shared: shared !== undefined },
         )
         if (body.word(12) !== 65535) put(row, column, style, body.number(6), formula)
         else if (body.byte(6) === 0) pending = { row, column, style, formula }
