@@ -169,9 +169,10 @@ function FileHistory({
   readonly host: WorkHost<HasMargin>
   readonly onClose: () => void
 }): ReactNode {
-  const { id, revision, role } = useStore(host)
+  const { id, revision, role, kind } = useStore(host)
   return (
     <HistoryPanel
+      workbook={kind === 'spreadsheet'}
       id={id}
       revision={revision}
       mayChange={atLeast(role, 'editor')}
