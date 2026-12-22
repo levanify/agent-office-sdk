@@ -70,6 +70,7 @@ export function documents(fonts: FontBook): Served<'document'> {
           : ask.what === 'content' || ask.what === 'object'
             ? numbersFor(file, 'content')
             : undefined,
+        (reader) => (reader.blocks.length <= mostToNumber ? pagesOf(reader) : undefined),
       )
       if (
         isRefusal(result) ||

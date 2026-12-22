@@ -21,7 +21,9 @@ export function rowSpan(table: Element, seat: Seat): number {
   return span
 }
 export interface DocumentCell {
-  readonly table: string
+  readonly table: BlockId
+  readonly grid: Element
+  readonly seat: Seat
   readonly anchor: string
   readonly rowSpan: number
   readonly columnSpan: number
@@ -39,6 +41,8 @@ export function describeCell(doc: DocReader, id: BlockId): DocumentCell | undefi
   if (own === undefined || seat === undefined || seat.merge === 'goes-on') return undefined
   return {
     table: own,
+    grid: table,
+    seat,
     anchor: columnLetters(seat.column) + (seat.row + 1),
     rowSpan: rowSpan(table, seat),
     columnSpan: seat.wide,

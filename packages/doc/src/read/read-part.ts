@@ -1,7 +1,7 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
-import { describeCell, type DocumentCell } from '../model/cell-span.ts'
+import { cellLayout, type PagesForCells } from './cell-layout.ts'
 import type { DocReader } from '../model/doc.ts'
 import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
 import { sectionOf } from '../model/measures.ts'
@@ -59,16 +59,21 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
-  readonly documentCell?: DocumentCell
+  readonly documentCell?: NonNullable<ReturnType<typeof cellLayout>>
   readonly runs?: readonly FontRange[]
   readonly task?: Task
   readonly lineNumbers?: LineNumbers & { readonly suppressed: boolean }
 }
-function objectOf(doc: DocReader, entry: TextEntry, original: boolean): DocumentObject {
+function objectOf(
+  doc: DocReader,
+  entry: TextEntry,
+  original: boolean,
+  pagesFor: PagesForCells | undefined,
+): DocumentObject {
   const id = readBlockId(entry.id),
     index = id === undefined ? undefined : doc.blockAt(id)
   if (!original && id !== undefined && entry.kind === 'table cell') {
-    const documentCell = describeCell(doc, id)
+    const documentCell = cellLayout(doc, id, pagesFor)
     return documentCell === undefined ? entry : { ...entry, documentCell }
   }
   const block = index === undefined ? undefined : doc.blocks[index]
@@ -136,6 +141,7 @@ export function read(
   full: DocReader,
   asked: ReadAsk | StatisticsAsk | ProofreadAsk,
   pages?: PageNumbers,
+  pagesFor?: PagesForCells,
 ): DocumentPart | Refusal {
   if (asked.what === 'proofread') {
     const result = proofread(full, asked)
@@ -170,7 +176,7 @@ export function read(
         here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
       return {
         ...(ask.what === 'object'
-          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original)) }
+          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original, pagesFor)) }
           : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
