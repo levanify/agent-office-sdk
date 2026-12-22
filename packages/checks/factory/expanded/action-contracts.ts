@@ -13,7 +13,7 @@ const description = z
   .min(1)
   .refine((value) => value.trim() === value)
 const wordingChange = z.strictObject({
-  id: z.string().startsWith('CMD-'),
+  id: z.union([z.string().startsWith('CMD-'), z.literal('ACTION-SESSION')]),
   prior: description,
   current: description,
 })
@@ -44,8 +44,17 @@ export function evolve(
   }
   for (const { id, prior, current } of parse(z.array(wordingChange), wording)) {
     const row = entries.get(id)
-    if (row?.family !== 'Command' || row.purpose !== prior)
-      throw Error(id + ' review the previous edit description before revising it')
+    const valid =
+      id === 'ACTION-SESSION'
+        ? row?.family === 'Lifecycle' &&
+          row.route === 'session' &&
+          row.operation === 'session' &&
+          row.inputs.startsWith('editor request under schema ') &&
+          row.outputs.startsWith('writes reply under schema ') &&
+          revisions.some((r) => r.id === id && r.field === 'inputs') &&
+          revisions.some((r) => r.id === id && r.field === 'outputs')
+        : row?.family === 'Command'
+    if (!valid || row?.purpose !== prior) throw Error(id + ' review the previous edit description before revising it')
     const prefix = id + ' purpose '
     seen.add(prefix + prior)
     if (seen.has(prefix + current)) throw Error(id + ' cannot replay a previous edit description')
