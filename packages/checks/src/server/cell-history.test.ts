@@ -57,15 +57,18 @@ it('S12 E07 looks up the last two authors and values of a stable cell following 
     const changed = await mia.edit(id, [{ edit: 'setCells', at: place, values: [['=5*5']] }])
     expect(await boss.send('fetch', { id, ...query, after })).toMatchObject({ refused: 'changed_since' })
     const undo = await boss.do('undo', { of: [idIn(changed, 'change')] })
+    const undone = numberIn(await boss.read(id))
     const redo = await boss.do('undo', { of: [idIn(undo, 'change')] })
     expect((await boss.read(id, { ...query, since: numberIn(history) }))['changes']).toMatchObject([
       {
-        revision: numberIn(redo),
+        id: idIn(redo, 'change'),
+        revision: numberIn(await boss.read(id)),
         by: 'boss',
         cellChange: { before: { value: 25 }, after: { formula: '=5*5', value: 25 } },
       },
       {
-        revision: numberIn(undo),
+        id: idIn(undo, 'change'),
+        revision: undone,
         by: 'boss',
         cellChange: { before: { formula: '=5*5' }, after: { state: 'typed', value: 25 } },
       },
