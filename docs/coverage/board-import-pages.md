@@ -8,3 +8,7 @@ Validate edit rights to the destination and the current user's ownership and ava
 - Editable mode places an unlocked root with editable text children at the source positions. Preserve world and local offsets. Support representable text on ordinary slides and PDF pages. Refuse pages whose contents or bounds cannot be converted safely and recommend backdrop mode. Report text conversion limits explicitly. Never silently replace an editable request with a picture.
 
 Offer the workflow from the Board editor with ordered input, explicit modes, position and scale controls and visible conversion notes. Verify genuine PDF and PPTX data, separate users and tenants, worker restarts, default refusal, explicit capability discovery, repeat calls, file access, changed text, undo and reopen. Compare the installed SDK, HTTP and MCP. Keep independent native Office trials and final performance qualification open.
+
+## Independent imports
+
+A retry returns the original Board and its existing frame IDs. Two separate create requests from the same uploads must allocate disjoint frame identities and preserve their child relationships. Undo of a creation uses ordinary approval and affects only its own file. Confirm both identities across worker reopen. A session that cannot use all required Board commands can neither start a new import nor recover an import through a retry.
