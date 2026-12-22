@@ -1,3 +1,4 @@
+import { equations } from './document-equation.ts'
 import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
@@ -264,6 +265,7 @@ export const inspectedObjects = z
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
       documentPicture: documentPicture.optional(),
+      equations: equations.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
