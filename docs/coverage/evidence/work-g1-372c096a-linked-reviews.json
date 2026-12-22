@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "372c096a96c5456809a25d5a480012c57c99198a",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/linked-reviews.test.ts",
+  "fixture": "packages/checks/src/factory/linked-reviews.test.ts",
+  "expected": "document-fixtures.test.ts",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   \"packages/checks/src/factory/copied-formula.test.ts\",\n+   \"packages/checks/src/factory/document-fixtures.test.ts\",\n+   \"packages/checks/src/factory/download-wording.test.ts\",\n+   \"packages/checks/src/factory/draft-history.test.ts\",\n+   \"packages/checks/src/factory/focus-amendment.test.ts\",\n+   \"packages/checks/src/factory/history-observer.test.ts\",\n+   \"packages/checks/src/factory/layer-inventory.test.ts\",\n+   \"packages/checks/src/factory/link-inventory.test.ts\",\n+   \"packages/checks/src/factory/linked-reviews.test.ts\",\n+   \"packages/checks/src/factory/reviewed-panels.test.ts\",\n+   \"packages/checks/src/factory/selection-order.test.ts\",\n+ ]\n\n- Expected  - 1\n+ Received  + 13\n\n      at packages/checks/src/factory/linked-reviews.test.ts:19:65",
+  "file": "packages/checks/src/factory/linked-reviews.test.ts",
+  "title": "M04 includes every linked factory case when checking changed evidence [cap:WORK-G1]"
+}
