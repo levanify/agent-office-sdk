@@ -101,3 +101,42 @@ it('U02 A02 resizes a linked Board schedule and shifts standalone dependencies i
     await site.close()
   }
 }, 120000)
+it('U02 A02 shows a locked standalone schedule without edit controls and restores them on unlock [cap:BO-19] [cap:BO-19-EXT] [cap:CMD-BOARD-SET-CALENDAR]', async () => {
+  const current = await ownList()
+  const edits = {
+    'edit board addFrame': '2026-12-21',
+    'edit board setCalendar': '2026-12-21',
+    'edit board lockFrame': '2026-12-21',
+  }
+  const site = await Site.open({
+    boardFrames: true,
+    announced: { ...current, announced: { ...current.announced, ...edits } },
+  })
+  try {
+    const { boss, shared } = await site.found()
+    const id = idIn(await boss.do('create', { type: 'board', title: 'Plan', in: shared }))
+    await boss.edit(id, [{ edit: 'addFrame', label: 'Plan', width: 460, height: 230, x: 0, y: 0, clip: true }])
+    const frame = idIn(
+      listIn(await boss.read(id, { what: 'object' }), 'objects', z.object({ id: z.string() }))[0] ?? {},
+    )
+    const calendar = {
+      kind: 'standalone',
+      tasks: [{ id: 'r_1', label: 'Draft', start: '2024-02-29', end: '2024-03-02', lane: 1 }],
+      links: [],
+    }
+    const lock = { edit: 'lockFrame', id: frame, locked: true }
+    await boss.edit(id, [{ edit: 'setCalendar', id: frame, calendar }, lock])
+    const { page } = await site.as(boss, '/files/' + id)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await button('Add frame').waitFor()
+    const bars = page.getByRole('region', { name: 'Schedule bars' })
+    expect(await bars.count()).toBe(1)
+    expect(await bars.innerText()).toContain('Draft')
+    expect(await button('Change Draft').count()).toBe(0)
+    await boss.edit(id, [{ ...lock, locked: false }])
+    await button('Change Draft').waitFor()
+    expect(await button('Remove schedule').count()).toBe(1)
+  } finally {
+    await site.close()
+  }
+}, 120000)
