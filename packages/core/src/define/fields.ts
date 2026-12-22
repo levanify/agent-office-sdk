@@ -1,3 +1,4 @@
+import { fixedArray } from './fixed-array.ts'
 import { z } from 'zod'
 import { spillBlocker } from './spill-address.ts'
 import { frozen } from './refusal.ts'
@@ -100,6 +101,7 @@ export const answered = giving({
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
   spillBlocker,
+  fixedArray,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
@@ -147,7 +149,7 @@ export const cell = giving({
       out_of_date: ['lastKnown'],
       missing: [],
     },
-    ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
+    ['shown?', 'asOf?', 'formula?', 'fixedArray?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
   ),
 )
 const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
