@@ -66,15 +66,24 @@ function Slide({
   )
 }
 function Heading({ view, row }: Open & { readonly row: Extract<StripRow, { readonly kind: 'section' }> }): ReactNode {
-  const { deck } = view,
-    slides = deck.slides.filter((slide) => slide.section === row.id).map((slide) => slide.id)
-  const group = deck.sections.findIndex((s) => s.id === row.id)
-  const above = deck.slides.find((s) => s.section === deck.sections[group - 1]?.id)
-  const below = deck.slides.findLast((s) => s.section === deck.sections[group + 1]?.id)
+  const members = (): readonly string[] =>
+    view.deck.slides.filter((slide) => slide.section === row.id).map((slide) => slide.id)
+  const move = (direction: 'up' | 'down'): void => {
+    const { deck } = view,
+      index = deck.sections.findIndex((s) => s.id === row.id)
+    const target = deck.sections[index + (direction === 'up' ? -1 : 1)]
+    if (!target || index < 0) return
+    const member = deck.slides.find((s) => s.section === target.id)
+    if (member)
+      view.edit(
+        [setSection(members(), { where: direction === 'up' ? { before: member.id } : { after: member.id } })],
+        'Move a section ' + direction,
+      )
+  }
   const flip = (): void => {
     if (view.canEdit)
       view.edit(
-        [setSection(slides, { collapsed: !row.collapsed })],
+        [setSection(members(), { collapsed: !row.collapsed })],
         row.collapsed ? 'Expand a section' : 'Collapse a section',
       )
     else view.list.localFold(row.id, !row.collapsed)
@@ -98,14 +107,14 @@ function Heading({ view, row }: Open & { readonly row: Extract<StripRow, { reado
       >
         {row.collapsed ? '▸' : '▾'} {row.name}
       </button>
-      {view.canEdit ? (
+      {row.editor ? (
         <>
           <button
             type="button"
             aria-label={'Move ' + row.name + ' up'}
-            disabled={above === undefined}
+            disabled={!row.canMoveUp}
             onClick={() => {
-              if (above) view.edit([setSection(slides, { where: { before: above.id } })], 'Move a section up')
+              move('up')
             }}
           >
             ↑
@@ -113,9 +122,9 @@ function Heading({ view, row }: Open & { readonly row: Extract<StripRow, { reado
           <button
             type="button"
             aria-label={'Move ' + row.name + ' down'}
-            disabled={below === undefined}
+            disabled={!row.canMoveDown}
             onClick={() => {
-              if (below) view.edit([setSection(slides, { where: { after: below.id } })], 'Move a section down')
+              move('down')
             }}
           >
             ↓

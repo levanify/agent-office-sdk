@@ -14,7 +14,7 @@ const input = z.strictObject({
   where: Where.optional(),
 })
 
-type Assignment = Extract<DeckChange, { kind: 'setSections' }>
+type Assignment = Extract<DeckChange, { readonly kind: 'setSections' }>
 function create(
   deck: DeckReader,
   group: readonly SlideEntry[],
@@ -27,7 +27,7 @@ function create(
   const before = all.slice(0, start),
     after = all.slice(start + group.length)
   const sections: Section[] = []
-  const slides: { slide: SlideEntry['id']; section: UserText }[] = []
+  const slides: { readonly slide: SlideEntry['id']; readonly section: UserText }[] = []
   const add = (members: readonly SlideEntry[], label: Section) => {
     if (members.length === 0) return
     sections.push(label)

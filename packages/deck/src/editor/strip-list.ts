@@ -15,6 +15,9 @@ export type StripRow =
       readonly id: string
       readonly name: string
       readonly collapsed: boolean
+      readonly editor: boolean
+      readonly canMoveUp: boolean
+      readonly canMoveDown: boolean
       readonly top: number
       readonly height: number
     }
@@ -135,7 +138,17 @@ export class StripList {
       .filter((s) => s.top + s.height > room.y - beyond && s.top < room.y + room.height + beyond)
       .map((s): StripRow =>
         s.kind === 'section'
-          ? { kind: 'section', id: s.id, name: s.name, collapsed: s.collapsed === true, top: s.top, height: s.height }
+          ? {
+              kind: 'section',
+              id: s.id,
+              name: s.name,
+              collapsed: s.collapsed === true,
+              editor: this.#view.canEdit,
+              canMoveUp: s.number > 1,
+              canMoveDown: deck.slides.at(-1)?.section !== s.id,
+              top: s.top,
+              height: s.height,
+            }
           : {
               kind: 'slide',
               id: s.id,
@@ -190,9 +203,8 @@ export class StripList {
     this.tell()
   }
   #seek(): void {
-    const spot =
-        this.spots.find((s) => s.id === this.#wanted) ??
-        this.spots.find((s) => s.id === this.#view.deck.slides.find((slide) => slide.id === this.#wanted)?.section),
+    const target = this.#view.deck.slides.find((slide) => slide.id === this.#wanted)
+    const spot = this.spots.find((s) => s.id === this.#wanted || (s.collapsed === true && s.id === target?.section)),
       element = this.#room
     if (spot === undefined || element === undefined) return
     const { x, y, height } = scrolledTo(element),
