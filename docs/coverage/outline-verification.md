@@ -19,3 +19,16 @@ The feature remains partial. Capture the same approved and denied scenarios thro
 Use the existing 125-part long document with two duplicate Sales and Profit sections added at the beginning. Open Outline, choose the second Profit and verify its selection survives normal scrolling. Measure the document viewport, leaving the outline visible. Check actual travel over the entire run. Keep the existing 420-pixel step, 60 Hz judge, blank-page controls and Chrome presentation counts. The first picture after the pause has a 50 ms limit. Collect two startup intervals plus 300 further consecutive intervals to measure normal scrolling without discarding or padding samples. Require zero missed frames both individually and over the full sequence. An incomplete trace or interrupted run cannot pass.
 
 The ordinary case verifies the workload and adjudication deterministically. The separate timing trial needs the agreed quiet machine, real Chrome, an unchanged clean commit and a raw record of all observations. Only a successful measured run can supply a performance receipt. Keep all earlier attempts and the existing speed inventory.
+
+### Running the trial
+
+Use a clean measured revision with Bun 1.5.0, the frozen dependencies, local fonts, Chrome and no concurrent heavy work. Run the ordinary fixture case first, then schedule the browser trial by itself through the workstation guard. No database or Office application is required for scrolling.
+
+```sh
+bun run test packages/checks/src/doc-editor/outline-scroll.test.ts
+bun --no-env-file --no-install packages/checks/run/outline-scroll.mjs
+```
+
+The second command prints a fresh folder under `.local/factory/outline-scroll/`. Retain trace.json for every completed attempt. It records the exact commit, machine and browser, test digest, two 300-frame idle controls, all 302 scroll intervals, Chrome frame counts and the verdict. Each run gets one attempt. Exit 2 is inconclusive and exit 1 fails. Preserve that evidence before a separate retry.
+
+Only exit 0 with an unchanged source tree and a quiet measurement produces measurements.json. Keep the trace with that body. Verify the test and source digests at the measured commit before attaching a performance report with one matched series. Re-run after changes to the measured implementation or test. This is a DO-16 normal-scroll comparison. It does not replace the protected speed suite, native Word, transport comparisons or the complete release gate.
