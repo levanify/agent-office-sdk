@@ -115,5 +115,5 @@ it('A08 restores bytes and history on every Board batch refusal including the fr
   expect(verify(presentationFrameEngine, examples(presentationFrameEngine), frame)).toBe(10)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(records, examples(records), table)).toBe(19)
+  expect(verify(records, examples(records), table)).toBe(21)
 })
