@@ -5,3 +5,11 @@ Two editors open the same document containing two Sales sections, each with a Pr
 An agent discovers the outline read, checks the ordered heading IDs and their nearest parents through HTTP and MCP, and reads each duplicate by its stable target. A repeated read on the same revision must agree. A continuation from before the move must fail after it. An unrelated tenant cannot read either target. Reopening the document must recover the new order.
 
 The selected heading, outline order and revisions are observable results. Use independent browser contexts, real shared changes and the saved file. Preserve the separate installed SDK requirement, independent Word save and re-import, raw integration observations and measured scrolling on the agreed machine. A passing navigation case alone cannot qualify the feature.
+
+## Evidence
+
+At the isolated test commit ce9b6df8 the two browser selections followed the move, then the [old continuation was accepted](evidence/do-16-ce9b6df8-red.json). Document outline requests used an unscoped position. At fb59fc5c they use the same revision and session binding as object reads. File content reads moved into file-reading.ts to keep formatted dispatch and reading code within the source limit.
+
+At clean 88f6dbfe the unchanged two-editor case passed 57 assertions. A second case verified that the same agent can continue over MCP and repeat over HTTP while a separate session starts from the beginning. The coordinated isolated database run passed nine cases in six files, including the existing heading-depth, formula discovery, plain-note and Board frame cases. The two local document outline identity cases also passed on ce9b6df8.
+
+The feature remains partial. Capture the same approved and denied scenarios through an installed SDK and both transports with per-operation observations. Verify the duplicate hierarchy and navigation in an independently saved Word document. Measure 300 consecutive normal scrolling frames with the outline open on the agreed machine and retain raw observations. Keep the separate owner and release gates.
