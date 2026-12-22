@@ -3,6 +3,7 @@ import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { goRound, QuestionRoom } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
+import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
 import { DeskArea } from './desk-area.tsx'
 import { DeskPaint } from './desk-paint.ts'
@@ -13,13 +14,44 @@ import { Questions } from './questions-shown.tsx'
 import { StatusLine } from './status-line.tsx'
 import { Toolbar } from './toolbar.tsx'
 
-export interface DocumentEditorInput { readonly host: FileHost<DocReader>; readonly fonts: FontBook; readonly place?: string }
-function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
-  const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)), { root } = view
-  return <div ref={root} className="ao ao-doc" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
-    <Toolbar view={view} />
-    <div className="ao-doc-middle"><DeskArea view={view} /><Panels view={view} /></div>
-    <StatusLine view={view} /><ContextMenus view={view} /><QuestionRoom keysAfterwards={view.keysAfterQuestion}><Dialogs view={view} /><Questions view={view} /></QuestionRoom>
-  </div>
+export interface DocumentEditorInput {
+  readonly host: FileHost<DocReader>
+  readonly fonts: FontBook
+  readonly place?: string
 }
-export function DocumentEditor({ host, fonts, place }: DocumentEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }
+function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
+  const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
+    { root } = view,
+    [code, setCode] = useState(false)
+  return (
+    <div
+      ref={root}
+      className="ao ao-doc"
+      onKeyDown={(event) => {
+        goRound(event, view.takeKeys)
+      }}
+    >
+      <Toolbar
+        view={view}
+        onCode={() => {
+          view.writing.writer.settle()
+          setCode(true)
+        }}
+      />
+      <div className="ao-doc-middle">
+        <DeskArea view={view} />
+        <Panels view={view} />
+      </div>
+      <StatusLine view={view} />
+      <ContextMenus view={view} />
+      <QuestionRoom keysAfterwards={view.keysAfterQuestion}>
+        <Dialogs view={view} />
+        {code ? <CodeDialog view={view} close={() => setCode(false)} /> : null}
+        <Questions view={view} />
+      </QuestionRoom>
+    </div>
+  )
+}
+export function DocumentEditor({ host, fonts, place }: DocumentEditorInput): ReactNode {
+  return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} />
+}
