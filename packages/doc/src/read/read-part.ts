@@ -1,3 +1,4 @@
+import { choiceOf, type WordChoice } from '../model/word-choices.ts'
 import { noteDetails } from '../model/footnote-numbers.ts'
 import { equationsIn } from '../model/equations.ts'
 import { diagramDetails } from '../model/word-hierarchy.ts'
@@ -66,6 +67,7 @@ interface FontRange {
 }
 interface DocumentObject extends TextEntry {
   readonly bookmark?: NamedEntry['bookmark']
+  readonly documentControl?: WordChoice
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
@@ -112,7 +114,12 @@ function objectOf(
         expression,
         mathStyle,
       }))
-  const inspected = equations.length > 0 ? { ...entry, equations } : entry
+  const documentControl = original ? undefined : choiceOf(block.element)
+  const inspected = {
+    ...entry,
+    ...(equations.length > 0 ? { equations } : {}),
+    ...(documentControl === undefined ? {} : { documentControl }),
+  }
   if (inline.text.replaceAll('\v', '\n') !== entry.text) return inspected
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []

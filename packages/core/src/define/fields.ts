@@ -1,3 +1,4 @@
+import { documentControl } from './document-control.ts'
 import { documentBookmark } from './document-bookmark.ts'
 import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
@@ -273,6 +274,7 @@ export const inspectedObjects = z
       equations: equations.optional(),
       documentNote: documentNote.optional(),
       bookmark: documentBookmark.optional(),
+      documentControl: documentControl.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),

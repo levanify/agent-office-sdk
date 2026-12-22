@@ -1,3 +1,4 @@
+import { ChoiceDialog } from './choice-dialog.tsx'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
@@ -26,7 +27,7 @@ export interface DocumentEditorInput {
 function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
-    [insert, setInsert] = useState<'code' | 'equation' | 'bookmark'>()
+    [insert, setInsert] = useState<'code' | 'equation' | 'bookmark' | 'control'>()
   return (
     <div
       ref={root}
@@ -53,6 +54,7 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
         <Dialogs view={view} />
         {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'equation' ? <EquationDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'control' ? <ChoiceDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'bookmark' ? <BookmarkDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>
