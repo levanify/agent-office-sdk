@@ -42,6 +42,8 @@ export const reviewSource = (path: string): boolean =>
     'packages/checks/factory/release/target-examples.data.ts',
     'packages/checks/factory/release/model-counts.ts',
     'packages/checks/factory/model-check.ts',
+    'packages/checks/factory/model-worker.ts',
+    'packages/checks/factory/release/model-trials.ts',
     'packages/checks/factory/expanded/proof.ts',
     'packages/checks/factory/expanded/assess.ts',
     'packages/checks/factory/expanded/verify.ts',
@@ -57,6 +59,8 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/review-binding.test.ts',
     'packages/checks/src/factory/onboarding-review.test.ts',
     'packages/checks/src/factory/model-counts.test.ts',
+    'packages/checks/src/factory/model-workers.test.ts',
+    'packages/checks/src/factory/model-partitions.test.ts',
     'packages/checks/src/factory/child-verification.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
