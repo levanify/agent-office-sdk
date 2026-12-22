@@ -18,7 +18,22 @@ import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 type WorldFrame = NonNullable<ReturnType<typeof frameInWorld>>
-function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint, style, hidden }: WorldFrame) {
+function objectOf({
+  id,
+  label,
+  x,
+  y,
+  width,
+  height,
+  parent,
+  clip,
+  locked,
+  local,
+  paint,
+  style,
+  hidden,
+  artwork,
+}: WorldFrame) {
   return {
     id,
     place: placeFrom(id),
@@ -36,6 +51,12 @@ function objectOf({ id, label, x, y, width, height, parent, clip, locked, local,
       paint: paint === null ? null : { ...paint },
       ...(style === undefined ? {} : { style: { ...style } }),
       ...(hidden === true ? { hidden } : {}),
+      ...(artwork?.kind === 'picture'
+        ? { picture: { type: artwork.type, across: artwork.across, down: artwork.down } }
+        : {}),
+      ...(artwork?.kind === 'ink'
+        ? { ink: { colour: artwork.colour, width: artwork.width, count: artwork.samples.length } }
+        : {}),
     },
   }
 }
@@ -45,7 +66,21 @@ function objects(board: BoardReader, place?: string) {
   return frame === undefined ? [] : [objectOf(frame)]
 }
 type FrameObject = ReturnType<typeof objects>[number]
-const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
+function content(board: BoardReader, item: FrameObject) {
+  const art = board.frames.get(item.id)?.artwork
+  return art === undefined ? [item.text, item.frame] : [item.text, item.frame, printOfContent(art)]
+}
+function withSamples(board: BoardReader, item: FrameObject) {
+  const art = board.frames.get(item.id)?.artwork
+  if (!item.frame.ink || art?.kind !== 'ink') return item
+  return {
+    ...item,
+    frame: {
+      ...item.frame,
+      ink: { ...item.frame.ink, samples: art.samples.map(({ x, y, pressure }) => ({ x, y, pressure })) },
+    },
+  }
+}
 function frameSnapshot(state: BoardReader, title = state.title) {
   return presentationFrameEngine.save({
     title,
@@ -110,7 +145,7 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
   const page = selected.slice(from, from + ask.limit),
     end = from + page.length
   const more = {
-    marks: new Map(page.map((item) => [item.place, mark(item)])),
+    marks: new Map(page.map((item) => [item.place, printOfContent(content(board, item))])),
     ...(end < selected.length ? { next: String(end) } : {}),
   }
   if (ask.what === 'outline')
@@ -133,7 +168,11 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
         ...(parent === null ? {} : { parent }),
       })),
     }
-  if (ask.what === 'object') return { ...more, objects: page }
+  if (ask.what === 'object')
+    return {
+      ...more,
+      objects: ask.place !== undefined && view === undefined ? page.map((item) => withSamples(board, item)) : page,
+    }
   return { ...more, text: page.map(({ id, place, text }) => ({ id, place, text })) }
 }
 function differences(before: BoardReader, after: BoardReader) {
@@ -142,8 +181,8 @@ function differences(before: BoardReader, after: BoardReader) {
   return [...new Set([...left.keys(), ...right.keys()])].flatMap((place) => {
     const a = left.get(place),
       b = right.get(place),
-      textBefore = a === undefined ? undefined : JSON.stringify([a.text, a.frame]),
-      textAfter = b === undefined ? undefined : JSON.stringify([b.text, b.frame])
+      textBefore = a === undefined ? undefined : JSON.stringify(content(before, a)),
+      textAfter = b === undefined ? undefined : JSON.stringify(content(after, b))
     return textBefore === textAfter
       ? []
       : [
@@ -178,7 +217,7 @@ export function boardFrames({
     shownAt: (board, place) => address(board, root(place)),
     marks: (board) => (place) => {
       const current = frameInWorld(board, root(place))
-      return current === undefined ? undefined : mark(objectOf(current))
+      return current === undefined ? undefined : printOfContent(content(board, objectOf(current)))
     },
     searchEntries: (board) => [
       ...(board.template === undefined

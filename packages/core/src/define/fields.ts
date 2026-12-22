@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { picture, ink } from './board-media.ts'
 import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
 
@@ -242,6 +243,8 @@ const frameReply = giving({
   height: z.number().positive(),
   clip: z.boolean(),
   locked: z.boolean(),
+  picture,
+  ink,
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
 const tableField = giving({ id, label: z.string(), kind: z.string(), required: z.boolean() })
