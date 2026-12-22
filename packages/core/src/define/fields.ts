@@ -247,6 +247,9 @@ export const inspectedObjects = z
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
       runs: z.array(fontRange).optional(),
+      task: giving({ checked: z.boolean(), label: z.string() })
+        .optional()
+        .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),
