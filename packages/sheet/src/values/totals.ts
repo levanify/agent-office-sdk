@@ -54,23 +54,35 @@ export function eachNumber(desk: Desk, inputs: readonly Value[], take: (n: numbe
   }
   return undefined
 }
-export function numericTotal(desk: Desk, inputs: readonly Value[], operation: 'sum' | 'average'): number | ErrorValue {
-  let total = 0,
-    count = 0,
-    scale = 1
-  const problem = eachNumber(desk, inputs, (value) => {
-    const term = value / scale
-    const next = total + term
-    if (Number.isFinite(next)) total = next
+export class ScaledSum {
+  #total = 0
+  #scale = 1
+
+  add(value: number): void {
+    const term = value / this.#scale
+    const next = this.#total + term
+    if (Number.isFinite(next)) this.#total = next
     else {
-      total = total / 2 + term / 2
-      scale *= 2
+      this.#total = this.#total / 2 + term / 2
+      this.#scale *= 2
     }
+  }
+
+  result(divisor = 1): number {
+    return (this.#total / divisor) * this.#scale
+  }
+}
+
+export function numericTotal(desk: Desk, inputs: readonly Value[], operation: 'sum' | 'average'): number | ErrorValue {
+  const total = new ScaledSum()
+  let count = 0
+  const problem = eachNumber(desk, inputs, (value) => {
+    total.add(value)
     count++
   })
   if (problem !== undefined) return problem
-  if (operation === 'sum') return total * scale
-  return count === 0 ? failures.zero : (total / count) * scale
+  if (operation === 'sum') return total.result()
+  return count === 0 ? failures.zero : total.result(count)
 }
 export function eachWhere(
   desk: Desk,
