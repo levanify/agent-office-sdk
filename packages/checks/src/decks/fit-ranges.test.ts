@@ -44,7 +44,7 @@ const fixture = () => {
   file.does(
     { edit: 'addSlide', layout: 'Title Only', where: 'end', title: text },
     { edit: 'setTextStyle', at: target, style: { size: 24 } },
-    { edit: 'setPosition', shapes: [target], x: 80, y: 100, width: 220, height: 26 },
+    { edit: 'setPosition', shapes: [target], x: 80, y: 100, width: 220, height: 16 },
     style('none'),
   )
   return file
