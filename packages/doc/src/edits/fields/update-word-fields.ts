@@ -3,8 +3,10 @@ import { mapElements, withAttributes, withChildren, type Element } from '@office
 import { z } from 'zod'
 import { contentsParagraphs } from '../../model/contents.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
-import { fieldRuns, withResults } from '../../model/field-results.ts'
+import { fieldRuns, fieldSeats, saidBy, withResults } from '../../model/field-results.ts'
 import { readContentsCode } from '../../model/fields.ts'
+import { fieldName } from '../../model/inline.ts'
+import { referenceNumbers, type Numbers } from '../../model/reference-numbers.ts'
 import { Making } from '../../model/making.ts'
 import type { Step } from '../../model/steps.ts'
 import { At, paragraphAt } from '../../model/targets.ts'
@@ -16,6 +18,27 @@ import { asSteps } from '../undo/put-back.ts'
 
 export const updateWordFields = defineEdit<DocReader, Doc>()({
   ...asSteps,
+  check: (doc, edit) => {
+    const reason = asSteps.check(doc, edit)
+    if (reason !== undefined) return reason
+    let current: Numbers | undefined
+    for (const step of edit.steps) {
+      if (step.kind !== 'instead') continue
+      const paragraph = doc.find(step.of)
+      if (paragraph?.name !== 'w:p' || !doc.holds(paragraph).fields) continue
+      const prior = fieldSeats(paragraph)
+      for (const [nth, seat] of fieldSeats(doc.treeOf(step)).entries()) {
+        const previous = prior[nth]
+        if (previous?.code !== seat.code || !['REF', 'SEQ', 'NOTEREF'].includes(fieldName(seat.code))) continue
+        const requested = saidBy(seat)
+        if (requested === saidBy(previous)) continue
+        current ??= referenceNumbers(doc)
+        if (requested !== current.get(step.of + ' ' + nth))
+          return refuse('changed_since', 'The value of a referenced field changed. Read the document again.')
+      }
+    }
+    return undefined
+  },
   name: 'updateWordFields',
   says: 'Refresh selected body fields. Use at for one paragraph and requireAll to stop on unsupported or locked fields. Use insertDate with at alone to append a date.',
   input: z.strictObject({
