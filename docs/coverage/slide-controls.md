@@ -16,3 +16,7 @@ without interpreting their binary payloads or fetching a remote resource.
 Use inert marker bytes in a generated package and inspect its parts independently of the
 in-memory representation. Keep actual PowerPoint round trips, transport verification,
 performance and authorized desktop-provider qualification open until separately demonstrated.
+
+M04 and WORK-G1 must verify the first warning failure and the immediately following typed rerun.
+Require the recorded inverse of undo for redo. Only the origin argument changes between trials.
+Reject missing evidence or any revision that alters the active control data or warning assertions.
