@@ -134,3 +134,34 @@
   font-size: 0.92em;
   color: #16576c;
 }
+.pdf-reader .pdf-bookmarks {
+  flex: 1 0 100%;
+  order: 1;
+  max-height: 32vh;
+  min-width: 0;
+  overflow: auto;
+  text-align: start;
+  border-top: 1px solid #d3dce1;
+  padding: 6px 0;
+}
+.pdf-bookmarks ol {
+  margin: 0;
+  padding: 0;
+}
+.pdf-bookmarks li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 4px;
+}
+.pdf-bookmarks button {
+  overflow-wrap: anywhere;
+}
+.pdf-bookmarks input[type='text'] {
+  padding: 5px;
+  font: inherit;
+  max-width: 100%;
+  border: 1px solid #c0ccd3;
+  border-radius: 5px;
+}
