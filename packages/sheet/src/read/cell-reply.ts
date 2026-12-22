@@ -1,3 +1,4 @@
+import { spillBlocker } from '../calculator/spill-blocker.ts'
 import { lockedCell } from '../model/inherited-style.ts'
 import { boxIn } from '../model/boxes.ts'
 import { holdsCells } from '../model/holds-cells.ts'
@@ -81,8 +82,10 @@ function valueOfCell(book: WorkbookReader, spot: Spot, cell: Cell | undefined): 
     value = shownValue(cell),
     shown = typeof value === 'number' ? shownText(book, cell) : undefined,
     plain = typeof value === 'number' ? String(value) : undefined
+  const blocked = reply.error === '#SPILL!' && formula !== undefined ? spillBlocker(book, spot.sheet, spot) : undefined
   return {
     ...reply,
+    ...(blocked === undefined ? {} : { spillBlocker: blocked }),
     ...(cell.rich === undefined ? {} : { runs: [...cell.rich] }),
     ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }),
     ...(formula === undefined ? {} : { formula }),

@@ -1,0 +1,11 @@
+{
+  "id": "SH-38",
+  "kind": "red",
+  "build": "e560c53562382c393b825d6e279b5a035894ac5c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/spill-address-red.xml ./packages/core/src/define/spill-address.test.ts",
+  "fixture": "packages/core/src/define/spill-address.test.ts",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/spill-address.test.ts:29:32",
+  "file": "packages/core/src/define/spill-address.test.ts",
+  "title": "N12 T13 accepts one local spill obstruction and rejects malformed and out of sheet addresses [cap:SH-38]"
+}

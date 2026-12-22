@@ -7,6 +7,7 @@ import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
 import { documentCell } from './document-cell.ts'
 import { picture, ink } from './board-media.ts'
+import { spillBlocker } from './spill-address.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -111,8 +112,8 @@ const cellForms = (...extra: string[]) =>
     {
       empty: [],
       typed: ['value/error', 'runs?'],
-      calculated: ['value/error'],
-      saved: ['value/error'],
+      calculated: ['value/error', 'spillBlocker?'],
+      saved: ['value/error', 'spillBlocker?'],
       may_be_old: ['lastKnown'],
       out_of_date: ['lastKnown'],
       missing: [],
@@ -120,6 +121,7 @@ const cellForms = (...extra: string[]) =>
     ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?', ...extra],
   )
 export const cell = giving({
+  spillBlocker,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
