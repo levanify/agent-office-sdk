@@ -1,0 +1,14 @@
+{
+  "id": "SH-03",
+  "kind": "integration",
+  "build": "bd6fedddefbd68a3ca155dc37df50ff974d32ce4",
+  "run": "2026-12-22T14:57:34Z",
+  "fixture": "A 90-point column and 45-point row containing MWMW Net with four letters in 28-point Arial bold. A separate editor writes B3 before an exact-revision fit.",
+  "scope": "Discover sizing, check actual exported width in pixels and explicit height in points after each change, refuse unsafe edits, retry, undo and restore.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/sh-03-bd6feddd-observations.json",
+  "digest": "70b90761d4c22e781c0ae8a08865148e3a1c38b96976fa23d95f5a64880a9055"
+}
