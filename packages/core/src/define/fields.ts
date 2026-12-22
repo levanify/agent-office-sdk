@@ -213,6 +213,10 @@ const fontRange = giving({
   colour: z.string().optional(),
 })
 const frameReply = giving({
+  hidden: z
+    .boolean()
+    .optional()
+    .describe('Hide this frame and its descendants during presentation only. The editor still shows them.'),
   style: giving({
     preset: z.enum(['rect', 'diamond', 'note']),
     fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
