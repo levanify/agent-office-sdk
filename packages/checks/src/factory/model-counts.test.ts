@@ -49,10 +49,15 @@ it('N02 M04 excludes refusals, immediate reversals and unchecked undo from the c
     ...batch(1, 1000),
     chains: batch(1, 1000).chains.map((row) => ({ ...row, counts: { numbers: 20, compared: 20 } })),
   }
-  expect(modelCounts(build, models, [narrow])).toMatchObject({
+  const uniform = modelCounts(build, models, [narrow])
+  expect(uniform).toMatchObject({
     complete: false,
-    rows: [{ accepted: 10000, missing: expect.arrayContaining(['names', 'references']) }, { accepted: 10000 }],
+    rows: [{ accepted: 10000 }, { accepted: 10000 }],
   })
+  for (const row of uniform.rows) {
+    expect(row.missing).toContain('names')
+    expect(row.missing).toContain('references')
+  }
 })
 
 it('N02 M04 refuses incomplete or recycled runs and changes of model or revision [cap:WORK-G1]', () => {
