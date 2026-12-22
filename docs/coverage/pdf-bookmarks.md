@@ -13,3 +13,7 @@ The isolated tests at `39de370b0b14b03d29addfdd5452e24330ec2fcf` failed on insta
 At `d4f776f4f77f201c69fc574b696afdc3368ac517`, all 81 PDF engine, 18 service and eight browser tests passed with 1,471 assertions. All 26 comparisons per installed client, HTTP and MCP matched, including imported escaped titles, duplicate titles, child destinations, rollback, revision mismatch, stale writer, isolation, saved hierarchy, unchanged original, restart, undo and redo. The browser host used the PDF-enabled worker and a synthetic announcement. A viewer followed both duplicate titles. An editor moved a parent with its child, saved and reversed the change while the viewer was open. No production announcement changed.
 
 Strict server and browser projects, 362 engine files, changed-file lint and formatting passed. The coordinator owns the existing manifest type repair, combined fetch contract, joint fixture import recognition and command history reconciliation. Independent reader and performance qualification remain outstanding. Separate page reordering is tracked in PD-21.
+
+## Outdenting a middle section
+
+PD-05 and CMD-PDF-SET-BOOKMARKS must let an editor promote any child section by one level in a single action. Move that entire section directly after its original parent’s remaining subtree. Keep later siblings with their original parent and keep descendants of the promoted entry beneath it. Removing the original section must leave the promoted entry and its children intact. Save, inspect and undo this change through the shared editor.
