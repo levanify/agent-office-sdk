@@ -82,6 +82,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/focus-amendment.test.ts',
     'packages/checks/src/factory/history-observer.test.ts',
     'packages/checks/src/factory/layer-inventory.test.ts',
+    'packages/checks/src/factory/combined-inventory.test.ts',
     'packages/checks/src/factory/link-inventory.test.ts',
     'packages/checks/src/factory/linked-reviews.test.ts',
     'packages/checks/src/factory/reviewed-panels.test.ts',
@@ -164,7 +165,8 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
                   link.path === 'packages/pdf/src/file/registered-commands.cases.ts' &&
                   (link.digest === '1a29104086b496560a395a21343b52ffa7f6f4565d7336d4ff8ba47f39843b04' ||
                     link.digest === 'a0770fda4006d5e00240a71e7b0ea726d8c8a7ceee23cb62c7f86b9e2c3b1be0' ||
-                    link.digest === 'b8e73ced33ef5a56f09f416bc4fa8d5322475251a80de02c76582cf8066f48f9'),
+                    link.digest === 'b8e73ced33ef5a56f09f416bc4fa8d5322475251a80de02c76582cf8066f48f9' ||
+                    link.digest === '10472496deee991d38c9249c7d4a2ea05e6b82dea38107e0fe526685439e43de'),
               ) === true,
           ))) &&
     ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&
