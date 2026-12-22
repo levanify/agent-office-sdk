@@ -66,9 +66,11 @@ it('D07 inspects word destinations across two text styles after a whole-shape li
     done(book.undo())
     const bytes = done(book.exportOffice()).bytes
     const file = OfficePackage.open(bytes)
+    const firstSlide = file.relations('ppt/presentation.xml').find((r) => r.type.endsWith('/slide'))?.target
+    if (firstSlide === undefined) throw new Error('Missing slide relationship')
     expect(
       file
-        .relations('ppt/slides/slide1.xml')
+        .relations(firstSlide)
         .filter((r) => r.type.endsWith('/hyperlink'))
         .map((r) => r.target),
     ).toContain(web)
