@@ -7,8 +7,10 @@ export function initialCommands() {
     JSON.stringify(extra) !==
     JSON.stringify([
       'editText',
+      'insertImage',
       'insertPage',
       'replaceText',
+      'setImageBounds',
       'setLayer',
       'setPdfLink',
       'setTextBounds',

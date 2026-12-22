@@ -27,9 +27,11 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
   expect(pdf.edits.map((item) => item.name).sort()).toEqual([
     'editText',
     'imageRotation',
+    'insertImage',
     'insertPage',
     'replaceText',
     'setBookmarks',
+    'setImageBounds',
     'setLayer',
     'setLinkTarget',
     'setPdfLink',
