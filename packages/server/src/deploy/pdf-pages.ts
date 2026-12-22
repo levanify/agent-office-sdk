@@ -286,6 +286,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       return opened
     },
     save: (source) => source.copy(),
+    checkpoint: (source) => source.checkpoint(),
     overlaps: (_, a, b) => a === b,
     settle: () => undefined,
     putResults: () => undefined,

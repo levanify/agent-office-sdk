@@ -278,6 +278,7 @@ type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate
 export interface PdfSource
   extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState, RunState {
   readonly reader: PdfReader
+  readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array
 }
 export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
@@ -371,6 +372,13 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     },
     get reader() {
       return current.reader
+    },
+    checkpoint: () => {
+      const before = current
+      return () => {
+        current = before
+        cached = undefined
+      }
     },
     copy: () => current.bytes.slice(),
     rotations: {
