@@ -1,0 +1,14 @@
+{
+  "id": "CMD-SPREADSHEET-RECORD-OPERATIONS",
+  "kind": "integration",
+  "build": "954c71792e384dd8470c86f042410276e26f1b95",
+  "run": "2026-12-22T16:32:50Z",
+  "fixture": "Two overlapping number format steps on a second sheet with changing protection and an exception for only the final target.",
+  "scope": "Discover recordOperations, reject viewers, commenters and stale edits, compare permitted replays, shared changes, one undo and redo, and the styles in the retrieved XLSX.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/cmd-spreadsheet-record-operations-954c7179-observations.json",
+  "digest": "d8d48b5b66a5aa934ba8bb07f896a6d485631d035ea48b70d4670e19117c9942"
+}

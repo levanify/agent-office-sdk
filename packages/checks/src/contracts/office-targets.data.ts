@@ -36,6 +36,7 @@ export const selections: Readonly<Record<Kind, Fields>> = {
     ],
     before: ['insertRows', 'insertColumns'],
     cell: ['setNote', 'setCellWatch'],
+    parameters: ['recordOperations'],
     columns: ['deleteColumns'],
     from: ['copyCells', 'moveCells'],
     name: ['deleteName'],

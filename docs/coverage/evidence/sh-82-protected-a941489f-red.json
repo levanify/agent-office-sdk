@@ -1,0 +1,11 @@
+{
+  "id": "SH-82",
+  "kind": "red",
+  "build": "a941489f2b57056c0ee32f79c01a655396e1c71b",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Submit the same sequence on a protected worksheet. No visual changes are allowed.",
+  "expected": "\"refused\": \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"refusal\": {\n-     \"refused\": \"not_allowed\",\n+   \"index\": 0,\n+   \"refusal\": Refused {\n+     \"message\": \"A spreadsheet has no edit called recordOperations\",\n+     \"old\": [],\n+     \"refused\": \"invalid\",\n+     \"tryAgainIn\": undefined,\n    },\n  }\n\n- Expected  - 2\n+ Received  + 6\n",
+  "file": "packages/sheet/src/changing/recorded-formatting.test.ts",
+  "title": "S07 S18 rejects the entire recorded sequence on a protected destination [cap:SH-82] [cap:CMD-SPREADSHEET-RECORD-OPERATIONS]"
+}

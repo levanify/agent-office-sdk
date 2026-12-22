@@ -1,3 +1,4 @@
+import type { FormattingStep } from '../changing/formatting-recipe.ts'
 import type { RangeMapping } from '../changing/outside-books.ts'
 import type { DuplicateKeys, PersonId, RawEdit, SplitFields } from '@office/core'
 import type { chartKindNames } from '@office/draw/editor'
@@ -50,6 +51,12 @@ export const setTextStyle = (at: string, from: number, to: number, font: StyleCh
   from,
   to,
   font,
+})
+export const recordOperations = (steps: readonly FormattingStep[], target: string): RawEdit => ({
+  edit: 'recordOperations',
+  action: 'replay',
+  steps,
+  parameters: { target },
 })
 export const setStyle = (range: string, style: StyleChange): RawEdit => ({ edit: 'setStyle', range, ...style })
 export const mergeCells = (range: string, how: 'merge' | 'across' | 'split', contentMayGo = false): RawEdit => ({

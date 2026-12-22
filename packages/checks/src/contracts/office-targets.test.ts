@@ -112,6 +112,7 @@ function missing(kind: Kind, edit: RawEdit, field: string): RawEdit {
     links: ['l_absent'],
     sheet: 'Absent',
     workbook: 'Absent.xlsx',
+    parameters: { target: absent },
     position: 999,
     changes: ['change 999'],
   }
@@ -192,12 +193,12 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
 }
 it(
   'A04 follows every addressed spreadsheet command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(75),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'insert')).toBe(76),
   30000,
 )
 it(
   'A11 refuses missing and foreign spreadsheet targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(75),
+  () => expect(run('spreadsheet', players.spreadsheet, trialsOfSheets(), 'reject')).toBe(76),
   30000,
 )
 it(
