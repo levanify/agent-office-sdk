@@ -39,3 +39,30 @@ saved and reopened decks, undo, redo, permissions, retry and
 transport discovery. Check earlier two-colour gradient import,
 multi-selection refusal and competing style changes. Keep the
 native Office and integrated release gates open.
+
+## Focused evidence
+
+`68e2f040` recorded three SDK failures and one reply-schema failure.
+`473f8622` added linear stop creation, per-stop editing and resolved
+inspection. The three SDK cases, three adjacent picture-effect
+regressions and the client case passed. The painted result contained
+the theme-derived colour, the 40% opaque middle stop and dash lengths
+of 8, 6, 2 and 6 points. Independent package checks matched the
+native theme slot, 0.60 edited stop position, 75° angle and dotted
+stroke. The transform and untouched theme stop were unchanged.
+
+`b8c93458` recorded the missing Format control.
+`d4c2a4ce` supplied the editor. Chromium, PostgreSQL, HTTP and MCP
+passed a separate 23-assertion case for creation, stop insertion,
+movement, angle, dash, atomic replay, permission denials, undo, redo,
+removal and import. Database cleanup passed. Engine, server and
+browser types, targeted lint, formatting, 14 claim histories and
+79 linked hashes passed.
+
+Editing an individual stop keeps the other native colours. The
+editor's opacity control explicitly sets that stop's resolved RGB
+with the new opacity, so changing opacity can detach a theme colour.
+Use a theme colour object with opacity through the SDK to retain
+that link. Radial gradients, patterned strokes, custom dash creation
+and native PowerPoint qualification are outside this focused result.
+Full validation and measured performance remain open.
