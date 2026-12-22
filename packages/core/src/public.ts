@@ -1,3 +1,4 @@
+export { publication, type Publication, type PublicationEntry } from './define/publication.ts'
 export type { RecordSchedule, ScheduleWindow } from './define/record-schedule.ts'
 export { cardEdits, type CardEdits, type RecordBoard, type CardMove } from './define/record-kanban.ts'
 export {

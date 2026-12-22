@@ -1,0 +1,11 @@
+{
+  "id": "DO-49",
+  "kind": "red",
+  "build": "f0de1105c0d41442805ab6d7b44193e507542d61",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Remove the first of two publications cited in the same paragraph. Preserve another paragraph and citation.",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n",
+  "file": "packages/checks/src/engines/document-publications.test.ts",
+  "title": "W01 L05 removes one cited publication across paragraphs while retaining a second source and unrelated words [cap:DO-49] [cap:CMD-DOCUMENT-SET-BIBLIOGRAPHY-SOURCE]"
+}

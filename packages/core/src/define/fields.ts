@@ -1,3 +1,4 @@
+import { publicationFields } from './publication.ts'
 import { plain, cell, inspectedCell } from './cell-reply.ts'
 export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
 import { documentNote } from './document-note.ts'
@@ -153,6 +154,7 @@ export type RecordReply = Readonly<z.infer<typeof contactRecord>>
 export const contentEntries = z
   .array(
     giving({
+      ...publicationFields,
       place: z.string(),
       text: z.string(),
       id: z.string().optional(),
@@ -168,6 +170,7 @@ export const contentEntries = z
 export const inspectedObjects = z
   .array(
     giving({
+      ...publicationFields,
       id: z.string(),
       place: z.string(),
       kind: z.string(),
