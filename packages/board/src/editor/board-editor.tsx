@@ -20,8 +20,11 @@ interface Drag extends Position {
   readonly start: Viewport
   readonly revision: number
 }
-interface Canvas {
+interface Editor {
   readonly host: Host
+  readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
+}
+interface Canvas extends Editor {
   readonly view: FileView<BoardReader>
   readonly frames: readonly WorldFrame[]
   readonly byId: ReadonlyMap<string, WorldFrame>
@@ -37,7 +40,7 @@ function paintBoxes(frames: ReturnType<typeof scene>) {
   )
 }
 
-export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
+export function BoardEditor({ host, download }: Editor): ReactNode {
   const { view, frames } = useRead(host, (view) => ({ view, frames: scene(view.reader) }))
   const byId = new Map<string, WorldFrame>(),
     blocked = new Set<string>()
@@ -52,6 +55,7 @@ export function BoardEditor({ host }: { readonly host: Host }): ReactNode {
     <FrameCanvas
       key={view.goTo?.turn ?? 0}
       host={host}
+      {...(download === undefined ? {} : { download })}
       view={view}
       frames={frames}
       byId={byId}
@@ -65,7 +69,7 @@ function middle(frame: WorldFrame | undefined) {
   return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
 }
 
-function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): ReactNode {
+function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Canvas): ReactNode {
   const destination = view.goTo?.place.split('/')[0]
   const initial = byId.get(destination ?? '') ?? frames[0]
   const [selected, setSelected] = useState(() => initial?.id),
@@ -204,6 +208,13 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
               </option>
             ))}
         </select>
+        {presenting
+          ? null
+          : download?.(
+              frames.filter((frame) => frame.parent === null && !frame.hidden),
+              active?.id,
+              view.revision,
+            )}
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
         {presenting || frames.some((frame) => frame.hidden) ? (
           <Press
@@ -284,6 +295,13 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
       >
         {frames.length === 0 ? (
           <p className="ao-board-empty">
+            {presenting
+              ? null
+              : download?.(
+                  frames.filter((frame) => frame.parent === null && !frame.hidden),
+                  active?.id,
+                  view.revision,
+                )}
             {can('addFrame') ? 'Add a frame to start your board.' : 'This board has no frames.'}
           </p>
         ) : null}
