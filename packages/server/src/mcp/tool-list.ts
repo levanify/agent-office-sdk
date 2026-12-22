@@ -35,6 +35,7 @@ export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
     (name) =>
       (name !== 'session' ||
         doors.types.has('deck') ||
+        doors.types.has('board') ||
         doors.types.has('pdf') ||
         doors.types.has('document') ||
         doors.types.has('spreadsheet')) &&
@@ -61,8 +62,9 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
     const navigate = name === 'session' && doors.types.has('pdf')
     const present = name === 'session' && doors.types.has('deck')
     const select = name === 'session' && doors.types.has('spreadsheet')
+    const board = name === 'session' && doors.types.has('board')
     const title =
-      fold || navigate || select
+      fold || navigate || select || board
         ? [
             ...(present ? ['Control a presentation'] : []),
             ...(navigate ? [present ? 'navigate a PDF' : 'Navigate a PDF'] : []),
@@ -70,10 +72,16 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
             ...(select
               ? [fold || navigate || present ? 'share a spreadsheet selection' : 'Share a spreadsheet selection']
               : []),
+            ...(board ? ['Prepare a private Board batch'] : []),
           ].join(' or ')
         : words.title
     const help = [
       ...(name !== 'session' || present ? [words.says] : []),
+      ...(board
+        ? [
+            'Use board.brainstorm on a Board with step start, its revision and scope board. Set the private batch of addFrame edits. To reveal to all Board readers submit its exact edits with boardReveal, session, sequence, scope board and exactRevision true.',
+          ]
+        : []),
       ...(select
         ? [
             'Join with a named selection and baseRevision. Observe the latest participants, then select or leave using the current session and sequence.',

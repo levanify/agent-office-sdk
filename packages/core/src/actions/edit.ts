@@ -1,3 +1,4 @@
+import { boardReveal } from '../define/board-session.ts'
 import { boardUpdate } from '../define/board-at.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes } from '../define/action.ts'
@@ -19,6 +20,11 @@ export const edit = writes({
   role: 'commenter',
   does: 'Apply edits together, or none of them',
   input: taking({
+    boardReveal: boardReveal
+      .optional()
+      .describe(
+        'Reveal your private board.brainstorm batch to all readers. Submit its exact edits with exactRevision true and no draft.',
+      ),
     boardAt: boardUpdate
       .optional()
       .describe(

@@ -248,6 +248,11 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
             ? 'Download selected visible roots as PowerPoint using format office and place board.pptx:1:b_1,b_2. Substitute scale in slide points per world unit and the ordered root IDs. '
             : '') +
           viewportNote(),
+        ...(board.template === undefined && atLeast(ask.role, 'editor')
+          ? [
+              'Use session with board.brainstorm, step start, this revision and scope board. Keep notes private with step set. Use edit with boardReveal only when ready to share with everyone who can read the Board.',
+            ]
+          : []),
         ...(board.template === undefined ? [] : ['board.template:' + JSON.stringify(board.template)]),
       ],
       outline: page.map((item) => ({

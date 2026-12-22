@@ -1,3 +1,4 @@
+import { boardCommand, boardScreen } from '../define/board-session.ts'
 import { foldCommand, foldScreen } from '../define/fold-session.ts'
 import { z } from 'zod'
 import { forms, giving, taking, writes, word } from '../define/action.ts'
@@ -68,19 +69,19 @@ const selectionCommand = z.discriminatedUnion('action', [
 ])
 export const session = writes({
   role: 'editor',
-  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, or share a live spreadsheet selection',
+  does: 'Control a shared deck presentation, navigate a PDF with pdf.navigate or fold headings in a private document.collapse session, share a live spreadsheet selection or prepare a private Board batch using board.brainstorm',
   input: taking({
     id,
     changeId: callId,
     ...basis,
-    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand]),
+    command: z.union([presentationCommand, pdfCommand, foldCommand, selectionCommand, boardCommand]),
   }),
   reply: giving({
     id,
     ...presentation,
     ...answer,
     status: word(['active', 'waiting', 'closed', 'rejected', 'selecting', 'left']),
-    screen: z.union([presentation.screen, pdfScreen, foldScreen]).optional(),
+    screen: z.union([presentation.screen, pdfScreen, foldScreen, boardScreen]).optional(),
     revision: version.optional(),
     selection: z.string().optional(),
     people: z.array(participant).optional(),
@@ -127,11 +128,25 @@ const spreadsheetSession = Object.freeze({
     )
     .meta(forms('status', selectionStates, sessionFields)),
 })
+const privateBoard = Object.freeze({
+  does: 'Prepare private notes with board.brainstorm and explicitly reveal them with edit and boardReveal',
+  input: taking({ id, changeId: callId, ...basis, command: boardCommand }),
+  reply: giving({
+    id,
+    session: id,
+    sequence,
+    expires: z.string(),
+    status: z.enum(['active', 'closed']),
+    screen: boardScreen,
+    ...answer,
+  }),
+})
 const providers = [
   ['deck', deckSession],
   ['pdf', pdfSession],
   ['document', privateOutline],
   ['spreadsheet', spreadsheetSession],
+  ['board', privateBoard],
 ] as const
 export function sessionFor(installed: Pick<ReadonlySet<string>, 'has'>) {
   const available = providers.filter(([name]) => installed.has(name)).map(([, provider]) => provider)
