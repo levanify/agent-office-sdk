@@ -1,0 +1,11 @@
+{
+  "id": "SH-79",
+  "kind": "red",
+  "build": "d973df243580300672ebe8f5de577356fa102863",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/ods-panel-red.xml ./packages/checks/src/beside-chat/ods-exchange-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/ods-exchange-panel.test.ts",
+  "expected": "Expected to contain: \"ods\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"ods\"\nReceived: [ \"office\", \"pdf\", \"png\", \"jpeg\", \"csv\", \"tsv\", \"original\" ]\n\n      at packages/checks/src/beside-chat/ods-exchange-panel.test.ts:38:91",
+  "file": "packages/checks/src/beside-chat/ods-exchange-panel.test.ts",
+  "title": "T14 F01 U10 exchanges a workbook with review, replay and historical access over HTTP and MCP [cap:SH-79]"
+}

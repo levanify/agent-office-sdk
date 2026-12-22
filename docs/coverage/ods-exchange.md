@@ -90,3 +90,26 @@ provider with a writer for that format. Refuse an incomplete or
 wrongly typed registration before any user file can be opened.
 Keep all existing formats and retain support for providers without
 Office format handlers.
+
+## Service evidence
+
+The unimplemented download format failed discovery on d973df243.
+Provider registration accepted an incompatible text provider and the
+sixteenth format was missing at 85a1c3fc3. Earlier unshared attempts
+199d12a4b and 69e697086 retained those failures locally. The final
+fixture narrowed both existing handlers explicitly so TypeScript
+could check the same registration through the callback. Keep the
+complete local output separately, including the serialized provider
+returned before the fix.
+
+With fee681baa, the three provider modules passed all 7 cases.
+The existing service suite passed all 20 cases, and 6 browser cases
+passed, including a real edited ODS download after an HTTP and MCP
+round trip. The independent exact ending and menu lists preserve the
+five prior entries in order. All other case tokens were checked
+against the earlier files after allowing for formatting. Strict
+engine, server and browser types and focused format and lint passed.
+
+These results cover the synthetic files and local service. Keep
+combined discovery registry, built package installation, native
+office interoperability, measured performance and release gates open.
