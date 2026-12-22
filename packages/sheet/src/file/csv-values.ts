@@ -105,14 +105,15 @@ export function dateIn(text: string): { readonly value: number; readonly format:
 const ours: Readonly<DecimalMark> = { mark: '.', grouping: true },
   active = /^[=+\-@\t\r\n＝＋－＠]/
 export const readsAsValue = (text: string, mark = ours): boolean => valueOf(text.trim(), mark) !== undefined
-const isGuarded = (text: string): boolean => {
+const isGuarded = (text: string, mark = ours): boolean => {
   const inside = text.replace(/^'+/, '')
-  return inside !== text && (active.test(inside) || readsAsValue(inside))
+  return inside !== text && (active.test(inside) || readsAsValue(inside, mark))
 }
-export const guardedText = (text: string): string => (active.test(text) || isGuarded(text) ? `'${text}` : text)
-export function valueIn(text: string, quoted: boolean, mark: DecimalMark): CsvValue {
+export const guardedText = (text: string, mark = ours): string =>
+  active.test(text) || isGuarded(text, mark) ? `'${text}` : text
+export function valueIn(text: string, quoted: boolean, mark: DecimalMark, guard = ours): CsvValue {
   if (text === '') return plain(quoted ? '' : null)
-  return valueOf(text.trim(), mark) ?? plain(isGuarded(text) ? text.slice(1) : text)
+  return valueOf(text.trim(), mark) ?? plain(isGuarded(text, guard) ? text.slice(1) : text)
 }
 function valueOf(bare: string, mark: DecimalMark): CsvValue | undefined {
   const number = numberIn(bare, mark),

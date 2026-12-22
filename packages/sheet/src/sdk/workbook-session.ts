@@ -12,6 +12,8 @@ import {
   type SplitFields,
   type ArtifactType,
   type SessionEvent,
+  type DelimitedInput,
+  type DelimitedOutput,
   type SessionHost,
   type Place,
   type RawEdit,
@@ -21,7 +23,7 @@ import { linkStatus, type LinkStatus, type FontBook, type Pages } from '@office/
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
-import { arrive, leaveAsOffice, type Left } from '../file/office-file.ts'
+import { arrive, leaveAsCsv, leaveAsOffice, type Left } from '../file/office-file.ts'
 import { openSnapshot } from '../file/snapshot.ts'
 import type { Copy } from '../file/what-leaves.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -30,7 +32,7 @@ import { contentOf, type Content } from '../read/content.ts'
 import { outlineOf } from '../read/outline.ts'
 import { objectsOf, type ObjectPage } from '../read/objects.ts'
 import { differencesOf, type Difference } from '../read/differences.ts'
-import { boxName, cellName, placeAt, spotIn } from '../read/places.ts'
+import { boxName, cellName, sheetAt, placeAt, spotIn } from '../read/places.ts'
 import { rowsBehind, type PivotPage, type PivotRows } from '../read/pivot-rows.ts'
 import { pagesAt } from '../read/shown-pages.ts'
 
@@ -150,6 +152,12 @@ export class WorkbookSession<Edit extends RawEdit> {
     const book = this.#session.reader
     return book.sheets.flatMap((sheet) => pivotsOn(book, sheet))
   }
+  exportDelimited(format: 'csv' | 'tsv', place?: string, settings?: DelimitedOutput): Left | Refusal {
+    const book = this.#session.reader
+    if (book === undefined) return closed()
+    const sheet = sheetAt(book, place)
+    return isRefusal(sheet) ? sheet : leaveAsCsv(book, sheet, format, settings)
+  }
   exportOds(copy: Copy = 'full'): Left | Refusal {
     return this.#session.reader === undefined ? closed() : leaveAsOds(this.#session.reader, copy)
   }
@@ -212,8 +220,13 @@ export class WorkbookFactory<Edit extends RawEdit> {
   open(snapshot: Uint8Array, host: WorkbookHost): WorkbookSession<Edit> {
     return new WorkbookSession(this.#engine, snapshot, host)
   }
-  importOffice(bytes: Uint8Array, name: string, host: WorkbookHost): WorkbookSession<Edit> | Refusal {
-    const read = arrive(bytes, name)
+  importOffice(
+    bytes: Uint8Array,
+    name: string,
+    host: WorkbookHost,
+    settings?: DelimitedInput,
+  ): WorkbookSession<Edit> | Refusal {
+    const read = arrive(bytes, name, settings)
     return isRefusal(read) ? read : new WorkbookSession(this.#engine, read.snapshot, host, read.notes)
   }
 }

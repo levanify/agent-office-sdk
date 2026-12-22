@@ -1,5 +1,6 @@
 import { largest } from '../model/extremes.ts'
-import { textOfBytes } from '@office/ooxml'
+import type { DelimitedOutput } from '@office/core'
+import { bytesOfText, NotAnOfficeFile, strictUtf8, textOfBytes } from '@office/ooxml'
 
 const euro: readonly number[] = [
   0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, 0x8d, 0x17d, 0x8f,
@@ -53,7 +54,32 @@ function wideWithoutMark(bytes: Uint8Array): readonly number[] | undefined {
         ? marks.big
         : undefined
 }
-export function csvText(bytes: Uint8Array): string {
+export function delimitedBytes(text: string, encoding: DelimitedOutput['encoding']): Uint8Array {
+  if (encoding === 'utf-8') return bytesOfText(text)
+  const bytes = new Uint8Array(text.length * 2)
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i)
+    bytes[2 * i] = unit & 255
+    bytes[2 * i + 1] = unit >> 8
+  }
+  return bytes
+}
+export function csvText(bytes: Uint8Array, encoding?: DelimitedOutput['encoding']): string {
+  if (encoding === 'utf-16le') {
+    if (bytes[0] !== 0xff || bytes[1] !== 0xfe || bytes.length % 2 !== 0)
+      throw new NotAnOfficeFile('Provide UTF-16LE text with a little-endian byte order mark and complete code units')
+    const text = textOfBytes(bytes)
+    if (!text.isWellFormed() || text.includes('\0'))
+      throw new NotAnOfficeFile('The UTF-16LE worksheet contains invalid characters')
+    return text
+  }
+  if (encoding === 'utf-8') {
+    const marked = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
+    const text = strictUtf8(marked ? bytes.subarray(3) : bytes)
+    if (text === undefined || text.includes('\0'))
+      throw new NotAnOfficeFile('Provide valid UTF-8 text without null characters')
+    return text
+  }
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) return textOfBytes(bytes)
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return textOfBytes(bytes.subarray(3))
   const wide = wideWithoutMark(bytes)
@@ -68,7 +94,10 @@ export interface CsvField {
   readonly quoted: boolean
 }
 const separators = [',', ';', '\t', '|'] as const
-export function csvSeparator(text: string, preferred?: '\t'): { readonly separator: string; readonly from: number } {
+export function csvSeparator(
+  text: string,
+  preferred?: '\t' | ',',
+): { readonly separator: string; readonly from: number } {
   const said = /^sep=(.)(?:\r\n|\r|\n|$)/i.exec(text)
   if (said !== null) return { separator: said[1] ?? ',', from: said[0].length }
   if (preferred !== undefined) return { separator: preferred, from: 0 }
