@@ -3,7 +3,7 @@ import { given, importCopy } from '../server/changed-in-office.ts'
 import { overHttp } from '../server/over-http.ts'
 import { overMcp } from '../server/over-mcp.ts'
 import { agentOf, company, idIn, joins, numberIn } from '../server/test-office.ts'
-import { cellsOf, saved, toCell } from './hands.ts'
+import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('S10 N05 A07 navigates the active name scope used by a saved function and removes a local override once [cap:SH-36] [cap:SH-37]', async () => {
@@ -77,7 +77,13 @@ it('S10 N05 A07 navigates the active name scope used by a saved function and rem
       await page.getByRole('gridcell', { selected: true }).innerText(),
     ]
     await toCell(page, 'quotebasis')
-    expect(await destination()).toEqual(['Sheet1', '5'])
+    expect(await page.getByRole('tab', { selected: true }).innerText()).toBe('Sheet1')
+    await until(destination, ['Sheet1', '5'], 10)
+    const dropdown = page.getByRole('button', { name: 'Names in this file', exact: true })
+    await dropdown.click()
+    const menu = page.getByRole('menu', { name: 'Names in this file' })
+    expect(await menu.getByRole('menuitem', { name: /^Quote/ }).allInnerTexts()).toEqual(['QuoteBasis'])
+    await page.keyboard.press('Escape')
     await toCell(page, 'A1')
     await page.keyboard.type('=')
     await page.getByRole('textbox', { name: 'Cell A1', exact: true }).waitFor({ timeout: 8000 })
@@ -89,11 +95,11 @@ it('S10 N05 A07 navigates the active name scope used by a saved function and rem
     await page.keyboard.press('Escape')
     await page.getByRole('tab', { name: 'East', exact: true }).click()
     await toCell(page, 'QuoteBasis')
-    expect(await destination()).toEqual(['East', '7'])
+    await until(destination, ['East', '7'], 10)
     await page.getByRole('button', { name: 'Formulas', exact: true }).click({ timeout: 8000 })
     await page.getByRole('menuitem', { name: /^Names/ }).click({ timeout: 8000 })
     await page.getByRole('button', { name: /^QuoteBasis .*B\$2/ }).click({ timeout: 8000 })
-    expect(await destination()).toEqual(['Sheet1', '5'])
+    await until(destination, ['Sheet1', '5'], 10)
     const remove = { edit: 'deleteName', sheet: 'East', name: 'QuoteBasis' }
     expect(await viewer.tryEdit(id, [remove])).toHaveProperty('refused', 'not_allowed')
     expect(await stranger.send('fetch', { id, what: 'content', place: east })).toHaveProperty('refused', 'not_found')
