@@ -64,11 +64,16 @@ async function recover(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
         const response = await askMcp(origin, limited.key, 'tools/call', { name: 'restore', arguments: request })
         const denied = z.object({ error: z.object({ code: z.number(), message: z.string() }) }).parse(response.json)
         expect(denied.error.message).toContain('There is no tool called restore')
-        check(name, -32602, denied.error.code)
+        expect(denied.error.code).toBe(-32602)
+        check(name, true, denied.error.code === -32602)
         continue
       }
       const answer = await connect(who).act('restore', request)
-      check(name, why, isRefusal(answer) ? answer.refused : 'restored')
+      const result = isRefusal(answer) ? answer.refused : 'restored'
+      if (who === limited) {
+        expect(result).toBe(why)
+        check(name, true, result === why)
+      } else check(name, why, result)
     }
     for (const [name, input, why] of [
       ['changed base', { ...restore, baseRevision: prior }, 'changed_since'],
@@ -115,10 +120,7 @@ async function recover(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
       await reopened.close()
     }
     process.stdout.write('RECOVERY_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
-    return rows.map(({ operation, actual }) => [
-      operation,
-      operation === 'read only restore' ? actual === 'not_allowed' || actual === -32602 : actual,
-    ])
+    return rows.map(({ operation, actual }) => [operation, actual])
   } finally {
     await files.close()
   }
