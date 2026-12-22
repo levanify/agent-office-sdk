@@ -14,6 +14,10 @@ export type StripRow =
       readonly kind: 'section'
       readonly id: string
       readonly name: string
+      readonly collapsed: boolean
+      readonly editor: boolean
+      readonly canMoveUp: boolean
+      readonly canMoveDown: boolean
       readonly top: number
       readonly height: number
     }
@@ -36,6 +40,7 @@ interface Spot {
   readonly top: number
   readonly height: number
   readonly number: number
+  readonly collapsed?: boolean
 }
 export interface StripShown {
   readonly rows: readonly StripRow[]
@@ -47,20 +52,28 @@ export interface StripShown {
 
 const pictureHeight = (deck: Pick<DeckReader, 'size'>): number =>
   Math.round((pictureWidth * deck.size.height) / deck.size.width)
-export function stripSpots(deck: Pick<DeckReader, 'slides' | 'sections' | 'size'>): readonly Spot[] {
+export function stripSpots(
+  deck: Pick<DeckReader, 'slides' | 'sections' | 'size'>,
+  local?: ReadonlyMap<string, boolean>,
+): readonly Spot[] {
   const high = pictureHeight(deck) + between,
     out: Spot[] = []
-  let top = 8,
+  const headings = new Map<string, DeckReader['sections'][number]>(deck.sections.map((entry) => [entry.id, entry]))
+  let closed = false,
+    top = 8,
     section: string | undefined
   deck.slides.forEach((slide, i) => {
     if (slide.section !== section) {
       section = slide.section
-      const name = deck.sections.find((s) => s.id === section)?.name
+      const label = section === undefined ? undefined : headings.get(section),
+        name = label?.name
+      closed = section === undefined ? false : (local?.get(section) ?? label?.collapsed === true)
       if (section !== undefined && name !== undefined) {
-        out.push({ kind: 'section', id: section, name, top, height: heading, number: 0 })
+        out.push({ kind: 'section', id: section, name, top, height: heading, number: i + 1, collapsed: closed })
         top += heading
       }
     }
+    if (closed) return
     out.push({ kind: 'slide', id: slide.id, name: '', top, height: high, number: i + 1 })
     top += high
   })
@@ -74,6 +87,7 @@ export class StripList {
         readonly height: number
         readonly slides: DeckReader['slides']
         readonly sections: DeckReader['sections']
+        readonly editor: boolean
         readonly spots: readonly Spot[]
       }
     | undefined
@@ -88,15 +102,27 @@ export class StripList {
       }
     | undefined
   #wanted = ''
+  readonly #local = new Map<string, boolean>()
+  readonly localFold = (section: string, closed: boolean): void => {
+    this.#local.set(section, closed)
+    this.#spots = undefined
+    this.tell()
+  }
   constructor(view: DeckView) {
     this.#view = view
   }
   get spots(): readonly Spot[] {
     const { deck } = this.#view,
       { slides, sections } = deck
-    const height = pictureHeight(deck)
-    if (this.#spots?.slides !== slides || this.#spots.sections !== sections || this.#spots.height !== height)
-      this.#spots = { slides, sections, height, spots: stripSpots(deck) }
+    const height = pictureHeight(deck),
+      editor = this.#view.canEdit
+    if (
+      this.#spots?.slides !== slides ||
+      this.#spots.sections !== sections ||
+      this.#spots.height !== height ||
+      this.#spots.editor !== editor
+    )
+      this.#spots = { slides, sections, height, editor, spots: stripSpots(deck, editor ? undefined : this.#local) }
     return this.#spots.spots
   }
   get shown(): StripShown {
@@ -112,7 +138,17 @@ export class StripList {
       .filter((s) => s.top + s.height > room.y - beyond && s.top < room.y + room.height + beyond)
       .map((s): StripRow =>
         s.kind === 'section'
-          ? { kind: 'section', id: s.id, name: s.name, top: s.top, height: s.height }
+          ? {
+              kind: 'section',
+              id: s.id,
+              name: s.name,
+              collapsed: s.collapsed === true,
+              editor: this.#view.canEdit,
+              canMoveUp: s.number > 1,
+              canMoveDown: deck.slides.at(-1)?.section !== s.id,
+              top: s.top,
+              height: s.height,
+            }
           : {
               kind: 'slide',
               id: s.id,
@@ -133,8 +169,7 @@ export class StripList {
       dropAt =
         to === undefined
           ? undefined
-          : (spots.find((s) => s.kind === 'slide' && s.number === to + 1)?.top ??
-            (last === undefined ? 0 : last.top + last.height))
+          : (spots.find((s) => s.number === to + 1)?.top ?? (last === undefined ? 0 : last.top + last.height))
     const next: StripShown = {
       rows,
       tall: last === undefined ? 0 : last.top + last.height,
@@ -168,7 +203,8 @@ export class StripList {
     this.tell()
   }
   #seek(): void {
-    const spot = this.spots.find((s) => s.id === this.#wanted),
+    const target = this.#view.deck.slides.find((slide) => slide.id === this.#wanted)
+    const spot = this.spots.find((s) => s.id === this.#wanted || (s.collapsed === true && s.id === target?.section)),
       element = this.#room
     if (spot === undefined || element === undefined) return
     const { x, y, height } = scrolledTo(element),
@@ -245,8 +281,8 @@ export class StripList {
     const over = pointIn(element, { clientX: 0, clientY: at }).y,
       { x, y, height } = scrolledTo(element),
       on = over + y,
-      slides = this.spots.filter((s) => s.kind === 'slide'),
-      to = slides.filter((s) => s.top + s.height / 2 < on).length
+      overSpot = this.spots.find((s) => s.top + s.height / 2 >= on),
+      to = overSpot === undefined ? this.#view.deck.slides.length : overSpot.number - 1
     this.#drag = { ...drag, began: true, to }
     if (over < 30) scrollTo(element, x, y - 12)
     else if (over > height - 30) scrollTo(element, x, y + 12)
@@ -291,7 +327,8 @@ export class StripList {
         choice,
       } = this.#view,
       at = slides.findIndex((s) => s.id === choice.slide),
-      next = slides[at + by]
+      rows = this.spots.filter((s) => s.kind === 'slide'),
+      next = by > 0 ? rows.find((s) => s.number > at + 1) : rows.findLast((s) => s.number < at + 1)
     if (next === undefined) return
     if (extend)
       this.#choose(

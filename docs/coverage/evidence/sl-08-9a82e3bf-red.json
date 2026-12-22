@@ -1,0 +1,11 @@
+{
+  "id": "SL-08",
+  "kind": "red",
+  "build": "9a82e3bf300d69923e873e3bb6d60fac3c13be27",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl08-return.xml ./packages/deck/src/returned/returned-section.test.ts ./packages/checks/src/beside-chat/section-viewer.test.ts",
+  "fixture": "Return a presentation after renaming the middle section to match the two surrounding headings. Check its native identity, member and fold.",
+  "expected": "-   \"{5BB3D065-DC59-46B8-8EEF-694DD0BBD2DD}\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"{400E266D-72CD-C028-80BE-C0C3558E4285}\",\n-   \"{5BB3D065-DC59-46B8-8EEF-694DD0BBD2DD}\",\n+   \"{3907B1E2-B3F9-AB4F-B88E-23893AA2149A}\",\n    \"{3907B1E2-B3F9-AB4F-B88E-23893AA2149A}\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/deck/src/returned/returned-section.test.ts",
+  "title": "F11 D06 keeps the folded section by native identity when a returned copy repeats its name [cap:SL-08] [cap:CMD-DECK-SET-SECTION]"
+}

@@ -181,6 +181,14 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setSection',
+    proves: 'D06',
+    inputs: [
+      { slides: ['Slide 2'], name: 'Review', collapsed: true },
+      { slides: ['Slide 2', 'Slide 3'], name: 'Appendix' },
+    ],
+  },
+  {
     edit: 'setDesignLayout',
     proves: 'D03',
     inputs: [

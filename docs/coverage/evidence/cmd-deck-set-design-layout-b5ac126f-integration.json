@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-DESIGN-LAYOUT",
+  "kind": "integration",
+  "build": "b5ac126f03ea710cc5401459d763d455cfed7337",
+  "run": "Bun 1.5.0 isolated design comparison 63fff007fc308321",
+  "fixture": "A title slide and blank slide, a cloned master, one added body placeholder and two editors.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect master, layout and placeholder identities. Create and bind a design, reopen, retry, deny unauthorized inspection, verify rollback, undo geometry over independent peer work and surface conflicting changes.",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-design-layout-b5ac126f-observations.json",
+  "digest": "397e947cbc6b2c9ba8be6253266863062bb6bcfecaf32e5728bc1fd1107df716"
+}

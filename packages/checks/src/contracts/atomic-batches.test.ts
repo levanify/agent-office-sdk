@@ -103,7 +103,7 @@ it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LO
   expect(verify(sheet, trialsOfSheets(), rename)).toBe(77)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(deck, trialsOfDecks(), rename)).toBe(60)
+  expect(verify(deck, trialsOfDecks(), rename)).toBe(61)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(doc, trialsOfDocuments(), rename)).toBe(58)

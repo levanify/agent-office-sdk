@@ -182,7 +182,7 @@ export const deckActions = {
   copySlide: ['duplicateSlide'],
   deleteSlide: ['deleteSlides'],
   hideSlide: ['setSlide'],
-  section: ['setSlide'],
+  section: ['setSlide', 'setSection'],
   comment: ['fetch.comments', 'addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment'],
   webLink: ['setHyperlink'],
   fileLink: ['linkTo'],
