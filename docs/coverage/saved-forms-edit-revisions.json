@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "968e38a8833edbe502a8c887c18fe9730ea5ad68a14bd6c135d11da1b8cd28bc",
+    "current": "aa274dbdf1507356b1c17679026c3960a333d517cdfd157965f9984363ae456c"
+  },
+  {
+    "id": "CMD-DOCUMENT-INSERT-CONTENTS",
+    "field": "inputs",
+    "prior": "03bf7254bab136c8bb552c78c0e164ef94bb2143bbec717badf10aed329d4301",
+    "current": "323a449fd9706436b7c2e4bc06db9d6e3ff972f31b5669f9daa407723fe96516"
+  }
+]

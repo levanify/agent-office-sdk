@@ -71,13 +71,16 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
   ['CMD-DOCUMENT-ENDNOTE', '2a29743208bd0ea353c3f61056a2114c848bf6d111018c9dd7b6c77e0cf69eba'],
   ['CMD-DOCUMENT-EQUATION', '5a6c07bdcdb816661f04303346b7b0ed86e723cf71eccab13d9642b9da974ddd'],
+  ['CMD-DOCUMENT-SET-SUBJECT-INDEX', '82e417b3034456540c5b761679fc2cfa515a0e771bec9145d9b35d99eeccf717'],
   ['CMD-PDF-BATES', 'c9bcb672b691cba0517a4168ec163fee09979e247737ad00d431381c1ea26a16'],
   ['CMD-PDF-DELETE-PAGES', 'e4ab63dbeb17fa007cd2a49b6d23862a946cdfca946c4693c98d75bf02de3d9b'],
   ['CMD-PDF-EDIT-TEXT', '6ff7546d7a96f713d9ba2046d78deea725c5d3e1a45627a63d5cb4455099cd88'],
+  ['CMD-PDF-FILL', '88f135f89362d27af6da6f68fe9b4a0a9d965bdba6d8e2a742878740e811786e'],
   ['CMD-PDF-HIGHLIGHT', '8c03c3d669a31dcb8b57fbf21a29aa02a54ddc4084874acd65c978cc086085a7'],
   ['CMD-PDF-IMAGE-CROP', 'edd871cf8ad90b6125d371a048967e31d1a7d60bd2c90028c3c785b3a353e7c1'],
   ['CMD-PDF-IMAGE-ORDER', '387c304da7723adaf76d07d97961a1dbc3820bbea9ce4d10f957df5d49fc63d4'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
+  ['CMD-PDF-INK', '1653c299b83c006ff70588f5076a54cb68ed057a20116910a7934a8b1be99768'],
   ['CMD-PDF-INSERT-IMAGE', '9047de7fa49cfde8fb0838a36888203fe463091005897e621409176f7a4f793b'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-PDF-MOVE-PAGES', 'da37e216272f0c251f8fd33a819da2cfb85f57fc929876481c17eb1e239a5661'],
@@ -91,6 +94,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-PDF-SET-TEXT-BOUNDS', '4a1f38136772e20db9e70091cbff265c4b3c6a3d880d853dbf4d8894377e5e77'],
   ['CMD-PDF-SET-TEXT-BOX', '655cb891d33c691dfea030f850e195ff5e81d536bb640383a5458bdc30c7bc06'],
   ['CMD-PDF-SET-TEXT-STYLE', '9d5c84bae92f55558ec0c7dcafbb7f82a246e6bd209ae2d52e4712ff0387f67e'],
+  ['CMD-PDF-STAMP', '1bab6be73fd0b783d850050e2d82d1ea0ec74842d7902e0ade944148a6b16336'],
   ['CMD-PDF-STRIKE', '502bf034dea73661ebe6f636781b36dc508f15b8f90af6823b7b7c6f6e1116e2'],
   ['CMD-PDF-UNDERLINE', '626fd3a34b2ee1629dd550431c9e8b580c23463cf4b2b32f44c5e32921ac5087'],
   ['CMD-PDF-WATERMARK', 'b2c73b4b9b9dd143d018616f4aa5f8bc81e8147fdf7b998769100ce365788956'],
@@ -211,6 +215,7 @@ export async function scopeAt(repository: string) {
         .parse(JSON.parse(await original(repository, 'annotation-controls-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -238,6 +243,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'annotation-controls-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -261,6 +267,7 @@ export async function scopeAt(repository: string) {
         .parse(JSON.parse(await original(repository, 'annotation-controls-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'rooms-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'binary-book-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'saved-forms-wording-revisions.json'))),
     ],
   )
   const errors = drift(
