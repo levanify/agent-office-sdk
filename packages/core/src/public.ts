@@ -67,6 +67,7 @@ export * from './messages/live.ts'
 export * from './maths/round.ts'
 export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
+export type { EdgeReply } from './define/board-media.ts'
 export {
   cell,
   type CellFind,

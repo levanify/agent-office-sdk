@@ -55,3 +55,4 @@ export const edge = giving({
   .describe(
     'Connector ports. Read the connector ID directly for the current world route and label center, or the reason no path exists.',
   )
+export type EdgeReply = Readonly<NonNullable<z.infer<typeof edge>>>
