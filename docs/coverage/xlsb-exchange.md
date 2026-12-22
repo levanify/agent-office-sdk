@@ -293,3 +293,46 @@ One INTERCEPT differs by 4.440892098500626e-16. These results occurred
 on both conversion routes. Keep all sixteen differences open for
 independent verification. The existing numerical thresholds, reference
 files and native holds are unchanged.
+
+## SH-74, SH-75 and SH-78 · scalar area intersection
+
+Ordinary binary cell formulas can supply an entire area as a single
+value. In FormulaEvalTestData.xls, 176 cached expressions begin with
+a value-class area. Among them, 41 align with a vertical range, 59
+with a horizontal range, one denotes a single cell and 75 do not
+intersect uniquely. The saved answers include 67 #VALUE! results
+from the last group. Other expressions can consume the error.
+
+Use the workbook's ordinary scalar calculation mode for these
+operands even if newly typing the same expression would spill.
+Choose the value in the formula's row for a column or in its column
+for a row. Read a single cell regardless of alignment. A scalar
+numeric function receiving a nonintersecting or two-dimensional area
+returns #VALUE!. Preserve the initial cache, update through edits
+and undo, and repeat after XLSX and binary reopening.
+
+If a would-be spill has a reference-class or array-class area,
+keep the existing disclosed cache fallback. Never enable an array
+formula or unknown token by discarding its operand class. Retain
+ordinary aggregations and paired array calculations.
+
+### Scalar area comparison
+
+At a396b3413, edits and recalculation left four stale results across
+XLS and XLSB. The reference and array controls stayed cached. At
+1381b4ac8 all 49 tests across 14 suites passed, including these
+controls, an XLSX conversion and a second binary copy. Engine and
+server type checks, lint, formatting and proof history passed. The
+three rows cover 54 distinct source and test files.
+
+The 24 retained hashes are unchanged. The 23 readable workbooks still
+matched all 2,234 initial values on import and both eligible export
+routes. On forced calculation, 1,844 of 1,862 live answers matched.
+Of 180 newly live answers, 178 match. XLS now has 1,582 live and
+184 cache-only answers. XLSB retains 280 live and 3 cache-only
+formulas. This is separate from native qualification.
+
+The 16 prior differences remain. One additional TAN differs by
+1.2363443602225743e-12 and one DOLLAR call reads a pound-denominated
+text input but returns #VALUE! instead of a formatted amount. Keep
+the original results and investigate regional input handling.
