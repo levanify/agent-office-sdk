@@ -1,8 +1,8 @@
 import { placeFrom, refuse, type Refusal } from '@office/core'
 import { FormulaAnswers } from '../calculator/formula-answers.ts'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
-import { Rules } from '../layout/rules.ts'
-import { TableLooks } from '../layout/table-looks.ts'
+import { displayRules } from '../layout/rules.ts'
+import { TableLooks } from '../calculator/table-looks.ts'
 import { readSpot, splitSheet } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { StoredFormula } from '../model/cell.ts'
@@ -88,7 +88,7 @@ function appearance(book: WorkbookReader, sheet: SheetReader, row: number, colum
     mark = markOf(book, id)
   const colour = (value: Colour | undefined) => plainColour(value, book.theme)
   const tables = new TableLooks(book, sheet),
-    rules = new Rules(book, sheet, { colour }, new FormulaAnswers(book).ask)
+    rules = displayRules(book, sheet, { colour }, new FormulaAnswers(book).ask)
   const cell = sheet.cell(r, c),
     base = tables.dress(row, column, book.style(cell?.style ?? inheritedStyle(sheet, r, c)))
   const { matched, result } = rules.inspect(row, column, cell, base)
