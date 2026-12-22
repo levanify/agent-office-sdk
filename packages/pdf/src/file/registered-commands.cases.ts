@@ -10,6 +10,7 @@ export function initialCommands() {
       'deletePages',
       'editText',
       'fill',
+      'formField',
       'highlight',
       'imageCrop',
       'imageOrder',
