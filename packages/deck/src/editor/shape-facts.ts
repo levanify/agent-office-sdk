@@ -3,10 +3,11 @@ import { at, child, elementsOf } from '@office/ooxml'
 import { paletteOf, type Palette } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { findPlace } from '../model/address.ts'
-import { chainOf, layoutsOf, surroundings } from '../model/inherit.ts'
+import { chainOf, layoutsOf, lookOf, surroundings } from '../model/inherit.ts'
 import { pictureTreatments, type PictureTreatments } from '../model/picture-effects.ts'
 import { cropOf, type Crop } from '../model/picture.ts'
-import { readFill } from '../model/read-fill.ts'
+import { editableGradient } from '../model/shape-gradient.ts'
+import { readFill, type GradientStop } from '../model/read-fill.ts'
 import { effectsOf, fillOf, lineOf } from '../model/read-look.ts'
 import { aboutShape, shapeElements, treeRoot } from '../model/shape-tree.ts'
 import { placeholderOf, textBodyOf } from '../model/shapes.ts'
@@ -20,6 +21,7 @@ import { bodyText } from '../model/text-body.ts'
 export type Dash = 'solid' | 'dotted' | 'dashed' | 'dashDot' | 'longDash'
 export type ArrowEnd = 'none' | 'arrow' | 'open' | 'circle' | 'diamond' | 'stealth'
 export interface ShapeFacts {
+  readonly gradient: { readonly angle: number; readonly stops: readonly GradientStop[] } | undefined
   readonly fill: string | undefined
   readonly line:
     | {
@@ -86,6 +88,10 @@ export function shapeFacts(deck: DeckReader, entry: SlideEntry, id: string): Sha
     settings = child(table, 'a:tblPr'),
     style = table === undefined ? undefined : usedStyle(table)
   return {
+    gradient:
+      fill.kind === 'gradient' && editableGradient(lookOf(shape.shown)) !== undefined
+        ? { angle: fill.angle, stops: fill.stops }
+        : undefined,
     fill: fill.kind === 'solid' ? colour(fill.ink.colour) : fill.kind === 'none' ? undefined : 'other',
     line:
       line === undefined
