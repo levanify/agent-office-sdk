@@ -136,6 +136,18 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   if ('redirect' in step && step.redirect !== null) return repair(file, updates, picked, step.redirect)
   return undefined
 }
+function pageFields(fields: Dictionary) {
+  if (!fields.has('/AOBox')) return fields
+  const ordered = new Map(fields)
+  for (const name of ['/AOBox', '/AOWrap', '/Resources', '/Contents']) {
+    const value = ordered.get(name)
+    if (value !== undefined) {
+      ordered.delete(name)
+      ordered.set(name, value)
+    }
+  }
+  return ordered
+}
 function altered(file: ObjectFile, pages: readonly Sheet[], bodies: readonly ObjectBody[], step: PageChange) {
   const updates = new Map<string, Dictionary>()
   const error = plan(file, pages, step, updates)
@@ -154,7 +166,7 @@ function altered(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Obj
   for (const [id, fields] of updates) {
     const n = number(id)
     if (entries.has(n)) continue
-    const content = literal({ kind: 'dictionary', fields })
+    const content = literal({ kind: 'dictionary', fields: pageFields(fields) })
     if (content === undefined) return unsupported()
     const body = id.slice(0, -1) + 'obj\n' + content + '\nendobj'
     remaining -= body.length

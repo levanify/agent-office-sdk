@@ -25,7 +25,7 @@ function slot(page: Sheet, { fields, stream }: PdfObject): Slot | undefined {
     parent === undefined ||
     stream !== undefined ||
     page.groups.size > 0 ||
-    (page.angle !== 0 && !fields.has('/AOImages')) ||
+    (page.angle !== 0 && !fields.has('/AOImages') && !fields.has('/AOBox')) ||
     page.unit !== 1
   )
     return undefined
