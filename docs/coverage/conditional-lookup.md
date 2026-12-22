@@ -25,3 +25,13 @@ Use the retained calculation comparisons with their existing tolerances.
 A passing extension of an existing case carries no new first-failure receipt.
 Separate independent native replay, performance and integrated release review
 remain required.
+
+Focused verification at 003e9148 passed seven engine and SDK cases
+(73 assertions), the isolated Chromium, HTTP and MCP case (21 assertions)
+and 18 retained N05 comparisons for IF, DATE, TEXT, INDEX, MATCH, VLOOKUP
+and XLOOKUP. The latter include both Excel and LibreOffice results. They
+do not represent an Office application run on this new fixture. Strict
+engine and server types, lint, formatting and both proof histories passed.
+The 1904 setting belongs under calculation. When the circular branch is
+active, the origin becomes out of date and the dependent strings are missing.
+These fixture clarifications did not require a product correction.
