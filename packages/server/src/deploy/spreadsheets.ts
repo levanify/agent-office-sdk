@@ -14,6 +14,7 @@ import {
   halvesOf,
   leaveAsCsv,
   leaveAsOds,
+  leaveAsXls,
   leaveAsOffice,
   linksIn,
   marks,
@@ -49,6 +50,15 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     endings: officeEndings,
     readOffice: arrive,
     writeOds: leaveAsOds,
+    writeXls: (book, copy, place) => {
+      if (place === undefined) return leaveAsXls(book, copy)
+      const on = sheetAt(book, place)
+      if (isRefusal(on)) return refuse('invalid', 'Choose a worksheet name for an XLS copy or leave out place')
+      const sheet = book.sheet(on)
+      return sheet === undefined
+        ? refuse('invalid', 'The selected worksheet is missing')
+        : leaveAsXls(book, copy, sheet.name)
+    },
     writeOffice: (book, { copy, format, place, cut, title }) => {
       if (format === 'office')
         return place === undefined

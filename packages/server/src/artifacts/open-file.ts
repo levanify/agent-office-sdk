@@ -73,7 +73,7 @@ export interface OpenFile {
   readonly exportSelection?: (selection: OfficeSelection) => Promise<Written | Refusal>
   readonly writeOffice: (how: {
     readonly copy: Copy
-    readonly format: 'office' | 'csv' | 'tsv' | 'ods'
+    readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls'
     readonly place: string | undefined
     readonly cut?: PictureCutter
     readonly title: string
@@ -165,6 +165,9 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')
   )
     throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
+  const xls = type.endings?.includes('xls') === true
+  if ((xls || type.writeXls !== undefined) && (!xls || name !== 'spreadsheet' || typeof type.writeXls !== 'function'))
+    throw new TypeError('An XLS provider needs the spreadsheet engine, the xls ending and writeXls')
   const ods = type.endings?.includes('ods') === true
   if ((ods || type.writeOds !== undefined) && (!ods || name !== 'spreadsheet' || typeof type.writeOds !== 'function'))
     throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
@@ -214,6 +217,11 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         ? {}
         : { exportSelection: (selection: OfficeSelection) => exportSelection(file.reader, selection) }),
       writeOffice: ({ format, ...how }) => {
+        if (format === 'xls')
+          return (
+            type.writeXls?.(file.reader, how.copy, how.place) ??
+            refuse('invalid', 'Only a workbook can be downloaded as XLS')
+          )
         if (format !== 'ods') return type.writeOffice?.(file.reader, { ...how, format }) ?? noOffice()
         if (how.place !== undefined) return refuse('invalid', 'ODS holds the whole workbook. Leave out place')
         return type.writeOds?.(file.reader, how.copy) ?? refuse('invalid', 'Only a workbook can be downloaded as ODS')

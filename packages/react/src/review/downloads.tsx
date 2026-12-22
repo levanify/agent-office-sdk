@@ -196,6 +196,23 @@ export function Downloads({
               get({ format: 'ods' })
             },
           },
+          {
+            says: 'Excel 97–2003 workbook (XLS)',
+            onPress: () => {
+              get({ format: 'xls' })
+            },
+          },
+          {
+            says: 'This sheet as XLS',
+            onPress: () => {
+              const current = place === undefined ? undefined : sheetOf(place)
+              if (current === undefined) {
+                say('Select a cell on the sheet to download.')
+                return
+              }
+              get({ format: 'xls', place: current })
+            },
+          },
         ]
       : []),
     ...(full && uploaded
