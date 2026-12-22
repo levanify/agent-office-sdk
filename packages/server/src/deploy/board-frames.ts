@@ -1,6 +1,7 @@
 import {
   basicFrameEngine,
   frameEngine,
+  frameEngineFor,
   frameInWorld,
   scene,
   spatialIndex,
@@ -15,13 +16,24 @@ import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 type WorldFrame = NonNullable<ReturnType<typeof frameInWorld>>
-function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint }: WorldFrame) {
+function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint, style }: WorldFrame) {
   return {
     id,
     place: placeFrom(id),
     kind: 'frame',
     text: label,
-    frame: { x, y, width, height, parent, clip, locked, local, paint: paint === null ? null : { ...paint } },
+    frame: {
+      x,
+      y,
+      width,
+      height,
+      parent,
+      clip,
+      locked,
+      local,
+      paint: paint === null ? null : { ...paint },
+      ...(style === undefined ? {} : { style: { ...style } }),
+    },
   }
 }
 function objects(board: BoardReader, place?: string) {
@@ -136,9 +148,12 @@ function address(board: BoardReader, key: string) {
 function root(place: Place) {
   return place.split('/')[0] ?? ''
 }
-export function boardFrames({ layout = false }: { readonly layout?: boolean } = {}): Served<'board'> {
+export function boardFrames({
+  layout = false,
+  allow,
+}: { readonly layout?: boolean; readonly allow?: (name: string) => boolean } = {}): Served<'board'> {
   if (typeof layout !== 'boolean') throw new TypeError('Board layout must be a boolean')
-  const core = layout ? frameEngine : basicFrameEngine
+  const core = !layout ? basicFrameEngine : allow === undefined ? frameEngine : frameEngineFor(allow)
   return serve({
     name: 'board',
     core,
