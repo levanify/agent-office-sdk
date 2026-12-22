@@ -44,6 +44,7 @@ it('W08 keeps folds private when a viewer follows a duplicate heading through a 
     expect(await rows(two)).toEqual(all)
     expect(numberIn(await team.boss.read(id))).toBe(start)
     expect(await one.getByRole('button', { name: 'Move this part down' }).count()).toBe(0)
+    await two.locator('.ao-outline .ao-jump').first().hover()
     await two.getByRole('button', { name: 'Move this part down' }).first().click()
     await until(() => rows(two), ['Sales', 'South', 'Sales', 'North', 'Details'])
     await until(() => rows(one), ['Sales', 'South', 'Sales'])
