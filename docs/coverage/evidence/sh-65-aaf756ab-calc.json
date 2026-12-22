@@ -1,0 +1,128 @@
+{
+  "ids": [
+    "SH-65",
+    "CMD-SPREADSHEET-SET-NOTE"
+  ],
+  "build": "aaf756ab26ecdd9b2bf864b6ff497c4d3f1ead0d",
+  "client": "LibreOffice Calc 25.2.4.3",
+  "fixture": "Returns workbook with B8 and C8 notes, D8 discussion and E8 note removed",
+  "originalBuild": "a5a69ea5c18484d95c52902a7fdc4d2b8a307680",
+  "scope": "The repaired SDK reproduced the input bytes. The same converter output was independently inspected and reopened. This is not a native Excel result.",
+  "input": {
+    "sha256": "bdb6238efed5979ce02320bcd345723364261ad7a6b27cb00ed72b98c89b52dd",
+    "notes": {
+      "B8": "Awaiting filing",
+      "C8": "Tax included"
+    },
+    "discussion": {
+      "D8": "Please confirm"
+    },
+    "anchors": [
+      "B8",
+      "C8",
+      "D8"
+    ],
+    "values": {
+      "C8": 42.0,
+      "D8": 8.0,
+      "E8": 5.0
+    }
+  },
+  "output": {
+    "sha256": "700c481466c21231e810994ab37577c52fee10e0fc3af47265a35f1a46a8a827",
+    "notes": {
+      "B8": "Awaiting filing",
+      "C8": "Tax included"
+    },
+    "discussion": {},
+    "anchors": [
+      "B8",
+      "C8",
+      "D8"
+    ],
+    "values": {
+      "C8": 42.0,
+      "D8": 8.0,
+      "E8": 5.0
+    }
+  },
+  "part": {
+    "name": "xl/comments1.xml",
+    "sha256": "3b04f28f806b04882542a59ad5354afda19ae2462cffc62043b640ef7dc740ca",
+    "test": {
+      "path": "packages/checks/src/contracts/orphaned-note.test.ts",
+      "digest": "31c62e803daf942eff44e54971ef8439d750309ae4cc23c57e26aabb99e4475b"
+    }
+  },
+  "direct": {
+    "cells": [
+      [
+        "B7",
+        null,
+        null
+      ],
+      [
+        "C7",
+        null,
+        null
+      ],
+      [
+        "B8",
+        null,
+        "Awaiting filing"
+      ],
+      [
+        "C8",
+        42,
+        "Tax included"
+      ],
+      [
+        "D8",
+        8,
+        null
+      ],
+      [
+        "E8",
+        5,
+        null
+      ]
+    ],
+    "discussion": "in_the_way"
+  },
+  "converted": {
+    "cells": [
+      [
+        "B7",
+        null,
+        null
+      ],
+      [
+        "C7",
+        null,
+        null
+      ],
+      [
+        "B8",
+        null,
+        "Awaiting filing"
+      ],
+      [
+        "C8",
+        42,
+        "Tax included"
+      ],
+      [
+        "D8",
+        8,
+        null
+      ],
+      [
+        "E8",
+        5,
+        null
+      ]
+    ],
+    "discussion": "available"
+  },
+  "loss": "Calc discarded the D8 discussion and left its fallback. The SDK cannot recover a replyable thread from the surviving output."
+}
