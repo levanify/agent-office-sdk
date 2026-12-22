@@ -1,0 +1,11 @@
+{
+  "id": "SL-37",
+  "kind": "red",
+  "build": "a418ed2ed242e43908b9dbd33dd0fe7591595b26",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl37-trigger-red.xml ./packages/checks/src/beside-chat/slide-navigation.test.ts",
+  "fixture": "D06 D07 returns from a hidden slide, pauses actions on blackout and resumes a hover sequence [cap:SL-37]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/slide-navigation.test.ts",
+  "title": "D06 D07 returns from a hidden slide, pauses actions on blackout and resumes a hover sequence [cap:SL-37]"
+}
