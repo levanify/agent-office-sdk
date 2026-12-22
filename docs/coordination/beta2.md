@@ -16,3 +16,7 @@ All eight assignments started at verified local main `b0078251c9b112b32cfa6cfd46
 The coordinator also checked T02, T08, T11, T12 and N20, tightened original evidence bindings and [validated optional provider settings](../coverage/provider-configuration.md). The exact case and evidence register lives in [claims](../coverage/claims.json). The private round manifest records branch revisions, execution logs and per-ID audit reports. Recompute the current catalogue on a verified main revision. A focused success cannot clear an outstanding release hold.
 
 N15 still needs Safari automation. Keep the owner and Office comparison queues, protected answers and the full 406-feature customer gate. The 196 deferred rows remain out of scope for implementation and remain visible in that gate. Do not create a beta tag while qualification is incomplete.
+
+## Integration feedback
+
+The first combined development run at 29109f8e passed rules, types, lint, formatting and known gaps. The runner stopped after 3,893 passes and two failures. There was no complete test report to qualify expanded rows. The [chat startup download](../coverage/chat-beta.md) and [document replacement filter](../coverage/edit-targets.md) both reproduced in separate production and SDK checks. The original assertions and limits remain in place. The repairs passed eight focused chat checks and 74 document and target checks. Repeat the entire development run on the new clean revision before any promotion.
