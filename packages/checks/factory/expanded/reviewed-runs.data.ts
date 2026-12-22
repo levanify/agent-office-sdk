@@ -13,6 +13,17 @@ interface ReviewedRun {
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
+    id: 'SH-01',
+    file: 'packages/checks/src/engines/copied-pivots.test.ts',
+    prior: 'e696eae29e4aae40fa1ac367c9c483d10c4f02cd5abb6d3ebbdea433576e224c',
+    current: '4d6d242951cf56e78fd703bbdc946baec16698089227599aa8fd7928b204b60d',
+    first: '06b74bdf40739d9f46aa2b0f3bafeb164d176413',
+    reports: [
+      '1ddc0a286c0c10f0885c21c2185b7ec9a9146dc37050978e1aa18a61820fe610',
+      '0fe691903b6bc42d945dc16a742e49e174077ea9751cc5b12c61f21cdddf5888',
+    ],
+  },
+  {
     id: 'SH-67',
     file: 'packages/checks/src/beside-chat/private-recovery.test.ts',
     prior: '01619aa79753c41930cc3b86039f76dfd26151160a6350fb8f878f87f08c9dd7',
