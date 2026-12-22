@@ -1,6 +1,6 @@
 import { isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
-import { bookmarkOn, wholeOfParagraph } from './bookmarks.ts'
+import { bookmarkOn, reservedMarks, wholeOfParagraph } from './bookmarks.ts'
 import { inField, leadsTo, marksAround } from './contents-lines.ts'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
@@ -107,11 +107,12 @@ export function contentsParagraphs(
     ],
     style = (level: number): string => making.standard(`TOC${Math.min(6, level)}`)
   if (entries.length === 0) return inField(opening, [withId(emptyLine(style(1), choice.caption), first)], [mark('end')])
+  const taken = reservedMarks(doc)
   return inField(
     opening,
     entries.map((entry, i) => {
       const p = doc.find(entry.block),
-        name = p === undefined ? '' : bookmarkOn(making, entry.block, wholeOfParagraph(p), '_Toc'),
+        name = p === undefined ? '' : bookmarkOn(making, entry.block, wholeOfParagraph(p), '_Toc', taken),
         start = 14 * (entry.level - 1)
       const tabs = element('w:tabs', {}, [
         ...(entry.label === ''
