@@ -33,7 +33,7 @@ it('A09 rejects malformed plan snapshots and dangling task dates [cap:RT-25] [ca
         { author: 'u_1', ids: { next: () => String(++key) }, now, linked: () => undefined, upload: () => undefined },
         { now, fresh: 'no' },
       ),
-    ).toHaveProperty('refused', 'invalid')
+    ).toMatchObject({ index: 0, refusal: { refused: 'invalid' } })
   }
   for (const change of [
     { start: 'f_2' },

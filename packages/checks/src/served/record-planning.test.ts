@@ -63,7 +63,7 @@ function project() {
   } as const
   return { file, update, read, fields, provider }
 }
-it('A01 saves task links separately and previews successor conflicts [cap:RT-25] [cap:CMD-RECORDS-SET-DEPENDENCIES]', () => {
+it('A01 saves task links, previews successors and identifies a rejected cyclic edit [cap:RT-25] [cap:CMD-RECORDS-SET-DEPENDENCIES]', () => {
   const { file, update, read, fields, provider } = project()
   const links = [
     { kind: 'finishToStart', from: 'r_2', to: 'r_3', lag: 1 },
@@ -87,17 +87,17 @@ it('A01 saves task links separately and previews successor conflicts [cap:RT-25]
       ...fields,
       links: [...links, { kind: 'finishToStart', from: 'r_4', to: 'r_2', lag: 0 }],
     }),
-  ).toHaveProperty('refused', 'invalid')
+  ).toMatchObject({ index: 0, refusal: { refused: 'invalid' } })
   expect(file.save()).toEqual(copy.save())
 })
-it('A01 freezes original task dates and compares drift after independent reopen [cap:RT-26] [cap:CMD-RECORDS-FREEZE-BASELINE]', () => {
+it('A01 reopens task drift and identifies the rejected attempt to replace original dates [cap:RT-26] [cap:CMD-RECORDS-FREEZE-BASELINE]', () => {
   const { file, update, read, fields, provider } = project()
   const capture = { edit: 'freezeBaseline', ...fields }
   expect(update(capture)).toHaveProperty('edits')
   expect(update({ edit: 'setField', table: 't_1', record: 'r_2', field: 'f_2', display: '2024-03-04' })).toHaveProperty(
     'edits',
   )
-  expect(update(capture)).toHaveProperty('refused', 'invalid')
+  expect(update(capture)).toMatchObject({ index: 0, refusal: { refused: 'invalid' } })
   expect(provider.open(file.save()).read(read)).toMatchObject({
     recordSchedule: {
       baseline: 'b_5',
