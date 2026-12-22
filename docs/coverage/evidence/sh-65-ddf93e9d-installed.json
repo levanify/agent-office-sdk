@@ -1,0 +1,277 @@
+{
+  "build": "ddf93e9d814e4180a3fc5aa330248d0a9b4cfac6",
+  "ids": [
+    "SH-65",
+    "CMD-SPREADSHEET-SET-NOTE"
+  ],
+  "client": "Bun 1.5.0",
+  "consumer": "sh-65-3c99c99f-installed.json",
+  "archives": [
+    {
+      "name": "office-core-0.1.0.tgz",
+      "sha256": "f908c23ff5f64d04b1feed9ae5557d0a4879d439ee881af2d47effd20cbaf321"
+    },
+    {
+      "name": "office-draw-0.1.0.tgz",
+      "sha256": "9eb86f8378f79b5ac3a28e66b0aec24dc220aa8e7b5a6579c07f3aeb71a4f9ee"
+    },
+    {
+      "name": "office-ooxml-0.1.0.tgz",
+      "sha256": "2143010c6eabd70dff115b5e1036dfa49372a30842e98c7c4a6702c9eb4e14c8"
+    },
+    {
+      "name": "office-sheet-0.1.0.tgz",
+      "sha256": "04b683f83aa7ad4fd079ca9a365f8582f805bc7fccb7e9d07c877998edb73c6e"
+    }
+  ],
+  "expected": {
+    "results": {
+      "inspection": "Free delivery",
+      "reimported": "Free delivery",
+      "full": {
+        "cells": [
+          [
+            "B7",
+            null,
+            null
+          ],
+          [
+            "C7",
+            null,
+            null
+          ],
+          [
+            "B8",
+            null,
+            "Awaiting filing"
+          ],
+          [
+            "C8",
+            42,
+            "Tax included"
+          ],
+          [
+            "D8",
+            8,
+            null
+          ],
+          [
+            "E8",
+            5,
+            null
+          ]
+        ],
+        "discussion": "in_the_way"
+      },
+      "clean": {
+        "cells": [
+          [
+            "B7",
+            null,
+            null
+          ],
+          [
+            "C7",
+            null,
+            null
+          ],
+          [
+            "B8",
+            null,
+            null
+          ],
+          [
+            "C8",
+            42,
+            null
+          ],
+          [
+            "D8",
+            8,
+            null
+          ],
+          [
+            "E8",
+            5,
+            null
+          ]
+        ],
+        "discussion": "available"
+      },
+      "large": {
+        "count": 1481,
+        "pages": [
+          500,
+          500,
+          481
+        ],
+        "over": "invalid"
+      }
+    },
+    "fromCalc": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          "Awaiting filing"
+        ],
+        [
+          "C8",
+          42,
+          "Tax included"
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "available"
+    }
+  },
+  "actual": {
+    "results": {
+      "inspection": "Free delivery",
+      "reimported": "Free delivery",
+      "full": {
+        "cells": [
+          [
+            "B7",
+            null,
+            null
+          ],
+          [
+            "C7",
+            null,
+            null
+          ],
+          [
+            "B8",
+            null,
+            "Awaiting filing"
+          ],
+          [
+            "C8",
+            42,
+            "Tax included"
+          ],
+          [
+            "D8",
+            8,
+            null
+          ],
+          [
+            "E8",
+            5,
+            null
+          ]
+        ],
+        "discussion": "in_the_way"
+      },
+      "clean": {
+        "cells": [
+          [
+            "B7",
+            null,
+            null
+          ],
+          [
+            "C7",
+            null,
+            null
+          ],
+          [
+            "B8",
+            null,
+            null
+          ],
+          [
+            "C8",
+            42,
+            null
+          ],
+          [
+            "D8",
+            8,
+            null
+          ],
+          [
+            "E8",
+            5,
+            null
+          ]
+        ],
+        "discussion": "available"
+      },
+      "large": {
+        "count": 1481,
+        "pages": [
+          500,
+          500,
+          481
+        ],
+        "over": "invalid"
+      }
+    },
+    "fromCalc": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          "Awaiting filing"
+        ],
+        [
+          "C8",
+          42,
+          "Tax included"
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "available"
+    }
+  },
+  "calcInputSha256": "700c481466c21231e810994ab37577c52fee10e0fc3af47265a35f1a46a8a827",
+  "partialDiscussion": {
+    "file": "packages/checks/src/contracts/partial-discussion.test.ts",
+    "digest": "035e094f6271429502b9fdfa69eafce662bd471e7a967b8213f7f97a974e31e6",
+    "command": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=installed.xml ./partial-discussion.test.ts",
+    "tests": 1,
+    "assertions": 5,
+    "failures": 0,
+    "skipped": 0
+  }
+}
