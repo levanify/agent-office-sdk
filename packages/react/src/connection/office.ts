@@ -1,5 +1,6 @@
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
+import type { OpenStore } from './recovery-policy.ts'
 import { Store } from './store.ts'
 
 export type Screen =
@@ -24,6 +25,7 @@ export interface Selection {
   readonly revision: number
 }
 export interface OfficeSettings {
+  readonly openStore?: OpenStore | undefined
   readonly server: string
   readonly token?: string | undefined
   readonly signIn?: (() => Promise<string>) | undefined

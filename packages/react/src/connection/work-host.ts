@@ -50,7 +50,7 @@ export interface FileParts<Reader, Writer extends Reader, K extends ArtifactKind
   readonly wire: Wire
   readonly id: string
   readonly kind: K
-  readonly recovery?: Recovery
+  readonly recovery?: Recovery | undefined
   readonly snapshot: Snapshot
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
