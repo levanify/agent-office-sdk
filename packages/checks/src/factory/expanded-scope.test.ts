@@ -62,11 +62,16 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-EDIT-TEXT': 'pdf.edit.editText',
+    'CMD-PDF-IMAGE-CROP': 'pdf.edit.imageCrop',
+    'CMD-PDF-IMAGE-ORDER': 'pdf.edit.imageOrder',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
+    'CMD-PDF-INSERT-IMAGE': 'pdf.edit.insertImage',
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
+    'CMD-PDF-PAGE-BOXES': 'pdf.edit.pageBoxes',
     'CMD-PDF-REPLACE-TEXT': 'pdf.edit.replaceText',
     'CMD-PDF-ROTATE-PAGES': 'pdf.edit.rotatePages',
+    'CMD-PDF-SET-IMAGE-BOUNDS': 'pdf.edit.setImageBounds',
     'CMD-PDF-SET-LAYER': 'pdf.edit.setLayer',
     'CMD-PDF-SET-PDF-LINK': 'pdf.edit.setPdfLink',
     'CMD-PDF-SET-TEXT-BOUNDS': 'pdf.edit.setTextBounds',
@@ -76,10 +81,11 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-RECORDS-SET-DEPENDENCIES': 'records.edit.setDependencies',
     'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
+    'CMD-SPREADSHEET-RECORD-OPERATIONS': 'spreadsheet.edit.recordOperations',
     'CMD-SPREADSHEET-SET-CELL-WATCH': 'spreadsheet.edit.setCellWatch',
   })
-  expect(installed).toHaveLength(275)
-  expect(additional).toHaveLength(32)
+  expect(installed).toHaveLength(281)
+  expect(additional).toHaveLength(38)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
