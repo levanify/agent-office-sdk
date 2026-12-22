@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'governed-grid-edit-revisions.json': '950194a177d5ff59b512258d4a898db906b1c1feb37ef69ebb49c55dab0ea0ad',
+    'governed-grid-action-revisions.json': '321d98512766c97b8601069be3d8fb248951029e10030729ebf15a16093d662b',
     'navigation-wording-revisions.json': '0e2b5b53bd6867a0f72a1e9bd7a14c72e35c69edf06c57e72badfc4cd6109c8b',
     'navigation-edit-revisions.json': '7e60bd44409037ea0a541d48796012ccf714dc8eb1b378ec2236d1dc103d34ff',
     'navigation-action-revisions.json': '7e542721c9c0d3c7beb1dd947e182ef4a96640a99e7630c67f32edbac808f051',
@@ -84,7 +86,9 @@ export const specification = z
     if (entry.id === 'ROUTE-ALL') return entry.route === 'fetch'
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
-export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([])
+export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
+  ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
+])
 
 async function additions(repository: string, initial: readonly z.infer<typeof specification>[]) {
   const directory = join(repository, 'docs/coverage')
@@ -156,6 +160,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -163,6 +168,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),

@@ -1532,6 +1532,7 @@
     {"id": "CMD-SPREADSHEET-MOVE-SHEET", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-PROTECT-WORKBOOK", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-PROTECT-SHEET", "primary": "sheets", "contributors": ["main", "platform"]},
+    {"id": "CMD-SPREADSHEET-RANGE-POLICY", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-RENAME-SHEET", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-SET-PAGE-SETUP", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-SET-SHEET-VIEW", "primary": "sheets", "contributors": ["main", "platform"]},
