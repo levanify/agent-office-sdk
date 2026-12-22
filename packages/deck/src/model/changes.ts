@@ -154,8 +154,15 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       return [{ ...change, xml: keptXml(readSlidePiece(tree, change.piece)) }]
     }
     case 'setSections': {
-      const named = new Map(change.slides.map((s) => [s.slide, s.section])),
-        before = deck.slides.filter((s) => named.has(s.id)).map((s) => ({ slide: s.id, section: s.section }))
+      const named = new Map(change.slides.map((s) => [s.slide, s.section]))
+      if (deck.sections.length === 0 && change.sections.length > 0 && named.size > 0) {
+        let current = change.sections[0]?.id
+        for (const entry of deck.slides) {
+          if (named.has(entry.id)) current = named.get(entry.id)
+          else named.set(entry.id, current)
+        }
+      }
+      const before = deck.slides.filter((s) => named.has(s.id)).map((s) => ({ slide: s.id, section: s.section }))
       deck.putSlides(deck.slides.map((s) => (named.has(s.id) ? { ...s, section: named.get(s.id) } : s)))
       return [{ kind: 'setSections', sections: deck.putSections(change.sections), slides: before }]
     }
