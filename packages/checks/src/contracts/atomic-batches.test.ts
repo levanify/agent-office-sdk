@@ -99,18 +99,18 @@ function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(sheet, trialsOfSheets(), rename)).toBeGreaterThanOrEqual(76)
+  expect(verify(sheet, trialsOfSheets(), rename)).toBe(76)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(deck, trialsOfDecks(), rename)).toBeGreaterThanOrEqual(55)
+  expect(verify(deck, trialsOfDecks(), rename)).toBe(55)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(doc, trialsOfDocuments(), rename)).toBeGreaterThanOrEqual(58)
+  expect(verify(doc, trialsOfDocuments(), rename)).toBe(58)
 }, 120000)
 it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(board, examples(board), frame)).toBeGreaterThanOrEqual(33)
-  expect(verify(frameEngine, examples(frameEngine), frame)).toBeGreaterThanOrEqual(5)
+  expect(verify(board, examples(board), frame)).toBe(33)
+  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(5)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(records, examples(records), table)).toBeGreaterThanOrEqual(19)
+  expect(verify(records, examples(records), table)).toBe(19)
 })
