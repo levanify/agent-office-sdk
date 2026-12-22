@@ -1,0 +1,903 @@
+{
+  "id": "RT-34",
+  "kind": "integration",
+  "build": "4c6dcccddd5299727ae30c7d649d4d497e97c90a",
+  "run": "Bun 1.5.0 isolated record-colors 4c6dcccddd52",
+  "fixture": "Roster with competing colors on nullable flags, groups and region filters",
+  "rows": [
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "different rule order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "first match",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "grouped totals",
+      "expected": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "projected frozen",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "next page",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "priority order",
+      "expected": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "bad color",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "wrong comparison",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "empty rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "too many rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "hidden condition",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "individual record",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "private rules",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "new winner",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "undo",
+      "expected": {
+        "color": "#aa3300",
+        "priority": 1
+      },
+      "actual": {
+        "color": "#aa3300",
+        "priority": 1
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "redo",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T13 checks ordered private highlights against the installed SDK [cap:RT-34]",
+      "surface": "sdk",
+      "operation": "exported value",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "different rule order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "first match",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "grouped totals",
+      "expected": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "projected frozen",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "next page",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "priority order",
+      "expected": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "bad color",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "wrong comparison",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "empty rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "too many rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "hidden condition",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "individual record",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "private rules",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "new winner",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "undo",
+      "expected": {
+        "color": "#aa3300",
+        "priority": 1
+      },
+      "actual": {
+        "color": "#aa3300",
+        "priority": 1
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "redo",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "http",
+      "operation": "exported value",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "foreign tenant",
+      "expected": "not_found",
+      "actual": "not_found"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "different rule order",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "first match",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#aa3300",
+          "priority": 1
+        },
+        {
+          "color": "#445566",
+          "priority": 3
+        },
+        null
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "grouped totals",
+      "expected": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "actual": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "projected frozen",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "next page",
+      "expected": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#aa3300",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "priority order",
+      "expected": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ],
+      "actual": [
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        },
+        {
+          "color": "#1122ff",
+          "priority": 1
+        }
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "bad color",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "wrong comparison",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "unknown field",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "empty rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "too many rules",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "hidden condition",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "individual record",
+      "expected": "invalid",
+      "actual": "invalid"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "private rules",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "viewer write",
+      "expected": "not_allowed",
+      "actual": "not_allowed"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "retry",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ]
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "stale cursor",
+      "expected": "changed_since",
+      "actual": "changed_since"
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "new winner",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "undo",
+      "expected": {
+        "color": "#aa3300",
+        "priority": 1
+      },
+      "actual": {
+        "color": "#aa3300",
+        "priority": 1
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "redo",
+      "expected": {
+        "color": "#1122ff",
+        "priority": 2
+      },
+      "actual": {
+        "color": "#1122ff",
+        "priority": 2
+      }
+    },
+    {
+      "file": "packages/checks/src/server/record-colors.test.ts",
+      "title": "T16 compares conditional color projections on HTTP and MCP [cap:RT-34]",
+      "surface": "mcp",
+      "operation": "exported value",
+      "expected": [
+        true,
+        false
+      ],
+      "actual": [
+        true,
+        false
+      ]
+    }
+  ]
+}
