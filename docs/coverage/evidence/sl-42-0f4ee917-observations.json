@@ -1,0 +1,1131 @@
+{
+  "id": "SL-42",
+  "kind": "integration",
+  "build": "0f4ee91749b264cbb57b33183cbeba108ec91f73",
+  "run": "Bun 1.5.0 isolated media-clients 7bf78e9238f587ab",
+  "fixture": "A two-second mono synthetic WAV in a blank presentation, one named cue and two fades. A writer, a peer, a viewer and another workspace.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "upload authorized WAV",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership through the installed client after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "upload authorized WAV",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "http",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover media command",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "upload authorized WAV",
+      "expected": 200,
+      "actual": 200,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "different uploader",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "bookmark on excluded end",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "failed batch retains revision",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale insertion",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry returns one revision and change",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "saved cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "expired upload",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after upload cleanup cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign organization read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer poster only",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot trim",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo removes clip",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo source",
+      "expected": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "actual": [
+        "audio",
+        "audio/wav",
+        2000
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo playback",
+      "expected": [
+        "automatic",
+        250,
+        1600
+      ],
+      "actual": [
+        "automatic",
+        250,
+        1600
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo fades",
+      "expected": [
+        120,
+        100
+      ],
+      "actual": [
+        120,
+        100
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after redo cue",
+      "expected": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "actual": [
+        {
+          "name": "Beat",
+          "atMs": 500
+        }
+      ],
+      "file": "packages/checks/src/server/media-clients.test.ts",
+      "title": "D11 D06 compares audio clips and upload ownership across HTTP and MCP after restart [cap:SL-42] [cap:SL-44] [cap:CMD-DECK-SET-MEDIA]"
+    }
+  ]
+}
