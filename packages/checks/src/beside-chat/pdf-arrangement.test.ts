@@ -47,7 +47,7 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
       await page.getByRole('region', { name: 'Page arrangement' }).waitFor()
     }
     await inspect()
-    await page.getByLabel('Clockwise orientation').selectOption('0')
+    await page.getByLabel('Clockwise orientation').selectOption('180')
     await button('Apply rotation').press('Enter')
     const read = async () => (await team.boss.read(id, { what: 'outline' }))['revision']
     await until(read, 1)
@@ -61,12 +61,14 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     expect(rotated === src).toBe(false)
     await until(() => first.getAttribute('src'), rotated)
     await inspect()
+    expect(await page.getByRole('checkbox', { name: /Page 1 · 180° · 3 0 R/ }).isChecked()).toBe(true)
     await page.getByLabel('Move before').selectOption('')
     await button('Move pages').press('Enter')
     await until(read, 2)
     await until(async () => (await shown.getAttribute('src')) !== rotated, true)
     await until(() => first.getAttribute('src'), await shown.getAttribute('src'))
     await inspect()
+    expect(await page.getByRole('checkbox', { name: /Page 1 · 0° · 4 0 R/ }).isChecked()).toBe(true)
     await page.getByText('No incoming references').first().waitFor()
     await button('Remove pages').press('Enter')
     await button('Confirm removal').press('Enter')
