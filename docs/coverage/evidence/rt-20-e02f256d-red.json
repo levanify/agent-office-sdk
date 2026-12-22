@@ -1,0 +1,11 @@
+{
+  "id": "RT-20",
+  "kind": "red",
+  "build": "e02f256d6d067f6e12110fd86802d53ad452f372",
+  "run": "Bun 1.5.0 isolated record kanban provider test",
+  "fixture": "packages/checks/src/served/record-kanban.test.ts",
+  "expected": "+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"next\": \"2\",\n-   \"objects\": [\n-     {\n-       \"id\": \"r_2\",\n-     },\n-     {\n-       \"id\": \"r_4\",\n-     },\n-   ],\n-   \"recordBoard\": {\n-     \"edits\": [\n-       {\n-         \"display\": \"o_2\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_1\",\n-         \"record\": \"r_2\",\n-       },\n-       {\n-         \"display\": \"1\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_2\",\n-         \"record\": \"r_4\",\n-       },\n-       {\n-         \"display\": \"2\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_2\",\n-         \"record\": \"r_2\",\n-       },\n-       {\n-         \"display\": \"3\",\n-         \"edit\": \"setField\",\n-         \"field\": \"f_2\",\n-         \"record\": \"r_3\",\n-       },\n-     ],\n-     \"lanes\": [\n-       {\n-         \"count\": 1,\n-         \"id\": \"o_1\",\n-         \"ids\": [\n-           \"r_2\",\n-         ],\n-       },\n-       {\n-         \"count\": 2,\n-         \"id\": \"o_2\",\n-         \"ids\": [\n-           \"r_4\",\n-         ],\n-       },\n-       {\n-         \"count\": 0,\n-         \"id\": null,\n-         \"ids\": [],\n-       },\n-     ],\n-   },\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 59\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-kanban.test.ts",
+  "title": "A01 orders paged Kanban lanes and prepares an atomic move for an editor [cap:RT-20]"
+}

@@ -72,3 +72,13 @@
 .ao-record-bar-value { display:grid; grid-template-columns:minmax(48px,25%) minmax(32px,1fr) auto; gap:12px; align-items:center; margin-top:6px; font-size:13px; font-variant-numeric:tabular-nums; }
 .ao-record-bar-value span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .ao-record-bar-value meter { width:100%; }
+.ao-record-lanes { display:flex; align-items:stretch; gap:12px; padding:12px; flex:1; overflow:auto; }
+.ao-record-lanes>section { flex:1 0 230px; max-width:340px; border:1px solid var(--line); border-radius:10px; background:var(--desk); padding:0 10px 10px; overflow:auto; }
+.ao-record-lanes h3 { position:sticky; top:0; margin:0; padding:14px 4px; font-size:15px; background:var(--desk); overflow-wrap:anywhere; }
+.ao-record-lanes h3 span { font-size:13px; margin-left:6px; color:var(--ink-2); }
+.ao-record-lanes article { background:var(--paper); padding:12px; margin-bottom:8px; overflow-wrap:anywhere; border-radius:8px; border:1px solid var(--line); }
+.ao-record-lanes article[draggable=true] { cursor:grab; -webkit-user-drag:element; }
+.ao-record-lanes article[draggable=true]:hover { border-color:var(--accent); }
+.ao-record-lanes article small { margin-top:6px; }
+.ao-record-lanes .ao-record-actions { margin-top:8px; }
+.ao-lane-end { padding:14px 4px; color:var(--ink-2); font-size:12px; text-align:center; border:1px dashed var(--line); border-radius:8px; }

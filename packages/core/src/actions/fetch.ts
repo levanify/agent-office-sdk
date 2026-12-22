@@ -1,6 +1,7 @@
 import { traceSources } from '../define/trace-sources.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
 import { z } from 'zod'
+import { recordBoard } from '../define/record-kanban.ts'
 import { recordDashboard } from '../define/record-dashboard.ts'
 import { recordReads } from '../define/record-grid.ts'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
@@ -142,6 +143,7 @@ export const fetch = reads({
       .optional(),
     cells: z.array(z.array(contentCell)).optional(),
     objects: inspectedObjects,
+    recordBoard: recordBoard.optional(),
     recordDashboard: recordDashboard.optional(),
     range: z.string().optional(),
     text: contentEntries,
@@ -342,7 +344,7 @@ export const fetch = reads({
       'what',
       {
         outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'],
-        object: ['objects', 'recordDashboard?', 'notCurrent?', 'notCheckable?', 'notes?'],
+        object: ['objects', 'recordDashboard?', 'recordBoard?', 'notCurrent?', 'notCheckable?', 'notes?'],
         content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'],
         picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'],
         view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],

@@ -1,3 +1,4 @@
+export { cardLanes } from './read/kanban.ts'
 export { reportForRows } from './read/record-report.ts'
 import { createTable as createScalarTable, scalarFields } from './edits/scalars/create-table.ts'
 import { createTable as createContactTable, contactFields } from './edits/contacts/create-table.ts'
