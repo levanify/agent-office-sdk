@@ -144,6 +144,11 @@ async function exercise(surface: 'sdk' | 'http' | 'mcp', access: (origin: string
     good(await client.act('undo', { of: [idIn(second, 'change')], changeId: who.changeId() }))
     check('undo returns one date', true, (await read()).text?.[0]?.text === 'Sales.' + date)
     check('refresh DATE', 'ok', outcome(await client.act('edit', await ask([refresh]))))
+    const refreshed = await inspect(who)
+    const current = (await read()).text?.[0]?.text.slice(6)
+    expect(current).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(refreshed).toEqual([{ ...expected[0], cached: current }])
+    check('one date after refresh', [1, true], [refreshed?.length, refreshed?.[0]?.cached === current])
     const history = good(await client.act('fetch', { id, what: 'history' }))
     const written = history.changes?.filter((item) => item.id === change)
     check(
