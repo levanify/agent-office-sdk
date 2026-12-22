@@ -1,4 +1,4 @@
-import { areaName } from '../../model/place.ts'
+import { areaName, placeOfArea } from '../../model/place.ts'
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { hereOf } from '../../changing/edit-parts.ts'
@@ -6,7 +6,7 @@ import { RangeAddress, SheetName } from '../../changing/inputs.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { lockedWith, opens } from '../../changing/password-hash.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
-import { restyle } from '../../changing/restyle.ts'
+import { restyle, tooLarge } from '../../changing/restyle.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
 import { locate } from '../../changing/where.ts'
 import { whyNoCells } from '../../changing/writing.ts'
@@ -56,10 +56,16 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
           ? 'This sheet is protected with a password. Give it to change the protection'
           : 'That is not the password of this protection',
       )
+    if (allowed !== undefined && new Set(allowed).size !== allowed.length)
+      return refuse('invalid', 'Name each allowed action only once')
+    if (!on && (editable.length > 0 || (allowed?.length ?? 0) > 0))
+      return refuse('invalid', 'Leave out editable ranges and allowed actions when taking protection off')
     for (const range of typeof editable === 'string' ? [editable] : editable) {
       const found = locate(book, range)
       if (isRefusal(found)) return found
       if (found.sheet.id !== id) return refuse('invalid', `${range} is on another sheet`)
+      if (tooLarge(found.sheet, found.box))
+        return refuse('invalid', 'Unlock at most 2,000,000 cells in one range or name whole columns')
       areas.push(found.area)
     }
     if (new Set(areas.map((area) => areaName(id, area))).size !== areas.length)
@@ -75,13 +81,20 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
         : null,
     }
   },
-  check: (book, { sheet }) => {
+  check: (book, { sheet, editable }) => {
     const on = book.sheet(sheet)
-    return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on))
+    if (on === undefined) return missing('That sheet')
+    for (const area of editable) {
+      const here = hereOf(book, sheet, area)
+      if (here === undefined) return missing('That editable range')
+      if (tooLarge(on, here.box)) return refuse('not_allowed', 'That editable range has grown past 2,000,000 cells')
+    }
+    return saysNo(whyNoCells(book, on))
   },
-  touches: (_book, { sheet }) => [
+  touches: (_book, { sheet, editable }) => [
     { writes: placeFrom(`${sheet}/protection`), what: 'content' },
     { uses: placeFrom(sheet), what: 'existence' },
+    ...editable.map((area) => ({ writes: placeOfArea(sheet, area), what: 'format' as const })),
   ],
   apply: (book, { sheet, protection, editable }) =>
     undoable(book, (to) => {

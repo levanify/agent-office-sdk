@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-PROTECT-SHEET",
+  "kind": "red",
+  "build": "146aca2e769c75a5c2b03781fb33694f5baab7e2",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Accept a saved grant to A2:B2 after a second author changes the format in B2",
+  "expected": "Expected: \"changed_since\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"changed_since\"\nReceived: \"applied\"\n",
+  "file": "packages/sheet/src/changing/sheet-policy-races.test.ts",
+  "title": "S18 conflicts with simultaneous formatting of the exact editable range only [cap:SH-70] [cap:CMD-SPREADSHEET-PROTECT-SHEET]"
+}
