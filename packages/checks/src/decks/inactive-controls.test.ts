@@ -79,7 +79,7 @@ it('F01 F05 keeps inactive controls through a slide edit, undo, redo and full PP
   const back = file.shared.accept(done.undo, undefined, {}, 'undo')
   if ('refusal' in back) throw Error(back.refusal.message)
   check('Revenue grew 12%')
-  const again = file.shared.accept(back.undo, undefined, {}, 'redo')
+  const again = file.shared.accept(back.undo, undefined, {}, 'undo')
   if ('refusal' in again) throw Error(again.refusal.message)
   check('Revised')
 })
