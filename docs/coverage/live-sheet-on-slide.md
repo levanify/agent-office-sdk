@@ -27,3 +27,15 @@ At `fa9d9ffd` the operation [did not accept a source](evidence/sl-34-fa9d9ffd-cr
 At `35b7b58e`, the [deck cases](../../packages/checks/src/decks/live-table-creation.test.ts) reopened a 200 by 100 point table at 20 by 40 points and checked the live mapping from a quoted Z7 to AA8 range. Mismatched dimensions, oversized and reversed ranges, conflicting content and stale revisions left the package unchanged. The [server cases](../../packages/checks/src/server/live-table-creation.test.ts) verified command discovery and a four-cell frame showing 16 and the formula result 48. The source trace resolved to the model. Replaying through the other transport returned the same change. Undo removed the frame and its links without changing the model. A second editor could not import private values.
 
 The 14 focused suites passed 134 cases with 1,065 assertions. All three strict type checks, scoped lint and formatting passed. The runs exercise HTTP, MCP, internal PowerPoint package reopening and previous browser controls. They do not qualify a native Office result, dedicated installed SDK tests or a release.
+
+## SL-34 • Insert from a slide without an existing table
+
+In the spreadsheet link dialog offer a new live sheet on a blank slide. Pick the spreadsheet and a sheet-qualified rectangle. Preview the source revision and sample values under the current user's access. Keep insertion unavailable until the preview matches the current file and range. Changing the range or file invalidates the preview. Reject invalid bounds before reading. Center the linked table in the slide and pass the reviewed revision to `addTable`. A source change between preview and insertion must leave the slide empty and explain the stale review.
+
+Exercise the actual browser dialog with a formula range, change the range after preview, change the source from another session, and inspect the slide after the stale request and after a successful retry. Open the created live sheet, verify the worksheet selection, and return to the slide. Preserve the legacy number, column chart and existing table choices.
+
+### Preview comparison
+
+At `27fc3b53` the [dialog choices](evidence/sl-34-27fc3b53-insert-red.json) were a number or column chart, scatter or bubble. At `700d771c` the [same browser case](../../packages/checks/src/beside-chat/insert-live-sheet.test.ts) saw New live sheet, blocked an oversized range and previewed 24 at the reviewed revision. Changing the range cleared the preview. A concurrent workbook edit caused a stale refusal and no change to the slide revision. A new preview showed 54. Inserting added exactly one revision containing a table with 27 and 54. Its live editor opened at D4.
+
+The 10 focused suites passed 20 cases with 399 assertions. All three strict type checks, scoped lint and formatting passed. The preview requires a complete source rectangle and shows up to five rows and columns. The full range is linked. Native Office and release checks remain outstanding.

@@ -4,6 +4,7 @@ import { Chosen, Entry, Press, Question, setChartData, usePart } from '@office/d
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
+import { InsertLiveSheet } from './insert-live-sheet.tsx'
 import { PointLinks } from './point-links.tsx'
 import { tableSize } from './chosen-cells.ts'
 import { addChart, linkTo, setTableCells } from './raw-edits.ts'
@@ -67,9 +68,10 @@ export function FileLinkDialog({ view }: Open): ReactNode {
       setSaid(list.length === 0 ? 'No spreadsheet fits' : '')
     }, report)
   }
-  const [layout, setLayout] = useState<'table' | 'scatter' | 'bubble' | 'whole'>('table')
+  const [layout, setLayout] = useState<'table' | 'scatter' | 'bubble' | 'whole' | 'live'>('table')
   const only = shapes.length === 1 ? shapes[0] : undefined
   const table = only?.kind === 'table' ? only : undefined
+  const live = !chart && layout === 'live'
   const whole = table !== undefined && layout === 'whole'
   const size = table === undefined ? undefined : tableSize(view.elementOf(table.id))
   const kind = chart ? view.facts.chart?.kind : layout,
@@ -103,7 +105,7 @@ export function FileLinkDialog({ view }: Open): ReactNode {
               view.openDialog(undefined)
             }}
           />
-          {point ? null : (
+          {point || live ? null : (
             <Press
               says="Link"
               look="main"
@@ -147,13 +149,16 @@ export function FileLinkDialog({ view }: Open): ReactNode {
             options={[
               { value: 'table', says: 'Number or column chart' },
               ...(table === undefined ? [] : [{ value: 'whole' as const, says: 'Whole table' }]),
+              ...(view.can('addTable') ? [{ value: 'live' as const, says: 'New live sheet' }] : []),
               { value: 'scatter', says: 'Scatter chart' },
               { value: 'bubble', says: 'Bubble chart' },
             ]}
             onChoose={setLayout}
           />
         )}
-        {point ? (
+        {live ? (
+          <InsertLiveSheet key={file} file={file} view={view} />
+        ) : point ? (
           <PointLinks
             key={kind}
             view={view}
