@@ -1,0 +1,831 @@
+{
+  "id": "BO-13",
+  "kind": "integration",
+  "build": "8aeb060f9536e1d5bb03f94fdf864b851a5c6109",
+  "run": "Bun 1.5.0 focused tests c569e9ecec9683b1",
+  "fixture": "An editor attributes and resizes one note and recolors a second note in the same change. A second editor attempts to replace attribution.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame author and dimensions",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame private note",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame protected release",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame protected claim",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame locked resize",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame no supplied identity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame rollback",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame reopened notes",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "styleFrame reset",
+      "expected": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T13 A02 resizes and recolors notes in one request through the installed client and rechecks actor identity after restart [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame author and dimensions",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame private note",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame protected release",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame protected claim",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame locked resize",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame no supplied identity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame rollback",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame reopened notes",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "http",
+      "operation": "styleFrame reset",
+      "expected": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame discovery",
+      "expected": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.styleFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame retry",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame competing edit",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame author and dimensions",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame private note",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame protected release",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame protected claim",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame locked resize",
+      "expected": "locked",
+      "actual": "locked",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame no supplied identity",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame rollback",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame reopened notes",
+      "expected": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "actual": [
+        [
+          "A proposal\nLonger text",
+          110,
+          170,
+          "#ffdd77",
+          false,
+          true
+        ],
+        [
+          "Review",
+          240,
+          160,
+          "#ffdd77",
+          true,
+          false
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame undo",
+      "expected": "done",
+      "actual": "done",
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "styleFrame reset",
+      "expected": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "actual": [
+        [
+          240,
+          160,
+          true,
+          true
+        ],
+        [
+          240,
+          160,
+          true,
+          true
+        ]
+      ],
+      "file": "packages/checks/src/server/board-notes.test.ts",
+      "title": "T16 A02 resizes and recolors notes through HTTP and MCP with protected attribution and undo [cap:BO-13]"
+    }
+  ]
+}
