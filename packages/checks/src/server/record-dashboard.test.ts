@@ -283,6 +283,15 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
         JSON.stringify(restored.recordDashboard) === JSON.stringify(first.recordDashboard),
       ],
     )
+    const unpaid = idIn(prior.objects?.find((row) => row.record?.cells[1]?.value === false) ?? {})
+    await boss.edit(id, [{ ...edit, record: unpaid, display: '2501999792983:00:00' }])
+    const separate = good(await client.act('fetch', { ...read, recordGroup: group }))
+    record(
+      'safe separate groups',
+      true,
+      separate.objects?.every((row) => Number.isSafeInteger(row.record?.groups?.[0]?.seconds)),
+    )
+    refusal('unsafe sum', 'invalid', await client.act('fetch', request))
     process.stdout.write('DASHBOARD_OBSERVATIONS ' + JSON.stringify(observations) + '\n')
     return observations.map((item) => item.actual)
   } finally {
