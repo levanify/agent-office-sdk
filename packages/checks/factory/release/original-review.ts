@@ -4,7 +4,10 @@ type Example = Pick<Ran, 'file' | 'title'>
 type Review = string | readonly [Example, ...(readonly Example[])]
 const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ['A04', 'Follow rows, shapes and paragraphs after insertion for every edit'],
+  ['A08', 'Check atomic rollback after a successful operation followed by a failed edit for every registered edit'],
   ['A11', 'Reject missing, duplicate and foreign targets for every edit'],
+  ['F06', 'Observe zero execution and external reads for macros, linked images, web queries and external workbooks'],
+  ['N02', 'Compare 10,000 accepted random changes with full recalculation for each model'],
   [
     'C02',
     [
@@ -36,6 +39,8 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
     ],
   ],
   ['N15', 'Compare all required calculation runtimes with accurate engine identities'],
+  ['N20', 'Verify current, historical and downloaded result states after reopening'],
+  ['T08', 'Exclude unpublished drafts, deleted files and removed text from search'],
   [
     'P07',
     [
@@ -101,6 +106,15 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
     ],
   ],
   [
+    'T02',
+    [
+      {
+        file: 'packages/checks/src/server/named-inserts.test.ts',
+        title: 'T02 reuses both inserted rows and a new sheet in one agent batch [cap:ACTION-EDIT]',
+      },
+    ],
+  ],
+  [
     'T06',
     [
       {
@@ -111,7 +125,15 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ],
   ['T09', 'Embed chat offline, in a small window and with hidden data stripped'],
   ['T10', 'Verify guide-only onboarding from an empty project with independent sign-in'],
-  ['T11', 'Reject expired, revoked and wrong-audience chat app authorizations'],
+  [
+    'T11',
+    [
+      {
+        file: 'packages/checks/src/server/connecting-apps.test.ts',
+        title: 'T11 restricts chat searches to current consent and its intended service [cap:ACTION-SEARCH]',
+      },
+    ],
+  ],
   ['T12', 'Account for every editor operation and exclude person-only settings'],
   [
     'T13',

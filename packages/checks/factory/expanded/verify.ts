@@ -13,7 +13,16 @@ import { fingerprint, original, scopeAt } from './catalog.ts'
 import { editCase, formulaDrift } from './commands.ts'
 import { fixturesOf } from './fixtures.ts'
 import { ownership } from './owners.ts'
-import { bindingErrors, compareFiles, lostCoverage, product, retainedFailures, verifyProofs } from './proof.ts'
+import {
+  bindingErrors,
+  compareFiles,
+  lostCoverage,
+  product,
+  reviewSource,
+  reviewTest,
+  retainedFailures,
+  verifyProofs,
+} from './proof.ts'
 
 const told = z.object({
   success: z.literal(true),
@@ -52,12 +61,14 @@ export async function snapshot(repository: string) {
   )
   const files = new Map<string, string>()
   for (const path of new Set([...before.keys(), ...paths])) {
-    if (!product.test(path) && !path.startsWith('packages/checks/src/')) continue
+    if (!product.test(path) && !reviewSource(path) && !path.startsWith('packages/checks/src/')) continue
     if (path.endsWith('.d.ts') && !paths.includes(path)) continue
     const content = await readFile(join(repository, path), 'utf8')
     files.set(path, fingerprint(content))
   }
-  const changed = compareFiles(before, files).filter((path) => !path.startsWith('packages/checks/src/factory/'))
+  const changed = compareFiles(before, files).filter(
+    (path) => reviewTest(path) || !path.startsWith('packages/checks/src/factory/'),
+  )
   return { before, files, changed }
 }
 export async function verifyAt(repository: string, ran?: readonly Ran[]) {
