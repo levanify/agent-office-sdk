@@ -7,7 +7,7 @@ import { paragraphsIn } from '../../model/flow.ts'
 import { Making } from '../../model/making.ts'
 import { ParagraphStyleInput } from '../../model/style-input.ts'
 import { At, found, insteadOf } from '../../model/targets.ts'
-import { idOf, withProperties } from '../../model/tree.ts'
+import { idOf, setOrDrop, withProperties } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const setParagraphStyle = defineEdit<DocReader, Doc>()({
@@ -23,7 +23,13 @@ export const setParagraphStyle = defineEdit<DocReader, Doc>()({
       .optional()
       .describe('Such as "Heading 1". What was set by hand on the paragraph stays, unless "clear" is true'),
     clear: z.boolean().optional(),
-    style: ParagraphStyleInput.optional(),
+    style: ParagraphStyleInput.extend({
+      suppressLineNumbers: z
+        .boolean()
+        .nullable()
+        .optional()
+        .describe('Exclude these paragraphs from the section line count. Use null to inherit the style.'),
+    }).optional(),
   }),
   resolve: (doc, input, context) => {
     const making = new Making(doc, context),
@@ -51,7 +57,11 @@ export const setParagraphStyle = defineEdit<DocReader, Doc>()({
             : (before ?? element('w:pPr')),
         settings = paragraphSettings(making, start, input.named, input.style)
       if (isRefusal(settings)) return settings
-      next.push(withProperties(p, 'w:pPr', () => settings))
+      next.push(
+        withProperties(p, 'w:pPr', () =>
+          setOrDrop(settings, 'w:suppressLineNumbers', input.style?.suppressLineNumbers),
+        ),
+      )
     }
     return making.steps(insteadOf(doc, next))
   },

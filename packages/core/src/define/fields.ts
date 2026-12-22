@@ -247,6 +247,14 @@ export const inspectedObjects = z
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
       runs: z.array(fontRange).optional(),
+      lineNumbers: giving({
+        step: z.int().positive(),
+        start: z.int().positive(),
+        restart: z.enum(['page', 'section', 'continuous']),
+        suppressed: z.boolean(),
+      })
+        .optional()
+        .describe('Section line numbering for a body paragraph. Suppressed paragraphs are omitted from the count.'),
       task: giving({ checked: z.boolean(), label: z.string() })
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
