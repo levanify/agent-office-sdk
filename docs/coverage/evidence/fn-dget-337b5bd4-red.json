@@ -1,0 +1,11 @@
+{
+  "id": "FN-DGET",
+  "kind": "red",
+  "build": "337b5bd42783cca8a5694756cc73ffe3862a88d6",
+  "run": "bun run test --workers=1 packages/sheet/src/file/record-fields.test.ts",
+  "fixture": "packages/sheet/src/file/record-fields.test.ts",
+  "expected": "+   \"#VALUE!\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Blue\",\n-   \"Red\",\n-   \"Green\",\n+   \"#VALUE!\",\n+   \"#VALUE!\",\n+   \"#VALUE!\",\n  ]\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/sheet/src/file/record-fields.test.ts",
+  "title": "N05 resolves DGET fields per record and preserves standalone criteria on XLSX reopen [cap:FN-DGET]"
+}

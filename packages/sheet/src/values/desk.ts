@@ -31,7 +31,7 @@ export interface Desk {
     criteria: Range,
     row: number,
     column: number,
-    count: number,
+    table: Block,
   ) => ((offset: number) => boolean) | undefined
   readonly onlyExcelKnows: () => never
   readonly spend: (work: number) => void

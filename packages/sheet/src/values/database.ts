@@ -56,7 +56,7 @@ function conditions(desk: Desk, table: Block, criteria: Block) {
         required.push((index) => fits(table.at(index, column)))
       } else {
         if (criteria.source === undefined || isFailure(criteria.at(0, i))) return column
-        const test = desk.testRecords(criteria.source, row, i, table.rows - 1)
+        const test = desk.testRecords(criteria.source, row, i, table)
         if (test === undefined) return column
         required.push((index) => test(index - 1))
       }

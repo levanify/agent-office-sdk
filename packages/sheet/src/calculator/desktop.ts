@@ -245,7 +245,7 @@ export class Desktop implements Workplace {
     })
     return new Block(value.rows, value.columns, values, { rows, columns, rest: null }, value)
   }
-  readonly testRecords: Desk['testRecords'] = (...args) => testRecords(this, this.#cells, ...args)
+  readonly testRecords: Desk['testRecords'] = (...args) => testRecords(this, this.#cells, this.#names, ...args)
   readonly spend = (work: number): void => {
     this.#evaluation.spend(work)
   }
