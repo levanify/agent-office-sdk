@@ -61,6 +61,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/model-counts.test.ts',
     'packages/checks/src/factory/model-workers.test.ts',
     'packages/checks/src/factory/model-partitions.test.ts',
+    'packages/checks/src/factory/model-replies.test.ts',
     'packages/checks/src/factory/child-verification.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
