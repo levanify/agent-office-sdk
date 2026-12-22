@@ -151,6 +151,7 @@ export {
   checkStep as whyNotChartStep,
   stepTouches as chartStepTouches,
   ChartStep,
+  type ChartHere,
 } from './changing/chart-step.ts'
 export { changeMargin, MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
@@ -186,7 +187,7 @@ export {
   type WritesCharts,
 } from './charts/has-charts.ts'
 export { ChartShelf, shelfContext, seededNumbers } from './changing/chart-shelf.ts'
-export { addChart } from './edits/chart/add-chart.ts'
+export { addChart, ChartInput } from './edits/chart/add-chart.ts'
 export { addSeries } from './edits/chart/add-series.ts'
 export { copyChart } from './edits/chart/copy-chart.ts'
 export { moveSeries } from './edits/chart/move-series.ts'

@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { isRefusal, refuse, editThrough, inverseThrough, type Through, type Edit } from '@office/core'
 import {
-  addChart,
+  ChartInput,
+  type ChartHere,
   addSeries,
   copyChart,
   moveSeries,
@@ -60,7 +61,17 @@ export const SheetSeriesInput = z.strictObject({
     .nullable()
     .optional(),
 })
+export const SheetChartInput = z.strictObject({
+  ...ChartInput.shape,
+  snapshotBox: z
+    .strictObject({ median: z.enum(['include', 'exclude']) })
+    .optional()
+    .describe(
+      'Static box and whisker using scatter series. Give one local sample in data.series. Include or exclude the median in odd halves.',
+    ),
+})
 export const chartEdits = (
+  addChart: Edit<HasCharts<string>, WritesCharts<string>, 'addChart', z.infer<typeof SheetChartInput>, ChartHere>,
   setSeries: Edit<HasCharts, WritesCharts, 'setSeries', z.infer<typeof SheetSeriesInput>, ChartStep>,
 ) =>
   [
