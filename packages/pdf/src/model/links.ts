@@ -6,6 +6,7 @@ export const LinkId = lastingId('PdfLink', 'l_')
 export type LinkId = z.infer<typeof LinkId>
 const destination = z.strictObject({ id: LinkId, target: z.int().positive() })
 export const Destination = destination.readonly()
+export const LinkCommand = destination.extend({ edit: z.literal('setLinkTarget') })
 export const Retarget = record({ id: LinkId, before: Target, after: Target })
 export type Retarget = z.infer<typeof Retarget>
 export const SetLinkTarget = destination.extend({ revision: z.int().nonnegative() }).readonly()

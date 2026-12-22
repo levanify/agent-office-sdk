@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-SET-LINK-TARGET",
+  "kind": "red",
+  "build": "eba0808ab95375c10c1309d0ec74d7b50f85c257",
+  "run": "bun run test --workers=1 packages/pdf/src/file/atomic-edits.test.ts",
+  "fixture": "Public editor PDF draft for both registered edits, two pages with an outline and an internal link",
+  "expected": "Expected to contain: \"editAt\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"editAt\"\nReceived: [\n  \"images\", \"insertImage\", \"setImageBounds\", \"history\", \"historyStep\", \"previewReplace\", \"replaceText\",\n  \"editableText\", \"editableTextLimited\", \"editText\", \"textBoxes\", \"setTextBounds\", \"setTextStyle\",\n  \"setTextBox\", \"layers\", \"setLayer\", \"bookmarks\", \"setBookmarks\", \"links\", \"setLinkTarget\", \"undo\",\n  \"redo\", \"save\"\n]",
+  "file": "packages/pdf/src/file/atomic-edits.test.ts",
+  "title": "A08 offers one revision-bound batch for all registered PDF edits to editors only [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]"
+}
