@@ -1,3 +1,4 @@
+import { buildFields } from './build-fields.ts'
 import { hyperlinks, navigation } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
@@ -239,6 +240,7 @@ export const contentEntries = z
       kind: z.string().optional(),
       hyperlinks,
       navigation,
+      ...buildFields,
     }),
   )
   .optional()

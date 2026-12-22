@@ -202,6 +202,20 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setBuilds',
+    proves: 'D11',
+    inputs: [
+      {
+        slide: 'Slide 1',
+        builds: [
+          { at: title, phase: 'entrance', durationMs: 500 },
+          { at: title, phase: 'emphasis', durationMs: 600 },
+          { at: title, phase: 'exit', durationMs: 400 },
+        ],
+      },
+    ],
+  },
+  {
     edit: 'setNavigation',
     proves: 'D07',
     inputs: [
