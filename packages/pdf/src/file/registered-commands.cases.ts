@@ -23,6 +23,7 @@ export function initialCommands() {
       'setTextBounds',
       'setTextBox',
       'setTextStyle',
+      'watermark',
     ])
   )
     throw Error('Unexpected PDF commands ' + JSON.stringify(extra))
