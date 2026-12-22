@@ -33,7 +33,11 @@ export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
     ]).enum,
   ).filter(
     (name) =>
-      (name !== 'session' || doors.types.has('deck') || doors.types.has('pdf') || doors.types.has('document')) &&
+      (name !== 'session' ||
+        doors.types.has('deck') ||
+        doors.types.has('pdf') ||
+        doors.types.has('document') ||
+        doors.types.has('spreadsheet')) &&
       (!who.only_reads || actions[name].kind === 'reads'),
   )
 
@@ -56,16 +60,25 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
     const fold = name === 'session' && doors.types.has('document')
     const navigate = name === 'session' && doors.types.has('pdf')
     const present = name === 'session' && doors.types.has('deck')
+    const select = name === 'session' && doors.types.has('spreadsheet')
     const title =
-      fold || navigate
+      fold || navigate || select
         ? [
             ...(present ? ['Control a presentation'] : []),
             ...(navigate ? [present ? 'navigate a PDF' : 'Navigate a PDF'] : []),
             ...(fold ? [navigate || present ? 'fold headings' : 'Fold headings'] : []),
+            ...(select
+              ? [fold || navigate || present ? 'share a spreadsheet selection' : 'Share a spreadsheet selection']
+              : []),
           ].join(' or ')
         : words.title
     const help = [
-      ...((!fold && !navigate) || present ? [words.says] : []),
+      ...(name !== 'session' || present ? [words.says] : []),
+      ...(select
+        ? [
+            'Join with a named selection and baseRevision. Observe the latest participants, then select or leave using the current session and sequence.',
+          ]
+        : []),
       ...(navigate
         ? [
             'For a PDF, inspect its outline, then start pdf.navigate with the revision, page and zoom. Supply the session and current sequence to change the view or close it.',

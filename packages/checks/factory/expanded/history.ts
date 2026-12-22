@@ -7,13 +7,14 @@ import { MeasurementError } from './measured.ts'
 const specs = 'docs/coverage/specifications.json'
 const identities = z.array(z.object({ id: z.string().min(1) }))
 const revision = /^[a-f0-9]{40}$/
-interface Failure {
+interface CaseRevision {
   readonly id: string
   readonly file: string
   readonly title: string
   readonly digest: string
   readonly paths: readonly string[]
   readonly report: string
+  readonly introduction?: boolean
   readonly repeatOf?: string
   readonly correctedFixture?: boolean
 }
@@ -76,15 +77,25 @@ export class ProofHistory {
     this.#pins = pins
   }
   readonly #builds = new Set<string>()
-  readonly #failures = new Map<string, Failure[]>()
+  readonly #cases = new Map<string, CaseRevision[]>()
   readonly #snapshots = new Array<Snapshot>()
   build(id: string): void {
     this.#builds.add(id)
   }
-  red(build: string, failure: Failure): void {
-    const checks = this.#failures.get(build) ?? []
-    checks.push(failure)
-    this.#failures.set(build, checks)
+  red(
+    build: string,
+    failure: CaseRevision & { readonly setup?: { readonly build: string; readonly digest: string } },
+  ): void {
+    const { setup, ...test } = failure
+    if (setup === undefined) return this.#checkCase(build, test)
+    this.build(setup.build)
+    this.#checkCase(setup.build, { ...test, digest: setup.digest, introduction: true })
+    this.#checkCase(build, { ...test, repeatOf: setup.build })
+  }
+  #checkCase(build: string, test: CaseRevision): void {
+    const checks = this.#cases.get(build) ?? []
+    checks.push(test)
+    this.#cases.set(build, checks)
   }
   snapshot(item: Snapshot): void {
     this.#snapshots.push(item)
@@ -107,7 +118,7 @@ export class ProofHistory {
     if (head === undefined) throw new Error('Missing verification revision')
     const paths = new Set(this.#snapshots.map(({ build, path }) => build + ':' + path)),
       pairs: string[] = []
-    for (const [build, failures] of this.#failures) {
+    for (const [build, failures] of this.#cases) {
       const parent = parents.get(build)
       if (parent === undefined) throw new Error(build + ' has no prior specification revision')
       pairs.push(build + ' ' + parent)
@@ -151,12 +162,22 @@ export class ProofHistory {
       if (oid === undefined) throw new Error(name + ' missing from evidence build')
       return oid
     }
-    for (const [build, failures] of this.#failures) {
+    for (const [build, failures] of this.#cases) {
       const before = parents.get(build) + ':',
         catalogue = requireId(before + specs)
       const required = requested.get(catalogue) ?? new Set<string>()
       requested.set(catalogue, required)
-      for (const { id, digest, title, file, paths: sources, report, repeatOf, correctedFixture } of failures) {
+      for (const {
+        id,
+        digest,
+        title,
+        file,
+        paths: sources,
+        report,
+        repeatOf,
+        correctedFixture,
+        introduction,
+      } of failures) {
         const pin = this.#pins.get(id)
         if (pin === undefined) required.add(id)
         else {
@@ -168,10 +189,12 @@ export class ProofHistory {
         }
         expectBlob(requireId(build + ':' + file), (text) => {
           if (fingerprint(text) !== digest) throw new Error(file + ' changed after the failure')
+          if (introduction && !text.includes(title)) throw Error(report + ' missing setup case')
         })
         const old = ids.get(before + file)
+        if (introduction && old !== undefined) throw Error(report + ' setup file already existed')
         if (repeatOf !== undefined) {
-          const initial = this.#failures.get(repeatOf)?.filter((first) => first.id === id && first.file === file)
+          const initial = this.#cases.get(repeatOf)?.filter((first) => first.id === id && first.file === file)
           const introduced = parents.get(repeatOf)
           const supported =
             correctedFixture === true

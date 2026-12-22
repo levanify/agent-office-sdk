@@ -1,0 +1,14 @@
+{
+  "id": "DO-30",
+  "build": "68e24a8e84f1f2ccccee1a35a21841ed036df925",
+  "kind": "integration",
+  "fixture": "A three-row document table with a two-by-two merge and a new row above the region",
+  "run": "Bun 1.5.0 isolated clients 68e24a8e84f1",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Inspect row and column spans, merge and retry once, preserve identity after insertion, split by original cell ID and undo. Refuse a stale merge, partial cut, viewer write and unrelated tenant read.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-30-68e24a8e-observations.json",
+  "digest": "c8f1b8f9a2d9a86a2182cbdf94a65c61ae4a74ff44765dda82c6ea065a8c4033"
+}

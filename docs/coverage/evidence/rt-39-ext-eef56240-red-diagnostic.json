@@ -1,0 +1,11 @@
+{
+  "id": "RT-39-EXT",
+  "kind": "red",
+  "build": "eef56240eccbd98663921be4af7f12bfb868ebd9",
+  "run": "Bun 1.5.0 isolated record detail provider test",
+  "fixture": "packages/checks/src/served/record-detail.test.ts",
+  "expected": "\"message\": \"Choose distinct grid columns and freeze only visible columns\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"objects\": [\n-     {\n-       \"id\": \"r_2\",\n-       \"record\": {\n-         \"cells\": [\n-           {\n-             \"display\": \"Pat\",\n-             \"field\": \"f_2\",\n-           },\n-           {\n-             \"display\": \"West\",\n-             \"field\": \"f_1\",\n-           },\n-         ],\n-         \"detail\": {\n-           \"sections\": [\n-             {\n-               \"fields\": [\n-                 \"f_2\",\n-               ],\n-               \"label\": \"Person\",\n-             },\n-             {\n-               \"fields\": [\n-                 \"f_1\",\n-               ],\n-               \"label\": \"Area\",\n-             },\n-           ],\n-           \"version\": 1,\n-         },\n-       },\n-       \"text\": \"Pat\tWest\",\n-     },\n-   ],\n+ Refused {\n+   \"message\": \"Choose distinct grid columns and freeze only visible columns\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 36\n+ Received  + 5",
+  "file": "packages/checks/src/served/record-detail.test.ts",
+  "title": "R01 opens only the ordered fields of a versioned detail panel [cap:RT-39] [cap:RT-39-EXT]"
+}
