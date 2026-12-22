@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'model-views-action-revisions.json': 'c1915594d962230f825d2192738cc11d0db66e884156badc02522b37cc46a4fd',
     'sections-action-revisions.json': '1d533e43d49ac1586c4fae9124f8628738f3fdc6b2ef4d5c2a1b4df39a1bed1f',
     'kanban-edit-revisions.json': 'd1eafd1e07d66b4e693e17fac10f0419b3ab53992a6070ecc2f185fb0594f2ae',
     'kanban-action-revisions.json': 'd0c651b10ca989a33f5b8723ae38a5f5434b5253da09e2cafe0e06ffb4435ac4',
@@ -111,6 +112,7 @@ export const specification = z
 export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
   ['CMD-DECK-SET-DESIGN-LAYOUT', 'a881dbbc0b1bcb991a6a20430ae484973e251f264a5e5e76741b488cfd3f64b5'],
   ['CMD-DECK-SET-DIAGRAM', '4ba6257d06a9b99ad5ef9f397331b6cfda225930d6eb0e6103db0fe2a5cdcd37'],
+  ['CMD-DECK-SET-MODEL-VIEW', 'cb017190607dfeb367a4a926a6f5e3b2867bc7af893e4f328b5b29069b14d800'],
   ['CMD-DECK-SET-SECTION', '0d9b8d4d4de081a2a523cade03f401c2a78c9b9ab4b23003e433a41d821ad100'],
   ['CMD-DECK-SET-SHAPE-PATH', 'ac04044f258a205fe894a0e397659ef6eaa21209462d01c803dffb7d7b5b7fed'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
@@ -203,6 +205,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'designs-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'kanban-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'sections-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'model-views-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),

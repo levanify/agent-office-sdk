@@ -1625,6 +1625,7 @@
     {"id": "CMD-DECK-CROP-PICTURE", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-REPLACE-PICTURE", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-ADD-SHAPE", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
+    {"id": "CMD-DECK-SET-MODEL-VIEW", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-SET-SHAPE-PATH", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-SET-DIAGRAM", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
     {"id": "CMD-DECK-ADD-MEKKO", "primary": "charts", "contributors": ["main", "sheets", "addins", "platform"]},
