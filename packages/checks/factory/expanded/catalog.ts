@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'board-place-revisions.json': 'fad425d013f5e1c75604015d6151e02b93c3d38ac4d168579c6154b3c46dc51e',
     'checklist-revisions.json': '07fc20a6629410f269b4d80437a9aa67e6b1bdc760646ca70b7fe804d4d88ed4',
     'series-order-revisions.json': '41f25fe171c18ceab477da27dc4f13b8dc62640049784c87d855444fe03e3a2a',
     'edit-revisions.json': 'e5941c30ac3748e715730a4d856fc006aec1ee8d385aa8b4f67c1166c8f71f1d',
@@ -107,6 +108,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'records-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'contact-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'checklist-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-place-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
