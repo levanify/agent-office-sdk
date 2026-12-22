@@ -55,7 +55,8 @@ function compare() {
       [[proof], [detail, stamp]],
       [shown(first), shown(good(await viewer.act('fetch', { ...ask, after: first.next })))],
     )
-    denied('invalid cursor', 'invalid', await viewer.act('fetch', { ...ask, after: '4' }))
+    denied('unknown continuation', 'changed_since', await viewer.act('fetch', { ...ask, after: '4' }))
+    denied('wrong layer request', 'invalid', await viewer.act('fetch', { ...ask, what: 'content' }))
     denied('other tenant', 'not_found', await outsider.act('fetch', ask))
     denied('viewer', 'not_allowed', await viewer.act('edit', { ...based(await read(viewer)), edits: [show] }))
     for (const [op, reason, bad] of [
