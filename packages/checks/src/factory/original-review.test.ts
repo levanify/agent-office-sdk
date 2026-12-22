@@ -89,3 +89,24 @@ it('M04 credits reviewed contract cases only from the verified suite', () => {
     expect(standing(file)).toBe('proven')
   }
 })
+
+it('M04 requires T02 batch and T11 consent evidence before qualifying the corresponding agent workflows [cap:WORK-G1]', () => {
+  for (const [name, title] of [
+    ['named-inserts', 'T02 reuses both inserted rows and a new sheet in one agent batch [cap:ACTION-EDIT]'],
+    ['connecting-apps', 'T11 restricts chat searches to current consent and its intended service [cap:ACTION-SEARCH]'],
+  ] satisfies [string, string][]) {
+    const id = title.slice(0, 3)
+    const file = 'packages/checks/src/server/' + name + '.test.ts'
+    const test = { file, title, state: 'passed' } satisfies import('../../factory/release/standing.ts').Ran
+    const check = (...ran: import('../../factory/release/standing.ts').Ran[]) =>
+      standingOf(
+        { id, does: 'Agent workflow', judge: 'Rule', unit: '5.4' },
+        { named: new Set([id]), ran, units: [], ownerSaid: [], officeSaid: [] },
+      ).state
+    expect(check({ ...test, title: id + ' parses a request' }), id).toBe('open')
+    expect(check({ ...test, file: 'different.test.ts' })).toBe('open')
+    expect(check(test, test)).toBe('open')
+    expect(check({ ...test, state: 'failed' })).toBe('open')
+    expect(check(test)).toBe('proven')
+  }
+})
