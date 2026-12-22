@@ -1,8 +1,10 @@
+import { displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
+import type { ImageReader } from '../model/placed-image.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { rectangle, type FontFace, type Instruction, type Matrix, type PageDrawing, type Media } from '@office/draw'
 import { Request, type PageRequest } from '../model/page-request.ts'
 import { pieces } from '../model/text-style.ts'
-import { advance, baseline, type Stories, type Story } from '../model/text-box.ts'
+import { advance, baseline, type Story } from '../model/text-box.ts'
 import { pageId } from '../model/outline.ts'
 import { commands } from '../file/content.ts'
 import { dimensions, transform } from '../model/page-space.ts'
@@ -14,7 +16,13 @@ export interface Rendition {
   readonly id: string
   readonly matrix: Matrix
   readonly drawing: PageDrawing
+  readonly images: readonly ImagePosition[]
+  readonly imageAt: (x: number, y: number) => string | undefined
   readonly media: ReadonlyMap<string, Media>
+}
+function pick(this: Rendition, x: number, y: number) {
+  const { width, height } = this.drawing
+  return x < 0 || y < 0 || x > width || y > height ? undefined : imageAt(this.images, x, y)
 }
 function drawStory(story: Story, regular: FontFace | undefined, heavy: FontFace | undefined) {
   const notes = new Set<string>()
@@ -47,7 +55,7 @@ export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
   request: PageRequest,
-  stories: Stories,
+  source: ImageReader,
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
@@ -71,7 +79,8 @@ export function renderPage(
     width * height > 16777216
   )
     return refuse('invalid', 'Choose a smaller region within the page or adjust the scale')
-  const story = stories.get(pageId(sheet.id))
+  const target = pageId(sheet.id),
+    story = source.stories.get(target)
   const { image, media } = pageImages(sheet.resources, resolve)
   const preview = story === undefined ? undefined : drawStory(story, face, bold)
   if (isRefusal(preview)) return preview
@@ -80,7 +89,12 @@ export function renderPage(
   const matrix = transform(sheet, scale, area.x, area.y)
   const placement: Matrix = story === undefined ? matrix : [scale, 0, 0, scale, -area.x * scale, -area.y * scale]
   const notExact = preview?.notes ?? []
+  const images = [...source.images.values()]
+    .filter((picture) => picture.target === target)
+    .map((picture) => displayed(sheet, picture, matrix))
   return {
+    images,
+    imageAt: pick,
     id: sheet.id,
     matrix,
     media,

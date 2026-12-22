@@ -269,6 +269,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     revision = input.revision ?? now(about),
     isNow = revision === now(about),
     ask = {
+      revision,
       what,
       place: input.place,
       after: input.after,

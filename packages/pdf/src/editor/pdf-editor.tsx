@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { isRefusal, type FileHost } from '@office/core'
-import { pointIn, useRead } from '@office/draw/editor'
+import { pointIn, frameIn, useRead } from '@office/draw/editor'
+import { imageAt } from '../model/image-geometry.ts'
+import { ImageControls, placements } from './image-controls.tsx'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt, pdfThumbnail } from '../model/page-request.ts'
 
@@ -12,8 +14,9 @@ interface Props {
   readonly place: string
 }
 
-const picture = z.object({ picture: z.string(), notExact: z.array(z.string()).optional() })
-type Loaded = z.infer<typeof picture> | { readonly error: string }
+const picture = z.object({ revision: z.int(), picture: z.string(), notExact: z.array(z.string()).optional() })
+type Loaded =
+  (z.infer<typeof picture> & { readonly page?: Awaited<ReturnType<typeof placements>> }) | { readonly error: string }
 
 function usePicture(host: Host, place: string) {
   const [loaded, show] = useState<Loaded>()
@@ -23,7 +26,12 @@ function usePicture(host: Host, place: string) {
       if (open) show({ error: error instanceof Error ? error.message : 'Try again or choose another page' })
     }
     void host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture).then((result) => {
-      if (open) show(result)
+      if (!open) return
+      show(result)
+      if (place.startsWith('pdf.thumbnails ')) return
+      void placements(host, place, result.revision).then((page) => {
+        if (open) show({ ...result, page })
+      }, report)
     }, report)
     return () => {
       open = false
@@ -130,6 +138,9 @@ function Page({
   move,
 }: Props & { readonly page: number; readonly camera: Camera; readonly move: (next: Camera) => void }): ReactNode {
   const { loaded, start } = usePicture(host, place)
+  const [chosen, select] = useState('')
+  const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
+  const picked = art?.images.find((item) => item.id === chosen)
   return (
     <div className="pdf-paper" ref={start}>
       {loaded === undefined ? (
@@ -140,18 +151,46 @@ function Page({
         </p>
       ) : (
         <>
-          <img
-            alt={`PDF page ${page} of ${count}`}
-            src={'data:image/png;base64,' + loaded.picture}
+          {art === undefined ? null : (
+            <ImageControls host={host} images={art.images} revision={art.revision} selected={chosen} select={select} />
+          )}
+          <div
+            className="pdf-canvas"
             style={{ transform: 'translate(' + camera.x + 'px, ' + camera.y + 'px) scale(' + camera.zoom + ')' }}
-            onDoubleClick={(event) => {
-              const point = pointIn(event.currentTarget, event)
-              const zoom = Math.min(16, camera.zoom * 1.5)
-              const shift = 1 - zoom / camera.zoom
-              move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
-            }}
-          />
+          >
+            <img
+              alt={`PDF page ${page} of ${count}`}
+              src={'data:image/png;base64,' + loaded.picture}
+              onClick={(event) => {
+                if (art === undefined) return
+                const view = frameIn(event.currentTarget, event.currentTarget)
+                const point = pointIn(event.currentTarget, event)
+                select(
+                  imageAt(art.images, (point.x * art.width) / view.width, (point.y * art.height) / view.height) ?? '',
+                )
+              }}
+              onDoubleClick={(event) => {
+                const point = pointIn(event.currentTarget, event)
+                const zoom = Math.min(16, camera.zoom * 1.5)
+                const shift = 1 - zoom / camera.zoom
+                move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
+              }}
+            />
 
+            {picked === undefined || art === undefined ? null : (
+              <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>
+                <rect
+                  width="1"
+                  height="1"
+                  transform={'matrix(' + picked.matrix.join(' ') + ')'}
+                  fill="none"
+                  stroke="#067b82"
+                  strokeWidth="2"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            )}
+          </div>
           {loaded.notExact?.map((note) => (
             <p key={note}>{note}</p>
           ))}
@@ -203,6 +242,7 @@ function PageNumber({
 }
 
 function Reader({ host, count, place: initialPlace }: Props): ReactNode {
+  const revision = useRead(host, (v) => v.revision)
   const [history, show] = useState<History>(() => ({ back: [], current: fit(initialPlace), forward: [] }))
   const { back, current, forward } = history
   const { place: at, zoom } = current
@@ -288,26 +328,20 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
           </button>
         </p>
       ) : (
-        <Page key={at} host={host} count={count} page={page} place={at} camera={current} move={move} />
+        <Page key={at + revision} host={host} count={count} page={page} place={at} camera={current} move={move} />
       )}
-      {page === undefined || page > count ? null : <Strip host={host} count={count} page={page} turn={turn} />}
+      {page === undefined || page > count ? null : (
+        <Strip key={revision} host={host} count={count} page={page} turn={turn} />
+      )}
     </section>
   )
 }
 
 export function PdfEditor({ host }: { readonly host: Host }): ReactNode {
-  const { id, revision, count, goTo } = useRead(host, (view) => ({
+  const { id, count, goTo } = useRead(host, (view) => ({
     id: view.id,
-    revision: view.revision,
     count: view.reader.count,
     goTo: view.goTo,
   }))
-  return (
-    <Reader
-      key={id + '/' + revision + '/' + (goTo?.turn ?? 0)}
-      host={host}
-      count={count}
-      place={goTo?.place ?? 'page 1'}
-    />
-  )
+  return <Reader key={id + '/' + (goTo?.turn ?? 0)} host={host} count={count} place={goTo?.place ?? 'page 1'} />
 }

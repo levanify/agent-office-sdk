@@ -1,4 +1,5 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { imageMatrix, withinCrop } from '../model/image-geometry.ts'
+import { Amount, isRefusal, type Refusal } from '@office/core'
 import { fromBase64 } from '@office/draw'
 import { imageAsset, ImageId, type Asset, type ImageReader, type Picture } from '../model/placed-image.ts'
 import { Frame } from '../model/text-box.ts'
@@ -11,71 +12,126 @@ export interface PageData extends TextPages {
   readonly imageRefs: ReadonlyMap<string, string>
 }
 
-function pageData(prefix: string, items: readonly Picture[], refs: ReadonlyMap<string, string>, stream: string): string {
-  const list = items.map(({ id, box }) => '[/' + id + ' ' + [box.x, box.y, box.width, box.height].join(' ') + ']').join(' ')
+function pageData(
+  prefix: string,
+  items: readonly Picture[],
+  refs: ReadonlyMap<string, string>,
+  stream: string,
+): string {
+  const list = items
+    .map(
+      ({ id, box, angle }) =>
+        '[/' +
+        id +
+        ' ' +
+        [box.x, box.y, box.width, box.height, ...(angle !== undefined && angle !== 0 ? [angle] : [])].join(' ') +
+        ']',
+    )
+    .join(' ')
   const names = items.map(({ id, asset }) => '/' + id + ' ' + refs.get(asset.data)).join(' ')
   return prefix + ' /AOImages [' + list + '] /Resources << /XObject << ' + names + ' >> >> /Contents ' + stream + ' >>'
 }
 
 function operations(page: Sheet, items: readonly Picture[]): string {
-  return items.map(({ id, box }) => {
-    const matrix = [box.width, 0, 0, box.height, page.left + box.x, page.top - box.y - box.height]
-    return 'q ' + matrix.join(' ') + ' cm /' + id + ' Do Q'
-  }).join('\n')
+  return items
+    .map((item) => {
+      const { id } = item,
+        matrix = imageMatrix(page, item)
+      return 'q ' + matrix.join(' ') + ' cm /' + id + ' Do Q'
+    })
+    .join('\n')
 }
 
 function imageBody(asset: Asset, bytes: Uint8Array): string {
-  return '<< /Type /XObject /Subtype /Image /Filter /DCTDecode /Width ' + asset.pixels.width + ' /Height ' + asset.pixels.height +
-    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ' + bytes.length + ' >>\nstream\n' + latin(bytes) + '\nendstream'
+  return (
+    '<< /Type /XObject /Subtype /Image /Filter /DCTDecode /Width ' +
+    asset.pixels.width +
+    ' /Height ' +
+    asset.pixels.height +
+    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ' +
+    bytes.length +
+    ' >>\nstream\n' +
+    latin(bytes) +
+    '\nendstream'
+  )
 }
 
 export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: TextPages): PageData | Refusal {
-  const images = new Map<ImageId, Picture>(), imageRefs = new Map<string, string>(), assets = new Map<string, Asset>()
+  const images = new Map<ImageId, Picture>(),
+    imageRefs = new Map<string, string>(),
+    assets = new Map<string, Asset>()
   let remaining = 4 * 1024 * 1024
   for (const [i, page] of pages.entries()) {
     const target = text.targets[i]
     if (target === undefined || !text.imagePages.has(target)) continue
-    const space = text.slots.get(target), ref = reference(page.contents), raw = file.raw(page.id)
+    const space = text.slots.get(target),
+      ref = reference(page.contents),
+      raw = file.raw(page.id)
     if (space === undefined || ref === undefined || raw === undefined) return invalid()
-    const object = file.resolve(page.id), stream = file.resolve(ref)
-    if (isRefusal(object) || isRefusal(stream) || stream.stream === undefined || stream.fields.size !== 1 || stream.stream.length > 32768) return invalid()
-    const entries = object.fields.get('/AOImages'), resources = page.resources
-    if (typeof entries !== 'object' || entries.kind !== 'array' || entries.items.length === 0 || entries.items.length + images.size > 128) return invalid()
+    const object = file.resolve(page.id),
+      stream = file.resolve(ref)
+    if (
+      isRefusal(object) ||
+      isRefusal(stream) ||
+      stream.stream === undefined ||
+      stream.fields.size !== 1 ||
+      stream.stream.length > 32768
+    )
+      return invalid()
+    const entries = object.fields.get('/AOImages'),
+      resources = page.resources
+    if (
+      typeof entries !== 'object' ||
+      entries.kind !== 'array' ||
+      entries.items.length === 0 ||
+      entries.items.length + images.size > 128
+    )
+      return invalid()
     if (typeof resources !== 'object' || resources.kind !== 'dictionary') return invalid()
     const names = resources.fields.get('/XObject')
     if (typeof names !== 'object' || names.kind !== 'dictionary') return invalid()
     const items: Picture[] = []
     for (const entry of entries.items) {
-      if (typeof entry !== 'object' || entry.kind !== 'array' || entry.items.length !== 5) return invalid()
-      const [name, x, y, width, height] = entry.items
+      if (typeof entry !== 'object' || entry.kind !== 'array' || (entry.items.length !== 5 && entry.items.length !== 6))
+        return invalid()
+      const [name, x, y, width, height, angle = 0] = entry.items
+      if (typeof angle !== 'number' || angle < 0 || angle >= 360 || angle !== Number(angle.toFixed(6))) return invalid()
       if (typeof name !== 'string' || !name.startsWith('/')) return invalid()
-      const address = reference(names.fields.get(name)), id = ImageId.safeParse(name.slice(1)), box = Frame.safeParse({ x, y, width, height })
+      const address = reference(names.fields.get(name)),
+        id = ImageId.safeParse(name.slice(1)),
+        box = Frame.safeParse({ x, y, width, height })
       if (!id.success || images.has(id.data) || address === undefined || !box.success) return invalid()
       if (box.data.x + box.data.width > space.width || box.data.y + box.data.height > space.height) return invalid()
       let asset = assets.get(address)
       if (asset === undefined) {
-        const image = file.resolve(address), source = file.raw(address)
+        const image = file.resolve(address),
+          source = file.raw(address)
         if (isRefusal(image) || image.stream === undefined || source === undefined) return invalid()
         remaining -= image.stream.length
         if (remaining < 0) return unsupported()
         asset = imageAsset(image.stream)
         if (asset === undefined || imageRefs.has(asset.data)) return invalid()
-        if (latin(source) !== address.slice(0, -1) + 'obj\n' + imageBody(asset, image.stream) + '\nendobj') return invalid()
+        if (latin(source) !== address.slice(0, -1) + 'obj\n' + imageBody(asset, image.stream) + '\nendobj')
+          return invalid()
         assets.set(address, asset)
         imageRefs.set(asset.data, address)
       }
-      const item = { id: id.data, target, box: box.data, asset }
+      const item = { id: id.data, target, box: box.data, asset, angle: Amount.parse(angle) }
+      if (!withinCrop(item, space)) return invalid()
       images.set(id.data, item)
       items.push(item)
     }
     if (latin(stream.stream) !== operations(page, items)) return invalid()
-    if (latin(raw) !== page.id.slice(0, -1) + 'obj\n' + pageData(space.prefix, items, imageRefs, ref) + '\nendobj') return invalid()
+    if (latin(raw) !== page.id.slice(0, -1) + 'obj\n' + pageData(space.prefix, items, imageRefs, ref) + '\nendobj')
+      return invalid()
   }
   return { ...text, images, imageRefs }
 }
 
 export function pictureObjects(pages: readonly Sheet[], source: PageData, state: ImageReader, count: number) {
-  const refs = new Map(source.imageRefs), added: string[] = [], replacements = new Map<string, string>()
+  const refs = new Map(source.imageRefs),
+    added: string[] = [],
+    replacements = new Map<string, string>()
   const byPage = new Map<Picture['target'], Picture[]>()
   for (const item of state.images.values()) {
     const { asset, target } = item
@@ -90,9 +146,11 @@ export function pictureObjects(pages: readonly Sheet[], source: PageData, state:
   for (const [index, page] of pages.entries()) {
     const target = source.targets[index]
     if (target === undefined) continue
-    const items = byPage.get(target), space = source.slots.get(target)
+    const items = byPage.get(target),
+      space = source.slots.get(target)
     if (items === undefined || space === undefined) continue
-    const body = operations(page, items), stream = '<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream'
+    const body = operations(page, items),
+      stream = '<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream'
     const ref = reference(page.contents)
     if (ref === undefined) added.push(stream)
     else replacements.set(ref, stream)

@@ -86,3 +86,28 @@
   transform-origin: top left;
   cursor: zoom-in;
 }
+.pdf-paper .pdf-canvas {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  transform-origin: top left;
+}
+.pdf-canvas svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pdf-paper nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pdf-paper select {
+  padding: 6px;
+  font: inherit;
+}

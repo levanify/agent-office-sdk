@@ -27,6 +27,7 @@ import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@off
 
 export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
 export interface ReadAsk {
+  readonly revision?: number
   readonly what: ReadKind
   readonly place: string | undefined
   readonly after: string | undefined

@@ -1,6 +1,6 @@
 import { frozen, isRefusal, refuse, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
-import type { Stories } from '../model/text-box.ts'
+import type { ImageReader } from '../model/placed-image.ts'
 import { Thumbnail } from '../model/page-request.ts'
 import type { Resolve } from '../file/objects.ts'
 import type { Sheet } from '../file/page-tree.ts'
@@ -17,7 +17,7 @@ const maxEntries = 32,
 export function previews(
   pages: readonly Sheet[],
   resolve: Resolve,
-  stories: Stories,
+  source: ImageReader,
   face?: FontFace,
   bold?: FontFace,
 ) {
@@ -34,7 +34,7 @@ export function previews(
     if (entry === undefined) {
       const { width, height } = dimensions(sheet),
         scale = Math.min(16, size / Math.max(width, height))
-      const preview = renderPage(pages, resolve, { page, scale }, stories, face, bold)
+      const preview = renderPage(pages, resolve, { page, scale }, source, face, bold)
       if (isRefusal(preview)) return preview
       const content = sheet.contents === undefined ? undefined : resolve(sheet.contents)
       if (isRefusal(content)) return content
