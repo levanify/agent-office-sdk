@@ -20,7 +20,17 @@ const note = taking({
 export const privateNotes = z.array(note).max(32)
 export const boardReveal = taking({ session: id, sequence, scope })
 export const boardCommand = z.discriminatedUnion('step', [
-  taking({ action, step: z.literal('start'), revision: version, scope, revealAt: revealAt.optional() }),
+  taking({
+    action,
+    step: z
+      .literal('start')
+      .describe(
+        'Resume your pending batch on this sign-in or start a new batch. A prior earliest reveal time stays in force.',
+      ),
+    revision: version,
+    scope,
+    revealAt: revealAt.optional(),
+  }),
   taking({ action, step: z.literal('inspect'), session: id }),
   taking({ ...update, step: z.literal('set'), edits: privateNotes }),
   taking({ ...update, step: z.enum(['undo', 'redo', 'close']) }),

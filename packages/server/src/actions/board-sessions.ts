@@ -82,6 +82,8 @@ export function boardSessions() {
     }
     if (command.step !== 'inspect' && revision !== command.revision) return stale()
     if (command.step === 'start') {
+      if (prior && (command.revealAt === undefined || command.revealAt === prior.revealAt))
+        return reply(id, revision, prior, false)
       if (prior || states.size >= 128) return refuse('again', 'Close a private brainstorm or wait for it to expire')
       if (command.revealAt !== undefined && Date.parse(command.revealAt) >= now + lifetime)
         return refuse('invalid', 'Choose a reveal time within 20 minutes')
