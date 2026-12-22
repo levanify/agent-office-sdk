@@ -23,8 +23,7 @@ export type { ImageRotation, RotationState } from './model/image-turn.ts'
 export type { SetBookmarks, Bookmark } from './model/outline.ts'
 export type { PageFurniture } from './model/page-furniture.ts'
 export type { Navigation, Viewport } from './layout/navigation.ts'
-export type { PageRequest, Thumbnail } from './model/page-request.ts'
-export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
+export { pdfRender, pdfPageAt, pdfThumbnail, type PageRequest, type Thumbnail } from './model/page-request.ts'
 import { pdfOperations } from './file/operations.ts'
 export const pdf = Object.freeze({
   ...pdfOperations,
@@ -47,6 +46,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  formField,
   fill,
   bates,
   rotatePages,

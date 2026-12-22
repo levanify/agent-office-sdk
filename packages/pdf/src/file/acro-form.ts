@@ -6,6 +6,7 @@ import { jobFields } from './job-fields.ts'
 import type { Sheet } from './page-tree.ts'
 
 interface Located {
+  readonly tab: number
   readonly sheet: Sheet
   readonly page: number
 }
@@ -71,7 +72,9 @@ function control(
     top - bottom < 8
   )
     return unsupported()
-  const widget = { id, page, pageId: sheet.id, left, bottom, right, top }
+  const border = data.get('/BS')
+  const framed = typeof border === 'object' && border.kind === 'dictionary' && border.fields.get('/W') === 1
+  const widget = { id, page, pageId: sheet.id, left, bottom, right, top, tab: owner.tab, ...(framed ? { framed } : {}) }
   if (button !== undefined) {
     const on = states(file, data, button)
     return isRefusal(on) ? on : { ...widget, on }
@@ -201,10 +204,14 @@ export function readForms(pages: readonly Sheet[], file: ObjectFile, input: Valu
     if (sheet.annotations === undefined) continue
     const annotations = list(sheet.annotations)
     if (!annotations || annotations.length + owners.size > 4096) return unsupported()
+    let tab = 0
     for (const item of annotations) {
       const ref = id(item)
       if (ref === undefined || owners.has(ref)) return invalid()
-      owners.set(ref, { sheet, page: index + 1 })
+      const itemData = file.resolve(ref)
+      if (isRefusal(itemData)) return itemData
+      if (itemData.fields.get('/Subtype') === '/Widget') tab++
+      owners.set(ref, { sheet, page: index + 1, tab })
     }
   }
   function takeOwner(widget: string) {

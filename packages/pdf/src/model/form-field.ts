@@ -18,7 +18,7 @@ export const FillChange = record({
   after: answer,
 })
 export type FillChange = z.output<typeof FillChange>
-export function sizeFor(widget: Widget, value: string) {
+export function sizeFor(widget: Pick<Widget, 'left' | 'right' | 'top' | 'bottom'>, value: string) {
   return Math.min(
     12,
     Math.floor(widget.top - widget.bottom - 4),

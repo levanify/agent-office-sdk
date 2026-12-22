@@ -1,3 +1,4 @@
+import type { Design } from './widget-design.ts'
 import type { FillChange, FormField } from './form-field.ts'
 import {
   Amount,
@@ -65,7 +66,7 @@ export const PagePatch = record({
     .readonly(),
 })
 export type PagePatch = z.output<typeof PagePatch>
-export type Transition = PageChange | PagePatch | FillChange
+export type Transition = PageChange | PagePatch | FillChange | Design
 import type { VisibleStamp } from './watermark.ts'
 import type { Running } from './page-furniture.ts'
 export interface PageEntry {

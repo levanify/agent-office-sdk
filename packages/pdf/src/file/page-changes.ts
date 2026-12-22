@@ -1,3 +1,4 @@
+import { authorWidgets } from './widget-objects.ts'
 import type { FormField } from '../model/form-field.ts'
 import { fillEntries } from './fill-objects.ts'
 import { physicalBoxes } from './physical-boxes.ts'
@@ -210,13 +211,16 @@ export function arrange(file: ObjectFile, pages: readonly Sheet[], bodies: reado
       ? step
       : 'fieldId' in step
         ? patchOf(bodies, fillEntries(file, pages, step))
-        : altered(file, pages, bodies, step)
+        : 'widgets' in step
+          ? patchOf(bodies, authorWidgets(file, pages, step, pageFields))
+          : altered(file, pages, bodies, step)
   if (isRefusal(patch)) return patch
   const changed = [...bodies]
   for (const { number: n, from, to } of patch.parts) {
     const item = changed[n - 1]
     if (
-      (item === undefined && (!('fieldId' in step) || n !== changed.length + 1 || to === null)) ||
+      (item === undefined &&
+        ((!('fieldId' in step) && !('widgets' in step)) || n !== changed.length + 1 || to === null)) ||
       (item instanceof Uint8Array ? encoded(item) : null) !== from
     )
       return stale()

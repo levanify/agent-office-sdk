@@ -1,3 +1,4 @@
+import { WidgetEditor } from './widget-editor.tsx'
 import { FormEditor } from './form-editor.tsx'
 import { BatesEditor } from './bates-editor.tsx'
 import { WatermarkEditor } from './watermark-editor.tsx'
@@ -143,6 +144,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
   if (
     !arrange &&
+    !host.canDo?.('formField') &&
     !host.canDo?.('fill') &&
     !host.canDo?.('bates') &&
     !host.canDo?.('watermark') &&
@@ -176,6 +178,16 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     )
   return (
     <>
+      {host.canDo?.('formField') ? (
+        <WidgetEditor
+          hasFields={hasFields === true}
+          key={'design/' + revision}
+          host={host}
+          place={place}
+          revision={revision}
+          ready={ready}
+        />
+      ) : null}
       {fields}
       {files}
       {host.canDo?.('bates') ? (
