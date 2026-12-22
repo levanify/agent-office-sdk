@@ -25,3 +25,11 @@ At d2335f45 all four [embedding cases](../../packages/checks/src/beside-chat/cha
 ### T09 and U02 · WORK-K1 quoted text links
 
 A host that retains only the ordinary open text must still give the user the link for a workbook address such as `'O''Brien & Co'!F6`. Browser normalization of apostrophes must preserve the workbook, the exact place and the visible cell contents. Keep rejecting another file, a different target and unreadable text.
+
+At [e0125b3d](evidence/work-k1-e0125b3d-1-red.json) the viewer offered zero copyable addresses. The browser escaped the quotes in the returned URL while the expected query retained literal quotes. At 329a6a62 the viewer normalizes both addresses before comparing them. The [quoted link case](../../packages/checks/src/beside-chat/quoted-open.test.ts) opened the copyable URL in the full editor and selected F6 with the expected value.
+
+## Combined local result
+
+Starting from b0078251, revision 63915b671467e768c5509490ecba921307f28d09 passed all nine browser cases with 55 assertions on macOS ARM64, Chrome 159.0.8154.113 and Bun 1.5.0. Run each of the three suites linked above separately with `bun run test --workers=1` and the suite path against the isolated local test service. All six changed TypeScript files passed the repository lint rules, Bun lint and Oxlint. The formatting check passed. The expanded audit reported zero structural errors and 1,492 open specifications.
+
+These cases check U02 and T09 with a local MCP Apps host. They do not qualify GATE-532, a third-party chat service, direct offline writes without a connected host, the SDK and HTTP variants of ACTION-OPEN, or a customer release. Full development verification belongs to the combined integration.
