@@ -22,11 +22,8 @@ interface Input {
   readonly source?: Source | undefined
   readonly content?: z.infer<typeof Texts> | undefined
 }
-export function tableContent({ source, content }: Input, rows?: number, columns?: number) {
-  if (source === undefined) return content
-  if (content !== undefined) return refuse('invalid', 'Choose either linked spreadsheet cells or content')
-  const { artifact, range } = source,
-    box = cellsIn(range)
+export function sourceDimensions(range: string) {
+  const box = cellsIn(range)
   if (
     box === undefined ||
     box.row < 1 ||
@@ -38,12 +35,23 @@ export function tableContent({ source, content }: Input, rows?: number, columns?
     return refuse('invalid', 'Name a spreadsheet range such as Sales!B3:C8')
   const height = box.lastRow - box.row + 1,
     width = box.lastColumn - box.column + 1
+  if (height * width > 500) return refuse('invalid', 'Link up to 500 table cells at a time')
+  return { box, height, width }
+}
+
+export function tableContent({ source, content }: Input, rows?: number, columns?: number) {
+  if (source === undefined) return content
+  if (content !== undefined) return refuse('invalid', 'Choose either linked spreadsheet cells or content')
+  const { artifact, range } = source,
+    size = sourceDimensions(range)
+  if ('refused' in size) return size
+  const { box, height, width } = size
   if ((rows !== undefined && rows !== height) || (columns !== undefined && columns !== width))
     return refuse(
       'invalid',
       `Choose a range with ${rows ?? height} rows and ${columns ?? width} columns to match the table cells`,
     )
-  if (height * width > 500) return refuse('invalid', 'Link up to 500 table cells at a time')
+
   const sheet = range.slice(0, range.lastIndexOf('!') + 1).trim()
   return Array.from({ length: height }, (_, y) =>
     Array.from({ length: width }, (_, x) => ({
