@@ -148,3 +148,21 @@ read-only users and unrelated organizations at the service boundary.
 Offer both workbook and current sheet XLS downloads alongside ODS and
 the modern Excel options. Inspect actual downloads, including output
 from a typed installed client, with the independent binary reader.
+
+## Focused service evidence
+
+The specification at 064b900af came before the provider and inventory
+failures in fff5f1e48 and the missing live MCP format in 53ae2e777.
+At 8ed406f59 the five registration and inventory tests, 27 browser and
+database cases, focused formatting and lint and the three type projects
+passed. XLS imports and edited exports were opened from the actual
+downloaded bytes. The original upload remained byte-identical after
+editing. The historical download and a current worksheet-only copy
+were checked independently. Editor downloads came through the review
+dialog. The installed client tests at 57f6f1705 passed for XLS and
+ODS, including stale formula refusals for both copy modes. Shared
+inventory assertions retain all previous formats and menu choices.
+
+Remaining qualifications include native Excel, broader conversion
+fidelity, benchmark performance and combined release checks. This
+evidence is specific to the tested revision and synthetic examples.

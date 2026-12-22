@@ -1,0 +1,11 @@
+{
+  "id": "SH-74",
+  "kind": "red",
+  "build": "53ae2e777b3a5f82061e60fb87d5bbc825a6c1c8",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-panel-red.xml ./packages/checks/src/beside-chat/xls-exchange-panel.test.ts",
+  "fixture": "packages/checks/src/beside-chat/xls-exchange-panel.test.ts",
+  "expected": "Expected to contain: \"xls\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"xls\"\nReceived: [ \"office\", \"pdf\", \"png\", \"jpeg\", \"csv\", \"tsv\", \"ods\", \"original\" ]\n\n      at packages/checks/src/beside-chat/xls-exchange-panel.test.ts:38:91",
+  "file": "packages/checks/src/beside-chat/xls-exchange-panel.test.ts",
+  "title": "T14 F01 U10 exchanges an XLS workbook with selection, replay and historical access over HTTP and MCP [cap:SH-74] [cap:SH-75]"
+}
