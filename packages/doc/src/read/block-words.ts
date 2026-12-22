@@ -1,3 +1,4 @@
+import { indexLabels } from '../model/index-marks.ts'
 import { chartSays, openChart } from '@office/draw'
 import { child, elementsOf, everyElement, type Element } from '@office/ooxml'
 import { picturesIn, type Picture } from '../model/address.ts'
@@ -17,7 +18,8 @@ export function textOfParagraph(doc: DocReader, p: Element, live?: LiveField): s
   const { text, pieces } = doc.inline(p)
   if (live === undefined || !doc.holds(p).fields) return text.replaceAll('\v', '\n')
   const block = idOf(p),
-    whole = new Map<Element, string>()
+    whole = new Map<Element, string>(),
+    labels = indexLabels(p, (seat) => live(seat, '?', block))
   for (const x of pieces)
     if (x.field !== undefined && x.deleted === undefined)
       whole.set(x.field.start, (whole.get(x.field.start) ?? '') + x.text)
@@ -25,7 +27,7 @@ export function textOfParagraph(doc: DocReader, p: Element, live?: LiveField): s
     const now =
       x.deleted !== undefined || x.field === undefined
         ? undefined
-        : live(x.field, whole.get(x.field.start) ?? '', block)
+        : (labels?.get(x.field.start) ?? live(x.field, whole.get(x.field.start) ?? '', block))
     return x.deleted !== undefined
       ? ''
       : now === undefined
