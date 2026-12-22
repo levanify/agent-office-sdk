@@ -1,0 +1,11 @@
+{
+  "id": "CMD-PDF-INSERT-PAGE",
+  "kind": "red",
+  "build": "465737d106a763cfb8c3eaf1d71e144190213c38",
+  "run": "Bun 1.5.0 isolated JUnit pdf insertion limit",
+  "fixture": "L09 refuses a new PDF page before a nested tree would exceed the reopen limit [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"unsupported\"\n\nUnable to find property\n",
+  "file": "packages/pdf/src/file/insert-capacity.test.ts",
+  "title": "L09 refuses a new PDF page before a nested tree would exceed the reopen limit [cap:PD-19] [cap:CMD-PDF-INSERT-PAGE]"
+}
