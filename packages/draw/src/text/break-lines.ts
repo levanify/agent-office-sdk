@@ -73,27 +73,32 @@ export function breakLines(
     : undefined
   let last: LineRange | undefined
   for (const at of openings(text)) {
-    if (soft !== undefined && text[at.position - 1] === '\u00ad' && at.position < text.length) {
-      const hyphen = soft.get(at.position)
-      if (hyphen !== undefined && at.position > from + 1) {
-        const line = measure(at.position)
-        const split = { ...line, width: line.width + hyphen, hyphen }
-        if (fits(split)) last = split
-      }
-      continue
-    }
+    if (soft !== undefined && text[at.position - 1] === '\u00ad' && at.position < text.length) continue
     for (;;) {
       const line = measure(at.position)
       if (fits(line)) {
         last = line
         break
       }
+      const part = soft === undefined && last !== undefined ? from : longest(shaped, from, at.position, limit - start)
+      if (soft !== undefined) {
+        const earliest = Math.max(from + 1, last?.to ?? from)
+        for (let end = part; end > earliest; end--) {
+          const hyphen = soft.get(end)
+          if (hyphen === undefined) continue
+          const head = measure(end)
+          const split = { ...head, width: head.width + hyphen, hyphen }
+          if (fits(split)) {
+            last = split
+            break
+          }
+        }
+      }
       if (last !== undefined) {
         put(last, false)
         last = undefined
         continue
       }
-      const part = longest(shaped, from, at.position, limit - start)
       if (part >= at.position) {
         last = line
         break
