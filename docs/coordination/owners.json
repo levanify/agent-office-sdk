@@ -1560,6 +1560,7 @@
     {"id": "CMD-SPREADSHEET-COPY-CHART", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-DELETE-SHAPES", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-PLACE-ON-SHEET", "primary": "sheets", "contributors": ["main", "platform"]},
+    {"id": "CMD-SPREADSHEET-MOVE-CHART-TO-SHEET", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-ADD-PICTURE", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-SPREADSHEET-ADD-SHAPE", "primary": "sheets", "contributors": ["main", "platform"]},
     {"id": "CMD-DOCUMENT-RENAME", "primary": "documents", "contributors": ["main", "charts", "platform"]},
