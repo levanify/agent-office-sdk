@@ -70,7 +70,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const inspect = async (connection: OfficeActionClient, slide = 'Slide 1') => {
       const item = good(await connection.act('fetch', { id, what: 'object', place: 'Background of ' + slide }))
         .objects?.[0]
-      if (!item || item.kind !== 'background' || !item.text) throw new Error('The background was missing')
+      if (!item || item.kind !== 'background' || item.text === undefined) throw new Error('The background was missing')
       const summary = z
         .object({
           source: z.string(),
@@ -98,19 +98,18 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       operation: string,
       source: string,
       kind: string,
-      details: readonly unknown[] = [null, null, null],
+      details: readonly unknown[] = [
+        source === 'layout' ? '#17324D' : source === 'master' ? '#FFFFFF' : null,
+        null,
+        null,
+      ],
       slide = 'Slide 1',
     ) => {
       const current = await inspect(connection, slide)
       record(
         operation,
-        [source, kind, kind === 'solid' && source !== 'slide' ? null : details, false],
-        [
-          current.source,
-          current.kind,
-          kind === 'solid' && source !== 'slide' ? null : current.details,
-          current.private,
-        ],
+        [source, kind, details, false],
+        [current.source, current.kind, current.details, current.private],
       )
     }
     await show(sdk, 'inherit layout', 'layout', 'solid')
