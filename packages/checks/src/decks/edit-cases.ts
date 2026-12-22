@@ -203,6 +203,11 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setSlideNumbers',
+    proves: 'D06',
+    inputs: [{ slides: ['Slide 2'], format: 'Page {n}', start: 5 }, { format: '{n}' }, { start: 0 }],
+  },
+  {
     edit: 'setSection',
     proves: 'D06',
     inputs: [

@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-NUMBERS",
+  "operation": "deck.edit.setSlideNumbers",
+  "family": "Command",
+  "purpose": "Set slide number fields on selected slides or change the first number for the whole presentation. Fetch Slide numbers to inspect each displayed label and its native field.",
+  "inputs": "editor v1 {\"format\":\"Page {n}\",\"start\":5} under schema d052c3000284cec8f002f07fae1f122760f8f2fd698d89234e6471d98cebb829",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setSlideNumbers on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-09"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}
