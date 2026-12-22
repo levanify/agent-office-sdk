@@ -1,3 +1,4 @@
+import { ImageBounds } from './image-placement.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -24,7 +25,8 @@ const details = z.object({
 })
 export async function placements(host: FileHost<PdfDocument>, place: string, revision: number) {
   const { id, role } = host.view()
-  if ((role !== 'editor' && role !== 'owner') || !host.canDo?.('imageRotation')) return undefined
+  if ((role !== 'editor' && role !== 'owner') || (!host.canDo?.('imageRotation') && !host.canDo?.('setImageBounds')))
+    return undefined
   const page = await host.ask('fetch', { id, place, what: 'object' }, details)
   const pdf = page.objects[0]?.pdf
   if (page.revision !== revision || pdf === undefined)
@@ -33,6 +35,7 @@ export async function placements(host: FileHost<PdfDocument>, place: string, rev
 }
 
 interface Props {
+  readonly page: number
   readonly host: FileHost<PdfDocument>
   readonly images: readonly ImagePosition[]
   readonly revision: number
@@ -90,7 +93,7 @@ function Angle({
   )
 }
 
-export function ImageControls({ host, images, revision, selected, select }: Props): ReactNode {
+export function ImageControls({ host, images, revision, selected, select, page }: Props): ReactNode {
   const image = images.find((item) => item.id === selected)
   return (
     <nav aria-label="Picture editing">
@@ -102,7 +105,12 @@ export function ImageControls({ host, images, revision, selected, select }: Prop
           </option>
         ))}
       </select>
-      {image === undefined ? null : <Angle key={image.id} image={image} host={host} revision={revision} />}
+      {image === undefined || !host.canDo?.('imageRotation') ? null : (
+        <Angle key={image.id} image={image} host={host} revision={revision} />
+      )}
+      {image === undefined || !host.canDo?.('setImageBounds') ? null : (
+        <ImageBounds key={image.id} host={host} selected={image.id} revision={revision} page={page} />
+      )}
     </nav>
   )
 }

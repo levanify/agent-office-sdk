@@ -1,3 +1,4 @@
+import type { PlacementState } from './placed-image.ts'
 import type { RunState } from './imported-run.ts'
 import type { StoryState } from './text-box.ts'
 import type { LayerState } from './layers.ts'
@@ -17,7 +18,17 @@ export function pageManifest(pages: number) {
 }
 
 export interface PdfDocument
-  extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState, RunState {
+  extends
+    HasMargin,
+    PlacementState,
+    RotationState,
+    PageState,
+    OutlineState,
+    LinkState,
+    RegionState,
+    LayerState,
+    StoryState,
+    RunState {
   readonly count: number
 }
 

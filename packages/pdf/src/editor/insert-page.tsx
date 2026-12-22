@@ -130,6 +130,8 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   const insert = host.canDo?.('insertPage')
   if (
     !insert &&
+    !host.canDo?.('insertImage') &&
+    !host.canDo?.('setImageBounds') &&
     !host.canDo?.('imageRotation') &&
     !host.canDo?.('setBookmarks') &&
     !host.canDo?.('setLinkTarget') &&

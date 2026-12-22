@@ -7,6 +7,8 @@ export {
   pdfCommands,
   pdfEngine,
   imageRotation,
+  insertImage,
+  setImageBounds,
   insertPage,
   setPdfLink,
   setLayer,
@@ -35,23 +37,20 @@ import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
 import { isRefusal, refuse, type Context, type Role, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
-import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
-import { readPictures } from './file/placed-images.ts'
-import type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
-import { type ReplacePlan, ReplaceQuery } from './model/replacement.ts'
-import type { EditText, ImportedRun } from './model/imported-run.ts'
-import type { SetTextStyle } from './model/text-style.ts'
 import {
-  textBoxes,
-  type TextBox,
-  type SetTextBounds,
-  type SetTextBox,
-  type StoryState,
-  type BoxUpdate,
-} from './model/text-box.ts'
+  visibleImages,
+  pictureEdits,
+  type PlacementUpdate,
+  type PlacementState,
+  type PlacedImage,
+} from './model/placed-image.ts'
+import { readPictures } from './file/placed-images.ts'
+import { type ReplacePlan, ReplaceQuery } from './model/replacement.ts'
+import type { ImportedRun } from './model/imported-run.ts'
+import { textBoxes, type TextBox, type StoryState, type BoxUpdate } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
-import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
-import { updated, type Layer, type LayerState, type LayerUpdate, type SetLayer } from './model/layers.ts'
+import { type PageLink, type Retarget, type LinkState } from './model/links.ts'
+import { updated, type Layer, type LayerState, type LayerUpdate } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
@@ -61,14 +60,7 @@ import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
 import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
-import {
-  pageId,
-  destinations,
-  SetBookmarks,
-  type Bookmark,
-  type OutlineState,
-  type Replacement,
-} from './model/outline.ts'
+import { pageId, destinations, type Bookmark, type OutlineState, type Replacement } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
@@ -79,36 +71,16 @@ import { renderPage, type Rendition } from './layout/render-page.ts'
 import { previews } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
-export type {
-  InsertImage,
-  SetImageBounds,
-  PlacedImage,
-  HistoryStep,
-  PdfHistory,
-  PdfChange,
-  ReplacePlan,
-  ReplaceQuery,
-  EditText,
-  ImportedRun,
-  SetTextBounds,
-  SetTextStyle,
-  TextBox,
-  SetTextBox,
-  Layer,
-  SetLayer,
-  PageLink,
-  SetLinkTarget,
-  Bookmark,
-  SetBookmarks,
-  PdfDraft,
-  Match,
-  Search,
-  Navigation,
-  PageRequest,
-  Rendition,
-  Thumbnail,
-  Viewport,
-}
+export type { InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
+export type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
+export type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
+export type { EditText, ImportedRun } from './model/imported-run.ts'
+export type { SetTextBounds, TextBox, SetTextBox } from './model/text-box.ts'
+export type { SetTextStyle } from './model/text-style.ts'
+export type { Layer, SetLayer } from './model/layers.ts'
+export type { PageLink, SetLinkTarget } from './model/links.ts'
+export type { SetBookmarks, Bookmark } from './model/outline.ts'
+export type { PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 
 export interface PdfReader {
   readonly editableText: () => readonly ImportedRun[] | Refusal
@@ -208,14 +180,15 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     if (isRefusal(base)) return undefined
     let entries = data.entries
     let layers: readonly Layer[] = [...groups.values()]
-    const images = new Map(source.images),
+    const { images, apply } = pictureEdits(source.images),
       stories = new Map(source.stories)
     const changed = []
     if (change.kind === 'story') {
       const { id, after } = change.value
       if (after === null) stories.delete(id)
       else stories.set(id, after)
-    } else if (change.kind === 'layer') layers = updated(layers, change.value)
+    } else if (change.kind === 'placement') apply(change.value)
+    else if (change.kind === 'layer') layers = updated(layers, change.value)
     else if (change.kind === 'outline') {
       const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
       entries = change.value.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
@@ -273,10 +246,20 @@ type Rewrite =
   | { readonly kind: 'region'; readonly value: RegionEdit }
   | { readonly kind: 'outline'; readonly value: Replacement }
   | { readonly kind: 'link'; readonly value: Retarget }
+  | { readonly kind: 'placement'; readonly value: PlacementUpdate }
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
 export interface PdfSource
-  extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState, RunState {
+  extends
+    RotationState,
+    PlacementState,
+    PageState,
+    OutlineState,
+    LinkState,
+    RegionState,
+    LayerState,
+    StoryState,
+    RunState {
   readonly reader: PdfReader
   readonly checkpoint: () => () => void
   readonly copy: () => Uint8Array
@@ -312,6 +295,13 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
         limited: state.limited,
         supportsRuns: (value: readonly RunUpdate[]) => stage({ kind: 'runs', value }) !== undefined,
         rewrite: (value: readonly RunUpdate[]) => apply({ kind: 'runs', value }),
+      }
+    },
+    get placements() {
+      return {
+        ...current.source,
+        supports: (value: PlacementUpdate) => stage({ kind: 'placement', value }) !== undefined,
+        apply: (value: PlacementUpdate) => apply({ kind: 'placement', value }),
       }
     },
     get managed() {

@@ -21,6 +21,20 @@ const importedText = giving({
   size: z.number().positive(),
 })
 export const pdfReply = giving({
+  placement: giving({
+    box: giving({
+      x: z.int().nonnegative(),
+      y: z.int().nonnegative(),
+      width: z.int().positive(),
+      height: z.int().positive(),
+    }),
+    pixels: giving({ width: z.int().positive(), height: z.int().positive() }),
+    angle: z.number().nonnegative().lt(360),
+  })
+    .optional()
+    .describe(
+      'Managed picture box from the crop top left before page rotation, intrinsic pixel size and clockwise angle',
+    ),
   run: importedText.optional().describe('Visible editable imported text, original font and point size'),
   hit: giving({
     runId: z.string().regex(/^r_[0-9A-Za-z]+$/),

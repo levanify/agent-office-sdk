@@ -129,13 +129,16 @@ export function readPictures(file: ObjectFile, pages: readonly Sheet[], text: Te
 }
 
 export function pictureObjects(pages: readonly Sheet[], source: PageData, state: ImageReader, count: number) {
+  const removed = new Set<string>(source.imageRefs.values())
   const refs = new Map(source.imageRefs),
     added: string[] = [],
     replacements = new Map<string, string>()
   const byPage = new Map<Picture['target'], Picture[]>()
   for (const item of state.images.values()) {
     const { asset, target } = item
-    if (!refs.has(asset.data)) {
+    const existing = refs.get(asset.data)
+    if (existing !== undefined) removed.delete(existing)
+    else {
       added.push(imageBody(asset, fromBase64(asset.data)))
       refs.set(asset.data, String(count + added.length) + ' 0 R')
     }
@@ -148,7 +151,16 @@ export function pictureObjects(pages: readonly Sheet[], source: PageData, state:
     if (target === undefined) continue
     const items = byPage.get(target),
       space = source.slots.get(target)
-    if (items === undefined || space === undefined) continue
+    if (space === undefined) continue
+    if (items === undefined) {
+      if (source.imagePages.has(target)) {
+        const stream = reference(page.contents)
+        if (stream === undefined) return unsupported()
+        replacements.set(page.id, space.prefix + ' /Resources << >> >>')
+        removed.add(stream)
+      }
+      continue
+    }
     const body = operations(page, items),
       stream = '<< /Length ' + body.length + ' >>\nstream\n' + body + '\nendstream'
     const ref = reference(page.contents)
@@ -156,5 +168,5 @@ export function pictureObjects(pages: readonly Sheet[], source: PageData, state:
     else replacements.set(ref, stream)
     replacements.set(page.id, pageData(space.prefix, items, refs, ref ?? String(count + added.length) + ' 0 R'))
   }
-  return { added, replacements }
+  return { added, replacements, removed }
 }

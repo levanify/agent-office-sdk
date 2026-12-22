@@ -261,3 +261,16 @@
 .pdf-story [role='alert'] {
   color: #9e291b;
 }
+.pdf-image-placement {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.pdf-image-placement input[type='number'] {
+  width: 5em;
+}
+.pdf-image-placement [role='alert'] {
+  color: #9e291b;
+}

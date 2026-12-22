@@ -1,3 +1,5 @@
+import { insertImage } from '../edits/images/insert-image.ts'
+import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
 import { setTextBounds } from '../edits/text/set-text-bounds.ts'
@@ -15,6 +17,8 @@ import { defineType } from '@office/core'
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export {
   imageRotation,
+  insertImage,
+  setImageBounds,
   insertPage,
   setPdfLink,
   setLayer,
@@ -28,6 +32,8 @@ export {
 }
 export const pdfCommands = Object.freeze([
   imageRotation,
+  insertImage,
+  setImageBounds,
   insertPage,
   setBookmarks,
   setLinkTarget,
@@ -56,6 +62,8 @@ export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
     imageRotation,
+    insertImage,
+    setImageBounds,
     insertPage,
     setPdfLink,
     setLayer,
