@@ -85,12 +85,12 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   expect(extended?.inputs).toBe(
     'viewer request under schema acdd47de3f6d790900a36108ba03a4bd3883e26898857830c29831c4b2eb3166',
   )
-  const changes = z
+  const formatChanges = z
     .array(
       z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
     )
     .parse(JSON.parse(await original(ourRepository, 'page-xls-action-revisions.json')))
-  const binary = changes.filter((row) => row.id === 'ACTION-DOWNLOAD')
+  const binary = formatChanges.filter((row) => row.id === 'ACTION-DOWNLOAD')
   expect(binary.map((r) => r.field)).toEqual(['inputs'])
   const legacy = evolve(formats, binary, [], await original(ourRepository, 'page-xls-wording-revisions.json')).find(
     (row) => row.id === 'ACTION-DOWNLOAD',
