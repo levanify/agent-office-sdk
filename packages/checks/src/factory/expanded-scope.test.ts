@@ -56,6 +56,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-SLIDE-NUMBERS': 'deck.edit.setSlideNumbers',
     'CMD-DECK-SET-SLIDE-SIZE': 'deck.edit.setSlideSize',
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
+    'CMD-DOCUMENT-DIAGRAM': 'document.edit.diagram',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
     'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
@@ -72,8 +73,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
   })
-  expect(installed).toHaveLength(269)
-  expect(additional).toHaveLength(26)
+  expect(installed).toHaveLength(270)
+  expect(additional).toHaveLength(27)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
