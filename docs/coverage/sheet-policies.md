@@ -63,3 +63,9 @@ At `f1a92ce5`, [an agent could inspect the owner-only command](evidence/sh-71-di
 ### SH-71 command trials
 
 The original all-command tests reported a missing spreadsheet action, a missing rollback trial, missing stable-target cases and an incomplete spreadsheet save inventory. At `10a3e158` the human owner fixture exercises all 77 registered spreadsheet edits in batch tests and all 73 addressed ones in target checks. Replaying the seven suites alongside affected sheet checks passed 515 tests across 14 files. Engine and server types, lint and formatting passed. At `b73a3723`, the five generated range cases carry both capability markers. All 399 tests in the spreadsheet edit file passed. Prior cases retain their titles and coverage. These checks cover stored identities and the spreadsheet package comparison of visible content. The protected service export still refuses an Office copy.
+
+### SH-71 trusted caller and undo
+
+At `b2dd2720` the [human owner was refused](evidence/sh-71-host-b2dd2720-red.json) when granting one current editor access to B1. At `539a9b7e` the server binds the current session identity and file role, checks tenant membership for grants and requires a human session and call for management. The saved inverse is checked for active restrictions and owner changes. [Two host cases](../../packages/checks/src/server/range-policy-host.test.ts) and three command discovery cases passed with 125 assertions. They cover a foreign member, an editor attempting to manage grants, a human owner and the owner's agent, undo and redo, HTTP and MCP writes, atomic rejection and revocation. Another 48 cases passed across 11 files with 629 assertions. Engine and server types, lint and formatting passed.
+
+This verifies current-revision service writes. Stale requests, automatic retries, projected snapshots, calculated work, merge, live and offline use, and editor grants remain separate checks. The release holds remain open.
