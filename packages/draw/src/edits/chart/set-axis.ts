@@ -16,38 +16,32 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
   says: 'Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto.',
   input: z.strictObject({
     chart: ChartAt,
-    axis: z.enum(axisNames).describe('labels and values, or x and y for scatter. second_values is opposite.'),
-    least: Limit.describe('Axis start. null lets Office start above zero for tightly grouped values, even on columns.'),
+    axis: z.enum(axisNames).describe('Scatter uses x/y. second_values is opposite values.'),
+    least: Limit.describe('Start. null lets Office fit close values above zero even on columns.'),
     most: Limit,
-    every: Limit.describe('The step between two numbers'),
+    every: Limit.describe('Tick interval'),
     minorEvery: Limit,
-    log: Limit.describe('The base of a log scale, such as 10. null for an ordinary scale'),
+    log: Limit.describe('Log base, e.g. 10. null resets to linear'),
     format: z.string().min(1).max(255).nullable().optional(),
     title: z.string().max(2_000).nullable().optional(),
     shown: z.boolean().optional(),
-    labels: z
-      .enum(['next', 'low', 'high', 'none'])
-      .optional()
-      .describe('"low" keeps the labels below the chart when there are negative numbers'),
+    labels: z.enum(['next', 'low', 'high', 'none']).optional().describe('low keeps labels below negative values'),
     backwards: z.boolean().optional(),
     unit: Limit.describe(
-      '1000000 displays millions. For fixed 100% use stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits use source units.',
+      '1000000 for millions. Fixed 100% needs stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits in source units.',
     ),
     unitShown: z.boolean().optional(),
     crosses: z
       .union([z.enum(['auto', 'least', 'most']), z.number()])
       .optional()
-      .describe('Where on the other axis this one stands'),
+      .describe('Crossing on other axis'),
     gridlines: GridLook.optional(),
     minorGridlines: GridLook.optional(),
     marks: z.enum(['none', 'in', 'out', 'cross']).optional(),
-    turned: z.number().min(-90).max(90).nullable().optional().describe('Degrees that the labels are turned'),
+    turned: z.number().min(-90).max(90).nullable().optional().describe('Label angle in degrees'),
     size: z.number().min(1).max(400).optional(),
-    levels: z
-      .enum(['one', 'all'])
-      .optional()
-      .describe('Show only the inner level of labels, or also the years under the quarters'),
-    labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 shows every second label'),
+    levels: z.enum(['one', 'all']).optional().describe('Inner labels only or years below quarters'),
+    labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 for alternate labels'),
   }),
   resolve: (file, { chart: address, axis, ...change }) => {
     const found = chartAt(file, address)

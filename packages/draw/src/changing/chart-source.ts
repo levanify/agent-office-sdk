@@ -20,13 +20,13 @@ import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
 
 export const Values = z
   .union([
-    z.string().min(1).max(2_000).describe('A range, such as Revenue!B2:F2'),
+    z.string().min(1).max(2_000).describe('Range, e.g. Revenue!B2:F2'),
     z.array(z.union([z.number(), z.string().max(2_000), z.null()])).max(100_000),
   ])
-  .describe('Numbers, or the cells that hold them. null leaves a gap')
-const Format = z.string().min(1).max(255).optional().describe('An Excel number format, such as 0.0%')
+  .describe('Numbers or cells. null leaves a gap')
+const Format = z.string().min(1).max(255).optional().describe('Excel format, e.g. 0.0%')
 const SeriesSource = z.strictObject({
-  name: z.string().max(2_000).optional().describe('A name, or = and a cell, such as =Revenue!B1'),
+  name: z.string().max(2_000).optional().describe('Name or cell, e.g. =Revenue!B1'),
   values: Values,
   format: Format,
 })
@@ -37,11 +37,11 @@ const PointsSource = z.strictObject({
     .min(1)
     .max(2_000)
     .optional()
-    .describe('Unique permanent point ID range for this group. Labels and colours follow moved rows.'),
+    .describe('Unique point ID range per group. Labels and colours track rows.'),
   x: Values,
   y: Values,
   size: Values.optional(),
-  texts: Values.optional().describe('A label for each point'),
+  texts: Values.optional().describe('One label per point'),
   format: Format,
 })
 export const ChartSource = z
@@ -51,7 +51,7 @@ export const ChartSource = z
       .min(1)
       .max(2_000)
       .optional()
-      .describe('Labels and numbers, e.g. Revenue!A1:F6. Headers supply names.'),
+      .describe('Labels and numbers, e.g. Revenue!A1:F6. Headers name series.'),
     seriesIn: z.enum(['columns', 'rows']).optional(),
     labels: Values.optional(),
     outerLabels: z
@@ -59,32 +59,23 @@ export const ChartSource = z
       .min(1)
       .max(7)
       .optional()
-      .describe('Outer labels first, e.g. years over quarters. null repeats the previous label.'),
+      .describe('Outer first (years over quarters). null repeats the last label.'),
     series: z.array(SeriesSource).min(1).max(255).optional(),
-    points: z.array(PointsSource).min(1).max(255).optional().describe('For a scatter or bubble chart'),
-    sourceRevision: z
-      .number()
-      .int()
-      .nonnegative()
-      .optional()
-      .describe('Require the revision of the linked spreadsheet seen in preview'),
-    artifact: z
-      .string()
-      .max(200)
-      .optional()
-      .describe('The ID of the spreadsheet that the ranges are in, when it is another file'),
+    points: z.array(PointsSource).min(1).max(255).optional().describe('Scatter or bubble'),
+    sourceRevision: z.number().int().nonnegative().optional().describe('Require previewed workbook revision'),
+    artifact: z.string().max(200).optional().describe('External workbook ID for linked ranges'),
     labelFormat: Format,
-    oldIsFine: z.boolean().optional().describe('True requires user approval to use stale or possibly stale numbers.'),
+    oldIsFine: z.boolean().optional().describe('Only with human approval of stale or possibly stale data.'),
   })
-  .describe('Give "range", or "labels" with "series", or "points"')
+  .describe('Use range, labels with series, or points')
 export const WholeChartSource = ChartSource.extend({
   ids: z
     .string()
     .min(1)
     .max(2_000)
     .optional()
-    .describe('Unique category ID range. Link labels and values too so styles and labels follow moved rows.'),
-}).describe('Give "range", or "labels" with "series", or "points"')
+    .describe('Unique category ID range. Link labels and values so labels and styles track rows.'),
+}).describe('Use range, labels with series, or points')
 export type ChartSource = z.infer<typeof WholeChartSource>
 export interface Gathered {
   readonly data: NewData

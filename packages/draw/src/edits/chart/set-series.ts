@@ -32,8 +32,8 @@ const Point = z.strictObject({
     .union([z.string().max(2_000), LabelLook])
     .nullable()
     .optional()
-    .describe('A text of its own, or how its label looks. null removes the label'),
-  apart: z.int().min(0).max(400).optional().describe('How far a slice of a pie stands out'),
+    .describe('Label text or style. null removes it'),
+  apart: z.int().min(0).max(400).optional().describe('Pie slice offset'),
 })
 export const SeriesErrors = z.union([
   z.strictObject({ plus: Amounts, minus: Amounts }),
@@ -42,11 +42,11 @@ export const SeriesErrors = z.union([
 ])
 export const SeriesInput = z.strictObject({
   chart: ChartAt,
-  series: z.union([z.literal('all'), SeriesRef]).describe('A name, a number, or "all"'),
+  series: z.union([z.literal('all'), SeriesRef]).describe('Name, number or all'),
   name: z.string().max(2_000).nullable().optional(),
-  kind: z.enum(plainChartKinds).optional().describe('One series takes column, line or area'),
-  data: ChartSource.optional().describe('Changing kind only. Give x and y for scatter or labels to leave scatter'),
-  mayLose: z.boolean().optional().describe('Allow a new kind to drop fits, error bars and line gap overrides'),
+  kind: z.enum(plainChartKinds).optional().describe('Use column, line or area for one series'),
+  data: ChartSource.optional().describe('Kind changes only. Supply x/y for scatter, labels to leave it'),
+  mayLose: z.boolean().optional().describe('Allow kind change to drop fits, error bars and gap overrides'),
   axis: z.enum(['first', 'second']).optional(),
   ...LineLook.shape,
   markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(),
@@ -56,11 +56,11 @@ export const SeriesInput = z.strictObject({
     .enum(lineBlanks)
     .nullable()
     .optional()
-    .describe('One unstacked line. Gap or bridge blanks. null follows chart. Office uses chart setting.'),
+    .describe('One unstacked line. Gap or bridge blanks. null and Office use chart setting.'),
   fit: z.literal('linear').nullable().optional(),
   errors: SeriesErrors.nullable().optional(),
   labels: LabelLook.nullable().optional(),
-  labelTexts: Values.nullable().optional().describe('A text for each point, or the cells that hold them'),
+  labelTexts: Values.nullable().optional().describe('Point labels or their cells'),
   points: z.array(Point).min(1).max(1_000).optional(),
 })
 type Errors = z.infer<typeof SeriesInput>['errors'] | { readonly plusRange: string; readonly minusRange: string }
