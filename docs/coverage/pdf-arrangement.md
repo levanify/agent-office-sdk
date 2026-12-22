@@ -17,3 +17,9 @@ Use movePages with distinct IDs in the desired order. Place the selection immedi
 ## PD-20 and CMD-PDF-DELETE-PAGES
 
 Use deletePages with distinct IDs and destinationPolicy set to reject or an explicit redirect to a surviving page ID. Reject removal of every page. An editor must see affected destinations and form support before submitting. Reject dangling references without an explicit repair. Keep surviving annotations attached to their source pages and preserve their regions. Page removal preserves the original file and revision history. Use a separate secure redaction workflow when contents must be irrecoverable.
+
+## Page workflow evidence
+
+The independent first failures in f34eae33 reported absent pageIndex, rotatePages, movePages and deletePages methods. At 48ce0df8 the focused PDF suite and the insertion and arrangement service and browser suites passed 99 cases in 38 files with 1,263 assertions. The installed action client, HTTP and MCP each matched 50 arrangement observations. Strict engine, server and browser types, the repository rules, Bun lint, Oxlint and formatting passed. The browser followed the displayed page identity across a 180° turn, moved it behind another placement, confirmed removal and observed the live result after a viewer reload. Three local undo commands restored the original preview before a fresh editor reload. Session-local undo history ends on reload.
+
+Editable text boxes on rotated pages need separate verification. Forms, unsupported PDF syntax and out-of-budget files remain outside the writer. Cross-provider integration, native readers, speed and release approval remain open. The focused result does not establish release readiness.
