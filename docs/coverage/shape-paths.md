@@ -47,3 +47,36 @@ direct vertex moves, insertions, deletions, and atomic invalid/stale
 requests. Check the editor, authorized and denied HTTP and MCP calls,
 idempotent retry and export/reimport. Keep PowerPoint, performance
 and release verification distinct.
+
+## Focused results
+
+The four SDK cases in `7251c0f4` failed at the missing command.
+`a6094c54` implements closed polygon creation, splitting and tracing
+boundaries, winding, native coordinate transforms and direct edits.
+The generated command matched the committed specification byte for
+byte. The independent measurements for two overlapping rectangles
+gave 13,000 square points in the union, 3,000 in the intersection,
+5,000 after subtraction, 10,000 under odd coverage and three separate
+fragments of 3,000, 5,000 and 5,000. A contained cutout retained
+opposite signed areas of 8,000 and −2,000. The suite also covered
+shared edges, oblique intersections, disjoint shapes, three inputs,
+round trips, invalid edits and conflicts against moving either shape.
+An initial whole-shape write failed the move conflict check on the
+first shape. Reporting position and appearance separately fixed it.
+All 83 focused cases passed with 719 assertions.
+
+The first browser setup predated the command and correctly failed
+at the announcement gate. After SDK registration, `a2af06c9`
+reproduced the missing Subtract button on an isolated announced
+server. A first UI trial selected the first point when the numeral
+matched both its visible label and the next point's index. The
+result would cross the cutout, so the edit was refused. With distinct
+labels including the coordinates, `1a23af30` passed all 41 Chromium
+assertions on the same fixture, including API permission checks,
+replay, undo, redo and reimport. Database cleanup passed. Strict
+engine, server and browser types, targeted lint and formatting passed.
+
+Keep the claims partial. Curves, grouped shapes and text-bearing
+polygons remain outside this contract. No native application was run.
+Combined checks, the command pin, native and performance evidence
+and the existing production release gate remain open.
