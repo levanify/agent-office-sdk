@@ -41,6 +41,8 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
     'pageBoxes',
     'pageFurniture',
     'replaceText',
+    'replyAnnotation',
+    'reviewAnnotation',
     'rotatePages',
     'setBookmarks',
     'setImageBounds',

@@ -1,4 +1,5 @@
 import { WidgetEditor } from './widget-editor.tsx'
+import { ReviewControls } from './review-controls.tsx'
 import { FormEditor } from './form-editor.tsx'
 import { BatesEditor } from './bates-editor.tsx'
 import { WatermarkEditor } from './watermark-editor.tsx'
@@ -138,7 +139,38 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   const fields = hasFields ? (
     <FormEditor host={host} revision={revision} ready={ready} editable={editor && host.canDo?.('fill') === true} />
   ) : null
-  if (!editor) return fields
+  const history = (
+    <>
+      {' '}
+      <button
+        type="button"
+        disabled={!canUndo || !ready}
+        onClick={() => {
+          void host.undo()
+        }}
+      >
+        Undo
+      </button>
+      <button
+        type="button"
+        disabled={!canRedo || !ready}
+        onClick={() => {
+          void host.redo()
+        }}
+      >
+        Redo
+      </button>
+    </>
+  )
+  const review = <ReviewControls key={place} host={host} revision={revision} place={place} />
+  if (!editor)
+    return (
+      <>
+        {fields}
+        {review}
+        {role === 'commenter' && host.canDo?.('replyAnnotation') ? history : null}
+      </>
+    )
   const arrange = offersArrangement(host)
   const insert = host.canDo?.('insertPage')
   const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
@@ -150,6 +182,8 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('watermark') &&
     !host.canDo?.('pageFurniture') &&
     !insert &&
+    !host.canDo?.('replyAnnotation') &&
+    !host.canDo?.('reviewAnnotation') &&
     !host.canDo?.('insertImage') &&
     !host.canDo?.('setImageBounds') &&
     !host.canDo?.('ink') &&
@@ -189,6 +223,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
         />
       ) : null}
       {fields}
+      {review}
       {files}
       {host.canDo?.('bates') ? (
         <BatesEditor key={'bates/' + revision} host={host} revision={revision} place={place} ready={ready} />
@@ -203,24 +238,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
         <ArrangePages key={'arrange/' + place + revision} host={host} place={place} revision={revision} ready={ready} />
       ) : null}
       {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
-      <button
-        type="button"
-        disabled={!canUndo || !ready}
-        onClick={() => {
-          void host.undo()
-        }}
-      >
-        Undo
-      </button>
-      <button
-        type="button"
-        disabled={!canRedo || !ready}
-        onClick={() => {
-          void host.redo()
-        }}
-      >
-        Redo
-      </button>
+      {history}
     </>
   )
 }

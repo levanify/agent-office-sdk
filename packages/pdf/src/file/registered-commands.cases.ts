@@ -21,6 +21,8 @@ export function initialCommands() {
       'pageBoxes',
       'pageFurniture',
       'replaceText',
+      'replyAnnotation',
+      'reviewAnnotation',
       'rotatePages',
       'setImageBounds',
       'setLayer',

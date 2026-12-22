@@ -1,3 +1,6 @@
+import { threads, reviewed, type ReviewChange } from '../model/annotation-review.ts'
+import { readAnnotations, writeReviews } from '../file/review-objects.ts'
+import { accessDraft } from '../file/review-draft.ts'
 import type { PdfWriter, Rewrite, Update } from '../model/pdf-writer.ts'
 import type { IndexedPdfReader } from './pdf-reader.ts'
 import { arrange, arrangementOf } from '../file/page-changes.ts'
@@ -11,7 +14,7 @@ import { LinkId } from '../model/links.ts'
 import { writeRegions } from '../file/region-objects.ts'
 import type { PageUpdate } from '../model/page-insertion.ts'
 import { insertedPages } from '../file/inserted-pages.ts'
-import { isRefusal, type Context, type Role, type Refusal } from '@office/core'
+import { isRefusal, type Context, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { pictureEdits, type PlacementUpdate, visibleImages } from '../model/placed-image.ts'
 import { readPictures } from '../file/placed-images.ts'
@@ -35,8 +38,8 @@ import { renderPage } from '../layout/render-page.ts'
 import { previews } from '../layout/thumbnails.ts'
 import { search } from './search.ts'
 import { visibleMarks, markedPage, type MarkUpdate } from '../model/markup.ts'
-import { changedMarks, readMarkup, writeMarkup, glyphReader } from '../file/markup-objects.ts'
-import { readDrawings, writeDrawings } from '../file/drawing-objects.ts'
+import { changedMarks, writeMarkup, glyphReader } from '../file/markup-objects.ts'
+import { writeDrawings } from '../file/drawing-objects.ts'
 import { updatedFigures, type FigureEdit } from '../model/page-drawing.ts'
 import { annotations as drawingsOn } from '../model/drawing-geometry.ts'
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
@@ -54,18 +57,17 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(text)) return text
   const pictures = readPictures(file, pages, text)
   if (isRefusal(pictures)) return pictures
-  const savedDrawings = readDrawings(pages, file)
-  if (isRefusal(savedDrawings)) return savedDrawings
   const boxes = new Map(pages.map((p) => [pageId(p.id), p]))
-  const annotations = readMarkup(savedDrawings.remaining, file)
+  const annotations = readAnnotations(pages, file)
   if (isRefusal(annotations)) return annotations
   const regions = pageLinks(annotations.links, file)
   if (isRefusal(regions)) return regions
   const source = {
     ...pictures,
     fields: regions.fields,
-    figures: savedDrawings.entries,
-    marks: annotations.entries,
+    figures: annotations.figures,
+    reviews: annotations.reviews,
+    marks: annotations.marks,
     glyphs: glyphReader(pages, file),
   }
   const areas = visibleRegions(regions, source.targets)
@@ -78,8 +80,8 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     groups.size > 0,
     isRefusal(data) ? data : undefined,
   )
-  const raw = (role: Role, context: Context) =>
-    runningDraft(draft(file, pages, regions, groups, source, role, context, available), markings)
+  const raw = (context: Context) =>
+    runningDraft(draft(file, pages, regions, groups, source, context, available), markings)
   const reader: IndexedPdfReader = {
     pageIndex: (include) =>
       isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
@@ -97,16 +99,18 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       Array.from(regions.names, ([name, target]) => ({ name, page: source.targets.indexOf(target) + 1 })),
     count: pages.length,
     bookmarks: () => (isRefusal(data) ? data : data.entries),
-    edit: (role, context) =>
+    reviews: () => threads(source.marks, source.figures, source.reviews, source.targets),
+    ...accessDraft((context) =>
       arrangementDraft(
-        raw(role, context),
+        raw(context),
         context,
         (bytes) => openPdfSource(bytes, face, bold),
         (bytes) => {
           const parsed = parsePdf(bytes, face, bold)
-          return isRefusal(parsed) ? parsed : parsed.raw(role, context)
+          return isRefusal(parsed) ? parsed : parsed.raw(context)
         },
       ),
+    ),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
@@ -116,6 +120,11 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'review') {
+      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
+      const saved = writeReviews(file.bytes, pages, source.reviews, reviewed(source.reviews, change.value))
+      return isRefusal(saved) ? undefined : saved
+    }
     if (change.kind === 'drawing') {
       if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeDrawings(file.bytes, pages, source.figures, updatedFigures(source.figures, change.value))
@@ -241,6 +250,15 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get review() {
+      return {
+        entries: current.source.reviews,
+        marks: current.source.marks,
+        figures: current.source.figures,
+        supports: (value: ReviewChange) => stage({ kind: 'review', value }) !== undefined,
+        apply: (value: ReviewChange) => apply({ kind: 'review', value }),
+      }
+    },
     get drawings() {
       return {
         entries: current.source.figures,

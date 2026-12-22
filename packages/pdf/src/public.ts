@@ -18,7 +18,8 @@ export type { SetLinkTarget, PageLink } from './model/links.ts'
 export type { Layer, SetLayer } from './model/layers.ts'
 export type { Bates } from './model/bates.ts'
 export type { Watermark } from './model/watermark.ts'
-export type { PdfDraft } from './file/pdf-draft.ts'
+export type { PdfReview, ReplyAnnotation, ReviewAnnotation } from './model/annotation-review.ts'
+export type { PdfDraft, PdfCommentDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 export type { SetBookmarks, Bookmark } from './model/outline.ts'
 export type { PageFurniture } from './model/page-furniture.ts'
@@ -32,6 +33,8 @@ export const pdf = Object.freeze({
 })
 export {
   pdfEngine,
+  replyAnnotation,
+  reviewAnnotation,
   ink,
   stamp,
   highlight,

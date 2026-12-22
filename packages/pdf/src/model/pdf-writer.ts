@@ -1,3 +1,4 @@
+import type { ReviewChange, ReviewState } from './annotation-review.ts'
 import type { DrawingState, FigureEdit } from './page-drawing.ts'
 import type { ArrangementState } from './page-arrangement.ts'
 import type { RunState, RunUpdate } from './imported-run.ts'
@@ -12,6 +13,7 @@ import type { OutlineState, Replacement } from './outline.ts'
 import type { FurnitureState } from './page-furniture.ts'
 import type { MarkupState, MarkUpdate } from './markup.ts'
 export type Rewrite =
+  | { readonly kind: 'review'; readonly value: ReviewChange }
   | { readonly kind: 'drawing'; readonly value: FigureEdit }
   | { readonly kind: 'markup'; readonly value: MarkUpdate }
   | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
@@ -29,6 +31,7 @@ export interface PdfWriter
     FurnitureState,
     PlacementState,
     RotationState,
+    ReviewState,
     DrawingState,
     MarkupState,
     PageState,

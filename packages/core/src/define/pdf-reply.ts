@@ -30,7 +30,28 @@ const importedText = giving({
   size: z.number().positive(),
 })
 const sample = giving({ x: z.number(), y: z.number(), pressure: z.number().min(0).max(1) })
+const reviewState = z.enum(['open', 'accepted', 'rejected', 'resolved'])
+const reviewEntry = giving({
+  id: z
+    .string()
+    .max(96)
+    .regex(/^v_[a-zA-Z0-9]+$/),
+  author: z.string().min(1).max(192),
+  at: z.string().max(40).datetime({ local: true, offset: true }),
+  before: reviewState,
+  state: reviewState,
+  reply: z.string().min(1).max(192).optional(),
+})
 export const pdfReply = giving({
+  review: giving({
+    thread: z.string().regex(/^t_[ak][1-9][0-9]{0,8}$/),
+    annotation: z.string().regex(/^[ak]_[1-9][0-9]{0,8}$/),
+    kind: z.enum(['highlight', 'underline', 'strike', 'ink', 'stamp']),
+    state: reviewState,
+    entries: z.array(reviewEntry).max(64).readonly(),
+  })
+    .optional()
+    .describe('Ordered replies and review decisions from the file. Imported display names do not verify identity.'),
   annotation: z
     .discriminatedUnion('kind', [
       giving({
