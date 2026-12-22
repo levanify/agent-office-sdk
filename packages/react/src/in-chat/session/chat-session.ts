@@ -348,7 +348,7 @@ function copyAddress(text: string, input: OpenInput): string | undefined {
     const place = input.place ?? reply.place
     const path =
       '/files/' + encodeURIComponent(input.id) + (place === undefined ? '' : '?place=' + encodeURIComponent(place))
-    return url.href === url.origin + path ? url.href : undefined
+    return url.href === new URL(path, url.origin).href ? url.href : undefined
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof TypeError || error instanceof URIError) return undefined
     throw error
