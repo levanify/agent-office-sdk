@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RECALCULATE",
+  "kind": "red",
+  "build": "abfbfefcf7e2120adeeca5485a28729aaa8fab08",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/matrices-red.xml ./packages/sheet/src/calculator/seed-wrap.test.ts ./packages/checks/src/engines/matrix-edits.test.ts",
+  "fixture": "packages/checks/src/engines/matrix-edits.test.ts",
+  "expected": "-     40,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     40,\n+     33,\n      6,\n-     38,\n+     10,\n      null,\n-     0.5952676277051611,\n-     0.1294162181827735,\n+     0.08627718276911733,\n+     0.1675049808736211,\n    ],\n    [\n-     25,\n-     4,\n+     37,\n      23,\n+     -2,\n      null,\n-     0.9683928219786252,\n-     0.14709372024674505,\n+     0.37764329263760554,\n+     0.17588663741134591,\n    ],\n    [\n      null,\n      null,\n      null,\n      null,\n-     0.7044183291182914,\n-     0.2554462985281636,\n+     0.2816176359020164,\n+     0.14326432216127738,\n    ],\n  ]\n\n- Expected  - 10\n+ Received  + 10\n\n      at packages/checks/src/engines/matrix-edits.test.ts:52:20",
+  "file": "packages/checks/src/engines/matrix-edits.test.ts",
+  "title": "N05 repeats seed zero after the last supported seed through a workbook command and undo [cap:SH-40] [cap:CMD-SPREADSHEET-RECALCULATE]"
+}

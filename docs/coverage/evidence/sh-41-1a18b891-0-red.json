@@ -1,0 +1,11 @@
+{
+  "id": "SH-41",
+  "kind": "red",
+  "build": "1a18b89185fdb33da5d71616d4ed8f409c7534b4",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/fixed-array-red.xml ./packages/core/src/define/fixed-array.test.ts",
+  "fixture": "packages/core/src/define/fixed-array.test.ts",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/fixed-array.test.ts:46:32",
+  "file": "packages/core/src/define/fixed-array.test.ts",
+  "title": "N05 T13 accepts a local fixed region only with its top left origin on both cell surfaces [cap:SH-41]"
+}
