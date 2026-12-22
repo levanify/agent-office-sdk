@@ -32,3 +32,27 @@ the document in its organisation. Read access allows inspection only.
 * Work per section is bounded by four edges plus existing column checks.
   Keep the document performance budgets. Local round trips do not qualify
   native Word, cross-client parity or performance without separate evidence.
+
+## DO-28-EXT · Page selection, stacking and line patterns
+
+Use the same authenticated section operation and client access rules. A border
+can apply to all pages of its section, only its first page or to later pages.
+Count from the actual section start even when page numbers restart. A frame
+may appear behind or in front of text. A change to one edge retains the frame
+settings unless the edit explicitly replaces them. Report the settings and
+line pattern in the outline and page panel. Reject unknown choices atomically.
+
+Extend border.line.dash with triple, dashSmallGap, dotDash and dotDotDash.
+Use three strokes for triple, with centre lines two widths apart. Retain the
+existing distinct dotted, dashed, solid and double strokes. Use display
+(allPages, firstPage, notFirstPage) and zOrder (front, back) on the shared
+frame. Defaults are all pages and front. These controls extend the initial
+per-edge scope above. Keep unsupported imported styles on untouched edges.
+Compare the section XML, actual drawing order, visible page set, coordinates
+and stroke pattern after incremental layout, undo, redo and reopen. Verify
+agent reads and permissions independently. Keep the existing binding, column,
+page performance and native Word gates.
+
+The serialization follows Microsoft's [page display](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.pageborderdisplayvalues?view=openxml-3.0.1),
+[stacking](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.pageborderzordervalues?view=openxml-3.0.1)
+and [line styles](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.bordervalues?view=openxml-3.0.1).

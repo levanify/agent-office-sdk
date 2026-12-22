@@ -115,7 +115,7 @@ function entriesIn(
 }
 function frameTitle(doc: DocReader, properties: Section['properties']): string {
   const { gutter, gutterSide } = bindingOf(properties),
-    { edges, offsetFrom } = frameOf(properties, doc.formatting.sheet.theme)
+    { edges, offsetFrom, display, zOrder } = frameOf(properties, doc.formatting.sheet.theme)
   const lines = frameEdges.flatMap((edge) => {
     const line = edges[edge]
     return line === undefined
@@ -138,6 +138,16 @@ function frameTitle(doc: DocReader, properties: Section['properties']): string {
     ...(mirroredMargins(doc) ? ['mirrored margins'] : []),
     ...(gutter > 0 ? [gutter + ' pt ' + gutterSide + ' gutter'] : []),
     ...lines,
+    ...(lines.length === 0
+      ? []
+      : [
+          display === 'firstPage'
+            ? 'first page'
+            : display === 'notFirstPage'
+              ? 'all pages except the first'
+              : 'all pages',
+          zOrder === 'back' ? 'behind text' : 'in front of text',
+        ]),
   ]
   return parts.length === 0 ? '' : '. ' + parts.join(', ')
 }
