@@ -63,3 +63,23 @@ reflection, grayscale, fixed threshold and sepia duotone. Other
 artistic layers and arbitrary reflection transforms are outside the
 verified subset. Native appearance, performance and integrated release
 evidence remain open.
+
+## Replacement after styling
+
+Extend SL-19, SL-20 and SL-21 together. When changing the media behind a
+styled picture, retain the color treatment, transparency and unrelated
+imported filters and extension data. Remove the old source identifiers.
+Switch only the Office SVG extension while keeping other extension
+siblings in their original order. A separate imported image layer that
+points at another asset cannot be safely rebound. Refuse that case
+without altering the deck. Verify vector-to-bitmap and bitmap-to-vector
+edits, exported relationships, agent reads, imported effects and undo.
+
+At `c812b070` replacement discarded grayscale and a separate imported
+image layer. `2ed6fb3a` keeps the existing DrawingML effects and
+unrelated extension children while switching SVG and bitmap bindings.
+It refuses to transfer effects with their own media references. Both
+cases and the focused regressions passed, 89 cases in total. Strict
+engine, browser and server types passed alongside focused lint and
+formatting. All 49 claim histories touched on this branch were checked
+again against the retained native comparison catalogue.

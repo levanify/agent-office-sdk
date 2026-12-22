@@ -1,0 +1,11 @@
+{
+  "id": "SL-19",
+  "kind": "red",
+  "build": "c812b070b52c8539ec0ba70cf38e645d43b14362",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/retention-red.xml ./packages/checks/src/engines/styled-replacement.test.ts",
+  "fixture": "packages/checks/src/engines/styled-replacement.test.ts",
+  "expected": "-         \"filter\": \"grayscale\",",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  [\n    {\n+     \"id\": \"p_local1/s_local2\",\n+     \"kind\": \"picture\",\n      \"picture\": {\n+       \"crop\": {\n+         \"bottom\": 0,\n+         \"left\": 0,\n+         \"right\": 0,\n+         \"top\": 0,\n+       },\n        \"effects\": {\n-         \"filter\": \"grayscale\",\n+         \"bounds\": {\n+           \"height\": 76,\n+           \"width\": 76,\n+           \"x\": 52,\n+           \"y\": 22,\n+         },\n          \"glow\": {\n+           \"colour\": \"#117744\",\n+           \"opacity\": 1,\n            \"radius\": 8,\n          },\n+       },\n+       \"frame\": {\n+         \"flipH\": false,\n+         \"flipV\": false,\n+         \"height\": 60,\n+         \"rotation\": 0,\n+         \"width\": 60,\n+         \"x\": 60,\n+         \"y\": 30,\n        },\n        \"rendition\": \"bitmap\",\n      },\n+     \"place\": \"Slide 1/Mark\",\n+     \"text\": \"Banner\",\n    },\n  ]\n\n- Expected  - 1\n+ Received  + 27\n\n      at check (packages/checks/src/engines/styled-replacement.test.ts:108:75)\n      at packages/checks/src/engines/styled-replacement.test.ts:120:5",
+  "file": "packages/checks/src/engines/styled-replacement.test.ts",
+  "title": "D10 retains imported and authored picture treatments when replacing SVG and bitmap media [cap:SL-19] [cap:SL-20] [cap:SL-21] [cap:SL-21-EXT] [cap:CMD-DECK-REPLACE-PICTURE]"
+}

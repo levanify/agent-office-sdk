@@ -16,8 +16,8 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
   ...asChanges,
   name: 'replacePicture',
   role: 'editor',
-  refuses: ['deleted'],
-  says: 'Replaces a picture while keeping its crop. The cropped part of the new picture fits inside the old frame without stretching.',
+  refuses: ['deleted', 'unsupported'],
+  says: 'Replaces a picture while keeping its crop and independent effects. The cropped part of the new picture fits inside the old frame without stretching.',
   input: z.strictObject({
     picture: At,
     ...pictureUploads.shape,
@@ -38,6 +38,9 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
       own = around === undefined ? undefined : ownPosition(around, shape.element)
     if (fill === undefined || own === undefined || around === undefined)
       return refuse('invalid', `"${shape.name}" is not a picture`)
+    const replacement = withOtherPicture(fill, next.path, next.svg)
+    if (replacement === undefined)
+      return refuse('unsupported', 'This picture has no editable image or depends on a separate effect layer')
     const crop = cropOf(fill)
     const width = next.width * (1 - crop.left - crop.right),
       height = next.height * (1 - crop.top - crop.bottom)
@@ -46,7 +49,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
       { frame } = intoBox({ width, height }, now, false)
     return changes(deck, [
       ...next.changes,
-      pieceChange(slide.id, shape.id, 'picture', withOtherPicture(fill, next.path, next.svg)),
+      pieceChange(slide.id, shape.id, 'picture', replacement),
       ...movedShapes(slide.id, around, new Map([[shape.id, { ...now, ...frame }]])),
       ...(input.description === undefined
         ? []
