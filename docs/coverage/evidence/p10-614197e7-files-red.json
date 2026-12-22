@@ -1,0 +1,11 @@
+{
+  "id": "WORK-R4",
+  "kind": "red",
+  "build": "614197e7a747895551087466e9d9d09315e94338",
+  "run": "bun run test --workers=1 packages/checks/src/server/review-audience.test.ts",
+  "fixture": "packages/checks/src/server/review-audience.test.ts",
+  "expected": "Received: \"merged\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"merged\"",
+  "file": "packages/checks/src/server/review-audience.test.ts",
+  "title": "P10 revalidates the audience across all reviewed files before a merge [cap:WORK-R4]"
+}
