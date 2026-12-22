@@ -15,3 +15,9 @@ A slide accepts up to 256 builds. Durations range from 2 to 60,000 milliseconds,
 ## Client checks
 
 The public typed DeckEdit case applied entrance and emphasis, checked the peak at 500 ms after undo, redo and reopening, and kept the original build when an uneven pulse duration was refused. An installed SDK, HTTP and MCP agreed on a 300 ms midpoint, replay of the same request, revision conflicts, workspace isolation and viewer read versus mutation rights. Both new trials and the existing navigation client trial passed on their first combined run with 108 assertions. Server type checks, lint, formatting and isolated host cleanup passed.
+
+## Full-screen authoring and playback
+
+The browser trials at eebd0197 found neither an Object motion panel nor a build slider. Format now lists builds in order, with their intervals, and supports choosing a shape or group, effect, duration and delay. Earlier, Later and Remove resubmit the resulting list through the typed editor builder. Build playback uses the same motionAt calculation as inspection. It transforms child drawings about the group center and applies the same matrix and visibility to the links.
+
+Testing exposed a race when pressing Home before the first frame, and a stale link overlay after End. The clock now handles both endpoints directly and the overlay subscribes to frame changes. In the final run, eleven tests across five files passed with 86 assertions. Browser types, lint and formatting passed. A reloaded presentation played the reordered builds. At the start the sampled canvas pixel was white and the hidden link was absent. At the end the pixel was red and the link worked. Replay kept the saved revision. The temporary host was removed. Native Office, separate presenter window motion and broader animation support remain open.
