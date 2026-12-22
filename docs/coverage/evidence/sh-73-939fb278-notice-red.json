@@ -1,0 +1,11 @@
+{
+  "id": "SH-73",
+  "kind": "red",
+  "build": "939fb278b65ebc55a0947b1b01f7c07a43624368",
+  "run": "Isolated hosted Chromium test on Bun 1.5.0 with an ephemeral database.",
+  "fixture": "Edited workbook with a synthetic four-byte inert project.",
+  "expected": "No macros were run..",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"VBA project 1 and its linked parts were preserved byte for byte. No macros were run.\",\n+   \"VBA project 1 and its linked parts were preserved byte for byte. No macros were run..\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/beside-chat/project-review.test.ts",
+  "title": "U10 F05 reviews the intact project once before saving the workbook and supports cancellation [cap:SH-77] [cap:SH-73]"
+}

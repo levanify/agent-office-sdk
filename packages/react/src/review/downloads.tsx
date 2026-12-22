@@ -256,7 +256,7 @@ export function Downloads({
           }
         >
           {doubt.notes.map((note) => (
-            <p key={note}>{note}.</p>
+            <p key={note}>{/[.!?]$/.test(note) ? note : `${note}.`}</p>
           ))}
           {doubt.notCurrent.length === 0 ? null : (
             <p>
