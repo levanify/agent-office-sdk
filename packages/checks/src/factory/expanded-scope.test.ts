@@ -50,14 +50,18 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-DECK-SET-DESIGN-LAYOUT': 'deck.edit.setDesignLayout',
     'CMD-DECK-SET-DIAGRAM': 'deck.edit.setDiagram',
     'CMD-DECK-SET-MODEL-VIEW': 'deck.edit.setModelView',
+    'CMD-DECK-SET-NAVIGATION': 'deck.edit.setNavigation',
     'CMD-DECK-SET-SECTION': 'deck.edit.setSection',
     'CMD-DECK-SET-SHAPE-PATH': 'deck.edit.setShapePath',
     'CMD-DECK-SET-SLIDE-NUMBERS': 'deck.edit.setSlideNumbers',
     'CMD-DECK-SET-SLIDE-SIZE': 'deck.edit.setSlideSize',
     'CMD-DECK-SET-THEME': 'deck.edit.setTheme',
     'CMD-DOCUMENT-DRAWING': 'document.edit.drawing',
+    'CMD-PDF-DELETE-PAGES': 'pdf.edit.deletePages',
     'CMD-PDF-IMAGE-ROTATION': 'pdf.edit.imageRotation',
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
+    'CMD-PDF-MOVE-PAGES': 'pdf.edit.movePages',
+    'CMD-PDF-ROTATE-PAGES': 'pdf.edit.rotatePages',
     'CMD-PDF-SET-LAYER': 'pdf.edit.setLayer',
     'CMD-PDF-SET-PDF-LINK': 'pdf.edit.setPdfLink',
     'CMD-PDF-SET-TEXT-BOUNDS': 'pdf.edit.setTextBounds',
@@ -68,8 +72,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-SPREADSHEET-MOVE-CHART-TO-SHEET': 'spreadsheet.edit.moveChartToSheet',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
   })
-  expect(installed).toHaveLength(265)
-  expect(additional).toHaveLength(22)
+  expect(installed).toHaveLength(269)
+  expect(additional).toHaveLength(26)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
