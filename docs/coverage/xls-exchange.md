@@ -135,3 +135,16 @@ original caches. Reopening the binary copies matched all 1,670 answers.
 Forced recalculation now matches all 163 in DGet.xls, including rows
 47–49. The twelve earlier differences elsewhere and 573 cached-only
 answers remain. This does not qualify native Office compatibility.
+
+## SH-74 and SH-75 service and editor
+
+Advertise XLS in the deployed spreadsheet provider, file recognition,
+HTTP and MCP download contracts. Reject registration on other providers.
+Use the normal upload, create, revision and retry path. Preserve the
+original bytes, show conversion notes, and allow subsequent XLSX or XLS
+download of the edited workbook. Allow a single worksheet name in place
+for XLS. Check caller permissions, stale references, previous revisions,
+read-only users and unrelated organizations at the service boundary.
+Offer both workbook and current sheet XLS downloads alongside ODS and
+the modern Excel options. Inspect actual downloads, including output
+from a typed installed client, with the independent binary reader.
