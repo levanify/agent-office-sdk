@@ -66,12 +66,28 @@ function editors<E extends Extension>(wire: Wire) {
     ])
     return openerOf(frameEngine, BoardEditor, loaded, () => [])
   }
-  return { spreadsheet, deck, document: writing, board }
+  const records = async (): Promise<OpenerOf<E>> => {
+    const [{ contactEngine }, { ContactEditor }, loaded] = await Promise.all([
+      partOf(import('@office/table')),
+      partOf(import('@office/table/editor')),
+      fonts(),
+    ])
+    return openerOf(contactEngine, ContactEditor, loaded, () => [])
+  }
+  const pdf = async (): Promise<OpenerOf<E>> => {
+    const [{ pdfEngine }, { PdfEditor }, loaded] = await Promise.all([
+      partOf(import('@office/pdf')),
+      partOf(import('@office/pdf/editor')),
+      fonts(),
+    ])
+    return openerOf(pdfEngine, PdfEditor, loaded, () => [])
+  }
+  return { spreadsheet, deck, document: writing, board, records, pdf }
 }
 export function openersFor(wire: Wire): Openers {
   const defaults = editors<never>(wire)
   return { spreadsheet: defaults.spreadsheet, deck: defaults.deck, document: defaults.document }
 }
-export function withBoards(wire: Wire): Openers<'board'> {
-  return editors<'board'>(wire)
+export function withExtensions(wire: Wire): Openers<Extension> {
+  return editors<Extension>(wire)
 }
