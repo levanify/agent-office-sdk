@@ -1,0 +1,11 @@
+{
+  "id": "SL-33",
+  "kind": "red",
+  "build": "e88b64b38c9ee12373055fce3c52706f10e1df0a",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl33-red.xml ./packages/checks/src/decks/linked-table-range.test.ts ./packages/checks/src/beside-chat/linked-table-range.test.ts ./packages/checks/src/server/linked-table-range.test.ts",
+  "fixture": "L01 rejects partial and stale table mappings before changing a cell [cap:SL-33]",
+  "expected": "expect(received).toHaveProperty(path, value)\n\nExpected: StringContaining \"3 rows and 3 columns\"\nReceived: \"\"source\" is not known\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected: StringContaining \"3 rows and 3 columns\"\nReceived: \"\"source\" is not known\"",
+  "file": "packages/checks/src/decks/linked-table-range.test.ts",
+  "title": "L01 rejects partial and stale table mappings before changing a cell [cap:SL-33]"
+}
