@@ -1,0 +1,3 @@
+# M04 · Document reader fixtures
+
+Document reader tests use the shared section widths case builder for synthetic Word files and fonts. Evidence must bind each direct runtime import to the exact source file and digest. Within packages/doc/src/read permit a top-level TypeScript test to import ../layout/section-widths.cases.ts using that exact relative spelling. Do not infer links from a path that normalizes to the same destination, another project, a helper, a re-export, dynamic code, an import without bindings or types alone. Keep the existing sibling and browser rules and the digest checks. Exercise a real reader test and rejected alternatives.
