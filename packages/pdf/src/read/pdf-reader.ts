@@ -1,3 +1,4 @@
+import type { PdfAnnotation } from '../model/drawing-geometry.ts'
 import type { PdfMarkup } from '../model/markup.ts'
 import type { PdfLink } from '../model/link-regions.ts'
 import type { Context, Role, Refusal } from '@office/core'
@@ -14,6 +15,7 @@ import type { PageRequest, Thumbnail } from '../model/page-request.ts'
 import type { Rendition } from '../layout/render-page.ts'
 import type { Match, Search } from './search.ts'
 export interface PdfReader {
+  readonly annotations: () => readonly PdfAnnotation[]
   readonly markup: () => readonly PdfMarkup[]
   readonly editableText: () => readonly ImportedRun[] | Refusal
   readonly previewReplace: (query: ReplaceQuery) => ReplacePlan['hits'] | Refusal

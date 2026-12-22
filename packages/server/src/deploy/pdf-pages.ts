@@ -1,3 +1,4 @@
+import { drawingHints, drawingDifferences, drawingSummary, drawingMark, readDrawings } from './pdf-drawings.ts'
 import { readMarkup, markupHints, markupDifferences, markupSummary } from './pdf-markup.ts'
 import { readImages, imageSummary, imageDifferences, imageHints } from './pdf-images.ts'
 import { runAddress, runMark, readImported, runSummary, runDifferences, runHints } from './pdf-imported.ts'
@@ -25,7 +26,6 @@ import {
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
-
 function selected(reader: PdfReader, place: string | undefined): Rendition | Refusal {
   if (place === undefined && reader.count !== 1) return refuse('invalid', 'Choose a PDF page from the outline')
   const request = pdfPageAt(place ?? 'page 1')
@@ -60,7 +60,7 @@ function placeOf({ reader, managed }: PdfSource, place: string) {
   )
     return placeFrom('pdf.layers')
   if (place === 'pdfOutline' || place === 'pdf.bookmarks') return placeFrom('pdf.bookmarks')
-  const markup = reader.markup().find((item) => item.id === String(place))
+  const markup = [...reader.annotations(), ...reader.markup()].find((item) => item.id === String(place))
   if (markup !== undefined) return address(markup.page)
   const image = reader.images().find((item) => item.id === String(place))
   if (image !== undefined) return address(image.page)
@@ -70,6 +70,8 @@ function placeOf({ reader, managed }: PdfSource, place: string) {
   return isRefusal(request) || request.page > reader.count ? undefined : address(request.page)
 }
 function mark({ reader }: PdfSource, place: Place) {
+  if (String(place).startsWith('a_') || String(place).startsWith('pdf.annotations '))
+    return drawingMark(reader, String(place))
   if (String(place).startsWith('k_'))
     return printOfContent(reader.markup().find((item) => item.id === String(place)) ?? null)
   if (String(place).startsWith('pdf.markup '))
@@ -183,6 +185,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
   if (ask.place?.startsWith('pdf.runs ') || ask.place?.startsWith('pdf.replace '))
     return readImported(source.reader, ask, ask.place)
+  if (ask.place?.startsWith('pdf.annotations ')) return readDrawings(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.markup ')) return readMarkup(source.reader, ask, ask.place)
   if (ask.place?.startsWith('pdf.images ')) return readImages(source, ask, ask.place)
   if (ask.place?.startsWith('pdf.text ')) return readStory(source, ask, ask.place)
@@ -240,6 +243,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         imageHints,
         markupHints,
+        drawingHints,
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. For print preview set intent to print. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
@@ -271,7 +275,6 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   }
   return { ...more, objects: text.map((item) => ({ ...item, place: ask.place ?? item.place, pdf })) }
 }
-
 function pages({ reader }: PdfSource, place: string | undefined): Pages | Refusal {
   const rendered = selected(reader, place)
   if (isRefusal(rendered)) return rendered
@@ -320,6 +323,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
         ...changedPages(before, (id) => !current.has(id), 'Removed'),
         ...markupDifferences(before.reader, after.reader),
+        ...drawingDifferences(before.reader, after.reader),
         ...imageDifferences(before.reader, after.reader),
         ...changedLinks(before, after),
         ...layerDifferences(before.reader, after.reader),
@@ -345,6 +349,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       const changed = [
         ...pages,
         ...markupSummary(reader, recorded),
+        ...drawingSummary(reader, recorded),
         ...imageSummary(reader, written, recorded),
         ...storySummary(source, recorded),
         ...runSummary(reader, written),

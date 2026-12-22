@@ -2,29 +2,12 @@ import { replaceStreams } from './file/imported-runs.ts'
 import { editableText, type RunState, type RunUpdate, type RunId, type Literal } from './model/imported-run.ts'
 import { selectHits } from './model/replacement.ts'
 export { pdfReplace, replacementAt } from './model/replacement.ts'
-export {
-  pdf,
-  pdfCommands,
-  pdfEngine,
-  highlight,
-  underline,
-  strike,
-  imageCrop,
-  imageOrder,
-  imageRotation,
-  insertImage,
-  setImageBounds,
-  insertPage,
-  setPdfLink,
-  setLayer,
-  setTextBox,
-  setTextStyle,
-  setTextBounds,
-  setBookmarks,
-  setLinkTarget,
-  editText,
-  replaceText,
-} from './file/operations.ts'
+export * from './file/operations.ts'
+import { readDrawings, writeDrawings } from './file/drawing-objects.ts'
+import { updatedFigures, type DrawingState, type FigureEdit } from './model/page-drawing.ts'
+import { annotations as drawingsOn } from './model/drawing-geometry.ts'
+export type { Ink, Stamp } from './model/page-drawing.ts'
+export type { PdfAnnotation } from './model/drawing-geometry.ts'
 import { changedRegions, visibleRegions, type RegionState, type RegionEdit } from './model/link-regions.ts'
 import { LinkId } from './model/links.ts'
 import { writeRegions } from './file/region-objects.ts'
@@ -62,7 +45,6 @@ export { pageManifest, type PdfDocument } from './model/pdf-document.ts'
 import { renderPage, type Rendition } from './layout/render-page.ts'
 import { previews } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
-
 export type { ImageCrop, ImageOrder, InsertImage, SetImageBounds, PlacedImage } from './model/placed-image.ts'
 export type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
 export type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
@@ -72,10 +54,9 @@ export type { SetTextStyle } from './model/text-style.ts'
 export type { Layer, SetLayer } from './model/layers.ts'
 export type { PageLink, SetLinkTarget } from './model/links.ts'
 export type { SetBookmarks, Bookmark } from './model/outline.ts'
-export type { PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
+export type { PdfDraft, PdfReader, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 
 import type { PdfReader } from './read/pdf-reader.ts'
-export type { PdfReader }
 import { visibleMarks, markedPage, type MarkupState, type MarkUpdate } from './model/markup.ts'
 import { changedMarks, readMarkup, writeMarkup, glyphReader } from './file/markup-objects.ts'
 export type { Highlight, LineMark, PdfMarkup } from './model/markup.ts'
@@ -91,9 +72,17 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(text)) return text
   const pictures = readPictures(file, pages, text)
   if (isRefusal(pictures)) return pictures
-  const annotations = readMarkup(pages, file)
+  const savedDrawings = readDrawings(pages, file)
+  if (isRefusal(savedDrawings)) return savedDrawings
+  const boxes = new Map(pages.map((p) => [pageId(p.id), p]))
+  const annotations = readMarkup(savedDrawings.remaining, file)
   if (isRefusal(annotations)) return annotations
-  const source = { ...pictures, marks: annotations.entries, glyphs: glyphReader(pages, file) }
+  const source = {
+    ...pictures,
+    figures: savedDrawings.entries,
+    marks: annotations.entries,
+    glyphs: glyphReader(pages, file),
+  }
   const regions = pageLinks(annotations.links, file)
   if (isRefusal(regions)) return regions
   const areas = visibleRegions(regions, source.targets)
@@ -112,6 +101,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   let checked: ReturnType<typeof collect> | undefined
   const imported = () => (checked ??= collect())
   const reader: PdfReader = {
+    annotations: () => drawingsOn(source.figures, source.targets, boxes),
     markup: () => visibleMarks(source.marks, source.targets),
     editableText: () => {
       const state = imported()
@@ -147,6 +137,11 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'drawing') {
+      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
+      const saved = writeDrawings(bytes, pages, source.figures, updatedFigures(source.figures, change.value))
+      return isRefusal(saved) ? undefined : saved
+    }
     if (change.kind === 'markup') {
       if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const next = changedMarks(source.marks, change.value, source.glyphs)
@@ -227,7 +222,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     outline,
     targetIds,
     regions,
-    boxes: new Map(pages.map((p) => [pageId(p.id), p])),
+    boxes,
     nextLink: LinkId.parse('l_' + (file.count + 1) + 'g0R'),
     next: pageId(String(file.count + 1) + ' 0 R'),
   }
@@ -239,6 +234,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'drawing'; readonly value: FigureEdit }
   | { readonly kind: 'markup'; readonly value: MarkUpdate }
   | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
   | { readonly kind: 'story'; readonly value: BoxUpdate }
@@ -254,6 +250,7 @@ export interface PdfSource
     RotationState,
     PlacementState,
     MarkupState,
+    DrawingState,
     PageState,
     OutlineState,
     LinkState,
@@ -287,6 +284,15 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get drawings() {
+      return {
+        entries: current.source.figures,
+        pages: current.boxes,
+        targets: current.source.targets,
+        supports: (value: FigureEdit) => stage({ kind: 'drawing', value }) !== undefined,
+        apply: (value: FigureEdit) => apply({ kind: 'drawing', value }),
+      }
+    },
     get marking() {
       return {
         entries: current.source.marks,

@@ -1,3 +1,4 @@
+import type { Ink, Stamp } from '../model/page-drawing.ts'
 import type { PdfLink, SetPdfLink } from '../model/link-regions.ts'
 import type { InsertPage } from '../model/page-insertion.ts'
 import type { Refusal } from '@office/core'
@@ -14,6 +15,8 @@ import type { PageLink, SetLinkTarget } from '../model/links.ts'
 import type { Bookmark, SetBookmarks } from '../model/outline.ts'
 import type { Highlight, LineMark } from '../model/markup.ts'
 export interface PdfDraft {
+  readonly ink: (input: Ink) => number | Refusal
+  readonly stamp: (input: Stamp) => number | Refusal
   readonly highlight: (input: Highlight) => number | Refusal
   readonly underline: (input: LineMark) => number | Refusal
   readonly strike: (input: LineMark) => number | Refusal
