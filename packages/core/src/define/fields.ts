@@ -95,6 +95,20 @@ export const answered = giving({
 }).meta(forms('status', outcome, ['revision?']))
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
+const cellForms = (...extra: string[]) =>
+  forms(
+    'state',
+    {
+      empty: [],
+      typed: ['value/error', 'runs?'],
+      calculated: ['value/error'],
+      saved: ['value/error'],
+      may_be_old: ['lastKnown'],
+      out_of_date: ['lastKnown'],
+      missing: [],
+    },
+    ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?', ...extra],
+  )
 export const cell = giving({
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
@@ -131,21 +145,17 @@ export const cell = giving({
   asOf: z.string().optional(),
   error: z.string().optional(),
   formula: z.string().optional(),
-}).meta(
-  forms(
-    'state',
-    {
-      empty: [],
-      typed: ['value/error', 'runs?'],
-      calculated: ['value/error'],
-      saved: ['value/error'],
-      may_be_old: ['lastKnown'],
-      out_of_date: ['lastKnown'],
-      missing: [],
-    },
-    ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?'],
-  ),
-)
+}).meta(cellForms())
+export const contentCell = cell
+  .extend({
+    rangeAccess: z
+      .enum(['allowed', 'denied'])
+      .optional()
+      .describe(
+        'Your permission to edit a cell value in a restricted range. Includes file role, connection and sheet protection. Other edit checks still apply.',
+      ),
+  })
+  .meta(cellForms('rangeAccess?'))
 const predicates = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
 const filterColour = z
   .string()
@@ -200,7 +210,9 @@ export const cellFind = taking({
   wholeCell: z.boolean().optional(),
 })
 export type CellFind = z.infer<typeof cellFind>
-export const inspectedCell = cell.extend({ note: z.string().optional() })
+export const inspectedCell = contentCell
+  .extend({ note: z.string().optional() })
+  .meta(cellForms('rangeAccess?', 'note?'))
 export type CellReply = z.infer<typeof inspectedCell>
 
 const fontRange = giving({

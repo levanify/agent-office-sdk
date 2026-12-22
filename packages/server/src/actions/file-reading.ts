@@ -1,5 +1,6 @@
 import {
   isRefusal,
+  PersonId,
   refuse,
   type CellFind,
   type FilterView,
@@ -268,7 +269,12 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     branch = its?.draft_id ?? 'main',
     revision = input.revision ?? now(about),
     isNow = revision === now(about),
+    actor = PersonId.safeParse(work.asking.who?.person_id),
     ask = {
+      editingAs:
+        actor.success && work.asking.who?.only_reads === false && needs(role, 'editor') === undefined
+          ? actor.data
+          : undefined,
       what,
       place: input.place,
       after: input.after,

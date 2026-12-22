@@ -12,6 +12,7 @@ import type {
   Context,
   ArtifactKind,
   LinkedRange,
+  PersonId,
   Place,
   RawEdit,
   Recorded,
@@ -25,6 +26,7 @@ import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@off
 
 export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
 export interface ReadAsk {
+  readonly editingAs?: PersonId | undefined
   readonly what: ReadKind
   readonly place: string | undefined
   readonly after: string | undefined
