@@ -1,6 +1,8 @@
+import { audioTrack, type Clip } from './media.ts'
+import { mediaNode, timingFromMedia, type MediaTiming } from './media-timing.ts'
 import { at, child, element, elementsOf, mapElements, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { idOfShape, numberOfShape } from './shape-tree.ts'
-import { shapesOn } from './shapes.ts'
+import { shapesOn, type ShapeView } from './shapes.ts'
 import { interactive, offsetAt, pathFrom, type MotionPath, type Point, type PathDetail } from './motion-path.ts'
 import { shapeAddress } from './address.ts'
 import type { DeckReader } from './deck.ts'
@@ -58,8 +60,12 @@ function activity(step: Target, index: number): Element {
   )
   return element('p:par', {}, [group])
 }
-export function buildTree(steps: readonly Target[], paths: readonly MotionPath[]): Element | undefined {
-  if (steps.length === 0 && paths.length === 0) return undefined
+export function buildTree(
+  steps: readonly Target[],
+  paths: readonly MotionPath[],
+  media: readonly MediaTiming[] = [],
+): Element | undefined {
+  if (steps.length === 0 && paths.length === 0 && media.length === 0) return undefined
   const sequence = element('p:seq', { concurrent: 0, nextAc: 'seek' }, [
     element('p:cTn', { id: 2, dur: 'indefinite', nodeType: 'mainSeq' }, [
       element('p:childTnLst', {}, steps.map(activity)),
@@ -69,6 +75,7 @@ export function buildTree(steps: readonly Target[], paths: readonly MotionPath[]
     element('p:childTnLst', {}, [
       ...(steps.length === 0 ? [] : [sequence]),
       ...paths.map((p, i) => interactive(p, 3 + 2 * (steps.length + i))),
+      ...media.map((track, i) => mediaNode(track, 3 + 2 * (steps.length + paths.length) + i)),
     ]),
   ])
   return element('p:timing', {}, [element('p:tnLst', {}, [element('p:par', {}, [root])])])
@@ -82,18 +89,28 @@ const signature = (tree: Element): string =>
 export const buildsOn = (tree: Element | undefined) => timelineOn(tree)?.steps
 export function timelineOn(
   tree: Element | undefined,
-): { readonly steps: readonly Build[]; readonly paths: readonly MotionPath[] } | undefined {
+):
+  | { readonly steps: readonly Build[]; readonly paths: readonly MotionPath[]; readonly media: readonly MediaTiming[] }
+  | undefined {
   const timing = tree === undefined ? undefined : timingOf(tree)
-  if (timing === undefined) return { steps: [], paths: [] }
+  if (timing === undefined) return { steps: [], paths: [], media: [] }
   const root = at(timing, 'p:tnLst', 'p:par', 'p:cTn', 'p:childTnLst')
   if (root === undefined) return undefined
   const sequences = elementsOf(root)
   const main = sequences.find((s) => child(s, 'p:cTn')?.attributes['nodeType'] === 'mainSeq')
   const list = at(main, 'p:cTn', 'p:childTnLst')
   const targets = new Map(shapesOn(tree).map((shape) => [numberOfShape(shape.element), shape.id]))
-  const paths: MotionPath[] = []
+  const paths: MotionPath[] = [],
+    media: MediaTiming[] = []
   for (const sequence of sequences) {
     if (sequence === main) continue
+    if (sequence.name === 'p:audio') {
+      const track = timingFromMedia(sequence)
+      if (track === undefined || !targets.has(track.number) || media.some((t) => t.number === track.number))
+        return undefined
+      media.push(track)
+      continue
+    }
     const path = pathFrom(sequence, targets)
     if (path === undefined || paths.length >= 256 || paths.some((p) => p.id === path.id)) return undefined
     paths.push(path)
@@ -126,8 +143,8 @@ export function timelineOn(
     steps.push({ id, number, phase, delayMs, durationMs, startMs: time + delayMs, order: steps.length + 1 })
     time += delayMs + durationMs
   }
-  const expected = buildTree(steps, paths)
-  return expected !== undefined && signature(timing) === signature(expected) ? { steps, paths } : undefined
+  const expected = buildTree(steps, paths, media)
+  return expected !== undefined && signature(timing) === signature(expected) ? { steps, paths, media } : undefined
 }
 export function motionAt(steps: readonly Build[], targets: readonly string[], atMs: number): Motion {
   let opacity = 1,
@@ -148,13 +165,20 @@ export function motionAt(steps: readonly Build[], targets: readonly string[], at
 export function buildInfo(
   deck: DeckReader,
   slide: SlideEntry,
-  id: string,
-  groups: readonly Element[],
+  shape: ShapeView,
+  includeMedia: boolean,
   atMs: number | undefined,
-): { readonly builds?: readonly BuildTiming[]; readonly motion?: Motion; readonly motionPath?: PathDetail } {
+): {
+  readonly media?: Clip
+  readonly builds?: readonly BuildTiming[]
+  readonly motion?: Motion
+  readonly motionPath?: PathDetail
+} {
   const tree = deck.tree(slide.path),
     timeline = timelineOn(tree)
   if (timeline === undefined) return {}
+  const { id, groups } = shape,
+    media = includeMedia ? audioTrack(deck, shape.element, timeline.media)?.clip : undefined
   const all = timeline.steps
   const path = timeline.paths.find((p) => p.id === id)
   const trigger = path === undefined ? undefined : shapesOn(tree).find((s) => s.id === path.trigger)
@@ -163,6 +187,7 @@ export function buildInfo(
     .map(({ order, phase, startMs, durationMs, delayMs }) => ({ order, phase, startMs, durationMs, delayMs }))
   const ids = [id, ...groups.flatMap((g) => idOfShape(g) ?? [])]
   return {
+    ...(media === undefined ? {} : { media }),
     ...(builds.length === 0 ? {} : { builds }),
     ...(path === undefined || trigger === undefined
       ? {}

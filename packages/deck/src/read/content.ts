@@ -1,3 +1,4 @@
+import type { Clip } from '../model/media.ts'
 import { morphInfo, type MorphTarget } from '../model/morph.ts'
 import type { PathDetail } from '../model/motion-path.ts'
 import { buildInfo, type BuildTiming, type Motion } from '../model/builds.ts'
@@ -21,6 +22,7 @@ export interface TextEntry {
   readonly id: string
   readonly kind: string
   readonly morph?: MorphTarget
+  readonly media?: Clip
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
   readonly motionPath?: PathDetail
@@ -110,7 +112,7 @@ export function contentOf(
       ...(original ? {} : hyperlinkTargets(deck, shape)),
       ...(original ? {} : navigationFor(deck, shape.element)),
       ...(original ? {} : morphInfo(deck, slide, shape)),
-      ...(original ? {} : buildInfo(deck, slide, shape.id, shape.groups, atMs)),
+      ...(original ? {} : buildInfo(deck, slide, shape, seesNotes(role), atMs)),
     },
     ...inside,
   ]

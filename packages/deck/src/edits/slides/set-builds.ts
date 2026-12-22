@@ -58,7 +58,11 @@ export const setBuilds = defineEdit<DeckReader, Deck>()({
         kind: 'slidePiece',
         piece: 'timing',
         slide: slide.id,
-        xml: keptXml(element('piece', {}, [buildTree(input.builds === undefined ? timeline.steps : targets, paths)])),
+        xml: keptXml(
+          element('piece', {}, [
+            buildTree(input.builds === undefined ? timeline.steps : targets, paths, timeline.media),
+          ]),
+        ),
       },
     ])
   },
