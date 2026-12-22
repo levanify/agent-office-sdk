@@ -84,7 +84,7 @@ it('S10 N05 A07 navigates the active name scope used by a saved function and rem
     await page.keyboard.insertText('Quot')
     const list = page.getByRole('listbox', { name: 'Functions and names' })
     await list.waitFor({ timeout: 8000 })
-    expect(await list.getByRole('option').locator('b').allInnerTexts()).toEqual(['QuoteBasis'])
+    expect(await list.getByRole('option').locator('b').allInnerTexts()).toEqual(['QUOTIENT', 'QuoteBasis'])
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
     await page.getByRole('tab', { name: 'East', exact: true }).click()
