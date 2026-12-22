@@ -2,7 +2,11 @@ import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
-import { placeholderType } from '../model/inherit.ts'
+import { child } from '@office/ooxml'
+import { placeholderType, surroundings } from '../model/inherit.ts'
+import { ownPosition } from '../model/moving.ts'
+import { cropOf, type Crop } from '../model/picture.ts'
+import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
@@ -15,6 +19,7 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly picture?: { readonly crop: Crop; readonly frame: ShapePosition }
 }
 export interface Content {
   readonly text: readonly TextEntry[]
@@ -24,12 +29,36 @@ export interface Content {
 export const seesNotes = (role: Role): boolean => role === 'editor' || role === 'owner'
 const typed = (value: string): CellReply => ({ state: 'typed', value })
 
+function shapeEntry(
+  deck: DeckReader,
+  slide: SlideEntry,
+  shape: ShapeView,
+  original: boolean,
+  place: string,
+): TextEntry {
+  const entry = {
+    place,
+    id: anchorOf({ slide, shape }),
+    kind: kindInWords(shape),
+    text: wordsOf(deck, slide, shape, original),
+  }
+  if (shape.kind !== 'picture') return entry
+  const around = surroundings(deck, slide.path)
+  const position = around === undefined ? undefined : ownPosition(around, shape.shown)
+  if (position === undefined) return entry
+  return {
+    ...entry,
+    picture: { crop: cropOf(child(shape.shown, 'p:blipFill')), frame: onSlide(position, shape.groups) },
+  }
+}
 function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): readonly TextEntry[] {
-  const text = wordsOf(deck, slide, shape, original),
-    kind = kindInWords(shape)
-  return text === '' && placeholderOf(shape.shown) === undefined && shape.kind !== 'picture' && shape.kind !== 'kept'
+  const entry = shapeEntry(deck, slide, shape, original, shapeAddress(deck, slide, shape))
+  return entry.text === '' &&
+    placeholderOf(shape.shown) === undefined &&
+    shape.kind !== 'picture' &&
+    shape.kind !== 'kept'
     ? []
-    : [{ place: shapeAddress(deck, slide, shape), id: anchorOf({ slide, shape }), kind, text }]
+    : [entry]
 }
 function ofNotes(deck: DeckReader, slide: SlideEntry, role: Role): readonly TextEntry[] {
   const text = seesNotes(role) ? notesOf(deck, slide.path) : ''
@@ -77,15 +106,7 @@ export function contentOf(
           .filter((s) => s.groups.includes(shape.element))
           .flatMap((s) => ofShape(deck, slide, s, original))
       : []
-  const text = [
-    {
-      place: address,
-      id: anchorOf({ slide, shape }),
-      kind: kindInWords(shape),
-      text: wordsOf(deck, slide, shape, original),
-    },
-    ...inside,
-  ]
+  const text = [shapeEntry(deck, slide, shape, original, address), ...inside]
   return shape.kind === 'table'
     ? { text, cells: tableRows(shape).map((row) => row.map(typed)), range: address }
     : { text }
