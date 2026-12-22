@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'drawing-format-edit-revisions.json': '4d8102147fa92b8c53ca69b650fdc9f7b32326ab7d6332862be914b551598ff7',
+    'drawing-format-action-revisions.json': '69447231ce9d642a8e9d42e80d4cb8281710e1274ac2d1c9a59f6448b6e2756d',
     'catalog-copy-wording-revisions.json': 'c85f5b3e4f9bd83a30221de402644b186b1592b03b5842c7ec04954bcf9eca27',
     'layers-paragraphs-action-revisions.json': 'ac240522e4794867b5eafa165d0978e76863d62573ef536e87e35ece5f474ce3',
     'board-schedule-action-revisions.json': '847867e7aa00800f3a57169b1f3957995e5b92fe81b9122fd8c2c0d4371ad919',
@@ -122,6 +124,7 @@ export const specification = z
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
 export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
+  ['CMD-DECK-COPY-FORMAT', '2a8dbb57872dd2e1e37fdb0c4b20d05dfda801757ceb94a7b0170786bd455ab3'],
   ['CMD-DECK-MOVE-PARAGRAPHS', 'eff6431577e74dd771ff909946e18e114da6da5ac8b61fc0dea97cccc14ce13c'],
   ['CMD-DECK-SET-DESIGN-LAYOUT', 'a881dbbc0b1bcb991a6a20430ae484973e251f264a5e5e76741b488cfd3f64b5'],
   ['CMD-DECK-SET-DIAGRAM', '4ba6257d06a9b99ad5ef9f397331b6cfda225930d6eb0e6103db0fe2a5cdcd37'],
@@ -131,6 +134,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-SLIDE-NUMBERS', '8241582a4b46d0865ca401f90dcc0f477926e9baf9a7bbb25eacd1957175ce9d'],
   ['CMD-DECK-SET-SLIDE-SIZE', '23c856e9bc6d4526c0762e2a7128183db8df927ecc49eb028d58d59d0d30456b'],
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
+  ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-PDF-SET-LAYER', '38c5a58571f6e5ebf332d76b517cdd108665dda3f2cd466c300e3ceec3772f94'],
@@ -232,6 +236,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-schedule-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'layers-paragraphs-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'drawing-format-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -248,6 +253,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'quartiles-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'grids-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'spill-wrap-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'drawing-format-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
