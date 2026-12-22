@@ -9,6 +9,7 @@ export function initialCommands() {
       'bates',
       'deletePages',
       'editText',
+      'fill',
       'highlight',
       'imageCrop',
       'imageOrder',
