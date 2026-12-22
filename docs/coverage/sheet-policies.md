@@ -1,0 +1,7 @@
+# Workbook and sheet editing rules
+
+## SH-69 · Workbook structure, S18
+
+The editor and authorized agents can inspect and change workbook structure rules using the existing `protectWorkbook` edit and object reads. Keep the editor role, host announcements, file and tenant checks, revision guards and externally managed locks. An empty action list permits cell input but refuses all six tab actions. Adding an empty tab and copying an existing tab are separate permissions. Preserve the distinction across history. Undoing either creation removes a tab and requires deletion. Redoing a copy must check copy permission again, even after another editor changes the policy. Redoing an addition or restoring a deletion still requires addition. Keep previously recorded histories readable.
+
+Verify the six actions separately, empty and complete allow lists, duplicate and invalid actions, the last visible tab, typed cell input, retry, stale requests, file roles, other organizations and atomic refusal. Repeat a copy through two undo and redo cycles, including stable tab identity, cell values, the stored snapshot and the exported workbook. Excel has a single structure lock. An active policy exports the stricter full lock and the native snapshot preserves the app exceptions. Keep existing external protection flags. Require browser edit and inspection, SDK, HTTP and MCP agreement without broadening production announcements. Native Excel and full speed qualification remain independent.
