@@ -221,7 +221,11 @@ async function takeBack(
     judge,
     endsSignature: endsSignature(call),
     make: (its2, _context, settle) => {
-      if (needs === 'owner' || its2.file.restricted() || standing(its2.after(asked.revision)).length > 0)
+      if (
+        needs === 'owner' ||
+        its2.file.restrictions() !== undefined ||
+        standing(its2.after(asked.revision)).length > 0
+      )
         return its2.file.accept(change.recorded.undo, settle, guard, 'undo', [change.recorded.resultsBefore])
       for (const e of change.recorded.undo) {
         const no = guard.allow?.(change.recorded.touched, e.edit, 0)
@@ -275,8 +279,10 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
     files = [...byFile.keys()],
     [first] = files
   if (its === undefined || isRefusal(parts) || first === undefined) return why
+  const review = await compared(work, call, its, parts.parts)
+  if (isRefusal(review)) return review
   return (
-    (await (await compared(work, call, its, parts.parts)).toReview()) ??
+    (await review.toReview()) ??
     answered(
       { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, first, id) },
       files.map((file) => ({ id: file, draft: id, role: 'editor' })),

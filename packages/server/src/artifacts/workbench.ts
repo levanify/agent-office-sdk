@@ -273,7 +273,7 @@ export class Workbench {
     return this.#drawnFor.file
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
-    if (from.kind === 'copy' && this.#opened(from.of).restricted())
+    if (from.kind === 'copy' && this.#opened(from.of).restrictions() !== undefined)
       return refuse('not_allowed', 'Remove active range restrictions before making a copy')
     const type = this.#type(name),
       content =

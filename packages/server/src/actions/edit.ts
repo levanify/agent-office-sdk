@@ -160,7 +160,7 @@ export const edit = (): Carried =>
         const denied = needs(role, required)
         if (denied !== undefined) return denied
       }
-      const actor = await principalFor(work, role, call.via, manages)
+      const actor = await principalFor(work, role, call.via, manages, opened)
       if (isRefusal(actor)) return actor
       const [only] = input.edits,
         renames = input.edits.some((e) => e.edit === 'rename')

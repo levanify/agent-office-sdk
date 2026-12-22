@@ -18,7 +18,12 @@ function manage(
   change: Extract<ProposedChange, { readonly kind: 'edit' }>,
   principal: EditPrincipal | undefined,
 ): Refusal | undefined {
-  if (principal?.role !== 'owner' || principal.via !== 'person' || !principal.member(principal.person))
+  if (
+    principal?.role !== 'owner' ||
+    principal.via !== 'person' ||
+    principal.review === true ||
+    !principal.member(principal.person)
+  )
     return refuse('not_allowed', 'Only a workbook owner acting in person can change range rules')
   if (change.edit === 'rangePolicy') {
     const policy = RangeChange.safeParse(change.recorded)

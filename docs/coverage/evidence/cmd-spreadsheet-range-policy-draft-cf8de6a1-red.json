@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-RANGE-POLICY",
+  "kind": "red",
+  "build": "cf8de6a19a7a6005b13d509f8d6a3d2ac8624611",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "An owner proposes a grant change and a value change together in a new draft",
+  "expected": "Expected: \"unsupported\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"unsupported\"\nReceived: \"draft\"\n",
+  "file": "packages/checks/src/server/range-policy-draft.test.ts",
+  "title": "P10 E09 keeps owner access changes out of a draft and refuses a stale base for subsequent draft writes [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

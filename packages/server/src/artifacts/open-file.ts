@@ -47,7 +47,7 @@ import type {
 
 export interface OpenFile {
   readonly type: ArtifactKind
-  readonly restricted: () => boolean
+  readonly restrictions: () => string | undefined
   readonly request: (
     edits: readonly RawEdit[],
     context: Context,
@@ -180,7 +180,11 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     return {
       type: type.name,
       ...(pdfViewport === undefined ? {} : { pdfViewport: (request: Navigation) => pdfViewport(file.reader, request) }),
-      restricted: () => type.core.restricted?.(file.reader) ?? type.core.authorize !== undefined,
+      restrictions: () => {
+        const rules = type.core.restrictions?.(file.reader)
+        if (rules === undefined) return type.core.authorize === undefined ? undefined : 'unknown'
+        return rules.length === 0 ? undefined : JSON.stringify(rules)
+      },
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
       accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
       replay: (recorded) => {
