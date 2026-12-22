@@ -2,10 +2,11 @@ import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { joinedTypes } from '@office/server'
 import { expect, it } from 'vitest'
+import { z } from 'zod'
 import { cellsIn, given, openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
-import { overMcp } from './over-mcp.ts'
+import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, numberIn, openOffice, type Caller } from './test-office.ts'
 
 type Connect = (who: Caller) => OfficeActionClient
@@ -51,7 +52,22 @@ async function recover(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
       ['foreign restore', outsider, 'not_found'],
       ['read only restore', limited, 'not_allowed'],
     ] as const) {
-      const answer = await connect(who).act('restore', { ...restore, changeId: who.changeId() })
+      const request = { ...restore, changeId: who.changeId() }
+      if (who === limited && surface === 'mcp') {
+        const list = async (person: Caller) =>
+          z
+            .object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
+            .parse((await askMcp(origin, person.key, 'tools/list')).json)
+            .result.tools.map((tool) => tool.name)
+        expect(await list(actor)).toContain('restore')
+        expect(await list(limited)).toEqual(['search', 'fetch', 'download', 'open'])
+        const response = await askMcp(origin, limited.key, 'tools/call', { name: 'restore', arguments: request })
+        const denied = z.object({ error: z.object({ code: z.number(), message: z.string() }) }).parse(response.json)
+        expect(denied.error.message).toContain('There is no tool called restore')
+        check(name, -32602, denied.error.code)
+        continue
+      }
+      const answer = await connect(who).act('restore', request)
       check(name, why, isRefusal(answer) ? answer.refused : 'restored')
     }
     for (const [name, input, why] of [
@@ -99,7 +115,10 @@ async function recover(surface: 'sdk' | 'http' | 'mcp', access: (origin: string)
       await reopened.close()
     }
     process.stdout.write('RECOVERY_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
-    return rows.map((r) => r.actual)
+    return rows.map(({ operation, actual }) => [
+      operation,
+      operation === 'read only restore' ? actual === 'not_allowed' || actual === -32602 : actual,
+    ])
   } finally {
     await files.close()
   }
