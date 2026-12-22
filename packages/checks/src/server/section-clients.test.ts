@@ -87,8 +87,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     })
     const entries = async (connection: OfficeActionClient) =>
       (good(await connection.act('fetch', sections)).objects ?? []).map((item) => {
-        if (item.kind !== 'slideSection' || item.text === undefined || item.id === undefined)
-          throw Error('Missing section details')
+        if (item.kind !== 'slideSection' || item.text === undefined) throw Error('Missing section details')
         return { ...info.parse(JSON.parse(item.text)), id: item.id }
       })
     const opening = ['Default Section', false, [0], 0],
@@ -96,7 +95,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       end = ['Default Section', false, [3], -1]
     const normal = [opening, analysis, end],
       moved = [analysis, opening, end]
-    const inspect = async (connection: OfficeActionClient, operation: string, expected: unknown[]) => {
+    const inspect = async (connection: OfficeActionClient, operation: string, expected: readonly unknown[]) => {
       const groups = await entries(connection)
       record(
         operation,
@@ -117,7 +116,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     await inspect(sdk, 'native membership', normal)
     const before = await entries(sdk)
     const heading = before[1]
-    if (!heading || !heading.firstPlayable) throw Error('Missing visible target')
+    if (!heading || heading.firstPlayable === null) throw Error('Missing visible target')
     const host = await editor.do('session', {
       id,
       command: { action: 'start', allowControl: true, screen: { slide: firstSlide, black: false } },
