@@ -1,0 +1,519 @@
+{
+  "id": "CMD-BOARD-ADD-FRAME",
+  "kind": "integration",
+  "build": "cca133976927a6814510f60193c47ad0994d22d4",
+  "run": "Bun 1.5.0 focused tests 3d85f62fee9306aa",
+  "fixture": "Independent synthetic Boards with a root and clipped detail, authorized editor, second writer, viewer and outside tenant",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "addFrame initial",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame discovery",
+      "expected": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame concurrent",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame persisted",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame restart",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "addFrame undo",
+      "expected": [
+        "done",
+        2,
+        []
+      ],
+      "actual": [
+        "done",
+        2,
+        []
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T13 A02 reopens independent Board frame changes through an installed typed client [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame initial",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame discovery",
+      "expected": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame concurrent",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame persisted",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame restart",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "http",
+      "operation": "addFrame undo",
+      "expected": [
+        "done",
+        2,
+        []
+      ],
+      "actual": [
+        "done",
+        2,
+        []
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame initial",
+      "expected": [],
+      "actual": [],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame discovery",
+      "expected": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "actual": [
+        "board.addFrame",
+        "allowed",
+        true,
+        "denied"
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame tenant",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame viewer",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame invalid",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame retry",
+      "expected": [
+        1,
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame concurrent",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame persisted",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame restart",
+      "expected": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "actual": [
+        1,
+        [
+          [
+            "Root",
+            null,
+            -20,
+            10,
+            -20,
+            10,
+            -20,
+            10,
+            180,
+            110
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "addFrame undo",
+      "expected": [
+        "done",
+        2,
+        []
+      ],
+      "actual": [
+        "done",
+        2,
+        []
+      ],
+      "file": "packages/checks/src/server/board-containers.test.ts",
+      "title": "T16 A02 reopens independent Board frame changes over HTTP and MCP [cap:BO-02] [cap:CMD-BOARD-ADD-FRAME] [cap:CMD-BOARD-RENAME-FRAME] [cap:CMD-BOARD-MOVE-FRAME] [cap:CMD-BOARD-REPARENT-FRAME]"
+    }
+  ]
+}
