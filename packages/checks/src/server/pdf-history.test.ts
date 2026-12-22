@@ -73,6 +73,7 @@ function compare() {
           edits: [story, insert],
         }),
       )
+      expect(change.changes?.[0]?.text).toBe('Inserted 8 0 R')
       const after = await latest(editor)
       const target = z.string().parse(after?.id)
       record('one history item for two edits', [1, true], [after?.revision, target === change.change])
