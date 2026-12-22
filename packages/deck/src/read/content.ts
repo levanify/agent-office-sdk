@@ -69,8 +69,7 @@ function shapeEntry(
     inspect && (shape.kind === 'shape' || shape.kind === 'text' || shape.kind === 'line')
       ? { shapePaint: shapePaint(around, shape) }
       : {}
-  const diagram =
-    inspect && !original && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
+  const diagram = inspect && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
   const placed = inspect
     ? {
         ...entry,
