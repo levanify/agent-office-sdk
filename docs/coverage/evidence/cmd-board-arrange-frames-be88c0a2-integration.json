@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-ARRANGE-FRAMES",
+  "kind": "integration",
+  "build": "be88c0a2fc0cf33e4341c7eaadeb853173209b10",
+  "run": "Bun 1.5.0 focused tests ef863471023e6256",
+  "fixture": "A group with a turned member, an independent frame and a server worker restart under explicit host announcements",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Check discovery, rights, rotation, visual bounds, local position, stale arrangement, retries, restart and reversal of both edits.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/cmd-board-arrange-frames-be88c0a2-observations.json",
+  "digest": "5f15f6116ce8316836a9c8f8b20e15067be0d41a8aa974368bbb2f74911b29a1"
+}

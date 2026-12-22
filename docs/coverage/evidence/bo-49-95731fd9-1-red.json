@@ -1,0 +1,11 @@
+{
+  "id": "BO-49",
+  "kind": "red",
+  "build": "95731fd9ae949a020b54fa05858e309dc4225907",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T10:41:09.667Z",
+  "fixture": "packages/checks/src/served/board-powerpoint.test.ts",
+  "file": "packages/checks/src/served/board-powerpoint.test.ts",
+  "title": "A02 converts selected Board roots to native editable PowerPoint groups with their styles and local positions [cap:BO-49]",
+  "expected": "\"ending\": \"pptx\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"ending\": \"pptx\",\n-   \"faults\": [],\n-   \"notCurrent\": [],\n-   \"type\": \"application/vnd.openxmlformats-officedocument.presentationml.presentation\",\n+ Refused {\n+   \"message\": \"A board has no Office file provider\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 5\n+ Received  + 5\n\n      at packages/checks/src/served/board-powerpoint.test.ts:64:19\n"
+}
