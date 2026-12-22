@@ -12,6 +12,7 @@ import {
   type LocalCopy,
   type RawEdit,
 } from '@office/core'
+import { z } from 'zod'
 import type { HasMargin } from '@office/draw'
 import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
@@ -25,6 +26,26 @@ const uploaded = 'up_'
 const pageIn = (place: string | undefined): number | undefined => {
   const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []
   return page === undefined ? undefined : Number(page)
+}
+
+const Reviewed = z.object({
+  links: z.tuple([z.string()]),
+  sourceRevisions: z.tuple([z.object({ artifact: z.string(), revision: z.int() })]),
+})
+function tableScope(
+  reader: HasMargin,
+  at: string,
+  reviewed?: { readonly artifact: string; readonly revision: number },
+): string | undefined {
+  const links = reader.margin.links.filter((l) => l.at.startsWith(at + '/'))
+  if (links.length === 0 || (reviewed !== undefined && links.some((l) => l.artifact !== reviewed.artifact)))
+    return undefined
+  return JSON.stringify([at, links.map((l) => [l.id, l.artifact, l.address, reviewed?.revision ?? l.revision])])
+}
+function refreshScope(reader: HasMargin, edits: readonly RawEdit[]): string | undefined {
+  if (edits.length !== 1 || edits[0]?.edit !== 'updateLinks') return undefined
+  const found = Reviewed.safeParse(edits[0])
+  return found.success ? tableScope(reader, found.data.links[0], found.data.sourceRevisions[0]) : undefined
 }
 
 export class FileConnection<
@@ -94,6 +115,24 @@ export class FileConnection<
     return undefined
   }
   readonly undo = (): Promise<void> => this.#session.steps.undo()
+  #currentRefresh(at: string, file = this.view()): string | undefined {
+    return file.kind === 'deck' &&
+      file.canUndo &&
+      (file.role === 'editor' || file.role === 'owner') &&
+      !file.signed &&
+      file.waiting === 0 &&
+      file.unfinished === 0 &&
+      file.ended === undefined
+      ? tableScope(file.reader, at)
+      : undefined
+  }
+  #revertRefresh(at: string, snapshot: WorkView<Reader, K>): (() => Promise<void>) | undefined {
+    const scope = this.#currentRefresh(at, snapshot)
+    if (scope === undefined) return undefined
+    const take = this.#session.steps.undoFor(scope)
+    if (take === undefined) return undefined
+    return () => (this.#currentRefresh(at) === scope ? take() : Promise.resolve())
+  }
   readonly redo = (): Promise<void> => this.#session.steps.redo()
   readonly here = (place: string): void => {
     this.#place = place
@@ -210,11 +249,13 @@ export class FileConnection<
           this.#session.copy.waiting.map((w) => w.changeId),
         )
       },
+      this.#parts.kind === 'deck' ? refreshScope(this.#session.copy.reader, edits) : undefined,
     )
   }
   #change(
     make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>,
     otherwise?: (changeId: string) => void,
+    scope?: string,
   ): string | Attempt {
     if (!this.#session.isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#session.isSigned)
@@ -231,10 +272,10 @@ export class FileConnection<
       made = make(changeId)
     if ('refusal' in made) {
       if (otherwise === undefined || !this.#context.lacked) return made
-      this.#session.steps.sent(changeId)
+      this.#session.steps.sent(changeId, scope)
       otherwise(changeId)
     } else {
-      this.#session.steps.sent(changeId)
+      this.#session.steps.sent(changeId, scope)
       this.#session.catchUp.sent(made.turn)
       this.#session.send(made)
     }
@@ -262,7 +303,7 @@ export class FileConnection<
       isOpen = this.#session.isOpen,
       isLive = this.#session.ended === undefined,
       may = this.#session.may !== 'viewer' && isOpen && connected
-    return {
+    const snapshot: WorkView<Reader, K> = {
       id: this.#parts.id,
       kind: this.#parts.kind,
       reader,
@@ -297,6 +338,8 @@ export class FileConnection<
       comments: isOpen ? reader.margin.comments : [],
       sources: isOpen ? reader.margin.sources : [],
       addressOf: (anchor) => (isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined),
+      revertRefresh: (at) => this.#revertRefresh(at, snapshot),
     }
+    return snapshot
   }
 }

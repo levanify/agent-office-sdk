@@ -38,6 +38,11 @@ function Updates({ opened, parent, frame }: Pair): ReactNode {
     isSaved(target) &&
     source.lost.length === 0 &&
     target.lost.length === 0
+  const revert = target.revertRefresh(frame.at)
+  const pause = (): void => {
+    follow(undefined)
+    say('Automatic updates paused.')
+  }
   const enable = (): void => {
     say('Automatic updates stop when you leave the live sheet.')
     follow({
@@ -72,11 +77,15 @@ function Updates({ opened, parent, frame }: Pair): ReactNode {
           <Press says="Auto-update while open" off={!ready} onPress={enable} />
         </>
       ) : (
+        <Press says="Pause automatic updates" onPress={pause} />
+      )}
+      {revert === undefined ? null : (
         <Press
-          says="Pause automatic updates"
+          says="Revert table update"
+          off={!ready}
           onPress={() => {
-            follow(undefined)
-            say('Automatic updates paused.')
+            if (watch !== undefined) pause()
+            void revert()
           }}
         />
       )}
