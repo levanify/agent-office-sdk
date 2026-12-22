@@ -1,0 +1,11 @@
+{
+  "id": "GATE-527",
+  "kind": "red",
+  "build": "0f3bd86f05c25317e9c9778a4d66c356e9a1e633",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/contracts/dated-picture.test.ts",
+  "fixture": "packages/checks/src/contracts/dated-picture.test.ts",
+  "expected": "connectionSites",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n+   \"connectionSites\",\n    \"id\",\n    \"kind\",\n+   \"picture\",\n    \"place\",\n    \"text\",\n  ]\n\n- Expected  - 0\n+ Received  + 2\n\n      at inspect (packages/checks/src/contracts/dated-picture.test.ts:35:49)\n      at packages/checks/src/contracts/dated-picture.test.ts:43:3",
+  "file": "packages/checks/src/contracts/dated-picture.test.ts",
+  "title": "C09 reads a dated picture consistently across presentation replay, inspection and undo [cap:GATE-527]"
+}

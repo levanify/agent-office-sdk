@@ -26,7 +26,7 @@ it('C09 reads a dated picture consistently across presentation replay, inspectio
   expect(picture).toHaveProperty('picture.effects')
   expect(picture).toHaveProperty('connectionSites')
   const historical = { place, id: picture.id, kind: picture.kind, text: picture.text }
-  function inspect() {
+  const inspect = () => {
     for (const what of ['content', 'object'] as const) {
       for (const target of what === 'content' ? [place, undefined] : [place]) {
         const result = read(file.reader, { ...ask, what, place: target, historyDisplay: '2026-12-19' })

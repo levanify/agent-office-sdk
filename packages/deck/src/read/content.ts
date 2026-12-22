@@ -53,6 +53,7 @@ function shapeEntry(
     kind: kindInWords(shape),
     text: wordsOf(deck, slide, shape, original),
   }
+  if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry
   const around = surroundings(deck, slide.path)
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
