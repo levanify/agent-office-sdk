@@ -1,0 +1,1725 @@
+{
+  "id": "PD-18",
+  "kind": "integration",
+  "build": "e7917892d660c8d9547c7f90fd178ac1f8e76a1e",
+  "run": "Bun 1.5.0 isolated PDF comparisons a20e89bc8c11c7e7",
+  "fixture": "Two overlapping JPEG placements on a cropped and rotated page plus another use on page two",
+  "rows": [
+    {
+      "operation": "crop discovery imageCrop",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop discovery imageOrder",
+      "surface": "sdk",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original order",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop hints",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "sdk",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageCrop",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageOrder",
+      "surface": "sdk",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "oversize",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown key",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "not here",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "duplicate",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "sdk",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown placement",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "sdk",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "same after refusal",
+      "surface": "sdk",
+      "expected": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "actual": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop retry",
+      "surface": "sdk",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop placement",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale crop",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clipped selection",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order retry",
+      "surface": "sdk",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order summary",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "sdk",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "paint sequence",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "both changes",
+      "surface": "sdk",
+      "expected": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "actual": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "physical order and scoped mask",
+      "surface": "sdk",
+      "expected": [
+        true,
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        true,
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rotated page hit order",
+      "surface": "sdk",
+      "expected": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "actual": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo order",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo order",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo crop",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo crop",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clear",
+      "surface": "sdk",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original retained",
+      "surface": "sdk",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 crops and reorders one PDF picture through the installed client with recovery and refusal [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop discovery imageCrop",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop discovery imageOrder",
+      "surface": "http",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original order",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop hints",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "http",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageCrop",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageOrder",
+      "surface": "http",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "oversize",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown key",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "not here",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "duplicate",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "http",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown placement",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "http",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "same after refusal",
+      "surface": "http",
+      "expected": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "actual": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop retry",
+      "surface": "http",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop placement",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale crop",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clipped selection",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order retry",
+      "surface": "http",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order summary",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "http",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "paint sequence",
+      "surface": "http",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "both changes",
+      "surface": "http",
+      "expected": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "actual": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "http",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "physical order and scoped mask",
+      "surface": "http",
+      "expected": [
+        true,
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        true,
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rotated page hit order",
+      "surface": "http",
+      "expected": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "actual": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo order",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo order",
+      "surface": "http",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo crop",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo crop",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clear",
+      "surface": "http",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original retained",
+      "surface": "http",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop discovery imageCrop",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop discovery imageOrder",
+      "surface": "mcp",
+      "expected": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "actual": [
+        "editor",
+        1,
+        "allowed",
+        "denied"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original order",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop hints",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "other tenant",
+      "surface": "mcp",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageCrop",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "viewer imageOrder",
+      "surface": "mcp",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "oversize",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown key",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "not here",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "duplicate",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "wrong page",
+      "surface": "mcp",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "unknown placement",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rollback",
+      "surface": "mcp",
+      "expected": "deleted",
+      "actual": "deleted",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "same after refusal",
+      "surface": "mcp",
+      "expected": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "actual": [
+        [
+          [
+            "i_A",
+            null
+          ],
+          [
+            "i_C",
+            null
+          ]
+        ],
+        0
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop retry",
+      "surface": "mcp",
+      "expected": [
+        1,
+        true
+      ],
+      "actual": [
+        1,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "crop placement",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale crop",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clipped selection",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order retry",
+      "surface": "mcp",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "order summary",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "stale order",
+      "surface": "mcp",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "paint sequence",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "both changes",
+      "surface": "mcp",
+      "expected": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "actual": [
+        "imageCrop",
+        "imageOrder"
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "reopen",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "physical order and scoped mask",
+      "surface": "mcp",
+      "expected": [
+        true,
+        true,
+        1
+      ],
+      "actual": [
+        true,
+        true,
+        1
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "rotated page hit order",
+      "surface": "mcp",
+      "expected": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "actual": [
+        "i_A",
+        "i_C",
+        true
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo order",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo order",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ],
+        [
+          "i_A",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "undo crop",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "redo crop",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          {
+            "x": 3,
+            "y": 0,
+            "width": 6,
+            "height": 12
+          }
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "clear",
+      "surface": "mcp",
+      "expected": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "actual": [
+        [
+          "i_A",
+          null
+        ],
+        [
+          "i_C",
+          null
+        ]
+      ],
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    },
+    {
+      "operation": "original retained",
+      "surface": "mcp",
+      "expected": true,
+      "actual": true,
+      "file": "packages/checks/src/server/pdf-crop.test.ts",
+      "title": "L09 checks clipped picture order, permissions, physical export, restart and undo over HTTP and MCP [cap:PD-17] [cap:PD-18] [cap:CMD-PDF-IMAGE-CROP] [cap:CMD-PDF-IMAGE-ORDER]"
+    }
+  ]
+}
