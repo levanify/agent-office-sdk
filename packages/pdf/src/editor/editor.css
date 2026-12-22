@@ -1,6 +1,6 @@
 .pdf-reader {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
   height: 100%;
   min-width: 0;
@@ -41,4 +41,29 @@
   max-width: 100%;
   height: auto;
   box-shadow: 0 1px 6px #172d3626;
+}
+
+.pdf-reader .pdf-previews {
+  overflow-x: auto;
+  justify-content: safe center;
+  border-top: 1px solid #d3dce1;
+  border-bottom: 0;
+  gap: 6px;
+}
+.pdf-reader .pdf-previews button {
+  font-size: 12px;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.pdf-previews button[aria-current="page"] {
+  border-color: #116796;
+  color: #104569;
+  background: #e7f4fb;
+}
+.pdf-previews img {
+  display: block;
+  object-fit: contain;
+  width: 58px;
+  height: 52px;
+  margin-bottom: 4px;
 }

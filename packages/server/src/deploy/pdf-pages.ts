@@ -1,6 +1,6 @@
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
-import { openPdf, pageManifest, pdfPageAt, pdfRender, type PdfReader, type Rendition } from '@office/pdf'
+import { openPdf, pageManifest, pdfPageAt, pdfRender, pdfThumbnail, type PdfReader, type Rendition } from '@office/pdf'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
@@ -12,7 +12,20 @@ interface Source {
 function selected(reader: PdfReader, place: string | undefined): Rendition | Refusal {
   if (place === undefined && reader.count !== 1) return refuse('invalid', 'Choose a PDF page from the outline')
   const request = pdfPageAt(place ?? 'page 1')
-  return isRefusal(request) ? request : reader.render(request)
+  if (isRefusal(request)) return request
+  if (!('size' in request)) return reader.render(request)
+  const rendered = reader.thumbnail(request)
+  if (isRefusal(rendered)) return rendered
+  const { drawing } = rendered
+  return {
+    ...rendered,
+    drawing: {
+      ...drawing,
+      width: drawing.width / 2,
+      height: drawing.height / 2,
+      instructions: [{ kind: 'group', matrix: [0.5, 0, 0, 0.5, 0, 0], inside: drawing.instructions }],
+    },
+  }
 }
 function address(page: number) {
   return placeFrom('page ' + page)
@@ -55,19 +68,23 @@ function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what === 'outline') {
     const example = pdfRender({ page: 1 })
     if (isRefusal(example)) return example
+    const preview = pdfThumbnail({ page: 1, size: 90 })
+    if (isRefusal(preview)) return preview
     return {
       ...more,
       outline: items,
       notes: [
         'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
+        'Viewers can fetch pdf.thumbnails. Choose the page and the maximum long edge in pixels from 1 through 512. Use places for several selections. Add the file ID to ' +
+          JSON.stringify(preview),
       ],
     }
   }
   const text = items.map(({ id, place, title }) => ({ id, place, text: title, kind: 'page' }))
   if (ask.what === 'content') return { ...more, text }
   if (wanted === undefined) return { ...more, objects: text }
-  const rendered = reader.render(wanted)
+  const rendered = 'size' in wanted ? reader.thumbnail(wanted) : reader.render(wanted)
   if (isRefusal(rendered)) return rendered
   const {
     drawing: { width, height, notExact },
