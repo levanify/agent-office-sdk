@@ -14,10 +14,11 @@ interface Output {
   readonly lineage: readonly { readonly source: number; readonly page: string }[]
 }
 interface Jobs {
+  readonly name: string
   readonly combine?: (files: readonly Input[]) => Output | Refusal
   readonly split?: (bytes: Uint8Array, partitions: readonly (readonly string[])[]) => readonly Output[] | Refusal
 }
-const jobs: typeof pdf & Jobs = pdf
+const jobs: Jobs = pdf
 function good<T>(value: T | Refusal): T {
   if (isRefusal(value)) throw Error(value.message)
   return value
