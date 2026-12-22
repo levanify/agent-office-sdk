@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-MOVE-SERIES",
+  "kind": "red",
+  "build": "0cd91bee94dbf97c570fd76cd4a941b11958a682",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl32-red.xml ./packages/checks/src/charts/slide-series-order.test.ts ./packages/checks/src/beside-chat/slide-series-order.test.ts",
+  "fixture": "H04 moves a second-axis line and edits its data without moving the frame through undo and PPTX reopen [cap:SL-32] [cap:CMD-DECK-MOVE-SERIES]",
+  "expected": "expect(received).toHaveProperty(path)\n\nExpected path: \"recorded\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"recorded\"\n\nUnable to find property",
+  "file": "packages/checks/src/charts/slide-series-order.test.ts",
+  "title": "H04 moves a second-axis line and edits its data without moving the frame through undo and PPTX reopen [cap:SL-32] [cap:CMD-DECK-MOVE-SERIES]"
+}

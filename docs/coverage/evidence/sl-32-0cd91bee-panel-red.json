@@ -1,0 +1,11 @@
+{
+  "id": "SL-32",
+  "kind": "red",
+  "build": "0cd91bee94dbf97c570fd76cd4a941b11958a682",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl32-red.xml ./packages/checks/src/charts/slide-series-order.test.ts ./packages/checks/src/beside-chat/slide-series-order.test.ts",
+  "fixture": "D12 H04 keeps the line selected when moving it in a mixed deck chart and saves the agent order [cap:SL-32]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: \"Actual\"\nReceived: \"Plan\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"Actual\"\nReceived: \"Plan\"",
+  "file": "packages/checks/src/beside-chat/slide-series-order.test.ts",
+  "title": "D12 H04 keeps the line selected when moving it in a mixed deck chart and saves the agent order [cap:SL-32]"
+}
