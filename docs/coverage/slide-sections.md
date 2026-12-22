@@ -1,0 +1,7 @@
+# SL-08 · Slide sections
+
+Keep native section headings, membership and ordering distinct from thumbnail folding and from the show flag of each slide. A fold suppresses thumbnails in the strip. It never removes a slide from output, navigation or playback. Editors can persist a fold or a move. A reader can inspect headings, navigate and expand locally without changing the presentation.
+
+Use the full ordered membership of a section for a move or fold and require an explicit name to create a group from a contiguous range. Reject wrong order, duplicates, missing members, cross-section selections, destinations inside the moving group and empty changes. Moving to a member of another group targets that group's boundary. Keep sibling membership, hidden slides, notes and identities intact. Distinguish groups even when their names match. Preserve fold state through save, restart, file export and reimport. A reader of the native section list alone must still get the same slide order and membership.
+
+Expose a paged Slide sections object read with member identities, heading, collapsed state and first playable member. An agent can use the existing jump control for this visible member in an explicitly authorized presentation. A completely skipped group has no such target. Cover editor and agent discovery, permission checks, retry, conflict handling, rollback, undo, redo, live peer work and all three client transports. Native PowerPoint validation remains separate.
