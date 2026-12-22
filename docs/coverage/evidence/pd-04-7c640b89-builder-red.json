@@ -1,0 +1,11 @@
+{
+  "id": "PD-04",
+  "kind": "red",
+  "build": "7c640b893b453391aad64d33bf87a93fb2221f35",
+  "run": "Bun 1.5.0 isolated JUnit pdf search builder",
+  "fixture": "L09 builds a typed PDF search request for an inclusive page range and exact case [cap:PD-04]",
+  "expected": "Unable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"pdfSearch\"\n\nUnable to find property\n",
+  "file": "packages/pdf/src/file/selectable-search.test.ts",
+  "title": "L09 builds a typed PDF search request for an inclusive page range and exact case [cap:PD-04]"
+}
