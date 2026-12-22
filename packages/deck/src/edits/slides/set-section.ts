@@ -79,7 +79,7 @@ export const setSection = defineEdit<DeckReader, Deck>()({
   name: 'setSection',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Group consecutive slides. Rename, fold or move with the full ordered list. Fetch Slide sections for IDs and first playable slide.',
+  says: 'Group adjacent slides. Rename, fold or reorder by full list. See Slide sections for IDs and first playable slide.',
   input,
   resolve: (deck, { slides, name, collapsed, where }, context) => {
     if (name === undefined && collapsed === undefined && where === undefined)

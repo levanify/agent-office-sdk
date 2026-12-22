@@ -22,7 +22,7 @@ export const setPosition = defineEdit<DeckReader, Deck>()({
   name: 'setPosition',
   role: 'editor',
   refuses: ['deleted', 'not_allowed', 'unsupported', 'invalid'],
-  says: 'Transform shapes and attached lines. Use connectorPorts alone to reconnect. One dimension preserves image proportions.',
+  says: 'Transform shapes and lines. Reconnect via connectorPorts alone. One size preserves image ratio.',
   input: z.strictObject({
     connectorPorts: ConnectorPorts.optional(),
     shapes: z.array(At).min(1).max(1_000),

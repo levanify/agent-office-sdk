@@ -15,7 +15,7 @@ export const setTheme = defineEdit<DeckReader, Deck>()({
   name: 'setTheme',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'unsupported'],
-  says: 'Theme all masters or one shared design. Inspect Theme of Slide 1 for values and scope. Keep overrides.',
+  says: 'Theme all masters or one design, keeping overrides. See Theme of Slide 1 for values and scope.',
   input: z.strictObject({
     scope: z.union([z.literal('all'), z.strictObject({ slide: At })]),
     colors: ThemeColors.optional(),

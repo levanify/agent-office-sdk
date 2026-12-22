@@ -13,7 +13,7 @@ export const setText = defineEdit<DeckReader, Deck>()({
   name: 'setText',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Replace all or part of shape or cell text in style. Newlines start paragraphs. Supports linked values.',
+  says: 'Replace styled shape or cell text in part or full. Newline starts a paragraph. Allow links.',
   input: z.strictObject({
     at: At.describe('Such as "Slide 3/Title 1", or "Slide 3/Table 4/B2" for a cell'),
     text: Words,

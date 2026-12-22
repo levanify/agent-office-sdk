@@ -21,7 +21,7 @@ export const copyFormat = defineEdit<DeckReader, Deck>()({
   version: 1,
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Copy chosen formatting from one object to others without changing text, links or geometry. Fetch Format of Slide 1/Title 1 for available attributes and Text format of Slide 1/Title 1 for text runs.',
+  says: 'Copy selected formatting. Keep text, links and geometry. Fetch Format of Slide 1/Title 1 for attributes or Text format of Slide 1/Title 1 for runs.',
   input: z.strictObject({
     source: At,
     targets: z.array(At).min(1).max(1000),

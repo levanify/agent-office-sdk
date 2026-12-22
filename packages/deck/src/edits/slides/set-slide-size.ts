@@ -29,7 +29,7 @@ export const setSlideSize = defineEdit<DeckReader, Deck>()({
   name: 'setSlideSize',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Resize all slides in points. Fit centers all anchors inside. Crop fills with overflow. Preserve proportions and font sizes.',
+  says: 'Resize deck in points. Fit centers all anchors. Crop fills with overflow. Keep ratios and font sizes.',
   input: schema,
   resolve: (deck, { width, height, orientation, resizePolicy }) => {
     if (orientation === 'portrait' ? width > height : height > width)
