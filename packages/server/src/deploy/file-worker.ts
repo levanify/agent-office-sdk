@@ -26,7 +26,8 @@ workFor(async (report) => {
   let boards: Workbench | undefined,
     tables: Workbench | undefined,
     scalars: Workbench | undefined,
-    pages: Workbench | undefined
+    pages: Workbench | undefined,
+    outlines: Workbench | undefined
   return {
     async carryOut(task) {
       if (uses('pdf', task.takes)) {
@@ -46,6 +47,14 @@ workFor(async (report) => {
       if (uses('records', task.takes)) {
         if (task.contactTables !== true || uses('board', task.takes))
           return refuse('unsupported', 'Use an installed contact table for this operation')
+        if (task.scalarFields === true && task.recordOutlines === true) {
+          outlines ??= new Workbench(
+            registryOf([contactTables({ scalarFields: true, recordOutlines: true })]),
+            painter,
+            report,
+          )
+          return outlines.carryOut(task)
+        }
         if (task.scalarFields === true) {
           scalars ??= new Workbench(registryOf([contactTables({ scalarFields: true })]), painter, report)
           return scalars.carryOut(task)

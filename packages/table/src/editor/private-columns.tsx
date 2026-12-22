@@ -149,6 +149,7 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
 }
 
 export function Columns({
+  outline,
   schedule,
   board,
   table,
@@ -156,6 +157,7 @@ export function Columns({
   busy,
 }: {
   readonly schedule: ((mode: 'calendar' | 'timeline' | 'gantt') => void) | undefined
+  readonly outline: (() => void) | undefined
   readonly board: (() => void) | undefined
   readonly table: TableReader
   readonly settings: ReturnType<typeof usePrivateColumns>
@@ -190,6 +192,7 @@ export function Columns({
             </option>
           ))}
         </select>
+        {outline === undefined ? null : <Press says="Outline" off={busy} onPress={outline} />}
         {board === undefined ? null : <Press says="Kanban" off={busy} onPress={board} />}
         {schedule === undefined ? null : (
           <>

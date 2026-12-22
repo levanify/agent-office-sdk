@@ -13,6 +13,8 @@ import {
   cardLanes,
   contactEngine,
   scalarEngine,
+  outlineEngine,
+  outline,
   privateRows,
   reportForRows,
   type ProjectedRow,
@@ -77,7 +79,7 @@ function itemAt(base: BaseReader, place: string, grid?: RecordGrid) {
   const row = parsed.success ? table.rows.get(parsed.data) : undefined
   return row === undefined ? undefined : contact(table, row, grid)
 }
-function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
+function read(base: BaseReader, ask: ReadAsk, recordOutlines: boolean): ReadPart | Refusal {
   if (ask.split !== undefined || ask.duplicates !== undefined || ask.filterView !== undefined || ask.find !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
@@ -109,7 +111,28 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     )
       return refuse('invalid', 'Choose columns from the requested table')
   }
-  if (grid?.schedule !== undefined) {
+  if (grid?.outline === true) {
+    if (!recordOutlines) return refuse('unsupported', 'Install record outlines to inspect a nested list')
+    if (
+      table === undefined ||
+      grid.schedule !== undefined ||
+      grid.kanban !== undefined ||
+      grid.dashboard !== undefined ||
+      grid.rules !== undefined ||
+      ask.recordOrder !== undefined ||
+      ask.recordGroup !== undefined ||
+      ask.recordFilter !== undefined
+    )
+      return refuse('invalid', 'Choose the whole table and visible outline columns alone')
+    const rows = outline(table)
+    size = rows.length
+    page = rows.slice(start, start + ask.limit).map(({ id, ...outline }) => {
+      const row = table.rows.get(id)
+      if (row === undefined) throw Error('Missing outline record')
+      const item = contact(table, row, grid)
+      return { ...item, record: { ...item.record, outline } }
+    })
+  } else if (grid?.schedule !== undefined) {
     const { schedule } = grid
     if (
       table === undefined ||
@@ -254,7 +277,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
 function* items(base: BaseReader) {
   for (const table of base.tables.values()) {
     yield header(table)
-    for (const row of table.rows.values()) yield contact(table, row)
+    for (const row of table.rows.values()) yield { ...contact(table, row), placement: row.placement }
   }
 }
 function indexed(base: BaseReader) {
@@ -280,13 +303,18 @@ function differences(before: BaseReader, after: BaseReader) {
 function address(base: BaseReader, place: string) {
   return tableAt(base, place) !== undefined || base.anchorFor(place) !== undefined ? placeFrom(place) : undefined
 }
-export function contactTables({ scalarFields = false }: { readonly scalarFields?: boolean } = {}): Served<'records'> {
-  const core = scalarFields === true ? scalarEngine : contactEngine
+export function contactTables({
+  scalarFields = false,
+  recordOutlines = false,
+}: { readonly scalarFields?: boolean; readonly recordOutlines?: boolean } = {}): Served<'records'> {
+  if (typeof recordOutlines !== 'boolean' || (recordOutlines && scalarFields !== true))
+    throw new TypeError('Use recordOutlines only with scalarFields enabled')
+  const core = recordOutlines ? outlineEngine : scalarFields === true ? scalarEngine : contactEngine
   const provider = serve({
     name: 'records',
     core,
     common: core.edits.map((edit) => edit.name),
-    read,
+    read: (base, ask) => read(base, ask, recordOutlines),
     differences,
     placeOf: address,
     shownAt: address,
@@ -300,7 +328,10 @@ export function contactTables({ scalarFields = false }: { readonly scalarFields?
       const written = new Map<Place, Item>()
       for (const touch of recorded.touched) {
         if (!('writes' in touch)) continue
-        const item = itemAt(base, touch.writes)
+        const item = itemAt(
+          base,
+          recordOutlines && touch.writes.endsWith('/outline') ? touch.writes.slice(0, -8) : touch.writes,
+        )
         if (item !== undefined) written.set(item.place, item)
       }
       return {
@@ -327,9 +358,11 @@ export function contactTables({ scalarFields = false }: { readonly scalarFields?
       } catch {
         return refuse(
           'invalid',
-          scalarFields
-            ? 'Supply a valid version 1 base with flat scalar fields'
-            : 'Supply a valid version 1 base with only flat email, phone, URL or text fields',
+          recordOutlines
+            ? 'Supply a valid version 1 base with scalar fields and an acyclic outline'
+            : scalarFields
+              ? 'Supply a valid version 1 base with flat scalar fields'
+              : 'Supply a valid version 1 base with only flat email, phone, URL or text fields',
         )
       }
     },

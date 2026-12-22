@@ -33,6 +33,7 @@ export const request = z.strictObject({
   contactTables: z.literal(true).optional(),
   scalarFields: z.literal(true).optional(),
   pdfPages: z.literal(true).optional(),
+  recordOutlines: z.literal(true).optional(),
 })
 const reports = z.array(z.string())
 export const response = z.discriminatedUnion('kind', [

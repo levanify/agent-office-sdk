@@ -32,6 +32,12 @@ export const recordRules = z
   .readonly()
 export type RecordRules = z.infer<typeof recordRules>
 export const recordGrid = taking({
+  outline: z
+    .literal(true)
+    .optional()
+    .describe(
+      'With the outline provider use a table ID and visible columns alone. Read visible rows in branch order with record.outline parent, depth, sibling position, collapsed state and child count. Use moveRecord and collapseRecord when offered.',
+    ),
   schedule: scheduleWindow
     .optional()
     .describe(

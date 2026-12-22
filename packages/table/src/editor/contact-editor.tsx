@@ -137,6 +137,11 @@ function Records({
               can('renameOption') ? (field) => show({ kind: 'options', field, table: table.definition.id }) : undefined
             }
             table={table}
+            outlines={
+              host.canDo?.('moveRecord') === true ||
+              host.canDo?.('collapseRecord') === true ||
+              Array.from(table.rows.values()).some((row) => row.placement !== undefined)
+            }
             revision={view.revision}
             planner={(command) =>
               can(command) ? (edits, revision, title) => host.edit(edits, title, revision)?.refusal.message : undefined

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-RECORDS-MOVE-RECORD",
+  "kind": "red",
+  "build": "3cfa43e43714921c9387d668e0c52e8a57d6391b",
+  "run": "Bun 1.5.0 isolated record outline provider test",
+  "fixture": "packages/checks/src/served/record-outline.test.ts",
+  "expected": "Expected path: \"edits\"\n\nUnable to find property",
+  "actual": "AssertionError: expect(received).toHaveProperty(path)\n\nExpected path: \"edits\"\n\nUnable to find property",
+  "file": "packages/checks/src/served/record-outline.test.ts",
+  "title": "A02 moves a collapsed subtree and keeps flat and outline orders separate after reopening [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]"
+}

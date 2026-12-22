@@ -14,6 +14,7 @@ const task = z.strictObject({
   contactTables: z.literal(true).optional(),
   scalarFields: z.literal(true).optional(),
   pdfPages: z.literal(true).optional(),
+  recordOutlines: z.literal(true).optional(),
 })
 
 function start(input: unknown): void {

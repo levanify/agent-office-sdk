@@ -16,6 +16,7 @@ export interface PoolOptions {
   readonly contactTables?: boolean
   readonly scalarFields?: boolean
   readonly pdfPages?: boolean
+  readonly recordOutlines?: boolean
   readonly sockets?: readonly string[]
   readonly seconds?: number
   readonly secondsToStart?: number
@@ -42,6 +43,7 @@ class Hand {
     readonly contactTables?: true
     readonly scalarFields?: true
     readonly pdfPages?: true
+    readonly recordOutlines?: true
   }
   readonly #exited: Promise<void>
   readonly #limits: Limits
@@ -52,7 +54,7 @@ class Hand {
   #waitedToStart = 0
   readonly socket: string | undefined
   constructor(
-    { entry, gives, boardFrames, contactTables, scalarFields, pdfPages }: PoolOptions,
+    { entry, gives, boardFrames, contactTables, scalarFields, pdfPages, recordOutlines }: PoolOptions,
     limits: Limits,
     socket: string | undefined,
   ) {
@@ -62,6 +64,7 @@ class Hand {
       ...(pdfPages === true ? { pdfPages: true } : {}),
       ...(contactTables === true ? { contactTables: true } : {}),
       ...(contactTables === true && scalarFields === true ? { scalarFields: true } : {}),
+      ...(contactTables === true && scalarFields === true && recordOutlines === true ? { recordOutlines: true } : {}),
     }
     this.#limits = limits
     this.#worker = fork(

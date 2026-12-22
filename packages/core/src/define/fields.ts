@@ -1,3 +1,4 @@
+import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
 import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
@@ -198,6 +199,7 @@ const frameReply = giving({
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
 const tableField = tableFieldOf(id)
 const contactRecord = giving({
+  outline: rowOutline(id).optional(),
   highlight: recordHighlight.optional(),
   detail: shownDetail.optional(),
   groups: z.array(subtotal).readonly().optional(),
