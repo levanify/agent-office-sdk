@@ -1,0 +1,11 @@
+{
+  "id": "SH-45",
+  "kind": "red",
+  "build": "abc6668e6a5ea7da6c8222ab403f17bde60b1e9c",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/cycles-red.xml ./packages/checks/src/engines/cycle-solver.test.ts ./packages/core/src/define/cycle-report.test.ts",
+  "fixture": "packages/core/src/define/cycle-report.test.ts",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/cycle-report.test.ts:29:26",
+  "file": "packages/core/src/define/cycle-report.test.ts",
+  "title": "N10 T16 accepts only bounded iteration reports with a nonnegative last-round residual [cap:SH-45]"
+}
