@@ -4,6 +4,7 @@ import { merge } from './command-edits.ts'
 import { Amount, Chosen, Empty, Part, Tick, type Open } from './panel-fields.tsx'
 import { setTableCells, setTableLayout } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
+import { TableFormula } from './table-formula.tsx'
 import { SortRows } from './sort-rows.tsx'
 import { tableFacts } from './table-facts.ts'
 
@@ -152,6 +153,14 @@ export function TablePanel({ view }: Open): ReactNode {
           />
         </div>
       </Part>
+      {canEdit && !table.many ? (
+        <TableFormula
+          key={[table.table, table.address, facts.expression].join('/')}
+          view={view}
+          table={table}
+          initialExpression={facts.expression}
+        />
+      ) : null}
       <SortRows
         key={[table.table, table.columns, table.fromColumn, facts.headingRows, table.rows].join('/')}
         initialColumn={table.fromColumn + 1}
