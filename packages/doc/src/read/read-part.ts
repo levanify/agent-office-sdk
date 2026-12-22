@@ -1,5 +1,5 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
-import type { SourceKind, TraceStep } from '@office/draw'
+import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { taskOf, type Task } from '../model/list-task.ts'
@@ -15,8 +15,23 @@ import { partOf, reachOf } from './reach.ts'
 import { statistics, type Statistics, type StatisticsAsk } from './statistics.ts'
 import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
-export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
+export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
+  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly place: string | undefined
+  readonly after: string | undefined
+  readonly limit: number
+  readonly role: Role
+  readonly only?: SourceKind | undefined
+}
+export interface ReadComment {
+  readonly id: string
+  readonly place: string
+  readonly by: string
+  readonly text: string
+  readonly open: boolean
+  readonly at?: string
+  readonly replyTo?: string
+}
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
   readonly proof?: Proof
   readonly statistics?: Statistics
@@ -40,9 +55,13 @@ interface FontRange {
   readonly raised?: 'super' | 'sub'
   readonly highlight?: string
 }
-interface DocumentObject extends TextEntry { readonly runs?: readonly FontRange[]; readonly task?: Task }
+interface DocumentObject extends TextEntry {
+  readonly runs?: readonly FontRange[]
+  readonly task?: Task
+}
 function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
-  const id = readBlockId(entry.id), index = id === undefined ? undefined : doc.blockAt(id)
+  const id = readBlockId(entry.id),
+    index = id === undefined ? undefined : doc.blockAt(id)
   const block = index === undefined ? undefined : doc.blocks[index]
   if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
   const inline = doc.inline(block.element)
@@ -50,29 +69,57 @@ function objectOf(doc: DocReader, entry: TextEntry): DocumentObject {
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []
     const look = doc.formatting.run(run, block.element)
-    const { font, size, bold, italic, colour } = look, highlight = textBackground(look), raised = scriptOf(look)
-    return [{
-      from, to, font, size, bold, italic,
-      ...(colour === undefined ? {} : { colour }),
-      ...(look.strike || look.doubleStrike ? { strike: true } : {}),
-      ...(raised === undefined ? {} : { raised }),
-      ...(highlight === undefined ? {} : { highlight }),
-    }]
+    const { font, size, bold, italic, colour } = look,
+      highlight = textBackground(look),
+      raised = scriptOf(look)
+    return [
+      {
+        from,
+        to,
+        font,
+        size,
+        bold,
+        italic,
+        ...(colour === undefined ? {} : { colour }),
+        ...(look.strike || look.doubleStrike ? { strike: true } : {}),
+        ...(raised === undefined ? {} : { raised }),
+        ...(highlight === undefined ? {} : { highlight }),
+      },
+    ]
   })
   const task = taskOf(block.element, entry.text)
   return { ...entry, runs, ...(task === undefined ? {} : { task }) }
 }
-interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
+interface Cut<T> {
+  readonly items: readonly T[]
+  readonly next: { readonly next?: string }
+}
 function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
-  const from = after === undefined ? 0 : Number(after), end = from + limit, items: T[] = []
+  const from = after === undefined ? 0 : Number(after),
+    end = from + limit,
+    items: T[] = []
   let at = 0
-  for (const item of all) { if (at >= end) return { items, next: { next: String(end) } }; if (at >= from) items.push(item); at++ }
+  for (const item of all) {
+    if (at >= end) return { items, next: { next: String(end) } }
+    if (at >= from) items.push(item)
+    at++
+  }
   return { items, next: {} }
 }
-const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
+const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> =>
+  new Map(
+    places.flatMap((place) => {
+      const mark = place === undefined ? undefined : markOf(doc, place)
+      return place === undefined || mark === undefined ? [] : [[place, mark] as const]
+    }),
+  )
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
 
-export function read(full: DocReader, asked: ReadAsk | StatisticsAsk | ProofreadAsk, pages?: PageNumbers): DocumentPart | Refusal {
+export function read(
+  full: DocReader,
+  asked: ReadAsk | StatisticsAsk | ProofreadAsk,
+  pages?: PageNumbers,
+): DocumentPart | Refusal {
   if (asked.what === 'proofread') {
     const result = proofread(full, asked)
     return isRefusal(result) ? result : { proof: result, marks: new Map() }
@@ -83,18 +130,34 @@ export function read(full: DocReader, asked: ReadAsk | StatisticsAsk | Proofread
     return isRefusal(result) ? result : { statistics: result, marks: new Map() }
   }
   const ask = { ...asked, place: partOf(doc, asked.place) }
+  const original = ask.historyDisplay === '2026-12-19'
   switch (ask.what) {
     case 'outline': {
-      const all = outlineOf(doc, ask.place, pages)
+      const all = outlineOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
-      return { outline: items, marks: marksOf(doc, items.map((o) => blockOf(doc, o.id))), ...next }
+      return {
+        outline: items,
+        marks: marksOf(
+          doc,
+          items.map((o) => blockOf(doc, o.id)),
+        ),
+        ...next,
+      }
     }
-    case 'object': case 'content': {
-      const all = contentOf(doc, ask.place, pages)
+    case 'object':
+    case 'content': {
+      const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
-      const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
-      return { ...(ask.what === 'object' ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
+      const { items, next } = cut(all.text, ask),
+        here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
+      return {
+        ...(ask.what === 'object'
+          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item)) }
+          : { ...all, text: items }),
+        marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
+        ...next,
+      }
     }
     case 'comments': {
       const all = commentsOf(doc, ask)
@@ -106,7 +169,14 @@ export function read(full: DocReader, asked: ReadAsk | StatisticsAsk | Proofread
       const all = traceOf(doc, ask.place, ask.only)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
-      return { sources: items, marks: marksOf(doc, items.map((s) => placeOf(doc, s.place))), ...next }
+      return {
+        sources: items,
+        marks: marksOf(
+          doc,
+          items.map((s) => placeOf(doc, s.place)),
+        ),
+        ...next,
+      }
     }
   }
 }
@@ -114,10 +184,34 @@ function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComm
   const only = place === undefined ? undefined : reachOf(doc, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
-  const inside = only === undefined ? undefined : new Set<string>(only.kind === 'blocks' ? only.blocks.map((b) => b.id) : [only.id])
-  const near = (at: string): boolean => { const block = readSpot(at)?.block; return inside === undefined || (block !== undefined && doc.placeOf(block).split('/').some((id) => inside.has(id))) }
-  return doc.margin.comments.filter((c) => near(c.at)).flatMap((c) => {
-    const at = doc.addressOf(c.at) ?? 'A place that was deleted'
-    return [{ id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when }, ...c.replies.map((r) => ({ id: r.id, place: at, by: r.byName, text: r.text, open: c.open, at: r.when, replyTo: c.id }))]
-  })
+  const inside =
+    only === undefined ? undefined : new Set<string>(only.kind === 'blocks' ? only.blocks.map((b) => b.id) : [only.id])
+  const near = (at: string): boolean => {
+    const block = readSpot(at)?.block
+    return (
+      inside === undefined ||
+      (block !== undefined &&
+        doc
+          .placeOf(block)
+          .split('/')
+          .some((id) => inside.has(id)))
+    )
+  }
+  return doc.margin.comments
+    .filter((c) => near(c.at))
+    .flatMap((c) => {
+      const at = doc.addressOf(c.at) ?? 'A place that was deleted'
+      return [
+        { id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when },
+        ...c.replies.map((r) => ({
+          id: r.id,
+          place: at,
+          by: r.byName,
+          text: r.text,
+          open: c.open,
+          at: r.when,
+          replyTo: c.id,
+        })),
+      ]
+    })
 }
