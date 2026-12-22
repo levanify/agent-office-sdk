@@ -1,4 +1,4 @@
-import { refuse, type actions, type PersonHere, type Place, type Refusal } from '@office/core'
+import { isRefusal, refuse, type actions, type PersonHere, type Place, type Refusal } from '@office/core'
 import type { z } from 'zod'
 import { nameOfFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -73,6 +73,7 @@ export class SharedSelections {
     if (command.action === 'join') {
       if (held.revision !== command.baseRevision) return stale()
       const place = held.file.selectionAt(command.selection)
+      if (isRefusal(place)) return place
       if (place === undefined) return refuse('invalid', 'Choose cells in a visible named sheet')
       if (
         this.#sessions.size >= limit ||
@@ -111,6 +112,7 @@ export class SharedSelections {
         else {
           if (command.baseRevision !== held.revision) return stale()
           const place = held.file.selectionAt(command.selection)
+          if (isRefusal(place)) return place
           if (place === undefined) return refuse('invalid', 'Choose cells in a visible named sheet')
           next = { ...prior, person: selected(prior.person, place), sequence: prior.sequence + 1, until: now + life }
         }

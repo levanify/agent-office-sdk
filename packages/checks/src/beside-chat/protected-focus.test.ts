@@ -29,7 +29,11 @@ it('S18 starts at the first permitted visible cell on load and on tab changes [c
     expect(await address.inputValue()).toBe('D1')
     await page.getByRole('tab', { name: sheet, exact: true }).click()
     expect(await address.inputValue()).toBe('H600000')
+    await until(async () => new URL(page.url()).searchParams.get('place'), 'Sheet1!H600000')
     await page.reload()
+    await page.getByRole('grid').waitFor()
+    expect(await address.inputValue()).toBe('H600000')
+    await page.goto(site.address + '/files/' + id)
     await page.getByRole('grid').waitFor()
     expect(await address.inputValue()).toBe('B3')
   } finally {
