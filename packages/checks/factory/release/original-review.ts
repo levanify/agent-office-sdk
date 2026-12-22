@@ -5,9 +5,70 @@ type Example = Pick<Ran, 'file' | 'title'>
 type Review = string | readonly [Example, ...(readonly Example[])]
 const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
   ['A04', targetExamples.A04],
-  ['A08', 'Check atomic rollback after a successful operation followed by a failed edit for every registered edit'],
+  [
+    'A08',
+    [
+      {
+        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
+        title: 'A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]',
+      },
+      {
+        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
+        title: 'A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]',
+      },
+      {
+        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
+        title: 'A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]',
+      },
+      {
+        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
+        title:
+          'A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]',
+      },
+      {
+        file: 'packages/checks/src/contracts/atomic-batches.test.ts',
+        title: 'A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]',
+      },
+      {
+        file: 'packages/pdf/src/file/atomic-edits.test.ts',
+        title:
+          'A08 offers one revision-bound batch for all registered PDF edits to editors only [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
+      },
+      {
+        file: 'packages/pdf/src/file/atomic-edits.test.ts',
+        title:
+          'A08 rolls back a PDF link before an invalid outline and an outline before a missing link [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
+      },
+      {
+        file: 'packages/pdf/src/file/atomic-edits.test.ts',
+        title:
+          'A08 reopens both PDF changes and retries the batch, undo and redo once [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
+      },
+      {
+        file: 'packages/pdf/src/file/atomic-edits.test.ts',
+        title:
+          'A08 refuses malformed PDF batches and exhausted identities before publication [cap:CMD-PDF-SET-BOOKMARKS] [cap:CMD-PDF-SET-LINK-TARGET]',
+      },
+    ],
+  ],
   ['A11', targetExamples.A11],
-  ['F06', 'Observe zero execution and external reads for macros, linked images, web queries and external workbooks'],
+  [
+    'F06',
+    [
+      {
+        file: 'packages/checks/src/engines/passive-import.test.ts',
+        title: 'F06 leaves a DOCX picture link passive across a text edit [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/engines/passive-import.test.ts',
+        title: 'F06 leaves a PPTX picture link passive across a transition edit [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/engines/passive-import.test.ts',
+        title: 'F06 leaves XLSM workbook links, web queries and VBA parts passive [cap:WORK-K1]',
+      },
+    ],
+  ],
   ['N02', 'Compare 10,000 accepted random changes with full recalculation for each model'],
   [
     'C02',
