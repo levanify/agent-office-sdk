@@ -1,3 +1,4 @@
+import { foldSessions } from './fold-sessions.ts'
 import { pdfSessions } from './pdf-sessions.ts'
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import type { z } from 'zod'
@@ -33,7 +34,8 @@ const summary = (show: Show, status: 'active' | 'waiting' | 'closed' | 'rejected
     : { pending: live ? show.pending : { action: show.pending.action } }),
 })
 export function session(): { readonly control: Carried; readonly presenting: Presenting } {
-  const navigate = pdfSessions()
+  const navigate = pdfSessions(),
+    fold = foldSessions()
   const shows = new Map<string, Show>()
   const presenting: Presenting = (call, id, expected) => {
     const prior = shows.get(keyOf(call, id))
@@ -53,6 +55,7 @@ export function session(): { readonly control: Carried; readonly presenting: Pre
       const no = needs(about.role, 'editor')
       if (no !== undefined) return no
       if (about.row.gone) return notThere()
+      if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
       if (about.type.name !== 'deck') return refuse('unsupported', 'Select a deck to control its presentation')
       const { session_id } = call.who,
