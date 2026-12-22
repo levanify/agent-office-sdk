@@ -142,7 +142,7 @@ export const boards = Object.freeze({
 export { interact } from './layout/interaction.ts'
 export { routes } from './layout/routes.ts'
 
-export const frameEngine = defineType<BoardReader, Board>()({
+export const basicFrameEngine = defineType<BoardReader, Board>()({
   ...board,
   edits: [addFrame, lockFrame, moveFrame, renameFrame, reparentFrame],
   inverses: [restoreFrame],
@@ -155,4 +155,9 @@ export const frameEngine = defineType<BoardReader, Board>()({
     }
     return state
   },
+})
+
+export const frameEngine = defineType<BoardReader, Board>()({
+  ...basicFrameEngine,
+  edits: [...basicFrameEngine.edits, resizeLane],
 })

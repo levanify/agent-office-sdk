@@ -165,7 +165,7 @@ export async function startServer({
     officeTypes = await joinedTypes(fontFolder),
     types = [
       ...officeTypes,
-      ...(frames ? [boardFrames()] : []),
+      ...(frames ? [boardFrames({ layout: promises.has(nameOfEdit('board', 'resizeLane')) })] : []),
       ...(contacts ? [contactTables()] : []),
       ...(pages ? [pdfPages()] : []),
     ],

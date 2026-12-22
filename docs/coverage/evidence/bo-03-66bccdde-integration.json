@@ -1,0 +1,14 @@
+{
+  "id": "BO-03",
+  "kind": "integration",
+  "build": "66bccdde403adf2ad6eed07557403cad4afa131b",
+  "run": "Bun 1.5.0 focused tests c61e0eaff2e0cf7c",
+  "fixture": "Adjacent vertical lanes, a child card and an independent worker restart under explicit host announcements",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, denied viewer and foreign tenant, minimum and containment refusals, stale resize, retry, local position and undo after restart.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/bo-03-66bccdde-observations.json",
+  "digest": "6e74d4048200dd3aec29799c7cdc3a2db9a11cf8767ffa7dc97a804615ca7b45"
+}
