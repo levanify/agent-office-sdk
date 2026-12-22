@@ -2,6 +2,7 @@ import { isRefusal, placeFrom, refuse, type Place, type Refusal, type Role } fro
 import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
+import { boundPrincipal } from './bound-editor.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn } from './placed-marks.ts'
@@ -94,9 +95,9 @@ export class Workbench {
         { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
       return { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count }
     },
-    goBack: ({ of, edits, startsFrom, settle }) => {
+    goBack: ({ of, edits, startsFrom, settle, editor }) => {
       const file = this.#opened(of),
-        made = file.accept(edits, settle, {}, 'undo', startsFrom)
+        made = file.accept(edits, settle, { principal: boundPrincipal(editor) }, 'undo', startsFrom)
       if ('refusal' in made) return made.refusal
       file.takeBack(made)
       return made

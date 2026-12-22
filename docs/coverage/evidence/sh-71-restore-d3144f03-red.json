@@ -1,0 +1,11 @@
+{
+  "id": "SH-71",
+  "kind": "red",
+  "build": "d3144f03500f220c64f8b5bc477f257746c823c3",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A signed-in human owner restores a previously removed grant to a current member",
+  "expected": "Expected: \"done\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"not_allowed\"\n",
+  "file": "packages/checks/src/server/range-policy-restore.test.ts",
+  "title": "P10 E07 restores a grant only for a person acting as owner and applies the restored rule to the next edit [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]"
+}

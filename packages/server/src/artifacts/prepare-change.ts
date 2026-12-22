@@ -19,7 +19,7 @@ import {
 import { draftFile } from '../store/draft-file.ts'
 import { upload } from '../store/upload.ts'
 import { sharing } from '../store/together/sharing.ts'
-import { freshId } from '../store/together/transaction.ts'
+import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { limits } from '../access/limits.data.ts'
 import { nameOfFile, type HeldFile } from './held.ts'
 import { NeedMore, type Opened, type Wanted, type Work } from './keeper.ts'
@@ -27,6 +27,7 @@ import { paperOf } from './paper.ts'
 import { PicturesCut } from './pictures-cut.ts'
 import { trailOf, type Trail } from './trails.ts'
 import type { Plan, Judge, Making, GoesBack } from './save.ts'
+import { boundPrincipal } from './bound-editor.ts'
 import { guardFor } from './change-conflicts.ts'
 
 interface Lacks {
@@ -129,19 +130,20 @@ export async function wentBack(
   work: Work,
   opened: Opened,
   now: string,
-  { edits, startsFrom }: GoesBack,
+  { edits, startsFrom, editor }: GoesBack,
   judge: Judge | undefined,
 ): Promise<Recorded | Refusal> {
   const { held, row } = opened,
     settle = { now, fresh: 'no' } as const,
-    guard = guardFor(opened, opened.role ?? 'viewer', judge ?? (() => undefined))
+    guard = { ...guardFor(opened, editor.role, judge ?? (() => undefined)), principal: boundPrincipal(editor) }
   if (edits.length <= mostHere)
     return made(work, opened, now, {
       judge,
       make: (its, _context, here) => its.file.accept(edits, here, guard, 'undo', startsFrom),
     })
-  const done = await work.apart('goBack', `${row.id}@${held.revision}`, async () => ({
+  const done = await work.apart('goBack', `${row.id}@${held.revision}/${printOfContent(editor)}`, async () => ({
     takes: {
+      editor,
       of: await paperOf(work, opened, held.revision),
       edits,
       startsFrom,

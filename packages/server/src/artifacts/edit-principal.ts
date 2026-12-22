@@ -1,4 +1,5 @@
-import { PersonId, refuse, type Guard, type EditPrincipal, type Refusal, type Role } from '@office/core'
+import { PersonId, isRefusal, refuse, type Guard, type EditPrincipal, type Refusal, type Role } from '@office/core'
+import { boundPrincipal, type BoundEditor } from './bound-editor.ts'
 import { member } from '../store/member.ts'
 import type { Opened, Work } from './keeper.ts'
 
@@ -9,6 +10,17 @@ export async function principalFor(
   manages: boolean,
   opened?: Opened,
 ): Promise<Pick<Guard, 'principal'> | Refusal> {
+  const editor = await checkedEditor(work, role, via, manages, opened)
+  return isRefusal(editor) ? editor : { principal: boundPrincipal(editor) }
+}
+
+export async function checkedEditor(
+  work: Work,
+  role: Role,
+  via: 'web' | 'agent',
+  manages: boolean,
+  opened?: Opened,
+): Promise<BoundEditor | Refusal> {
   const { who, organisation } = work.asking
   const id = PersonId.safeParse(who?.person_id)
   if (who === undefined || !id.success || who.only_reads || who.organisation_id !== organisation)
@@ -23,16 +35,11 @@ export async function principalFor(
     if (main.held.file.restrictions() !== opened.held.file.restrictions())
       return refuse('changed_since', 'Permissions changed on the live file. Start a fresh draft')
   }
-  const members = manages
-    ? new Set((await work.tx.all(member.active, {})).map((person) => person.person_id))
-    : undefined
   return {
-    principal: {
-      person: id.data,
-      role,
-      via: human ? 'person' : 'agent',
-      member: (person) => members?.has(person) ?? person === id.data,
-    },
+    person: id.data,
+    role,
+    via: human ? 'person' : 'agent',
+    ...(manages ? { members: (await work.tx.all(member.active, {})).map((person) => person.person_id) } : {}),
   }
 }
 

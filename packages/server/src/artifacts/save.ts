@@ -24,6 +24,7 @@ import { freshId } from '../store/together/transaction.ts'
 import { limits } from '../access/limits.data.ts'
 import { nameOfFile, packed, type HeldFile } from './held.ts'
 import { type About, type Opened, type Work } from './keeper.ts'
+import type { BoundEditor } from './bound-editor.ts'
 import { keepLinks } from './links.ts'
 import { keepSearch } from './entries.ts'
 import { keepSources } from './source-files.ts'
@@ -40,6 +41,7 @@ export interface Author {
 export type Judge = (touches: readonly Touch[]) => Refusal | undefined
 export type Making = (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
 export interface GoesBack {
+  readonly editor: BoundEditor
   readonly edits: readonly StoredEdit[]
   readonly startsFrom: readonly unknown[]
 }
