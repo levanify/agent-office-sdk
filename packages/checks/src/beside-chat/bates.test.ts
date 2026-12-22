@@ -56,7 +56,8 @@ it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [ca
     await until(read, 1)
     await until(async () => (await first.getAttribute('src')) !== src, true)
     const marked = await first.getAttribute('src')
-    await page.reload()
+    await other.page.reload()
+    await until(() => first.getAttribute('src'), marked)
     await open()
     await page.getByText('CASE-0099', { exact: true }).waitFor()
     await page.getByText('CASE-0100', { exact: true }).waitFor()
@@ -67,6 +68,12 @@ it('L09 previews and assigns Bates labels while a viewer watches [cap:PD-28] [ca
     await button('Redo').click()
     await until(read, 3)
     await until(() => first.getAttribute('src'), marked)
+    await page.reload()
+    await open()
+    await page.getByText('CASE-0099', { exact: true }).waitFor()
+    await page.getByText('CASE-0100', { exact: true }).waitFor()
+    expect(await button('Assign Bates labels').isDisabled()).toBe(true)
+    expect(await button('Undo').isDisabled()).toBe(true)
   } finally {
     await site.close()
   }
