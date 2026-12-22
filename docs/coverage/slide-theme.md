@@ -1,0 +1,7 @@
+# SL-05 · Shared slide themes
+
+Edit the shared design used by a particular slide or every slide master. A slide address identifies its shared design, so other slides that use it change together. The all option includes masters with no slides in use. It does not target themes used only by handouts or notes. Read the current theme before applying colors and fonts. Show the affected slides and preview the selected colors and typefaces before submitting a single change.
+
+The command accepts partial maps of the twelve standard colors, heading and body Latin typefaces and the corresponding East Asian and complex script faces. A blank optional script face restores font fallback. An empty edit, invalid color, blank Latin font, missing slide, non-slide address or unsupported source must leave the whole presentation unchanged. Preserve unedited colors, fonts, script exceptions, inherited references and explicit overrides. The read reply must contain no package paths, XML, metadata names or unrelated content. Limit raw typeface information to editors.
+
+Use a reopened presentation with a custom design and explicit overrides. Compare physical theme slots, inherited backgrounds, explicit values and restoration after undo and redo. Include a second master to distinguish scope. Exercise discovery, retry, authorization, restart and overlapping and independent changes through the installed SDK, HTTP and MCP. Continue native PowerPoint and performance qualification separately.
