@@ -54,3 +54,12 @@ export const pdfReply = giving({
   warnings: z.array(z.string()).readonly(),
 })
 export type PdfReply = Readonly<z.infer<typeof pdfReply>>
+
+export const pdfLayerReply = giving({
+  name: z.string().min(1).max(200),
+  view: z.boolean(),
+  print: z.boolean(),
+  locked: z.boolean(),
+  order: z.int().positive().max(512),
+})
+export type PdfLayerReply = Readonly<z.infer<typeof pdfLayerReply>>

@@ -1,3 +1,4 @@
+import { LayerControls } from './layer-controls.tsx'
 import { usePageLinks } from './page-links.tsx'
 import { Bookmarks } from './bookmarks.tsx'
 import { FindText, HighlightText, type Highlight } from './find-text.tsx'
@@ -31,8 +32,10 @@ function usePicture(host: Host, place: string) {
     }
     void host.ask('fetch', { id: host.view().id, what: 'picture', place }, picture).then((result) => {
       if (!open) return
-      show(result)
-      if (place.startsWith('pdf.thumbnails ')) return
+      if (place.startsWith('pdf.thumbnails ')) {
+        show(result)
+        return
+      }
       void placements(host, place, result.revision).then((page) => {
         if (open) show({ ...result, page })
       }, report)
@@ -289,6 +292,7 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
           }}
         />
         <Bookmarks host={host} revision={revision} count={count} turn={turn} />
+        <LayerControls host={host} revision={revision} place={at} preview={(place) => move(fit(place))} />
         <PageControls host={host} place={at} />
         <button
           type="button"
