@@ -1,10 +1,10 @@
+import { themeColours } from '../model/style-input.ts'
 import { useState, type ReactNode } from 'react'
 import { PagePainter } from '@office/draw'
 import { Chosen, Entry, Part, Press, surfaceOf, Tick, usePart, useRead } from '@office/draw/editor'
 import { deckPages } from '../layout/pages.ts'
 import {
   changedTheme,
-  colorNames,
   designFor,
   designPath,
   fontNames,
@@ -85,7 +85,7 @@ function ThemeEditor({ view, initialDesign }: Open & { readonly initialDesign: C
   const slides = all ? Array.from({ length: count }, (_, i) => 'Slide ' + String(i + 1)) : initialDesign.slides
   const shown = slides.includes(preview) ? preview : 'Slide ' + String(number)
   const patch: ThemeTokens = { colors: {}, fonts: {} }
-  for (const k of colorNames) if ((all && copy) || colors[k] !== initialDesign.colors[k]) patch.colors[k] = colors[k]
+  for (const k of themeColours) if ((all && copy) || colors[k] !== initialDesign.colors[k]) patch.colors[k] = colors[k]
   for (const k of fontNames) if ((all && copy) || fonts[k] !== initialDesign.fonts[k]) patch.fonts[k] = fonts[k]
   const changed = Object.keys(patch.colors).length + Object.keys(patch.fonts).length > 0
   const valid = ThemeColors.safeParse(patch.colors).success && ThemeFonts.safeParse(patch.fonts).success
@@ -119,7 +119,7 @@ function ThemeEditor({ view, initialDesign }: Open & { readonly initialDesign: C
       <Chosen
         says="Theme color"
         value={key}
-        options={colorNames.map((value) => ({ value, says: labels[value] }))}
+        options={themeColours.map((value) => ({ value, says: labels[value] }))}
         onChoose={pick}
       />
       <Entry

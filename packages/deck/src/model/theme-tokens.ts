@@ -1,3 +1,4 @@
+import { themeColours } from './style-input.ts'
 import { z } from 'zod'
 import { at, child, element, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
 import { paletteOf } from './colour.ts'
@@ -43,7 +44,7 @@ export interface ThemeTokens {
   readonly colors: Colors
   readonly fonts: Fonts
 }
-export const colorNames: readonly (keyof Colors)[] = ThemeColors.keyof().options
+
 const slot: Readonly<Record<keyof Colors, string>> = {
   dark1: 'a:dk1',
   light1: 'a:lt1',
@@ -58,7 +59,14 @@ const slot: Readonly<Record<keyof Colors, string>> = {
   hyperlink: 'a:hlink',
   followedHyperlink: 'a:folHlink',
 }
-export const fontNames: readonly (keyof Fonts)[] = ThemeFonts.keyof().options
+export const fontNames = [
+  'heading',
+  'body',
+  'headingEastAsian',
+  'bodyEastAsian',
+  'headingComplex',
+  'bodyComplex',
+] as const
 const roles: Readonly<Record<keyof Fonts, readonly [string, string]>> = {
   heading: ['a:majorFont', 'a:latin'],
   body: ['a:minorFont', 'a:latin'],
@@ -82,7 +90,7 @@ export function designFor(
   const palette = paletteOf({ theme, colourMap: new Map() })
   const colors: Colors = {},
     fonts: Fonts = {}
-  for (const key of colorNames) colors[key] = palette.colours.get(slot[key].slice(2))
+  for (const key of themeColours) colors[key] = palette.colours.get(slot[key].slice(2))
   const scheme = at(theme, 'a:themeElements', 'a:fontScheme')
   for (const key of fontNames) fonts[key] = at(scheme, ...roles[key])?.attributes['typeface']
   const slides = deck.slides.flatMap((entry, i) => (designPath(deck, entry) === path ? ['Slide ' + String(i + 1)] : []))
@@ -94,7 +102,7 @@ export function changedTheme(theme: Element, { colors, fonts }: ThemeTokens): El
   let palette = child(root, 'a:clrScheme'),
     faces = child(root, 'a:fontScheme')
   if (theme.name !== 'a:theme' || root === undefined || palette === undefined || faces === undefined) return undefined
-  for (const key of colorNames) {
+  for (const key of themeColours) {
     const value = colors[key]
     if (value === undefined) continue
     const old = child(palette, slot[key])
