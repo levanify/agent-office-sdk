@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { shapePath } from './shape-path.ts'
 import { shapePaint } from './shape-paint.ts'
 import { giving } from './action.ts'
 import { connectorFields } from './connector-fields.ts'
@@ -8,6 +9,7 @@ const anchors = z.array(z.string().min(1))
 export const shapeInspection = {
   ...connectorFields,
   shapePaint,
+  shapePath,
   diagram: giving({
     layout: z.enum(['down', 'right']),
     nodes: z
