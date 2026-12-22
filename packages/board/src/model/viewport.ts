@@ -108,7 +108,8 @@ function fromCamera(result: ReturnType<typeof camera.safeParse>): Viewport | Ref
     zoomAt: (p, scale) => {
       if (!Number.isFinite(scale) || scale <= 0) return invalid()
       const change = 1 / zoom - 1 / scale
-      return inSpace(p, 'pixel') ? shift((p.x - cx) * change, (p.y - cy) * change, scale) : invalid()
+      const offset = (pixels: number) => (Number.isFinite(change) ? pixels * change : pixels / zoom - pixels / scale)
+      return inSpace(p, 'pixel') ? shift(offset(p.x - cx), offset(p.y - cy), scale) : invalid()
     },
   }
   return Object.freeze(view)

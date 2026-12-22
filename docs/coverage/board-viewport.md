@@ -54,3 +54,27 @@ The timing command creates a unique folder under `.local/factory/board-scroll/`.
 ## Integration decision
 
 BO-01 implements a private read. A viewer can search, fetch the outline and execute its region example on each supported interface without an edit grant. The operation list describes mutations and does not grant read access. The outline works even for a new Board. The camera stays out of the snapshot, shared history and other sessions. The tested native format here is SVG for the view. Editable geometry is checked against the Board snapshot. No Office camera conversion is specified. The implementation decision covers this workflow only and remains subject to execution of the complete integrated suite.
+
+## Finite anchors at tiny scales
+
+A one-pixel square at the world origin and zoom `5e-309` has finite world bounds. Zoom to scale one around its center and back. The origin and original bounds must survive. For noncentral anchors, also move between scales whose reciprocals overflow but whose pixel offsets divided by scale are representable. Verify the same world anchor in both directions and on a repeated scale. Use exact binary fractions to make the independently expected centers and anchor coordinates directly comparable.
+
+Reject a scale whose visible region overflows, a change whose distant center collapses the visible region and an invalid pixel anchor. Never mutate the starting camera. The existing ordinary-scale cases and cross-origin pan checks must still pass.
+
+## Viewer access changes
+
+An agent with a viewer grant discovers and reads a Board region. Keep the original read address and continuation. Confirm the same signed-in viewer loses both reads after the file grant is withdrawn. In a separate live session let the access period expire on the isolated database clock and require both requests to stop. An authorized owner can still inspect the same, unchanged frames. Use only synthetic sessions and preserve the ordinary server checks.
+
+## Corrected zoom and viewer evidence
+
+At `11bb2f6d` the [centered zoom](evidence/bo-01-11bb2f6d-1-red.json) and [off-center zoom](evidence/bo-01-11bb2f6d-2-red.json) both returned invalid. The rejection control for genuinely unrepresentable regions passed. Taking the reciprocal of a tiny scale before applying the anchor offset produced infinity. Multiplication by zero at the center or subtraction of two infinite reciprocals then produced an invalid center. At `ae98662a` the camera divides the anchor offsets by the two scales separately when the reciprocal difference is nonfinite. The ordinary calculation and final region checks remain in force. All eight camera cases passed with 42 assertions.
+
+The first viewer expiry fixture moved the application clock. Authentication uses the database clock, so the session was still active. The corrected case ages the deadline of exactly one synthetic agent in the isolated test database. It verifies that the owner still sees the original Board at revision one. In the withdrawal case the viewer's open live connection closes with no_access. The agent receives not_found both for a fresh read and for its previously valid continuation. In the independent expiry case those reads both return no_session. The HTTP and MCP responses also carry status 401.
+
+The clean `56cf5ef4c10974ad8957459c7d0d110cdf7dde32` comparison run passed eight cases with 317 assertions. The [new client report](evidence/bo-01-56cf5ef4-integration.json) binds [60 observations](evidence/bo-01-56cf5ef4-observations.json) across the installed client, HTTP and MCP. These retain every original result and add six access checks per surface. The [native SVG repeat](evidence/bo-01-56cf5ef4-native.json) reproduced [all 38 comparisons](evidence/bo-01-56cf5ef4-svg.json), including the prior input and saved digests. The [separate timing trial](evidence/bo-01-56cf5ef4-performance.json) presented all 302 frames, with a 33 ms first picture and [zero dropped frames across 300 measured intervals](evidence/bo-01-56cf5ef4-frames.json). The [trace](evidence/bo-01-56cf5ef4-trace.json) shows both idle controls and all displayed positions.
+
+Repeat the earlier checks with the two additional files below. Keep the earlier raw results with their original commits. The corrected implementation requires its own complete combined execution before qualification.
+
+```sh
+bun run test --workers=1 packages/board/src/model/tiny-zoom.test.ts packages/checks/src/server/board-access.test.ts
+```
