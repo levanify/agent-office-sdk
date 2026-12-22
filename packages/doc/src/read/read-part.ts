@@ -1,6 +1,6 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
-import { readSpot } from '../model/address.ts'
+import { addressOf, readSpot } from '../model/address.ts'
 import { cellLayout, type PagesForCells } from './cell-layout.ts'
 import type { DocReader } from '../model/doc.ts'
 import { lineNumbersOf, type LineNumbers } from '../model/line-numbers.ts'
@@ -189,7 +189,7 @@ export function read(
       return { comments: items, marks: new Map(), ...next }
     }
     case 'trace': {
-      const all = traceOf(doc, ask.place, ask.only)
+      const all = traceOf(doc, ask.place, ask.only, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
       return {
@@ -203,7 +203,7 @@ export function read(
     }
   }
 }
-function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComment[] | Refusal {
+function commentsOf(doc: DocReader, { role, place, historyDisplay }: ReadAsk): readonly ReadComment[] | Refusal {
   const only = place === undefined ? undefined : reachOf(doc, place)
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
@@ -223,7 +223,7 @@ function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComm
   return doc.margin.comments
     .filter((c) => near(c.at))
     .flatMap((c) => {
-      const at = doc.addressOf(c.at) ?? 'A place that was deleted'
+      const at = addressOf(doc, c.at, historyDisplay === '2026-12-19') ?? 'A place that was deleted'
       return [
         { id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when },
         ...c.replies.map((r) => ({
