@@ -1,6 +1,8 @@
+import type { FontBook } from '@office/draw'
+import { FrameLabel } from './frame-label.tsx'
 import { useState, type ReactNode, type PointerEvent } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView, type Refusal } from '@office/core'
-import { IconPress, Press, pointIn, scrolledTo, useRead, watchSize } from '@office/draw/editor'
+import { IconPress, Press, pointIn, scrolledTo, useRead, usePart, watchSize } from '@office/draw/editor'
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport } from '../model/viewport.ts'
@@ -21,6 +23,7 @@ interface Drag extends Position {
   readonly revision: number
 }
 interface Editor {
+  readonly fonts: FontBook
   readonly host: Host
   readonly template?: (tags: readonly string[] | undefined) => ReactNode
   readonly download?: (roots: readonly WorldFrame[], current: string | undefined, revision: number) => ReactNode
@@ -42,7 +45,7 @@ function paintBoxes(frames: ReturnType<typeof scene>) {
   )
 }
 
-export function BoardEditor({ host, download, template }: Editor): ReactNode {
+export function BoardEditor({ host, fonts, download, template }: Editor): ReactNode {
   const { view, frames, tags } = useRead(host, (view) => ({
     view,
     frames: scene(view.reader),
@@ -61,6 +64,7 @@ export function BoardEditor({ host, download, template }: Editor): ReactNode {
     <FrameCanvas
       key={view.goTo?.turn ?? 0}
       host={host}
+      fonts={fonts}
       tags={tags}
       {...(template === undefined ? {} : { template })}
       {...(download === undefined ? {} : { download })}
@@ -77,9 +81,10 @@ function middle(frame: WorldFrame | undefined) {
   return frame === undefined ? { x: 0, y: 0 } : { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 }
 }
 
-function FrameCanvas({ host, view, frames, byId, blocked, index, download, template, tags }: Canvas): ReactNode {
+function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download, template, tags }: Canvas): ReactNode {
   const destination = view.goTo?.place.split('/')[0]
   const initial = byId.get(destination ?? '') ?? frames[0]
+  const faces = usePart({ follow: (_part, notify) => fonts.whenLate(notify) }, 'fonts', () => fonts.arrived)
   const [selected, setSelected] = useState(() => initial?.id),
     [position, setPosition] = useState(() => ({ center: middle(initial), zoom: 1 }))
   const [presenting, setPresenting] = useState(false)
@@ -342,19 +347,14 @@ function FrameCanvas({ host, view, frames, byId, blocked, index, download, templ
                 if (event.detail === 0) select(item, false)
               }}
             >
-              <span
-                style={
-                  style === undefined
-                    ? undefined
-                    : {
-                        fontWeight: style.bold ? 700 : 400,
-                        fontStyle: style.italic ? 'italic' : 'normal',
-                        fontSize: style.size * zoom,
-                      }
-                }
-              >
-                {item.label === '' ? id : item.label}
-              </span>
+              <FrameLabel
+                key={faces}
+                item={item}
+                fonts={fonts}
+                left={style === undefined ? (item.x - x) * zoom : 0}
+                top={style === undefined ? (item.y - y) * zoom : 0}
+                zoom={zoom}
+              />
             </button>
           )
           return style === undefined ? (
