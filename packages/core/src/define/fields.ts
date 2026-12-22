@@ -4,6 +4,7 @@ import { tableFieldOf } from './table-field.ts'
 import { pdfReply, pdfLayerReply } from './pdf-reply.ts'
 export type { PdfReply, PdfLayerReply } from './pdf-reply.ts'
 import { hyperlinks } from './hyperlink-fields.ts'
+import { fixedArray } from './fixed-array.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
@@ -122,10 +123,11 @@ const cellForms = (...extra: string[]) =>
       out_of_date: ['lastKnown'],
       missing: [],
     },
-    ['shown?', 'asOf?', 'formula?', 'checkbox?', 'sparkline?', 'structure?', 'protection?', ...extra],
+    ['shown?', 'asOf?', 'formula?', 'fixedArray?', 'checkbox?', 'sparkline?', 'structure?', 'protection?', ...extra],
   )
 export const cell = giving({
   spillBlocker,
+  fixedArray,
   structure: giving({ allowed: z.array(z.string()), managed: z.boolean() }).optional(),
   protection: giving({ allowed: z.array(z.string()), locked: z.boolean() }).optional(),
   sparkline: giving({
