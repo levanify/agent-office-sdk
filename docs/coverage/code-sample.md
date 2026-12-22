@@ -48,3 +48,5 @@ At `361813c3` the scrolling launcher stopped before opening Chrome because its w
 ## Control coverage after formatting
 
 The W01 check must still reject every document edit that lacks either a control or the existing explicit reason. The code sample reuses setText. Its maker spans lines after formatting. Read the exported arrow declaration through its returned edit name without borrowing a name from an adjacent declaration. Cover the multiline setText parameters, the wrapped setTextStyle body, the chart panel's object return and the chartFromCells helper which delegates to setChartData. No new exemption is permitted. The browser case remains responsible for actual control behavior.
+
+At `5184eb0e` the full check reported 28 missing controls because the test recognized only single-line declarations. The isolated check at `6fbdff50` expected setText and got undefined. At `fa5dbd04` the scanner reads each export separately and requires the returned edit name. All five document, spreadsheet and deck control cases passed with 11 assertions. The control list, UI, reason list and product code stayed unchanged.
