@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'page-xls-wording-revisions.json': '1cc4eef934d0c3d744c7a19eeab5ac8568fe697e3242a18c29361e686b608375',
+    'page-xls-edit-revisions.json': '02ecc0413d0b199ffc0e1e7ef4b69f291b184e4426c8d9aa9231213a964490e8',
+    'page-xls-action-revisions.json': 'b485bd1c178f35c660413793e3b39bf4fcbeb9c5c0bd6886017639d78930e40a',
     'audio-equations-wording-revisions.json': 'c535fe663dd6d4cc8c762c4767052687c3cdfe47873ea0e72666f2bd688ed007',
     'audio-equations-edit-revisions.json': '15553a369b5dedff24cd3cbb5d76f282e78d8539024f0c27061b5f323e0d66d2',
     'audio-equations-action-revisions.json': '3647109cf8b61a95d7d1b96867bab2d6cb0fe65b29ed9a7b0dc3b3f837ecf635',
@@ -172,6 +175,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-PDF-MOVE-PAGES', 'da37e216272f0c251f8fd33a819da2cfb85f57fc929876481c17eb1e239a5661'],
   ['CMD-PDF-PAGE-BOXES', 'a0d890234f0b1e9b5b93befd11bc7b3bc059a929b355cdcacdab140644f796ca'],
+  ['CMD-PDF-PAGE-FURNITURE', 'bcbfc58a283c8c6445bdee4bbf7a45acaa4eb25611d76fa3c98b084aa15c0c20'],
   ['CMD-PDF-REPLACE-TEXT', '0cb319ba9d7d9e2c27fa64eed897e5bb88736f7f3ec96b167596c47f4df27212'],
   ['CMD-PDF-ROTATE-PAGES', '9a52a9dfd67c0d3ed9c522639777b319689c42ddfdb8b6835cb34f041ff881ef'],
   ['CMD-PDF-SET-IMAGE-BOUNDS', 'd32a7257fc3efe3d5deb9afde8ee22c2bcb47457c7a22c0955895514c3e50e86'],
@@ -290,6 +294,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -314,6 +319,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -330,6 +336,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-wording-revisions.json'))),
     ],
   )
   const errors = drift(

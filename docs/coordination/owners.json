@@ -1714,6 +1714,7 @@
     {"id": "CMD-RECORDS-SET-DEPENDENCIES", "primary": "boards", "contributors": ["platform", "main"]},
     {"id": "CMD-RECORDS-FREEZE-BASELINE", "primary": "boards", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-SET-BOOKMARKS", "primary": "documents", "contributors": ["platform", "main"]},
+    {"id": "CMD-PDF-PAGE-FURNITURE", "primary": "documents", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-SET-IMAGE-BOUNDS", "primary": "documents", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-PAGE-BOXES", "primary": "documents", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-INSERT-IMAGE", "primary": "documents", "contributors": ["platform", "main"]},
