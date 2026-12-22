@@ -1,7 +1,6 @@
-import { at, expression, pivot, report, values, type Scenario } from '../engines/pivot-profit.ts'
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
 import { joinedTypes } from '@office/server'
-import { type WorkbookEdit } from '@office/sheet'
+import type { WorkbookEdit } from '@office/sheet'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { sheetWith } from './changed-in-office.ts'
@@ -17,9 +16,36 @@ type Observation = {
   readonly actual: unknown
   readonly surface: string
 }
-const selection = { edit: 'setPivot', at, expression } satisfies WorkbookEdit
-const row = { ...selection, expression: { ...expression, scope: 'row' } } satisfies WorkbookEdit
-const clear = { ...selection, expression: null } satisfies WorkbookEdit
+const at = 'Sheet1!F2'
+const pivot = {
+  edit: 'setPivot',
+  at,
+  source: 'Sheet1!A1:D8',
+  rows: 'Team',
+  columns: 'Quarter',
+  values: 'Sales',
+  aggregate: 'sum',
+  showAs: 'shareOfRow',
+  filter: { field: 'Open', members: [true] },
+} satisfies WorkbookEdit
+const ranks = [
+  [1, 1, 1],
+  [1, 1, 1],
+  [3, 3, 3],
+  [null, null, null],
+]
+const running = [
+  [4, 10, 10],
+  [4, 10, 10],
+  [2, 5, 5],
+  [10, 25, 25],
+]
+const shares = [
+  [0.4, 0.6, 1],
+  [0.4, 0.6, 1],
+  [0.4, 0.6, 1],
+  [0.4, 0.6, 1],
+]
 async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string) => Connect) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))
   const place = await makePlace()
@@ -32,8 +58,21 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     const editor = await joins(office, team, 'clara', 'editor')
     const writer = await agentOf(editor)
     const sdk = client(writer)
-    const id = await sheetWith(team.boss, 'Calculated', values, team.shared)
-    await team.boss.edit(id, [pivot])
+    const id = await sheetWith(
+      team.boss,
+      'Orders',
+      [
+        ['Team', 'Quarter', 'Sales', 'Open'],
+        ['A', 'Q1', 4, true],
+        ['A', 'Q2', 6, true],
+        ['B', 'Q1', 4, true],
+        ['B', 'Q2', 6, true],
+        ['C', 'Q1', 2, true],
+        ['C', 'Q2', 3, true],
+        ['B', 'Q2', 100, false],
+      ],
+      team.shared,
+    )
     const observations: Observation[] = []
     const record = (operation: string, expected: unknown, actual: unknown) => {
       expect(actual, operation).toEqual(expected)
@@ -44,143 +83,88 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
       record(operation, expected, result.refused)
     }
     const detail = { id, what: 'capabilities', place: 'spreadsheet.setPivot' } as const
-    const ask = { id, what: 'outline' } as const
-    const discover = good(await sdk.act('fetch', detail))
-    const command = discover.operations?.[0]
-    if (command === undefined || discover.operations?.length !== 1) throw Error('Expected one pivot command')
+    const command = good(await sdk.act('fetch', detail)).operations?.[0]
     const schema = z
-      .object({ required: z.array(z.string()), properties: z.record(z.string(), z.unknown()) })
-      .parse(command.schema)
-    const axes = ['source', 'rows', 'columns', 'values', 'aggregate', 'expression']
+      .object({ properties: z.object({ showAs: z.object({ enum: z.array(z.string()) }) }) })
+      .parse(command?.schema)
     record(
-      'discover calculated measures',
-      ['spreadsheet.setPivot', 'edit', 1, 'editor', 'allowed', ['at'], axes],
-      [
-        command.id,
-        command.action,
-        command.version,
-        command.role,
-        command.permission,
-        schema.required,
-        axes.filter((key) => key in schema.properties),
-      ],
+      'discover allowed measures',
+      ['rank', 'runningTotal', 'shareOfColumn', 'shareOfRow', 'shareOfTotal', 'value'],
+      schema.properties.showAs.enum.toSorted(),
     )
-    const before = good(await sdk.act('fetch', ask))
-    const basis = (changeId: string, read: typeof before) => ({
-      id,
-      baseRevision: read.revision,
-      request: read.request,
-      seen: [read.seen],
-      changeId,
-    })
-    const pending = good(sdk.prepare('edit', { ...basis(writer.changeId(), before), edits: [selection] }))
-    const first = good(await pending.send())
-    const retry = good(await pending.send())
-    record(
-      'acknowledge once on retry',
-      [2, 3, 3, true],
-      [before.revision, first.revision, retry.revision, retry.change === idIn(first, 'change')],
-    )
+    const outline = { id, what: 'outline' } as const
+    const basis = async (who: Caller, connection: OfficeActionClient) => {
+      const read = good(await connection.act('fetch', outline))
+      return { id, baseRevision: read.revision, request: read.request, seen: [read.seen], changeId: who.changeId() }
+    }
+    const first = good(sdk.prepare('edit', { ...(await basis(writer, sdk)), edits: [pivot] }))
+    const made = good(await first.send()),
+      retry = good(await first.send())
+    record('create parent shares once', [2, 2, true], [made.revision, retry.revision, made.change === retry.change])
     await office.close()
     office = openOffice(place, { origin, types })
     await office.listen({ port })
     const back = await agentOf(editor.on(office))
-    const connected = client(back)
-
-    const inspect = async (operation: string, scenario: Scenario) => {
-      const matrix = good(await connected.act('fetch', { id, what: 'content', place: 'Sheet1!G4:I6' })).cells?.map(
-        (line) => line.map((cell) => cell.value),
-      )
-      record(operation, report(scenario), matrix)
-    }
-    await inspect('reopen group scope after restart', 'group')
-    const definition = good(await connected.act('fetch', ask)).outline?.find((x) => x.place === at)?.title ?? ''
-    record(
-      'inspect calculation and dependencies',
-      [true, true, true],
-      [definition.includes('Margin (group)'), definition.includes('[Sales]'), definition.includes('[Cost]')],
-    )
-    const drill = good(await connected.act('fetch', { id, what: 'trace', place: 'Sheet1!G5' })).sources?.map(
-      (source) => source.place,
-    )
-    record(
-      'trace both fields for duplicate rows',
-      ['Sheet1!G5', 'Sheet1!C4', 'Sheet1!D4', 'Sheet1!C5', 'Sheet1!D5'],
-      drill,
-    )
-    for (const role of ['viewer', 'commenter']) {
-      const restricted = await agentOf(await joins(office, { ...team, boss: team.boss.on(office) }, role, role))
-      const limited = client(restricted)
-      const capabilities = good(await limited.act('fetch', detail))
-      const read = good(await limited.act('fetch', ask))
-      record(role + ' write permission', 'denied', capabilities.operations?.[0]?.permission)
-      refusal(
-        role + ' clear',
-        'not_allowed',
-        await limited.act('edit', {
-          ...basis(restricted.changeId(), read),
-          edits: [clear],
-        }),
+    const live = client(back)
+    const grid = async (operation: string, revision: number, expected: unknown) => {
+      const data = good(await live.act('fetch', { id, what: 'content', place: 'Sheet1!G4:I7' }))
+      record(
+        operation,
+        [revision, expected],
+        [data.revision, data.cells?.map((line) => line.map((cell) => cell.value ?? null))],
       )
     }
+    const lineage = async (place: string) =>
+      good(await live.act('fetch', { id, what: 'trace', place }))
+        .sources?.slice(1)
+        .map((line) => line.place)
+    const change = async (edit: WorkbookEdit) => live.act('edit', { ...(await basis(back, live)), edits: [edit] })
+    const measure = (showAs: 'rank' | 'runningTotal' | 'shareOfColumn' | 'shareOfTotal') =>
+      ({ edit: 'setPivot', at, showAs }) as const
+    await grid('reopen shares of filtered parent', 2, shares)
+    record('parent denominator inputs', ['Sheet1!C2', 'Sheet1!C3'], await lineage('Sheet1!G4'))
+    const viewer = await agentOf(await joins(office, { ...team, boss: team.boss.on(office) }, 'reader', 'viewer'))
+    const limited = client(viewer)
+    refusal(
+      'viewer cannot rank',
+      'not_allowed',
+      await limited.act('edit', { ...(await basis(viewer, limited)), edits: [measure('rank')] }),
+    )
     const outsider = client(await agentOf((await company(office, 'other')).boss))
+    refusal('other organization cannot inspect', 'not_found', await outsider.act('fetch', outline))
+    const stale = await basis(back, live)
+    good(await change(measure('runningTotal')))
+    await grid('cumulative across visible quarters', 3, running)
+    record('cumulative inputs', ['Sheet1!C4', 'Sheet1!C5'], await lineage('Sheet1!H5'))
     refusal(
-      'other organization trace',
-      'not_found',
-      await outsider.act('fetch', { id, what: 'trace', place: 'Sheet1!G5' }),
-    )
-    refusal('other organization discovery', 'not_found', await outsider.act('fetch', detail))
-    const send = async (edits: readonly WorkbookEdit[]) => {
-      const read = good(await connected.act('fetch', ask))
-      return connected.act('edit', { ...basis(back.changeId(), read), edits: [...edits] })
-    }
-
-    refusal(
-      'circular formula',
-      'invalid',
-      await send([{ ...selection, expression: { ...expression, formula: '[Margin]+1' } }]),
-    )
-    refusal(
-      'source name shadowed',
-      'invalid',
-      await send([{ ...selection, expression: { ...expression, name: 'Sales' } }]),
-    )
-    refusal(
-      'missing dependency',
-      'invalid',
-      await send([{ ...selection, expression: { ...expression, formula: '[Unknown]+1' } }]),
-    )
-    refusal(
-      'unknown arithmetic',
-      'invalid',
-      await send([{ ...selection, expression: { ...expression, formula: '[Sales]^2' } }]),
-    )
-    refusal('wrong total semantics', 'invalid', await send([{ ...selection, showAs: 'runningTotal' }]))
-    refusal(
-      'second edit rolls back valid measure',
-      'invalid',
-      await send([row, { ...selection, expression: { ...expression, formula: '42' } }]),
-    )
-    await inspect('group remains after failed batch', 'group')
-    const stale = good(await connected.act('fetch', ask))
-    await team.boss.on(office).edit(id, [{ edit: 'setCells', at: 'Sheet1!Z1', values: [[19]] }])
-    refusal(
-      'stale exact clear',
+      'stale measure choice',
       'changed_since',
-      await connected.act('edit', { ...basis(back.changeId(), stale), edits: [clear], exactRevision: true }),
+      await live.act('edit', { ...stale, exactRevision: true, edits: [measure('rank')] }),
     )
-    const release = good(await send([row]))
-    await inspect('calculate per source before summation', 'row')
-    const undo = good(await connected.act('undo', { of: [idIn(release, 'change')], changeId: back.changeId() }))
-    await inspect('undo scope', 'group')
-    good(await connected.act('undo', { of: [idIn(undo, 'change')], changeId: back.changeId() }))
-    await inspect('redo scope', 'row')
-    good(await send([{ ...selection, expression: { ...expression, formula: '[Sales]-[Cost]' } }]))
-    await inspect('changed formula rebuilds every subtotal', 'amount')
-    good(await send([clear]))
-    await inspect('clear measure', 'plain')
-    const peer = good(await connected.act('fetch', { id, what: 'content', place: 'Sheet1!Z1' }))
-    record('peer cell survives undo and calculation', 19, peer.cells?.[0]?.[0]?.value)
+    refusal('cannot accumulate averages', 'invalid', await change({ ...measure('runningTotal'), aggregate: 'average' }))
+    await grid('failed requests leave cumulative values intact', 3, running)
+    const ranked = good(await change(measure('rank')))
+    await grid('filtered ties skip second place', 4, ranks)
+    record('column rank comparison inputs', ['Sheet1!C2', 'Sheet1!C4', 'Sheet1!C6'], await lineage('Sheet1!G5'))
+    record('no ranked grand total', [], await lineage('Sheet1!G7'))
+    const undo = good(await live.act('undo', { of: [idIn(ranked, 'change')], changeId: back.changeId() }))
+    await grid('undo rank change', 5, running)
+    good(await live.act('undo', { of: [idIn(undo, 'change')], changeId: back.changeId() }))
+    await grid('redo rank change', 6, ranks)
+    good(await change(measure('shareOfColumn')))
+    await grid('column parent shares', 7, [
+      [0.4, 0.4, 0.4],
+      [0.4, 0.4, 0.4],
+      [0.2, 0.2, 0.2],
+      [1, 1, 1],
+    ])
+    good(await change(measure('shareOfTotal')))
+    await grid('grand total shares', 8, [
+      [0.16, 0.24, 0.4],
+      [0.16, 0.24, 0.4],
+      [0.08, 0.12, 0.2],
+      [0.4, 0.6, 1],
+    ])
     process.stdout.write('MEASURE_OBSERVATIONS ' + JSON.stringify(observations) + '\n')
     return observations.map((row) => row.actual)
   } finally {
@@ -188,12 +172,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     await place.drop()
   }
 }
-it('S11 T13 compares a fresh profit matrix after measure edits through the installed client [cap:SH-54] [cap:CMD-SPREADSHEET-SET-PIVOT]', async () => {
+
+it('S11 L05 compares filtered measures, tied competition ranks and contributor scopes with an installed client [cap:SH-51]', async () => {
   await withInstalledClient(async (connect) => {
-    expect(await compare('sdk', () => connect)).toHaveLength(25)
+    expect(await compare('sdk', () => connect)).toHaveLength(18)
   })
 }, 120_000)
-it('S11 T16 compares measure discovery, drill, rollback and all subtotals over HTTP and MCP [cap:SH-54] [cap:CMD-SPREADSHEET-SET-PIVOT]', async () => {
+it('S11 L05 inspects and restores parent shares, running totals and ranks over HTTP and MCP [cap:SH-51]', async () => {
   const http = await compare(
     'http',
     (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
