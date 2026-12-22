@@ -1,6 +1,7 @@
 import { isRefusal, listOf, record, refuse, type Refusal, type SessionHost } from '@office/core'
 import { z } from 'zod'
 import { Board, boardTemplate, type BoardTemplate, type Frame, type FrameId } from '../model/frame.ts'
+import { branchId, branches } from '../model/branches.ts'
 import { connector, edgeId } from '../model/connector.ts'
 import { objectId } from '../model/spatial-index.ts'
 import { readBoard, saveBoard } from './snapshot.ts'
@@ -28,7 +29,27 @@ export function copyBoard(bytes: Uint8Array, title: string, next: () => string, 
     const id = mapped.get(item.id),
       parent = item.parent === null ? null : mapped.get(item.parent)
     if (id === undefined || parent === undefined) return invalid()
-    copy.put({ ...detached(item), id, parent })
+    const frame = { ...detached(item), id, parent }
+    if (item.branches === undefined) {
+      copy.put(frame)
+      continue
+    }
+    const originalIds = new Set(item.branches.map((branch) => branch.id))
+    const mapping = new Map<string, string>()
+    for (const branch of item.branches) {
+      const fresh = branchId.safeParse('n_' + next().replace(/[^a-zA-Z0-9]/g, ''))
+      if (!fresh.success || originalIds.has(fresh.data)) return invalid()
+      mapping.set(branch.id, fresh.data)
+    }
+    const changed = branches.safeParse(
+      item.branches.map((branch) => ({
+        id: mapping.get(branch.id),
+        parent: branch.parent === null ? null : mapping.get(branch.parent),
+        label: branch.label,
+      })),
+    )
+    if (!changed.success) return invalid()
+    copy.put({ ...frame, branches: changed.data })
   }
   for (const edge of original.edges.values()) {
     const id = edgeId.safeParse('e_' + next().replace(/[^a-zA-Z0-9]/g, ''))
