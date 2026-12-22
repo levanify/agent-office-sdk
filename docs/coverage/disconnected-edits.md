@@ -13,3 +13,9 @@ Send exactly the queued batch after reconnecting. A lost acknowledgement require
 At `e2a86cbd` the [fresh connection cases](../../packages/react/src/connection/recovered-edits.test.ts) found no saved change after closing the editor and no review after a conflicting remote write. At `06e83ef9` the connection stores batches through an optional host adapter and reopens them with the original ID and base. Pending edits and review survive replacement of the editor. Existing undo now covers recovered work. The adapter refuses mismatched scope and failed conditional replacement.
 
 Strict engine and browser types, lint and formatting passed. Four connection suites passed 31 cases with 94 assertions. These used the shared small server and an in-memory test store. They establish connection behavior only. The real encrypted browser store, true restart, file-specific exercises, authorization checks, service clients, dependencies and release evidence remain open.
+
+## Missing acknowledgements and authority changes
+
+An editor can close after the server commits an insertion and before the local journal records that acknowledgement. On reopen the newly allocated ID is already in the snapshot. Only the service can tell whether the original operation committed. Use its recorded result, keep a single insertion, remove the confirmed batch and retain undo. When a refused batch leaves later dependent changes queued, show them for review without sending them ahead.
+
+A change of the authenticated session during an outage must stop recovery before the next send, even for the same user. Reject mismatched file, actor, organisation, service, generation, session or role. Do not load or overwrite a refused journal. Keep ordinary editing available with a visible warning if the local store fails. An explicit discard of a held collision should remain discarded after the next reopen.
