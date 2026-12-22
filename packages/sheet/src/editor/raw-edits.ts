@@ -52,10 +52,11 @@ export const setTextStyle = (at: string, from: number, to: number, font: StyleCh
   font,
 })
 export const setStyle = (range: string, style: StyleChange): RawEdit => ({ edit: 'setStyle', range, ...style })
-export const mergeCells = (range: string, merge: boolean): RawEdit => ({
+export const mergeCells = (range: string, how: 'merge' | 'across' | 'split', contentMayGo = false): RawEdit => ({
   edit: 'mergeCells',
   range,
-  how: merge ? 'merge' : 'split',
+  how,
+  ...(contentMayGo ? { contentMayGo } : {}),
 })
 export const insertRows = (before: string, count: number): RawEdit => ({ edit: 'insertRows', before, count })
 export const insertColumns = (before: string, count: number): RawEdit => ({ edit: 'insertColumns', before, count })
