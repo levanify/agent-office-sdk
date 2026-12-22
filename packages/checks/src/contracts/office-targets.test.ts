@@ -144,6 +144,7 @@ const selections: Readonly<Record<Kind, Fields>> = {
     picture: ['cropPicture', 'replacePicture'],
     shapes: ['arrangeShapes', 'copyShapes', 'deleteShapes', 'groupShapes', 'setPosition', 'setShapeStyle'],
     slide: ['addShape', 'duplicateSlide', 'addMekko', 'setNotes', 'setSlide', 'addTable'],
+    scope: ['setTheme'],
     slides: ['deleteSlides', 'moveSlides', 'setBackground', 'setFooter'],
     table: [
       'deleteTableColumns',
@@ -256,6 +257,7 @@ function missing(kind: Kind, edit: RawEdit, field: string): RawEdit {
   const absent = kind === 'document' ? 'k_absent' : kind === 'deck' ? 'p_absent' : 'Absent!A1'
   const selection: Readonly<Record<string, unknown>> = {
     where: { after: absent },
+    scope: { slide: absent },
     basedOn: 'Absent',
     name: 'Absent',
     comment: 'm_absent',
@@ -352,12 +354,12 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(53),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(54),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(53),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(54),
   30000,
 )
 it(

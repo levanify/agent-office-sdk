@@ -153,6 +153,14 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setTheme',
+    proves: 'D03',
+    inputs: [
+      { scope: { slide: 'Slide 1' }, colors: { accent1: '#115577' }, fonts: { heading: 'Georgia' } },
+      { scope: 'all', fonts: { body: 'Aptos' } },
+    ],
+  },
+  {
     edit: 'setSlideSize',
     proves: 'D08',
     inputs: [
