@@ -36,3 +36,11 @@ bun --no-env-file --no-install packages/checks/run/code-scroll.mjs
 ```
 
 The first command exercises the deterministic fixtures without opening Word or measuring time. Schedule the second separately on the quiet workstation. Exit 2 means inconclusive. Exit 1 means failure.
+
+## Desktop Word and scrolling results
+
+Microsoft Word 16.118 for Mac opened the isolated synthetic DOCX exported at `361813c3e6eeac36837a54ee9b0205ac07a2f848`. The file had no macros, embedded objects or external relationships. Word saved a separate local copy. After closing and reopening the copy, Word's page text showed both literal samples, with a tab, an empty line and two trailing spaces on both the number line and closing brace. Word reported Liberation Mono at both ends of the document. For comparison with the SDK, convert Word's manual line break to a line feed and split on the paragraph boundary.
+
+The [12 comparisons](evidence/native/do-10-361813c3-cases.json) use the Word-saved document's actual key, number and boolean run colours and the two paragraph fills. A separate XML read confirmed the fills against the dark and light palettes. The SDK imported the unchanged Word save and returned the same literal strings, fonts and token colours. The [Word report](evidence/native/do-10-361813c3.json) covers this fixture and version only.
+
+At `361813c3` the scrolling launcher stopped before opening Chrome because its workload and timing output both declared samples. Renaming the workload binding fixed the launcher. The unchanged workload and thresholds ran at `80d68d73302cbecf61cbfb3ad5480ed4fe64fc85`. Chrome presented 301 frames with a 33.4 ms first picture, and [all 300 measured intervals](evidence/do-10-80d68d73-frames.json) dropped zero frames. The scroll travelled 126,840 pixels. Both idle controls passed. All 128 source paragraphs matched before and after. The [performance report](evidence/do-10-80d68d73-performance.json) records the build, runtime and machine. The private raw trace SHA-256 is `14365281f9bb26f91450d7db57400bc2cfe12113fb262915d11889790bcb6cfd`.

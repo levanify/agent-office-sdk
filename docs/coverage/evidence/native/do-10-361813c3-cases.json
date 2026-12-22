@@ -1,0 +1,114 @@
+{
+  "id": "DO-10",
+  "build": "361813c3e6eeac36837a54ee9b0205ac07a2f848",
+  "rows": [
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 text",
+      "operation": "Read Word\u2019s page content and import the Word save",
+      "expected": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+      "actual": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  "
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 font",
+      "operation": "Compare Word\u2019s font and the imported run font",
+      "expected": "Liberation Mono",
+      "actual": "Liberation Mono"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 background",
+      "operation": "Compare the selected theme with Word\u2019s saved paragraph fill",
+      "expected": "#20262D",
+      "actual": "#20262D"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 token \"rate\"",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#8EC9FF",
+      "actual": "#8EC9FF"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 token 3",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#CBB5FF",
+      "actual": "#CBB5FF"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 1 token true",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#FFB885",
+      "actual": "#FFB885"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 text",
+      "operation": "Read Word\u2019s page content and import the Word save",
+      "expected": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  ",
+      "actual": "{\n\t\"rate\": 3,  \n\n  \"paid\": true\n}  "
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 font",
+      "operation": "Compare Word\u2019s font and the imported run font",
+      "expected": "Liberation Mono",
+      "actual": "Liberation Mono"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 background",
+      "operation": "Compare the selected theme with Word\u2019s saved paragraph fill",
+      "expected": "#F6F8FA",
+      "actual": "#F6F8FA"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 token \"rate\"",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#20262D",
+      "actual": "#20262D"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 token 3",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#20262D",
+      "actual": "#20262D"
+    },
+    {
+      "fixture": "literal-json-and-plain",
+      "input": "7620a3addfa3add5bcedef5dc11f369bc5e6ba34112454caa54b43c2cfc786f7",
+      "saved": "fa6e72731f16daa5c8f7c4a66462627e8c91a503431a57b0dce3cf5f3ca9fac9",
+      "at": "paragraph 2 token true",
+      "operation": "Read Word\u2019s saved token colour and import the same run",
+      "expected": "#20262D",
+      "actual": "#20262D"
+    }
+  ]
+}
