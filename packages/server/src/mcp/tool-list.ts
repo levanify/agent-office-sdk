@@ -33,7 +33,7 @@ export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
     ]).enum,
   ).filter(
     (name) =>
-      (name !== 'session' || doors.types.has('deck') || doors.types.has('pdf')) &&
+      (name !== 'session' || doors.types.has('deck') || doors.types.has('pdf') || doors.types.has('document')) &&
       (!who.only_reads || actions[name].kind === 'reads'),
   )
 
@@ -53,16 +53,30 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
       action = actions[name],
       isRead = action.kind === 'reads'
     if (words === undefined) return []
+    const fold = name === 'session' && doors.types.has('document')
     const navigate = name === 'session' && doors.types.has('pdf')
-    const title = navigate
-      ? doors.types.has('deck')
-        ? 'Control a presentation or navigate a PDF'
-        : 'Navigate a PDF'
-      : words.title
-    const help = navigate
-      ? (doors.types.has('deck') ? words.says + ' ' : '') +
-        'For a PDF, inspect its outline, then start pdf.navigate with the revision, page and zoom. Supply the session and current sequence to change the view or close it.'
-      : words.says
+    const present = name === 'session' && doors.types.has('deck')
+    const title =
+      fold || navigate
+        ? [
+            ...(present ? ['Control a presentation'] : []),
+            ...(navigate ? [present ? 'navigate a PDF' : 'Navigate a PDF'] : []),
+            ...(fold ? [navigate || present ? 'fold headings' : 'Fold headings'] : []),
+          ].join(' or ')
+        : words.title
+    const help = [
+      ...((!fold && !navigate) || present ? [words.says] : []),
+      ...(navigate
+        ? [
+            'For a PDF, inspect its outline, then start pdf.navigate with the revision, page and zoom. Supply the session and current sequence to change the view or close it.',
+          ]
+        : []),
+      ...(fold
+        ? [
+            'For a document, fetch its outline, start document.collapse with its revision, then set expanded on a headingId using the current session and sequence. This affects only your private session.',
+          ]
+        : []),
+    ].join(' ')
     const { does, input } = publishedAction(name, doors.types)
     return [
       {

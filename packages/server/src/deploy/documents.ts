@@ -1,3 +1,4 @@
+import { isRefusal } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
   cameBack,
@@ -60,8 +61,8 @@ export function documents(fonts: FontBook): Served<'document'> {
         copy: ask.copy === 'refresh' ? 'full' : ask.copy,
         pageOf: (block) => pagesOf(file).numberOf(block),
       }),
-    read: (file, ask) =>
-      read(
+    read: (file, ask) => {
+      const result = read(
         file,
         ask,
         ask.what === 'outline'
@@ -69,7 +70,22 @@ export function documents(fonts: FontBook): Served<'document'> {
           : ask.what === 'content' || ask.what === 'object'
             ? numbersFor(file, 'content')
             : undefined,
-      ),
+      )
+      if (
+        isRefusal(result) ||
+        ask.what !== 'outline' ||
+        ask.place !== undefined ||
+        ask.after !== undefined ||
+        (ask.role !== 'owner' && ask.role !== 'editor')
+      )
+        return result
+      return {
+        ...result,
+        notes: [
+          'Editors can start document.collapse with the current revision. Set expanded on a headingId from this outline using the session and sequence. The fold is private to that session.',
+        ],
+      }
+    },
     searchEntries: (file) => searchEntries(file, numbersFor(file, 'content')),
     pages: (file, place) => pages(file, place, pagesOf(file)),
     seen: (file, place) => seenPage(file, place, pagesOf(file)),
