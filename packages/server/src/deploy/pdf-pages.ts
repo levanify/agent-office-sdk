@@ -5,6 +5,7 @@ import {
   openPdfSource,
   imageRotation,
   insertPage,
+  setBookmarks,
   type PdfSource,
   pageManifest,
   pdfPageAt,
@@ -41,12 +42,14 @@ function address(page: number) {
   return placeFrom('page ' + page)
 }
 function placeOf({ reader }: PdfSource, place: string) {
+  if (place === 'pdfOutline' || place === 'pdf.bookmarks') return placeFrom('pdf.bookmarks')
   const image = reader.images().find((item) => item.id === String(place))
   if (image !== undefined) return address(image.page)
   const request = pdfPageAt(place)
   return isRefusal(request) || request.page > reader.count ? undefined : address(request.page)
 }
 function mark({ reader }: PdfSource, place: Place) {
+  if (String(place) === 'pdfOutline' || String(place) === 'pdf.bookmarks') return printOfContent(reader.bookmarks())
   const image = reader.images().find((item) => item.id === String(place))
   if (image !== undefined) return printOfContent(image)
   const request = pdfPageAt(place)
@@ -105,11 +108,44 @@ function searchPage(source: PdfSource, ask: ReadAsk, place: string): ReadPart | 
   }
   return { objects, marks, ...(end < matches.length ? { next: String(end) } : {}) }
 }
+function bookmarks({ reader }: PdfSource, ask: ReadAsk): ReadPart | Refusal {
+  if (ask.what !== 'object') return refuse('invalid', 'Read PDF bookmarks with object')
+  const entries = reader.bookmarks()
+  if (isRefusal(entries)) return entries
+  const start = Number(ask.after ?? 0)
+  if (ask.after !== undefined && (!/^[1-9][0-9]*$/.test(ask.after) || start >= entries.length))
+    return refuse('invalid', 'Use a PDF bookmark continuation')
+  const end = Math.min(entries.length, start + ask.limit, start + 64)
+  const objects = []
+  for (const { page, title, depth } of entries.slice(start, end)) {
+    const view = reader.navigate({ page, zoom: 1 })
+    if (isRefusal(view)) return view
+    objects.push({
+      id: view.id,
+      place: address(page),
+      kind: 'bookmark',
+      pdf: {
+        page,
+        width: view.frame.width,
+        height: view.frame.height,
+        matrix: view.matrix,
+        warnings: [],
+        bookmark: { title, depth },
+      },
+    })
+  }
+  return {
+    objects,
+    marks: new Map([[placeFrom('pdfOutline'), printOfContent(entries)]]),
+    ...(end < entries.length ? { next: String(end) } : {}),
+  }
+}
 function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
   if (ask.find !== undefined || ask.duplicates !== undefined || ask.split !== undefined || ask.filterView !== undefined)
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
+  if (ask.place === 'pdf.bookmarks') return bookmarks(source, ask)
   if (ask.place?.startsWith('pdf.search ')) return searchPage(source, ask, ask.place)
   const { reader } = source
   const wanted = ask.place === undefined ? undefined : pdfPageAt(ask.place)
@@ -151,6 +187,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
       notes: [
         'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
           JSON.stringify(search),
+        'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
@@ -199,7 +236,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
-    edits: [imageRotation, insertPage],
+    edits: [imageRotation, insertPage, setBookmarks],
     inverses: [],
     empty: () => {
       throw Error('Open an uploaded PDF')
@@ -217,7 +254,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const provider = serve({
     name: 'pdf',
     core,
-    common: [imageRotation.name, insertPage.name],
+    common: [imageRotation.name, insertPage.name, setBookmarks.name],
     read,
     pages,
     placeOf,
@@ -240,6 +277,9 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
         ...changedPages(before, (id) => !current.has(id), 'Removed'),
         ...rotations,
+        ...(printOfContent(before.reader.bookmarks()) === printOfContent(after.reader.bookmarks())
+          ? []
+          : [{ place: placeFrom('pdf.bookmarks'), category: setBookmarks.name, detail: 'Updated PDF bookmarks' }]),
       ]
     },
     changed: (source, recorded, { most }) => {
@@ -258,11 +298,22 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         text: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
         wrote: true as const,
       }))
+      const changed = [...pages, ...pictures]
+      if (written.has('pdfOutline')) {
+        const entries = reader.bookmarks()
+        if (!isRefusal(entries))
+          changed.push({
+            place: placeFrom('pdfOutline'),
+            shownAt: placeFrom('pdf.bookmarks'),
+            text: entries.length + (entries.length === 1 ? ' bookmark' : ' bookmarks'),
+            wrote: true,
+          })
+      }
       return {
-        places: [...pages, ...pictures].slice(0, most),
+        places: changed.slice(0, most),
         errors: [],
         notWritten: new Set<string>(),
-        notes: items.length + pages.length > most ? ['More PDF objects changed'] : [],
+        notes: changed.length > most ? ['More PDF objects changed'] : [],
       }
     },
     snapshotFor: (source) => source.copy(),

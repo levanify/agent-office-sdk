@@ -1,3 +1,4 @@
+import { Bookmarks } from './bookmarks.tsx'
 import { FindText, HighlightText, type Highlight } from './find-text.tsx'
 import { PageControls } from './insert-page.tsx'
 import { useState, type ReactNode } from 'react'
@@ -283,6 +284,7 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
             if (result !== undefined) turn(result.page)
           }}
         />
+        <Bookmarks host={host} revision={revision} count={count} turn={turn} />
         <PageControls host={host} place={at} />
         <button
           type="button"

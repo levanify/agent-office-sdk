@@ -37,6 +37,7 @@ export interface OtherFile {
   readonly allMayEdit: (artifact: string) => boolean
 }
 export interface Context {
+  readonly baseRevision?: number
   readonly ids: { readonly next: () => string }
   readonly author: string
   readonly authorName?: string

@@ -1,0 +1,14 @@
+{
+  "id": "PD-02",
+  "kind": "integration",
+  "build": "d4f776f4f77f201c69fc574b696afdc3368ac517",
+  "run": "Bun 1.5.0 isolated PDF comparisons 34c47863c814876e",
+  "fixture": "Two-page PDF with a rotated crop, a blue vector rectangle and an embedded RGB scan",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Opt-in PDF page provider in local Office production workers with isolated PostgreSQL",
+  "scope": "Discover and execute a viewer-selected thumbnail request on a mixed document. Compare rotation and scale, concurrent sizes, retries and order, denial outside the tenant, restart and downloaded PNG bytes.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/pd-02-d4f776f4-observations.json",
+  "digest": "e5a83cfdd39fb0afec0e45428686a34528343f07d7be41a6e6a67ef04f9323e5"
+}
