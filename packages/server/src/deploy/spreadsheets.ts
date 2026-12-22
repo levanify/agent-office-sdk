@@ -13,6 +13,7 @@ import {
   guardedParts,
   halvesOf,
   leaveAsCsv,
+  leaveAsOds,
   leaveAsOffice,
   linksIn,
   marks,
@@ -47,6 +48,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
     endings: officeEndings,
     readOffice: arrive,
+    writeOds: leaveAsOds,
     writeOffice: (book, { copy, format, place, cut, title }) => {
       if (format === 'office')
         return place === undefined

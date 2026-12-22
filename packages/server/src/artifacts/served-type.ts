@@ -206,6 +206,7 @@ export interface FormulaListing {
   readonly syntax: string
 }
 interface ArtifactProvider<Reader, Writer extends Reader> {
+  readonly writeOds?: (reader: Reader, copy: Copy) => Written | Refusal
   readonly exportSelection?: (reader: Reader, selection: OfficeSelection) => Promise<Written | Refusal>
   readonly formulas?: readonly FormulaListing[]
   readonly name: ArtifactKind

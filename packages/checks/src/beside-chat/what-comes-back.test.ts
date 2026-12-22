@@ -115,6 +115,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'PDF',
       'This sheet as CSV',
       'This sheet as TSV',
+      'OpenDocument spreadsheet (ODS)',
     ])
     await page.goto(`${new URL(page.url()).origin}/files/${acme.shared}`)
     await uploads(page, [{ name: 'Brought.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }])
@@ -125,6 +126,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'PDF',
       'This sheet as CSV',
       'This sheet as TSV',
+      'OpenDocument spreadsheet (ODS)',
       'The file as it was uploaded',
     ])
     await context.close()
