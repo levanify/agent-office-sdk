@@ -10,6 +10,7 @@ import {
   type ChangesAsked,
   type Context,
   type EditRole,
+  type EditPrincipal,
   type ArtifactKind,
   type Guard,
   type PersonId,
@@ -46,6 +47,7 @@ import type {
 
 export interface OpenFile {
   readonly type: ArtifactKind
+  readonly checkEffects: (touches: readonly Touch[], principal: EditPrincipal | undefined) => Refusal | undefined
   readonly restrictions: () => string | undefined
   readonly request: (
     edits: readonly RawEdit[],
@@ -175,6 +177,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
+      checkEffects: (touches, principal) => type.core.authorize?.(file.reader, { kind: 'settled', touches }, principal),
       restrictions: () => {
         const rules = type.core.restrictions?.(file.reader)
         if (rules === undefined) return type.core.authorize === undefined ? undefined : 'unknown'

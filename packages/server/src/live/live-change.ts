@@ -77,6 +77,8 @@ export async function saveLive(
     author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId },
     says: (asked.says ?? '').slice(0, 300),
     judge,
+    principal: guard.principal,
+    makesAgain: manages,
     endsSignature: () =>
       refuse(
         'not_allowed',

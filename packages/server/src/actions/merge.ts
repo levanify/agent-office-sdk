@@ -147,6 +147,8 @@ async function mergeAll(
           ? 'Merged a draft'
           : its.why,
       decided: chosen,
+      principal: part.principal,
+      makesAgain: part.main.held.file.restrictions() !== undefined,
       judge: (touches) => someoneHolds(part.main.held, touches, call.connection),
       endsSignature: endsSignature(call),
       make: (held, context, settle) =>

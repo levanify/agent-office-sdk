@@ -5,6 +5,8 @@ import {
   type Attempt,
   type Context,
   type Guard,
+  type EditPrincipal,
+  type Touch,
   type PictureCutter,
   type LinkedRange,
   type RawEdit,
@@ -100,9 +102,17 @@ async function bytesOf(work: Work, id: string): Promise<Uint8Array | undefined> 
 const numbered = ({ refusal, index }: Attempt): Refusal =>
   index === 0 ? refusal : refuse(refusal.refused, `Edit ${index + 1}: ${refusal.message}`)
 const spot = limits.work.onTheSpot
-function judged({ file }: HeldFile, made: Recorded, judge: Judge | undefined): Recorded | Refusal {
+function judged(
+  { file }: HeldFile,
+  made: Recorded,
+  judge: Judge | undefined,
+  meant: readonly Touch[] = [],
+  principal?: EditPrincipal,
+): Recorded | Refusal {
   file.replay(made)
-  const no = judge?.(made.touched)
+  const no =
+    judge?.(made.touched) ??
+    (meant.length > 0 && made.edits.length > 0 ? file.checkEffects(meant, principal) : undefined)
   if (no !== undefined) file.takeBack(made)
   return no ?? made
 }
@@ -113,6 +123,7 @@ export async function calculated(
   settle: SettleContext,
   which: string,
   judge?: Judge,
+  principal?: EditPrincipal,
 ): Promise<Recorded | Refusal> {
   const { held } = opened,
     done = await work.apart('calculate', which, async () => ({
@@ -123,7 +134,7 @@ export async function calculated(
       },
       revision: held.revision,
     }))
-  return isRefusal(done) ? done : judged(held, done.made, judge)
+  return isRefusal(done) ? done : judged(held, done.made.recorded, judge, done.made.meant, principal)
 }
 const mostHere = 1_000
 export async function wentBack(
@@ -139,6 +150,8 @@ export async function wentBack(
   if (edits.length <= mostHere)
     return made(work, opened, now, {
       judge,
+      principal: guard.principal,
+      makesAgain: editor.members !== undefined,
       make: (its, _context, here) => its.file.accept(edits, here, guard, 'undo', startsFrom),
     })
   const done = await work.apart('goBack', `${row.id}@${held.revision}/${printOfContent(editor)}`, async () => ({
@@ -162,7 +175,12 @@ export async function made(
   work: Work,
   opened: Opened,
   now: string,
-  { make, judge, makesAgain = false }: Pick<Plan, 'judge' | 'makesAgain'> & { readonly make: Making },
+  {
+    make,
+    judge,
+    principal,
+    makesAgain = false,
+  }: Pick<Plan, 'judge' | 'principal' | 'makesAgain'> & { readonly make: Making },
 ): Promise<Recorded | Refusal> {
   const { held, row, role, draft } = opened,
     which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`,
@@ -172,7 +190,12 @@ export async function made(
     everybody = new Map<string, boolean>(),
     trails = new Map<string, Trail>(),
     pictures = new PicturesCut()
-  const result = there === undefined ? undefined : isRefusal(there) ? there : () => judged(held, there.made, judge)
+  const result =
+    there === undefined
+      ? undefined
+      : isRefusal(there)
+        ? there
+        : () => judged(held, there.made.recorded, judge, there.made.meant, principal)
   if (result !== undefined && (isRefusal(result) || !makesAgain)) return isRefusal(result) ? result : result()
   const beside =
     draft === undefined
@@ -218,7 +241,7 @@ export async function made(
         : tried.unsettled === undefined
           ? numbered(tried)
           : result === undefined
-            ? calculated(work, opened, tried.unsettled, settle, which, judge)
+            ? calculated(work, opened, tried.unsettled, settle, which, judge, principal)
             : result()
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
