@@ -1,3 +1,5 @@
+import { readBinaryNames } from './xlsb-names.ts'
+import type { Biff } from './xls-records.ts'
 import { OfficePackage, type Relation } from '@office/ooxml'
 import { SheetId } from '../model/ids.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
@@ -63,7 +65,8 @@ function styles(data: Uint8Array | undefined) {
 const extras: ReadonlySet<number> = new Set([
   0x25, 0x26, 0x80, 0x87, 0x88, 0x9a, 0x9b, 0x9e, 0x161, 0x162, 0x229, 0x817, 0xc00, 0xc01, 0x13e7, 0x13e8, 0x13e9,
 ])
-function directory(data: Uint8Array, relations: readonly Relation[], note: (message: string) => void) {
+function directory(data: Uint8Array, relations: readonly Relation[]) {
+  const entries: Biff[] = []
   const tabs: { readonly sheet: Sheet; readonly relation: Relation }[] = []
   const used = new Set<string>(),
     targets = new Set<string>(),
@@ -100,8 +103,10 @@ function directory(data: Uint8Array, relations: readonly Relation[], note: (mess
       tabs.push({ sheet, relation })
     } else if (type === 0x99) date1904 = (body.long(0) & 1) !== 0
     else if (type === 0x9d) engine = body.long(0)
-    else if (type === 0x27) note('Defined names were omitted.')
-    else if (type === 0x216) {
+    else if (type === 0x27) {
+      if (entries.length >= 65536) invalidBinary('Too many names.')
+      entries.push(body)
+    } else if (type === 0x216) {
       if (body.bytes.length !== 6 || body.long(2) !== 0) invalidBinary('Protected workbooks cannot be converted.')
     } else if ([0x163, 0x165, 0x166].includes(type)) local.push(type === 0x165)
     else if (type === 0x16a) {
@@ -116,7 +121,7 @@ function directory(data: Uint8Array, relations: readonly Relation[], note: (mess
   const sheets = links.map((link) =>
     local[link.source] && link.first === link.last ? tabs[link.first]?.sheet.name : undefined,
   )
-  return { tabs, sheets, date1904, engine }
+  return { tabs, sheets, date1904, engine, entries }
 }
 export function readXlsb(bytes: Uint8Array, title: string) {
   const parts = OfficePackage.open(bytes)
@@ -132,11 +137,17 @@ export function readXlsb(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLSB conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
   ])
-  const { tabs, sheets, date1904, engine } = directory(data, relations, (message) => notes.add(message))
+  const { tabs, sheets, date1904, engine, entries } = directory(data, relations)
   const strings = shared(optional('sharedStrings'))
   const { formats, styleIds } = styles(optional('styles'))
   const book = emptyWorkbook(title)
   book.putSheets(tabs.map((tab) => tab.sheet))
+  const { names, definitions } = readBinaryNames(entries, sheets, {
+    book,
+    sheet: book.sheets[0] ?? invalidBinary('Missing worksheet.'),
+  })
+  if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous names were omitted.')
+  book.putNames(definitions)
   book.putCalculation(
     Calculation.parse({
       ...book.calculation,
@@ -172,6 +183,14 @@ export function readXlsb(bytes: Uint8Array, title: string) {
     if (--left < 0 || characters < 0) invalidBinary('The workbook data exceeds conversion limits.')
   }
   for (const { sheet, relation } of tabs)
-    readBinarySheet(contents(parts, relation, 'worksheet'), sheet, { book, strings, sheets, styleAt, lost, spend })
+    readBinarySheet(contents(parts, relation, 'worksheet'), sheet, {
+      book,
+      strings,
+      sheets,
+      names,
+      styleAt,
+      lost,
+      spend,
+    })
   return { book, notes: [...notes] }
 }

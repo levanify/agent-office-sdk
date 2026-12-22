@@ -53,7 +53,11 @@ export function binaryStyles(formats: readonly string[]) {
     binaryRecord(0x117),
   ])
 }
-export function binaryBook(tabs: readonly Uint8Array[], settings: WorkbookReader['calculation']) {
+export function binaryBook(
+  tabs: readonly Uint8Array[],
+  settings: WorkbookReader['calculation'],
+  names: readonly Uint8Array[],
+) {
   const slot = (index: number) => joinXls([long(0), long(index), long(index)])
   const mode = settings.mode === 'manual' ? 0 : settings.mode === 'autoNoTable' ? 2 : 1
   const flags = 2 | (settings.loops ? 4 : 0) | (settings.precisionAsShown ? 0 : 8) | 32 | 64
@@ -70,6 +74,7 @@ export function binaryBook(tabs: readonly Uint8Array[], settings: WorkbookReader
     binaryRecord(0x165),
     binaryRecord(0x16a, long(tabs.length), ...tabs.map((_, i) => slot(i))),
     binaryRecord(0x162),
+    ...names,
     binaryRecord(
       0x9d,
       long(settings.legacyCalcId ?? 0),

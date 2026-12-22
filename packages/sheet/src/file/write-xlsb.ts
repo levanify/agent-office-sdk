@@ -1,3 +1,4 @@
+import { writeBinaryNames } from './xlsb-names.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { OfficePackage } from '@office/ooxml'
 import { shownValue, type Scalar } from '../model/cell.ts'
@@ -61,8 +62,11 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
   const labels: Uint8Array[] = []
   const formats = new Map([['General', 0]])
   const notes = new Set([
-    'XLSB conversion keeps values, number formats and supported formulas. Other formatting, names, objects and scripts are omitted.',
+    'XLSB conversion keeps values, number formats and supported formulas. Other formatting, objects and scripts are omitted.',
   ])
+  const { entries, fields } = writeBinaryNames(copy === 'full' ? book.names : [], sheets, place === undefined, book)
+  if (copy !== 'numbers' && entries.length < book.names.length)
+    notes.add('Only supported visible workbook names available to the whole selection were converted.')
   let budget = 30000000
   for (const [index, sheet] of sheets.entries()) {
     const path = 'xl/worksheets/sheet' + (index + 1) + '.bin'
@@ -88,7 +92,13 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
       let tokens =
         cell.formula === undefined
           ? undefined
-          : formulaBytes(cell.formula, { book, sheet, row, column }, sheets, () => undefined, 12)
+          : formulaBytes(
+              cell.formula,
+              { book, sheet, row, column },
+              sheets,
+              (name) => fields.get(name.toLowerCase()),
+              12,
+            )
       if (value !== null && typeof value === 'object' && errorByte(value.error) === undefined) {
         value = value.error
         tokens = undefined
@@ -115,7 +125,11 @@ export function leaveAsXlsb(book: WorkbookReader, copy: Copy, place?: string): L
     ])
     packageFile.setBytes(path, bytes, binaryType + 'worksheet')
   }
-  packageFile.setBytes(root, binaryBook(labels, book.calculation), binaryType + 'sheet.binary.macroEnabled.main')
+  packageFile.setBytes(
+    root,
+    binaryBook(labels, book.calculation, entries),
+    binaryType + 'sheet.binary.macroEnabled.main',
+  )
   packageFile.relate(root, relationKinds.styles, 'xl/styles.bin')
   packageFile.setBytes('xl/styles.bin', binaryStyles([...formats.keys()]), binaryType + 'styles')
   return {
