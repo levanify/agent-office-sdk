@@ -121,8 +121,8 @@ export const addCaption = (at: string, text: string, label?: string, place?: 'ab
   said('addCaption', { at, text, label, place })
 export const addReference = (at: string, offset: number, to: string, show: string): RawEdit =>
   said('addReference', { at, offset, to, show })
-export const insertContents = (where: Beside, from: number, to: number, title: string): RawEdit =>
-  said('insertContents', { where, from, to, title })
+export const insertContents = (where: Beside, from: number, to: number, title: string, label?: string): RawEdit =>
+  said('insertContents', { where, from, to, title, label })
 export const updateContents = (
   how: { readonly contents?: string; readonly from?: number; readonly to?: number } = {},
 ): RawEdit => said('updateContents', { ...how })

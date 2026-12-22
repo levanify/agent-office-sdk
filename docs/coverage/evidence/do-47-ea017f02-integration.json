@@ -1,0 +1,14 @@
+{
+  "id": "DO-47",
+  "build": "ea017f02f493eb9485b92d301adf145dceb89a51",
+  "kind": "integration",
+  "fixture": "Two captioned PNGs and a table, two independent lists, viewer and another organization",
+  "run": "Bun 1.5.0 isolated DO-47 1c1fce13341f620b",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Insert and retry, move captioned pictures, refresh both indexes, undo and deny conflicting, malformed or unauthorized changes.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-47-ea017f02-observations.json",
+  "digest": "e952f75917fc9fc681bb40b8c7f0cd08308ad8544edcaeb93ebd6e2d08ab1cd5"
+}
