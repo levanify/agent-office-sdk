@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "red",
+  "build": "22a65546416ade3dcf8805794456e14e06085152",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Two workbooks, two tenants, a commenter and a signed-in editor with several agents",
+  "expected": "Expected: \"selecting\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"selecting\"\nReceived: \"invalid\"\n",
+  "file": "packages/checks/src/server/spreadsheet-presence.test.ts",
+  "title": "E01 T12 isolates authorized spreadsheet selections by tenant, file, signed-in session and role [cap:SH-63] [cap:ACTION-SESSION]"
+}
