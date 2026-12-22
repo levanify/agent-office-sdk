@@ -1,0 +1,5 @@
+# SL-14 · Scoped find and replace
+
+D07 and CMD-DECK-REPLACE-TEXT must find the same eligible occurrences in the editor and the command. Search each text-bearing shape, including group members, and each uncovered table cell independently. Count non-overlapping matches using the shared whole-word and Unicode rules. Never join neighbouring cells into an editable phrase. Keep the current default of excluding speaker notes. An editor may opt in with `includeNotes` in the existing command and in the Find panel. Keep notes out of viewer and commenter results.
+
+The existing `in` field scopes the change to named slides or stable slide IDs. Support the active slide, a multi-slide selection or the whole deck in the panel. Keep unaffected text, run styling, links, notes paragraphs and other slides intact. Refuse repeated slide identities, missing targets, a no-match operation and failed batches without partial edits. Demonstrate fresh read, replay, undo, redo, restart, retry and competing authors through the installed SDK, HTTP and MCP. Verify the reopened PowerPoint package after replacement and after undo.
