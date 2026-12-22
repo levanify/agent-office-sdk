@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-SET-PIVOT",
+  "kind": "red",
+  "build": "0a8d0e71cfed38aa0ceab10eb5d8322ec2d26168",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/p49-red.xml ./packages/checks/src/beside-chat/filtered-pivot.test.ts",
+  "fixture": "Orders with two Open rows under an empty team, two under North, two Closed rows and an occupied neighbor at K2.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/filtered-pivot.test.ts",
+  "title": "S11 filters before creating a pivot by dragging both axes and summing an empty category [cap:SH-49] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+}
