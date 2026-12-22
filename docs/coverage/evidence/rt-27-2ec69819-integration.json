@@ -1,0 +1,14 @@
+{
+  "id": "RT-27",
+  "kind": "integration",
+  "build": "2ec69819c19306da18f76e45712c8ad241f8f380",
+  "run": "Bun 1.5.0 isolated record-schedule 2ec69819c193",
+  "fixture": "Four tasks with optional start and end fields across leap day and a daylight saving transition",
+  "path": "docs/coverage/evidence/rt-27-2ec69819-observations.json",
+  "digest": "1cf8f5b3425ea1c08154a7e4ff3faeaab8f3c6a4f4d7ae1693ca6846c7ef731d",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in records provider",
+  "scope": "Compare clipped timeline pages, local calendar days, month changes, cursor binding, permissions, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "105 matched",
+  "actual": "105 matched"
+}
