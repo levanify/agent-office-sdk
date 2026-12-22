@@ -1,3 +1,4 @@
+import { doubtOf, pageOf, type Inspection } from './download-warnings.ts'
 import { pdfExport, validJob } from './pdf-exports.ts'
 import type { PdfInputs, PdfFiles } from '../artifacts/pdf-files.ts'
 import type { z } from 'zod'
@@ -55,14 +56,6 @@ function whyNotToRefresh(
     return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
   return needs(role, 'editor')
 }
-const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }: NotCurrent): Doubt => ({
-  place,
-  state,
-  ...(confirmable === true ? { confirmable } : {}),
-  ...(lastKnown === undefined ? {} : { lastKnown }),
-  ...(formulaRemoved === true ? { formulaRemoved } : {}),
-})
-
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
   if (input.pdfJob !== undefined) return pdfExport(work, about, input.pdfJob)
   const { row, type, draft: its, role = 'viewer' } = about,
@@ -181,19 +174,6 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
         revision: drawn.revision,
       }
 }
-interface Inspection {
-  readonly scope: string
-  readonly expires: number
-  readonly warnings: readonly Doubt[]
-  readonly body: Readonly<Record<string, unknown>>
-}
-const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit: number) => ({
-  body: {
-    ...body,
-    notCurrent: warnings.slice(from, from + limit),
-    ...(from + limit < warnings.length ? { next: `${key}:${from + limit}` } : {}),
-  },
-})
 export const download = (inspections = new Map<string, Inspection>()): Carried =>
   carry(actions.download, {
     run: async (work, call, input: Input) => {
