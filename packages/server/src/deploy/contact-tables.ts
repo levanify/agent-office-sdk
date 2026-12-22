@@ -11,7 +11,7 @@ import {
 import {
   contactEngine,
   scalarEngine,
-  query,
+  privateRows,
   type RecordView,
   contactSnapshot,
   ordered,
@@ -87,9 +87,10 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     if (grid.columns.some((field) => !visible.has(field)))
       return refuse('invalid', 'Choose columns from the requested table')
   }
-  if (ask.recordOrder !== undefined) {
-    if (ask.what !== 'object' || table === undefined) return refuse('invalid', 'Sort an existing table using its ID')
-    const rows = query(table, { order: ask.recordOrder })
+  if (ask.recordOrder !== undefined || ask.recordFilter !== undefined) {
+    if (ask.what !== 'object' || table === undefined)
+      return refuse('invalid', 'Sort or filter an existing table using its ID')
+    const rows = privateRows(table, ask.recordOrder, ask.recordFilter)
     if (isRefusal(rows)) return rows
     size = rows.length
     page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row, grid))

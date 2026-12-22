@@ -3,6 +3,7 @@ import type {
   CellFind,
   RecordOrder,
   RecordGrid,
+  RecordFilter,
   FilterView,
   DuplicateKeys,
   SplitFields,
@@ -42,6 +43,7 @@ export interface ReadAsk {
   readonly after: string | undefined
   readonly limit: number
   readonly role: Role
+  readonly recordFilter?: RecordFilter | undefined
   readonly recordGrid?: RecordGrid | undefined
   readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined

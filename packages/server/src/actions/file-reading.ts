@@ -6,6 +6,7 @@ import {
   type FilterView,
   type RecordOrder,
   type RecordGrid,
+  type RecordFilter,
   type DuplicateKeys,
   type SplitFields,
   type Refusal,
@@ -58,6 +59,7 @@ export interface Input extends Paged {
     | 'approval'
   readonly place?: string | undefined
   readonly places?: readonly string[] | undefined
+  readonly recordFilter?: RecordFilter | undefined
   readonly recordGrid?: RecordGrid | undefined
   readonly recordOrder?: RecordOrder | undefined
   readonly filterView?: FilterView | undefined
@@ -291,6 +293,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
       filterView: input.filterView,
       recordOrder: input.recordOrder,
       recordGrid: input.recordGrid,
+      recordFilter: input.recordFilter,
     }
   if (isNow && (await isLight(work, about)) && (await lostIn(work, about)).length === 0) {
     const opened = work.file(input.id, branch)

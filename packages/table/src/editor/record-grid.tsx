@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import { isRefusal } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
-import { query } from '../read/query.ts'
+import { privateRows } from '../read/private-rows.ts'
 import { type Row, type TableReader } from '../model/records.ts'
 import { type Choice } from './choice-labels.tsx'
 import { details } from './scalar-input.tsx'
@@ -51,14 +51,14 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
     change()
     return watchSize(box, change)
   })
-  const sorted = query(table, { order })
+  const sorted = privateRows(table, order, settings.layout.filter)
   if (isRefusal(sorted)) return <p role="alert">{sorted.message}</p>
   const rows = new Map<string, Row>(table.rows)
   const start = Math.min(area.first, Math.max(0, sorted.length - area.count)),
     stop = start + area.count
   return (
     <section className="ao-record-view" aria-label="Table view">
-      <Columns fields={all} settings={settings} busy={busy} />
+      <Columns table={table} settings={settings} busy={busy} />
       <div
         className="ao-record-grid"
         role="region"
@@ -151,6 +151,9 @@ export function Grid({ scope, table, editable, busy, active, choose, rename }: G
             <Spacer size={sorted.length - stop} columns={fields.length} />
           </tbody>
         </table>
+        {table.rows.size > 0 && sorted.length === 0 ? (
+          <p className="ao-record-empty">No records match these conditions.</p>
+        ) : null}
         {table.rows.size === 0 ? <p className="ao-record-empty">No contacts in this table.</p> : null}
       </div>
     </section>
