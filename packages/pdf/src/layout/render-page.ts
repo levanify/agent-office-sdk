@@ -84,6 +84,9 @@ function drawnText(page: Sheet, resolve: Resolve, face: FontFace) {
   return { rows, notes: [...notes] }
 }
 
+function storyPlacement({ left, top }: Sheet, [a, b, c, d, e, f]: Matrix): Matrix {
+  return [a, b, c === 0 ? 0 : -c, d === 0 ? 0 : -d, a * left + c * top + e, b * left + d * top + f]
+}
 export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
@@ -127,7 +130,7 @@ export function renderPage(
   if (inside === undefined) throw Error('Missing PDF page drawing')
   if (isRefusal(inside)) return inside
   const matrix = transform(sheet, scale, area.x, area.y)
-  const placement: Matrix = story === undefined ? matrix : [scale, 0, 0, scale, -area.x * scale, -area.y * scale]
+  const placement = story === undefined ? matrix : storyPlacement(sheet, matrix)
   const notExact = preview?.notes ?? []
   const images = [...source.images.values()]
     .filter((picture) => picture.target === target)

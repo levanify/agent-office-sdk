@@ -1,0 +1,11 @@
+{
+  "id": "PD-22",
+  "kind": "red",
+  "build": "0282c39441a9ecc6803d50ebd8f7a8dd3bd3a693",
+  "run": "Bun 1.5.0 isolated managed PDF orientation test",
+  "fixture": "packages/pdf/src/file/page-story.test.ts",
+  "expected": "Expected: 1\nReceived: Refused {\n  refused: \"unsupported\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: Refused {\n  refused: \"unsupported\",\n  message: \"This reader needs unencrypted PDF objects with a single classic cross-reference table and supported streams\",\n  tryAgainIn: undefined,\n  old: [],\n}",
+  "file": "packages/pdf/src/file/page-story.test.ts",
+  "title": "L09 rotates wrapped PDF text about its crop and keeps search, drawing and edits aligned [cap:PD-22] [cap:CMD-PDF-ROTATE-PAGES]"
+}
