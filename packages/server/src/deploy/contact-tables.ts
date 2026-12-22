@@ -1,4 +1,13 @@
-import { atLeast, isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import {
+  recordGrid,
+  type RecordGrid,
+  atLeast,
+  isRefusal,
+  placeFrom,
+  refuse,
+  type Place,
+  type Refusal,
+} from '@office/core'
 import {
   contactEngine,
   scalarEngine,
@@ -20,12 +29,14 @@ function header(table: TableReader) {
   const { id, label, fields } = table.definition
   return { id, place: placeFrom(id), kind: 'table', text: label, fields }
 }
-function contact(table: TableReader, row: Row) {
+function contact(table: TableReader, row: Row, grid?: RecordGrid) {
   const cells = table.schema.row(row.values)
   if (isRefusal(cells)) throw new Error(cells.message)
-  return record(table.definition.id, { id: row.id, cells })
+  return record(table.definition.id, { id: row.id, cells }, grid)
 }
-function record(tableKey: string, { id, cells }: RecordView) {
+function record(tableKey: string, { id, cells: all }: RecordView, grid?: RecordGrid) {
+  const cells =
+    grid === undefined ? all : grid.columns.flatMap((field) => all.find((cell) => cell.field === field) ?? [])
   return {
     id,
     place: placeFrom(tableKey + '/' + id),
@@ -33,6 +44,7 @@ function record(tableKey: string, { id, cells }: RecordView) {
     text: cells.map((cell) => cell.display ?? '').join('\t'),
     record: {
       table: tableKey,
+      ...(grid === undefined ? {} : { frozen: grid.frozen }),
       cells: cells.map(({ field, kind, display, value }) => ({ field, kind, display, value })),
     },
   }
@@ -61,12 +73,26 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
   let size: number, page: Item[]
   const table = tableAt(base, ask.place)
+  const grid = ask.recordGrid
+  if (grid !== undefined) {
+    if (
+      ask.what !== 'object' ||
+      table === undefined ||
+      !recordGrid.safeParse(grid).success ||
+      grid.frozen > grid.columns.length ||
+      new Set(grid.columns).size !== grid.columns.length
+    )
+      return refuse('invalid', 'Choose distinct grid columns and freeze only visible columns')
+    const visible = new Set<string>(table.definition.fields.map((field) => field.id))
+    if (grid.columns.some((field) => !visible.has(field)))
+      return refuse('invalid', 'Choose columns from the requested table')
+  }
   if (ask.recordOrder !== undefined) {
     if (ask.what !== 'object' || table === undefined) return refuse('invalid', 'Sort an existing table using its ID')
     const rows = query(table, { order: ask.recordOrder })
     if (isRefusal(rows)) return rows
     size = rows.length
-    page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row))
+    page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row, grid))
   } else if (ask.place === undefined) {
     size = base.tables.size
     page = [...base.tables.values()].slice(start, start + ask.limit).map(header)
@@ -74,7 +100,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     size = table.rows.size
     page = ordered(table.rows)
       .slice(start, start + ask.limit)
-      .map((row) => contact(table, row))
+      .map((row) => contact(table, row, grid))
   } else {
     const item = itemAt(base, ask.place)
     if (item === undefined) return refuse('deleted', 'Choose an existing table or record')

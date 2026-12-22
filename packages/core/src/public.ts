@@ -1,3 +1,4 @@
+export { recordGrid, recordOrder, type RecordOrder, type RecordGrid } from './define/record-grid.ts'
 export type { SlideOutput } from './actions/download.ts'
 import { create } from './actions/create.ts'
 import { decide } from './actions/decide.ts'

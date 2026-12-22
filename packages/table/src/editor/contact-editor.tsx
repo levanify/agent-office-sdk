@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { atLeast, isRefusal, type FileHost, type FileView } from '@office/core'
+import { atLeast, type FileHost, type FileView } from '@office/core'
 import { IconPress, Press, useRead } from '@office/draw/editor'
-import { query, type Query } from '../read/query.ts'
+import { Grid } from './record-grid.tsx'
 import { ChoiceLabels, type Choice } from './choice-labels.tsx'
-import { details } from './scalar-input.tsx'
 import { type BaseReader, type Row, type TableReader } from '../model/records.ts'
 import { TableSetup } from './table-setup.tsx'
 import { ContactForm } from './contact-form.tsx'
@@ -52,7 +51,10 @@ function Records({
   })
   const editor = atLeast(view.role, 'editor')
   const can = (edit: string) => editor && host.canDo?.(edit) === true
-  const close = () => show(undefined)
+  const close = () => {
+    if (panel?.kind === 'record') host.here(panel.table)
+    show(undefined)
+  }
   const showTable = (id: string) => {
     select(id)
     host.here(id)
@@ -124,7 +126,12 @@ function Records({
           </div>
         ) : (
           <Grid
-            key={table.definition.id}
+            key={JSON.stringify([view.me?.id, table.definition.id])}
+            scope={
+              view.me === undefined
+                ? undefined
+                : JSON.stringify(['office.records.grid', view.me.id, view.id, table.definition.id])
+            }
             rename={
               can('renameOption') ? (field) => show({ kind: 'options', field, table: table.definition.id }) : undefined
             }
@@ -171,103 +178,5 @@ function Records({
         ) : null}
       </div>
     </section>
-  )
-}
-
-interface GridProps {
-  readonly table: TableReader
-  readonly rename: ((field: Choice) => void) | undefined
-  readonly editable: boolean
-  readonly busy: boolean
-  readonly active: string | undefined
-  readonly choose: (row: Row) => void
-}
-function Grid({ table, editable, busy, active, choose, rename }: GridProps) {
-  const [order, sort] = useState<NonNullable<Query['order']>>([])
-  const sorted = query(table, { order })
-  if (isRefusal(sorted)) return <p role="alert">{sorted.message}</p>
-  const rows = new Map(Array.from(table.rows.values(), (row) => [String(row.id), row]))
-  const toggle = (field: string) => {
-    const current = order.find((key) => key.field === field)
-    if (current === undefined) sort([...order, { field, direction: 'asc' }])
-    else if (current.direction === 'asc')
-      sort(order.map((key) => (key.field === field ? { field, direction: 'desc' } : key)))
-    else sort(order.filter((key) => key.field !== field))
-  }
-
-  const { label, fields } = table.definition
-  return (
-    <div className="ao-record-grid">
-      <table aria-label={label}>
-        <thead>
-          <tr>
-            <th scope="col">Contact</th>
-            {fields.map((field) => (
-              <th
-                key={field.id}
-                scope="col"
-                aria-sort={
-                  order[0]?.field !== field.id ? undefined : order[0].direction === 'asc' ? 'ascending' : 'descending'
-                }
-              >
-                <button type="button" title={'Sort ' + field.label} onClick={() => toggle(field.id)}>
-                  {field.label}
-                  {order.map(({ field: id, direction }, index) =>
-                    id === field.id ? (
-                      <span key={id}>
-                        {direction === 'asc' ? ' ↑' : ' ↓'}
-                        {index + 1}
-                      </span>
-                    ) : null,
-                  )}
-                </button>
-                {field.kind === 'choice' && rename !== undefined ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    aria-label={'Rename ' + field.label + ' options'}
-                    onClick={() => rename(field)}
-                  >
-                    Labels
-                  </button>
-                ) : null}
-                <small aria-hidden="true">
-                  {details(field)}
-                  {field.required ? ' · required' : ''}
-                </small>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map(({ id, cells }, i) => {
-            const row = rows.get(id)
-            if (row === undefined) throw Error('Missing sorted row')
-            const name = cells.find((cell) => cell.display !== null && cell.display !== '')?.display ?? String(i + 1)
-            return (
-              <tr key={row.id} data-selected={active === row.id}>
-                <td>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    aria-label={(editable ? 'Edit ' : 'View ') + name}
-                    onClick={() => choose(row)}
-                  >
-                    {editable ? 'Edit' : 'View'}
-                  </button>
-                </td>
-                {cells.map(({ field, display, value }) => (
-                  <td key={field}>
-                    <span>{display ?? '—'}</span>
-                    {value === display || value === null ? null : <small>{String(value)}</small>}
-                  </td>
-                ))}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      {table.rows.size === 0 ? <p className="ao-record-empty">No contacts in this table.</p> : null}
-    </div>
   )
 }

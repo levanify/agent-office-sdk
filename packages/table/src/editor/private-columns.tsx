@@ -1,0 +1,201 @@
+import { useState, type ReactNode } from 'react'
+import { isRefusal, recordGrid, recordOrder, type RecordGrid, type RecordOrder } from '@office/core'
+import { Press, tabPreference, rememberInTab } from '@office/draw/editor'
+import { z } from 'zod'
+import type { Definition } from '../model/records.ts'
+
+interface Layout extends RecordGrid {
+  readonly order: RecordOrder
+}
+interface Saved {
+  readonly active: number
+  readonly views: readonly Layout[]
+}
+const preference = z.object({
+  active: z.int().nonnegative(),
+  views: z
+    .array(recordGrid.extend({ order: z.array(recordOrder.element).max(64).readonly() }))
+    .min(1)
+    .max(50),
+})
+function load(scope: string | undefined, defaults: Layout): Saved {
+  const saved = scope === undefined ? undefined : tabPreference(scope, preference)
+  if (
+    saved !== undefined &&
+    !isRefusal(saved) &&
+    saved.active < saved.views.length &&
+    saved.views.every(
+      ({ columns, frozen, order }) =>
+        frozen <= columns.length &&
+        columns.every((field) => defaults.columns.includes(field)) &&
+        new Set(columns).size === columns.length &&
+        order.every((key) => columns.includes(key.field)) &&
+        new Set(order.map((key) => key.field)).size === order.length,
+    )
+  )
+    return saved
+  return { active: 0, views: [defaults] }
+}
+function rearrange(columns: readonly string[], a: number, b: number) {
+  const next = columns.slice()
+  const source = next[a],
+    target = next[b]
+  if (source !== undefined && target !== undefined) {
+    next[b] = source
+    next[a] = target
+  }
+  return next
+}
+
+export function usePrivateColumns(scope: string | undefined, fields: Definition['fields']) {
+  const defaults: Layout = { columns: fields.map((f) => f.id), frozen: 0, order: [] }
+  const [preferences, set] = useState(() => load(scope, defaults))
+  const [error, warn] = useState<string>()
+  const { active, views } = preferences
+  const layout = views[active] ?? defaults
+  const save = (next: Saved) => {
+    set(next)
+    const result = scope === undefined ? true : rememberInTab(scope, next)
+    warn(isRefusal(result) ? result.message : undefined)
+  }
+  const apply = (next: Layout) => save({ active, views: views.map((view, i) => (i === active ? next : view)) })
+  const sort = (field: string) => {
+    const before = layout.order
+    const current = before.find((key) => key.field === field)
+    if (current === undefined) {
+      if (before.length === 64) return warn('Remove a sort key to add another.')
+      apply({ ...layout, order: [...before, { field, direction: 'asc' }] })
+    } else
+      apply({
+        ...layout,
+        order:
+          current.direction === 'asc'
+            ? before.map((key) => (key.field === field ? { field, direction: 'desc' } : key))
+            : before.filter((key) => key.field !== field),
+      })
+  }
+  const change = (columns: readonly string[], frozen = layout.frozen) =>
+    apply({
+      columns,
+      frozen: Math.min(frozen, columns.length),
+      order: layout.order.filter((key) => columns.includes(key.field)),
+    })
+  const add = () => save({ active: views.length, views: [...views, layout] })
+  const remove = () => save({ active: Math.max(0, active - 1), views: views.filter((_, i) => i !== active) })
+  return {
+    layout,
+    sort,
+    change,
+    add,
+    remove,
+    active,
+    count: views.length,
+    error,
+    choose: (active: number) => save({ active, views }),
+  }
+}
+
+export function Columns({
+  fields,
+  settings,
+  busy,
+}: {
+  readonly fields: Definition['fields']
+  readonly settings: ReturnType<typeof usePrivateColumns>
+  readonly busy: boolean
+}): ReactNode {
+  const [shown, show] = useState(false)
+  const {
+    layout: { columns, frozen },
+    change,
+    active,
+    count,
+    choose,
+    error,
+  } = settings
+  const labels = new Map<string, string>(fields.map((field) => [field.id, field.label]))
+  return (
+    <>
+      <div className="ao-grid-tools">
+        <select
+          className="ao-input"
+          aria-label="Grid view"
+          value={active}
+          disabled={busy}
+          onChange={(e) => choose(Number(e.currentTarget.value))}
+        >
+          {Array.from({ length: count }, (_, i) => (
+            <option key={i} value={i}>
+              View {i + 1}
+            </option>
+          ))}
+        </select>
+        <Press says="Columns" off={busy} onPress={() => show(!shown)} />
+        <small>Private to this tab</small>
+        {error === undefined ? null : <span role="alert">{error}</span>}
+      </div>
+      {shown && !busy ? (
+        <section className="ao-column-picker" aria-label="Columns">
+          <div className="ao-grid-tools">
+            <Press says="New view" icon="plus" off={count >= 50} onPress={settings.add} />
+            <Press says="Remove view" off={count === 1} onPress={settings.remove} />
+            <Press says="Done" look="main" onPress={() => show(false)} />
+          </div>
+          <label>
+            Frozen columns
+            <select
+              aria-label="Frozen columns"
+              className="ao-input"
+              value={frozen}
+              onChange={(event) => change(columns, Number(event.currentTarget.value))}
+            >
+              {Array.from({ length: columns.length + 1 }, (_, i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ))}
+            </select>
+          </label>
+          {[...columns, ...fields.map((f) => f.id).filter((id) => !columns.includes(id))].map((id, i) => {
+            const name = labels.get(id) ?? id
+            const visible = i < columns.length
+            return (
+              <div className="ao-grid-tools" key={id}>
+                <label>
+                  <input
+                    type="checkbox"
+                    aria-label={'Show ' + name}
+                    checked={visible}
+                    disabled={visible && columns.length === 1}
+                    onChange={() => change(visible ? columns.filter((key) => key !== id) : [...columns, id])}
+                  />
+                  {name}
+                </label>
+                {visible ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={'Move ' + name + ' left'}
+                      disabled={i === 0}
+                      onClick={() => change(rearrange(columns, i, i - 1))}
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={'Move ' + name + ' right'}
+                      disabled={i === columns.length - 1}
+                      onClick={() => change(rearrange(columns, i, i + 1))}
+                    >
+                      →
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            )
+          })}
+        </section>
+      ) : null}
+    </>
+  )
+}
