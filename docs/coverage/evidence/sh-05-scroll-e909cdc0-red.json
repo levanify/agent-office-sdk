@@ -1,0 +1,11 @@
+{
+  "id": "SH-05",
+  "kind": "red",
+  "build": "e909cdc0ac225e6c299f8ccc06254ac4afbb3a77",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Open a workbook scrolled to J20, hide unrelated rows and columns, then hide row 20 and column J.",
+  "expected": "-   \"K21\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    2,\n    2,\n-   \"K21\",\n+   \"J20\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/engines/worksheet-panes.test.ts",
+  "title": "S08 preserves a manually scrolled pane until its own first row and column become hidden [cap:SH-05]"
+}
