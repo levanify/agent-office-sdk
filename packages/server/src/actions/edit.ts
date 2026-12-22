@@ -3,7 +3,7 @@ import {
   isRefusal,
   OldNumbers,
   refuse,
-  type BoardMove,
+  type BoardUpdate,
   type Change,
   type RawEdit,
   type Refusal,
@@ -29,9 +29,9 @@ import { editFolders } from './folder-edits.ts'
 import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
-import { verifyCardMove } from '../artifacts/board-binding.ts'
+import { verifyBoardUpdate } from '../artifacts/board-binding.ts'
 interface Input {
-  readonly boardAt?: BoardMove | undefined
+  readonly boardAt?: BoardUpdate | undefined
   readonly id: string
   readonly draft?: string | undefined
   readonly baseRevision: number
@@ -176,7 +176,7 @@ export const edit = (): Carried =>
       if (input.exactRevision && input.baseRevision !== held.revision)
         return refuse('changed_since', 'Read the current file before applying this edit')
       if (input.boardAt !== undefined) {
-        const issue = verifyCardMove(work, opened, input.boardAt, input.edits)
+        const issue = verifyBoardUpdate(work, opened, input.boardAt, input.edits)
         if (issue !== undefined) return issue
       }
       if (renames && opened.draft !== undefined)

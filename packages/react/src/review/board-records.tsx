@@ -4,11 +4,14 @@ import type { BoardAt, FrameReply, TableFieldReply } from '@office/core'
 import type { Calls } from '../connection/calls.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Wrong } from '../controls/loads.tsx'
+import { LocalCalendar, LinkedCalendar, type ChangeCalendar } from './board-schedules.tsx'
 import { BoardCards } from './board-cards.tsx'
 
 type Binding = NonNullable<FrameReply['binding']>
 interface Props extends BoardAt {
   readonly calls: Calls
+  readonly calendar: FrameReply['calendar']
+  readonly schedule: ChangeCalendar | undefined
   readonly binding: Binding | undefined
   readonly bind: ((value: Binding | null) => void) | undefined
 }
@@ -17,24 +20,102 @@ interface Table {
   readonly label: string
   readonly fields: readonly TableFieldReply[]
 }
-export function BoardRecords({ calls, binding, bind, id, frame, revision }: Props): ReactNode {
-  const [open, toggle] = useState(false)
-  if (binding) return <BoardCards boardAt={{ id, frame, revision }} calls={calls} binding={binding} bind={bind} />
-  if (!bind) return null
-  if (!open)
+export function BoardRecords({ calls, binding, bind, id, frame, revision, calendar, schedule }: Props): ReactNode {
+  const [open, toggle] = useState<'cards' | 'local' | 'records'>()
+  const close = () => toggle(undefined)
+  const boardAt = { id, frame, revision }
+  if (open === 'cards' && bind)
     return (
-      <div className="ao-board-fields">
-        <Press says="Link records" onPress={() => toggle(true)} />
-      </div>
+      <Attach
+        calls={calls}
+        close={close}
+        render={(current, source) => (
+          <Columns
+            key={current.id}
+            table={current}
+            attach={(values) => bind({ source, table: current.id, ...values })}
+          />
+        )}
+      />
     )
-  return <Attach calls={calls} bind={bind} close={() => toggle(false)} />
+  if (open === 'records' && schedule)
+    return (
+      <Attach
+        calls={calls}
+        close={close}
+        render={(current, source) => (
+          <Dates
+            key={current.id}
+            fields={current.fields}
+            attach={(start, end) => schedule({ kind: 'records', source, table: current.id, start, end })}
+          />
+        )}
+      />
+    )
+  return (
+    <>
+      {open === undefined && ((bind && !binding) || (schedule && !calendar)) ? (
+        <div className="ao-board-fields">
+          {bind && !binding ? <Press says="Link records" onPress={() => toggle('cards')} /> : null}
+          {schedule && !calendar ? (
+            <>
+              <Press says="New schedule" onPress={() => toggle('local')} />
+              <Press says="Link schedule" onPress={() => toggle('records')} />
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      {binding ? <BoardCards boardAt={boardAt} calls={calls} binding={binding} bind={bind} /> : null}
+      {calendar?.kind === 'records' ? (
+        <LinkedCalendar boardAt={boardAt} calls={calls} calendar={calendar} change={schedule} />
+      ) : calendar || open === 'local' ? (
+        <LocalCalendar calendar={calendar} change={schedule} cancel={close} />
+      ) : null}
+    </>
+  )
+}
+function Dates({
+  fields,
+  attach,
+}: {
+  readonly fields: Table['fields']
+  readonly attach: (start: string, end: string) => void
+}): ReactNode {
+  const [start, first] = useState(''),
+    [end, last] = useState('')
+  const select = (label: string, value: string, choose: (id: string) => void) => (
+    <label>
+      {label}
+      <select aria-label={label} className="ao-input" value={value} onChange={(e) => choose(e.currentTarget.value)}>
+        <option value="">Choose a date</option>
+        {fields
+          .filter((f) => f.kind === 'date')
+          .map((f) => (
+            <option value={f.id} key={f.id}>
+              {f.label}
+            </option>
+          ))}
+      </select>
+    </label>
+  )
+  return (
+    <div className="ao-board-fields">
+      {select('Start field', start, first)}
+      {select('Finish field', end, last)}
+      <Press
+        says="Attach schedule"
+        off={start === '' || end === '' || start === end}
+        onPress={() => attach(start, end)}
+      />
+    </div>
+  )
 }
 interface Setup {
   readonly calls: Calls
-  readonly bind: (value: Binding) => void
+  readonly render: (table: Table, source: string) => ReactNode
   readonly close: () => void
 }
-function Attach({ calls, bind, close }: Setup): ReactNode {
+function Attach({ calls, render, close }: Setup): ReactNode {
   const [file, select] = useState('')
   const [tables, load] = useState<Table[]>()
   const [table, choose] = useState('')
@@ -91,13 +172,7 @@ function Attach({ calls, bind, close }: Setup): ReactNode {
       </div>
       {tables?.length === 0 ? <p role="alert">Choose a Records file with a table.</p> : null}
       {work.failure ? <Wrong failure={work.failure} /> : null}
-      {current ? (
-        <Columns
-          key={current.id}
-          table={current}
-          attach={(values) => bind({ source: file.trim(), table: current.id, ...values })}
-        />
-      ) : null}
+      {current ? render(current, file.trim()) : null}
     </section>
   )
 }
