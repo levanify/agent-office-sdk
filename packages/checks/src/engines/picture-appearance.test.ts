@@ -48,7 +48,7 @@ function initial() {
         name: 'Square',
         kind: 'rect',
         slide: 'Slide 1',
-        position: { x: 300, y: 50, width: 30, height: 30 },
+        position: { x: 300, y: 50, width: 30, height: 30, rotation: 0, flipH: false, flipV: false },
       },
     ]),
   )
