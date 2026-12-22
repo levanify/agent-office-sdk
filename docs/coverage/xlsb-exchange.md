@@ -46,3 +46,15 @@ and saving remain required for qualification.
 | protected_passtika.xlsb | `316aafa78433238ea38ecd39be718f3b64a81f54f95fa942a1038104ead99c5e` |
 | sample.xlsb | `8cf995ace93f9d0e3bf34b6bdb1355ff46db2d418f6f3fb7943fdc4ca1db4d1b` |
 | testVarious.xlsb | `8c600e97d719b0266dcfb49c1872feb8d10c6ed12bc768ff16ace7dae555ebfc` |
+
+## SH-78 · alternate tab declaration
+
+The first comparison read 9 packages and matched all 467 typed
+cells including 280 live formula results before and after calculation.
+Three formulas used caches only. The encrypted file was refused.
+Simple.xlsb used a different tab layout and failed before a cell
+could be read. All three of its records have an extra zero field
+between visibility and the nonzero tab ID. The string lengths and
+relationship IDs align at offset 12. Require the complete record
+shape and exact relationship binding for either layout. Refuse an
+absent tab ID, trailing bytes and duplicate numeric tab IDs.
