@@ -53,8 +53,9 @@ export class WorkbookDrawings {
           (d.part === undefined || this.#charts.get(d.id) === undefined)
         )
       })
-    if (same) return old
-    if (drawings.length === 0) {
+    const newChartTab = now.sheet.parts.chartTab === true && !known
+    if (same && !newChartTab) return old
+    if (drawings.length === 0 && !newChartTab) {
       out.keepRelations(part, (r) => !r.type.endsWith('/drawing'))
       return undefined
     }

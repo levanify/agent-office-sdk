@@ -75,16 +75,15 @@ function AllHidden({ view }: Open): ReactNode {
 export function GridArea({ view, id }: Open & { readonly id: string }): ReactNode {
   const [pointer] = useState(() => new GridPointer(view)),
     { canvas, scroller, spacer } = view
-  const tab = usePart(view.followers, 'state', () => (view.sheet.parts.chartTab === true ? view.sheet : undefined))
+  const tab = usePart(view.followers, 'state', () =>
+    view.sheet.parts.chartTab === true
+      ? (view.measured().marks.drawings[0]?.drawing.name ?? view.sheet.name)
+      : undefined,
+  )
   if (tab !== undefined)
     return (
       <div data-round="page" className="ao-grid">
-        <canvas
-          ref={canvas}
-          className="ao-grid-picture"
-          role="img"
-          aria-label={tab.parts.drawings[0]?.name ?? tab.name}
-        />
+        <canvas ref={canvas} className="ao-grid-picture" role="img" aria-label={tab} />
         <div ref={scroller} className="ao-grid-scroll" style={{ overflow: 'hidden', cursor: 'default' }}>
           <div ref={spacer} />
         </div>

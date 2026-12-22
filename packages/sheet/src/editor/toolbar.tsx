@@ -243,8 +243,10 @@ export function Toolbar({ view }: Open): ReactNode {
   })
   const analysis = (needs: 'setPivot' | 'setScenario', says: string): readonly MenuItem[] =>
     view.can(needs) ? [{ says, off: !look.canEdit, onPress: () => view.openPanel('tables') }] : []
+  const chart = usePart(view.followers, 'state', () =>
+    view.sheet.parts.chartTab === true ? view.measured().marks.drawings[0]?.drawing.id : undefined,
+  )
   if (look.parts.chartTab === true) {
-    const chart = look.parts.drawings[0]
     return (
       <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Chart tab" onMouseDown={keep}>
         <HistoryControls view={view} />
@@ -255,7 +257,7 @@ export function Toolbar({ view }: Open): ReactNode {
           <Press
             says="Chart settings"
             onPress={() => {
-              view.chooseDrawing(chart.id)
+              view.chooseDrawing(chart)
               view.openPanel('drawing')
             }}
           />
