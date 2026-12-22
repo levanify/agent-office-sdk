@@ -1,10 +1,11 @@
+import { joinedTypes } from '@office/server'
 import { OfficePackage } from '@office/ooxml'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { given, importCopy, inOffice, openFiles, sheetWith } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, joins, listIn, numberIn, type Caller } from './test-office.ts'
+import { agentOf, joins, listIn, numberIn, openOffice, type Caller } from './test-office.ts'
 
 const place = 'Sheet1!B1:B3'
 const state = z.object({
@@ -58,6 +59,17 @@ it('N20 preserves saved, missing and stale results in reopened versions and down
     const revision = numberIn(await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }]))
     const before = await boss.read(id, { place })
     await boss.edit(id, [{ edit: 'confirmResults', range: 'Sheet1!B1', oldIsFine: true }])
+    const reopened = openOffice(files.place, {
+      types: await joinedTypes(new URL('../../../draw/fonts/', import.meta.url)),
+      origin,
+      server: 'reopened',
+    })
+    try {
+      await check(boss.on(reopened), id, revision)
+      await check(boss.on(reopened), id, undefined)
+    } finally {
+      await reopened.close()
+    }
     const agent = await agentOf(boss)
     for (const who of [agent, overHttp(agent, origin).caller, overMcp(agent, origin)]) {
       await check(who, id, revision)
