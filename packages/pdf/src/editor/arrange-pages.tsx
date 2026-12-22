@@ -21,6 +21,7 @@ const index = z.object({
         pdf: z.object({
           page: z.int().positive(),
           arrangement: z.object({
+            bates: z.string().min(1).max(33).optional(),
             pictures: z.array(z.string().max(64)).max(128).readonly().optional(),
             watermarks: z
               .array(

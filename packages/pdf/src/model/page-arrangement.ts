@@ -68,6 +68,7 @@ export type Transition = PageChange | PagePatch
 import type { VisibleStamp } from './watermark.ts'
 import type { Running } from './page-furniture.ts'
 export interface PageEntry {
+  readonly bates?: string | undefined
   readonly watermarks?: readonly VisibleStamp[] | undefined
   readonly running?: Running | undefined
   readonly id: string

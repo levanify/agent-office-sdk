@@ -1,3 +1,4 @@
+import { bates } from '../edits/pages/bates.ts'
 import { watermark } from '../edits/pages/watermark.ts'
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
@@ -42,6 +43,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  bates,
   rotatePages,
   deletePages,
   movePages,
@@ -76,6 +78,7 @@ export const pdfCommands = Object.freeze([
   pageBoxes,
   pageFurniture,
   watermark,
+  bates,
   rotatePages,
   movePages,
   deletePages,
@@ -115,6 +118,7 @@ export const pdfOperations = Object.freeze({
     pageBoxes,
     pageFurniture,
     watermark,
+    bates,
     rotatePages,
     movePages,
     deletePages,

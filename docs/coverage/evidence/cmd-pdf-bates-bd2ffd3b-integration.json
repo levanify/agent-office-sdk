@@ -1,0 +1,14 @@
+{
+  "id": "CMD-PDF-BATES",
+  "kind": "integration",
+  "build": "bd2ffd3b43dccd91205ca22af465f32ca23128e0",
+  "run": "Bun 1.5.0 isolated bates bd2ffd3b43dc",
+  "fixture": "Two cropped PDF pages with rotated image placements",
+  "path": "docs/coverage/evidence/cmd-pdf-bates-bd2ffd3b-observations.json",
+  "digest": "d3249492c7f80dd665c12639b0e3601183ffc66897d98b88c36d3e11b4b7b20b",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local PostgreSQL and opt-in PDF provider",
+  "scope": "Compare command discovery, permissions, tenant isolation, stable cross-document numbering, copy and overlapping ranges, concurrent allocations, revision comparison, stale writes, retry, undo, redo and independent reopen.",
+  "expected": "75 matched",
+  "actual": "75 matched"
+}

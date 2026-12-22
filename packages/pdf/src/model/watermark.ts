@@ -39,7 +39,9 @@ export type VisibleStamp = {
   readonly asset: { readonly text: string } | { readonly image: string }
   readonly opacity: number
 }
+import type { Labels } from './bates.ts'
 export interface Markings {
+  readonly bates?: Labels | undefined
   readonly template: Template | null
   readonly watermarks: Stamps
 }

@@ -1,3 +1,4 @@
+import type { BatesUpdate, Labels } from './bates.ts'
 import type { Stamps, StampUpdate } from './watermark.ts'
 import { Amount, lastingText, record, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
@@ -31,8 +32,9 @@ export interface FurnitureState {
   readonly furniture?: {
     readonly template: Template | null
     readonly watermarks: Stamps
-    readonly check: (update: FurnitureUpdate | StampUpdate) => Refusal | undefined
-    readonly apply: (update: FurnitureUpdate | StampUpdate) => void
+    readonly bates: Labels | undefined
+    readonly check: (update: FurnitureUpdate | StampUpdate | BatesUpdate) => Refusal | undefined
+    readonly apply: (update: FurnitureUpdate | StampUpdate | BatesUpdate) => void
   }
 }
 export function validateTemplate(input: z.output<typeof Furniture>, available: readonly string[]) {
@@ -63,14 +65,18 @@ export type Running = {
   readonly footer: string
 }
 export const letterWidth = 5.4
-export function labels(page: PageSpace & { readonly running?: Running }) {
+export function labels(page: PageSpace & { readonly running?: Running; readonly bates?: string }) {
   const { width, height } = dimensions(page)
+  const output: { readonly text: string; readonly x: number; readonly y: number }[] = []
   const pair = page.running
-  if (pair === undefined) return []
-  return [
-    { text: pair.header, y: 12 },
-    { text: pair.footer, y: height - 6 },
-  ]
-    .filter((item) => item.text !== '')
-    .map((item) => ({ ...item, x: (width - item.text.length * letterWidth) / 2 }))
+  if (pair !== undefined) {
+    for (const { text, y } of [
+      { text: pair.header, y: 12 },
+      { text: pair.footer, y: height - 6 },
+    ])
+      if (text !== '') output.push({ text, y, x: (width - text.length * letterWidth) / 2 })
+  }
+  if (page.bates !== undefined)
+    output.push({ text: page.bates, x: width - page.bates.length * letterWidth - 6, y: height - 18 })
+  return output
 }

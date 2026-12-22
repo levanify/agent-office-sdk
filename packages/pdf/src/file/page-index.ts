@@ -18,7 +18,7 @@ export function pageIndex(
   const root = file.resolve(file.root)
   if (isRefusal(root)) return root
   const fields = root.fields.has('/AcroForm') ? ('unsupported' as const) : ('none' as const)
-  const indexed = pages.map(({ id, angle, unit, watermarks, running, media, left, bottom, right, top }, i) => {
+  const indexed = pages.map(({ id, angle, unit, bates, watermarks, running, media, left, bottom, right, top }, i) => {
     const bookmarks: number[] = [],
       links: string[] = [],
       destinations: string[] = []
@@ -27,6 +27,7 @@ export function pageIndex(
       page: i + 1,
       angle,
       ...(include?.media === true ? { media: coordinates(media) } : {}),
+      ...(bates === undefined ? {} : { bates }),
       ...(watermarks === undefined ? {} : { watermarks }),
       ...(running === undefined ? {} : { running }),
       crop: [left, bottom, right, top],

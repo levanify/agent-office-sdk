@@ -1,3 +1,4 @@
+import { Labels, numberedPages } from '../model/bates.ts'
 import { markedPages, Stamps, type Markings } from '../model/watermark.ts'
 import { matrix, markImages, withMarks } from './watermark-content.ts'
 import { z } from 'zod'
@@ -20,13 +21,15 @@ import {
   type Value,
 } from './objects.ts'
 
-const savedMarks = z.strictObject({ template: Template.nullable(), watermarks: Stamps })
+const savedMarks = z.strictObject({ template: Template.nullable(), watermarks: Stamps, bates: Labels.optional() })
 const stored = z.union([Template, savedMarks])
 export function runningPages(
   original: readonly Sheet[],
-  { template, watermarks }: Markings,
+  { template, watermarks, bates }: Markings,
 ): readonly Sheet[] | Refusal {
-  const pages = markedPages(original, watermarks)
+  const numbered = numberedPages(original, bates)
+  if (isRefusal(numbered)) return numbered
+  const pages = markedPages(numbered, watermarks)
   if (isRefusal(pages)) return pages
   if (template === null) return pages
   const issue = validateTemplate(
@@ -105,7 +108,10 @@ function resources(file: ObjectFile, page: Sheet) {
 }
 function overlay(page: Sheet) {
   let lines = '\nQ\nq\n'
-  if (page.running !== undefined && dimensions(page).height < 30)
+  if (
+    (page.running !== undefined && dimensions(page).height < 30) ||
+    (page.bates !== undefined && dimensions(page).height < 42)
+  )
     return refuse('invalid', 'Choose a taller page for the running text')
   for (const { text, x, y } of labels(page)) {
     if (x < 3) return refuse('invalid', 'Shorten the running text to fit the page')
@@ -124,14 +130,14 @@ function encodedSettings(settings: string): Value {
 }
 function decodedSettings(value: Value | undefined) {
   if (typeof value === 'string') return decode(value)
-  if (typeof value !== 'object' || value.kind !== 'array' || value.items.length > 250) return undefined
+  if (typeof value !== 'object' || value.kind !== 'array' || value.items.length > 768) return undefined
   const chunks = value.items.map((item) => decode(item))
   return chunks.includes(undefined) ? undefined : chunks.join('')
 }
 function draw(file: ObjectFile, markings: Markings) {
   const { template, watermarks } = markings
   if (new Set(watermarks.map((stamp) => stamp.layer)).size !== watermarks.length) return invalid()
-  const saved = watermarks.length === 0 ? template : markings
+  const saved = watermarks.length === 0 && markings.bates === undefined ? template : markings
   const root = file.resolve(file.root)
   if (
     isRefusal(root) ||
@@ -154,7 +160,7 @@ function draw(file: ObjectFile, markings: Markings) {
   if (isRefusal(size)) return size
   let remaining = 16 * 1024 * 1024 - size
   for (const page of pages) {
-    if (page.running === undefined && page.watermarks === undefined) continue
+    if (page.running === undefined && page.watermarks === undefined && page.bates === undefined) continue
     const source = file.resolve(page.id)
     if (isRefusal(source) || source.stream !== undefined || source.fields.has('/AOOriginal')) return unsupported()
     const res = resources(file, page)
@@ -187,7 +193,11 @@ function draw(file: ObjectFile, markings: Markings) {
   return bodies.save()
 }
 export function withRunning(bytes: Uint8Array | Refusal, markings: Markings) {
-  if ((markings.template === null && markings.watermarks.length === 0) || isRefusal(bytes)) return bytes
+  if (
+    (markings.template === null && markings.watermarks.length === 0 && markings.bates === undefined) ||
+    isRefusal(bytes)
+  )
+    return bytes
   const file = openObjects(bytes)
   return isRefusal(file) ? file : draw(file, markings)
 }

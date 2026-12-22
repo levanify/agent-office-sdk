@@ -45,6 +45,7 @@ export interface PrintedEntry extends SearchEntry {
   readonly print: string
 }
 export interface Begun {
+  readonly pdfBates?: readonly string[]
   readonly snapshot: Uint8Array
   readonly notes: readonly string[]
   readonly entries: readonly PrintedEntry[]

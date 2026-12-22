@@ -165,7 +165,7 @@ export function renderPage(
   const placement = story === undefined ? matrix : storyPlacement(sheet, matrix)
   const notExact = preview?.notes ?? []
   const layers: Instruction[] = [{ kind: 'group', matrix: placement, inside }]
-  if (sheet.running !== undefined) {
+  if (sheet.running !== undefined || sheet.bates !== undefined) {
     if (face === undefined || face.key.bold || face.key.italic)
       return refuse('unsupported', 'Supply a regular PDF font for running text')
     const rows: Instruction[] = []

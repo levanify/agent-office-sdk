@@ -317,6 +317,7 @@ export class Workbench {
       signed = from.kind === 'office' && isSigned(from.bytes)
     if (!signed) file.settle({ now, fresh: 'day' })
     return {
+      ...(file.pdfBates === undefined ? {} : { pdfBates: file.pdfBates() }),
       snapshot: file.save(),
       notes: content.notes,
       entries: printed(file.searchEntries()),

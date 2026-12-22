@@ -64,6 +64,12 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
       was.media?.some((v, i) => v !== item.media?.[i])
     )
       changed.push({ place, category: 'pageBoxes', detail: item.id + ' changed media, crop or unit' })
+    if (was.bates !== item.bates)
+      changed.push({
+        place,
+        category: 'bates',
+        detail: item.id + (item.bates === undefined ? ' removed Bates label' : ' assigned ' + item.bates),
+      })
     if (JSON.stringify(was.watermarks) !== JSON.stringify(item.watermarks))
       changed.push({ place, category: 'watermark', detail: item.id + ' changed watermark layers' })
     if (JSON.stringify(was.running) !== JSON.stringify(item.running))
@@ -76,21 +82,23 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
 export function arrangementSummary(recorded: Recorded, count: number) {
   return recorded.edits.flatMap(({ edit }) => {
     const verb =
-      edit === 'watermark'
-        ? 'Updated marks on'
-        : edit === 'pageFurniture'
-          ? 'Updated running text on'
-          : edit === 'pageBoxes'
-            ? 'Resized'
-            : edit === 'movePages'
-              ? 'Reordered'
-              : edit === 'rotatePages'
-                ? 'Rotated'
-                : edit === 'deletePages'
-                  ? 'Removed'
-                  : edit === 'restorePages'
-                    ? 'Restored'
-                    : undefined
+      edit === 'bates'
+        ? 'Changed Bates labels on'
+        : edit === 'watermark'
+          ? 'Updated marks on'
+          : edit === 'pageFurniture'
+            ? 'Updated running text on'
+            : edit === 'pageBoxes'
+              ? 'Resized'
+              : edit === 'movePages'
+                ? 'Reordered'
+                : edit === 'rotatePages'
+                  ? 'Rotated'
+                  : edit === 'deletePages'
+                    ? 'Removed'
+                    : edit === 'restorePages'
+                      ? 'Restored'
+                      : undefined
     return verb === undefined
       ? []
       : [
