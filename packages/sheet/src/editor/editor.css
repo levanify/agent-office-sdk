@@ -50,6 +50,7 @@
 .ao-tabs { display: flex; align-items: center; min-width: 120px; flex: 0 1 auto; padding-inline-start: 6px; }
 .ao-tab-list { display: flex; align-self: stretch; margin-inline-start: 4px; overflow-x: auto; scrollbar-width: none; }
 .ao-tab { flex: none; height: 100%; padding: 0 14px; border: 0; border-inline-end: 1px solid var(--line); background: transparent; color: var(--ink-2); white-space: nowrap; }
+.ao-tab[draggable="true"] { -webkit-user-drag: element; }
 .ao-tab:hover { background: var(--hover); }
 .ao-tab[aria-selected="true"] { background: var(--paper); color: var(--accent); font-weight: 600; margin-top: -1px; height: calc(100% + 1px); }
 .ao-tab-name { align-self: center; height: 24px; margin: 0 6px; padding: 0 8px; border: 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--accent); outline: none !important; field-sizing: content; }
