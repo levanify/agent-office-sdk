@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CMD-DECK-SET-SHAPE-STYLE",
+    "prior": "Changes the fill, the line, the shadow and how text fits in shapes. A description tells people who cannot see it what it shows",
+    "current": "Changes the fill, the line, the shadow, picture glow, reflection and colour filter, and how text fits in shapes. A description tells people who cannot see it what it shows"
+  }
+]

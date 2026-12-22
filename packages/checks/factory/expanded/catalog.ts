@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'picture-filters-wording-revisions.json': 'aaa4dbd000a6b8ab010aef89724c87a5e030282d36f5732decd90543ae4e8666',
+    'picture-filters-edit-revisions.json': 'cdfdfa1bd29583c1d6d1c7ae9cb013f7b5d3cb06437bd668c8cbbaeed48be345',
+    'picture-filters-action-revisions.json': '5209d7236f6411bac69b7d98ac70f61bbd5faf24026b0c50466bc0fc520d6768',
     'range-inspection-action-revisions.json': '3491e9dc89fe949a3c43ef98ce3b1c04e0cd5b415dc77252bc0e505f37a01738',
     'governed-grid-edit-revisions.json': '950194a177d5ff59b512258d4a898db906b1c1feb37ef69ebb49c55dab0ea0ad',
     'governed-grid-action-revisions.json': '321d98512766c97b8601069be3d8fb248951029e10030729ebf15a16093d662b',
@@ -163,6 +166,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'range-inspection-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -171,10 +175,12 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'scalar-refresh-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'navigation-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-wording-revisions.json'))),
     ],
   )
   const errors = drift(
