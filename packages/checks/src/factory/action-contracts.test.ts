@@ -62,13 +62,18 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     'board.brainstorm',
   ])
     expect(privateBoards[0]?.purpose).toContain(purpose)
-  const selection = z.array(z.object({ id: z.string(), field: z.string() }).passthrough())
-  const sessionChanges = async (name: string) =>
-    selection.parse(JSON.parse(await original(ourRepository, name))).filter((row) => row.id === 'ACTION-SESSION')
-  const rooms = await sessionChanges('rooms-action-revisions.json')
+  const rooms = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'rooms-action-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
   expect(rooms.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
-  const roomWording = await sessionChanges('rooms-wording-revisions.json')
-  expect(roomWording.map((row) => row.field)).toEqual(['purpose'])
+  const roomWording = z
+    .array(z.strictObject({ id: z.string(), prior: z.string(), current: z.string() }))
+    .parse(JSON.parse(await original(ourRepository, 'rooms-wording-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(roomWording).toHaveLength(1)
   const breakout = evolve(privateBoards, rooms, [], roomWording)
   for (const purpose of [
     'document.collapse',
