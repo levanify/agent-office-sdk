@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'pdf-workflows-wording-revisions.json': 'e5953fcdc8ec516ed7c37dd564165fc488e95b1ca8b90e54ec1d8c43d1213614',
+    'pdf-workflows-edit-revisions.json': 'c67c61388f25a579d7db13f6dbc0935c8f08a1a921eb116a7e52f762f5c00c42',
+    'pdf-workflows-action-revisions.json': '32197f8df2cc1d405b977ee1c445c978172903c1d9fa59448391922924112f91',
     'linked-views-edit-revisions.json': '7bf5c70bedab13bd07eb5ebc5ce8bbc820110e02f9b6406f0486e575411cc6b3',
     'linked-views-action-revisions.json': '71f9673b0a8c3c9813ec127596ee5faf67ebc99e89115b1563603905dc47edbf',
     'page-fit-wording-revisions.json': 'ae09f9eb114b2294ff0fb4e7aa7e034b27151c75980d4f9d54429e93d7c43276',
@@ -157,11 +160,16 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
   ['CMD-PDF-DELETE-PAGES', 'e4ab63dbeb17fa007cd2a49b6d23862a946cdfca946c4693c98d75bf02de3d9b'],
   ['CMD-PDF-EDIT-TEXT', '6ff7546d7a96f713d9ba2046d78deea725c5d3e1a45627a63d5cb4455099cd88'],
+  ['CMD-PDF-IMAGE-CROP', 'edd871cf8ad90b6125d371a048967e31d1a7d60bd2c90028c3c785b3a353e7c1'],
+  ['CMD-PDF-IMAGE-ORDER', '387c304da7723adaf76d07d97961a1dbc3820bbea9ce4d10f957df5d49fc63d4'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
+  ['CMD-PDF-INSERT-IMAGE', '9047de7fa49cfde8fb0838a36888203fe463091005897e621409176f7a4f793b'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-PDF-MOVE-PAGES', 'da37e216272f0c251f8fd33a819da2cfb85f57fc929876481c17eb1e239a5661'],
+  ['CMD-PDF-PAGE-BOXES', 'a0d890234f0b1e9b5b93befd11bc7b3bc059a929b355cdcacdab140644f796ca'],
   ['CMD-PDF-REPLACE-TEXT', '0cb319ba9d7d9e2c27fa64eed897e5bb88736f7f3ec96b167596c47f4df27212'],
   ['CMD-PDF-ROTATE-PAGES', '9a52a9dfd67c0d3ed9c522639777b319689c42ddfdb8b6835cb34f041ff881ef'],
+  ['CMD-PDF-SET-IMAGE-BOUNDS', 'd32a7257fc3efe3d5deb9afde8ee22c2bcb47457c7a22c0955895514c3e50e86'],
   ['CMD-PDF-SET-LAYER', '38c5a58571f6e5ebf332d76b517cdd108665dda3f2cd466c300e3ceec3772f94'],
   ['CMD-PDF-SET-PDF-LINK', '301a85c4e534ea739b8cdca87f005141ad5858c9513866532b4a8d61af20facb'],
   ['CMD-PDF-SET-TEXT-BOUNDS', '4a1f38136772e20db9e70091cbff265c4b3c6a3d880d853dbf4d8894377e5e77'],
@@ -171,6 +179,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-RECORDS-SET-DEPENDENCIES', '527af7aa12e0e6c06800b225762ee9cd7cbf1c9ed15981149bdc9e0f174ec130'],
   ['CMD-SPREADSHEET-MOVE-CHART-TO-SHEET', '6acff5c144073194dd5bb4b6119319fe964909a2a12b5c715abfee0f0d0ce5be'],
   ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
+  ['CMD-SPREADSHEET-RECORD-OPERATIONS', 'a4f740f825b27b773a9e97626c6dd38d500e7901476301b4af888c062cc3e704'],
   ['CMD-SPREADSHEET-SET-CELL-WATCH', 'da703d9125a0238c3d46cb76f801aa9a02f6042dd14acaf7f8b4e4d66c314a3f'],
 ])
 
@@ -274,6 +283,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'morph-pair-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -296,6 +306,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'morph-pair-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -310,6 +321,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'text-stories-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'word-diagrams-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-wording-revisions.json'))),
     ],
   )
   const errors = drift(
