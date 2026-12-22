@@ -1,3 +1,4 @@
+import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
 import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
@@ -26,6 +27,7 @@ export interface TextEntry {
   readonly id: string
   readonly kind: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly shapePath?: ShapePath
   readonly diagram?: import('../model/diagram-tree.ts').DiagramTree
   readonly shapePaint?: ShapePaint
   readonly shapePlacement?: ReturnType<typeof shapePlacement>
@@ -69,11 +71,13 @@ function shapeEntry(
     inspect && (shape.kind === 'shape' || shape.kind === 'text' || shape.kind === 'line')
       ? { shapePaint: shapePaint(around, shape) }
       : {}
+  const polygon = inspect ? shapePath(shape) : undefined
   const diagram = inspect && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
   const placed = inspect
     ? {
         ...entry,
         ...painted,
+        ...(polygon ? { shapePath: polygon } : {}),
         ...(diagram ? { diagram } : {}),
         shapePlacement: shapePlacement(slide, around.slide, shape, frame),
       }

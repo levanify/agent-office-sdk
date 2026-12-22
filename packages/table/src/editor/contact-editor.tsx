@@ -139,7 +139,7 @@ function Records({
             revision={view.revision}
             write={
               can('setField')
-                ? (edits, revision) => host.edit(edits, 'Move card', revision)?.refusal.message
+                ? (edits, revision, title) => host.edit(edits, title, revision)?.refusal.message
                 : undefined
             }
             editable={can('setField') || can('deleteRecord')}

@@ -1,3 +1,4 @@
+import type { ShapePathEdit } from '../model/path-input.ts'
 import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
@@ -281,3 +282,5 @@ type DiagramRequest = z.input<typeof DiagramEdit>
 type Fields<T> = T extends { readonly diagram: string } ? Omit<T, 'diagram'> : never
 export type DiagramChange = Fields<DiagramRequest>
 export const setDiagram = (request: DiagramRequest): RawEdit => ({ edit: 'setDiagram', ...request })
+
+export const setShapePath = (request: z.input<typeof ShapePathEdit>): RawEdit => ({ edit: 'setShapePath', ...request })

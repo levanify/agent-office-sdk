@@ -1,0 +1,11 @@
+{
+  "id": "DO-35",
+  "kind": "red",
+  "build": "46fc122720fb72e0965673a89aaae6cc12e84b8f",
+  "run": "Bun 1.5.0 isolated JUnit do35-red",
+  "fixture": "A two-column range and a dependent calculation with invalid inputs",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/table-fields.test.ts:85:88",
+  "file": "packages/doc/src/read/table-fields.test.ts",
+  "title": "W03 refuses unsafe expressions, bad targets and cycles atomically while evaluating rectangular ranges [cap:DO-35]"
+}

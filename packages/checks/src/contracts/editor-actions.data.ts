@@ -297,6 +297,7 @@ export const sheetControls = {
 export const deckControls = {
   filmstrip: ['moveSlides'],
   diagram: ['setDiagram'],
+  path: ['setShapePath'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
   charts: chartPanel,

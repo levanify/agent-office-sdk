@@ -1,0 +1,11 @@
+{
+  "id": "DO-58",
+  "kind": "red",
+  "build": "faf94f8b2cc2ac256f6dfd480691306f36d825ac",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Erase an imported Word selection with explicit range markers and keep the rest of its paragraph",
+  "expected": "-   undefined",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   undefined,\n+   \"paragraph 1\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n",
+  "file": "packages/checks/src/documents/imported-discussion.test.ts",
+  "title": "M01 shows a deleted cited range in an imported document through a native save without exporting unrelated anchors [cap:DO-58]"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "DO-58",
+  "kind": "integration",
+  "build": "9de49c5a2c44857996f8a0d87d79288929d25903",
+  "run": "2026-12-22T13:02:03Z",
+  "fixture": "A commenter reviews a figure in a document. Another user splits and rejoins the quoted paragraph. A viewer and a foreign agent try restricted operations.",
+  "scope": "Compare discovery, moved citations, reply and retry, resolution, undo, redo and reopening. Check invalid targets, stale revisions and denied access.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/do-58-9de49c5a-observations.json",
+  "digest": "f26e71a098ba41e8c9ea56890b6fb24cf009aaca7630841ddcff8b4f0374ec10"
+}

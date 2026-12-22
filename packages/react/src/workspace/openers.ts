@@ -67,9 +67,10 @@ function editors<E extends Extension>(wire: Wire) {
       partOf(import('@office/board/editor')),
       fonts(),
     ])
-    function Connected({ host }: ComponentProps<typeof BoardEditor>) {
+    function Connected({ host, fonts }: ComponentProps<typeof BoardEditor>) {
       return createElement(BoardEditor, {
         host,
+        fonts,
         template: (labels) =>
           createElement(BoardTemplate, {
             id: host.view().id,
@@ -86,7 +87,11 @@ function editors<E extends Extension>(wire: Wire) {
           createElement(BoardDownload, { roots, current, revision, id: host.view().id, address: boardPowerPoint }),
       })
     }
-    return openerOf(presentationFrameEngine, Connected, loaded, () => [])
+    return openerOf(presentationFrameEngine, Connected, loaded, () =>
+      [false, true].flatMap((bold) =>
+        [false, true].map((italic) => ({ key: { family: 'Arial', bold, italic }, letters: '0 ' })),
+      ),
+    )
   }
   const records = async (): Promise<OpenerOf<E>> => {
     const [{ scalarEngine }, { ContactEditor, offersScalars }, loaded] = await Promise.all([

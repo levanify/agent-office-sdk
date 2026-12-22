@@ -1,0 +1,465 @@
+{
+  "id": "DO-29",
+  "build": "06b1d4b178a463f2744c4458ed19a21647e70a01",
+  "kind": "integration",
+  "fixture": "A three-row table, inserted column and retained B3 cell",
+  "run": "Bun 1.5.0 isolated DO-29 190be7cbbf4596f9",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover table axes",
+      "expected": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry row move",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after row",
+      "expected": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "refuse stale row",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after insert",
+      "expected": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after column",
+      "expected": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject outside table",
+      "expected": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo column",
+      "expected": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer move",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 T13 moves table axes and checks retained cells through the installed client [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover table axes",
+      "expected": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry row move",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "after row",
+      "expected": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "refuse stale row",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "after insert",
+      "expected": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "after column",
+      "expected": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject outside table",
+      "expected": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo column",
+      "expected": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer move",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover table axes",
+      "expected": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "actual": {
+        "permission": "allowed",
+        "axes": [
+          "row",
+          "column"
+        ]
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry row move",
+      "expected": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "repeat": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after row",
+      "expected": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "refuse stale row",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after insert",
+      "expected": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after column",
+      "expected": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject outside table",
+      "expected": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo column",
+      "expected": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "actual": {
+        "revision": 5,
+        "target": "Blue",
+        "left": "North",
+        "stable": true
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer move",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 5
+      },
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/grid-clients.test.ts",
+      "title": "W03 moves and rereads stable table cells on HTTP and MCP [cap:DO-29]"
+    }
+  ]
+}
