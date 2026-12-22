@@ -47,6 +47,7 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
   expect(Object.fromEntries(additional.map((row) => [row.id, row.operation]))).toEqual({
     'CMD-DECK-SET-DESIGN-LAYOUT': 'deck.edit.setDesignLayout',
     'CMD-DECK-SET-DIAGRAM': 'deck.edit.setDiagram',
+    'CMD-DECK-SET-MODEL-VIEW': 'deck.edit.setModelView',
     'CMD-DECK-SET-SECTION': 'deck.edit.setSection',
     'CMD-DECK-SET-SHAPE-PATH': 'deck.edit.setShapePath',
     'CMD-DECK-SET-SLIDE-SIZE': 'deck.edit.setSlideSize',
@@ -55,8 +56,8 @@ it('M04 discovers every registered edit and action and refuses missing or stale 
     'CMD-PDF-INSERT-PAGE': 'pdf.edit.insertPage',
     'CMD-SPREADSHEET-RANGE-POLICY': 'spreadsheet.edit.rangePolicy',
   })
-  expect(installed).toHaveLength(252)
-  expect(additional).toHaveLength(9)
+  expect(installed).toHaveLength(253)
+  expect(additional).toHaveLength(10)
   expect(edits.filter((one) => /^(spreadsheet|document|deck)\./.test(one.operation))).toHaveLength(189)
   const additions = [
     'board.edit.arrangeFrames',
