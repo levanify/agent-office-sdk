@@ -198,6 +198,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'brainstorm-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -240,6 +241,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-xls-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'brainstorm-wording-revisions.json'))),
     ],
   )
   const errors = drift(

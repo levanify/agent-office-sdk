@@ -1,5 +1,7 @@
 export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
+    'brainstorm-wording-revisions.json': 'cbcd23b04cf70d9c2982c2f593f1c00889f78bdb3035da39359368819381cb4c',
+    'brainstorm-action-revisions.json': '97f35b0108451892a2a8639da2318753bdada30e7b48b9e8fe6bdab92a3b2f0d',
     'page-xls-wording-revisions.json': '1cc4eef934d0c3d744c7a19eeab5ac8568fe697e3242a18c29361e686b608375',
     'page-xls-edit-revisions.json': '02ecc0413d0b199ffc0e1e7ef4b69f291b184e4426c8d9aa9231213a964490e8',
     'page-xls-action-revisions.json': 'b485bd1c178f35c660413793e3b39bf4fcbeb9c5c0bd6886017639d78930e40a',

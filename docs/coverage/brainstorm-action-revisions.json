@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ACTION-DOWNLOAD",
+    "field": "inputs",
+    "prior": "d0560949a027cf31f7cea51f322fb1c30f4c6fa8b9b9eb9607a4d3bc2b576116",
+    "current": "356dcf75c3f1d2f9306a3385861fcbe922dd9bf3a531d18b30110303f5aa3ba3"
+  },
+  {
+    "id": "ACTION-CREATE",
+    "field": "inputs",
+    "prior": "34c6962fd9d6114aa6aae8c991f05fae77234b52c24f78b263eb4bb343d9601b",
+    "current": "b48d48bf6db8416e3a7d94e0988344bab9a426656e3c80117e7f9ea69b452178"
+  },
+  {
+    "id": "ACTION-EDIT",
+    "field": "inputs",
+    "prior": "b1333a629a8e3535d8cf39c8f4d6452d34cdf401bda4de5cd38b8b3a581dac9d",
+    "current": "42e52227dabc30fe8ebf827fd8a2539e60268a6486927e719b031a150c166dd3"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "inputs",
+    "prior": "f8bdb64555da683831babda85bb6e4fb002d251ac70689d31e3972634c6bdb8a",
+    "current": "e7c18ea3ab3cd10c54fa90792d9c2d8052e513bb63fc6c1b681ae3859301e5fb"
+  },
+  {
+    "id": "ACTION-SESSION",
+    "field": "outputs",
+    "prior": "720fbb34dd5347afaafeeb66da0fe05985fdbee96ff047c0f2cc630f0bc3a8d2",
+    "current": "b359f6f4ee48c527261747012ae45aff4bb23e2d68be8b6710be74bac4d896e7"
+  }
+]
