@@ -112,8 +112,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     const read = { id, what: 'object', place: table } as const
     const rows = async (file = id) => good(await owner().act('fetch', { ...read, id: file })).objects
     const original = await rows()
-    const row = idIn(original?.[0] ?? {})
-    const cells = async (file = id) => (await rows(file))?.[0]?.record?.cells
+    const matches = matrix.map(([amount, due]) =>
+      original?.find((item) => item.record?.cells[0]?.display === amount && item.record?.cells[1]?.display === due),
+    )
+    expect(original).toHaveLength(matrix.length)
+    const row = idIn(matches[0] ?? {})
+    const cells = async (file = id) => (await rows(file))?.find((item) => item.id === row)?.record?.cells
     record(
       'exact values',
       ['9007199254740993.009', '2028-02-29', '-0.0001', 'o_1', 'o_2,o_1', 4, false],
@@ -122,7 +126,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     record(
       'tri state',
       [false, null, true, null],
-      original?.map((r) => r.record?.cells[6]?.value),
+      matches.map((r) => r?.record?.cells[6]?.value),
     )
     const sorted = { ...read, recordOrder: [...order], limit: 2 }
     const first = good(await owner().act('fetch', sorted))
@@ -204,10 +208,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     record(
       'SDK export read',
       true,
-      good(session.page(table)).rows[0]?.cells.every((c, i) => {
-        const expected = revised?.[i]
-        return expected !== undefined && c.display === expected.display && c.value === expected.value
-      }),
+      good(session.page(table))
+        .rows.find((item) => item.id === row)
+        ?.cells.every((c, i) => {
+          const expected = revised?.[i]
+          return expected !== undefined && c.display === expected.display && c.value === expected.value
+        }),
     )
     await office.close()
     office = start()
