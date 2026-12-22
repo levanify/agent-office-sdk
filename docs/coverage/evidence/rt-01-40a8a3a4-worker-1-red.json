@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "40a8a3a4bdc68b490231107f5c744da12f178362",
+  "run": "bun run test --workers=1 packages/server/src/deploy/contact-worker.test.ts",
+  "fixture": "packages/server/src/deploy/contact-worker.test.ts",
+  "expected": "  {\n-   \"status\": \"fulfilled\",\n-   \"value\": {\n-     \"refused\": \"unsupported\",\n-   },\n+   \"reason\": [Error: The work \"begin\" failed in a worker. The report before this says why],\n+   \"status\": \"rejected\",\n  }",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"status\": \"fulfilled\",\n-   \"value\": {\n-     \"refused\": \"unsupported\",\n-   },\n+   \"reason\": [Error: The work \"begin\" failed in a worker. The report before this says why],\n+   \"status\": \"rejected\",\n  }\n\n- Expected  - 4\n+ Received  + 2",
+  "file": "packages/server/src/deploy/contact-worker.test.ts",
+  "title": "V11 isolates contact tasks from a Board-only pool even when payloads request contacts [cap:RT-01]"
+}

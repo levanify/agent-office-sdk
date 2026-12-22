@@ -9,6 +9,7 @@ import { saying } from '../artifacts/open-file.ts'
 import { nameOfEdit, type Announced } from '../contract/announced.ts'
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
+import { contactTables } from './contact-tables.ts'
 import { boardFrames } from './board-frames.ts'
 import { joinedTypes } from './joined-types.ts'
 import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
@@ -28,6 +29,7 @@ export interface StartOptions extends Pick<
   readonly record?: string
   readonly announced?: Announced
   readonly boardFrames?: boolean
+  readonly contactTables?: boolean
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -52,7 +54,10 @@ const toTheLog = (error: unknown): void => {
 export const fileWorkers = (
   fontFolder: URL,
   report: (error: unknown) => void,
-  limits: Pick<PoolOptions, 'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'boardFrames'> = {},
+  limits: Pick<
+    PoolOptions,
+    'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'boardFrames' | 'contactTables'
+  > = {},
 ): WorkerPool =>
   new WorkerPool({
     ...limits,
@@ -125,6 +130,7 @@ export async function startServer({
   record,
   announced,
   boardFrames: frames = false,
+  contactTables: contacts = false,
   licence: given,
   report = toTheLog,
   tell = toTheLog,
@@ -150,14 +156,14 @@ export async function startServer({
     )
   const promises = await promisesAt(place, announced ?? (await ownList())),
     officeTypes = await joinedTypes(fontFolder),
-    types = frames === true ? [...officeTypes, boardFrames()] : officeTypes,
+    types = [...officeTypes, ...(frames ? [boardFrames()] : []), ...(contacts ? [contactTables()] : [])],
     office = createServer({
       ...options,
       outside,
       report,
       origin,
       types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, { boardFrames: frames }),
+      workshop: fileWorkers(fontFolder, report, { boardFrames: frames, contactTables: contacts }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

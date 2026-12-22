@@ -13,6 +13,7 @@ export interface PoolOptions {
   readonly report: (error: unknown) => void
   readonly workers?: number
   readonly boardFrames?: boolean
+  readonly contactTables?: boolean
   readonly sockets?: readonly string[]
   readonly seconds?: number
   readonly secondsToStart?: number
@@ -34,7 +35,7 @@ const triesToStart = 10
 
 class Hand {
   readonly #worker: ChildProcess
-  readonly #boardFrames: boolean
+  readonly #providers: { readonly boardFrames?: true; readonly contactTables?: true }
   readonly #exited: Promise<void>
   readonly #limits: Limits
   #end: ((ended: Ended<never>) => void) | undefined
@@ -43,9 +44,12 @@ class Hand {
   #lastPaper = ''
   #waitedToStart = 0
   readonly socket: string | undefined
-  constructor({ entry, gives, boardFrames }: PoolOptions, limits: Limits, socket: string | undefined) {
+  constructor({ entry, gives, boardFrames, contactTables }: PoolOptions, limits: Limits, socket: string | undefined) {
     this.socket = socket
-    this.#boardFrames = boardFrames === true
+    this.#providers = {
+      ...(boardFrames === true ? { boardFrames: true } : {}),
+      ...(contactTables === true ? { contactTables: true } : {}),
+    }
     this.#limits = limits
     this.#worker = fork(
       socket === undefined
@@ -113,7 +117,7 @@ class Hand {
     if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
     this.#end = resolve
     worker.once('message', resolve)
-    worker.send(this.#boardFrames ? { name, takes, boardFrames: true } : { name, takes })
+    worker.send({ name, takes, ...this.#providers })
     const made = await this.#within(seconds, promise)
     this.#end = undefined
     worker.off('message', resolve)

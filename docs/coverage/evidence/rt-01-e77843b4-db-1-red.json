@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "e77843b41cee708a370cd9ea3817139b1a8bacae",
+  "run": "bun run test --workers=1 packages/checks/src/server/contact-tables.test.ts",
+  "fixture": "packages/checks/src/server/contact-tables.test.ts",
+  "expected": "- {\n-   \"operations\": [],\n+ Refused {\n+   \"message\": \"Choose an installed file kind or an accessible file ID\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"operations\": [],\n+ Refused {\n+   \"message\": \"Choose an installed file kind or an accessible file ID\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "file": "packages/checks/src/server/contact-tables.test.ts",
+  "title": "T16 discovers, retries and restores contact records across HTTP, MCP and worker restarts [cap:RT-01]"
+}

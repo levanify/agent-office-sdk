@@ -119,7 +119,7 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
 export const create = (): Carried =>
   carry(actions.create, {
     run: async (work, call, input: Input) => {
-      if (input.type === 'board' && !work.world.types.has(input.type))
+      if ((input.type === 'board' || input.type === 'records') && !work.world.types.has(input.type))
         return refuse('invalid', 'Choose an installed artifact kind')
       const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
         back = type === undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)

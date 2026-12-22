@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "build": "742d9b2c33306c12fb21d9803a76b57a63a3d48f",
+  "kind": "native",
+  "run": "Read-only SDK replay of retained moved-note workbook after adding record inspection",
+  "fixture": "moved-note",
+  "client": "Agent Office SDK on Bun 1.5.0",
+  "provider": "Retained workbook saved by Microsoft Excel 16.118 for Mac",
+  "scope": "Re-import the retained Excel output and compare Sheet1!B3 against the original Excel fixture. No new Excel run.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-742d9b2c.json",
+  "digest": "0e5f9db111e16b1b37d744b81bd8c66b94c14e6fd3443722358956b89f15397a"
+}

@@ -61,8 +61,13 @@ function publishedReply(name: ActionName, installed: Installed): unknown {
         jsonSchema['x-known'] = known
         jsonSchema.description = 'One of ' + known.join(', ') + ', or a word we add later'
       }
-      if (zodSchema === objects.unwrap().element && !installed.has('board') && jsonSchema.properties !== undefined)
-        delete jsonSchema.properties['frame']
+      if (zodSchema === objects.unwrap().element && jsonSchema.properties !== undefined) {
+        if (!installed.has('board')) delete jsonSchema.properties['frame']
+        if (!installed.has('records')) {
+          delete jsonSchema.properties['fields']
+          delete jsonSchema.properties['record']
+        }
+      }
     },
   })
 }
