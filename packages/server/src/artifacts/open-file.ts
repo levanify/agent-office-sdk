@@ -1,3 +1,4 @@
+import type { Navigation, Viewport } from '@office/pdf'
 import type { SlideOutput } from '@office/core'
 import {
   isRefusal,
@@ -88,6 +89,8 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
+  readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
+  readonly clientSnapshot?: (role: Role) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
@@ -166,13 +169,15 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     values: type.valueAt !== undefined,
   })
   const open = (snapshot: Uint8Array): OpenFile => {
-    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
+    const { clientSnapshot, pdfViewport } = type,
+      file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
           ? file.reader
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
+      ...(pdfViewport === undefined ? {} : { pdfViewport: (request: Navigation) => pdfViewport(file.reader, request) }),
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
       accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
       replay: (recorded) => {
@@ -205,6 +210,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
+      ...(clientSnapshot === undefined ? {} : { clientSnapshot: (role: Role) => clientSnapshot(file.reader, role) }),
       snapshotFor: (role, cut, title) => type.snapshotFor(file.reader, role, cut, title),
       shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),

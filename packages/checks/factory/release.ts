@@ -104,7 +104,8 @@ if (positionals[0] === 'customers') {
   )
   say('V1 originals proven ' + standings.filter((s) => s.state === 'proven').length + ' of ' + standings.length)
   say('V1 roadmap ' + active.length + ', distinct dependencies ' + dependencies.length + ', on hold ' + blocked.length)
-  say('Deferred after V1 ' + deferred.length + ' remain subject to the full customer release gate')
+  if (deferred.length > 0)
+    say('Deferred after V1 ' + deferred.length + ' remain subject to the full customer release gate')
 }
 const answer =
   (positionals[0] !== 'customers' || measured) &&

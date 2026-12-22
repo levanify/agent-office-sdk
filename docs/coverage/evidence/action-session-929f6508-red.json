@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-SESSION",
+  "kind": "red",
+  "build": "929f6508e46773de313268e1d24e8eaccd12166a",
+  "run": ".local/pd-03-red.xml",
+  "fixture": "T12 validates private PDF navigation alongside explicit deck consent [cap:ACTION-SESSION] [cap:PD-03]",
+  "expected": "Received: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false\n",
+  "file": "packages/checks/src/server/pdf-navigation.test.ts",
+  "title": "T12 validates private PDF navigation alongside explicit deck consent [cap:ACTION-SESSION] [cap:PD-03]"
+}

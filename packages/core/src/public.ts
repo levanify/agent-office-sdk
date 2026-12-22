@@ -9,6 +9,7 @@ import { merge } from './actions/merge.ts'
 import { open } from './actions/open.ts'
 import { restore } from './actions/restore.ts'
 import { search } from './actions/search.ts'
+export { deckSession, pdfSession } from './actions/session.ts'
 import { session } from './actions/session.ts'
 import { share } from './actions/share.ts'
 import { undo } from './actions/undo.ts'
@@ -78,6 +79,7 @@ export {
   splitFields,
   type SplitFields,
   type CellReply,
+  type PdfReply,
   type FrameReply,
   type TableFieldReply,
   type RecordReply,

@@ -21,8 +21,11 @@ import { SetBookmarks, type Bookmark } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
-import { renderPage, type PageRequest, type Rendition } from './layout/render-page.ts'
-import { previews, type Thumbnail } from './layout/thumbnails.ts'
+import type { PageRequest, Thumbnail } from './model/page-request.ts'
+export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
+export { pdfEngine, pageManifest, type PdfDocument } from './model/pdf-document.ts'
+import { renderPage, type Rendition } from './layout/render-page.ts'
+import { previews } from './layout/thumbnails.ts'
 import { search, type Match, type Search } from './read/search.ts'
 
 export type {

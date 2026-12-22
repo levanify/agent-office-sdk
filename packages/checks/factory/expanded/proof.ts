@@ -31,6 +31,10 @@ export function compareFiles(before: ReadonlyMap<string, string>, after: Readonl
 export const product = /^(?:packages\/(?!checks\/)|app\/|plugin\/|packaging\/)/
 export const reviewSource = (path: string): boolean =>
   [
+    'packages/checks/factory/expanded/v1.ts',
+    'packages/checks/factory/release.ts',
+    'packages/checks/factory/reports/catalogue-browser.ts',
+    'packages/checks/factory/reports/feature-catalogue.ts',
     'packages/checks/factory/release/original-review.ts',
     'packages/checks/factory/release/target-examples.data.ts',
     'packages/checks/factory/release/model-counts.ts',
@@ -41,6 +45,8 @@ export const reviewSource = (path: string): boolean =>
   ].includes(path)
 export const reviewTest = (path: string): boolean =>
   [
+    'packages/checks/src/factory/active-roadmap.test.ts',
+    'packages/checks/src/factory/roadmap-binding.test.ts',
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
     'packages/checks/src/factory/onboarding-review.test.ts',

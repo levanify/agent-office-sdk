@@ -10,7 +10,13 @@ const baseline = z.strictObject({
   deferred: z.array(id).length(196).readonly(),
 })
 export async function v1At(repository: string) {
-  return baseline.parse(JSON.parse(await original(repository, 'v1-baseline.json')))
+  const prior = baseline.parse(JSON.parse(await original(repository, 'v1-baseline.json')))
+  const active: Record<string, readonly string[]> = { ...prior.active }
+  for (const key of prior.deferred) {
+    if (Object.hasOwn(active, key)) throw new Error('Duplicate roadmap ID ' + key)
+    active[key] = []
+  }
+  return { ...prior, active, deferred: [] }
 }
 interface Row {
   readonly id: string
@@ -52,7 +58,10 @@ export function v1Report(scope: Scope, originals: readonly string[], rows: reado
         errors.push(row.id + ' deferred after V1. Keep existing shared evidence but do not start this feature')
       continue
     }
-    if (row.implementation === 'unassessed') errors.push(row.id + ' lost its V1 implementation claim')
+    if (row.release === 'ready' && row.implementation !== 'implemented')
+      errors.push(row.id + ' release requires implementation')
+    if (links.length > 0 && row.implementation === 'unassessed')
+      errors.push(row.id + ' lost its V1 implementation claim')
     const current = new Set(row.tests.flatMap((test) => numbersOf(test.title)))
     for (const link of links) if (!current.has(link)) errors.push(row.id + ' lost original test link ' + link)
   }

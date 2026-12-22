@@ -109,7 +109,7 @@ export async function catalogue(
     const gaps = new Set(row.missing)
     if (row.childrenOnHold.length > 0) gaps.add(row.childrenOnHold.length + ' open dependencies')
     if (registry.errors.length > 0) gaps.add('Invalid registry')
-    const scopeName = Object.hasOwn(scope.active, key) ? 'V1' : scope.deferred.includes(key) ? 'Deferred' : 'Supporting'
+    const scopeName = Object.hasOwn(scope.active, key) ? 'V1' : 'Supporting'
     items.push({
       id: key,
       published: published[key] ?? 'Unreleased',

@@ -39,6 +39,7 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
   const { from } = input,
     start = (which: string, its: () => Promise<Beginning | Refusal>) => startOf(work, workspace, type.name, which, its)
   if (from === undefined) {
+    if (type.name === 'pdf') return refuse('invalid', 'Upload a PDF or copy an existing PDF')
     const made = await start('empty', () => Promise.resolve({ kind: 'empty', title: input.title }))
     return isRefusal(made) ? made : { ...made, also: [], origin: null, original: undefined }
   }
@@ -49,6 +50,10 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
     if (role === undefined || row.gone) return notThere()
     if (source.type.name !== input.type)
       return refuse('invalid', `This is a ${source.type.name}, so the copy has to be one as well`)
+    if (input.type === 'pdf') {
+      const no = needs(role, 'editor')
+      if (no !== undefined) return no
+    }
     const made = await start(`copy for ${role}`, async () => ({
         kind: 'copy',
         of: await paperOf(work, source),
@@ -119,7 +124,10 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
 export const create = (): Carried =>
   carry(actions.create, {
     run: async (work, call, input: Input) => {
-      if ((input.type === 'board' || input.type === 'records') && !work.world.types.has(input.type))
+      if (
+        (input.type === 'board' || input.type === 'records' || input.type === 'pdf') &&
+        !work.world.types.has(input.type)
+      )
         return refuse('invalid', 'Choose an installed artifact kind')
       const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
         back = type === undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)

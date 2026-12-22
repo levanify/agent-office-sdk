@@ -65,7 +65,7 @@ function mount() {
     if (!dialog.open) dialog.showModal()
     dialog.scrollTop = 0
   }
-  const tabs = ['Roadmap', 'V1', 'Deferred', 'Original', 'Supporting', 'Everything']
+  const tabs = ['Roadmap', 'Original', 'Supporting', 'Everything']
   const sizes = 24
   const colors = [
     '#dcebf3',
@@ -87,8 +87,7 @@ function mount() {
       tab = 'Roadmap',
       page = 0
     const category = (item: Feature) =>
-      tab === 'Everything' ||
-      (tab === 'Roadmap' ? item.scope === 'V1' || item.scope === 'Deferred' : item.scope === tab)
+      tab === 'Everything' || (tab === 'Roadmap' ? item.scope === 'V1' : item.scope === tab)
     function show(reset = true) {
       if (reset) page = 0
       const domain = rows.filter(category)
@@ -135,16 +134,12 @@ function mount() {
       )
       get('explain').textContent =
         tab === 'Roadmap'
-          ? 'Product features in scope for the first beta and the deferred backlog.'
+          ? 'All product features in scope for the first beta.'
           : tab === 'Original'
             ? 'Original requirements and their linked test results.'
             : tab === 'Supporting'
               ? 'Commands, formulas, chart families and shared engineering requirements.'
-              : tab === 'Deferred'
-                ? 'Deferred until the first beta is complete.'
-                : tab === 'V1'
-                  ? 'The 210 roadmap features already underway at the start of V1.'
-                  : 'All registered requirements, including overlapping scopes.'
+              : 'All registered requirements, including overlapping scopes.'
       const stats = get('stats')
       stats.replaceChildren()
       const count = (label: string, total: number) => {
