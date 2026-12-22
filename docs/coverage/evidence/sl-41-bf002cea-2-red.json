@@ -1,0 +1,11 @@
+{
+  "id": "SL-41",
+  "kind": "red",
+  "build": "bf002ceabed9f79527fb757e50641e023ca37cf6",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl41-browser-red.xml ./packages/checks/src/beside-chat/triggered-paths.test.ts",
+  "fixture": "D11 D12 restarts a moving rectangle from the original position on click and keyboard while a neighbor stays still [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/triggered-paths.test.ts",
+  "title": "D11 D12 restarts a moving rectangle from the original position on click and keyboard while a neighbor stays still [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]"
+}
