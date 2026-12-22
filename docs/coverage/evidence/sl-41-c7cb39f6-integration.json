@@ -1,0 +1,14 @@
+{
+  "id": "SL-41",
+  "kind": "integration",
+  "build": "c7cb39f6cebab45080b0b63fcdec554382d548dc",
+  "run": "Bun 1.5.0 isolated transition-clients 46c60cf9a730b50c",
+  "fixture": "Two slides with a named morph pair, a click trigger and a moving rectangle. A writer, a peer, a viewer and another workspace.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Local Office servers with synthetic presentations on isolated disposable PostgreSQL databases",
+  "scope": "Discover both operations, reject invalid batches and stale writes, compare retry, inspect saved motion before and after restart, check viewer permissions and organization isolation, undo and redo.",
+  "expected": "75 matched",
+  "actual": "75 matched",
+  "path": "docs/coverage/evidence/sl-41-c7cb39f6-observations.json",
+  "digest": "7aa5a7dd2cebf0b000a0a9fc7b3ddcd75b15806b3521502feeb7e30cc780d7c6"
+}

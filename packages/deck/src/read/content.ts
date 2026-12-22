@@ -1,3 +1,4 @@
+import type { PathDetail } from '../model/motion-path.ts'
 import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
@@ -50,6 +51,7 @@ export interface TextEntry {
   readonly morph?: MorphTarget
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
+  readonly motionPath?: PathDetail
   readonly navigation?: Navigation
   readonly hyperlinks?: readonly Hyperlink[]
 }
@@ -192,7 +194,7 @@ export function contentOf(
   const text = [
     {
       ...shapeEntry(deck, slide, shape, original, address, true),
-      ...(original ? {} : buildInfo(deck.tree(slide.path), shape.id, shape.groups, atMs)),
+      ...(original ? {} : buildInfo(deck, slide, shape.id, shape.groups, atMs)),
     },
     ...inside,
   ]

@@ -1,0 +1,19 @@
+# SL-41 Triggered paths
+
+Use deck.setBuilds to replace the paths on one slide. Each path names the object at its address, a trigger object on the same slide, durationMs and a list of points. Coordinates x and y are offsets from the object's original position as fractions of slide width and height. The start is always (0, 0). A point (0.25, 0) ends one quarter of the slide width to the right. Each segment is straight. Traverse the path at constant speed measured on the slide and hold the endpoint. Clicking the trigger again restarts at the original position. Unrelated objects stay still. Never change stored placement during playback.
+
+A path list contains at most 256 paths with one per target. One trigger may start several targets. Allow 1 to 64 points per route and 2 to 60,000 milliseconds. Reject non-finite, out-of-range or stationary routes, missing or hidden objects, and a trigger already used for navigation. Supply paths or builds or both. Omission keeps the corresponding list. An empty list clears that list only. Keep unsupported imported timelines unchanged. Undo, redo, retry, stale revision and role checks apply to the entire command.
+
+Inspect the moving shape to see its trigger, duration and relative points. The existing /at 250 ms address evaluates the displacement in slide points after that trigger while retaining ordinary build inspection. Hidden source information must stay out of viewer copies. A literal object name takes precedence over the time suffix. In the editor choose the moving shape, its trigger, the points and duration, then replay the saved slide. Support keyboard activation and reduced motion. Complete or cancel playback when leaving the slide.
+
+Store native [relative animation paths](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.animatemotion?view=openxml-3.0.1) alongside ordinary builds. Use [interactive sequences](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.timenodevalues?view=openxml-3.0.1), [target conditions](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.condition?view=openxml-3.0.1) and the [click event](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.triggereventvalues?view=openxml-3.0.1). Check both the target and trigger drawing numbers after reopening. Removing either endpoint must remove the path. Independent PowerPoint playback and return remain separate release checks.
+
+## Engine evidence
+
+The three initial path cases at 83d6c5a8b2f341b165405be53f0b0ca0dea23cbb failed because the path edit was refused. The first draft then exposed an incorrect fixture assumption that new drawing numbers are consecutive. The exported trigger and target already matched their generated drawing numbers. The draft did not qualify as a measurement. After setting the product work aside, all three corrected cases at 1bbfe0e720544c1d0553f3f5716308fe7e6e76d1 still failed on the missing command input.
+
+The corrected cases compare the trigger and target with the actual native drawing numbers on export and reopening, after endpoint undo and after invalid edits. They sample the polyline with offsets in slide points, retain ordinary builds and hide inaccessible triggers. The nine focused suites passed with 218 cases and 1,321 assertions. Browser, client, independent PowerPoint and release checks remain separate.
+
+## Independent client comparison
+
+At c7cb39f6 the installed SDK and separate HTTP and MCP case ran on clean disposable servers. The same 25 observations matched across all three surfaces, including stale and invalid requests, retry, the paired origin and motion midpoint after restart, viewer reads and denied writes, workspace isolation, undo and redo. This is one shared comparison for SL-40, SL-41 and their two commands. The two cases passed with 77 assertions. The host was removed after the run.
