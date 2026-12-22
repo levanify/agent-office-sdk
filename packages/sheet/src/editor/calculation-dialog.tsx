@@ -140,7 +140,7 @@ export function CalculationDialog({ view }: Open): ReactNode {
           }}
         />
         <Chosen
-          says="Currency for DOLLAR"
+          says="Currency for DOLLAR and VALUE"
           value={draft.currencyRegion}
           options={regions}
           onChoose={(currencyRegion) => {

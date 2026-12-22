@@ -22,7 +22,7 @@ export const setCalculation = defineEdit<WorkbookReader, Workbook>()({
     currencyRegion: currencyRegion
       .optional()
       .describe(
-        'Currency display for DOLLAR in this workbook. US uses dollars and GB uses pounds. Excel uses its own regional settings when it recalculates',
+        'Currency input for DOLLAR and VALUE and display for DOLLAR. US uses dollars and GB uses pounds. Excel uses its own regional settings when it recalculates',
       ),
     characterSet: characterSet
       .optional()

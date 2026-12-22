@@ -310,3 +310,59 @@ formulas in FormulaEvalTestData_Copy.xlsx. No reference, precision
 rule or native release qualification changed. UK and US currency
 formatting apply to SDK DOLLAR only. Native recalculation can use
 the local Excel region.
+
+## SH-74, SH-75, FN-DOLLAR and FN-VALUE · currency input
+
+In FormulaEvalTestData.xls the current country is 44. At L436 the
+DOLLAR call takes J434:J437 as a value. The intersecting J436 is
+pound-denominated text, identical to the saved result. The argument
+of VALUE at E1484 is a dollar-denominated literal. Its independent
+saved result is #VALUE!. Forced calculation at 1381b4ac8 returns
+#VALUE! at L436 and a number at E1484.
+
+Recognize pound-denominated numbers for DOLLAR and VALUE when the
+workbook uses GB. Reject a foreign currency symbol instead of silently
+changing units. US and unspecified workbooks retain the existing dollar
+interpretation. Keep the existing number grammar for grouping, signs,
+parentheses and surrounding whitespace. Reject doubled or mixed marks.
+Ordinary numbers, noncurrency text, date parsing and unrelated numeric
+functions retain their previous behavior.
+
+Apply the region from the imported current country until explicitly
+overridden by setCalculation. Both functions must invalidate their
+cached results when the region changes. Preserve that change through
+undo, redo, XLS export, XLSX conversion and subsequent edits. Check
+scalar and spilled arguments without changing function discovery or
+the contracts for editing workbook settings.
+
+The How this file calculates dialog and the setCalculation field
+description should identify both affected functions. An editor change
+to GB must be observable from HTTP and MCP. A caller with read access
+can inspect the results and cannot change the setting. A later agent
+edit to US and its undo must restore the correct region-dependent
+answers.
+
+### Regional input comparison
+
+At dfb199409 all three engine cases failed. DOLLAR and VALUE
+accepted US amounts in a GB workbook and rejected GB text. This
+also affected spilled inputs. The browser at e99852115 found no
+label naming both functions. At 584a53c13 all 715 focused file and
+calculation checks and 5 browser checks passed. The browser changed
+the region, observed both results through HTTP and MCP, refused a
+viewer change, then reversed an agent change. Engine, server and
+browser type checks, lint and format passed. The initial proof
+omitted the shared parser from the XLS claim. After linking the
+affected sources all seven histories and 76 file digests passed.
+
+All 24 source hashes stayed unchanged. Both L436 and E1484 now
+match their independently saved answers after forced calculation
+on both conversion routes. On 23 readable inputs, all 2,234 initial
+values matched. Binary output remained available on 22 files and
+preserved all 2,234 compared values. TwoSheetsOneHidden.xls remains
+refused. Forced calculation now exactly matches 1,846 of 1,862
+live formulas. There are 187 cache-only formulas, including three
+in XLSB. The remaining 16 differences are two AVEDEV, one DEVSQ,
+eight paired sums, INTERCEPT, TAN, SUMPRODUCT, FV and VLOOKUP.
+No reference or native qualification changed. Currency handling
+outside DOLLAR and VALUE is unchanged.

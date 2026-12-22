@@ -1,0 +1,11 @@
+{
+  "id": "FN-VALUE",
+  "kind": "red",
+  "build": "dfb19940991e6db79b2c19067e06d8dd6313e494",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/regional-input-red.xml ./packages/checks/src/engines/regional-input.test.ts",
+  "fixture": "packages/checks/src/engines/regional-input.test.ts",
+  "expected": "-     \"\u00a37.75\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    [\n-     \"\u00a37.75\",\n-     7.75,\n-   ],\n-   [\n      \"#VALUE!\",\n      \"#VALUE!\",\n+   ],\n+   [\n+     \"\u00a39.50\",\n+     9.5,\n    ],\n    [\n      \"-\u00a31.25\",\n      -1.25,\n    ],\n    [\n      \"#VALUE!\",\n      \"#VALUE!\",\n    ],\n  ]\n\n- Expected  - 4\n+ Received  + 4\n\n      at packages/checks/src/engines/regional-input.test.ts:104:40",
+  "file": "packages/checks/src/engines/regional-input.test.ts",
+  "title": "N05 converts spilled currency text by region without changing noncurrency values [cap:FN-DOLLAR] [cap:FN-VALUE]"
+}
