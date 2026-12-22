@@ -1,3 +1,4 @@
+import { pdfFiles } from './pdf-files.ts'
 import { slideImages } from './slide-images.ts'
 import { isRefusal, placeFrom, refuse, type Place, type Role, type Refusal } from '@office/core'
 import type { Cut, GridCell, PictureCutter, SeenPart } from '@office/draw'
@@ -50,6 +51,7 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
+    pdfFiles: (input) => pdfFiles(input, (paper) => this.#opened(paper).save()),
     send: async ({ of, role }) => {
       const file = this.#opened(of)
       return file.clientSnapshot?.(role) ?? this.#withCuts((cut) => file.snapshotFor(role, cut, of.title))
