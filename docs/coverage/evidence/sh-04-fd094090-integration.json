@@ -1,0 +1,14 @@
+{
+  "id": "SH-04",
+  "kind": "integration",
+  "build": "fd094090b504891581a169dc2d7833736eca84b6",
+  "run": "2026-12-22T15:09:55Z",
+  "fixture": "A blank A1, heading at B1, heading at A2 and value at B2. A concurrent edit changes that value. A temporary restriction prevents changing B2.",
+  "scope": "Discover merging, read details before confirming, verify restricted, stale and invalid edits, and inspect actual XLSX spans through retries and inverses.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "42 matched",
+  "actual": "42 matched",
+  "path": "docs/coverage/evidence/sh-04-fd094090-observations.json",
+  "digest": "a6170b326d379b2f6bcba3b3f81b2833a84acf2c843e1a2722880c109e923528"
+}
