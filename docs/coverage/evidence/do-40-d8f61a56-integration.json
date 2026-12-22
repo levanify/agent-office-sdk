@@ -1,0 +1,14 @@
+{
+  "id": "DO-40",
+  "build": "d8f61a563521ba15a98238a178bfb5f42044dd4a",
+  "kind": "integration",
+  "fixture": "A four-node Word hierarchy and a viewer from the same organization",
+  "run": "Bun 1.5.0 isolated DO-40 5b125d740ed550fc",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Create, retry, move and rename a branch, switch orientation, refuse a cycle after removal, undo and reject an unrelated reader and a viewer write.",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/do-40-d8f61a56-observations.json",
+  "digest": "c162f99ead24c4d09fba6d0fbb6ccee128c05a63c9284374b0eb0dcc59a334b3"
+}
