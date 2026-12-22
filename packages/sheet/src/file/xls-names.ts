@@ -1,10 +1,11 @@
 import { isRefusal, UserText } from '@office/core'
 import { loadFormula, readFormula, storeFormula, type Where } from '../calculator/formula-text.ts'
 import { columnLetters, quotedSheet } from '../model/address.ts'
-import type { DefinedName, SheetReader } from '../model/workbook.ts'
+import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { record, words, unicode } from './xls-binary.ts'
 import { Biff } from './xls-records.ts'
-import { xlsPoint } from './xls-tokens.ts'
+import { xlsFormula } from './xls-expression.ts'
+import { formulaBytes, xlsPoint } from './xls-tokens.ts'
 
 export interface LegacyName {
   readonly name: string
@@ -13,12 +14,48 @@ export interface LegacyName {
 function absolute(row: number, column: number) {
   return '$' + columnLetters(column + 1) + '$' + (row + 1)
 }
-export function namedArea(
+function constant(tokens: Uint8Array, version: 8 | 12) {
+  const data = new Biff(tokens)
+  let depth = 0
+  for (let i = 0; i < tokens.length;) {
+    const token = data.byte(i++)
+    if (token >= 3 && token <= 14) {
+      if (depth < 2) return false
+      depth--
+    } else if (token >= 18 && token <= 21) {
+      if (depth === 0) return false
+    } else {
+      depth++
+      if (token === 0x17) {
+        if (i + 2 > tokens.length) return false
+        if (version === 8 && data.byte(i + 1) > 1) return false
+        i += 2 + (version === 12 ? 2 * data.word(i) : data.byte(i) * (1 + data.byte(i + 1)))
+      } else if (token === 0x1d && (tokens[i] ?? 2) <= 1) i++
+      else if (token === 0x1e) i += 2
+      else if (token === 0x1f) i += 8
+      else return false
+      if (i > tokens.length) return false
+    }
+  }
+  return depth === 1
+}
+export function nameDefinition(
   tokens: Uint8Array,
   sheets: readonly (string | undefined)[],
   where: Where,
-  version: 8 | 12 = 8,
+  version: 8 | 12,
 ) {
+  if (!constant(tokens, version)) return namedArea(tokens, sheets, where, version)
+  const formula = xlsFormula(tokens, where, {
+    ...(version === 12 ? { version } : {}),
+    names: [],
+    sheets: [],
+    shared: false,
+    lost: () => undefined,
+  })
+  return formula === undefined ? undefined : storeFormula(formula)
+}
+function namedArea(tokens: Uint8Array, sheets: readonly (string | undefined)[], where: Where, version: 8 | 12) {
   const data = new Biff(tokens)
   const width = version === 12 ? 4 : 2
   const one = tokens.length === 5 + width && tokens[0] === 0x3a
@@ -45,7 +82,7 @@ export function resolveXlsNames(
   const definitions: DefinedName[] = []
   const names = records.map((entry) => {
     if (entry === undefined || entry.tokens.length === 0) return entry?.name
-    const means = namedArea(entry.tokens, sheets, where)
+    const means = nameDefinition(entry.tokens, sheets, where, 8)
     if (means === undefined) return undefined
     definitions.push({ name: UserText.parse(entry.name), hidden: false, means })
     return entry.name
@@ -69,7 +106,7 @@ export function* eligibleNames(entries: readonly DefinedName[]) {
     yield entry
   }
 }
-export function absoluteName(entry: DefinedName, sheets: readonly SheetReader[], version: 8 | 12) {
+function absoluteName(entry: DefinedName, sheets: readonly SheetReader[], version: 8 | 12) {
   const [ref, ...rest] = loadFormula(entry.means).parts
   if (ref === undefined || typeof ref === 'string' || ref.sheet === undefined || rest.length > 0) return undefined
   const fixed = ref.fixed
@@ -78,6 +115,18 @@ export function absoluteName(entry: DefinedName, sheets: readonly SheetReader[],
   const target = sheets.find((sheet) => sheet.id === ref.sheet)
   if (target === undefined) return undefined
   return xlsPoint(ref, target, sheets, 'reference', version === 12)
+}
+export function binaryNameTokens(
+  entry: DefinedName,
+  sheets: readonly SheetReader[],
+  whole: boolean,
+  book: WorkbookReader,
+) {
+  const ref = absoluteName(entry, sheets, 12),
+    sheet = sheets[0]
+  if (ref !== undefined || !whole || sheet === undefined) return ref
+  const tokens = formulaBytes(loadFormula(entry.means), { book, sheet }, sheets, () => undefined, 12)
+  return tokens !== undefined && constant(tokens, 12) ? tokens : undefined
 }
 export function xlsNameTable(entries: readonly DefinedName[], sheets: readonly SheetReader[]) {
   const names: Uint8Array[] = [],
