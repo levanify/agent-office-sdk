@@ -57,6 +57,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/reviewed-modules.test.ts',
     'packages/checks/src/factory/permission-history.test.ts',
     'packages/checks/src/factory/pdf-inventory.test.ts',
+    'packages/checks/src/factory/page-inventory.test.ts',
     'packages/checks/src/factory/edit-wording.test.ts',
     'packages/checks/src/factory/command-refusals.test.ts',
     'packages/checks/src/factory/session-wording.test.ts',
@@ -134,7 +135,19 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
   if (
     file === 'packages/pdf/src/file/atomic-edits.test.ts' &&
     build === 'eba0808ab95375c10c1309d0ec74d7b50f85c257' &&
-    current === '68e774b753327253419378282056280ee7b9c29ad602fb14cce959c6a3e464d1' &&
+    (current === '68e774b753327253419378282056280ee7b9c29ad602fb14cce959c6a3e464d1' ||
+      (current === '64ae73f5161db0ccb9e87bfda48e2db045bae084db458628ca95ea7a8af02985' &&
+        claim.tests
+          .filter((test) => test.file === file)
+          .every(
+            (test) =>
+              test.digest === current &&
+              test.fixtures?.some(
+                (link) =>
+                  link.path === 'packages/pdf/src/file/registered-commands.cases.ts' &&
+                  link.digest === '1a29104086b496560a395a21343b52ffa7f6f4565d7336d4ff8ba47f39843b04',
+              ) === true,
+          ))) &&
     ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&
       report === '50d9274d2133098cc35252cb5b1ff92e29fccce0028275b50dd95cd9057a7863') ||
       (claim.id === 'CMD-PDF-SET-LINK-TARGET' &&
