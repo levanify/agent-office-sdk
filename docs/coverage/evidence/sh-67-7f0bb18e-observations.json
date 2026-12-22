@@ -1,0 +1,543 @@
+{
+  "id": "SH-67",
+  "kind": "integration",
+  "build": "7f0bb18e31466cd6f195d6f5f5c4bfac60391030",
+  "run": "2026-12-22T13:56:52Z",
+  "fixture": "A two-cell workbook with one pending operation, one unrelated remote write and a later conflict in a two-edit batch.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "initial value",
+      "expected": 10,
+      "actual": 10,
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another session of the same editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "foreign file",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "current operation and permission",
+      "expected": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "checkpoint revision and generation",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "generation changed",
+      "expected": "went_back",
+      "actual": "went_back",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "accept once",
+      "expected": [
+        "done",
+        3
+      ],
+      "actual": [
+        "done",
+        3
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "lost reply",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve independent change",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "one id for one batch",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo alone",
+      "expected": [
+        10,
+        88
+      ],
+      "actual": [
+        10,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo alone",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial write",
+      "expected": [
+        55,
+        88
+      ],
+      "actual": [
+        55,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once through the installed SDK [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "initial value",
+      "expected": 10,
+      "actual": 10,
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "another session of the same editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "foreign file",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "current operation and permission",
+      "expected": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "checkpoint revision and generation",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "generation changed",
+      "expected": "went_back",
+      "actual": "went_back",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "accept once",
+      "expected": [
+        "done",
+        3
+      ],
+      "actual": [
+        "done",
+        3
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "lost reply",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve independent change",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "one id for one batch",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo alone",
+      "expected": [
+        10,
+        88
+      ],
+      "actual": [
+        10,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo alone",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial write",
+      "expected": [
+        55,
+        88
+      ],
+      "actual": [
+        55,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "initial value",
+      "expected": 10,
+      "actual": 10,
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another session of the same editor",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "foreign file",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "current operation and permission",
+      "expected": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "actual": [
+        "spreadsheet.setCells",
+        "editor",
+        "allowed"
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "checkpoint revision and generation",
+      "expected": [
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "generation changed",
+      "expected": "went_back",
+      "actual": "went_back",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "accept once",
+      "expected": [
+        "done",
+        3
+      ],
+      "actual": [
+        "done",
+        3
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "lost reply",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve independent change",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "one id for one batch",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo alone",
+      "expected": [
+        10,
+        88
+      ],
+      "actual": [
+        10,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo alone",
+      "expected": [
+        77,
+        88
+      ],
+      "actual": [
+        77,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry collision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial write",
+      "expected": [
+        55,
+        88
+      ],
+      "actual": [
+        55,
+        88
+      ],
+      "file": "packages/checks/src/server/recovery-clients.test.ts",
+      "title": "M01 E05 rechecks offline edit checkpoints and reconciles once over HTTP and MCP [cap:SH-67] [cap:DO-63]"
+    }
+  ]
+}
