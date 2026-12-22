@@ -1,0 +1,537 @@
+{
+  "id": "DO-30",
+  "build": "74a5f38a6d401d4b683a17b849b98875ec899551",
+  "kind": "integration",
+  "fixture": "A three-row document table with a two-by-two merge and a new row above the region",
+  "run": "Bun 1.5.0 isolated DO-30 3920e465c207f5fb",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover merge",
+      "expected": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry merge",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "read rectangle",
+      "expected": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject cut",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after row insertion",
+      "expected": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer split",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "split by retained ID",
+      "expected": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "new cells",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo split",
+      "expected": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 T13 inspects and splits a moved merged cell through the installed client [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover merge",
+      "expected": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry merge",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "read rectangle",
+      "expected": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject cut",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "after row insertion",
+      "expected": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer split",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "split by retained ID",
+      "expected": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "new cells",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo split",
+      "expected": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover merge",
+      "expected": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "boolean",
+        "string"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry merge",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "read rectangle",
+      "expected": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        2,
+        "A2",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny stale merge",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject cut",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after row insertion",
+      "expected": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        3,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer split",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "split by retained ID",
+      "expected": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        4,
+        "A3",
+        1,
+        1,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "new cells",
+      "expected": [
+        "",
+        "",
+        ""
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo split",
+      "expected": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "actual": [
+        5,
+        "A3",
+        2,
+        2,
+        true,
+        true,
+        "North\nAlpha\nSouth\nBeta"
+      ],
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/span-clients.test.ts",
+      "title": "W03 compares retained cell spans after insert, split and undo on HTTP and MCP [cap:DO-30]"
+    }
+  ]
+}

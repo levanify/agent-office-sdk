@@ -1,0 +1,14 @@
+{
+  "id": "DO-14",
+  "build": "74a5f38a6d401d4b683a17b849b98875ec899551",
+  "kind": "integration",
+  "fixture": "Two Sales headings with nested North, Details and South headings",
+  "run": "Bun 1.5.0 isolated DO-14 81d550fd2e5473e4",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Inspect a private view, collapse and move one duplicate section, reveal it, undo and redo visibility and compare stale requests and authorization refusals.",
+  "expected": "54 matched",
+  "actual": "54 matched",
+  "path": "docs/coverage/evidence/do-14-74a5f38a-observations.json",
+  "digest": "8a2b059a228109b5087ade2e7e063d6c5f2579390b2adb61a49bed9406d6d42d"
+}

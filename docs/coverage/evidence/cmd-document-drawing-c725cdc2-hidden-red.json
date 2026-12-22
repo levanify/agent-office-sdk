@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-DRAWING",
+  "kind": "red",
+  "build": "c725cdc2c14fd6b26805d64d95a6f1a97d417e1b",
+  "run": "Bun 1.5.0 isolated JUnit do39-hidden-red",
+  "fixture": "A paragraph drawing marked hidden in its Word nonvisual properties",
+  "expected": "Expected to not contain: \"Quiet number\"",
+  "actual": "AssertionError: expect(received).not.toContain(expected)\n\nExpected to not contain: \"Quiet number\"\nReceived: \"[{\\\"place\\\":\\\"paragraph 1\\\",\\\"id\\\":\\\"k_2\\\",\\\"kind\\\":\\\"paragraph\\\",\\\"text\\\":\\\"Sales￼\\\",\\\"runs\\\":[{\\\"from\\\":0,\\\"to\\\":5,\\\"font\\\":\\\"Arial\\\",\\\"size\\\":10,\\\"bold\\\":false,\\\"italic\\\":false},{\\\"from\\\":5,\\\"to\\\":6,\\\"font\\\":\\\"Arial\\\",\\\"size\\\":10,\\\"bold\\\":false,\\\"italic\\\":false}]},{\\\"place\\\":\\\"picture 1\\\",\\\"id\\\":\\\"k_2/d1\\\",\\\"kind\\\":\\\"picture\\\",\\\"text\\\":\\\"Drawing canvas\\\",\\\"documentDrawing\\\":{\\\"kind\\\":\\\"canvas\\\",\\\"paragraph\\\":\\\"k_2\\\",\\\"canvas\\\":{\\\"nodes\\\":[{\\\"id\\\":9,\\\"kind\\\":\\\"rect\\\",\\\"box\\\":{\\\"x\\\":12,\\\"y\\\":12,\\\"width\\\":120,\\\"height\\\":36},\\\"text\\\":\\\"Quiet number\\\",\\\"fill\\\":null,\\\"stroke\\\":\\\"122034\\\"}],\\\"connectors\\\":[]}}}]\"\n\n      at packages/doc/src/read/hidden-drawing.test.ts:39:70",
+  "file": "packages/doc/src/read/hidden-drawing.test.ts",
+  "title": "W01 withholds hidden Word drawing text from object details and refuses a graph replacement [cap:CMD-DOCUMENT-DRAWING] [cap:DO-39]"
+}
