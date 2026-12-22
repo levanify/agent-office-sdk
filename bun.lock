@@ -139,6 +139,7 @@
       "dependencies": {
         "@office/core": "workspace:*",
         "@office/draw": "workspace:*",
+        "react": "19.3.1",
         "zod": "4.6.7",
       },
     },
@@ -168,6 +169,7 @@
         "@office/doc": "workspace:*",
         "@office/draw": "workspace:*",
         "@office/ooxml": "workspace:*",
+        "@office/pdf": "workspace:*",
         "@office/sheet": "workspace:*",
         "@office/table": "workspace:*",
         "hono": "5.0.3",

@@ -68,11 +68,11 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     const { original: path = null, original_name: name = null } =
       (await work.tx.one(artifact.original, { id: row.id })) ?? {}
     if (path === null) return refuse('not_found', 'This file was not uploaded, so there is no original')
-    if (type.name === 'records')
+    if (type.name === 'records' || type.name === 'pdf')
       return {
         bytes: await work.world.files.get(work.asking.organisation, path),
         type: 'application/octet-stream',
-        name: name ?? title + '.records',
+        name: name ?? title + '.' + type.name,
         notCurrent: [],
         links: [],
         revision: 0,
