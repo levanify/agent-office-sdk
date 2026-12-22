@@ -251,6 +251,7 @@ function read(board: BoardReader, ask: ReadAsk, layout: boolean): ReadPart | Ref
         ...(board.template === undefined && atLeast(ask.role, 'editor')
           ? [
               'Use session with board.brainstorm, step start, this revision and scope board. Keep notes private with step set. Use edit with boardReveal only when ready to share with everyone who can read the Board.',
+              'Use session with board.breakout, step inspect to find rooms or start to assign frames to existing editors. Join with the room ID, session, sequence and revision. Rename one assigned frame via edit with boardRoom and exactRevision true. Leave to return to this Board.',
             ]
           : []),
         ...(board.template === undefined ? [] : ['board.template:' + JSON.stringify(board.template)]),

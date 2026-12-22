@@ -1,3 +1,4 @@
+import { roomCommand, roomScreen } from './board-room.ts'
 import { z } from 'zod'
 import { taking, giving } from './action.ts'
 import { id, version } from './fields.ts'
@@ -19,7 +20,7 @@ const note = taking({
 })
 export const privateNotes = z.array(note).max(32)
 export const boardReveal = taking({ session: id, sequence, scope })
-export const boardCommand = z.discriminatedUnion('step', [
+const brainstormCommand = z.discriminatedUnion('step', [
   taking({
     action,
     step: z
@@ -44,3 +45,5 @@ export const boardScreen = giving({
   canUndo: z.boolean(),
   canRedo: z.boolean(),
 })
+export const boardCommand = z.union([brainstormCommand, roomCommand])
+export const boardView = z.union([boardScreen, roomScreen])

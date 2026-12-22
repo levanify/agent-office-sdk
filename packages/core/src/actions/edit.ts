@@ -1,3 +1,4 @@
+import { boardRoom } from '../define/board-room.ts'
 import { boardReveal } from '../define/board-session.ts'
 import { boardUpdate } from '../define/board-at.ts'
 import { z } from 'zod'
@@ -20,6 +21,11 @@ export const edit = writes({
   role: 'commenter',
   does: 'Apply edits together, or none of them',
   input: taking({
+    boardRoom: boardRoom
+      .optional()
+      .describe(
+        'While in a board.breakout room, send the main Board id, session and current sequence. Rename one assigned frame with exactRevision true on the room Board.',
+      ),
     boardReveal: boardReveal
       .optional()
       .describe(

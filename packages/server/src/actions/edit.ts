@@ -27,7 +27,7 @@ import { editsInWords } from './edits-in-words.ts'
 import { rightForm } from './takes-in-words.ts'
 import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
-import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
+import { doneBefore, answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
 import { verifyBoardUpdate } from '../artifacts/board-binding.ts'
@@ -138,7 +138,26 @@ export const edit = (boards: BoardSessions): Carried =>
             },
           ]
         : [],
+    again: async (work, call, input, did) => {
+      if (input.boardRoom) {
+        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
+        if (issue) return issue
+      }
+      return doneBefore(did)
+    },
     run: async (work, call, input) => {
+      if (input.boardRoom) {
+        if (
+          !input.exactRevision ||
+          input.draft !== undefined ||
+          input.boardAt ||
+          input.boardReveal ||
+          !input.id.startsWith('a_')
+        )
+          return refuse('invalid', 'Use a room assignment only with an exact revision on its live Board')
+        const issue = await boards.rooms.check(work, call, input.boardRoom, input.id, input.edits)
+        if (issue) return issue
+      }
       if (
         input.boardReveal !== undefined &&
         (input.exactRevision !== true ||
