@@ -10,34 +10,83 @@ import { bodyText } from '../model/text-body.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
 
-export interface TextEntry { readonly place: string; readonly text: string; readonly id: string; readonly kind: string }
-export interface Content { readonly text: readonly TextEntry[]; readonly cells?: readonly (readonly CellReply[])[]; readonly range?: string }
+export interface TextEntry {
+  readonly place: string
+  readonly text: string
+  readonly id: string
+  readonly kind: string
+}
+export interface Content {
+  readonly text: readonly TextEntry[]
+  readonly cells?: readonly (readonly CellReply[])[]
+  readonly range?: string
+}
 export const seesNotes = (role: Role): boolean => role === 'editor' || role === 'owner'
 const typed = (value: string): CellReply => ({ state: 'typed', value })
 
-function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView): readonly TextEntry[] {
-  const text = wordsOf(deck, slide, shape), kind = kindInWords(shape)
-  return text === '' && placeholderOf(shape.shown) === undefined && shape.kind !== 'picture' && shape.kind !== 'kept' ? [] : [{ place: shapeAddress(deck, slide, shape), id: anchorOf({ slide, shape }), kind, text }]
+function ofShape(deck: DeckReader, slide: SlideEntry, shape: ShapeView, original: boolean): readonly TextEntry[] {
+  const text = wordsOf(deck, slide, shape, original),
+    kind = kindInWords(shape)
+  return text === '' && placeholderOf(shape.shown) === undefined && shape.kind !== 'picture' && shape.kind !== 'kept'
+    ? []
+    : [{ place: shapeAddress(deck, slide, shape), id: anchorOf({ slide, shape }), kind, text }]
 }
 function ofNotes(deck: DeckReader, slide: SlideEntry, role: Role): readonly TextEntry[] {
   const text = seesNotes(role) ? notesOf(deck, slide.path) : ''
-  return text === '' ? [] : [{ place: `${slideAddress(deck, slide)}/Notes`, id: `${slide.id}/notes`, kind: 'speaker notes', text }]
+  return text === ''
+    ? []
+    : [{ place: `${slideAddress(deck, slide)}/Notes`, id: `${slide.id}/notes`, kind: 'speaker notes', text }]
 }
 const automatic: ReadonlySet<string> = new Set(['dt', 'ftr', 'sldNum'])
-const isFooter = (shape: ShapeView): boolean => { const holder = placeholderOf(shape.shown); return holder !== undefined && automatic.has(placeholderType(holder)) }
-export function slideText(deck: DeckReader, slide: SlideEntry, role: Role): readonly TextEntry[] {
-  return [...shapesOn(deck.tree(slide.path)).filter((s) => !isFooter(s)).flatMap((shape) => ofShape(deck, slide, shape)), ...ofNotes(deck, slide, role)]
+const isFooter = (shape: ShapeView): boolean => {
+  const holder = placeholderOf(shape.shown)
+  return holder !== undefined && automatic.has(placeholderType(holder))
 }
-export function contentOf(deck: DeckReader, place: string | undefined, role: Role): Content | Refusal<'invalid'> {
-  if (place === undefined) return { text: deck.slides.flatMap((slide) => slideText(deck, slide, role)) }
+export function slideText(deck: DeckReader, slide: SlideEntry, role: Role, original = false): readonly TextEntry[] {
+  return [
+    ...shapesOn(deck.tree(slide.path))
+      .filter((s) => !isFooter(s))
+      .flatMap((shape) => ofShape(deck, slide, shape, original)),
+    ...ofNotes(deck, slide, role),
+  ]
+}
+export function contentOf(
+  deck: DeckReader,
+  place: string | undefined,
+  role: Role,
+  original = false,
+): Content | Refusal<'invalid'> {
+  if (place === undefined) return { text: deck.slides.flatMap((slide) => slideText(deck, slide, role, original)) }
   const at = found(deck, place)
   if (isRefusal(at)) return at
   const { slide, shape, cell, notes } = at
   if (notes === true) return { text: ofNotes(deck, slide, role) }
-  if (shape === undefined) return { text: slideText(deck, slide, role) }
+  if (shape === undefined) return { text: slideText(deck, slide, role, original) }
   const address = deck.addressOf(anchorOf(at)) ?? place
-  if (cell !== undefined) { const text = bodyText(bodyIn(shape, cell)); return { text: [{ place: address, id: anchorOf(at), kind: 'table cell', text }], cells: [[typed(text)]], range: address } }
-  const inside = shape.kind === 'group' ? shapesOn(deck.tree(slide.path)).filter((s) => s.groups.includes(shape.element)).flatMap((s) => ofShape(deck, slide, s)) : []
-  const text = [{ place: address, id: anchorOf({ slide, shape }), kind: kindInWords(shape), text: wordsOf(deck, slide, shape) }, ...inside]
-  return shape.kind === 'table' ? { text, cells: tableRows(shape).map((row) => row.map(typed)), range: address } : { text }
+  if (cell !== undefined) {
+    const text = bodyText(bodyIn(shape, cell))
+    return {
+      text: [{ place: address, id: anchorOf(at), kind: 'table cell', text }],
+      cells: [[typed(text)]],
+      range: address,
+    }
+  }
+  const inside =
+    shape.kind === 'group'
+      ? shapesOn(deck.tree(slide.path))
+          .filter((s) => s.groups.includes(shape.element))
+          .flatMap((s) => ofShape(deck, slide, s, original))
+      : []
+  const text = [
+    {
+      place: address,
+      id: anchorOf({ slide, shape }),
+      kind: kindInWords(shape),
+      text: wordsOf(deck, slide, shape, original),
+    },
+    ...inside,
+  ]
+  return shape.kind === 'table'
+    ? { text, cells: tableRows(shape).map((row) => row.map(typed)), range: address }
+    : { text }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "GATE-527",
+  "kind": "red",
+  "build": "2cc585ca623971cf66c0f035a1d63cf76b9b8f2a",
+  "run": "bun run test --workers=1 packages/checks/src/contracts/session-display.test.ts packages/checks/src/contracts/history-display.test.ts",
+  "fixture": "2026-12-19 protected document outline on a one-entry page",
+  "expected": "Expected path: not \"outline.0.depth\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"outline.0.depth\"\n\nReceived value: 1",
+  "file": "packages/checks/src/contracts/session-display.test.ts",
+  "title": "C04 keeps literal text, saved bytes and undo across dated SDK session reads and reopen [cap:GATE-527]"
+}

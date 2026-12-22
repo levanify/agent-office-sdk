@@ -1,6 +1,6 @@
 import { printMaster } from '../model/print-master.ts'
 import { isRefusal, refuse, placeFrom, type Place, type Refusal, type Role } from '@office/core'
-import type { SourceKind, TraceStep } from '@office/draw'
+import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
@@ -10,8 +10,23 @@ import { found, partOf, placeOf } from './places.ts'
 import { traceOf } from './trace.ts'
 import { anchorOf } from '../model/address.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
-export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
+export interface ReadAsk extends Pick<SessionRead, 'historyDisplay'> {
+  readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'
+  readonly place: string | undefined
+  readonly after: string | undefined
+  readonly limit: number
+  readonly role: Role
+  readonly only?: SourceKind | undefined
+}
+export interface ReadComment {
+  readonly id: string
+  readonly place: string
+  readonly by: string
+  readonly text: string
+  readonly open: boolean
+  readonly at?: string
+  readonly replyTo?: string
+}
 export interface DeckPart extends Partial<Content> {
   readonly objects?: readonly TextEntry[]
   readonly outline?: readonly OutlineEntry[]
@@ -20,13 +35,23 @@ export interface DeckPart extends Partial<Content> {
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
-interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
+interface Cut<T> {
+  readonly items: readonly T[]
+  readonly next: { readonly next?: string }
+}
 function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
-  const from = after === undefined ? 0 : Number(after), end = from + limit
+  const from = after === undefined ? 0 : Number(after),
+    end = from + limit
   return { items: all.slice(from, end), next: end < all.length ? { next: String(end) } : {} }
 }
 function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): ReadonlyMap<Place, string> {
-  return new Map(anchors.flatMap((anchor) => { const place = anchor === undefined ? undefined : placeFrom(anchor), mark = place === undefined ? undefined : markOf(deck, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
+  return new Map(
+    anchors.flatMap((anchor) => {
+      const place = anchor === undefined ? undefined : placeFrom(anchor),
+        mark = place === undefined ? undefined : markOf(deck, place)
+      return place === undefined || mark === undefined ? [] : [[place, mark] as const]
+    }),
+  )
 }
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
@@ -34,20 +59,39 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   if (ask.what === 'object' && (ask.place === 'Notes Master' || ask.place === 'Handout Master')) {
     if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can inspect print templates')
     const kind = ask.place === 'Notes Master' ? 'notes' : 'handout'
-    return { objects: [{ id: kind + 'Master', place: ask.place, kind: 'printMaster', text: JSON.stringify(printMaster(deck, kind)) }], marks: new Map() }
+    return {
+      objects: [
+        { id: kind + 'Master', place: ask.place, kind: 'printMaster', text: JSON.stringify(printMaster(deck, kind)) },
+      ],
+      marks: new Map(),
+    }
   }
+  const original = ask.historyDisplay === '2026-12-19'
   switch (ask.what) {
     case 'outline': {
-      const all = outlineOf(deck, ask.place)
+      const all = outlineOf(deck, ask.place, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
-      return { outline: items, marks: marksOf(deck, items.map((o) => o.id)), ...next }
+      return {
+        outline: items,
+        marks: marksOf(
+          deck,
+          items.map((o) => o.id),
+        ),
+        ...next,
+      }
     }
-    case 'object': case 'content': {
-      const all = contentOf(deck, ask.place, ask.role)
+    case 'object':
+    case 'content': {
+      const all = contentOf(deck, ask.place, ask.role, original)
       if (isRefusal(all)) return all
-      const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(deck, ask.place)
-      return { ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }), marks: marksOf(deck, [here, ...items.map((t) => t.id)]), ...next }
+      const { items, next } = cut(all.text, ask),
+        here = ask.place === undefined ? undefined : placeOf(deck, ask.place)
+      return {
+        ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }),
+        marks: marksOf(deck, [here, ...items.map((t) => t.id)]),
+        ...next,
+      }
     }
     case 'comments': {
       const all = commentsOf(deck, ask)
@@ -59,7 +103,14 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
       const all = traceOf(deck, ask.place, ask.only)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
-      return { sources: items, marks: marksOf(deck, items.map((s) => placeOf(deck, s.place))), ...next }
+      return {
+        sources: items,
+        marks: marksOf(
+          deck,
+          items.map((s) => placeOf(deck, s.place)),
+        ),
+        ...next,
+      }
     }
   }
 }
@@ -68,8 +119,21 @@ function commentsOf(deck: DeckReader, { role, place }: ReadAsk): readonly ReadCo
   if (isRefusal(only)) return only
   if (role === 'viewer') return []
   const home = only === undefined ? undefined : anchorOf(only)
-  return deck.margin.comments.filter((c) => home === undefined || c.at === home || c.at.startsWith(`${home}/`)).flatMap((c) => {
-    const at = deck.addressOf(c.at) ?? 'A place that was deleted'
-    return [{ id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when }, ...c.replies.map((r) => ({ id: r.id, place: at, by: r.byName, text: r.text, open: c.open, at: r.when, replyTo: c.id }))]
-  })
+  return deck.margin.comments
+    .filter((c) => home === undefined || c.at === home || c.at.startsWith(`${home}/`))
+    .flatMap((c) => {
+      const at = deck.addressOf(c.at) ?? 'A place that was deleted'
+      return [
+        { id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when },
+        ...c.replies.map((r) => ({
+          id: r.id,
+          place: at,
+          by: r.byName,
+          text: r.text,
+          open: c.open,
+          at: r.when,
+          replyTo: c.id,
+        })),
+      ]
+    })
 }

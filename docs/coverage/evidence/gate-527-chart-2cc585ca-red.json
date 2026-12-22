@@ -1,0 +1,11 @@
+{
+  "id": "GATE-527",
+  "kind": "red",
+  "build": "2cc585ca623971cf66c0f035a1d63cf76b9b8f2a",
+  "run": "bun run test --workers=1 packages/checks/src/contracts/session-display.test.ts packages/checks/src/contracts/history-display.test.ts",
+  "fixture": "2026-12-19 protected slide chart object after setChartStyle",
+  "expected": "Clustered columns on the first axis · gap 60% · overlap -5%",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\n  \"A column chart: Growth\n  Label | Services | Devices\n  2024 | 100 | 40\n  2025 | 112 | 41\n- 2026 | 131 | 39\"\n+ 2026 | 131 | 39\n+ Clustered columns on the first axis · gap 60% · overlap -5%\"\n\n- Expected  - 1\n+ Received  + 2",
+  "file": "packages/checks/src/contracts/history-display.test.ts",
+  "title": "C04 keeps direct chart objects consistent with dated content and bridge balances [cap:GATE-527]"
+}
