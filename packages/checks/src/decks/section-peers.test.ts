@@ -26,7 +26,7 @@ it('A04 D06 assigns a peer insertion to the correct heading in either order of s
             ? [defaults, 'Review', defaults, defaults]
             : [defaults, 'Review', 'Review', defaults]
       expect(names).toEqual(expected)
-      expect(imported.slides[names.indexOf('Review')]?.id).toBe(review)
+      expect(imported.slides[names.findIndex((name) => name === 'Review')]?.id).toBe(review)
     }
     expect(result.same).toBe(true)
   }
