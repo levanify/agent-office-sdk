@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { goRound, QuestionRoom } from '@office/draw/editor'
+import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
 import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
@@ -9,6 +9,7 @@ import { DeskArea } from './desk-area.tsx'
 import { DeskPaint } from './desk-paint.ts'
 import { Dialogs } from './dialogs.tsx'
 import { DocView } from './doc-view.ts'
+import { LinkedTable } from './linked-table.tsx'
 import { Panels } from './panels.tsx'
 import { Questions } from './questions-shown.tsx'
 import { StatusLine } from './status-line.tsx'
@@ -18,8 +19,9 @@ export interface DocumentEditorInput {
   readonly host: FileHost<DocReader>
   readonly fonts: FontBook
   readonly place?: string
+  readonly sheet?: ComponentType<SheetFrameInput> | undefined
 }
-function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
+function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
     [code, setCode] = useState(false)
@@ -41,6 +43,7 @@ function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
       <div className="ao-doc-middle">
         <DeskArea view={view} />
         <Panels view={view} />
+        {sheet === undefined ? null : <LinkedTable view={view} Sheet={sheet} />}
       </div>
       <StatusLine view={view} />
       <ContextMenus view={view} />
@@ -52,6 +55,8 @@ function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
     </div>
   )
 }
-export function DocumentEditor({ host, fonts, place }: DocumentEditorInput): ReactNode {
-  return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} />
+export function DocumentEditor({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
+  return (
+    <Opened key={host.view().id} host={host} fonts={fonts} sheet={sheet} {...(place === undefined ? {} : { place })} />
+  )
 }

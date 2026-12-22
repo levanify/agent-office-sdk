@@ -1,3 +1,4 @@
+export { SheetPreview } from './sheet-preview.tsx'
 export type { SheetFrameInput } from './sheet-frame.ts'
 export * from './icon.tsx'
 export * from './offline-word.tsx'

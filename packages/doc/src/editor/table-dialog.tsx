@@ -3,6 +3,7 @@ import type { EditCommand } from '@office/core'
 import { Press, Question, usePart } from '@office/draw/editor'
 import type { addTable as addTableEdit } from '../edits/tables/add-table.ts'
 import type { Conversion } from '../model/table-conversion.ts'
+import { LiveSheetChoice } from './linked-table.tsx'
 import { Chosen, Entry, Part, type Open } from './panel-fields.tsx'
 import { addTable } from './raw-edits.ts'
 import { textIn } from './stretch-edits.ts'
@@ -67,6 +68,11 @@ export function TableDialog({ view }: Open): ReactNode {
         <Entry says="Rows" value={rows} onChange={setRows} />
         <Entry says="Columns" value={columns} onChange={setColumns} />
       </div>
+      {table === undefined && view.can('addTable') ? (
+        <Part title="Live spreadsheet">
+          <LiveSheetChoice view={view} />
+        </Part>
+      ) : null}
       <Part title="Convert selection">
         <p className="ao-quiet">
           {table === undefined
