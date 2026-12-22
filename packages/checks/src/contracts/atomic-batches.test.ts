@@ -81,7 +81,7 @@ function exercise<R, W extends R>(
 }
 
 function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials, prefix: RawEdit) {
-  expect(type.edits.length).toBeGreaterThan(0)
+  let exercised = 0
   const first = new Map<string, Trial>()
   for (const attempt of trials.all) if (!first.has(attempt.edit.edit)) first.set(attempt.edit.edit, attempt)
   for (const { name } of type.edits) {
@@ -90,25 +90,27 @@ function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials
     if (trial === undefined || start === undefined) throw new Error('Missing ' + name)
     try {
       exercise(type, start, prefix, trial)
+      exercised++
     } catch (error) {
       throw new Error(name, { cause: error })
     }
   }
+  return exercised
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  verify(sheet, trialsOfSheets(), rename)
+  expect(verify(sheet, trialsOfSheets(), rename)).toBeGreaterThanOrEqual(76)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  verify(deck, trialsOfDecks(), rename)
+  expect(verify(deck, trialsOfDecks(), rename)).toBeGreaterThanOrEqual(55)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  verify(doc, trialsOfDocuments(), rename)
+  expect(verify(doc, trialsOfDocuments(), rename)).toBeGreaterThanOrEqual(58)
 }, 120000)
 it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
-  verify(board, examples(board), frame)
-  verify(frameEngine, examples(frameEngine), frame)
+  expect(verify(board, examples(board), frame)).toBeGreaterThanOrEqual(33)
+  expect(verify(frameEngine, examples(frameEngine), frame)).toBeGreaterThanOrEqual(5)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  verify(records, examples(records), table)
+  expect(verify(records, examples(records), table)).toBeGreaterThanOrEqual(19)
 })
