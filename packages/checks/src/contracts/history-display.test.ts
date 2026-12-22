@@ -92,7 +92,17 @@ function chartDisplays<R, W extends R>(
     expect(read(file.reader, ask)).toEqual(before)
   }
 }
-it('C04 shows bridge balances and cluster settings in the correct document and deck displays [cap:GATE-527]', () => {
+it('C04 keeps direct chart objects consistent with dated content and bridge balances [cap:GATE-527]', () => {
+  const { start, change } = sample(history.deck, 'setChartStyle')
+  const file = new OpenArtifact(deck, start)
+  file.replay(change)
+  const place = 'Slide 3/Chart 6'
+  const objects = apart(readDeck(file.reader, { ...old, what: 'object', place })).objects
+  const content = apart(readDeck(file.reader, { ...old, what: 'content', place })).text
+  expect(objects).toEqual(content)
+  expect(objects?.[0]?.text).toBe(
+    'A column chart: Growth\nLabel | Services | Devices\n2024 | 100 | 40\n2025 | 112 | 41\n2026 | 131 | 39',
+  )
   chartDisplays(doc, history.document, (reader, options) =>
     (apart(readDocument(reader, { ...options, what: 'content' })).text ?? [])
       .filter((item) => item.kind === 'chart')

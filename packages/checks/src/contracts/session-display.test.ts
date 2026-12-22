@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { OpenArtifact, Recorded } from '@office/core'
+import { isRefusal, OpenArtifact, Recorded } from '@office/core'
 import { deck, decks } from '@office/deck'
 import { documents } from '@office/doc'
 import { shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
 import { Histories } from './histories.ts'
 
-it('C04 selects the saved display per SDK session read without changing state [cap:GATE-527]', () => {
+it('C04 keeps literal text, saved bytes and undo across dated SDK session reads and reopen [cap:GATE-527]', () => {
   const history = Histories.parse(
     JSON.parse(readFileSync(new URL('../../contract/2026-12-19-histories.json', import.meta.url), 'utf8')),
   )
@@ -30,9 +30,12 @@ it('C04 selects the saved display per SDK session read without changing state [c
   const dated = memo.read({ what: 'outline', limit: 1, historyDisplay })
   expect(dated).toMatchObject({ outline: [{ place: 'Summary' }], next: '1' })
   expect(dated).not.toHaveProperty('outline.0.depth')
-  expect(memo.read({ historyDisplay })).toMatchObject({
-    text: expect.arrayContaining([expect.objectContaining({ text: literal })]),
-  })
+  if (isRefusal(saved)) throw new Error(saved.message)
+  const reopened = documents.open(saved, host)
+  const contents = reopened.read({ historyDisplay })
+  if (isRefusal(contents)) throw new Error(contents.message)
+  expect(contents.text?.map((item) => item.text)).toContain(literal)
+  expect(reopened.read({ what: 'outline', limit: 1, historyDisplay })).toEqual(dated)
   expect(memo.save()).toEqual(saved)
   expect(memo.revision).toBe(revision)
   expect(memo.undo()).toHaveProperty('revision')
@@ -41,8 +44,11 @@ it('C04 selects the saved display per SDK session read without changing state [c
   file.replay(Recorded.parse(chart.recorded))
   const slides = decks.open(file.save(), host)
   const current = slides.read({ place: 'Slide 3/Chart 6' })
-  expect(current).toMatchObject({ text: [{ text: expect.stringContaining(literal) }] })
+  if (isRefusal(current)) throw new Error(current.message)
+  expect(current.text?.[0]?.text).toContain(literal)
   const old = slides.read({ place: 'Slide 3/Chart 6', historyDisplay })
-  expect(old).toMatchObject({ text: [{ text: expect.stringMatching(/2026 \| 131 \| 39$/) }] })
+  if (isRefusal(old)) throw new Error(old.message)
+  expect(old.text?.[0]?.text).toMatch(/2026 \| 131 \| 39$/)
+  expect(old.marks).toEqual(current.marks)
   expect(slides.read({ place: 'Slide 3/Chart 6' })).toEqual(current)
 })
