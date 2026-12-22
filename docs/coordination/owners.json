@@ -1700,6 +1700,8 @@
     {"id": "CMD-RECORDS-ADD-RECORD", "primary": "boards", "contributors": ["platform", "main"]},
     {"id": "CMD-RECORDS-DELETE-RECORD", "primary": "boards", "contributors": ["platform", "main"]},
     {"id": "CMD-RECORDS-SET-FIELD", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-SET-DEPENDENCIES", "primary": "boards", "contributors": ["platform", "main"]},
+    {"id": "CMD-RECORDS-FREEZE-BASELINE", "primary": "boards", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-SET-BOOKMARKS", "primary": "documents", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-SET-PDF-LINK", "primary": "documents", "contributors": ["platform", "main"]},
     {"id": "CMD-PDF-INSERT-PAGE", "primary": "documents", "contributors": ["platform", "main"]},

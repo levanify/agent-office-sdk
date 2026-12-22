@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'board-schedule-action-revisions.json': '847867e7aa00800f3a57169b1f3957995e5b92fe81b9122fd8c2c0d4371ad919',
     'spill-wrap-edit-revisions.json': 'd051ffbdf5428fa6d79f26a4768599d5cf7370f6a702833cbc6451cb87f39772',
     'spill-wrap-action-revisions.json': 'b8d7032b65cf9d0bb87f6197ee7b540c2f67f1906f82f08b27ec925ebc771321',
     'object-places-action-revisions.json': '99da9b8916089983346bbb8f00d31170c948f0db88e8caf6a4c1c7c0d05b8c8d',
@@ -128,6 +129,8 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
   ['CMD-PDF-SET-PDF-LINK', '301a85c4e534ea739b8cdca87f005141ad5858c9513866532b4a8d61af20facb'],
+  ['CMD-RECORDS-FREEZE-BASELINE', 'd2b901c1a53b7ed9434b76ac87ae63156e576da02f916f1b1f59425f3a51dee0'],
+  ['CMD-RECORDS-SET-DEPENDENCIES', '527af7aa12e0e6c06800b225762ee9cd7cbf1c9ed15981149bdc9e0f174ec130'],
   ['CMD-SPREADSHEET-MOVE-CHART-TO-SHEET', '6acff5c144073194dd5bb4b6119319fe964909a2a12b5c715abfee0f0d0ce5be'],
   ['CMD-SPREADSHEET-RANGE-POLICY', '589a80b0ec4afeae53c9f455ad6ac5140a394f7d077f4bd06a80ae389b2e9aa5'],
 ])
@@ -220,6 +223,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'numbers-links-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'object-places-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'spill-wrap-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-schedule-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
