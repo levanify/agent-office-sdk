@@ -45,3 +45,25 @@ The video panel case failed at `54c7c25753f1dda3e3d4d767c2fe1065cd01a500`. Durin
 ## Movie client evidence
 
 The two tests at `dde3bbc64efdccf6aea101d54d0cdce1d90f0f30` passed with 113 assertions. All 37 observations per client matched through the installed SDK, HTTP and MCP. They include independent cross-editor poster and movie refusals, rejected out-of-range cues, stale edits, retry, expiry, persistence after cleanup and restart, isolation, undo and redo. The typed frame includes rotation and both flip flags. The disposable databases were cleaned up. Native Office and broader codec qualification remain open.
+
+## SL-45 · Narration consent and timing
+
+Only an editor who may attach media can start capture on a selected slide. Require a fresh, explicit choice before each recording and keep the browser’s [device permission](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) separate. A stored grant is insufficient. Check browser support first. A denied grant, device failure or unavailable recorder must never create a slide edit or upload. Keep device control local to the user. An agent, shared presentation command, imported file or automatic slide advance cannot request permission or start a microphone or camera.
+
+Use a visible indicator and elapsed recording time. Stop all tracks when recording ends, on cancellation, on a slide change, when closing the panel or when permissions are revoked. Discard any late grant from an abandoned request. Stop before playback review. Keep the recording local until the editor chooses to attach it. Discard removes the preview without an upload. Microphone and optional camera require clearly identified consent. Keep the existing page permissions and hosting policy. Use only synthetic media streams in tests.
+
+The complete local recording supplies duration and a slide-relative start. Narration starts on slide entry. Attach through the authorized setMedia operation against the captured stable slide ID, including a poster for video. Reject stale or removed targets. After reordering, the recorded range and bookmarks must travel with the slide. Test playback, inspection, editing, retry, undo and role restrictions through the existing media paths and verify the reopened artifact. Use independent hardware and Office playback evidence for release qualification.
+
+## Microphone evidence
+
+The two narration panel cases failed at `10c4733857494ad7e3bbcfd021a43befac4ed4b0`. At `b7425601fdc7571832bb79d840eb2248d1c40860`, all 11 tests across five suites passed with 182 assertions. A generated browser tone supplied the only input. The cases covered fresh consent, denial, cancellation, active and late stream release, review before saving, no deck change before attachment, and the same recorded timing after moving the slide and reopening its PPTX. The test did not access a physical microphone. Independent hardware, camera and Office evidence remain separate.
+
+## Camera recording contract
+
+Choose microphone and camera explicitly for each take. Do not ask the browser for camera access until the user opts in. Reject unavailable recording formats before requesting a stream. Stop every audio and video track on cancellation and before review. Include camera only for a browser that supports combined H.264 and AAC in MP4. Keep the complete recording and a locally extracted poster separate. Attaching follows the same authorized upload and automatic timing rules as audio.
+
+A recorder may place samples in [movie fragments](https://www.w3.org/TR/mse-byte-stream-format-isobmff/). Validate local data references and every run against its adjacent media bytes. Refuse missing or foreign tracks and incomplete ranges. Test with an isolated generated tone and a solid-color canvas stream, no physical devices or prior permissions. Reopen the exported movie and its poster after a slide move.
+
+## Camera evidence
+
+The opt-in camera case failed at `d8848be66cdfd3f1ddf5fcad2223644272d25bee` and passed at `b2ec62ae8d58fee4ee5fb31c688c312c203cceb1`. The microphone, camera, movie, slide builds and presentation suites passed 10 cases with 126 assertions. The generated input used a changing 160 by 90 canvas and a browser tone. Both tracks stopped on discard and before review. Neither consent carried over. Attaching the movie preserved the automatic start, full duration, dimensions and PNG frame after reordering and reopening the PPTX. Invalid fragment extents and track IDs left the revision unchanged. Physical devices, platform codecs outside this browser and native Office still need separate qualification.
