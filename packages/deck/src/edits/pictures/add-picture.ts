@@ -22,7 +22,7 @@ export const addPicture = defineEdit<DeckReader, Deck>()({
   name: 'addPicture',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Adds an uploaded PNG, JPEG, GIF or BMP picture to a slide, or into an empty box of its layout',
+  says: 'Add an uploaded PNG, JPEG, GIF or BMP to a slide or empty placeholder.',
   input: z.strictObject({
     at: At.describe('A slide, or an empty box on it such as "Slide 2/Picture Placeholder 3"'),
     ...pictureUploads.shape,

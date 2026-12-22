@@ -12,7 +12,7 @@ export const updateLinks = defineEdit<DeckReader, Deck>()({
   name: 'updateLinks',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Takes the present numbers from the files that the texts and the charts of this deck are linked to',
+  says: 'Refresh linked text and charts from source files.',
   input: UpdateInput.extend({
     sourceRevisions: z
       .array(z.strictObject({ artifact: LinkedNumber.shape.artifact, revision: z.int().nonnegative() }))

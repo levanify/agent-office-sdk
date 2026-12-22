@@ -12,7 +12,7 @@ export const deleteTableRows = defineEdit<DeckReader, Deck>()({
   name: 'deleteTableRows',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Deletes rows of a table',
+  says: 'Delete table rows.',
   input: z.strictObject({ table: At, rows: z.array(z.int().min(1)).min(1).max(500).describe('Their numbers, from 1') }),
   resolve: (deck, input) => {
     const place = tableAt(deck, input.table),

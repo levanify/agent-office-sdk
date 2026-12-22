@@ -137,7 +137,7 @@ export const setDesignLayout = defineEdit<DeckReader, Deck>()({
   name: 'setDesignLayout',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Inspect Slide designs for layout and placeholder IDs. Create a named master or layout from an existing layout, change placeholder boxes in points, or bind slide placeholders to layout IDs while keeping local overrides.',
+  says: 'Inspect Slide designs for IDs. Derive a master or layout, adjust boxes in points or bind placeholders while preserving overrides.',
   input,
   resolve: (deck, request, context) => {
     const { action, layout, name, placeholders = [], slide } = request

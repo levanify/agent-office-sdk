@@ -9,7 +9,7 @@ export const setFooter = defineEdit<DeckReader, Deck>()({
   name: 'setFooter',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Shows or hides the slide number, the date and the footer text',
+  says: 'Toggle number, date and footer text.',
   input: z.strictObject({
     slides: z.array(At).min(1).max(1_000).optional().describe('Left out means every slide'),
     number: z.boolean().optional(),

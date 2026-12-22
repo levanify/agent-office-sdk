@@ -28,7 +28,7 @@ export const addTable = defineEdit<DeckReader, Deck>()({
   name: 'addTable',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Adds a table to a slide. The first row is the heading. Columns of numbers stand on the right',
+  says: 'Add a table with header row and right-aligned numeric columns.',
   input: z.strictObject({
     slide: At,
     position: z

@@ -16,7 +16,7 @@ export const setDiagram = defineEdit<DeckReader, Deck>()({
   name: 'setDiagram',
   role: 'editor',
   refuses: ['deleted', 'invalid', 'unsupported'],
-  says: 'Creates a hierarchy, edits its labels, adds, moves, promotes, demotes or removes a subtree, or changes its layout. Use stable node IDs and zero-based sibling indices.',
+  says: 'Create, label or lay out a tree. Add, move, promote, demote or delete branches by ID and zero-based sibling index.',
   input: DiagramEdit,
   resolve: (deck, input, context) => {
     if (input.action === 'create') {
