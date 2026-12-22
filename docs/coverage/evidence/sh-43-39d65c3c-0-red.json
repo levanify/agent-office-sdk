@@ -1,0 +1,11 @@
+{
+  "id": "SH-43",
+  "kind": "red",
+  "build": "39d65c3ccf80ceac83a945d16101c5a750f538d7",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/engineering-red.xml ./packages/sheet/src/calculator/engineering-scale.test.ts ./packages/checks/src/engines/engineering-workbook.test.ts",
+  "fixture": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "expected": "+   \"-5.68434188608e-14\",",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"1.00000000000e-17\",\n-   \"1.00000000000e-23\",\n-   \"1.00000000000e-20\",\n-   \"5.55555555556e-21\",\n-   \"1.80000000000e-20\",\n+   \"0.00000000000\",\n+   \"-5.68434188608e-14\",\n+   \"0.00000000000\",\n+   \"-5.68434188608e-14\",\n+   \"5.68434188608e-14\",\n  ]\n\n- Expected  - 5\n+ Received  + 5\n\n      at packages/sheet/src/calculator/engineering-scale.test.ts:26:70",
+  "file": "packages/sheet/src/calculator/engineering-scale.test.ts",
+  "title": "N05 keeps the absolute temperature origin through prefixes and unit aliases [cap:SH-43] [cap:FN-CONVERT]"
+}
