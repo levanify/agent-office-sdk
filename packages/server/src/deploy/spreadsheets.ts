@@ -15,6 +15,7 @@ import {
   leaveAsCsv,
   leaveAsOds,
   leaveAsXls,
+  leaveAsXlsb,
   leaveAsOffice,
   linksIn,
   marks,
@@ -45,6 +46,18 @@ function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | 
   const on = sheetAt(book, place)
   return isRefusal(on) ? on : leaveAsCsv(book, on, format, settings)
 }
+
+function binaryWriter(write: typeof leaveAsXls, format: 'XLS' | 'XLSB'): typeof leaveAsXls {
+  return (book, copy, place) => {
+    if (place === undefined) return write(book, copy)
+    const on = sheetAt(book, place)
+    if (isRefusal(on)) return refuse('invalid', `Choose a worksheet name for an ${format} copy or leave out place`)
+    const selected = book.sheet(on)
+    return selected === undefined
+      ? refuse('invalid', 'The selected worksheet is missing')
+      : write(book, copy, selected.name)
+  }
+}
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
   serve<WorkbookReader, Workbook, 'spreadsheet'>({
     name: 'spreadsheet',
@@ -55,15 +68,8 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     readOffice: arrive,
     delimited: { read: arrive, write: textSheet },
     writeOds: leaveAsOds,
-    writeXls: (book, copy, place) => {
-      if (place === undefined) return leaveAsXls(book, copy)
-      const on = sheetAt(book, place)
-      if (isRefusal(on)) return refuse('invalid', 'Choose a worksheet name for an XLS copy or leave out place')
-      const sheet = book.sheet(on)
-      return sheet === undefined
-        ? refuse('invalid', 'The selected worksheet is missing')
-        : leaveAsXls(book, copy, sheet.name)
-    },
+    writeXls: binaryWriter(leaveAsXls, 'XLS'),
+    writeXlsb: binaryWriter(leaveAsXlsb, 'XLSB'),
     writeOffice: (book, { copy, format, place, cut, title }) => {
       if (format === 'office')
         return place === undefined
