@@ -71,13 +71,14 @@ function LinkDialog({ view }: Open): ReactNode {
     wanted = to.trim(),
     places = useRead(view.host, ({ reader }) => referenceTargets(reader).filter((t) => t.kind === 'heading')),
     place = places.find((p) => p.says.toLowerCase() === wanted.toLowerCase())
-  const address =
-      place?.at ??
-      (/^[a-z][a-z\d+.-]*:/i.test(wanted)
-        ? wanted
-        : wanted.includes('@') && !wanted.includes('/')
-          ? `mailto:${wanted}`
-          : `https://${wanted}`),
+  const address = /^bookmark\s+[^ ]+$/i.test(wanted)
+      ? wanted
+      : (place?.at ??
+        (/^[a-z][a-z\d+.-]*:/i.test(wanted)
+          ? wanted
+          : wanted.includes('@') && !wanted.includes('/')
+            ? `mailto:${wanted}`
+            : `https://${wanted}`)),
     none = target.from === target.to
   const set = (next: string | null, says: string): void => {
     close(view)

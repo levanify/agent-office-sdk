@@ -109,6 +109,10 @@ export const setPageNumbers = (
 ): RawEdit => said('setPageNumbers', { section, ...how })
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
+export const bookmark = (
+  name: string,
+  change: { readonly at: string; readonly part?: Reach } | { readonly rename: string | null },
+): RawEdit => said('bookmark', { name, ...change })
 export const endnote = (at: string, text: string | null, offset?: number): RawEdit =>
   said('endnote', { at, text, ...(offset === undefined ? {} : { offset }) })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })

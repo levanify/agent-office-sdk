@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-BOOKMARK",
+  "kind": "red",
+  "build": "b142342f4a1bc29aa5150b5ecbd23d115ae91c80",
+  "run": "Bun 1.5.0 isolated JUnit do46-move-red",
+  "fixture": "Create a named target over sales in the third paragraph of a four-paragraph Word file",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/named-bookmark.test.ts:37:58",
+  "file": "packages/doc/src/layout/named-bookmark.test.ts",
+  "title": "W09 renames a Word bookmark and follows its live link after a split, move and DOCX reopen [cap:CMD-DOCUMENT-BOOKMARK] [cap:DO-46]"
+}

@@ -3,6 +3,7 @@ import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
+import { BookmarkDialog } from './bookmark-dialog.tsx'
 import { EquationDialog } from './equation-dialog.tsx'
 import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
@@ -25,7 +26,7 @@ export interface DocumentEditorInput {
 function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
-    [insert, setInsert] = useState<'code' | 'equation'>()
+    [insert, setInsert] = useState<'code' | 'equation' | 'bookmark'>()
   return (
     <div
       ref={root}
@@ -52,6 +53,7 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
         <Dialogs view={view} />
         {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'equation' ? <EquationDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'bookmark' ? <BookmarkDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>
     </div>
