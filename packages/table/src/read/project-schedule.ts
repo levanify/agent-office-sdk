@@ -1,7 +1,6 @@
 import { isRefusal, refuse, type ScheduleWindow, type RecordSchedule, type Refusal } from '@office/core'
-import { day, format, interval, invalidDates, timeline } from '../model/intervals.ts'
+import { day, format, interval, invalidDates, timeline, scheduledItems, successors } from '../model/intervals.ts'
 import type { TableReader } from '../model/records.ts'
-import { scheduledItems } from './schedule.ts'
 
 export function projectSchedule(
   table: TableReader,
@@ -16,6 +15,19 @@ export function projectSchedule(
   if (isRefusal(items)) return items
   const shown = timeline(items, from, through, mode === 'gantt' ? 'tasks' : 'packed')
   if (isRefusal(shown)) return shown
+  const plan = table.planning?.start === start && table.planning.end === end ? table.planning : undefined
+  const computed =
+    plan === undefined || plan.links.length === 0
+      ? { changes: [] }
+      : successors(
+          items,
+          plan.links.map(({ from, to, lag }) => ({ from, to, lag })),
+        )
+  if (isRefusal(computed)) return computed
+  const future = new Map(computed.changes.map((change) => [change.id, change]))
+  const original = new Map<string, { readonly start: string; readonly end: string }>(
+    plan?.baseline?.items.map((item) => [item.id, item]),
+  )
   let lanes = 0
   const entries = shown.map((entry) => {
     const item = items.get(entry.id)
@@ -24,9 +36,52 @@ export function projectSchedule(
       finish = format(item.end)
     if (begin === undefined || finish === undefined) throw Error('Invalid stored dates')
     lanes = Math.max(lanes, entry.lane + 1)
-    return { ...entry, start: begin, end: finish }
+    const old = original.get(item.id),
+      proposal = future.get(item.id)
+    const saved = old === undefined ? undefined : interval(item.id, old.start, old.end)
+    return {
+      ...entry,
+      start: begin,
+      end: finish,
+      ...(old === undefined || saved === undefined
+        ? {}
+        : {
+            baseline: {
+              start: old.start,
+              end: old.end,
+              startDays: item.start - saved.start,
+              endDays: item.end - saved.end,
+            },
+          }),
+      ...(proposal === undefined ? {} : { proposal: { start: proposal.start, end: proposal.end } }),
+    }
   })
-  const result = { total: entries.length, lanes, days: range.end - range.start + 1, entries }
+  const result = {
+    total: entries.length,
+    lanes,
+    days: range.end - range.start + 1,
+    entries,
+    ...(plan === undefined ? {} : { links: plan.links }),
+    ...(plan?.baseline === undefined ? {} : { baseline: plan.baseline.id }),
+  }
+  if (selection.preview === true) {
+    const visible = new Set(entries.map((entry) => entry.id))
+    if (computed.changes.some((change) => !visible.has(change.id) || change.start < from || change.end > through))
+      return refuse('invalid', 'Extend the range to review all affected dates')
+    return {
+      ...result,
+      edits: computed.changes.flatMap((change) => [
+        {
+          edit: 'setField' as const,
+          table: table.definition.id,
+          record: change.id,
+          field: start,
+          display: change.start,
+        },
+        { edit: 'setField' as const, table: table.definition.id, record: change.id, field: end, display: change.end },
+      ]),
+    }
+  }
   const selected = move ?? resize
   if (selected === undefined) return result
   const item = items.get(selected.record)

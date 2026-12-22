@@ -1,9 +1,9 @@
-import type { TableReader } from '../model/records.ts'
 import { isRefusal, refuse } from '@office/core'
 import {
   dropAt,
   interval,
   invalidDates,
+  scheduledItems,
   successors,
   timeline,
   type Dependency,
@@ -20,23 +20,6 @@ export interface Plan extends Baseline {
 }
 const denied = () => refuse('not_allowed', 'Choose visible scheduled records and dates')
 const stale = () => refuse('changed_since', 'Refresh the schedule preview')
-
-export function scheduledItems(data: TableReader, first: string, last: string) {
-  const start = data.definition.fields.findIndex((f) => f.id === first && f.kind === 'date')
-  const end = data.definition.fields.findIndex((f) => f.id === last && f.kind === 'date')
-  if (start < 0 || end < 0 || start === end) return invalidDates()
-  const items = new Map<string, Interval>()
-  for (const row of data.rows.values()) {
-    const a = row.values[start]?.display ?? null,
-      b = row.values[end]?.display ?? null
-    if (a === null && b === null) continue
-    if (a === null || b === null) return invalidDates()
-    const task = interval(row.id, a, b)
-    if (task === undefined) return invalidDates()
-    items.set(row.id, task)
-  }
-  return items
-}
 
 export function schedule(host: ViewHost, table: string, first: string, last: string) {
   const baselines = new WeakMap<Baseline, ReadonlyMap<string, Interval>>()

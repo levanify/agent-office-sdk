@@ -1,3 +1,6 @@
+import { setDependencies } from './edits/records/set-dependencies.ts'
+import { freezeBaseline } from './edits/records/freeze-baseline.ts'
+import { restorePlan } from './edits/undo/restore-plan.ts'
 export { projectSchedule } from './read/project-schedule.ts'
 export { cardLanes } from './read/kanban.ts'
 export { reportForRows } from './read/record-report.ts'
@@ -74,6 +77,8 @@ const edits = Object.freeze([
   resolveComment,
   deleteComment,
   createTable,
+  setDependencies,
+  freezeBaseline,
   moveRecord,
   collapseRecord,
   renameOption,
@@ -92,7 +97,7 @@ export type TableEdit = EditCommand<(typeof edits)[number]>
 export const records = defineType<BaseReader, Base>()({
   name: 'records',
   edits,
-  inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline],
+  inverses: [putMarginBack, restoreRecord, restoreLinks, restoreCalculations, restoreSync, restoreOutline, restorePlan],
   empty: (title) => saveBase(new Base(title)),
   open: (bytes) => {
     const parsed = readBase(bytes)
@@ -249,8 +254,8 @@ export const contactEngine = defineType<BaseReader, Base>()({
 })
 export const scalarEngine = defineType<BaseReader, Base>()({
   ...records,
-  edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption],
-  inverses: [restoreRecord],
+  edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption, setDependencies, freezeBaseline],
+  inverses: [restoreRecord, restorePlan],
   open: (bytes) => flatBase(bytes, scalarFields),
 })
 export { query }

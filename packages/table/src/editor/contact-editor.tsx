@@ -21,7 +21,8 @@ export function ContactEditor({
 }): ReactNode {
   const { view, tables } = useRead(host, (view) => ({
     view,
-    tables: Array.from(view.reader.tables.values(), ({ definition, schema, rows }) => ({
+    tables: Array.from(view.reader.tables.values(), ({ definition, schema, rows, planning }) => ({
+      planning,
       definition,
       schema,
       rows: new Map(rows),
@@ -137,6 +138,9 @@ function Records({
             }
             table={table}
             revision={view.revision}
+            planner={(command) =>
+              can(command) ? (edits, revision, title) => host.edit(edits, title, revision)?.refusal.message : undefined
+            }
             write={
               can('setField')
                 ? (edits, revision, title) => host.edit(edits, title, revision)?.refusal.message

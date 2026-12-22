@@ -1,3 +1,4 @@
+import { TaskPlan } from './task-plan.tsx'
 import { Fragment, useState } from 'react'
 import { isRefusal, type RecordSchedule, type ScheduleWindow } from '@office/core'
 import { Press } from '@office/draw/editor'
@@ -13,6 +14,7 @@ interface Draft {
   readonly end: string
   readonly revision: number
 }
+const signed = (value: number) => (value > 0 ? '+' : '') + String(value)
 type Edge = 'start' | 'end'
 export function GanttTasks({
   table,
@@ -21,6 +23,7 @@ export function GanttTasks({
   entries,
   revision,
   write,
+  planner,
   busy,
   title,
   open,
@@ -86,9 +89,17 @@ export function GanttTasks({
     return (
       <Fragment key={entry.id}>
         <div className="ao-task-label" style={{ gridRow }}>
-          <button type="button" disabled={busy || draft !== undefined} onClick={() => open(entry)}>
-            {label}
-          </button>
+          <div>
+            <button type="button" disabled={busy || draft !== undefined} onClick={() => open(entry)}>
+              {label}
+            </button>
+            {entry.baseline === undefined ? null : (
+              <small>
+                {label} · {entry.baseline.start} – {entry.baseline.end} · {signed(entry.baseline.startDays)} /{' '}
+                {signed(entry.baseline.endDays)} days
+              </small>
+            )}
+          </div>
           {write === undefined ? null : <Press says={'Resize ' + label} off={!movable} onPress={edit} />}
         </div>
         <article aria-label={label} style={{ gridRow, gridColumn: String(entry.offset + 2) + ' / span ' + entry.days }}>
@@ -155,6 +166,16 @@ export function GanttTasks({
         )}
       </div>
       {error === undefined ? null : <p role="alert">{error}</p>}
+      <TaskPlan
+        config={config}
+        entries={entries}
+        title={title}
+        table={table}
+        revision={revision}
+        write={write}
+        planner={planner}
+        busy={busy || draft !== undefined}
+      />
       <DateAxis
         scale={scale}
         entries={entries}

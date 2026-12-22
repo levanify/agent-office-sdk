@@ -1,6 +1,7 @@
 import type { RawEdit } from '@office/core'
 import type { TableReader, Row } from '../model/records.ts'
 export interface ProjectionEditor {
+  readonly planner: (command: 'freezeBaseline' | 'setDependencies') => ProjectionEditor['write']
   readonly revision: number
   readonly write: ((edits: readonly RawEdit[], revision: number, title: string) => string | undefined) | undefined
 }

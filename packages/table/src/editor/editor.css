@@ -100,7 +100,13 @@
 .ao-task-heading,.ao-task-label { position:sticky; left:0; grid-column:1; background:var(--paper); padding:10px; display:flex; justify-content:space-between; align-items:center; border-right:1px solid var(--line); }
 .ao-task-heading { z-index:3; }
 .ao-task-label { z-index:1; border-bottom:1px solid var(--line); }
-.ao-task-label>button:first-child { border:none; background:transparent; color:var(--ink); cursor:pointer; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+.ao-task-label>div>button:first-child { border:none; background:transparent; color:var(--ink); cursor:pointer; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
 .ao-date-gantt article { display:flex; align-items:center; justify-content:space-between; gap:2px; min-width:0; min-height:0; margin:10px 0; padding:0; border:1px solid var(--accent); background:color-mix(in srgb,var(--accent) 14%,var(--paper)); }
 .ao-date-gantt article small { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--ink); }
 .ao-date-gantt article>button { width:10px; height:100%; padding:0; flex-shrink:0; border:0; border-radius:6px; background:var(--accent); cursor:ew-resize; -webkit-user-drag:element; }
+.ao-record-plan { max-height:34%; overflow:auto; border-top:1px solid var(--line); }
+.ao-record-plan [role=alert] { margin:0; padding:6px 12px; color:var(--ink); border-left:3px solid var(--accent); }
+.ao-record-plan .ao-grid-tools>div { display:flex; align-items:center; gap:8px; }
+.ao-task-label>div { min-width:0; }
+.ao-task-label>div>button:first-child { max-width:100%; white-space:nowrap; }
+.ao-task-label small { font-size:10px; line-height:1.15; }
