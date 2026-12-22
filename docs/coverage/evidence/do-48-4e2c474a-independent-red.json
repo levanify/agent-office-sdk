@@ -1,0 +1,11 @@
+{
+  "id": "DO-48",
+  "kind": "red",
+  "build": "4e2c474a00734d72cb136d4125446d14f31af0a8",
+  "run": "Bun 1.5.0 isolated JUnit do48-targets-red",
+  "fixture": "Two text references in separate edit sessions with recurring local counters",
+  "expected": "Second South",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    \"First North\",\n-   \"Second South\",\n+   \"Second North\",\n    \"North\",\n    \"South\",\n  ]\n\n- Expected  - 1\n+ Received  + 1\n\n      at packages/doc/src/layout/distinct-references.test.ts:25:19",
+  "file": "packages/doc/src/layout/distinct-references.test.ts",
+  "title": "W09 keeps the text and native marks of two targets distinct across independent edits and DOCX reopen [cap:DO-48]"
+}
