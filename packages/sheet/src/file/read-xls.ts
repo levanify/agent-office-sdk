@@ -12,14 +12,8 @@ import { resolveXlsNames, type LegacyName } from './xls-names.ts'
 import { worksheetLayout } from './xls-layout.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
-import { Biff, records, strings } from './xls-records.ts'
+import { Biff, compact, records, strings } from './xls-records.ts'
 
-function compact(value: number) {
-  const buffer = new Uint8Array(8)
-  new DataView(buffer.buffer).setUint32(4, value & ~3, true)
-  const n = (value & 2) !== 0 ? value >> 2 : new Biff(buffer).number(0)
-  return (value & 1) === 0 ? n : n / 100
-}
 function special(kind: number, code: number): Scalar {
   if (kind === 1 && code <= 1) return code === 1
   if (kind === 2) return { error: xlsErrors.get(code) ?? badXls('Unknown error code.') }

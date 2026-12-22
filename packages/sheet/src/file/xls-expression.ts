@@ -7,19 +7,11 @@ import { xlsErrors, xlsFunctions, xlsOperators } from './xls-formulas.data.ts'
 import { Biff } from './xls-records.ts'
 
 interface Tables {
+  readonly version?: 12
   readonly shared: boolean
   readonly sheets: readonly (string | undefined)[]
   readonly names: readonly (string | undefined)[]
   readonly lost: (reason: string) => undefined
-}
-function address(row: number, column: number): string {
-  if ((column & 0x3fff) > 255) badXls('Invalid formula reference.')
-  return (
-    ((column & 0x4000) !== 0 ? '' : '$') +
-    columnLetters((column & 255) + 1) +
-    ((column & 0x8000) !== 0 ? '' : '$') +
-    (row + 1)
-  )
 }
 export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): Formula | undefined {
   const data = new Biff(bytes),
@@ -33,6 +25,24 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
     const n = data.word(at)
     at += 2
     return n
+  }
+  const binary = tables.version === 12
+  const maxRow = binary ? 1048575 : 65535,
+    maxColumn = binary ? 16383 : 255
+  function rowIndex() {
+    if (!binary) return word()
+    const n = data.long(at)
+    at += 4
+    return n
+  }
+  function address(row: number, column: number): string {
+    if (row > maxRow || (column & 0x3fff) > maxColumn) badXls('Invalid formula reference.')
+    return (
+      ((column & 0x4000) !== 0 ? '' : '$') +
+      columnLetters((column & maxColumn) + 1) +
+      ((column & 0x8000) !== 0 ? '' : '$') +
+      (row + 1)
+    )
   }
   function apply(name: string, count: number) {
     if (count > stack.length) badXls('Missing function arguments.')
@@ -52,8 +62,8 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
     else if (token === 21) stack.push('(' + pop() + ')')
     else if (token === 22) stack.push('')
     else if (token === 23) {
-      const count = byte(),
-        wide = (byte() & 1) === 1
+      const count = binary ? word() : byte(),
+        wide = binary || (byte() & 1) === 1
       const text = data.text(at, count, wide)
       at += count * (wide ? 2 : 1)
       if (!text.isWellFormed()) badXls('Invalid literal in formula.')
@@ -84,24 +94,24 @@ export function xlsFormula(bytes: Uint8Array, where: Where, tables: Tables): For
       stack.push(name)
     } else if (tables.shared && (token === 44 || token === 45)) {
       const relative = (r: number, c: number) => {
-        const row = (c & 0x8000) !== 0 ? ((where.row ?? 1) - 1 + r) & 65535 : r
-        const column = (c & 0x4000) !== 0 ? (((where.column ?? 1) - 1 + c) & 255) | (c & 0xc000) : c
+        const row = (c & 0x8000) !== 0 ? ((where.row ?? 1) - 1 + r) & maxRow : r
+        const column = (c & 0x4000) !== 0 ? (((where.column ?? 1) - 1 + c) & maxColumn) | (c & 0xc000) : c
         return address(row, column)
       }
-      const first = word()
+      const first = rowIndex()
       if (token === 44) stack.push(relative(first, word()))
       else {
-        const last = word()
+        const last = rowIndex()
         stack.push(relative(first, word()) + ':' + relative(last, word()))
       }
     } else if (token === 36 || token === 37 || token === 58 || token === 59) {
       const sheet = token >= 58 ? tables.sheets[word()] : ''
       if (sheet === undefined) return unsupported()
       const start = sheet === '' ? '' : quotedSheet(sheet) + '!'
-      if (token === 36 || token === 58) stack.push(start + address(word(), word()))
+      if (token === 36 || token === 58) stack.push(start + address(rowIndex(), word()))
       else {
-        const row = word(),
-          last = word()
+        const row = rowIndex(),
+          last = rowIndex()
         stack.push(start + address(row, word()) + ':' + address(last, word()))
       }
     } else return unsupported()
