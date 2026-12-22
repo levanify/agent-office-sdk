@@ -4,7 +4,27 @@ import { differences, type Difference } from './read/differences.ts'
 import { pages } from './read/shown-pages.ts'
 import { read, type DeckPart } from './read/read-deck.ts'
 import { type EditCommand, type SessionHost, defineType } from '@office/core'
-import { OfficeFactory, addChart, addSeries, copyChart, deleteComment, editComment, moveSeries, putChartBack, putMarginBack, removeSeries, replyToComment, resolveComment, restoreChart, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries } from '@office/draw'
+import {
+  OfficeFactory,
+  addChart,
+  addSeries,
+  copyChart,
+  deleteComment,
+  editComment,
+  moveSeries,
+  putChartBack,
+  putMarginBack,
+  removeSeries,
+  replyToComment,
+  resolveComment,
+  restoreChart,
+  setAxis,
+  setChartData,
+  setChartStyle,
+  setChartText,
+  setFinanceParts,
+  setSeries,
+} from '@office/draw'
 import { addComment } from './edits/margin/add-comment.ts'
 import { citeSource } from './edits/margin/cite-source.ts'
 import { removeSource } from './edits/margin/remove-source.ts'
@@ -15,6 +35,7 @@ import { updateLinks } from './edits/links/update-links.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
+import { setDiagram } from './edits/shapes/set-diagram.ts'
 import { addShape } from './edits/shapes/add-shape.ts'
 import { arrangeShapes } from './edits/shapes/arrange-shapes.ts'
 import { copyShapes } from './edits/shapes/copy-shapes.ts'
@@ -51,18 +72,74 @@ import { overlaps } from './model/address.ts'
 import type { Deck, DeckReader } from './model/deck.ts'
 
 const registered = [
-    rename, addPicture, cropPicture, replacePicture, addShape, addMekko, arrangeShapes, copyShapes, deleteShapes,
-    groupShapes, setPosition, setShapeStyle, addSlide, deleteSlides, duplicateSlide, moveSlides, setBackground,
-    setFooter, setNotes, setPrintMaster, setSlide, addTable, deleteTableColumns, deleteTableRows, insertTableColumns, insertTableRows,
-    mergeTableCells, setTableCells, setTableLayout, replaceText, setHyperlink, setParagraphStyle, setTextStyle, setText,
-    addChart, setChartData, addSeries, removeSeries, moveSeries, setSeries, setAxis, setFinanceParts, setChartText, setChartStyle, copyChart,
-    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource,
-  ] as const
+  rename,
+  addPicture,
+  cropPicture,
+  replacePicture,
+  addShape,
+  setDiagram,
+  addMekko,
+  arrangeShapes,
+  copyShapes,
+  deleteShapes,
+  groupShapes,
+  setPosition,
+  setShapeStyle,
+  addSlide,
+  deleteSlides,
+  duplicateSlide,
+  moveSlides,
+  setBackground,
+  setFooter,
+  setNotes,
+  setPrintMaster,
+  setSlide,
+  addTable,
+  deleteTableColumns,
+  deleteTableRows,
+  insertTableColumns,
+  insertTableRows,
+  mergeTableCells,
+  setTableCells,
+  setTableLayout,
+  replaceText,
+  setHyperlink,
+  setParagraphStyle,
+  setTextStyle,
+  setText,
+  addChart,
+  setChartData,
+  addSeries,
+  removeSeries,
+  moveSeries,
+  setSeries,
+  setAxis,
+  setFinanceParts,
+  setChartText,
+  setChartStyle,
+  copyChart,
+  linkTo,
+  updateLinks,
+  removeLink,
+  addComment,
+  replyToComment,
+  editComment,
+  resolveComment,
+  deleteComment,
+  citeSource,
+  removeSource,
+] as const
 export type DeckEdit = EditCommand<(typeof registered)[number]>
 export const deck = defineType<DeckReader, Deck>()({
-  name: 'deck', inverses: [putBack, putChartBack, restoreChart, putMarginBack],
+  name: 'deck',
+  inverses: [putBack, putChartBack, restoreChart, putMarginBack],
   edits: registered,
-  empty: (title) => saveSnapshot(emptyDeck(title)), open: openSnapshot, save: saveSnapshot, overlaps, settle: () => undefined, putResults: () => undefined,
+  empty: (title) => saveSnapshot(emptyDeck(title)),
+  open: openSnapshot,
+  save: saveSnapshot,
+  overlaps,
+  settle: () => undefined,
+  putResults: () => undefined,
 })
 export { readDeck, type OpenedDeck } from './file/read-deck.ts'
 export { writeDeck, type WriteChoice } from './file/write-deck.ts'
@@ -97,10 +174,15 @@ export { valueAt, type ValueAt } from './read/values-at.ts'
 export { cameBack } from './returned/came-back.ts'
 export const common = ['setText', 'setTextStyle', 'addSlide', 'setPosition', 'addChart', 'linkTo'] as const
 
-const factory = () => new OfficeFactory<DeckReader, Deck, DeckEdit, DeckPart, Difference, Left>({
-  engine: deck, readOffice, writeOffice, read, differences,
-  pages,
-})
+const factory = () =>
+  new OfficeFactory<DeckReader, Deck, DeckEdit, DeckPart, Difference, Left>({
+    engine: deck,
+    readOffice,
+    writeOffice,
+    read,
+    differences,
+    pages,
+  })
 
 export const decks = {
   create: (title: string, host: SessionHost) => factory().create(title, host),

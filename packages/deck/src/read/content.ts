@@ -1,3 +1,4 @@
+import { diagramParts } from '../model/diagram-parts.ts'
 import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
 import { bodyIn } from '../model/shape-body.ts'
@@ -25,6 +26,7 @@ export interface TextEntry {
   readonly id: string
   readonly kind: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly diagram?: import('../model/diagram-tree.ts').DiagramTree
   readonly shapePaint?: ShapePaint
   readonly shapePlacement?: ReturnType<typeof shapePlacement>
   readonly connector?: ReturnType<typeof endpoints>
@@ -66,8 +68,15 @@ function shapeEntry(
     inspect && (shape.kind === 'shape' || shape.kind === 'text' || shape.kind === 'line')
       ? { shapePaint: shapePaint(around, shape) }
       : {}
+  const diagram =
+    inspect && !original && shape.kind === 'kept' ? diagramParts(deck, slide, shape.shown)?.tree : undefined
   const placed = inspect
-    ? { ...entry, ...painted, shapePlacement: shapePlacement(slide, around.slide, shape, frame) }
+    ? {
+        ...entry,
+        ...painted,
+        ...(diagram ? { diagram } : {}),
+        shapePlacement: shapePlacement(slide, around.slide, shape, frame),
+      }
     : entry
   if (shape.kind === 'line')
     return { ...placed, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
