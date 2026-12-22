@@ -5,7 +5,16 @@ export function initialCommands() {
   const extra = all.filter((name) => !original.includes(name))
   if (
     JSON.stringify(extra) !==
-    JSON.stringify(['insertPage', 'setLayer', 'setPdfLink', 'setTextBounds', 'setTextBox', 'setTextStyle'])
+    JSON.stringify([
+      'editText',
+      'insertPage',
+      'replaceText',
+      'setLayer',
+      'setPdfLink',
+      'setTextBounds',
+      'setTextBox',
+      'setTextStyle',
+    ])
   )
     throw Error('Unexpected PDF commands ' + JSON.stringify(extra))
   return all.filter((name) => original.includes(name))
