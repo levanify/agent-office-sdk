@@ -112,7 +112,7 @@ export const sheetActions = {
   sensitivity: ['setSensitivityTable'],
   calculation: ['setCalculation'],
   structure: ['protectWorkbook'],
-  protect: ['protectSheet'],
+  protect: ['protectSheet', 'rangePolicy'],
   trace: ['fetch.trace', 'fetch.dependents'],
   checks: ['fetch.outline', 'fetch.content', 'fetch.picture'],
   page: ['setPageSetup'],

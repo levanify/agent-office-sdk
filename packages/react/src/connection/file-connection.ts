@@ -1,5 +1,6 @@
 import {
   refuse,
+  PersonId,
   UserText,
   type ArtifactKind,
   type FileKind,
@@ -12,6 +13,7 @@ import {
   type RawEdit,
 } from '@office/core'
 import type { HasMargin } from '@office/draw'
+import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import type { Wire } from './wire.ts'
@@ -114,6 +116,13 @@ export class FileConnection<
     } finally {
       this.#sending--
       this.#changed()
+    }
+  }
+  get memberDirectory(): FileHost<Reader>['memberDirectory'] {
+    if (!this.#parts.snapshot.ownerControls || this.#session.may !== 'owner') return undefined
+    return async () => {
+      const { people } = await new PersonPages(this.#wire.calls).people()
+      return this.#session.may === 'owner' ? people.map(({ id, name }) => ({ id: PersonId.parse(id), name })) : []
     }
   }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
