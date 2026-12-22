@@ -42,3 +42,22 @@ function. Inspect the saved cell caches before re-importing. Change the
 payment timing, verify the payment relationship, and exercise recovery of
 the original results. Compare the periodic return with the discounted
 payments and verify rejection of one-sided flows.
+
+### FN-IRR, FN-PMT, FN-PV · amount scale
+
+Changing the unit of all cash amounts preserves the periodic return. With
+growth factor `g = 1 + rate > 0`, the three flows −100, 90, 90 have the
+single positive solution 1.5 of `100g² − 90g − 90 = 0`. For −100, 30, 10
+the solution is 0.5. For −100, 90, −200 the discriminant is negative and
+there is no return. Ending a two-payment schedule with zero changes none
+of its discounted balance. Verify both date systems and sign reversal.
+
+Validate timing against independent cash equations when inputs and the
+answer are finite but intermediate balances exceed the numeric range. At
+zero interest, four instalments retiring 10³⁰⁸ plus a final obligation of
+10³⁰⁸ require −5 × 10³⁰⁷ each. At 200% per period, two payments made today
+and one period later have a combined present-value factor of 1 + 1/3.
+The payment on 10³⁰⁸ is −7.5 × 10³⁰⁷. A single immediate payment has no
+discount and its opposite amount is its present value. Out-of-range final
+values must still return an error. These are mathematical checks, separate
+from independent Office certification.
