@@ -9,6 +9,8 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'details-edit-revisions.json': '6377fa9d553397a0f4fdca77c8b40a1185b827a2c3bde5021c35c4896a40300f',
+    'details-action-revisions.json': '3e13e1ccc2a39600fc5e71ed50d6015dd82cb579cc6b0b12c7712be87da58b21',
     'slide-page-wording-revisions.json': '547cea3b11b1630654f5fda6b082d13431ed7d7d36d1d21ead9e4033dbc63844',
     'slide-page-edit-revisions.json': 'c58f983840b485c15f6d8c31e38336eb52f08f7bb21ec09e113e33c88d1596a4',
     'slide-page-action-revisions.json': 'f0a26a1b8ccf5bc911be271346ac32a54b42404b014fb9441011af7d3c57f93b',
@@ -184,6 +186,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'grouped-records-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-stacking-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'details-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -194,6 +197,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'governed-grid-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'picture-filters-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'details-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),

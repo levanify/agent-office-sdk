@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CMD-DECK-ADD-SHAPE",
+    "field": "inputs",
+    "prior": "4dd1081df38cd008ec8cf874459fe0651e24c95b69d1b4d9a9fd26ea0a54dee0",
+    "current": "0a7d7194cbdaf52f82ab97c7315807daa5a79fe9edcc81b4877f9cede4be98e6"
+  },
+  {
+    "id": "CMD-DECK-SET-SHAPE-STYLE",
+    "field": "inputs",
+    "prior": "68c0fcaff813e01b7e0bd09a8498b47086c422e7e93597090a0f7ebff780c6b1",
+    "current": "3cbced66fabdd8dc5672339ac99aa26e9c3f4c3f2bef0adce3d7c8620539cbae"
+  }
+]
