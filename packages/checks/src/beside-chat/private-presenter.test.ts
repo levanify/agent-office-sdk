@@ -16,7 +16,7 @@ const announced = {
 async function present(site: Site) {
   const team = await site.found(),
     { boss, shared } = team
-  const id = idIn(await boss.do('create', { type: 'deck', title: 'Private notes', in: shared }))
+  const id = idIn(await boss.do('create', { type: 'deck', title: 'Opening', in: shared }))
   for (let i = 0; i < 4; i++) await boss.edit(id, [{ edit: 'addSlide', layout: 'Blank', where: 'end' }])
   await boss.edit(id, [
     { edit: 'setSlide', slide: 'Slide 2', hidden: true },
@@ -48,7 +48,7 @@ async function present(site: Site) {
   await until(notes, ['Private opening'], 5)
   return { page, audience, panel, shown, button, notes, selected, privateOnly, before, revision, team, id }
 }
-it('D12 returns from a fullscreen audience on Escape keydown to the original selection after skipping a hidden slide [cap:SL-46]', async () => {
+it('D12 exits the audience via Escape after hidden slide skip and blackout without resetting the selected slide [cap:SL-46]', async () => {
   const site = await Site.open({ announced })
   try {
     const { audience, panel, shown, button, selected, before, revision } = await present(site)
@@ -72,7 +72,7 @@ it('D12 returns from a fullscreen audience on Escape keydown to the original sel
   }
 }, 90000)
 
-it('D12 limits jumps and next previews to visible slides and keeps timer pause private across changes [cap:SL-46] [cap:SL-48]', async () => {
+it('D12 keeps only visible slides in the jump menu and synchronizes the private preview, elapsed timer and keyboard [cap:SL-46] [cap:SL-48]', async () => {
   const site = await Site.open({ announced })
   try {
     const { audience, panel, shown, button, notes, privateOnly, selected, before, revision } = await present(site)
@@ -110,7 +110,7 @@ it('D12 limits jumps and next previews to visible slides and keeps timer pause p
   }
 }, 90000)
 
-it('D11 D12 propagates coedited notes privately without exposing them to the audience or a viewer [cap:SL-47] [cap:SL-48]', async () => {
+it('D11 D12 separates the public title from private coedited notes across presenter, audience and viewer [cap:SL-47] [cap:SL-48]', async () => {
   const site = await Site.open({ announced })
   try {
     const { team, id, page, panel, notes, shown, audience, privateOnly } = await present(site)
@@ -122,7 +122,7 @@ it('D11 D12 propagates coedited notes privately without exposing them to the aud
     await privateOnly()
     await shown(1)
     const viewer = await joins(site.office, team, 'reader', 'viewer')
-    expect(JSON.stringify(await viewer.read(id, { place: 'Slide 1/Notes' }))).not.toContain('Private')
+    expect(await viewer.read(id, { place: 'Slide 1/Notes' })).toMatchObject({ title: 'Opening', text: [] })
     const { page: limited } = await site.as(viewer, '/files/' + id)
     await limited.getByRole('button', { name: 'Present', exact: true }).waitFor({ timeout: 8000 })
     expect(await limited.getByRole('button', { name: 'Presenter view', exact: true }).count()).toBe(0)
