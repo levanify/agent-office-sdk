@@ -1,0 +1,11 @@
+{
+  "id": "SH-67",
+  "kind": "red",
+  "build": "3f9435138a9729a52f6ccade6fd8fc87547f58ba",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A consenting host opens a workbook with two values and edits the first cell while disconnected",
+  "expected": "Expected: \"spreadsheet\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"spreadsheet\"\nReceived: null\n",
+  "file": "packages/checks/src/beside-chat/private-recovery.test.ts",
+  "title": "E05 recovers an encrypted pending workbook value only after host consent and authentication [cap:SH-67]"
+}

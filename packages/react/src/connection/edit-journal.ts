@@ -10,8 +10,9 @@ export interface Recovery {
   readonly session: string
   readonly generation: string
   readonly current: () => boolean
+  readonly recheck?: () => Promise<void>
   readonly read: () => string | undefined
-  readonly replace: (previous: string | undefined, next: string | undefined) => boolean
+  readonly replace: (previous: string | undefined, next: string | undefined) => boolean | Promise<boolean>
 }
 interface File {
   readonly id: string
@@ -96,6 +97,18 @@ export class EditJournal {
   #version = -1
   #review: readonly Lost[] = []
   #stopped = false
+  #writing = 0
+  #failed = false
+  #dismissed = false
+  get writing() {
+    return this.#writing
+  }
+  get stored() {
+    return !this.#stopped && !this.#dismissed && this.#writing === 0 && this.#text !== undefined
+  }
+  dismiss() {
+    this.#dismissed = true
+  }
   constructor(store: Recovery, file: File) {
     this.#store = store
     this.#file = file
@@ -121,7 +134,12 @@ export class EditJournal {
     live: Live<R, W>,
     greeted: boolean,
     generation: string | undefined,
+    changed: () => void,
   ): string | undefined {
+    if (this.#failed) {
+      this.#failed = false
+      return this.#stop()
+    }
     const connected = greeted && live.state === 'connected' && !live.catchUp.running
     if (!connected) this.#sent = false
     if (this.#stopped || (this.#scope === undefined && !connected)) return undefined
@@ -176,7 +194,24 @@ export class EditJournal {
       this.#review = lost
       const batches = [...lost.map(review), ...this.#remaining, ...waiting.map(pending)]
       const next = batches.length === 0 ? undefined : JSON.stringify({ version: 1, scope: key, batches })
-      if (this.#text !== next && !this.#store.replace(this.#text, next)) return this.#stop()
+      if (this.#text !== next) {
+        this.#dismissed = false
+        const saving = this.#store.replace(this.#text, next)
+        if (saving === false) return this.#stop()
+        if (saving !== true) {
+          this.#writing++
+          const done = (ok: boolean) => {
+            this.#writing--
+            if (!ok) this.#failed = true
+            if (live.life.open) changed()
+          }
+          void saving.then(done, (error: unknown) => {
+            report(error, () => {
+              done(false)
+            })
+          })
+        }
+      }
       this.#text = next
       return undefined
     } catch (error) {

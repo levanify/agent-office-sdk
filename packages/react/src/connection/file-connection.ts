@@ -180,6 +180,7 @@ export class FileConnection<
     this.#changed()
   }
   readonly forget = (id: string): void => {
+    if (id === 'recovery') this.#session.journal?.dismiss()
     this.#session.dismissLost(id)
     this.#notices = this.#notices.filter((notice) => notice.id !== id)
     this.#changed()
@@ -298,7 +299,9 @@ export class FileConnection<
   #changed(): void {
     const session = this.#session
     if (session.isOpen) {
-      const warning = session.journal?.update(session, this.#greeted, this.#wire.calls.generation)
+      const warning = session.journal?.update(session, this.#greeted, this.#wire.calls.generation, () =>
+        this.#changed(),
+      )
       if (warning !== undefined)
         this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
     }
@@ -329,6 +332,7 @@ export class FileConnection<
       held: this.#session.holds.others,
       waiting: isLive
         ? (this.#session.journal?.count ?? 0) +
+          (this.#session.journal?.writing ?? 0) +
           this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
           this.#session.steps.running +
@@ -344,7 +348,10 @@ export class FileConnection<
       lost: [],
       toAsk: isOpen ? this.#session.lost : [],
       source: isOpen ? this.#source : undefined,
-      notices: this.#notices,
+      notices:
+        isOpen && !connected && this.#session.journal?.stored === true
+          ? [...this.#notices, { id: 'recovery', message: 'Pending changes saved on this device' }]
+          : this.#notices,
       goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [],
       sources: isOpen ? reader.margin.sources : [],

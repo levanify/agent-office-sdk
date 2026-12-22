@@ -18,6 +18,7 @@ import { isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
 import { localGuard } from './local-guard.ts'
 import { LiveLine } from './live-line.ts'
+import { checkedTicket } from './recovery-policy.ts'
 import { OwnSteps } from './own-steps.ts'
 import { ServerWork } from './server-work.ts'
 import type { Snapshot, Wire } from './wire.ts'
@@ -75,7 +76,7 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
     this.line = new LiveLine({
       door: parts.wire.door,
       life: this.life,
-      ticket: parts.wire.ticket,
+      ticket: checkedTicket(parts.wire.ticket, parts.recovery),
       hello: (ticket) => ({
         kind: 'hello',
         version: contractVersion,

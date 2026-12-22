@@ -1,0 +1,11 @@
+{
+  "id": "DO-63",
+  "kind": "red",
+  "build": "3f9435138a9729a52f6ccade6fd8fc87547f58ba",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A consenting host opens a document and types into the first of two paragraphs while disconnected",
+  "expected": "Expected: \"document\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"document\"\nReceived: null\n",
+  "file": "packages/checks/src/beside-chat/private-recovery.test.ts",
+  "title": "E05 restores document typing after another paragraph changed during an outage [cap:DO-63]"
+}
