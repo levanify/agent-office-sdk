@@ -67,9 +67,9 @@ it('C02 M04 retains original Office contracts separately from the additive Board
     selection.parse(JSON.parse(await original(ourRepository, name))).filter((row) => row.id === 'ACTION-SESSION')
   const rooms = await sessionChanges('rooms-action-revisions.json')
   expect(rooms.map((row) => row.field).sort()).toEqual(['inputs', 'outputs'])
-  const wording = await sessionChanges('rooms-wording-revisions.json')
-  expect(wording.map((row) => row.field)).toEqual(['purpose'])
-  const breakout = evolve(privateBoards, rooms, [], wording)
+  const roomWording = await sessionChanges('rooms-wording-revisions.json')
+  expect(roomWording.map((row) => row.field)).toEqual(['purpose'])
+  const breakout = evolve(privateBoards, rooms, [], roomWording)
   for (const purpose of [
     'document.collapse',
     'pdf.navigate',
