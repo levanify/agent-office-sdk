@@ -76,7 +76,7 @@ function Rows({
     return watchSize(box, change)
   })
   const grouping = group?.duration === undefined ? group : { ...group, unit }
-  const sorted = privateRows(table, order, settings.layout.filter, grouping, columns)
+  const sorted = privateRows(table, order, settings.layout.filter, grouping, columns, settings.layout.rules)
   const dimensions = grouping?.dimensions ?? []
   const length = dimensions.length + fields.length
   const tools = <Columns table={table} settings={settings} busy={busy} />
@@ -161,7 +161,7 @@ function Rows({
           </thead>
           <tbody>
             <Spacer size={start} columns={length} />
-            {sorted.slice(start, stop).map(({ id, cells, groups }, i) => {
+            {sorted.slice(start, stop).map(({ id, cells, groups, highlight }, i) => {
               const byId = new Map<string, (typeof cells)[number]>(cells.map((cell) => [cell.field, cell]))
               const shown = columns.flatMap((id) => byId.get(id) ?? [])
 
@@ -169,9 +169,31 @@ function Rows({
               if (row === undefined) throw Error('Missing sorted row')
               const name =
                 shown.find((cell) => cell.display !== null && cell.display !== '')?.display ?? String(i + start + 1)
+              const hint =
+                highlight === undefined ? undefined : 'Rule ' + String(highlight.priority) + ' · ' + highlight.color
               return (
-                <tr key={row.id} aria-rowindex={i + start + 2} style={{ height }} data-selected={active === row.id}>
+                <tr
+                  key={row.id}
+                  aria-rowindex={i + start + 2}
+                  style={{
+                    height,
+                    backgroundColor:
+                      highlight === undefined
+                        ? undefined
+                        : 'color-mix(in srgb, ' + highlight.color + ' 14%, var(--paper))',
+                  }}
+                  data-selected={active === row.id}
+                >
                   <td style={frozenStyle(-1, frozen)}>
+                    {highlight === undefined ? null : (
+                      <span
+                        role="img"
+                        aria-label={hint}
+                        title={hint}
+                        className="ao-rule-mark"
+                        style={{ backgroundColor: highlight.color }}
+                      />
+                    )}
                     <button
                       type="button"
                       disabled={busy}
