@@ -284,7 +284,7 @@ export class FileConnection<
       waiting: isLive
         ? this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
-          Number(this.#session.awaitingRevision) +
+          Number(this.#session.awaitingRevision || this.#session.catchUp.running) +
           this.#session.steps.running +
           this.#sending
         : 0,
