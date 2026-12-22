@@ -36,7 +36,9 @@ it('H03 H09 prevents overwriting a different sheet binding with identical displa
     const link = page.getByRole('dialog', { name: 'Take the numbers from a spreadsheet' })
     await link.getByLabel('Find a spreadsheet').fill('First budget', limit)
     await link.getByRole('button', { name: 'Find', exact: true }).click(limit)
-    await link.getByLabel('Spreadsheet', { exact: true }).selectOption({ label: 'First budget' }, limit)
+    await link
+      .getByRole('combobox', { name: 'Spreadsheet', exact: true })
+      .selectOption({ label: 'First budget' }, limit)
     const range = 'Sheet1!A1:B3'
     await link.getByLabel('Cells with the labels and the numbers').fill(range, limit)
     await link.getByRole('button', { name: 'Link', exact: true }).click(limit)
