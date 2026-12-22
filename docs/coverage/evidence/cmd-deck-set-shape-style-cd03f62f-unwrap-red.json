@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SHAPE-STYLE",
+  "kind": "red",
+  "build": "cd03f62fb45a5b32840f31cb07593a9775dc3c2a",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/decks/sl17-width-red.xml ./packages/checks/src/decks/fit-width.test.ts",
+  "fixture": "Turning wrap off must report newly overflowing width even though the shape is tall enough.",
+  "expected": "+ []",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   {\n-     \"error\": \"Text does not fit its width\",\n-     \"place\": \"Slide 1/Label\",\n-   },\n- ]\n+ []\n\n- Expected  - 6\n+ Received  + 1\n",
+  "file": "packages/checks/src/decks/fit-width.test.ts",
+  "title": "D08 warns once when disabling wrapping makes text extend past the sides [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE]"
+}

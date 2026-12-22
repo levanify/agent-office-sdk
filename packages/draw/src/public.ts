@@ -38,7 +38,15 @@ export {
 export { digitWidth, standInFor, type StandIn } from './fonts/stand-in.ts'
 export type { FontFace, FontMetrics } from './fonts/font-face.ts'
 export * from './text/paragraph.ts'
-export { ParagraphCache, fullSize, type LaidLine, type LaidParagraph, type TextScale } from './text/lay-paragraph.ts'
+export {
+  advanceAt,
+  placeItems,
+  ParagraphCache,
+  fullSize,
+  type LaidLine,
+  type LaidParagraph,
+  type TextScale,
+} from './text/lay-paragraph.ts'
 export { drawText, layoutText, scaleToFit, type PlacedLine, type TextBox, type TextLayout } from './text/lay-text.ts'
 export { decorations, drawLine, rectangle } from './text/draw-line.ts'
 export { caretAt, placeAt, selectionFrames, type Caret, type TextPlace } from './text/caret.ts'

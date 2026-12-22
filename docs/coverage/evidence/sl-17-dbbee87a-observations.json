@@ -1,0 +1,1473 @@
+{
+  "id": "SL-17",
+  "kind": "integration",
+  "build": "dbbee87a389d4de433d8acf9834f78374238cd7d",
+  "run": "Bun 1.5.0 isolated fit comparison 8369f88689ba44c4",
+  "fixture": "A ten-point box with a 24 point label, two editors, two read-only roles and another organization.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry minimum font size",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect text that still overflows",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "after restart",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "minimum below one point",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "minimum above limit",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "minimum without shrinking",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "missing shape to inspect",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "private note is not a shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo minimum size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo shrink floor",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore previous size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 inspects rendered sizes and remaining overflow with the installed client [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry minimum font size",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect text that still overflows",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "after restart",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "minimum below one point",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "minimum above limit",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "minimum without shrinking",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "missing shape to inspect",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "private note is not a shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo minimum size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo shrink floor",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore previous size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "http",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover addShape",
+      "expected": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "actual": [
+        "deck.addShape",
+        "editor",
+        "allowed",
+        [
+          "kind",
+          "look",
+          "name",
+          "position",
+          "slide",
+          "text",
+          "textStyle"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover setShapeStyle",
+      "expected": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "actual": [
+        "deck.setShapeStyle",
+        "editor",
+        "allowed",
+        [
+          "look",
+          "shapes"
+        ]
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry shape creation",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "before restyling",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry minimum font size",
+      "expected": [
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect text that still overflows",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "after restart",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outside organization",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "unknown shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "notes target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "repeated target",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "minimum below one point",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "minimum above limit",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "minimum without shrinking",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "missing shape to inspect",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "private note is not a shape",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "rollback after valid change",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic original after refusal",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale exact revision",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo minimum size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo shrink floor",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "preserve peer notes",
+      "expected": [
+        "Forecast",
+        "Peer note"
+      ],
+      "actual": [
+        "Forecast",
+        "Peer note"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter sees only slide text",
+      "expected": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        12,
+        12,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter hidden notes",
+      "expected": [
+        "Forecast"
+      ],
+      "actual": [
+        "Forecast"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery addShape",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal addShape",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter discovery setShapeStyle",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter refusal setShapeStyle",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore previous size",
+      "expected": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Forecast",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "review a concurrent rewrite",
+      "expected": "needs_review",
+      "actual": "needs_review",
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "leave peer text intact",
+      "expected": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "actual": [
+        "Peer correction",
+        "shrink",
+        18,
+        18,
+        "height"
+      ],
+      "file": "packages/checks/src/server/fit-clients.test.ts",
+      "title": "D08 compares shrink floors, remaining overflow, peer edits and role visibility over HTTP and MCP [cap:SL-17] [cap:CMD-DECK-SET-SHAPE-STYLE] [cap:CMD-DECK-ADD-SHAPE]"
+    }
+  ]
+}
