@@ -144,7 +144,16 @@ const selections: Readonly<Record<Kind, Fields>> = {
     on: ['addChart'],
     picture: ['cropPicture', 'replacePicture'],
     shapes: ['arrangeShapes', 'copyShapes', 'deleteShapes', 'groupShapes', 'setPosition', 'setShapeStyle'],
-    slide: ['addShape', 'duplicateSlide', 'addMekko', 'setNotes', 'setSlide', 'setDesignLayout', 'addTable'],
+    slide: [
+      'addShape',
+      'duplicateSlide',
+      'addMekko',
+      'setNotes',
+      'setSlide',
+      'setDesignLayout',
+      'setDiagram',
+      'addTable',
+    ],
     scope: ['setTheme'],
     slides: ['deleteSlides', 'moveSlides', 'setBackground', 'setFooter'],
     table: [
@@ -355,12 +364,12 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(55),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(56),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(55),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(56),
   30000,
 )
 it(

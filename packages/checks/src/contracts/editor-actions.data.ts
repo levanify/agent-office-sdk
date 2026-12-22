@@ -296,6 +296,7 @@ export const sheetControls = {
 } as const satisfies Decisions<WorkbookEdit['edit']>
 export const deckControls = {
   filmstrip: ['moveSlides'],
+  diagram: ['setDiagram'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
   charts: chartPanel,
