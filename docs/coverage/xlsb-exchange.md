@@ -358,3 +358,29 @@ review revision 628eef11e preserves the experiment, the failure of an
 existing cache expectation in legacy-criteria.test.ts and both outcomes.
 The source names are unambiguous. A change to that contract requires
 owner review. There is no separate live-constants option for XLS export.
+
+### Named expression verification
+
+At fe963a539 the imported XLS kept a stale 8.75 instead of computing
+−0.5 from indexed declarations. In XLSB a name edit left dependent
+calculations unchanged and an independent stream scan found no
+arithmetic declaration. Both omission controls passed. At 95de14bbf
+all 57 cases passed, including the prior mixed-field XLS writer case.
+Engine and server types, lint, formatting, three proof histories
+and 60 linked file digests passed.
+
+An isolated Calamine 0.6.1 read matched all four synthetic saved
+answers on each file, including mixed-script text. That reader
+checked stored values. The SDK tests separately changed and undid
+names after reopening XLSB and XLSX.
+
+| Synthetic output | Bytes | SHA256 |
+| --- | --- | --- |
+| Default XLS | 5,632 | `2fa38ecd3cca8a543998d1a34296b78370853c9c6594466d8eca639790ee7bb7` |
+| Full XLSB | 1,872 | `5c1a31bd847723bbb487b79eee898deb8e3a02d5336797e610e4efe158df5e90` |
+
+The 24 retained digests stayed unchanged. The 23 readable sources
+and 22 eligible binary copies preserved all 2,234 compared values.
+Forced recalculation matched 1,846 of 1,862 live results. The 16
+differences, 187 cached-only formulas and native checks remain open.
+XLS export still freezes named constants under its existing policy.

@@ -1,0 +1,11 @@
+{
+  "id": "SH-78",
+  "kind": "red",
+  "build": "fe963a539b67f62bb05beb172058b15d3516d0ea",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/native-name-red.xml ./packages/checks/src/engines/native-name-constants.test.ts",
+  "fixture": "packages/checks/src/engines/native-name-constants.test.ts",
+  "expected": "-   4.5,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   4.5,\n-   \"off\",\n+   -0.5,\n+   \"\u897f\"A\"\",\n    false,\n    9,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n\n      at recalculate (packages/checks/src/engines/native-name-constants.test.ts:74:22)\n      at reopen (packages/checks/src/engines/native-name-constants.test.ts:81:5)\n      at packages/checks/src/engines/native-name-constants.test.ts:95:10",
+  "file": "packages/checks/src/engines/native-name-constants.test.ts",
+  "title": "F02 keeps named constants, signs and arithmetic editable after XLSB and XLSX conversion [cap:SH-78]"
+}
