@@ -1,0 +1,14 @@
+{
+  "id": "DO-32",
+  "build": "74a5f38a6d401d4b683a17b849b98875ec899551",
+  "kind": "integration",
+  "fixture": "A three-row table with a repeated header on two short pages and a single width change",
+  "run": "Bun 1.5.0 isolated DO-32 3920e465c207f5fb",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Track a continued row by ID on two pages and its repeated heading. Keep the row whole, undo and compare refusal and retry results.",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/do-32-74a5f38a-observations.json",
+  "digest": "f792f75f4281b5d0300f749ddb4586228a54d71d9407483a8873d8ea938a3523"
+}

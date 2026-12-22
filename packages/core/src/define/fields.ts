@@ -7,6 +7,7 @@ import { hyperlinks } from './hyperlink-fields.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
+import { documentDrawing } from './document-drawing.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
 import { spillBlocker } from './spill-address.ts'
@@ -263,6 +264,7 @@ export const inspectedObjects = z
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
       documentPicture: documentPicture.optional(),
+      documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

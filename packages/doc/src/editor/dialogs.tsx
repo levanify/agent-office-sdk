@@ -1,6 +1,7 @@
 import { referenceTargets } from './reference-targets.ts'
 import { useState, type ReactNode } from 'react'
 import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { InsertDrawing } from './drawing-panel.tsx'
 import { ChartCellsDialog, ChartDialog } from './chart-dialogs.tsx'
 import { breakHere } from './command-edits.ts'
 import type { DialogName, DocView } from './doc-view.ts'
@@ -57,6 +58,7 @@ function PictureDialog({ view }: Open): ReactNode {
           }}
         />
       </label>
+      {instead === undefined ? <InsertDrawing view={view} /> : null}
       <p className="ao-quiet">You can also drop pictures on the page, or paste them</p>
     </Question>
   )
