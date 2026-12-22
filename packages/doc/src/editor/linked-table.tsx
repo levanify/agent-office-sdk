@@ -111,7 +111,9 @@ export function LinkedTable({ view, Sheet }: Open & { readonly Sheet: ComponentT
       artifact={artifact}
       range={range}
       refresh={canEdit ? refresh : undefined}
-      returnFocus={view.takeKeys}
+      returnFocus={() => {
+        view.lifetime.frame(view.takeKeys)
+      }}
     />
   )
 }
