@@ -1,0 +1,14 @@
+{
+  "id": "PD-01",
+  "kind": "integration",
+  "build": "707d9bd447b5a50963b6892f11fe2d40be836a36",
+  "run": "Bun 1.5.0 isolated pdf-pages a42d0ee104c0811e",
+  "fixture": "Two-page PDF with a rotated crop, a blue vector rectangle and an embedded RGB scan",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Opt-in PDF page provider in local Office production workers with isolated PostgreSQL",
+  "scope": "Upload, resolve and render a viewer-selected page and crop in a mixed document. Compare discovery, transforms, concurrent sizes, retries and order, role and tenant denial, restart and authorized original bytes.",
+  "expected": "45 matched",
+  "actual": "45 matched",
+  "path": "docs/coverage/evidence/pd-01-707d9bd4-observations.json",
+  "digest": "7762423cfdf00e92d9d86df4baed6e16efa1eb0595531a54f3d74406ef53f0a7"
+}
