@@ -186,3 +186,13 @@ expanding column runs. A document with default-hidden rows cannot be
 faithfully represented in this subset and should be refused. Preserve
 the existing refusal to emit a legacy copy of hidden or protected
 data. Verify the hidden flags independently in modern worksheet XML.
+
+## SH-74 visible formatting beyond the last column
+
+The retained FormulaEvalTestData.xls and named-cell-in-formula-test.xls
+contain seven COLINFO records with zero flags and an inclusive ending
+of 256. The reader dropped only presentation widths before the shared
+formula work. Continue to ignore such visible width runs, without
+creating another column or relaxing any check on a cell or hidden
+column run. Keep invalid hidden ranges refused. Verify with a positive
+synthetic control and rerun both files.
