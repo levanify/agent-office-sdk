@@ -253,7 +253,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
           if (sorted.length === 0)
             return (
               <Nothing title="Nothing in here yet">
-                {fixed ? null : <p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p>}
+                {fixed ? null : <p>Drop Excel, PowerPoint, Word, CSV or TSV files here, or make a new one</p>}
               </Nothing>
             )
           return (

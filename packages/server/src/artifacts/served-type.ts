@@ -254,7 +254,7 @@ interface OfficeProvider<Reader> {
     reader: Reader,
     how: {
       readonly copy: Copy
-      readonly format: 'office' | 'csv'
+      readonly format: 'office' | 'csv' | 'tsv'
       readonly place: string | undefined
       readonly cut?: PictureCutter
       readonly title: string

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "80033aa9391c21aaf29fd3cec65050259481b2d2",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/download-wording.test.ts",
+  "fixture": "packages/checks/src/factory/download-wording.test.ts",
+  "expected": "Error name: \"ZodError\"",
+  "actual": "AssertionError: expect(received).not.toThrow()\n\nError name: \"ZodError\"\nError message: \"[\\n  {\\n    \\\"origin\\\": \\\"string\\\",\\n    \\\"code\\\": \\\"invalid_format\\\",\\n    \\\"format\\\": \\\"starts_with\\\",\\n    \\\"prefix\\\": \\\"CMD-\\\",\\n    \\\"path\\\": [\\n      0,\\n      \\\"id\\\"\\n    ],\\n    \\\"message\\\": \\\"Invalid string: must start with \\\\\\\"CMD-\\\\\\\"\\\"\\n  }\\n]\"\n\n      at packages/checks/src/factory/download-wording.test.ts:19:21",
+  "file": "packages/checks/src/factory/download-wording.test.ts",
+  "title": "C02 M04 advertises a new download format only with the reviewed viewer request and unchanged read reply [cap:WORK-G1]"
+}

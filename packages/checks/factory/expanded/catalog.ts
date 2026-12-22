@@ -13,6 +13,8 @@ const locked = new Map(
     'spill-wrap-edit-revisions.json': 'd051ffbdf5428fa6d79f26a4768599d5cf7370f6a702833cbc6451cb87f39772',
     'spill-wrap-action-revisions.json': 'b8d7032b65cf9d0bb87f6197ee7b540c2f67f1906f82f08b27ec925ebc771321',
     'object-places-action-revisions.json': '99da9b8916089983346bbb8f00d31170c948f0db88e8caf6a4c1c7c0d05b8c8d',
+    'delimited-wording-revisions.json': '22712ff880fa1664578df20bc9bc425754bc41287f7117a71f7515f396974f27',
+    'delimited-action-revisions.json': 'ce6dd7efca52c0aa274c8fc1f55bf7d8c200cacd98f7fdfd539090c9e7704a50',
     'numbers-links-action-revisions.json': '99aa42aa6e8321a2a78549a249bfe4a0d12de796f1b8a639cc5a41a5c437f1d8',
     'grids-edit-revisions.json': 'fc3e73b2bedbc64d349b963ba67d09ecde5220593d7aad138f70a5ca625e06cf',
     'grids-action-revisions.json': 'efed20cdac3966a30c72ca63c3bff466f8316425765d65b06aa695639a9119ae',
@@ -224,6 +226,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'object-places-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'spill-wrap-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-schedule-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -249,6 +252,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'image-rotation-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'designs-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-wording-revisions.json'))),
     ],
   )
   const errors = drift(

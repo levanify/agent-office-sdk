@@ -8,9 +8,21 @@ import { saveSnapshot } from './snapshot.ts'
 import { formOf, usualForm, type DeckForm } from '../model/deck-forms.ts'
 import { writeDeck } from './write-deck.ts'
 
-export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
-export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | null }
-export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
+export interface Arrived {
+  readonly snapshot: Uint8Array
+  readonly notes: readonly string[]
+}
+export interface NotCurrent {
+  readonly place: string
+  readonly state: 'may_be_old' | 'out_of_date' | 'missing'
+  readonly lastKnown?: string | number | null
+}
+export interface Left {
+  readonly bytes: Uint8Array
+  readonly type: string
+  readonly ending: string
+  readonly notCurrent: readonly NotCurrent[]
+}
 
 export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
   try {
@@ -18,15 +30,47 @@ export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
     return { snapshot: saveSnapshot(deck), notes }
   } catch (problem) {
     if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
-    if (problem instanceof BrokenXml) return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
+    if (problem instanceof BrokenXml)
+      return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
     throw problem
   }
 }
-const states: ReadonlyMap<string, NotCurrent['state']> = new Map([['changed', 'out_of_date'], ['gone', 'missing'], ['not_checked_yet', 'may_be_old']])
-const notCurrent = (deck: DeckReader): readonly NotCurrent[] => deck.margin.links.flatMap((l) => { const state = states.get(l.state), place = deck.addressOf(l.at); return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }] })
-const whole = (full: boolean, form: DeckForm): DeckForm => (full ? form : formOf(form.plain) ?? usualForm)
-export function writeOffice(deck: DeckReader, { copy, format, fits, cut, title }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly fits?: readonly TextFit[]; readonly cut?: PictureCutter; readonly title?: string }): Left | Refusal {
-  if (format === 'csv') return refuse('invalid', 'A deck cannot be a csv file. Ask for office, pdf or png')
-  const full = copy === 'full', { type, ending } = whole(full, formOf(deck.part(deck.main)?.type ?? '') ?? usualForm)
-  return { bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut, title }).bytes, type, ending, notCurrent: notCurrent(deck) }
+const states: ReadonlyMap<string, NotCurrent['state']> = new Map([
+  ['changed', 'out_of_date'],
+  ['gone', 'missing'],
+  ['not_checked_yet', 'may_be_old'],
+])
+const notCurrent = (deck: DeckReader): readonly NotCurrent[] =>
+  deck.margin.links.flatMap((l) => {
+    const state = states.get(l.state),
+      place = deck.addressOf(l.at)
+    return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }]
+  })
+const whole = (full: boolean, form: DeckForm): DeckForm => (full ? form : (formOf(form.plain) ?? usualForm))
+export function writeOffice(
+  deck: DeckReader,
+  {
+    copy,
+    format,
+    fits,
+    cut,
+    title,
+  }: {
+    readonly copy: 'full' | 'clean' | 'numbers'
+    readonly format: 'office' | 'csv' | 'tsv'
+    readonly place: string | undefined
+    readonly fits?: readonly TextFit[]
+    readonly cut?: PictureCutter
+    readonly title?: string
+  },
+): Left | Refusal {
+  if (format !== 'office') return refuse('invalid', 'A deck cannot be a csv or tsv file. Ask for office, pdf or png')
+  const full = copy === 'full',
+    { type, ending } = whole(full, formOf(deck.part(deck.main)?.type ?? '') ?? usualForm)
+  return {
+    bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut, title }).bytes,
+    type,
+    ending,
+    notCurrent: notCurrent(deck),
+  }
 }

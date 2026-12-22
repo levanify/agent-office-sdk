@@ -53,10 +53,10 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
           ? leaveAsOffice(book, copy, new Date().toISOString(), cut, title)
           : refuse(
               'invalid',
-              'An Office file always holds the whole workbook. Leave out "place", or ask for csv, pdf or png',
+              'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',
             )
       const on = sheetAt(book, place)
-      return isRefusal(on) ? on : leaveAsCsv(book, on)
+      return isRefusal(on) ? on : leaveAsCsv(book, on, format)
     },
     read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }),
     searchEntries,
