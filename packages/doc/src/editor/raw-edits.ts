@@ -1,3 +1,4 @@
+import type { DrawingChange } from '../edits/pictures/drawing.ts'
 import type { Sample } from '../model/code-sample.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
@@ -128,3 +129,5 @@ export const citeSource = (
   },
 ): RawEdit => said('citeSource', { at, ...source })
 export const removeSource = (at: string): RawEdit => said('removeSource', { at })
+
+export const changeDrawing = (at: string, change: DrawingChange): RawEdit => said('drawing', { at, change })

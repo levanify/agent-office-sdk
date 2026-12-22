@@ -1,3 +1,4 @@
+import { changeDrawing } from './raw-edits.ts'
 import type { DocumentCanvas } from '@office/core'
 import { Press, usePart } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -52,7 +53,7 @@ export function InsertDrawing({ view }: Open): ReactNode {
         close(view)
         addAndSelectPicture(
           view,
-          { edit: 'drawing', at, change: { kind: 'create', canvas: { nodes: [initial(1, 0)], connectors: [] } } },
+          changeDrawing(at, { kind: 'create', canvas: { nodes: [initial(1, 0)], connectors: [] } }),
           'Drawing canvas',
           'Add drawing',
         )
@@ -186,7 +187,7 @@ function CanvasPanel({ picture, canvas, view, off }: Selected & { readonly canva
   const node = canvas.nodes.find((n) => String(n.id) === choice) ?? canvas.nodes[0]
   if (!node) return null
   const save = (next: DocumentCanvas) =>
-    view.edit([{ edit: 'drawing', at: picture, change: { kind: 'replace', canvas: next } }], 'Edit drawing')
+    view.edit([changeDrawing(picture, { kind: 'replace', canvas: next })], 'Edit drawing')
   const add = () => {
     const id = nextId(canvas)
     if (save({ ...canvas, nodes: [...canvas.nodes, initial(id, canvas.nodes.length)] })) setChoice(String(id))
@@ -229,7 +230,7 @@ function TextBoxPanel({ view, picture, off, initialText }: Selected & { readonly
           look="main"
           off={off || text === initialText}
           onPress={() => {
-            view.edit([{ edit: 'drawing', at: picture, change: { kind: 'text', text } }], 'Edit text box')
+            view.edit([changeDrawing(picture, { kind: 'text', text })], 'Edit text box')
           }}
         />
       </fieldset>

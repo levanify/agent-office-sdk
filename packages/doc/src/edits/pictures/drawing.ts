@@ -28,6 +28,8 @@ const DrawingInput = z.strictObject({
   ]),
 })
 
+export type DrawingChange = z.input<typeof DrawingInput>['change']
+
 const invalid = () =>
   refuse(
     'invalid',
