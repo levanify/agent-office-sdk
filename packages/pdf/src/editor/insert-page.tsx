@@ -1,3 +1,4 @@
+import { BatesEditor } from './bates-editor.tsx'
 import { WatermarkEditor } from './watermark-editor.tsx'
 import { RunningEditor } from './running-editor.tsx'
 import { PdfFiles } from './pdf-files.tsx'
@@ -136,6 +137,7 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   const files = <PdfFiles host={host} ready={ready} key={'files/' + revision} revision={revision} />
   if (
     !arrange &&
+    !host.canDo?.('bates') &&
     !host.canDo?.('watermark') &&
     !host.canDo?.('pageFurniture') &&
     !insert &&
@@ -158,6 +160,9 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   return (
     <>
       {files}
+      {host.canDo?.('bates') ? (
+        <BatesEditor key={'bates/' + revision} host={host} revision={revision} place={place} ready={ready} />
+      ) : null}
       {host.canDo?.('watermark') ? (
         <WatermarkEditor key={'mark/' + revision} host={host} revision={revision} place={place} ready={ready} />
       ) : null}

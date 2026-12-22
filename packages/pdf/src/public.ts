@@ -37,6 +37,7 @@ import { updated, type Layer, type LayerState, type LayerUpdate } from './model/
 export type { Layer, SetLayer } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
+export type { Bates } from './model/bates.ts'
 export type { Watermark } from './model/watermark.ts'
 export type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
@@ -73,6 +74,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  bates,
   rotatePages,
   deletePages,
   movePages,

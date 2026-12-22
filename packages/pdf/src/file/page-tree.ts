@@ -6,6 +6,7 @@ import { invalid, reference, unsupported, type Resolve, type Value } from './obj
 import type { VisibleStamp } from '../model/watermark.ts'
 import type { Running } from '../model/page-furniture.ts'
 export interface Sheet extends PageSpace {
+  readonly bates?: string
   readonly watermarks?: readonly VisibleStamp[]
   readonly running?: Running
   readonly media: Box

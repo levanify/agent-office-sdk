@@ -97,6 +97,7 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array | Refusal
+  readonly pdfBates?: () => readonly string[]
   readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (role: Role) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string, editingAs?: PersonId) => Uint8Array
@@ -183,7 +184,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     values: type.valueAt !== undefined,
   })
   const open = (snapshot: Uint8Array): OpenFile => {
-    const { clientSnapshot, pdfViewport } = type,
+    const { clientSnapshot, pdfBates, pdfViewport } = type,
       file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
@@ -191,6 +192,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
+      ...(pdfBates === undefined ? {} : { pdfBates: () => pdfBates(file.reader) }),
       ...(pdfViewport === undefined ? {} : { pdfViewport: (request: Navigation) => pdfViewport(file.reader, request) }),
       checkEffects: (touches, principal) => type.core.authorize?.(file.reader, { kind: 'settled', touches }, principal),
       restrictions: () => {

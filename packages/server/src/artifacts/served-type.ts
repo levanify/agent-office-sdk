@@ -226,6 +226,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array | Refusal
+  readonly pdfBates?: (reader: Reader) => readonly string[]
   readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
   readonly snapshotFor: (

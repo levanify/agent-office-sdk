@@ -216,6 +216,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Use object with place pdf.links 1 for visible links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
         'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
         'Editors can download format pdf with pdfJob. Use action pdf.combine with name, revision, optional ordered pages from pdf.pages and files of id, revision and optional pages. Use pdf.split with name, revision, output pdf or zip and named partitions of name and distinct pages. Each file requires editor access. Read pdfOutput to trace each output page and check omitted links.',
+        'Use bates with all or selected pdf.pages IDs, prefix, start and padding. Labels follow current page order and stay with their pages. Continue on the next file at start plus the selected count.',
         'Use watermark on the background or foreground of all or selected pdf.pages IDs, with opacity 0.01 to 1 and asset {text} or {image} from pictures. A null asset on all pages clears one layer.',
         'Use pageFurniture to set a header and footer on all pages or selected pdf.pages IDs. Use {page} for the current number and {pages} for the count. Clear both strings to remove.',
         'Editors can use pageBoxes with ids from pdf.pages, media and crop rectangles in left, bottom, right, top PDF coordinates and scale for points per user unit. Cropping does not redact content.',
@@ -345,6 +346,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
       }
     },
     snapshotFor: (source) => source.copy(),
+    pdfBates: (source) => source.furniture?.bates?.map((item) => item.label) ?? [],
     pdfViewport: ({ reader }, request) => reader.navigate(request),
     clientSnapshot: (source) => pageManifest(source.reader.count),
     copy: (source) => source.copy(),

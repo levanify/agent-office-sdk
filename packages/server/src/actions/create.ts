@@ -1,3 +1,4 @@
+import { reserveBates } from '../artifacts/pdf-bates.ts'
 import { actions, type ArtifactKind, ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
@@ -172,6 +173,10 @@ export const create = (): Carried =>
         }),
       )
       if (isRefusal(made)) return made
+      if (input.type === 'pdf' && content.pdfBates !== undefined) {
+        const issue = await reserveBates(work, id, content.pdfBates)
+        if (issue !== undefined) return issue
+      }
       await begin(work, id, content, content.original)
       work.later(() => {
         call.desk.folderChanged(call.who.organisation_id, at.workspace)

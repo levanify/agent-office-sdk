@@ -1,3 +1,5 @@
+import { bates } from '../edits/pages/bates.ts'
+import { Bates } from '../model/bates.ts'
 import { watermark } from '../edits/pages/watermark.ts'
 import { Watermark } from '../model/watermark.ts'
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
@@ -53,6 +55,12 @@ function prepare(
       return imageRotation.prepare(
         state,
         { object: command.object, angle: command.angle, origin: command.origin },
+        context,
+      )
+    case 'bates':
+      return bates.prepare(
+        state,
+        { pages: command.pages, prefix: command.prefix, start: command.start, padding: command.padding },
         context,
       )
     case 'watermark':
@@ -115,11 +123,20 @@ export function arrangementDraft(
     return result
   }
   function change(
-    op: 'watermark' | 'insertPage' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
-    request: Watermark | Arrangement | PageFurniture | InsertPage,
+    op:
+      | 'bates'
+      | 'watermark'
+      | 'insertPage'
+      | 'pageFurniture'
+      | 'pageBoxes'
+      | 'rotatePages'
+      | 'movePages'
+      | 'deletePages',
+    request: Bates | Watermark | Arrangement | PageFurniture | InsertPage,
   ) {
     const schema = {
       insertPage: InsertPage,
+      bates: Bates,
       watermark: Watermark,
       pageFurniture: PageFurniture,
       pageBoxes: PageBoxes,
@@ -188,6 +205,7 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    bates: (req) => change('bates', req),
     watermark: (req) => change('watermark', req),
     pageFurniture: (req) => change('pageFurniture', req),
     pageBoxes: (req) => change('pageBoxes', req),
@@ -215,6 +233,7 @@ export function arrangementDraft(
         !result.data.some(
           (item) =>
             'ids' in item ||
+            item.edit === 'bates' ||
             item.edit === 'watermark' ||
             item.edit === 'pageFurniture' ||
             (current.running === true && item.edit === 'insertPage'),
