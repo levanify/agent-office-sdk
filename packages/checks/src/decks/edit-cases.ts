@@ -166,6 +166,15 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setDesignLayout',
+    proves: 'D03',
+    inputs: [
+      { action: 'bind', layout: 'Two Content', slide: 'Slide 1' },
+      { action: 'createMaster', layout: 'Blank', name: 'Review' },
+      { action: 'createLayout', layout: 'Title Only', name: 'Start' },
+    ],
+  },
+  {
     edit: 'setTheme',
     proves: 'D03',
     inputs: [

@@ -1,3 +1,4 @@
+import { DesignPanel } from './design-panel.tsx'
 import { ThemePanel } from './theme-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
@@ -33,6 +34,7 @@ function Format({ view }: Open): ReactNode {
       <>
         <ThemePanel view={view} />
         <InsertDiagram view={view} />
+        <DesignPanel view={view} />
         <SlidePanel view={view} />
       </>
     )

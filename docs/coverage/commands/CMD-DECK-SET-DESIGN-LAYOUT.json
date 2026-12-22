@@ -1,0 +1,18 @@
+{
+  "id": "CMD-DECK-SET-DESIGN-LAYOUT",
+  "operation": "deck.edit.setDesignLayout",
+  "family": "Command",
+  "purpose": "Inspect Slide designs for layout and placeholder IDs. Create a named master or layout from an existing layout, change placeholder boxes in points, or bind slide placeholders to layout IDs while keeping local overrides.",
+  "inputs": "editor v1 {\"action\":\"createLayout\",\"layout\":\"Title Only\",\"name\":\"Brief\",\"placeholders\":[{\"add\":\"body\",\"position\":{\"x\":60,\"y\":140,\"width\":500,\"height\":220}}]} under schema 2f93574d0995a372746d0ca0b3d1b168961eb4ffd3e24a9f3af9d0be1d022c32",
+  "outputs": "Change only resolved deck targets. Compare the stored revision and undo. Check refusals invalid, deleted, not_allowed, unsupported",
+  "route": "edit",
+  "acceptance": "Exercise setDesignLayout on an independent deck fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SL-06"
+  ],
+  "lines": [
+    2135,
+    2189
+  ]
+}
