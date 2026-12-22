@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-SLIDE-NUMBERS",
+  "kind": "integration",
+  "build": "12773428d3312a02e43f5d6216843ec4fdf05e8c",
+  "run": "2026-12-22T13:40:22Z",
+  "fixture": "A three-slide presentation with two editors, a viewer, a commenter and a client from an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Read and write counters on a skipped slide through a peer move. Inspect retry, invalid inputs, rollback, authorization, restart, removal, restoration and conflicting starting values.",
+  "expected": "102 matched",
+  "actual": "102 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-slide-numbers-12773428-observations.json",
+  "digest": "cee13441ad22acbbd9d2aed7dd56c5b4408c91fe931b5c280d89ad436e9febf3"
+}
