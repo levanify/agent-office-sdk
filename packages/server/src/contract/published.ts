@@ -63,7 +63,7 @@ export function publishedAction(
       input: inputOf(
         installed.has('board')
           ? actions.edit.input.omit({ boardAt: true })
-          : actions.edit.input.omit({ boardAt: true, boardReveal: true }),
+          : actions.edit.input.omit({ boardAt: true, boardReveal: true, boardRoom: true }),
       ),
     }
   if (name === 'fetch') {

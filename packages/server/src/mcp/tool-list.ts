@@ -80,6 +80,7 @@ export function toolList(doors: Doors, who: Entered): readonly Tool[] {
       ...(board
         ? [
             'Use board.brainstorm on a Board with step start, its revision and scope board. Set the private batch of addFrame edits. To reveal to all Board readers submit its exact edits with boardReveal, session, sequence, scope board and exactRevision true.',
+            'Use board.breakout with step inspect for your rooms. Join with room, session, sequence and revision. Use edit with boardRoom to rename one assigned room frame. Leave to return to the main Board.',
           ]
         : []),
       ...(select

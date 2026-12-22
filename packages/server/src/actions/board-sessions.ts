@@ -1,3 +1,4 @@
+import { boardRooms } from './board-rooms.ts'
 import { privateNotes, isRefusal, refuse, type actions, type Refusal } from '@office/core'
 import type { z } from 'zod'
 import { restOf } from '../access/still-stands.ts'
@@ -145,6 +146,6 @@ export function boardSessions() {
     work.later(() => states.delete(identity))
     return undefined
   }
-  return { control, reveal }
+  return { control, reveal, rooms: boardRooms() }
 }
 export type BoardSessions = ReturnType<typeof boardSessions>

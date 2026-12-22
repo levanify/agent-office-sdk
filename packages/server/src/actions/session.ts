@@ -54,6 +54,7 @@ export function session(
   }
   const control = carry(actions.session, {
     again: async (work, call, { id, command }, did) => {
+      if (command.action === 'board.breakout') return boards.rooms.control(work, call, id, command, did)
       if (command.action === 'board.brainstorm') return boards.control(work, call, id, command, did)
       if (!isSelection(command)) return doneBefore(did)
       const opened = work.file(id, 'main', 'save')
@@ -70,6 +71,7 @@ export function session(
       const no = needs(about.role, 'editor')
       if (no !== undefined) return no
       if (about.row.gone) return notThere()
+      if (command.action === 'board.breakout') return boards.rooms.control(work, call, id, command)
       if (command.action === 'board.brainstorm') return boards.control(work, call, id, command)
       if (command.action === 'document.collapse') return fold(work, call, id, command)
       if (command.action === 'pdf.navigate') return navigate(work, call, id, command)
