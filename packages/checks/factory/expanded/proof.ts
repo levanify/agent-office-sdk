@@ -128,13 +128,13 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
       !run.reports.includes(report) ||
       new Set(reviewed.map((r) => r.report.digest)).size !== run.reports.length ||
       reviewed.length !== run.reports.length ||
-      current !== run.current
+      current !== (run.amended ?? run.current)
     )
       throw Error(run.id + ' requires all initial failures and reviewed repetitions')
     if (build === run.first) return { digest: run.prior }
     if (report === run.added) return { digest: current }
     if (report === run.setup) return { digest: current, setup: { build: run.first, digest: run.prior } }
-    return { digest: current, repeatOf: run.first, correctedFixture: run.correction === report }
+    return { digest: run.current, repeatOf: run.first, correctedFixture: run.correction === report }
   }
   if (
     file === 'packages/pdf/src/file/atomic-edits.test.ts' &&

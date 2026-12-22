@@ -3,6 +3,7 @@ interface ReviewedRun {
   readonly file: string
   readonly prior: string
   readonly current: string
+  readonly amended?: string
   readonly first: string
   readonly repeat: string
   readonly correction?: string
@@ -13,6 +14,7 @@ interface ReviewedRun {
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
     id: 'SH-70',
+    amended: 'a4d6dd41343ea2682d7027d38698543824e08fb20ceb65c09dbbf40a6b404ae9',
     file: 'packages/checks/src/beside-chat/protected-focus.test.ts',
     prior: '93ff213c9936c8897565e7c4b5659f48d2d91a4325647abc87d29ea135ee8491',
     current: '766c344fc3697f555eabc4ebdad0b0b6bd9d46fa66e47a8a669f931bf3d4d9f2',
