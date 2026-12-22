@@ -139,3 +139,7 @@ The first test at `bad96806` incorrectly looked for a revision in the undo reply
 At `de05952b`, the [calculator cases](../../packages/checks/src/server/range-policy-calculation.test.ts) observe zero worker calls for a three-row identity matrix and one for a 184-row matrix. Both now refuse a change from USD to EUR for the excluded owner, preserve the old input, result and revision, and allow the authorized editor to make and undo the change. The server refuses the pending grant when membership changes while a real worker runs. These and the restore cases passed 55 assertions across six tests. Eighteen further cases passed 228 assertions in six files. Strict server types, formatting and lint passed.
 
 SH-71 remains open for joint contract registration, replay of measured evidence and the integrated release checks. Range grants remain native-only. Each Office export mode explicitly refuses a protected workbook.
+
+## SH-70 · Restoring the address of a protected tab
+
+A bare file address opens on the first visible sheet at its first permitted cell. An explicit address may point to another tab. Restore a permitted address on that tab, and move from a forbidden address to its first permitted cell. Verify this separately for the two tabs in the original focus fixture. When reloading immediately after switching back to a remembered selection, record the URL used for navigation. Check that the reloaded cell follows that address. Keep the original first-failure receipt and the preceding browser observations.
