@@ -1,0 +1,14 @@
+{
+  "id": "BO-12",
+  "kind": "integration",
+  "build": "61bf2e48e95dd28bb1e95bb7bb96bc13b4cf59a4",
+  "run": "Bun 1.5.0 focused tests a38386899b998ccc",
+  "fixture": "Attached arrow between nested frames, moving one port to another frame through an announced Board worker",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/bo-12-61bf2e48-observations.json",
+  "digest": "1340c543b012e85b69038e9463033d48e8674c540c87698e6326568be7ada8ec"
+}

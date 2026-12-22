@@ -56,6 +56,9 @@ export function publishedAction(
     }
   if (name === 'search')
     return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }
+  const paired = installed.has('board') && installed.has('records')
+  if (name === 'edit' && !paired)
+    return { does: action.does, input: inputOf(actions.edit.input.omit({ boardAt: true })) }
   if (name === 'fetch') {
     const hint = kinds.length === 0 ? '' : ' For capabilities before creation use ' + kinds.join(' or ')
     const id = actions.fetch.input.shape.id.describe(
@@ -66,8 +69,10 @@ export function publishedAction(
       does: action.does,
       input: inputOf(
         installed.has('records')
-          ? input
-          : input.omit({ recordOrder: true, recordGrid: true, recordFilter: true, recordGroup: true }),
+          ? paired
+            ? input
+            : input.omit({ boardAt: true })
+          : input.omit({ boardAt: true, recordOrder: true, recordGrid: true, recordFilter: true, recordGroup: true }),
       ),
     }
   }

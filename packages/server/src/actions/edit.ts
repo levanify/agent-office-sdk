@@ -3,6 +3,7 @@ import {
   isRefusal,
   OldNumbers,
   refuse,
+  type BoardMove,
   type Change,
   type RawEdit,
   type Refusal,
@@ -28,7 +29,9 @@ import { editFolders } from './folder-edits.ts'
 import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
+import { verifyCardMove } from '../artifacts/board-binding.ts'
 interface Input {
+  readonly boardAt?: BoardMove | undefined
   readonly id: string
   readonly draft?: string | undefined
   readonly baseRevision: number
@@ -135,6 +138,11 @@ export const edit = (): Carried =>
           ]
         : [],
     run: async (work, call, input) => {
+      if (
+        input.boardAt !== undefined &&
+        (input.exactRevision !== true || input.draft !== undefined || !input.id.startsWith('a_'))
+      )
+        return refuse('invalid', 'Use an exact revision on a live Records table')
       if (input.exactRevision && (input.draft !== undefined || input.id.startsWith('w_') || input.id.startsWith('f_')))
         return refuse('unsupported', 'Use exactRevision only for main file contents')
       const basis = { request: call.request, seen: input.seen, reliedOn: input.reliedOn },
@@ -167,6 +175,10 @@ export const edit = (): Carried =>
       if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
       if (input.exactRevision && input.baseRevision !== held.revision)
         return refuse('changed_since', 'Read the current file before applying this edit')
+      if (input.boardAt !== undefined) {
+        const issue = verifyCardMove(work, opened, input.boardAt, input.edits)
+        if (issue !== undefined) return issue
+      }
       if (renames && opened.draft !== undefined)
         return refuse('unsupported', 'A draft has no name of its own. Leave "draft" out to rename the file itself')
       if (renames) {

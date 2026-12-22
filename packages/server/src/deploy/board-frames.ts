@@ -1,4 +1,5 @@
 import {
+  ancestry,
   basicFrameEngine,
   copyBoard,
   connectorAt,
@@ -40,6 +41,7 @@ function objectOf({
   artwork,
   noteOwner,
   branches,
+  binding,
   entity,
 }: WorldFrame) {
   return {
@@ -57,6 +59,7 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(binding === undefined ? {} : { binding: { ...binding, fields: [...binding.fields] } }),
       ...(entity === undefined ? {} : { entity }),
       ...(branches === undefined ? {} : { mindMap: { count: branches.length } }),
       ...(noteOwner === undefined ? {} : { noteOwner }),
@@ -114,13 +117,21 @@ function inspect(board: BoardReader, item: Item) {
       : { route: { points: path.points.map(({ x, y }) => ({ x, y })), label: { x: path.label.x, y: path.label.y } } }
     return { ...item, edge: { ...item.edge, ...detail } }
   }
+  const chain = item.frame.binding === undefined ? [] : ancestry(board, item.id)
+  const linkState =
+    isRefusal(chain) || chain.some((entry) => entry.hidden)
+      ? 'hidden'
+      : board.template !== undefined || chain.some((entry) => entry.locked)
+        ? 'locked'
+        : 'visible'
+  const current = item.frame.binding === undefined ? item.frame : { ...item.frame, linkState }
   const art = board.frames.get(item.id)?.artwork
   const tree = item.frame.mindMap
   const frame =
     tree === undefined
-      ? item.frame
+      ? current
       : {
-          ...item.frame,
+          ...current,
           mindMap: { ...tree, nodes: mapNodes({ ...item.frame, branches: board.frames.get(item.id)?.branches }) },
         }
   if (!frame.ink || art?.kind !== 'ink') return { ...item, frame }

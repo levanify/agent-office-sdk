@@ -20,6 +20,22 @@ export const ink = giving({
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
 export const frameAppearance = giving({
+  binding: giving({
+    source: z.string(),
+    table: z.string(),
+    group: z.string(),
+    order: z.string(),
+    measure: z.string().nullable(),
+    fields: z.array(z.string()).max(64).readonly(),
+  })
+    .optional()
+    .describe(
+      'Records link. Supply boardAt on a current object read of the table using recordGrid with these fields and kanban group and rank from order.',
+    ),
+  linkState: z
+    .enum(['hidden', 'locked', 'visible'])
+    .optional()
+    .describe('Inspect the frame by ID to include ancestor visibility and locks.'),
   entity: z
     .enum(['class', 'er', 'sequence'])
     .optional()

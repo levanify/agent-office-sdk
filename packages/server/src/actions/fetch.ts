@@ -174,6 +174,11 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
         : [],
     run: async (work, call, asked: Input) => {
       const input = fromAddress(call.desk.origin, asked)
+      if (
+        input.boardAt !== undefined &&
+        (input.recordGrid === undefined || input.draft !== undefined || input.revision !== undefined)
+      )
+        return refuse('invalid', 'Use a live Records object grid from a Board')
       const records =
         input.recordOrder !== undefined ||
         input.recordGrid !== undefined ||
@@ -244,6 +249,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       if (isRefusal(about)) return about
       const { role, row } = about
       if (role === undefined || (row.gone && role !== 'owner')) return notThere()
+      if (input.boardAt !== undefined && row.gone) return notThere()
       if (records && row.type !== 'records')
         return refuse('invalid', 'Read, sort, group or filter a grid in a records file')
       if (
@@ -279,6 +285,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           input.filterView,
           input.recordOrder,
           input.recordGrid,
+          input.boardAt,
           input.recordFilter,
           input.recordGroup,
         ])
