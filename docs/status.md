@@ -6,6 +6,8 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. Th
 
 ## Expanded verification
 
+The [round 2 submissions](coordination/beta2.md) reached verified local main `0abfedf5` on 22 December 2026. Both complete development checks passed 8,300 cases across 1,048 files. The separate customer run held release. All 241 original capabilities have passing cases and 83 were proven under the release rules. DO-16 qualified individually. The [round 3 register](coordination/beta3.md) tracks later repairs and evidence separately. Use the catalogue generated on the exact candidate for current results.
+
 The combined integration and local main at `3d47d81c` both passed 8,002 cases in 913 files. Follow the [Bun qualification log](coverage/bun-migration.md) for the runtime transition and [six-workstream review](coordination/round-16-review.md) for subsequent corrections. The earlier checkpoints below describe their own revisions.
 
 The [coordination dashboard](coordination/dashboard.md) and [verification record](coverage/verification.md) track the original 241 capabilities separately from the 406-feature audit. The combined ledger at `f5439304` passed structural validation across 1,492 specifications. Of the 406 roadmap entries, 210 have partial evidence and 196 remain unassessed. None have cleared all release gates. The six submissions and their exact branches are recorded in [round 16](coordination/round-16.json). A full clean development check is required before promotion and again on local main.

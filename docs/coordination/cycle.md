@@ -8,7 +8,7 @@ Source publication at `6fc28da9847abec3a84111da06d1ffd12ecc8c0f` completed the B
 
 The owner requests a GitHub beta prerelease after qualification. Do not bypass the complete release gate, tag incomplete work or deploy. Once V1 is complete, present a phased proposal and wait for authorization before starting the deferred features.
 
-See the [second beta validation round](beta2.md) for submitted revisions and unresolved checks.
+See the [second beta validation round](beta2.md) and [third beta validation round](beta3.md) for submitted revisions and unresolved checks.
 
 ## Repeat for active V1 work only
 
