@@ -1,7 +1,7 @@
 import type { Stop } from './lifetime.ts'
 export function slideTransition(
   surface: HTMLElement,
-  effect: 'fade' | 'push' | 'wipe' | 'none' | undefined,
+  effect: 'fade' | 'push' | 'wipe' | 'none' | 'morph' | undefined,
   duration: number,
 ): Stop {
   const screen = surface.ownerDocument.defaultView
@@ -13,7 +13,7 @@ export function slideTransition(
   )
     return () => undefined
   const start =
-    effect === 'fade'
+    effect === 'fade' || effect === 'morph'
       ? { opacity: 0 }
       : effect === 'push'
         ? { transform: 'translateX(100%)' }

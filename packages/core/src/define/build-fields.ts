@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import { giving } from './action.ts'
 export const buildFields = {
+  morph: z
+    .union([
+      giving({ from: z.string(), match: z.enum(['name', 'id']) }),
+      giving({ from: z.null(), match: z.literal('fade') }),
+    ])
+    .optional(),
   builds: z
     .array(
       giving({
