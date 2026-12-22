@@ -13,3 +13,7 @@ Poppler read both first pages as rotated 90 degrees and both second pages as upr
 ## Limits
 
 The caller allocates each file separately using the next start shown in the editor. An active organisation reservation prevents an overlapping assignment. Independent extraction does not qualify visual placement in a desktop viewer. Full checks, external verification, performance, central registration and owner approvals remain separate.
+
+## Numbered transfer follow-up
+
+At  the dedicated service case uploaded the two-page picture file, assigned DOC-0009 and DOC-0010, binned it and rejected a colliding upload. It restored the numbered file, moved its organisation through the encrypted archive with explicit user mapping, and opened it through a new account on the destination. Both page labels remained visible there. Uploading the numbered bytes again still returned changed_since. The test used two isolated local databases and real HTTP file transfers.
