@@ -80,8 +80,8 @@ function exercise<R, W extends R>(
   session.dispose()
 }
 
-function failures<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials, prefix: RawEdit) {
-  const failed: string[] = []
+function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials, prefix: RawEdit) {
+  expect(type.edits.length).toBeGreaterThan(0)
   const first = new Map<string, Trial>()
   for (const attempt of trials.all) if (!first.has(attempt.edit.edit)) first.set(attempt.edit.edit, attempt)
   for (const { name } of type.edits) {
@@ -91,25 +91,24 @@ function failures<R, W extends R>(type: ArtifactType<string, R, W>, trials: Tria
     try {
       exercise(type, start, prefix, trial)
     } catch (error) {
-      failed.push(name + ' ' + String(error))
+      throw new Error(name, { cause: error })
     }
   }
-  return failed
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(failures(sheet, trialsOfSheets(), rename)).toEqual([])
+  verify(sheet, trialsOfSheets(), rename)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(failures(deck, trialsOfDecks(), rename)).toEqual([])
+  verify(deck, trialsOfDecks(), rename)
 }, 120000)
 it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(failures(doc, trialsOfDocuments(), rename)).toEqual([])
+  verify(doc, trialsOfDocuments(), rename)
 }, 120000)
 it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
-  expect(failures(board, examples(board), frame)).toEqual([])
-  expect(failures(frameEngine, examples(frameEngine), frame)).toEqual([])
+  verify(board, examples(board), frame)
+  verify(frameEngine, examples(frameEngine), frame)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(failures(records, examples(records), table)).toEqual([])
+  verify(records, examples(records), table)
 })
