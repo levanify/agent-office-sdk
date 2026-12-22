@@ -26,7 +26,7 @@ import { withScale, type TextFit } from '../model/read-body.ts'
 import { changeShape } from '../model/shape-tree.ts'
 import { readReference, referencesIn, relationTypes, type PartRelation } from '../model/relations.ts'
 import { CleanCopy, cleanRoot } from '../model/clean-copy.ts'
-import { firstSlideNumber, numberedTree } from '../model/slide-numbers.ts'
+import { slideFieldValues, numberedTree } from '../model/slide-numbers.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, mainTree, rootPart, slideNumbers, targetsOf } from '../model/main-part.ts'
 import { saysSame } from './read-deck.ts'
@@ -80,8 +80,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
     clean = choice.copy === 'clean',
     core = deck.related(rootPart, 'core-properties')
   if (main === undefined) throw new Error('This deck has no main part')
-  const start = firstSlideNumber(deck),
-    counters = new Map(deck.slides.map((s, i) => [String(s.path), start + i]))
+  const counters = slideFieldValues(deck)
   const mainPart = withTree(main, mainTree(deck, numbers))
   made.set(deck.main, mainPart)
   if (clean) {
@@ -105,7 +104,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
     const fitted = texts.length === 0 ? part : withTree(part, withFits(treeOf(part), texts))
     const value = counters.get(path)
     const tree = value === undefined ? undefined : treeOf(fitted)
-    const refreshed = value === undefined || !tree ? undefined : numberedTree(tree, String(value))
+    const refreshed = value === undefined || !tree ? undefined : numberedTree(tree, value)
     const result = refreshed === undefined || tree === refreshed ? fitted : withTree(fitted, refreshed)
     return clean ? copy.part(result, path) : result
   }

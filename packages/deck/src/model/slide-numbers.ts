@@ -11,6 +11,10 @@ export function firstSlideNumber(deck: DeckReader): number {
   const first = Number(raw)
   return Number.isSafeInteger(first) ? first : 1
 }
+export function slideFieldValues(deck: DeckReader): ReadonlyMap<string, string> {
+  const start = firstSlideNumber(deck)
+  return new Map(deck.slides.map((slide, index) => [slide.path, String(start + index)]))
+}
 const counter = (e: Element): boolean => e.name === 'a:fld' && e.attributes['type'] === 'slidenum'
 export function numberedTree(tree: Element, value: string): Element {
   return mapElements(tree, (e) => {
