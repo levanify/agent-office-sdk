@@ -69,8 +69,22 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   const next = delimited.find((row) => row.id === 'ACTION-DOWNLOAD')
   expect(next?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV or a TSV')
   expect(next?.outputs).toBe(priorDownload?.outputs)
-  expect(current?.inputs).toEqual(next?.inputs)
-  expect(current?.purpose).toEqual(next?.purpose)
+  expect(next?.inputs).toBe(
+    'viewer request under schema 1ea06d1e36eadc19a2f11c7114e1646a5faa93040a6da29c599a7276012ef4c3',
+  )
+  const workflows = z
+    .array(
+      z.strictObject({ id: z.string(), field: z.enum(['inputs', 'outputs']), prior: z.string(), current: z.string() }),
+    )
+    .parse(JSON.parse(await original(ourRepository, 'pdf-workflows-action-revisions.json')))
+  const download = workflows.filter((item) => item.id === 'ACTION-DOWNLOAD')
+  expect(download.map((item) => item.field)).toEqual(['inputs', 'outputs'])
+  const formats = evolve(delimited, download, [], await original(ourRepository, 'pdf-workflows-wording-revisions.json'))
+  const extended = formats.find((row) => row.id === 'ACTION-DOWNLOAD')
+  expect(extended?.purpose).toBe('Get a link to the Office file, a PDF, a picture, a CSV, a TSV or an ODS workbook')
+  expect(current?.inputs).toEqual(extended?.inputs)
+  expect(current?.purpose).toEqual(extended?.purpose)
+  expect(current?.outputs).toEqual(extended?.outputs)
 })
 
 import { evolve } from '../../factory/expanded/action-contracts.ts'
