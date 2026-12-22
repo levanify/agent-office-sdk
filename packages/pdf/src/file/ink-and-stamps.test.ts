@@ -14,10 +14,10 @@ const fonts = await loadFonts(
 )
 const face = fonts.face({ family: 'Liberation Mono', bold: false, italic: false })
 const bytes = pageBytes(2, true, false, true)
-interface Reader extends PdfReader {
+type Reader = PdfReader & {
   readonly annotations: () => readonly unknown[]
 }
-interface Draft extends PdfDraft {
+type Draft = PdfDraft & {
   readonly ink: (input: typeof drawing & { readonly id?: string }) => number | Refusal
   readonly stamp: (
     input: Omit<typeof seal, 'template'> & { readonly id?: string; readonly template: 'PAID' | 'RECEIVED' },
