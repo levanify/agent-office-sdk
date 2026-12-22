@@ -1,0 +1,14 @@
+{
+  "kind": "native",
+  "id": "SH-65",
+  "build": "aaf756ab26ecdd9b2bf864b6ff497c4d3f1ead0d",
+  "run": "Replay 4875c9a9 saved workbook on the repaired fallback reader. Verify regenerated mixed-workbook input digest separately.",
+  "fixture": "moved-note",
+  "client": "Bun 1.5.0 workbook SDK and independent XML inspection",
+  "provider": "Retained Excel 16.118 for Mac output",
+  "scope": "Check the original input and output hashes and B3 drawing anchors, then reopen the saved note at B3. No new Excel save in this replay.",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/native/sh-65-cases-replay-aaf756ab.json",
+  "digest": "f5a0b5f6f2f0dd6ed6fbfa8bdc0a0b8f0cd377758407f2755663cdea27ba537b"
+}

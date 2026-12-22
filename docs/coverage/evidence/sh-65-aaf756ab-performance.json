@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "kind": "performance",
+  "build": "aaf756ab26ecdd9b2bf864b6ff497c4d3f1ead0d",
+  "run": "2026-12-22T04:28:05Z",
+  "fixture": "A 20,000-cell workbook with 2,000 SUM formulas and 100 successive notes on B1000",
+  "client": "Bun 1.5.0 local service client",
+  "scope": "Time each setNote from request dispatch to service acknowledgement. Verify the final note, value, formula result and 100 successive revisions.",
+  "provider": "Isolated local Office server and database",
+  "expected": "1 matched",
+  "actual": "1 matched",
+  "path": "docs/coverage/evidence/sh-65-aaf756ab-samples.json",
+  "digest": "223be4855ce7107f31c9982eba53dce25a83ad6db73900a47b73a3740d18bde4"
+}
