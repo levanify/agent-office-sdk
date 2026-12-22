@@ -36,17 +36,22 @@ function spans(sheet: SheetReader, { rows, columns }: Lines): readonly Span[] {
   )
 }
 
+const editsMarker = (closed: boolean | undefined, size: LineSize | undefined): boolean =>
+  closed !== undefined || size?.folded === true
+
 export function groupTouches(book: WorkbookReader, group: Group): NonEmpty<Touch> {
   const sheet = book.sheet(group.sheet),
     [first, ...rest] = linesTouches(group)
-  if (sheet === undefined || (group.closed === undefined && group.level !== 0)) return [first, ...rest]
+  if (sheet === undefined) return [first, ...rest]
   for (const { marker } of spans(sheet, group)) {
     if (group.rows !== undefined) {
       const row = sheet.rows.keyAt(marker)
-      if (row !== undefined) rest.push({ writes: placeOfRows(sheet.id, row), what: 'format' })
+      if (row !== undefined && editsMarker(group.closed, sheet.rowSizes.get(row)))
+        rest.push({ writes: placeOfRows(sheet.id, row), what: 'format' })
     } else {
       const column = sheet.columns.keyAt(marker)
-      if (column !== undefined) rest.push({ writes: placeOfColumns(sheet.id, column), what: 'format' })
+      if (column !== undefined && editsMarker(group.closed, sheet.columnSizes.get(column)))
+        rest.push({ writes: placeOfColumns(sheet.id, column), what: 'format' })
     }
   }
   return [first, ...rest]
@@ -78,7 +83,7 @@ function changed<Key>(
     }
     const summary = keyAt(marker),
       detail = keyAt(edge)
-    if (summary === undefined || detail === undefined || (closed === undefined && level !== 0)) continue
+    if (summary === undefined || detail === undefined || !editsMarker(closed, sizes.get(summary))) continue
     const size = sizes.get(summary) ?? plainSize(),
       remaining = result.get(detail)?.closedLevels ?? 0
     const folded = remaining >> Math.min(size.level, 7) !== 0
