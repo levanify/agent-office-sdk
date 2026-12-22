@@ -113,3 +113,9 @@ Both unmodified runs failed one interval at quarter speed without edits. The geo
 At `d6f1cd50` the real R08 test could no longer build its deliberately slow chart variant. The chart reuse change added an input at the point where the existing test repeats construction. Keep drawing selection and drawing construction separate. The latter must check for a compatible prior result every time, including repeated requests from the timing control. Preserve the original slow variants, their attribution checks, the comparison with main, the same-build control and the speed limits.
 
 Run the unmodified slower group and the chart regression together with the new performance gate. This is a repair of the existing R08 case. Retain the separate failures on d6f1cd50 for R03 (one missed frame), R05 (59.45 ms at the 95th percentile during the large transfer) and the outline performance repeat (one dropped frame). The code sample repeat showed 301 frames without a drop.
+
+### Discarding an unseen replacement
+
+At `7e204f45` the unmodified comparison could inject both diagnostic variants again. It correctly named both expensive functions and measured no slowdown against main. The chart control registered only 3% on the large sheet with charts and failed its required comparison. The two isolated R05 repeats on `d6f1cd50` took 43.6 and 35.1 ms at the 95th percentile. A busy-machine attempt was inconclusive.
+
+A previous visible result is eligible for the next construction only. When that construction is for an unseen replacement, it must not leave the old geometry independently reachable through the previous-result cache. After cancellation, re-request the drawing. Require a fresh result, also after preparing a different size. Showing a prepared result normally must still consume it without rebuilding. No changes to the comparison runner, extra work injected by the product, or threshold adjustments are permitted.
