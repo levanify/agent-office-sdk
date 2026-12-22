@@ -7,3 +7,7 @@ Inspect the main Board to discover rooms available to the current participant. J
 A room edit uses an exact child revision with boardRoom containing the main Board ID, session and participant sequence. Accept only renameFrame updates for the current room's assigned, visible frames. Use the existing role checks, file locks, approvals, history and undo. Reject substituted and stale destinations. Recheck both files before returning or changing room work, including retries. Never cache private frame text in session or retry state.
 
 Keep room assignments and each connection's position ephemeral. A signed-out connection cannot continue. Deleting a room, removing its participant or closing the meeting ends that route. Confirm the distinction between independently granted file access and a temporary room selection. Exercise two isolated rooms and a return to the main context through the editor, installed SDK, HTTP and MCP. Preserve the other session providers. No video conferencing or encrypted provider claim.
+
+## Main selection
+
+A nested frame is a valid selection on the main Board. Preserve its identity on joining, switching and leaving. The root-frame restriction applies to room assignments only. Keep children outside the projected room content.
