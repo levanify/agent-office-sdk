@@ -1,0 +1,14 @@
+{
+  "id": "DO-25",
+  "kind": "integration",
+  "build": "70f3b4cd1ad8dfd3f95e7572b44d377fa19b28c7",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "A cover and a two-paragraph annex starting at seven with an interval of two",
+  "scope": "Discover the section rule, number only the annex, retry the command, exclude the second paragraph, reject an invalid interval, undo and refuse unauthorized access.",
+  "client": "Installed offline SDK, HTTP and MCP",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "path": "docs/coverage/evidence/do-25-70f3b4cd-observations.json",
+  "digest": "7ace2e4d325bdd3ce01dd5b1fe0d0f0982e9b69c5853725ea8c2e2b9800ce505"
+}
