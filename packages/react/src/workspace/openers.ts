@@ -5,7 +5,7 @@ import type { OpenerOf, Openers } from '../connection/connection.ts'
 import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
-import { SlideSheet } from './slide-sheet.tsx'
+import { LiveSheet } from './slide-sheet.tsx'
 import { BoardTemplate } from '../review/board-template.tsx'
 import { BoardDownload } from '../review/board-download.tsx'
 import { openerOf } from './opening.ts'
@@ -49,7 +49,7 @@ function editors<E extends Extension>(wire: Wire) {
             (await wire.calls.act('fetch', { id, what: 'presentation', place: session })).presentation,
         })
       })
-      return createElement(DeckEditor, { ...input, presentation, sheet: SlideSheet })
+      return createElement(DeckEditor, { ...input, presentation, sheet: LiveSheet })
     }
     return openerOf(its.deck, Connected, loaded, deckFaces)
   }
@@ -59,7 +59,10 @@ function editors<E extends Extension>(wire: Wire) {
       partOf(import('@office/doc/editor')),
       fonts(),
     ])
-    return openerOf(doc, DocumentEditor, loaded, documentFaces)
+    function Connected(input: ComponentProps<typeof DocumentEditor>) {
+      return createElement(DocumentEditor, { ...input, sheet: LiveSheet })
+    }
+    return openerOf(doc, Connected, loaded, documentFaces)
   }
   const board = async (): Promise<OpenerOf<E>> => {
     const [{ frameEngineFor, boardPowerPoint }, { BoardEditor }, loaded] = await Promise.all([

@@ -24,6 +24,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   moveBlocks: raw.moveBlocks([at], 'end'),
   setList: raw.setList([at], { list: 'bullet', level: 1 }),
   setNamedStyle: raw.setNamedStyle('Big', { basedOn: 'Normal' }),
+  addLiveTable: raw.addLiveTable(where, { artifact: 'a_1', range: 'Sheet1!D4:E5', sourceRevision: 1 }),
   addTable: raw.addTable(where, [['a', 'b']]),
   setTableCells: raw.setTableCells(table, 'A1', { content: [['a']] }),
   insertTableRows: raw.insertTableRows(table, 1),

@@ -57,6 +57,7 @@ export function LinkedSheet({
     <Sheet
       key={JSON.stringify([at, artifact, range])}
       parent={view.host.view().id}
+      parentKind="deck"
       artifact={artifact}
       at={at}
       range={range}

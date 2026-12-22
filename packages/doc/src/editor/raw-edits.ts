@@ -51,6 +51,10 @@ export const setList = (
   },
 ): RawEdit => said('setList', { paragraphs, ...how })
 export const setNamedStyle = (name: string, how: Change): RawEdit => said('setNamedStyle', { name, ...how })
+export const addLiveTable = (
+  where: Beside,
+  source: { readonly artifact: string; readonly range: string; readonly sourceRevision: number },
+): RawEdit => said('addTable', { where, source })
 export const addTable = (where: Beside, rows: readonly (readonly string[])[], more: Change = {}): RawEdit =>
   said('addTable', { where, content: rows, ...more })
 export const setTableCells = (
@@ -113,7 +117,10 @@ export const reviewChanges = (changes: 'all' | readonly string[], accept: boolea
   said('reviewChanges', { changes, accept, by })
 export const linkTo = (at: string, artifact: string, address: string, part?: Reach, format?: string): RawEdit =>
   said('linkTo', { at, artifact, address, part, format })
-export const updateLinks = (links: 'all' | readonly string[]): RawEdit => said('updateLinks', { links })
+export const updateLinks = (
+  links: 'all' | readonly string[],
+  sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[],
+): RawEdit => said('updateLinks', { links, ...(sourceRevisions === undefined ? {} : { sourceRevisions }) })
 export const removeLink = (at: string): RawEdit => said('removeLink', { at, oldIsFine: true })
 export const addComment = (at: string, text: string): RawEdit => said('addComment', { at, text })
 export const replyToComment = (comment: string, text: string): RawEdit => said('replyToComment', { comment, text })
