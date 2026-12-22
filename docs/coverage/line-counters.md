@@ -19,3 +19,17 @@ On `6c0ae253`, the imported document [showed no line numbers](evidence/do-25-6c0
 The browser edited the second section, suppressed the selected paragraph, reloaded and turned numbering off. The [integration report](evidence/do-25-35d32ef1-integration.json) binds [24 normalized results](evidence/do-25-35d32ef1-observations.json) across the installed client, HTTP and MCP. Nine focused cases including the DO-13 replay passed with 106 assertions. A further 145 related cases passed with 558 assertions, including every document edit example, history display, page layout, paragraph inspection, task and list controls. Engine, browser and server type checks, lint and formatting passed.
 
 Keep this row partial. Native Word must confirm the stored start convention and number placement. Direct comparisons for natural wrapping, joined sections, table exclusion and very narrow margins remain open, as do isolated performance measurements, joint contract registration and the final combined checks.
+
+## Shared pages and narrow margins
+
+Count naturally wrapped body lines once per line. A table between paragraphs contributes no numbers. Starting a second section on the same page resets section numbering, but keeps page numbering running. Preserve these results on reopening the DOCX.
+
+Keep line numbers off the body, preceding columns and column separators. Measure the label before drawing it. Compress the spacing when the digits fit the available margin with a point of clearance. If the label cannot fit on the left of the last column, use the right margin and report the placement change. If neither side has room, report the missing label while advancing its count. Preserve body text position, pagination and the stored settings so that widening the margin restores the original display.
+
+## Margin and flow evidence
+
+The initial trial at `7263945b` reproduced both collisions. At `c26f7272` the focused run passed, but the test compiler found that the separate table case omitted two explicit options. The fixture now supplies the same header and total defaults. The isolated rerun at `48231af448f36c76383a89b4fae0bd9237fe4b3a` reproduced both failures with the corrected test. The [left margin case](evidence/do-25-48231af4-margin-red.json) began the five-digit label at zero with text three points away. The [two-column case](evidence/do-25-48231af4-gap-red.json) placed the label inside the previous column at 164.97 points. The natural wrap, table and shared page case passed before the repair.
+
+At `f951c694dac79496c0bfbec75c726e35cfa6035b` the measured label used the free right margin in both failing cases. The page reports a placement warning, and a narrower page with neither margin available omits the label with an explicit warning. Widening the left margin restores the label. Reopening the DOCX kept the rendered positions. Both sections fit on one page. The first two lines of wrapped text and a paragraph after a table carried 7, 8 and 9. The next section showed 7 for a section restart and 10 for a page restart.
+
+The replay passed 61 tests in 25 files with 368 assertions. This includes the linked regression cases for DO-17, DO-18, DO-20, DO-22 and DO-23 and the [24 client results](evidence/do-25-f951c694-integration.json) checked against their previous expectations. The inherited PDF engine declarations still require verification on the combined revision. Native Word layout comparisons and performance qualification remain open.
