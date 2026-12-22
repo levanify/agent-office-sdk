@@ -69,6 +69,7 @@ import { setTableCells } from './edits/tables/set-table-cells.ts'
 import { setTableLayout } from './edits/tables/set-table-layout.ts'
 import { replaceText } from './edits/text/replace-text.ts'
 import { setHyperlink } from './edits/text/set-hyperlink.ts'
+import { moveParagraphs } from './edits/text/move-paragraphs.ts'
 import { setParagraphStyle } from './edits/text/set-paragraph-style.ts'
 import { setTextStyle } from './edits/text/set-text-style.ts'
 import { setText } from './edits/text/set-text.ts'
@@ -119,6 +120,7 @@ const registered = [
   replaceText,
   setHyperlink,
   setParagraphStyle,
+  moveParagraphs,
   setTextStyle,
   setText,
   addChart,

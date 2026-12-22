@@ -71,7 +71,7 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
     const place = deck.addressOf(id)
     if (place === undefined || where.found.mark !== undefined)
       return refuse('invalid', 'Name a shape or a table cell, such as Text format of Slide 1/Title 1')
-    const { items, next } = cut(textFormats(where.body), ask)
+    const { items, next } = cut(textFormats(deck, where), ask)
     return {
       objects: items.map((format) => ({ id, place, kind: 'textRun', text: JSON.stringify(format) })),
       marks: marksOf(deck, [id]),

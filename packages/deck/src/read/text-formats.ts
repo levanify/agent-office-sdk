@@ -1,3 +1,8 @@
+import { Numbering, numberText } from '../layout/numbering.ts'
+import { surroundings } from '../model/inherit.ts'
+import type { DeckReader } from '../model/deck.ts'
+import type { TextPlace } from '../model/targets.ts'
+import { styleLayers, paragraphSettings } from '../model/text-layers.ts'
 import { attribute, child, childrenOf, flagAt, numberAt, shareAt, type Element } from '@office/ooxml'
 import { inFile, numberings, sides, themeColours } from '../model/style-input.ts'
 import { toPoints } from '../model/ids.ts'
@@ -78,11 +83,30 @@ function paragraphStyle(p: Element | undefined) {
   }
 }
 
-export function textFormats(body: Element) {
+export function textFormats(deck: DeckReader, { body, shape, slide, found }: TextPlace) {
+  const around = surroundings(deck, slide.path)
+  const layers = around === undefined ? [] : styleLayers(around, found.cell === undefined ? shape.shown : undefined)
+  const sequence = new Numbering()
   let start = 0
   return paragraphsOf(body).flatMap((p, index) => {
-    const shared = paragraphStyle(child(p, 'a:pPr'))
+    const direct = child(p, 'a:pPr')
+    const shared = paragraphStyle(direct)
+    const settings = paragraphSettings(layers, direct)
+    const level = shared.level ?? 1
     const runs = runsOf(p)
+    const empty = runs.every((r) => r.text === '')
+    const counter = sequence.next(level - 1, settings, empty)
+    const marker =
+      counter === undefined
+        ? attribute(child(settings, 'a:buChar'), 'char')
+        : numberText(counter.scheme, counter.number).text
+    const indent = toPoints(numberAt(settings, 'marL') ?? 0)
+    const display = {
+      level,
+      indent,
+      hanging: Math.min(indent, -toPoints(numberAt(settings, 'indent') ?? 0)),
+      marker: empty ? null : (marker ?? null),
+    }
     const entries =
       runs.length === 0
         ? [{ kind: 'empty', text: '', settings: child(p, 'a:endParaRPr') }]
@@ -90,7 +114,16 @@ export function textFormats(body: Element) {
     const formats = entries.map(({ kind, text, settings }) => {
       const from = start
       start += text.length
-      return { paragraph: index + 1, from, to: start, text, kind, style: style(settings), paragraphStyle: shared }
+      return {
+        paragraph: index + 1,
+        from,
+        to: start,
+        text,
+        kind,
+        style: style(settings),
+        paragraphStyle: shared,
+        display,
+      }
     })
     start++
     return formats

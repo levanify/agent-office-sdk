@@ -227,6 +227,12 @@ export const setTextStyle = (at: string, style: Readonly<Record<string, unknown>
   style,
   ...within(part),
 })
+export const moveParagraphs = (at: string, paragraphs: readonly number[], to: number): RawEdit => ({
+  edit: 'moveParagraphs',
+  at,
+  paragraphs,
+  to,
+})
 export const setParagraphStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({
   edit: 'setParagraphStyle',
   at,
