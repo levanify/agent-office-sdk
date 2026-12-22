@@ -108,3 +108,23 @@ location returned no open workbook. Excel reported zero workbooks after the
 attempts. No native result was inferred. Row 41 still requires independent
 evidence. The protected standard conversion remains a separate hold for
 rows 47–49. FN-DGET is partial.
+
+## FN-DGET · literal tildes in database text criteria
+
+The subsequent Launch Services retry opened the same uncached synthetic XLSX
+in Excel 16.118. The 91 displayed results included 84 database text criteria,
+six formula criteria and one arithmetic control. The single-tilde record was
+102 and the double-tilde record was 107. The exact criterion `=cap~~` gave
+#VALUE! without record 107 and gave 107 with that record present. The
+unprefixed criterion `cap~~` gave #NUM! when a longer matching string was
+added. The engine selected 102 in all three exact and all three unprefixed
+cases.
+
+In the database text predicate, keep tildes literal when neither asterisk nor
+question mark is present. Compare the entire string for a leading equals sign
+and compare the prefix otherwise. Keep comparisons case insensitive. Leave
+inequality operators and patterns containing asterisk or question mark on
+their existing paths. Keep non-database criteria and search operations
+unchanged. Test different input strings, shifted outcomes after edits, and
+reopened XLSX caches alongside the complete observed matrix. Only DGET was
+measured in this trial.
