@@ -17,16 +17,22 @@ import type { moveFrame } from '../edits/frames/move-frame.ts'
 import type { renameFrame } from '../edits/frames/rename-frame.ts'
 import type { resizeLane } from '../edits/frames/resize-lane.ts'
 import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
+import type { addBranch } from '../edits/frames/add-branch.ts'
+import type { moveBranch } from '../edits/frames/move-branch.ts'
+import type { Region } from '../model/viewport.ts'
 import type { Frame } from '../model/frame.ts'
 
 export type WorldFrame = Pick<
   Frame,
-  'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden' | 'artwork' | 'noteOwner'
+  'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden' | 'artwork' | 'noteOwner' | 'branches'
 > & {
+  readonly mapClip?: Region | undefined
   readonly x: number
   readonly y: number
 }
 export type Command = EditCommand<
+  | typeof addBranch
+  | typeof moveBranch
   | typeof connectFrames
   | typeof reconnectFrames
   | typeof drawStroke

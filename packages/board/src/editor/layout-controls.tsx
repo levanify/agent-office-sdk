@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { BranchControls } from './mind-map.tsx'
 import { Press } from '@office/draw/editor'
 import type { Command, Controls, WorldFrame } from './frame-properties.tsx'
 
@@ -12,10 +13,12 @@ interface Input extends Controls {
 
 export function LayoutControls(input: Input): ReactNode {
   const { can, frames, revision } = input
-  const [panel, open] = useState<{ readonly kind: 'arrange' | 'style'; readonly since: number }>()
+  const [panel, open] = useState<{ readonly kind: 'arrange' | 'style' | 'map'; readonly since: number }>()
+  const map = can('addBranch') || (can('moveBranch') && input.frame.branches !== undefined)
   const style = can('styleFrame'),
     arrange = can('arrangeFrames') && frames.length > 1
-  const toggle = (kind: 'arrange' | 'style') => open(panel?.kind === kind ? undefined : { kind, since: revision })
+  const toggle = (kind: 'arrange' | 'style' | 'map') =>
+    open(panel?.kind === kind ? undefined : { kind, since: revision })
   const apply: Controls['send'] = (edits, message) => {
     const accepted = input.send(edits, message, panel?.since)
     if (accepted || panel?.since !== revision) open(undefined)
@@ -25,6 +28,8 @@ export function LayoutControls(input: Input): ReactNode {
     <div className="ao-board-fields" role="group" aria-label="Board layout">
       {style ? <Press says="Style" onPress={() => toggle('style')} /> : null}
       {arrange ? <Press says="Arrange" onPress={() => toggle('arrange')} /> : null}
+      {map ? <Press says="Mind map" onPress={() => toggle('map')} /> : null}
+      {map && panel?.kind === 'map' ? <BranchControls {...input} key={revision} /> : null}
       {arrange && panel?.kind === 'arrange' ? <Arrange {...input} send={apply} /> : null}
       {style && panel?.kind === 'style' ? <Style {...input} send={apply} /> : null}
     </div>

@@ -2,6 +2,7 @@ import type { FontBook } from '@office/draw'
 import { FrameFace } from './frame-face.tsx'
 import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
 import { ConnectorLayer, ConnectorControls } from './connectors.tsx'
+import { MindMaps } from './mind-map.tsx'
 import { InkPad } from './ink-pad.tsx'
 import { useState, type ReactNode, type PointerEvent } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView, type Refusal } from '@office/core'
@@ -278,7 +279,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
       {active !== undefined &&
       !active.locked &&
       !blocked.has(active.id) &&
-      (can('styleFrame') || can('arrangeFrames')) ? (
+      (can('styleFrame') || can('arrangeFrames') || can('addBranch') || can('moveBranch')) ? (
         <LayoutControls key={active.id} frame={active} {...styling} />
       ) : null}
       {active !== undefined &&
@@ -343,6 +344,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
             />
           )
         })}
+        <MindMaps frames={moving ?? frames} omitted={omitted} viewport={current} />
         <ConnectorLayer frames={moving ?? frames} edges={edges} omitted={omitted} viewport={current} />
         {brush !== undefined && can('drawStroke') ? (
           <InkPad
