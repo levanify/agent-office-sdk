@@ -1,0 +1,11 @@
+{
+  "id": "PD-13",
+  "kind": "red",
+  "build": "54b42bfa912c3a78b4a8aeb035d76734955b1d74",
+  "run": "Bun 1.5.0 isolated JUnit PDF grouped replay",
+  "fixture": "L09 restores the same inserted PDF page reference after undo, restart and a new story stream [cap:PD-13]",
+  "expected": "Expected: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n",
+  "file": "packages/pdf/src/file/grouped-history.test.ts",
+  "title": "L09 restores the same inserted PDF page reference after undo, restart and a new story stream [cap:PD-13]"
+}
