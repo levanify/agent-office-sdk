@@ -34,6 +34,7 @@ export const reviewSource = (path: string): boolean =>
   [
     'packages/checks/factory/expanded/catalog.ts',
     'packages/checks/factory/expanded/action-contracts.ts',
+    'packages/checks/factory/expanded/fixtures.ts',
     'packages/checks/factory/expanded/history.ts',
     'packages/checks/factory/expanded/reviewed-runs.data.ts',
     'packages/checks/factory/expanded/v1.ts',
@@ -58,6 +59,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/permission-history.test.ts',
     'packages/checks/src/factory/pdf-inventory.test.ts',
     'packages/checks/src/factory/page-inventory.test.ts',
+    'packages/checks/src/factory/browser-fixtures.test.ts',
     'packages/checks/src/factory/edit-wording.test.ts',
     'packages/checks/src/factory/command-refusals.test.ts',
     'packages/checks/src/factory/session-wording.test.ts',
