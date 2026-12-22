@@ -39,6 +39,7 @@ it('W05 edits a Word endnote in the panel, changes its printed label, then reope
     const picker = (name: string) => page.getByRole('combobox', { name, exact: true })
     await box('Document').waitFor(limit)
     await button('Insert').click(limit)
+    expect(await menu('Endnote').count()).toBe(1)
     await menu('Endnote').click(limit)
     await box('New endnote').fill('Preliminary', limit)
     await button('Add endnote').click(limit)
@@ -64,10 +65,15 @@ it('W05 edits a Word endnote in the panel, changes its printed label, then reope
     await box('Endnote').waitFor(limit)
     const entry = info.parse(await agent.send('fetch', { id, what: 'object', place: 'endnote 1' })).objects[0]
     const place = () => new URL(page.url()).searchParams.get('place') ?? ''
-    await until(async () => place().includes(entry.id + '/'), true, 8)
+    await until(async () => place(), 'endnote 1', 8)
+    expect(info.parse(await agent.send('fetch', { id, what: 'object', place: place() })).objects[0].id).toBe(entry.id)
     await button('Go to mark').click(limit)
     await box('Document').waitFor(limit)
-    await until(async () => place().includes(entry.documentNote.reference + '/at_'), true, 8)
+    await until(async () => place(), 'paragraph 1', 8)
+    const at = z
+      .object({ objects: z.tuple([z.object({ id: z.string() })]) })
+      .parse(await agent.send('fetch', { id, what: 'object', place: place() }))
+    expect(at.objects[0].id).toBe(entry.documentNote.reference)
     await body.fill('Audited', limit)
     await button('Save endnote').click(limit)
     await until(read, ['Audited', 'IV', 'section'], 8)
