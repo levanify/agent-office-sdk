@@ -29,6 +29,7 @@ export interface BodySettings {
   readonly rotation: number
   readonly warped: boolean
   readonly cut: boolean
+  readonly cutSides?: boolean
 }
 export const changedText = 'office:refit'
 export const anchorOf = (name: string | undefined): BodySettings['anchor'] =>
@@ -64,6 +65,7 @@ export function readBody(e: Element | undefined): BodySettings {
     changed: e?.attributes[changedText] === '1',
     rotation: (numberAt(e, 'rot') ?? 0) / 60_000,
     warped: warp !== 'textNoShape',
+    cutSides: e?.attributes['horzOverflow'] === 'clip',
     cut: e?.attributes['vertOverflow'] === 'clip' || e?.attributes['vertOverflow'] === 'ellipsis',
   }
 }

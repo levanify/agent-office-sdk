@@ -39,7 +39,7 @@ export function* fitRanges({ settings, layout, frame, scale }: LaidText, height:
           minFont: settings.minFont,
           height,
           overflow: [...(wide ? ['width'] : []), ...(tall ? ['height'] : [])],
-          clipped: settings.cut && tall,
+          clipped: (settings.cut && tall) || (settings.cutSides === true && wide),
         }
       }
       for (let i = part.from; i < part.to; i++) {

@@ -102,7 +102,7 @@ function shrinkScale({ settings, paragraphs }: ReadyText, frame: Frame, cache: P
   }
   if (suggested.font < floor) return { ...suggested, font: floor }
   if (settings.wrap && suggested.font > 0.25) return suggested
-  const width = (settings.turn === 0 ? box.frame.width : box.frame.height) / settings.columns.count
+  const width = columnWidth(box.frame, settings)
   const fits = (font: number) => {
     const layout = layoutText(paragraphs, { ...box, scale: { ...suggested, font } }, cache)
     return layout.overflow < 0.01 && (settings.wrap || layout.width < width + 0.01)
@@ -137,7 +137,26 @@ export function grownHeight(ready: ReadyText, width: number, cache: ParagraphCac
     turned = ready.settings.turn !== 0
   return (turned ? layout.width : layout.height) + insets.top + insets.bottom
 }
-export const drawnText = ({ layout, settings, frame: { x, y, width, height } }: LaidText): readonly Instruction[] =>
-  settings.cut && layout.overflow > 0
-    ? [{ kind: 'clip', path: rectangle(x, y, width, height), inside: drawText(layout) }]
-    : drawText(layout)
+function columnWidth(inner: Frame, settings: BodySettings) {
+  const { count, gap } = settings.columns
+  return ((settings.turn === 0 ? inner.width : inner.height) - gap * (count - 1)) / count
+}
+export function textExcess({ layout, settings, frame }: LaidText) {
+  const across = settings.wrap ? 0 : Math.max(0, layout.width - columnWidth(innerFrame(frame, settings), settings))
+  return settings.turn === 0 ? { width: across, height: layout.overflow } : { width: layout.overflow, height: across }
+}
+export function drawnText(text: LaidText): readonly Instruction[] {
+  const { layout, settings, frame } = text,
+    inside = drawText(layout)
+  if (!settings.cut && settings.cutSides !== true) return inside
+  const excess = textExcess(text),
+    clipX = settings.cutSides === true && excess.width > 0,
+    clipY = settings.cut && excess.height > 0
+  if (!clipX && !clipY) return inside
+  const inner = innerFrame(frame, settings)
+  const x = clipX ? 0 : excess.width,
+    y = clipY ? 0 : excess.height
+  return [
+    { kind: 'clip', path: rectangle(inner.x - x, inner.y - y, inner.width + 2 * x, inner.height + 2 * y), inside },
+  ]
+}
