@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-SHARE",
+  "kind": "red",
+  "build": "188b5cca0dd763dad3e9812b0ed2ad4b2a853720",
+  "run": "bun run test --workers=1 packages/checks/src/server/wider-audience.test.ts",
+  "fixture": "packages/checks/src/server/wider-audience.test.ts",
+  "expected": "Received: \"merged\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"not_allowed\"\nReceived: \"merged\"",
+  "file": "packages/checks/src/server/wider-audience.test.ts",
+  "title": "P10 rechecks source note visibility when merging a private draft into a shared deck [cap:ACTION-SHARE]"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-LINK-TO",
+  "kind": "red",
+  "build": "188b5cca0dd763dad3e9812b0ed2ad4b2a853720",
+  "run": "bun run test --workers=1 packages/checks/src/server/wider-audience.test.ts",
+  "fixture": "packages/checks/src/server/wider-audience.test.ts",
+  "expected": "Received: \"changed_since\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"done\"\nReceived: \"changed_since\"",
+  "file": "packages/checks/src/server/wider-audience.test.ts",
+  "title": "P10 waits before exposing private chart and statement values to deck readers [cap:CMD-DECK-LINK-TO]"
+}
