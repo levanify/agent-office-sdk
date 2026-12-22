@@ -40,16 +40,31 @@ function native(deck: DeckReader) {
   if (path === undefined) throw new Error('Missing slide')
   return OfficePackage.open(asFile(deck)).text(path)
 }
-it('D11 D06 reopens a clicked polyline and measures slide offsets without moving neighbors [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
+function boundPath(deck: DeckReader) {
+  const xml = native(deck)
+  if (xml === undefined) throw new Error('Missing slide XML')
+  const source = /<p:cNvPr id="(\d+)" name="Start"/.exec(xml)?.[1]
+  const target = /<p:cNvPr id="(\d+)" name="Moving"/.exec(xml)?.[1]
+  expect(source).toBeDefined()
+  expect(target).toBeDefined()
+  expect(source).not.toBe(target)
+  expect(/<p:cond[^>]+evt="onClick"[^>]*><p:tgtEl><p:spTgt spid="(\d+)"/.exec(xml)?.[1]).toBe(source)
+  expect(
+    /<p:animMotion [^>]*path="M 0 0 L 0.25 0 L 0.25 0.5 E"[^>]*><p:cBhvr><p:cTn[^>]*\/><p:tgtEl><p:spTgt spid="(\d+)"/.exec(
+      xml,
+    )?.[1],
+  ).toBe(target)
+}
+it('D11 D06 checks native click bindings and seeks a reopened polyline without moving neighbors [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
   const book = prepared()
   const applied = book.tries({ ...edit, paths: [route] })
   expect(isRefusal(applied)).toBe(false)
   if (isRefusal(applied)) return
   const xml = native(book.deck)
   expect(xml).toContain('nodeType="interactiveSeq"')
-  expect(xml).toMatch(/evt="onClick".*<p:spTgt spid="2"/)
-  expect(xml).toMatch(/<p:animMotion .*path="M 0 0 L 0.25 0 L 0.25 0.5 E".*<p:spTgt spid="3"/)
+  boundPath(book.deck)
   const again = reopened(book.deck)
+  boundPath(again)
   expect(detail(again, at)).toMatchObject(saved)
   for (const [time, x, y] of [
     [0, 0, 0],
@@ -68,7 +83,7 @@ it('D11 D06 reopens a clicked polyline and measures slide offsets without moving
   book.shared.replay(applied)
   expect(detail(book.deck, at)).toMatchObject(saved)
 })
-it('D11 D06 retains each ordinary build and removes only paths using a deleted trigger or target [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
+it('D11 D06 restores native bindings after deleting either endpoint and preserves independent builds [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
   const book = prepared(),
     pulse = { at: still, phase: 'emphasis', durationMs: 600 }
   book.does({ ...edit, builds: [pulse] })
@@ -81,13 +96,14 @@ it('D11 D06 retains each ordinary build and removes only paths using a deleted t
     expect(native(book.deck)).not.toContain('p:animMotion')
     expect(detail(reopened(book.deck), still)).toMatchObject({ builds: [{ phase: 'entrance' }] })
     book.shared.takeBack(removed)
+    boundPath(book.deck)
     expect(detail(book.deck, at)).toMatchObject(saved)
   }
   book.does({ ...edit, paths: [] })
   expect(detail(book.deck, at)).not.toHaveProperty('motionPath')
   expect(detail(book.deck, still)).toMatchObject({ builds: [{ phase: 'entrance' }] })
 })
-it('D11 P08 D06 protects hidden triggers and refuses unrelated, stationary and malformed paths atomically [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
+it('D11 P08 D06 preserves native targets after invalid routes and protects hidden triggers [cap:SL-41] [cap:CMD-DECK-SET-BUILDS]', () => {
   const book = prepared()
   expect(isRefusal(book.tries({ ...edit, paths: [route] }))).toBe(false)
   const before = book.save()
@@ -104,6 +120,7 @@ it('D11 P08 D06 protects hidden triggers and refuses unrelated, stationary and m
     expect(book.save()).toEqual(before)
   }
   expect(book.tries({ ...edit, paths: [route, route] })).toHaveProperty('refused', 'invalid')
+  boundPath(book.deck)
   const hidden = readDeck(
     changedFile(asFile(book.deck), (p, xml) =>
       p === book.deck.slides[0]?.path ? xml.replace('name="Start"', 'name="Start" hidden="1"') : xml,
