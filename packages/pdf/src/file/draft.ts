@@ -1,19 +1,47 @@
-import { atLeast, ChangeId, isRefusal, refuse, type Context, type Refusal, type Role, type Undo, type Prepared } from '@office/core'
+import { navigationBatch, type PdfEdit, type NavigationBatch } from './navigation-batch.ts'
+import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
+import type { Context, Refusal, Role, Undo, Prepared } from '@office/core'
 import { HistoryStep, type PdfChange, type PdfHistory } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
-import { editableText, EditText, RunUpdate, type RunId, type Literal, type ImportedRun, type RunWriter } from '../model/imported-run.ts'
+import {
+  editableText,
+  EditText,
+  RunUpdate,
+  type RunId,
+  type Literal,
+  type ImportedRun,
+  type RunWriter,
+} from '../model/imported-run.ts'
 import { replaceStreams } from './imported-runs.ts'
 import { setTextBounds } from '../edits/text/set-text-bounds.ts'
 import { setTextStyle } from '../edits/text/set-text-style.ts'
 import { SetTextStyle } from '../model/text-style.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
-import { BoxUpdate, sameStory, SetTextBounds, SetTextBox, textBoxes, type TextBox, type TextWriter } from '../model/text-box.ts'
+import {
+  BoxUpdate,
+  sameStory,
+  SetTextBounds,
+  SetTextBox,
+  textBoxes,
+  type TextBox,
+  type TextWriter,
+} from '../model/text-box.ts'
 import type { PageData } from './placed-images.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
-import { ImageChange, ImageMove, InsertImage, sameBounds, sameImage, SetImageBounds, visibleImages, type ImageWriter, type PlacedImage } from '../model/placed-image.ts'
+import {
+  ImageChange,
+  ImageMove,
+  InsertImage,
+  sameBounds,
+  sameImage,
+  SetImageBounds,
+  visibleImages,
+  type ImageWriter,
+  type PlacedImage,
+} from '../model/placed-image.ts'
 import { setLayer } from '../edits/layers/set-layer.ts'
 import { LayerUpdate, matches, SetLayer, updated, type Layer, type LayerWriter } from '../model/layers.ts'
 import { checkLayerContent } from './content.ts'
@@ -23,7 +51,15 @@ import { Retarget, SetLinkTarget, type LinkWriter, type PageLink } from '../mode
 import { visibleLinks, type Annotation } from './page-links.ts'
 import { setBookmarks } from '../edits/outline/set-bookmarks.ts'
 import { restoreBookmarks } from '../edits/undo/restore-bookmarks.ts'
-import { Outline, pageId, Replacement, same, SetBookmarks, type Bookmark, type OutlineWriter } from '../model/outline.ts'
+import {
+  Outline,
+  pageId,
+  Replacement,
+  same,
+  SetBookmarks,
+  type Bookmark,
+  type OutlineWriter,
+} from '../model/outline.ts'
 import type { ObjectFile } from './objects.ts'
 import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
@@ -32,9 +68,10 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 type Writer = ImageWriter & RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
 interface Entry {
   readonly summary: PdfChange
-  readonly inverse: Undo<Writer>
+  readonly inverse: Undo<Writer> | NavigationBatch
 }
 export interface PdfDraft {
+  readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
   readonly images: () => readonly PlacedImage[]
   readonly insertImage: (request: InsertImage) => number | Refusal
   readonly setImageBounds: (request: SetImageBounds) => number | Refusal
@@ -60,7 +97,15 @@ export interface PdfDraft {
   readonly save: () => Uint8Array | Refusal
 }
 
-export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: readonly Annotation[], groups: Groups, text: PageData, role: Role, context: Context): PdfDraft | Refusal {
+export function draft(
+  file: ObjectFile,
+  pages: readonly Sheet[],
+  annotations: readonly Annotation[],
+  groups: Groups,
+  text: PageData,
+  role: Role,
+  context: Context,
+): PdfDraft | Refusal {
   if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   if (groups.size > 0) {
     const failure = checkLayerContent(pages, file.resolve)
@@ -70,17 +115,35 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
   if (isRefusal(data)) return data
   const source = baseObjects(file, data.objects, pages, text)
   if (isRefusal(source)) return source
-  const { bodies, runs, limited } = source, changes = new Map<RunId, Literal>()
-  const { targets, slots } = text, stories = new Map(text.stories), images = new Map(text.images)
-  const initial = Outline.parse(data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })))
-  let outline = initial, revision = 0, latestReplacement: string | undefined
+  const { bodies, runs, limited } = source,
+    changes = new Map<RunId, Literal>()
+  const { targets, slots } = text,
+    stories = new Map(text.stories),
+    images = new Map(text.images)
+  const initial = Outline.parse(
+    data.entries.map(({ title, page, depth }) => ({ title, depth, target: targets[page - 1] })),
+  )
+  let outline = initial,
+    revision = 0,
+    latestReplacement: string | undefined
   const numbers = new Map(targets.map((id, i) => [id, i + 1]))
   const links = new Map(annotations.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
-    get layers() { return layers },
-    changeLayer: (update) => { layers = updated(layers, update) },
-    targets, links, slots, stories, runs, changes, limited, images,
+    get layers() {
+      return layers
+    },
+    changeLayer: (update) => {
+      layers = updated(layers, update)
+    },
+    targets,
+    links,
+    slots,
+    stories,
+    runs,
+    changes,
+    limited,
+    images,
     hasImages: (target) => [...images.values()].some((image) => image.target === target),
     changeImage: ({ image, after }) => {
       if (after) images.set(image.id, image)
@@ -99,18 +162,27 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
       if (after === null) stories.delete(id)
       else stories.set(id, after)
     },
-    get outline() { return outline },
-    replace: (value) => { outline = value },
-    repoint: (id, page) => { links.set(id, page) },
+    get outline() {
+      return outline
+    },
+    replace: (value) => {
+      outline = value
+    },
+    repoint: (id, page) => {
+      links.set(id, page)
+    },
   }
   const bookmarks = () => outline.map(({ title, depth, target }) => ({ title, depth, page: numbers.get(target) ?? 0 }))
-  const current = () => annotations.map((item) => {
-    const target = links.get(item.id), page = target === undefined ? undefined : numbers.get(target)
-    return page === undefined || page === item.target ? item : { ...item, target: page }
-  })
-  const past: Entry[] = [], future: Entry[] = []
+  const current = () =>
+    annotations.map((item) => {
+      const target = links.get(item.id),
+        page = target === undefined ? undefined : numbers.get(target)
+      return page === undefined || page === item.target ? item : { ...item, target: page }
+    })
+  const past: Entry[] = [],
+    future: Entry[] = []
   let lastStep: HistoryStep | undefined
-  function apply(ready: Prepared<Writer>, base: number, unchanged: boolean): number | Refusal {
+  function apply(ready: Prepared<Writer> | NavigationBatch, base: number, unchanged: boolean): number | Refusal {
     if (base <= revision && unchanged) return revision
     if (base !== revision) return refuse('changed_since', 'Read the current revision before editing')
     const change = ChangeId.safeParse('h_' + context.ids.next())
@@ -128,19 +200,38 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     const { before, after } = BoxUpdate.parse(ready.recorded)
     return apply(ready, base, sameStory(before, after))
   }
+  function confirmation(step: Undo<Writer>) {
+    const edit = [
+      setLayer,
+      setLinkTarget,
+      restoreBookmarks,
+      setTextBox,
+      editText,
+      replaceText,
+      insertImage,
+      setImageBounds,
+    ].find((candidate) => candidate.name === step.edit)
+    if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
+    return edit.confirm(state, step.recorded)
+  }
   function travel(direction: HistoryStep['direction'], request?: HistoryStep): number | Refusal {
     if (request !== undefined && request.revision !== revision) {
-      if (request.revision === lastStep?.revision && direction === lastStep.direction && request.change === lastStep.change) return revision
+      if (
+        request.revision === lastStep?.revision &&
+        direction === lastStep.direction &&
+        request.change === lastStep.change
+      )
+        return revision
       return refuse('changed_since', 'Read the current history before stepping')
     }
-    const redo = direction === 'redo', from = redo ? future : past, to = redo ? past : future
+    const redo = direction === 'redo',
+      from = redo ? future : past,
+      to = redo ? past : future
     const entry = from.at(-1)
     if (entry === undefined) return refuse('invalid', 'There is no such change')
-    if (request !== undefined && request.change !== entry.summary.change) return refuse('changed_since', 'That change is not next in history')
-    const step = entry.inverse
-    const edit = [setLayer, setLinkTarget, restoreBookmarks, setTextBox, editText, replaceText, insertImage, setImageBounds].find((candidate) => candidate.name === step.edit)
-    if (edit === undefined) return refuse('invalid', 'Unknown PDF history entry')
-    const prepared = edit.confirm(state, step.recorded)
+    if (request !== undefined && request.change !== entry.summary.change)
+      return refuse('changed_since', 'That change is not next in history')
+    const prepared = 'run' in entry.inverse ? entry.inverse : confirmation(entry.inverse)
     if (isRefusal(prepared)) return prepared
     const inverse = prepared.run(state)
     if (isRefusal(inverse)) return inverse
@@ -151,6 +242,10 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
     return ++revision
   }
   return {
+    editAt: (base, edits) => {
+      const batch = navigationBatch(state, base, edits, context)
+      return isRefusal(batch) ? batch : apply(batch, base, batch.unchanged)
+    },
     images: () => visibleImages(state),
     insertImage: (request) => {
       const parsed = InsertImage.safeParse(request)
@@ -192,7 +287,11 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
       }
       const ready = replaceText.prepare(state, change, context)
       if (isRefusal(ready)) return ready
-      const result = apply(ready, base, Batch.parse(ready.recorded).every((update) => update.before === update.after))
+      const result = apply(
+        ready,
+        base,
+        Batch.parse(ready.recorded).every((update) => update.before === update.after),
+      )
       if (result === base + 1) latestReplacement = JSON.stringify(parsed.data)
       return result
     },
@@ -234,7 +333,11 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
       const ready = setLayer.prepare(state, change, context)
       if (isRefusal(ready)) return ready
       const { before, after } = LayerUpdate.parse(ready.recorded)
-      return apply(ready, base, before.next === after.next && before.view === after.view && before.print === after.print)
+      return apply(
+        ready,
+        base,
+        before.next === after.next && before.view === after.view && before.print === after.print,
+      )
     },
     bookmarks,
     setBookmarks: (request) => {
@@ -263,13 +366,28 @@ export function draft(file: ObjectFile, pages: readonly Sheet[], annotations: re
         const layer = layers[i]
         return layer !== undefined && item.id === layer.id && matches(item, layer)
       })
-      const unchanged = stories.size === text.stories.size && [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
-      const samePictures = images.size === text.images.size && [...images].every(([id, image]) => {
-        const old = text.images.get(id)
-        return old !== undefined && sameImage(old, image)
-      })
-      if (samePictures && unchanged && original && same(initial, outline) && changed.length === 0 && changes.size === 0) return file.bytes.slice()
-      return savePdf(file, pages, replaceStreams(bodies, runs, changes), bookmarks(), changed, groups, layers, text, state)
+      const unchanged =
+        stories.size === text.stories.size &&
+        [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
+      const samePictures =
+        images.size === text.images.size &&
+        [...images].every(([id, image]) => {
+          const old = text.images.get(id)
+          return old !== undefined && sameImage(old, image)
+        })
+      if (samePictures && unchanged && original && same(initial, outline) && changed.length === 0 && changes.size === 0)
+        return file.bytes.slice()
+      return savePdf(
+        file,
+        pages,
+        replaceStreams(bodies, runs, changes),
+        bookmarks(),
+        changed,
+        groups,
+        layers,
+        text,
+        state,
+      )
     },
   }
 }
