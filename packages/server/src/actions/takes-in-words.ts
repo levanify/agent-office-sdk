@@ -94,9 +94,8 @@ class Writing {
     for (const shape of all) for (const [name, part] of partsOf(shape)) look(part, name)
     const taken = new Set<string>()
     let index = 0
-    const alphabet = 'ACDEFGHJKLMOPQRSUVWXYZ'
-    const compactName = () => {
-      const next = index++
+    const alphabet = 'ACDEFGHJKLMOPQRSUVWXYZabcdefghijklmnopqrstuvwxyz'
+    const compactName = (next: number) => {
       return (
         alphabet.charAt(next % alphabet.length) +
         (next < alphabet.length ? '' : String(Math.floor(next / alphabet.length)))
@@ -105,12 +104,20 @@ class Writing {
     for (const [key, { count, fields, shape }] of seen) {
       if (count < 2) continue
       const text = this.#written(shape)
-      if (text.length < (short ? 12 : worthAName)) continue
+      if (short) {
+        const width = compactName(index).length
+        const saved = (count - 1) * (text.length - width)
+        const overhead = 2 * width + 6
+        if (saved <= overhead) continue
+        this.#names.set(key, compactName(index++))
+        continue
+      }
+      if (text.length < worthAName) continue
       const [most = 'value'] = [...Map.groupBy(fields, (f) => f)]
           .sort((a, b) => b[1].length - a[1].length)
           .map(([name]) => name),
         base = called(most)
-      let name = short ? compactName() : base
+      let name = base
       for (let n = 2; taken.has(name); n++) name = `${base}${n}`
       taken.add(name)
       this.#names.set(key, name)
@@ -125,7 +132,7 @@ class Writing {
     if (name === undefined) return this.#written(shape)
     if (this.#texts.has(name)) return name
     const text = this.#written(shape)
-    if (this.#short ? text.length <= 2 * name.length + 6 : text.length < worthAName) return text
+    if (!this.#short && text.length < worthAName) return text
     this.#texts.set(name, text)
     return name
   }
