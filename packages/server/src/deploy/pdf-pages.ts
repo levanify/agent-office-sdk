@@ -1,8 +1,13 @@
+import { arrangementSummary, arrangementDifferences, readPageIndex } from './pdf-arrangement.ts'
 import { readLayers, layerSummary, layerDifferences } from './pdf-layers.ts'
 import { readLinks, readNames, changedLinks, linkSummary } from './pdf-links.ts'
 import { defineType, isRefusal, placeFrom, refuse, type Refusal, type Place } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import {
+  rotatePages,
+  movePages,
+  deletePages,
+  restorePages,
   openPdf,
   openPdfSource,
   imageRotation,
@@ -47,6 +52,7 @@ function address(page: number) {
   return placeFrom('page ' + page)
 }
 function placeOf({ reader }: PdfSource, place: string) {
+  if (place === 'pdfPages' || place === 'pdf.pages') return placeFrom('pdf.pages')
   if (
     place === 'pdf.layers' ||
     place === 'pdfLayerConfiguration' ||
@@ -62,6 +68,7 @@ function placeOf({ reader }: PdfSource, place: string) {
   return isRefusal(request) || request.page > reader.count ? undefined : address(request.page)
 }
 function mark({ reader }: PdfSource, place: Place) {
+  if (String(place) === 'pdfPages') return printOfContent(reader.pageIndex())
   if (String(place) === 'pdfLayerConfiguration') return printOfContent(reader.layers())
   if (String(place).startsWith('g_')) {
     const layer = reader.layers().find((item) => item.id === String(place))
@@ -166,6 +173,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
     return refuse('invalid', 'Use spreadsheet filters on a spreadsheet')
   if (ask.what === 'comments' || ask.what === 'trace')
     return refuse('unsupported', 'Read the PDF outline, a page object or a picture')
+  if (ask.place === 'pdf.pages') return readPageIndex(source.reader, ask)
   if (ask.place === 'pdf.layers') return readLayers(source.reader, ask)
   if (ask.place === 'pdf.destinations') return readNames(source.reader, ask)
   if (ask.place?.startsWith('pdf.links ')) return readLinks(source.reader, ask, ask.place)
@@ -215,6 +223,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Use object with place pdf.destinations for named PDF pages. Editors can setPdfLink with revision, page, region in PDF coordinates, optional existing id, and destination of kind page, named or web. For named links provide a name and optionally the page to define. A web address is only text.',
         'Use object with place pdf.links 1 for visible links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
         'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
+        'Read object at pdf.pages before editing. Follow next for page IDs, orientation, crop and references. Editors can rotatePages with ids and absolute clockwise angle, movePages with ids and before or null, and deletePages with ids and destinationPolicy set to reject or an object with redirect set to a surviving page ID.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
         'Viewers can fetch pdf.render. For print preview set intent to print. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
@@ -263,8 +272,18 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const inspect = (bytes: Uint8Array) => openPdf(bytes, face(false), face(true))
   const core = defineType<PdfSource, PdfSource>()({
     name: 'pdf',
-    edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink, setLayer],
-    inverses: [],
+    edits: [
+      imageRotation,
+      insertPage,
+      setBookmarks,
+      setLinkTarget,
+      setPdfLink,
+      setLayer,
+      rotatePages,
+      movePages,
+      deletePages,
+    ],
+    inverses: [restorePages],
     empty: () => {
       throw Error('Open an uploaded PDF')
     },
@@ -281,14 +300,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
   const provider = serve({
     name: 'pdf',
     core,
-    common: [
-      imageRotation.name,
-      insertPage.name,
-      setBookmarks.name,
-      setLinkTarget.name,
-      setPdfLink.name,
-      setLayer.name,
-    ],
+    common: core.edits.map((item) => item.name),
     read,
     pages,
     placeOf,
@@ -305,11 +317,10 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
           category: 'imageRotation',
           detail: item.id + ' rotated to ' + (item.angle ?? 0) + '°',
         }))
-      const prior = new Set<string>(before.pageOrder?.targets),
-        current = new Set<string>(after.pageOrder?.targets)
+      const prior = new Set<string>(before.pageOrder?.targets)
       return [
         ...changedPages(after, (id) => !prior.has(id), 'Inserted'),
-        ...changedPages(before, (id) => !current.has(id), 'Removed'),
+        ...arrangementDifferences(before.reader, after.reader),
         ...rotations,
         ...changedLinks(before, after),
         ...layerDifferences(before.reader, after.reader),
@@ -335,6 +346,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
         wrote: true as const,
       }))
       const changed = [
+        ...arrangementSummary(recorded, reader.count),
         ...pages,
         ...pictures,
         ...reader

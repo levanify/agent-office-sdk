@@ -1,3 +1,4 @@
+import { ArrangePages, offersArrangement } from './arrange-pages.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -127,8 +128,10 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     revision: v.revision,
   }))
   if (role !== 'editor' && role !== 'owner') return null
+  const arrange = offersArrangement(host)
   const insert = host.canDo?.('insertPage')
   if (
+    !arrange &&
     !insert &&
     !host.canDo?.('imageRotation') &&
     !host.canDo?.('setBookmarks') &&
@@ -139,6 +142,9 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     return null
   return (
     <>
+      {arrange ? (
+        <ArrangePages key={'arrange/' + place + revision} host={host} place={place} revision={revision} ready={ready} />
+      ) : null}
       {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
       <button
         type="button"

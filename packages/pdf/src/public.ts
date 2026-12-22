@@ -1,3 +1,13 @@
+import { arrange, arrangementOf } from './file/page-changes.ts'
+import { pageIndex } from './file/page-index.ts'
+import { arrangementDraft } from './file/arrangement-draft.ts'
+import { rotatePages } from './edits/pages/rotate-pages.ts'
+import { deletePages } from './edits/pages/delete-pages.ts'
+import { movePages } from './edits/pages/move-pages.ts'
+import { restorePages } from './edits/undo/restore-pages.ts'
+import type { ArrangementState, PageEntry, Transition } from './model/page-arrangement.ts'
+export type { RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
+export { rotatePages, deletePages, movePages, restorePages }
 import { setPdfLink } from './edits/links/set-pdf-link.ts'
 import {
   changedRegions,
@@ -61,8 +71,18 @@ export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink, setLayer],
-  inverses: [],
+  edits: [
+    imageRotation,
+    insertPage,
+    setBookmarks,
+    setLinkTarget,
+    setPdfLink,
+    setLayer,
+    rotatePages,
+    movePages,
+    deletePages,
+  ],
+  inverses: [restorePages],
   empty: () => {
     throw Error('Open an uploaded PDF')
   },
@@ -115,6 +135,9 @@ export const pdf = Object.freeze({
     insertPage,
     setPdfLink,
     setLayer,
+    rotatePages,
+    movePages,
+    deletePages,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -136,6 +159,9 @@ export const pdf = Object.freeze({
   ]),
 })
 
+export interface IndexedPdfReader extends PdfReader {
+  readonly pageIndex: () => readonly PageEntry[] | Refusal
+}
 export interface PdfReader {
   readonly images: () => readonly PlacedImage[]
   readonly textBoxes: () => readonly TextBox[]
@@ -169,7 +195,9 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const areas = visibleRegions(regions, source.targets)
   const links = directLinks(areas)
   const data = readOutline(file, pages)
-  const reader: PdfReader = {
+  const raw = (role: Role, context: Context) => draft(file, pages, regions, groups, source, role, context, available)
+  const reader: IndexedPdfReader = {
+    pageIndex: () => (isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations())),
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
@@ -180,7 +208,16 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       Array.from(regions.names, ([name, target]) => ({ name, page: source.targets.indexOf(target) + 1 })),
     count: pages.length,
     bookmarks: () => (isRefusal(data) ? data : data.entries),
-    edit: (role, context) => draft(file, pages, regions, groups, source, role, context, available),
+    edit: (role, context) =>
+      arrangementDraft(
+        raw(role, context),
+        context,
+        (bytes) => openPdfSource(bytes, face, bold),
+        (bytes) => {
+          const parsed = parsePdf(bytes, face, bold)
+          return isRefusal(parsed) ? parsed : parsed.raw(role, context)
+        },
+      ),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
@@ -232,6 +269,13 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
   return {
     reader,
+    raw,
+    rearrange: (change: Transition) => {
+      if (isRefusal(data)) return data
+      const current = baseObjects(file, new Set(), pages, source)
+      if (isRefusal(current)) return current
+      return arrange(file, pages, current.bodies, change)
+    },
     source,
     rewritten,
     bytes,
@@ -245,7 +289,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
 }
 
-export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfReader | Refusal {
+export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): IndexedPdfReader | Refusal {
   const result = parsePdf(bytes, face, bold)
   return isRefusal(result) ? result : result.reader
 }
@@ -257,8 +301,9 @@ type Rewrite =
   | { readonly kind: 'link'; readonly value: Retarget }
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
-export interface PdfSource extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState {
-  readonly reader: PdfReader
+export interface PdfSource
+  extends ArrangementState, RotationState, PageState, OutlineState, LinkState, RegionState, LayerState {
+  readonly reader: IndexedPdfReader
   readonly copy: () => Uint8Array
 }
 export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
@@ -283,6 +328,14 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    arrangement: arrangementOf(
+      () => current,
+      open,
+      (next) => {
+        current = next
+        cached = undefined
+      },
+    ),
     get layerSettings() {
       return {
         layers: current.reader.layers(),
