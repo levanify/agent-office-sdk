@@ -5,13 +5,21 @@ interface ReviewedRun {
   readonly current: string
   readonly amended?: string
   readonly first: string
-  readonly repeat: string
+  readonly repeat?: string
   readonly correction?: string
   readonly added?: string
   readonly setup?: string
   readonly reports: readonly string[]
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
+  {
+    id: 'DO-58',
+    file: 'packages/checks/src/server/deleted-selection.test.ts',
+    prior: '4c7f53643e51901660204ee447548888bea8c878d4c8a85991dc3f787b715c20',
+    current: '03ec052ed84fc45e83af4defb3891ed8643a9a36c7d46687144e9d6f13d0544c',
+    first: '15f1be68b62a6eeeb533a416530b5f501da8f514',
+    reports: ['47cf73f0477e937c0883c49b4bdf7dd490f5021f66210e30d5d65238312877d1'],
+  },
   {
     id: 'SH-70',
     amended: 'a4d6dd41343ea2682d7027d38698543824e08fb20ceb65c09dbbf40a6b404ae9',
