@@ -24,3 +24,14 @@ An intermediate integration at `ea49b7a5` passed 18 cases in 10 files, 456 asser
 The [N02 comparison](../coverage/model-counts.md) recorded seeds 1 through 12 at `0abfedf5`. All 240 comparisons matched. Of those, 197 were accepted requests and 43 were undo operations. The batch took 101 seconds and peaked at 4,035,510,272 resident bytes. No model reached 10,000 accepted edits. Model digests, counts and seeds remain local to that revision. Begin from the first seed on a new candidate. [V02](../coverage/hosting-parity.md) passed 348 assertions on three isolated local database clusters. Hosted and customer-operated services remain outstanding.
 
 Validate a clean combined commit with the repository runner, including all seven development stages. Keep the full report and each separate speed and reference run under its own revision. Fast-forward local main only after a pass, rerun main and refresh the catalogue before further work. Preserve the 241 original capabilities, 210 active rows and their dependencies. The customer gate includes the 196 deferred rows. Keep that conflict visible and leave their implementation deferred. Recheck contract approvals, independent agent evaluations, actual Office comparisons, package and deployment checks, and owner approvals before release. A passing development run does not authorize publication.
+
+## Full run feedback
+
+At `5184eb0e` the five static stages passed. The full execution recorded 8,335 passes and two failures. The evidence stage rejected the unsuccessful report. Only the earlier local main remained verified.
+
+- W01 missed 28 controls when formatting wrapped their declarations. At `6fbdff50` the focused test could not identify setText. [Matching each return within its own declaration](../coverage/code-sample.md) at `fa5dbd04` kept the full list of required controls and existing exception unchanged.
+- F11 found an extra putBack edit when one discussion was deleted while another remained. At `b3a72b26` the orphan compatibility message appeared as a note. The [per-cell comparison](../coverage/plain-note.md) at `ddf93e9d` distinguishes that fallback independently of other discussions. The repeated 100-sample service measurement gave 19.41 ms at the 95th percentile.
+
+On the combined repair `7013d479`, six focused suites passed 22 tests and 77 assertions including both original failures. Retain the failed full run and require a fresh complete report.
+
+The updated client evidence at `6ebc7ba2` retained 69 matching results across the three interfaces. The final importer submission at `ce49f0a8` retained the earlier first failures and added the partial discussion deletion case. On the combined revision both active note records use the corrected service and client results. The separate fresh Excel hold remains.
