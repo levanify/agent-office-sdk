@@ -1,3 +1,4 @@
+import { MarkText } from './mark-text.tsx'
 import { isRefusal, type FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -193,6 +194,12 @@ export function FindText({
           >
             Next match
           </button>
+          <MarkText
+            host={host}
+            revision={revision}
+            selection={results.hits[results.selected]}
+            disabled={!ready || waiting}
+          />
         </>
       )}
       {error === undefined ? null : <span role="alert">{error}</span>}

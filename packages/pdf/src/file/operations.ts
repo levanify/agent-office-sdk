@@ -1,3 +1,6 @@
+import { highlight } from '../edits/markup/highlight.ts'
+import { underline } from '../edits/markup/underline.ts'
+import { strike } from '../edits/markup/strike.ts'
 import { imageCrop } from '../edits/images/image-crop.ts'
 import { imageOrder } from '../edits/images/image-order.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
@@ -18,6 +21,9 @@ import { SetLinkTarget } from '../model/links.ts'
 import { defineType } from '@office/core'
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export {
+  highlight,
+  underline,
+  strike,
   imageCrop,
   imageOrder,
   imageRotation,
@@ -35,6 +41,9 @@ export {
   replaceText,
 }
 export const pdfCommands = Object.freeze([
+  highlight,
+  underline,
+  strike,
   imageCrop,
   imageOrder,
   imageRotation,
@@ -67,6 +76,9 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    highlight,
+    underline,
+    strike,
     imageCrop,
     imageOrder,
     imageRotation,

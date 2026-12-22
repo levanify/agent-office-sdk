@@ -1,3 +1,8 @@
+import { highlight } from '../edits/markup/highlight.ts'
+import { underline } from '../edits/markup/underline.ts'
+import { strike } from '../edits/markup/strike.ts'
+import type { Marks, MarkupState } from '../model/markup.ts'
+import { markDraft, markCommands } from './markup-draft.ts'
 import { imageCrop } from '../edits/images/image-crop.ts'
 import { imageOrder } from '../edits/images/image-order.ts'
 import { imageCommands } from './image-commands.ts'
@@ -57,12 +62,12 @@ import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
+  MarkupState &
   ImageReader &
   PlacementState &
   RunWriter &
   RunState &
-  TextWriter &
-  StoryState &
+  TextWriter & { readonly supports: NonNullable<NonNullable<StoryState['managed']>['supports']> } & StoryState &
   LayerState &
   RegionState &
   LinkWriter &
@@ -76,7 +81,7 @@ export function draft(
   pages: readonly Sheet[],
   annotations: RegionData,
   groups: Groups,
-  text: PageData,
+  text: PageData & { readonly marks: Marks },
   role: Role,
   context: Context,
   available: number,
@@ -107,13 +112,17 @@ export function draft(
     latestLayer: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
+  const marks = markDraft(text.marks, pages, file, () => pageOrder.targets, text.stories, stories, changes, runs)
   const state: Writer = {
+    marking: marks.marking,
+    supportsRuns: marks.supportsRuns,
     get imported() {
       return state
     },
     get managed() {
       return state
     },
+    supports: marks.supports,
     layerSettings: {
       get layers() {
         return layers
@@ -200,6 +209,9 @@ export function draft(
       insertPage,
       imageCrop,
       imageOrder,
+      highlight,
+      underline,
+      strike,
       imageRotation,
       insertImage,
       setImageBounds,
@@ -255,6 +267,7 @@ export function draft(
       return result
     },
     images: () => visibleImages(state),
+    ...markCommands(state, context, () => revision, apply),
     ...imageCommands(state, context, apply),
     history: () => ({ revision, undo: past.at(-1)?.summary ?? null, redo: future.at(-1)?.summary ?? null }),
     historyStep: (request) => {
@@ -363,6 +376,7 @@ export function draft(
         unchanged &&
         original &&
         same(initial, outline) &&
+        marks.unchanged() &&
         links.unchanged() &&
         changes.size === 0
       )
@@ -370,8 +384,8 @@ export function draft(
       const streams = replaceStreams(bodies, runs, changes)
       const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
-      return links.save(
-        savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered),
+      return marks.save(
+        links.save(savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered)),
       )
     },
   }

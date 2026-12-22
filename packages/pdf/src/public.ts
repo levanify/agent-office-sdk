@@ -6,6 +6,9 @@ export {
   pdf,
   pdfCommands,
   pdfEngine,
+  highlight,
+  underline,
+  strike,
   imageCrop,
   imageOrder,
   imageRotation,
@@ -22,13 +25,7 @@ export {
   editText,
   replaceText,
 } from './file/operations.ts'
-import {
-  changedRegions,
-  visibleRegions,
-  type PdfLink,
-  type RegionState,
-  type RegionEdit,
-} from './model/link-regions.ts'
+import { changedRegions, visibleRegions, type RegionState, type RegionEdit } from './model/link-regions.ts'
 import { LinkId } from './model/links.ts'
 import { writeRegions } from './file/region-objects.ts'
 export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
@@ -37,21 +34,14 @@ export type { InsertPage, PageState } from './model/page-insertion.ts'
 import type { PageState, PageUpdate } from './model/page-insertion.ts'
 import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
-import { isRefusal, refuse, type Context, type Role, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
-import {
-  visibleImages,
-  pictureEdits,
-  type PlacementUpdate,
-  type PlacementState,
-  type PlacedImage,
-} from './model/placed-image.ts'
+import { visibleImages, pictureEdits, type PlacementUpdate, type PlacementState } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
-import { type ReplacePlan, ReplaceQuery } from './model/replacement.ts'
-import type { ImportedRun } from './model/imported-run.ts'
-import { textBoxes, type TextBox, type StoryState, type BoxUpdate } from './model/text-box.ts'
+import { ReplaceQuery } from './model/replacement.ts'
+import { textBoxes, type StoryState, type BoxUpdate } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
-import { type PageLink, type Retarget, type LinkState } from './model/links.ts'
+import { type Retarget, type LinkState } from './model/links.ts'
 import { updated, type Layer, type LayerState, type LayerUpdate } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
@@ -62,7 +52,7 @@ import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
 import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
-import { pageId, destinations, type Bookmark, type OutlineState, type Replacement } from './model/outline.ts'
+import { pageId, destinations, type OutlineState, type Replacement } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
@@ -84,24 +74,11 @@ export type { PageLink, SetLinkTarget } from './model/links.ts'
 export type { SetBookmarks, Bookmark } from './model/outline.ts'
 export type { PdfDraft, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 
-export interface PdfReader {
-  readonly editableText: () => readonly ImportedRun[] | Refusal
-  readonly previewReplace: (query: ReplaceQuery) => ReplacePlan['hits'] | Refusal
-  readonly images: () => readonly PlacedImage[]
-  readonly textBoxes: () => readonly TextBox[]
-  readonly layers: () => readonly Layer[]
-  readonly links: () => readonly PageLink[]
-  readonly pdfLinks: () => readonly PdfLink[]
-  readonly namedDestinations: () => readonly { readonly name: string; readonly page: number }[]
-  readonly bookmarks: () => readonly Bookmark[] | Refusal
-  readonly edit: (role: Role, context: Context) => PdfDraft | Refusal
-  readonly search: (request: Search) => readonly Match[] | Refusal
-  readonly count: number
-  readonly render: (request: PageRequest) => Rendition | Refusal
-  readonly thumbnail: (request: Thumbnail) => Rendition | Refusal
-  readonly navigate: (request: Navigation) => Viewport | Refusal
-}
-
+import type { PdfReader } from './read/pdf-reader.ts'
+export type { PdfReader }
+import { visibleMarks, markedPage, type MarkupState, type MarkUpdate } from './model/markup.ts'
+import { changedMarks, readMarkup, writeMarkup, glyphReader } from './file/markup-objects.ts'
+export type { Highlight, LineMark, PdfMarkup } from './model/markup.ts'
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const file = openObjects(bytes)
   if (isRefusal(file)) return file
@@ -112,9 +89,12 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const { pages, available } = tree
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
-  const source = readPictures(file, pages, text)
-  if (isRefusal(source)) return source
-  const regions = pageLinks(pages, file)
+  const pictures = readPictures(file, pages, text)
+  if (isRefusal(pictures)) return pictures
+  const annotations = readMarkup(pages, file)
+  if (isRefusal(annotations)) return annotations
+  const source = { ...pictures, marks: annotations.entries, glyphs: glyphReader(pages, file) }
+  const regions = pageLinks(annotations.links, file)
   if (isRefusal(regions)) return regions
   const areas = visibleRegions(regions, source.targets)
   const links = directLinks(areas)
@@ -132,6 +112,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   let checked: ReturnType<typeof collect> | undefined
   const imported = () => (checked ??= collect())
   const reader: PdfReader = {
+    markup: () => visibleMarks(source.marks, source.targets),
     editableText: () => {
       const state = imported()
       return isRefusal(state)
@@ -166,9 +147,25 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'markup') {
+      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
+      const next = changedMarks(source.marks, change.value, source.glyphs)
+      if (next === undefined) return undefined
+      const saved = writeMarkup(bytes, pages, source.marks, next)
+      return isRefusal(saved) ? undefined : saved
+    }
+    if (change.kind === 'story' && markedPage(source.marks, change.value.id)) return undefined
     if (change.kind === 'runs') {
       const state = imported()
       if (isRefusal(state) || state.limited) return undefined
+      if (
+        change.value.some(({ runId }) => {
+          const page = state.runs.get(runId)?.page
+          const target = page === undefined ? undefined : source.targets[page - 1]
+          return target === undefined || markedPage(source.marks, target)
+        })
+      )
+        return undefined
       const changes = new Map(change.value.map(({ runId, after }) => [runId, after]))
       const output = writeObjects(file, replaceStreams(state.bodies, state.runs, changes))
       return isRefusal(output) ? undefined : output
@@ -242,6 +239,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'markup'; readonly value: MarkUpdate }
   | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
   | { readonly kind: 'story'; readonly value: BoxUpdate }
   | { readonly kind: 'layer'; readonly value: LayerUpdate }
@@ -255,6 +253,7 @@ export interface PdfSource
   extends
     RotationState,
     PlacementState,
+    MarkupState,
     PageState,
     OutlineState,
     LinkState,
@@ -288,6 +287,15 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get marking() {
+      return {
+        entries: current.source.marks,
+        targets: current.source.targets,
+        glyphs: current.source.glyphs,
+        supports: (value: MarkUpdate) => stage({ kind: 'markup', value }) !== undefined,
+        apply: (value: MarkUpdate) => apply({ kind: 'markup', value }),
+      }
+    },
     get imported() {
       const state = current.imported()
       if (isRefusal(state) || state.limited) return undefined

@@ -29,6 +29,14 @@ const importedText = giving({
   size: z.number().positive(),
 })
 export const pdfReply = giving({
+  markup: giving({
+    kind: z.enum(['highlight', 'underline', 'strike']),
+    color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+    thickness: z.number().min(0.25).max(4).optional(),
+    quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),
+  })
+    .optional()
+    .describe('Text markup over visible glyphs in displayed page points'),
   placement: giving({
     clip: giving({
       x: z.int().nonnegative(),

@@ -12,7 +12,11 @@ import type { SetTextStyle } from '../model/text-style.ts'
 import type { Layer, SetLayer } from '../model/layers.ts'
 import type { PageLink, SetLinkTarget } from '../model/links.ts'
 import type { Bookmark, SetBookmarks } from '../model/outline.ts'
+import type { Highlight, LineMark } from '../model/markup.ts'
 export interface PdfDraft {
+  readonly highlight: (input: Highlight) => number | Refusal
+  readonly underline: (input: LineMark) => number | Refusal
+  readonly strike: (input: LineMark) => number | Refusal
   readonly setPdfLink: (input: SetPdfLink) => number | Refusal
   readonly pdfLinks: () => readonly PdfLink[]
   readonly editAt: (revision: number, edits: readonly PdfEdit[]) => number | Refusal
