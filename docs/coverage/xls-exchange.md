@@ -249,3 +249,15 @@ hidden, or use unsupported definitions. Keep affected cell results
 with conversion notices. A numbers-only copy carries no name records.
 Do not export a hidden or unrelated definition to a selected sheet.
 Test a changed source cell and an unrelated named range independently.
+
+## Workbook name evidence
+
+At 3e8591ca2 after b16095596 neither expected name token was present.
+At 929fda143 both cell and area name records were present and formulas
+using them still reacted to edits after XLS and XLSX reopening. All 18
+focused tests passed along with engine and server types, lint and format.
+The 13 unchanged sources retained 1,766 exact caches. The remaining
+formula in named-cell-in-formula-test now stayed live and exact, raising
+the total to 1,255 live with 1,243 exact after recalculation on both
+output routes. Scope-specific names, relative names, expression names
+and 511 frozen formulas remain unresolved.
