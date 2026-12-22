@@ -47,17 +47,19 @@ export class AccessNews {
       if (this.#knownAt === undefined) await this.#subscribe(feed)
       if (this.#feed === feed) await feed.pool.notify(feed.channel, probe.id)
     } catch (error) {
-      if (
-        this.#isClosed &&
-        this.#feed !== feed &&
-        error instanceof Error &&
-        'code' in error &&
-        error.code === 'ERR_POSTGRES_CONNECTION_CLOSED'
-      )
-        return
+      if (this.#cancelled(feed, error)) return
       if (this.#feed === feed) await this.#stop()
       throw error
     }
+  }
+  #cancelled(feed: Feed, error: unknown): boolean {
+    return (
+      this.#isClosed &&
+      this.#feed !== feed &&
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ERR_POSTGRES_CONNECTION_CLOSED'
+    )
   }
   #start(): Feed {
     const pool = postgres(this.#address, 'news', 1, (error) => {
