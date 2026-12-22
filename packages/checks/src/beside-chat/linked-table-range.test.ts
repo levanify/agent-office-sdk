@@ -5,7 +5,7 @@ import { idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('D12 L01 fills the selected slide table with live spreadsheet cells without adding a chart [cap:SL-33]', async () => {
+it('D12 L01 links the whole selected slide table from the spreadsheet dialog without adding a chart [cap:SL-33]', async () => {
   const announced = Object.fromEntries(
     ['addSlide', 'addTable', 'setTableCells', 'linkTo', 'updateLinks'].map((name) => [
       'edit deck ' + name,
@@ -44,12 +44,14 @@ it('D12 L01 fills the selected slide table with live spreadsheet cells without a
     await page.getByRole('button', { name: 'Links, sources and checks' }).click({ timeout: 6000 })
     await page.getByRole('menuitem', { name: /Link to a spreadsheet/ }).click({ timeout: 6000 })
     const dialog = page.getByRole('dialog', { name: 'Link to a spreadsheet' })
-    const mode = dialog.getByLabel('Link as', { exact: true })
+    const mode = dialog.getByRole('combobox', { name: 'Link as', exact: true })
+    await mode.waitFor({ timeout: 6000 })
+    expect(await mode.locator('option').allTextContents()).toContain('Number or column chart')
     expect(await mode.locator('option').allTextContents()).toContain('Whole table')
     await mode.selectOption({ label: 'Whole table' })
     await dialog.getByLabel('Find a spreadsheet').fill('Sales model')
     await dialog.getByRole('button', { name: 'Find', exact: true }).click()
-    await dialog.getByLabel('Spreadsheet', { exact: true }).selectOption({ label: 'Sales model' })
+    await dialog.getByRole('combobox', { name: 'Spreadsheet', exact: true }).selectOption({ label: 'Sales model' })
     await dialog.getByLabel('Cells for the whole table').fill('Sheet1!A1:B3')
     await dialog.getByRole('button', { name: 'Link', exact: true }).click()
     const table = 'Slide 1/Figures'
