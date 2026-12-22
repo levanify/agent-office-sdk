@@ -7,6 +7,8 @@ export function initialCommands() {
     JSON.stringify(extra) !==
     JSON.stringify([
       'editText',
+      'imageCrop',
+      'imageOrder',
       'insertImage',
       'insertPage',
       'replaceText',
