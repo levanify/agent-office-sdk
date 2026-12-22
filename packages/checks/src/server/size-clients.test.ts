@@ -130,7 +130,13 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     for (const role of ['viewer', 'commenter']) {
       const member = await agentOf(await joins(office, { ...team, boss: team.boss.on(office) }, role, role))
       const other = client(member)
-      await canvas(other, role + ' can see the current size', cropped)
+      const cover = good(await other.act('fetch', outline)).outline?.find((item) => item.place === 'Deck')
+      const slide = good(await other.act('fetch', { ...outline, place: 'Slide 1' })).outline
+      record(
+        role + ' sees page dimensions without the off-slide object',
+        [true, ['Slide 1']],
+        [cover?.title.includes('480 by 720 points'), slide?.map((item) => item.place)],
+      )
       for (const change of commands) {
         const command = good(await other.act('fetch', detail(change.edit))).operations?.[0]
         record(role + ' discovery ' + change.edit, 'denied', command?.permission)
@@ -149,12 +155,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: (origin: string
     await place.drop()
   }
 }
-it('D08 resizes and inspects a deck using the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
+it('D08 undoes a resize after a peer adds the first note and checks off-slide privacy with the installed client [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
   await withInstalledClient(async (connect) => {
     expect(await compare('sdk', () => connect)).toHaveLength(26)
   })
 }, 120_000)
-it('D08 compares canvas permissions, fit, crop, restart, rollback and undo over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
+it('D08 checks independent notes, fit, crop, rollback and restricted slide visibility over HTTP and MCP [cap:SL-02] [cap:CMD-DECK-SET-SLIDE-SIZE]', async () => {
   const http = await compare(
     'http',
     (origin) => (who) => actionClient((name, body) => overHttp(who, origin).caller.send(name, body)),
