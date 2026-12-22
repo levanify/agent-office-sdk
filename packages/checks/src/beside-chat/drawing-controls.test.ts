@@ -1,10 +1,14 @@
+import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
 import { agentOf, idIn } from '../server/test-office.ts'
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('W01 creates and connects drawing shapes and revises a text box in the editor [cap:DO-39]', async () => {
-  const site = await Site.open()
+  const current = await ownList()
+  const site = await Site.open({
+    announced: { ...current, announced: { ...current.announced, 'edit document drawing': '2026-12-22' } },
+  })
   try {
     const { boss } = await site.found()
     const id = idIn(await boss.do('create', { type: 'document', title: 'Drawing controls' }))
