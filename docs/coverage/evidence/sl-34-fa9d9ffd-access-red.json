@@ -1,0 +1,11 @@
+{
+  "id": "SL-34",
+  "kind": "red",
+  "build": "fa9d9ffd5e1f0ed552add2c4e561b87f62e38cb2",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl34-create-red.xml ./packages/checks/src/decks/live-table-creation.test.ts ./packages/checks/src/server/live-table-creation.test.ts",
+  "fixture": "L01 refuses to place private spreadsheet results in a shared slide without source access [cap:SL-34]",
+  "expected": "expect(received).not.toMatch(expected)\n\nExpected substring or pattern: not /Restricted|3709|Private plan|is not known/\nReceived: \"{\\\"refused\\\":\\\"invalid\\\",\\\"message\\\":\\\"\\\\\\\"source\\\\\\\" is not known",
+  "actual": "AssertionError: expect(received).not.toMatch(expected)\n\nExpected substring or pattern: not /Restricted|3709|Private plan|is not known/\nReceived: \"{\\\"refused\\\":\\\"invalid\\\",\\\"message\\\":\\\"\\\\\\\"source\\\\\\\" is not known",
+  "file": "packages/checks/src/server/live-table-creation.test.ts",
+  "title": "L01 refuses to place private spreadsheet results in a shared slide without source access [cap:SL-34]"
+}
