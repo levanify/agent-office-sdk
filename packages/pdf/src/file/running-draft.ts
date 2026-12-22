@@ -6,7 +6,7 @@ import { withRunning } from './running-content.ts'
 
 export function runningDraft(edition: Edition | Refusal, template: Template | null) {
   if (template === null || isRefusal(edition)) return edition
-  return { ...edition, save: () => withRunning(edition.save(), template) }
+  return { ...edition, running: true, save: () => withRunning(edition.save(), template) }
 }
 export function runningOrder(result: ReturnType<typeof arrange>, template: Template | null) {
   if (template === null || isRefusal(result)) return result

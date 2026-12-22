@@ -55,5 +55,6 @@ export interface Edition extends Omit<
   PdfDraft,
   'historyStep' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
 > {
+  readonly running?: boolean
   readonly advance: (value: number) => void
 }

@@ -1,7 +1,7 @@
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
 import { PageFurniture, type FurnitureState } from '../model/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
-import type { PageState } from '../model/page-insertion.ts'
+import { InsertPage, type PageState } from '../model/page-insertion.ts'
 import type { RotationState } from '../model/image-turn.ts'
 import type { OutlineState } from '../model/outline.ts'
 import type { LinkState } from '../model/links.ts'
@@ -107,10 +107,11 @@ export function arrangementDraft(
     return result
   }
   function change(
-    op: 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
-    request: Arrangement | PageFurniture,
+    op: 'insertPage' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
+    request: Arrangement | PageFurniture | InsertPage,
   ) {
     const schema = {
+      insertPage: InsertPage,
       pageFurniture: PageFurniture,
       pageBoxes: PageBoxes,
       rotatePages: RotatePages,
@@ -200,7 +201,12 @@ export function arrangementDraft(
       const result = pdfBatch.safeParse(edits)
       if (!result.success || !Number.isSafeInteger(base) || base < 0)
         return refuse('invalid', 'Supply one through 1,000 valid PDF edits and a nonnegative revision')
-      if (!result.data.some((item) => 'ids' in item || item.edit === 'pageFurniture'))
+      if (
+        !result.data.some(
+          (item) =>
+            'ids' in item || item.edit === 'pageFurniture' || (current.running === true && item.edit === 'insertPage'),
+        )
+      )
         return ordinary(() => current.editAt(base, edits))
       return stage(base, 'batch', result.data)
     },
@@ -216,7 +222,8 @@ export function arrangementDraft(
     layers: () => current.layers(),
     previewReplace: (req) => current.previewReplace(req),
     setPdfLink: (req) => ordinary(() => current.setPdfLink(req)),
-    insertPage: (req) => ordinary(() => current.insertPage(req)),
+    insertPage: (req) =>
+      current.running === true ? change('insertPage', req) : ordinary(() => current.insertPage(req)),
     imageCrop: (req) => ordinary(() => current.imageCrop(req)),
     imageOrder: (req) => ordinary(() => current.imageOrder(req)),
     imageRotation: (req) => ordinary(() => current.imageRotation(req)),
