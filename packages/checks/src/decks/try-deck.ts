@@ -81,7 +81,18 @@ export class TryDeck {
     author: 'u_1',
     authorName: 'Ann',
     now: '2026-12-19T09:00:00.000Z',
-    upload: (id) => (id === 'u_gone' ? undefined : id === 'u_audio' ? syntheticWave() : picture),
+    upload: (id) =>
+      id === 'u_gone'
+        ? undefined
+        : id === 'u_audio'
+          ? syntheticWave()
+          : id === 'u_video'
+            ? syntheticMovie()
+            : id === 'u_truncated'
+              ? syntheticMovie().subarray(0, -1)
+              : id === 'u_external'
+                ? externalMovie()
+                : picture,
     linked: (id, address) =>
       this.#linked === undefined
         ? undefined
@@ -231,5 +242,21 @@ export function syntheticWave(): Uint8Array {
   view.setUint16(34, 8, true)
   view.setUint32(40, 16000, true)
   for (let i = 44; i < bytes.length; i++) bytes[i] = i % 20 < 10 ? 132 : 124
+  return bytes
+}
+
+export function syntheticMovie(): Uint8Array {
+  return new Uint8Array(
+    Buffer.from(
+      'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANMbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAApt0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAGAAAAA2AAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAITbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABvm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAX5zdGJsAAAAunN0c2QAAAAAAAAAAQAAAKphdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAGAANgBIAAAASAAAAAAAAAABDExhdmMgbGlieDI2NAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAAMGF2Y0MBQsAK/+EAGGdCwArZBifmwEQAAAMABAAAAwBAPEiZIAEABWjLg8sgAAAAEHBhc3AAAAABAAAAAQAAABRidHJ0AAAAAAAABIgAAAAAAAAAGHN0dHMAAAAAAAAAAQAAABAAAAgAAAAAIHN0c3MAAAAAAAAABAAAAAEAAAAFAAAACQAAAA0AAAAcc3RzYwAAAAAAAAABAAAAAQAAABAAAAABAAAAVHN0c3oAAAAAAAAAAAAAABAAAAAqAAAACgAAAAsAAAAKAAAAKgAAAAoAAAAKAAAACgAAACoAAAAKAAAACwAAAAoAAAAqAAAACgAAAAoAAAAKAAAAFHN0Y28AAAAAAAAAAQAAA3wAAAA9dWR0YQAAADVtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAAhpbHN0AAAACGZyZWUAAAEqbWRhdAAAACZliIQEPEYoAAoSxwABH1jgACwhJycnJyddddddddddddddddddeAAAAAZBmjgIeGYAAAAHQZpUAh4ZgAAAAAZBmmAQ8MwAAAAmZYiCAS8RigACovHAAEo2OAAL60nJycnJ1111111111111111114AAAAGQZo4H+GYAAAABkGaVAf4ZgAAAAZBmmA7wzAAAAAmZYiEBLxGKAAMxMcAAX1o4AAiQycnJycnXXXXXXXXXXXXXXXXXXgAAAAGQZo4CHhmAAAAB0GaVAIeGYAAAAAGQZpgEPDMAAAAJmWIggEvEYoAAzExwABfWjgACJDJycnJyddddddddddddddddddeAAAABkGaOB/hmAAAAAZBmlQH+GYAAAAGQZpgO8Mw',
+      'base64',
+    ),
+  )
+}
+function externalMovie(): Uint8Array {
+  const bytes = syntheticMovie()
+  const at = Buffer.from(bytes).indexOf('url ')
+  if (at < 0) throw new Error('Missing video data reference')
+  bytes[at + 7] = 0
   return bytes
 }
