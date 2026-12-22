@@ -22,7 +22,10 @@ function fieldIndex(table: Block, field: Scalar) {
 
 function testFor(wanted: Scalar, date1904: boolean): Fits {
   if (wanted === '') return (value) => typeof value === 'string'
-  if (typeof wanted === 'string' && /^=?(true|false)$/i.test(wanted)) {
+  if (
+    typeof wanted === 'string' &&
+    (/^=?(true|false)$/i.test(wanted) || (wanted.includes('~') && !/^[<>]|[*?]/.test(wanted)))
+  ) {
     const exact = wanted.startsWith('='),
       text = exact ? wanted.slice(1) : wanted
     return (value) => typeof value === 'string' && sameWords(exact ? value : value.slice(0, text.length), text)

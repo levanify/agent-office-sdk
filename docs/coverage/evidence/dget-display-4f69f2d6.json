@@ -1,0 +1,804 @@
+{
+  "id": "FN-DGET",
+  "client": "Microsoft Excel 16.118 for Mac",
+  "method": "Displayed strings from worksheet S after calculation. No native save.",
+  "input": "d58576610136741de597d0acc053475b563cfc3e1c41337d9c26915fd4a1d294",
+  "observations": "ef751be94dbbe81651a926f6f74cc758bf1949216d5b0eff791b55c9840ae2df",
+  "observedAt": "ccac6ef62c58dabf2cd4181735cf65141cefbb47",
+  "before": "3b1ea279578d7600108fbf5fcbd56f4f1c7894e9",
+  "build": "4f69f2d6971fb134bb0f8517c89705a296c5bf46",
+  "inputs": {
+    "A1": "Result",
+    "B1": "Style",
+    "C1": "Age",
+    "D1": "Glasses",
+    "E1": "Size",
+    "A2": 102,
+    "B2": "cap~",
+    "C2": 6,
+    "D2": false,
+    "E2": 45,
+    "A3": 103,
+    "B3": "cap?",
+    "C3": 7,
+    "D3": false,
+    "E3": "unknown",
+    "A4": 104,
+    "B4": "cap*",
+    "C4": 8,
+    "D4": false,
+    "E4": 47,
+    "A5": 105,
+    "B5": "plain",
+    "C5": 32,
+    "D5": false,
+    "E5": 70,
+    "A6": 106,
+    "B6": "other",
+    "C6": 62,
+    "D6": true,
+    "E6": 65,
+    "A7": 107,
+    "B7": "cap~~",
+    "C7": 15,
+    "D7": false,
+    "E7": 28,
+    "A8": 108,
+    "B8": "cap~a",
+    "C8": 15,
+    "D8": false,
+    "E8": 28,
+    "A9": 109,
+    "B9": "c~ap",
+    "C9": 15,
+    "D9": false,
+    "E9": 28,
+    "A10": 110,
+    "B10": "c~~ap",
+    "C10": 15,
+    "D10": false,
+    "E10": 28,
+    "A11": 111,
+    "B11": "cap~?",
+    "C11": 15,
+    "D11": false,
+    "E11": 28,
+    "A12": 112,
+    "B12": "cap~*",
+    "C12": 15,
+    "D12": false,
+    "E12": 28,
+    "A13": 113,
+    "B13": "cap",
+    "C13": 15,
+    "D13": false,
+    "E13": 28,
+    "A14": 114,
+    "B14": "capa",
+    "C14": 15,
+    "D14": false,
+    "E14": 28,
+    "A15": 115,
+    "B15": "cap~alpha",
+    "C15": 15,
+    "D15": false,
+    "E15": 28,
+    "A16": 116,
+    "B16": "cap~~~",
+    "C16": 15,
+    "D16": false,
+    "E16": 28,
+    "A17": 117,
+    "B17": "cap~~~~",
+    "C17": 15,
+    "D17": false,
+    "E17": 28,
+    "G1": "Style",
+    "G2": "=\"=cap~~\"",
+    "G3": "Style",
+    "G4": "=\"cap~~\"",
+    "G5": "Style",
+    "G6": "=\"=cap~\"",
+    "G7": "Style",
+    "G8": "=\"cap~\"",
+    "G9": "Style",
+    "G10": "=\"=cap~~~~\"",
+    "G11": "Style",
+    "G12": "=\"cap~~~~\"",
+    "G13": "Style",
+    "G14": "=\"=cap~?\"",
+    "G15": "Style",
+    "G16": "=\"=cap~*\"",
+    "G17": "Style",
+    "G18": "=\"=cap?\"",
+    "G19": "Style",
+    "G20": "=\"=cap*\"",
+    "G21": "Style",
+    "G22": "=\"=cap~~?\"",
+    "G23": "Style",
+    "G24": "=\"=cap~~*\"",
+    "G25": "Style",
+    "G26": "=\"=cap~a\"",
+    "G27": "Style",
+    "G28": "=\"=c~~ap\"",
+    "G29": "Style",
+    "G30": "=\"=cap~~~\"",
+    "G31": "Style",
+    "G32": "=\"=cap~~~?\"",
+    "G33": "Style",
+    "G34": "=\"=cap~~~*\"",
+    "G35": "Style",
+    "G36": "=\"=plain\"",
+    "G37": "Style",
+    "G38": "=\"pla\"",
+    "G39": "Style",
+    "G40": "=\"=cap\"",
+    "G41": "Style",
+    "G42": "=\"=cap~~~~~~\"",
+    "G43": "Style",
+    "G44": "=\"=cap~~~~~~~~\"",
+    "G45": "Style",
+    "G46": "=\"=c~ap\"",
+    "G47": "Style",
+    "G48": "=\"=cap~~a\"",
+    "G49": "Style",
+    "G50": "=\"cap~~a\"",
+    "G51": "Style",
+    "G52": "=\"=cap~~~~a\"",
+    "G53": "Style",
+    "G54": "=\"cap~?\"",
+    "G55": "Style",
+    "G56": "=\"cap~*\"",
+    "K1": "Formula",
+    "K2": "=Glasses=TRUE",
+    "K3": "Formula",
+    "K4": "=Age<7",
+    "K5": "Formula",
+    "K6": "=Size/7=10",
+    "K7": "Formula",
+    "K8": "=D2=TRUE",
+    "K9": "Formula",
+    "K10": "=C2<7",
+    "K11": "Formula",
+    "K12": "=E2/7=10"
+  },
+  "results": [
+    {
+      "cell": "H1",
+      "formula": "=DGET(A1:E6,1,G1:G2)",
+      "excel": "#VALUE!",
+      "before": 102,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I1",
+      "formula": "=DGET(A1:E7,1,G1:G2)",
+      "excel": "107",
+      "before": 102,
+      "after": 107
+    },
+    {
+      "cell": "J1",
+      "formula": "=DGET(A1:E17,1,G1:G2)",
+      "excel": "107",
+      "before": 102,
+      "after": 107
+    },
+    {
+      "cell": "H3",
+      "formula": "=DGET(A1:E6,1,G3:G4)",
+      "excel": "#VALUE!",
+      "before": 102,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I3",
+      "formula": "=DGET(A1:E7,1,G3:G4)",
+      "excel": "107",
+      "before": 102,
+      "after": 107
+    },
+    {
+      "cell": "J3",
+      "formula": "=DGET(A1:E17,1,G3:G4)",
+      "excel": "#NUM!",
+      "before": 102,
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H5",
+      "formula": "=DGET(A1:E6,1,G5:G6)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "I5",
+      "formula": "=DGET(A1:E7,1,G5:G6)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "J5",
+      "formula": "=DGET(A1:E17,1,G5:G6)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "H7",
+      "formula": "=DGET(A1:E6,1,G7:G8)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "I7",
+      "formula": "=DGET(A1:E7,1,G7:G8)",
+      "excel": "#NUM!",
+      "before": 102,
+      "after": "#NUM!"
+    },
+    {
+      "cell": "J7",
+      "formula": "=DGET(A1:E17,1,G7:G8)",
+      "excel": "#NUM!",
+      "before": 102,
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H9",
+      "formula": "=DGET(A1:E6,1,G9:G10)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I9",
+      "formula": "=DGET(A1:E7,1,G9:G10)",
+      "excel": "#VALUE!",
+      "before": 107,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J9",
+      "formula": "=DGET(A1:E17,1,G9:G10)",
+      "excel": "117",
+      "before": 107,
+      "after": 117
+    },
+    {
+      "cell": "H11",
+      "formula": "=DGET(A1:E6,1,G11:G12)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I11",
+      "formula": "=DGET(A1:E7,1,G11:G12)",
+      "excel": "#VALUE!",
+      "before": 107,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J11",
+      "formula": "=DGET(A1:E17,1,G11:G12)",
+      "excel": "117",
+      "before": 107,
+      "after": 117
+    },
+    {
+      "cell": "H13",
+      "formula": "=DGET(A1:E6,1,G13:G14)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "I13",
+      "formula": "=DGET(A1:E7,1,G13:G14)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "J13",
+      "formula": "=DGET(A1:E17,1,G13:G14)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "H15",
+      "formula": "=DGET(A1:E6,1,G15:G16)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "I15",
+      "formula": "=DGET(A1:E7,1,G15:G16)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "J15",
+      "formula": "=DGET(A1:E17,1,G15:G16)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "H17",
+      "formula": "=DGET(A1:E6,1,G17:G18)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "I17",
+      "formula": "=DGET(A1:E7,1,G17:G18)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "J17",
+      "formula": "=DGET(A1:E17,1,G17:G18)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H19",
+      "formula": "=DGET(A1:E6,1,G19:G20)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "I19",
+      "formula": "=DGET(A1:E7,1,G19:G20)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "J19",
+      "formula": "=DGET(A1:E17,1,G19:G20)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H21",
+      "formula": "=DGET(A1:E6,1,G21:G22)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I21",
+      "formula": "=DGET(A1:E7,1,G21:G22)",
+      "excel": "107",
+      "before": 107,
+      "after": 107
+    },
+    {
+      "cell": "J21",
+      "formula": "=DGET(A1:E17,1,G21:G22)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H23",
+      "formula": "=DGET(A1:E6,1,G23:G24)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "I23",
+      "formula": "=DGET(A1:E7,1,G23:G24)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "J23",
+      "formula": "=DGET(A1:E17,1,G23:G24)",
+      "excel": "#NUM!",
+      "before": "#NUM!",
+      "after": "#NUM!"
+    },
+    {
+      "cell": "H25",
+      "formula": "=DGET(A1:E6,1,G25:G26)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I25",
+      "formula": "=DGET(A1:E7,1,G25:G26)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J25",
+      "formula": "=DGET(A1:E17,1,G25:G26)",
+      "excel": "108",
+      "before": 114,
+      "after": 108
+    },
+    {
+      "cell": "H27",
+      "formula": "=DGET(A1:E6,1,G27:G28)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I27",
+      "formula": "=DGET(A1:E7,1,G27:G28)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J27",
+      "formula": "=DGET(A1:E17,1,G27:G28)",
+      "excel": "110",
+      "before": 109,
+      "after": 110
+    },
+    {
+      "cell": "H29",
+      "formula": "=DGET(A1:E6,1,G29:G30)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I29",
+      "formula": "=DGET(A1:E7,1,G29:G30)",
+      "excel": "#VALUE!",
+      "before": 107,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J29",
+      "formula": "=DGET(A1:E17,1,G29:G30)",
+      "excel": "116",
+      "before": 107,
+      "after": 116
+    },
+    {
+      "cell": "H31",
+      "formula": "=DGET(A1:E6,1,G31:G32)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I31",
+      "formula": "=DGET(A1:E7,1,G31:G32)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J31",
+      "formula": "=DGET(A1:E17,1,G31:G32)",
+      "excel": "111",
+      "before": 111,
+      "after": 111
+    },
+    {
+      "cell": "H33",
+      "formula": "=DGET(A1:E6,1,G33:G34)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I33",
+      "formula": "=DGET(A1:E7,1,G33:G34)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J33",
+      "formula": "=DGET(A1:E17,1,G33:G34)",
+      "excel": "112",
+      "before": 112,
+      "after": 112
+    },
+    {
+      "cell": "H35",
+      "formula": "=DGET(A1:E6,1,G35:G36)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "I35",
+      "formula": "=DGET(A1:E7,1,G35:G36)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "J35",
+      "formula": "=DGET(A1:E17,1,G35:G36)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "H37",
+      "formula": "=DGET(A1:E6,1,G37:G38)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "I37",
+      "formula": "=DGET(A1:E7,1,G37:G38)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "J37",
+      "formula": "=DGET(A1:E17,1,G37:G38)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "H39",
+      "formula": "=DGET(A1:E6,1,G39:G40)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I39",
+      "formula": "=DGET(A1:E7,1,G39:G40)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J39",
+      "formula": "=DGET(A1:E17,1,G39:G40)",
+      "excel": "113",
+      "before": 113,
+      "after": 113
+    },
+    {
+      "cell": "H41",
+      "formula": "=DGET(A1:E6,1,G41:G42)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I41",
+      "formula": "=DGET(A1:E7,1,G41:G42)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J41",
+      "formula": "=DGET(A1:E17,1,G41:G42)",
+      "excel": "#VALUE!",
+      "before": 116,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "H43",
+      "formula": "=DGET(A1:E6,1,G43:G44)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I43",
+      "formula": "=DGET(A1:E7,1,G43:G44)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J43",
+      "formula": "=DGET(A1:E17,1,G43:G44)",
+      "excel": "#VALUE!",
+      "before": 117,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "H45",
+      "formula": "=DGET(A1:E6,1,G45:G46)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I45",
+      "formula": "=DGET(A1:E7,1,G45:G46)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J45",
+      "formula": "=DGET(A1:E17,1,G45:G46)",
+      "excel": "109",
+      "before": 113,
+      "after": 109
+    },
+    {
+      "cell": "H47",
+      "formula": "=DGET(A1:E6,1,G47:G48)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I47",
+      "formula": "=DGET(A1:E7,1,G47:G48)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J47",
+      "formula": "=DGET(A1:E17,1,G47:G48)",
+      "excel": "#VALUE!",
+      "before": 108,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "H49",
+      "formula": "=DGET(A1:E6,1,G49:G50)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I49",
+      "formula": "=DGET(A1:E7,1,G49:G50)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J49",
+      "formula": "=DGET(A1:E17,1,G49:G50)",
+      "excel": "#VALUE!",
+      "before": 108,
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "H51",
+      "formula": "=DGET(A1:E6,1,G51:G52)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "I51",
+      "formula": "=DGET(A1:E7,1,G51:G52)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "J51",
+      "formula": "=DGET(A1:E17,1,G51:G52)",
+      "excel": "#VALUE!",
+      "before": "#VALUE!",
+      "after": "#VALUE!"
+    },
+    {
+      "cell": "H53",
+      "formula": "=DGET(A1:E6,1,G53:G54)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "I53",
+      "formula": "=DGET(A1:E7,1,G53:G54)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "J53",
+      "formula": "=DGET(A1:E17,1,G53:G54)",
+      "excel": "103",
+      "before": 103,
+      "after": 103
+    },
+    {
+      "cell": "H55",
+      "formula": "=DGET(A1:E6,1,G55:G56)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "I55",
+      "formula": "=DGET(A1:E7,1,G55:G56)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "J55",
+      "formula": "=DGET(A1:E17,1,G55:G56)",
+      "excel": "104",
+      "before": 104,
+      "after": 104
+    },
+    {
+      "cell": "L1",
+      "formula": "=DGET(A1:E6,1,K1:K2)",
+      "excel": "106",
+      "before": 106,
+      "after": 106
+    },
+    {
+      "cell": "L3",
+      "formula": "=DGET(A1:E6,1,K3:K4)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "L5",
+      "formula": "=DGET(A1:E6,1,K5:K6)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "L7",
+      "formula": "=DGET(A1:E6,1,K7:K8)",
+      "excel": "106",
+      "before": 106,
+      "after": 106
+    },
+    {
+      "cell": "L9",
+      "formula": "=DGET(A1:E6,1,K9:K10)",
+      "excel": "102",
+      "before": 102,
+      "after": 102
+    },
+    {
+      "cell": "L11",
+      "formula": "=DGET(A1:E6,1,K11:K12)",
+      "excel": "105",
+      "before": 105,
+      "after": 105
+    },
+    {
+      "cell": "N1",
+      "formula": "=12*13",
+      "excel": "156",
+      "before": 156,
+      "after": 156
+    }
+  ]
+}
