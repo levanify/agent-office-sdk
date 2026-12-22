@@ -33,3 +33,29 @@ gaps must each be 40 points. Check depth, stable order, movement
 constraints and independent agents. Include the editor, typed SDK,
 HTTP and MCP where exercised. Native Office and large-scale checks
 remain separate.
+
+## Focused evidence
+
+`1dc79468` found two missing placement records and a client reply
+that accepted invalid geometry. The fourth test already passed for
+mixed-parent refusal, insufficient spacing inputs and concurrent
+deletion. Native PPTX ordering already matched the expected names.
+`500f8111` exposes the frame, depth, containing groups and ordered
+children through both targeted read modes. No change to movement,
+stacking or grouping algorithms was necessary.
+
+All 39 focused SDK, client and adjacent movement checks passed. The
+first group member occupied (115, 135) in the transformed slide and
+kept that location after both levels were removed. Horizontal gaps
+were 40 points within the set and 200 points across the whole slide.
+The PPTX check independently traversed native group and child order.
+`39bceb10` passed a separate 24-assertion Chromium and PostgreSQL
+case through editor controls, HTTP and MCP. Both transports discovered
+the operations and replayed one joint ungroup and ordering edit.
+Viewer and tenant restrictions, undo, redo, reimport and database
+cleanup passed. Engine and server types, targeted lint and formatting
+and 13 claim histories with 71 linked files passed.
+
+PowerPoint trials, broad performance measures, release qualification
+and combined validation remain separate. The coordinator owns the
+historical display guard and shared schema hashes on integration.
