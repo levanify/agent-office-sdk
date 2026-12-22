@@ -26,6 +26,7 @@ import { updateContents } from './edits/fields/update-contents.ts'
 import { linkTo } from './edits/links/link-to.ts'
 import { removeLink } from './edits/links/remove-link.ts'
 import { updateLinks } from './edits/links/update-links.ts'
+import { bookmark } from './edits/fields/bookmark.ts'
 import { endnote } from './edits/notes/endnote.ts'
 import { addFootnote } from './edits/notes/add-footnote.ts'
 import { setFootnote } from './edits/notes/set-footnote.ts'
@@ -107,6 +108,7 @@ const registered = () => [
   setPageNumbers,
   addFootnote,
   endnote,
+  bookmark,
   setFootnote,
   addCaption,
   addReference,

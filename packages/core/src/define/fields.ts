@@ -1,3 +1,4 @@
+import { documentBookmark } from './document-bookmark.ts'
 import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
 import { rowOutline } from './record-outline.ts'
@@ -271,6 +272,7 @@ export const inspectedObjects = z
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
       documentNote: documentNote.optional(),
+      bookmark: documentBookmark.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),

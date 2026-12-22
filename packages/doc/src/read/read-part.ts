@@ -1,7 +1,8 @@
 import { noteDetails } from '../model/footnote-numbers.ts'
 import { equationsIn } from '../model/equations.ts'
 import { diagramDetails } from '../model/word-hierarchy.ts'
-import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
+import { bookmarkName, namedEntries, type NamedEntry } from '../model/named-bookmarks.ts'
+import { refuse, isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
 import { addressOf, readSpot } from '../model/address.ts'
 import { cellLayout, type PagesForCells } from './cell-layout.ts'
@@ -64,6 +65,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly bookmark?: NamedEntry['bookmark']
   readonly documentNote?: NonNullable<ReturnType<typeof noteDetails>>
   readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
@@ -202,6 +204,26 @@ export function read(
     }
     case 'object':
     case 'content': {
+      if (!original && ask.what === 'object' && ask.place !== undefined) {
+        const name = bookmarkName(ask.place)
+        if (name !== undefined || ask.place === 'bookmarks') {
+          const entries = namedEntries(doc)
+          const selected =
+            name === undefined
+              ? entries
+              : [...entries].filter((e) => e.bookmark.name.toLowerCase() === name.toLowerCase())
+          const { items, next } = cut(selected, ask)
+          if (name !== undefined && items.length === 0) return refuse('invalid', 'Choose an existing bookmark')
+          return {
+            objects: items,
+            marks: marksOf(
+              doc,
+              items.map((t) => blockOf(doc, t.id)),
+            ),
+            ...next,
+          }
+        }
+      }
       const all = contentOf(doc, ask.place, pages, original)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
