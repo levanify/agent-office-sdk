@@ -67,3 +67,22 @@
   height: 52px;
   margin-bottom: 4px;
 }
+
+.pdf-reader nav[aria-label='PDF pages'] {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pdf-reader input[type='number'] {
+  width: 5em;
+  padding: 5px;
+  border: 1px solid #c0ccd3;
+  border-radius: 5px;
+}
+.pdf-reader form [role='alert'] {
+  display: block;
+  color: #9e291b;
+}
+.pdf-paper img {
+  transform-origin: top left;
+  cursor: zoom-in;
+}

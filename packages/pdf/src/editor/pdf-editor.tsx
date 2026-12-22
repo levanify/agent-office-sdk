@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { isRefusal, type FileHost } from '@office/core'
-import { useRead } from '@office/draw/editor'
+import { pointIn, useRead } from '@office/draw/editor'
 import type { PdfDocument } from '../model/pdf-document.ts'
 import { pdfPageAt, pdfThumbnail } from '../model/page-request.ts'
 
@@ -107,7 +107,28 @@ function Strip({
   )
 }
 
-function Page({ host, count, place, page }: Props & { readonly page: number }): ReactNode {
+interface Camera {
+  readonly place: string
+  readonly zoom: number
+  readonly x: number
+  readonly y: number
+}
+interface History {
+  readonly back: readonly Camera[]
+  readonly current: Camera
+  readonly forward: readonly Camera[]
+}
+function fit(place: string): Camera {
+  return { place, zoom: 1, x: 0, y: 0 }
+}
+function Page({
+  host,
+  count,
+  place,
+  page,
+  camera,
+  move,
+}: Props & { readonly page: number; readonly camera: Camera; readonly move: (next: Camera) => void }): ReactNode {
   const { loaded, start } = usePicture(host, place)
   return (
     <div className="pdf-paper" ref={start}>
@@ -119,7 +140,18 @@ function Page({ host, count, place, page }: Props & { readonly page: number }): 
         </p>
       ) : (
         <>
-          <img alt={`PDF page ${page} of ${count}`} src={'data:image/png;base64,' + loaded.picture} />
+          <img
+            alt={`PDF page ${page} of ${count}`}
+            src={'data:image/png;base64,' + loaded.picture}
+            style={{ transform: 'translate(' + camera.x + 'px, ' + camera.y + 'px) scale(' + camera.zoom + ')' }}
+            onDoubleClick={(event) => {
+              const point = pointIn(event.currentTarget, event)
+              const zoom = Math.min(16, camera.zoom * 1.5)
+              const shift = 1 - zoom / camera.zoom
+              move({ place, zoom, x: camera.x + point.x * shift, y: camera.y + point.y * shift })
+            }}
+          />
+
           {loaded.notExact?.map((note) => (
             <p key={note}>{note}</p>
           ))}
@@ -129,18 +161,88 @@ function Page({ host, count, place, page }: Props & { readonly page: number }): 
   )
 }
 
+function PageNumber({
+  page,
+  count,
+  turn,
+}: {
+  readonly page: number
+  readonly count: number
+  readonly turn: (next: number) => void
+}): ReactNode {
+  const [number, choose] = useState(String(page))
+  const [invalid, warn] = useState(false)
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        const next = Number(number)
+        if (!Number.isSafeInteger(next) || next < 1 || next > count) warn(true)
+        else {
+          warn(false)
+          turn(next)
+        }
+      }}
+    >
+      <input
+        type="number"
+        min={1}
+        max={count}
+        aria-label="Page number"
+        value={number}
+        onChange={(event) => {
+          warn(false)
+          choose(event.currentTarget.value)
+        }}
+      />{' '}
+      of {count}
+      {invalid ? <span role="alert">Choose a page from 1 to {count}</span> : null}
+    </form>
+  )
+}
+
 function Reader({ host, count, place: initialPlace }: Props): ReactNode {
-  const [at, choose] = useState(initialPlace)
+  const [history, show] = useState<History>(() => ({ back: [], current: fit(initialPlace), forward: [] }))
+  const { back, current, forward } = history
+  const { place: at, zoom } = current
   const request = pdfPageAt(at)
   const page = isRefusal(request) ? undefined : request.page
-  const turn = (next: number) => {
-    const target = 'page ' + next
-    host.here(target)
-    choose(target)
+  const visit = (target: History): void => {
+    if (target.current.place !== at) host.here(target.current.place)
+    show(target)
   }
+  const move = (next: Camera): void => {
+    if (next.place !== at || next.zoom !== zoom || next.x !== current.x || next.y !== current.y)
+      visit({ back: [...back, current].slice(-64), current: next, forward: [] })
+  }
+  const turn = (next: number): void => move(fit('page ' + next))
+  const earlier = back.at(-1)
+  const later = forward.at(-1)
+  const percent = Math.round(zoom * 100) + '%'
   return (
     <section className="pdf-reader" aria-label="PDF reader">
       <nav aria-label="PDF pages">
+        <button
+          type="button"
+          aria-label="Back in PDF"
+          disabled={!earlier}
+          onClick={() => {
+            if (earlier) visit({ back: back.slice(0, -1), current: earlier, forward: [...forward, current] })
+          }}
+        >
+          ↶
+        </button>
+        <button
+          type="button"
+          aria-label="Forward in PDF"
+          disabled={!later}
+          onClick={() => {
+            if (later) visit({ back: [...back, current], current: later, forward: forward.slice(0, -1) })
+          }}
+        >
+          ↷
+        </button>
         <button
           type="button"
           aria-label="Previous page"
@@ -149,9 +251,7 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
         >
           ‹
         </button>
-        <span>
-          Page {page ?? '–'} of {count}
-        </span>
+        {page === undefined ? null : <PageNumber key={at} page={page} count={count} turn={turn} />}
         <button
           type="button"
           aria-label="Next page"
@@ -159,6 +259,25 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
           onClick={() => turn((page ?? count) + 1)}
         >
           ›
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom out"
+          disabled={zoom <= 0.25}
+          onClick={() => move({ ...current, zoom: Math.max(0.25, zoom / 1.5) })}
+        >
+          −
+        </button>
+        <button type="button" aria-label={'Reset zoom, ' + percent} onClick={() => move(fit(at))}>
+          {percent}
+        </button>
+        <button
+          type="button"
+          aria-label="Zoom in"
+          disabled={zoom >= 16}
+          onClick={() => move({ ...current, zoom: Math.min(16, zoom * 1.5) })}
+        >
+          +
         </button>
       </nav>
       {page === undefined || page > count ? (
@@ -169,7 +288,7 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
           </button>
         </p>
       ) : (
-        <Page key={at} host={host} count={count} page={page} place={at} />
+        <Page key={at} host={host} count={count} page={page} place={at} camera={current} move={move} />
       )}
       {page === undefined || page > count ? null : <Strip host={host} count={count} page={page} turn={turn} />}
     </section>
