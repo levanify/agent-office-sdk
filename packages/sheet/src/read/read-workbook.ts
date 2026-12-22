@@ -17,7 +17,8 @@ import { readerFor } from './for-role.ts'
 import { Marks } from './marks.ts'
 import { objectsOf, type ObjectPage } from './objects.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
-import { placeAt, spotAt, spotIn } from './places.ts'
+import { crosses } from '../model/boxes.ts'
+import { notThere, placeAt, spotAt, spotIn, type Spotted } from './places.ts'
 import { seenWith } from './seen-with.ts'
 import { traceOf } from './trace.ts'
 
@@ -67,8 +68,11 @@ export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refu
     }
     case 'content':
       return contentOf(book, ask)
-    case 'comments':
-      return { comments: commentsOf(book, ask), marks }
+    case 'comments': {
+      const only = ask.place === undefined ? undefined : spotAt(book, ask.place)
+      if (ask.place !== undefined && only === undefined) return notThere(book, ask.place)
+      return { comments: commentsOf(book, only), marks }
+    }
     case 'outline': {
       const found = outlineOf(book, ask)
       return isRefusal(found) ? found : { ...found, marks }
@@ -86,19 +90,12 @@ export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refu
     }
   }
 }
-function commentsOf(book: WorkbookReader, { place }: ReadAsk): readonly ReadComment[] {
-  const only = place === undefined ? undefined : spotAt(book, place)
+function commentsOf(book: WorkbookReader, only: Spotted | undefined): readonly ReadComment[] {
   return book.margin.comments
     .filter((c) => {
+      if (only === undefined) return true
       const at = spotIn(book, c.at)
-      return (
-        only === undefined ||
-        (at?.sheet.id === only.sheet.id &&
-          at.box.fromRow <= only.box.toRow &&
-          at.box.toRow >= only.box.fromRow &&
-          at.box.fromColumn <= only.box.toColumn &&
-          at.box.toColumn >= only.box.fromColumn)
-      )
+      return at?.sheet.id === only.sheet.id && (only.whole === 'sheet' || crosses(at.box, only.box))
     })
     .flatMap((c) => {
       const at = book.addressOf(c.at) ?? 'A place that was deleted'
