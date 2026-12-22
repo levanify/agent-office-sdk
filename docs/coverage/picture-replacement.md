@@ -68,3 +68,14 @@ Keep SL-19 partial until integrated validation, performance and native
 PowerPoint evidence are available. The coordinator owns merging parallel
 additions to the shared fetch schemas and updating their shared hashes.
 No native application, protected reference or release decision changed.
+
+## Unset crop and repeated uploads · D10 SL-19
+
+The D10 every-edit round trip compares the saved package before and
+after replacing the uncropped logo with another upload of identical
+bytes. The original replacement operation wrote an explicit full-image
+source rectangle in this case. Preserving the old fill alone removed
+that distinction. Restore the explicit native source rectangle for
+replacements with no prior rectangle. Keep an existing rectangle,
+including asymmetric proportions and native attributes, unchanged.
+Check the exported slide XML as well as exact undo and replay.
