@@ -45,3 +45,11 @@ The video panel case failed at `54c7c25753f1dda3e3d4d767c2fe1065cd01a500`. Durin
 ## Movie client evidence
 
 The two tests at `dde3bbc64efdccf6aea101d54d0cdce1d90f0f30` passed with 113 assertions. All 37 observations per client matched through the installed SDK, HTTP and MCP. They include independent cross-editor poster and movie refusals, rejected out-of-range cues, stale edits, retry, expiry, persistence after cleanup and restart, isolation, undo and redo. The typed frame includes rotation and both flip flags. The disposable databases were cleaned up. Native Office and broader codec qualification remain open.
+
+## SL-45 · Narration consent and timing
+
+Only an editor who may attach media can start capture on a selected slide. Require a fresh, explicit choice before each recording and keep the browser’s [device permission](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) separate. A stored grant is insufficient. Check browser support first. A denied grant, device failure or unavailable recorder must never create a slide edit or upload. Keep device control local to the user. An agent, shared presentation command, imported file or automatic slide advance cannot request permission or start a microphone or camera.
+
+Use a visible indicator and elapsed recording time. Stop all tracks when recording ends, on cancellation, on a slide change, when closing the panel or when permissions are revoked. Discard any late grant from an abandoned request. Stop before playback review. Keep the recording local until the editor chooses to attach it. Discard removes the preview without an upload. Microphone and optional camera require clearly identified consent. Keep the existing page permissions and hosting policy. Use only synthetic media streams in tests.
+
+The complete local recording supplies duration and a slide-relative start. Narration starts on slide entry. Attach through the authorized setMedia operation against the captured stable slide ID, including a poster for video. Reject stale or removed targets. After reordering, the recorded range and bookmarks must travel with the slide. Test playback, inspection, editing, retry, undo and role restrictions through the existing media paths and verify the reopened artifact. Use independent hardware and Office playback evidence for release qualification.
