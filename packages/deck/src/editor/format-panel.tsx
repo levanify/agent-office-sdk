@@ -13,7 +13,7 @@ const names = {
   effects: 'Copy effects',
   text: 'Copy text style',
   paragraph: 'Copy paragraph style',
-}
+} as const
 
 export function FormatPanel({ view }: Open): ReactNode {
   const { shapes, slide, cells, canEdit } = usePart(view.followers, 'state', () => view.look)
@@ -34,7 +34,7 @@ export function FormatPanel({ view }: Open): ReactNode {
         return [
           {
             value,
-            says: 'Slide ' + (index + 1) + ' / ' + (shape.name || shape.kind) + ' (' + (i + 1) + ')',
+            says: 'Slide ' + (index + 1) + ' / ' + (shape.name !== '' ? shape.name : shape.kind) + ' (' + (i + 1) + ')',
             table: shape.kind === 'table',
           },
         ]
@@ -56,7 +56,7 @@ export function FormatPanel({ view }: Open): ReactNode {
           )
     return { options, table, source, targets, available }
   })
-  if (!targets.length || !options.length) return null
+  if (targets.length === 0 || options.length === 0) return null
   const multiple = cells !== undefined && (cells.from.row !== cells.to.row || cells.from.column !== cells.to.column)
   const attributes = available.filter((key) => selected.includes(key))
   const off = !canEdit || multiple || source === undefined || targets.includes(source) || attributes.length === 0
@@ -72,7 +72,7 @@ export function FormatPanel({ view }: Open): ReactNode {
       {table ? <Entry says="Source cell" value={cell} onChange={setCell} /> : null}
       {multiple ? (
         <p>Select one target cell.</p>
-      ) : from && !available.length ? (
+      ) : from !== '' && available.length === 0 ? (
         <p>Choose a source and target that share a format.</p>
       ) : null}
       {available.map((key) => (

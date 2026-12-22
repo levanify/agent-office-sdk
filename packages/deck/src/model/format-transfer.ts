@@ -46,10 +46,10 @@ export function groupsFor(place: FoundShape): readonly FormatGroup[] {
   return formatGroups
 }
 
-const fills = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill']
-const effects = ['a:effectLst', 'a:effectDag']
-const runKeys = ['sz', 'b', 'i', 'u', 'strike', 'kern', 'cap', 'spc', 'normalizeH', 'baseline']
-const paragraphKeys = [
+const fills: readonly string[] = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill']
+const effects: readonly string[] = ['a:effectLst', 'a:effectDag']
+const runKeys: readonly string[] = ['sz', 'b', 'i', 'u', 'strike', 'kern', 'cap', 'spc', 'normalizeH', 'baseline']
+const paragraphKeys: readonly string[] = [
   'marL',
   'marR',
   'lvl',
@@ -62,8 +62,44 @@ const paragraphKeys = [
   'latinLnBrk',
   'hangingPunct',
 ]
-const runNames = order.runSettings.filter((name) => !['a:hlinkClick', 'a:hlinkMouseOver', 'a:extLst'].includes(name))
-const paragraphNames = order.paragraphSettings.filter((name) => !['a:defRPr', 'a:extLst'].includes(name))
+const runNames: readonly string[] = [
+  'a:ln',
+  'a:noFill',
+  'a:solidFill',
+  'a:gradFill',
+  'a:blipFill',
+  'a:pattFill',
+  'a:grpFill',
+  'a:effectLst',
+  'a:effectDag',
+  'a:highlight',
+  'a:uLnTx',
+  'a:uLn',
+  'a:uFillTx',
+  'a:uFill',
+  'a:latin',
+  'a:ea',
+  'a:cs',
+  'a:sym',
+  'a:rtl',
+]
+const paragraphNames: readonly string[] = [
+  'a:lnSpc',
+  'a:spcBef',
+  'a:spcAft',
+  'a:buClrTx',
+  'a:buClr',
+  'a:buSzTx',
+  'a:buSzPct',
+  'a:buSzPts',
+  'a:buFontTx',
+  'a:buFont',
+  'a:buNone',
+  'a:buAutoNum',
+  'a:buChar',
+  'a:buBlip',
+  'a:tabLst',
+]
 
 function sample(settings: Element, keys: readonly string[], names: readonly string[]) {
   return element(
