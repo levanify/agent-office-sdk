@@ -53,15 +53,18 @@ it('S11 S13 connects two summaries and a chart, selects one member, undoes, redo
     const open = async (at: string) => {
       await page.getByRole('grid').waitFor()
       await saved(page)
-      await page.getByRole('button', { name: 'Insert and delete', exact: true }).click({ timeout: 5000 })
-      await page.getByRole('menuitem', { name: /^Table/ }).click({ timeout: 5000 })
       const heading = page.getByText('Analyze ' + at, { exact: true })
+      if (!(await heading.isVisible())) {
+        await page.getByRole('button', { name: 'Insert and delete', exact: true }).click({ timeout: 5000 })
+        await page.getByRole('menuitem', { name: /^Table/ }).click({ timeout: 5000 })
+      }
       await heading.click({ timeout: 5000 })
       return heading.locator('..')
     }
     const observe = async (filtered: boolean) => {
       const row = filtered ? '5' : '6'
-      await until(() => cellsOf(http, id, 'Sheet1!I' + row), [[filtered ? 2 : 4]], 10)
+      await until(() => cellsOf(http, id, 'Sheet1!I6'), [[filtered ? null : 4]], 10)
+      expect(await cellsOf(http, id, 'Sheet1!I' + row)).toEqual([[filtered ? 2 : 4]])
       expect(await cellsOf(mcp, id, 'Sheet1!O' + row)).toEqual([[filtered ? 13 : 29]])
       const drawing = listIn(
         await mcp.read(id, { what: 'outline', place: chart }),
