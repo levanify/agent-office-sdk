@@ -162,13 +162,11 @@ export async function startServer({
       `The record in ${folder} is not whole, so a part of it begins anew now. Make a backup today: a restore of an older one cannot know everything that was taken away since`,
     )
   const promises = await promisesAt(place, announced ?? (await ownList())),
-    officeTypes = await joinedTypes(fontFolder),
-    types = [
-      ...officeTypes,
+    types = await joinedTypes(fontFolder, (fonts) => [
       ...(frames ? [boardFrames()] : []),
       ...(contacts ? [contactTables()] : []),
-      ...(pages ? [pdfPages()] : []),
-    ],
+      ...(pages ? [pdfPages(fonts)] : []),
+    ]),
     office = createServer({
       ...options,
       outside,

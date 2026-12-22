@@ -177,7 +177,8 @@ export function readTextPages(file: ObjectFile, pages: readonly Sheet[]): TextPa
 }
 
 export function textObjects(pages: readonly Sheet[], source: TextPages, stories: Stories, count: number) {
-  const replacements = new Map<string, string>(),
+  const removed = new Set<string>(),
+    replacements = new Map<string, string>(),
     added: string[] = []
   const font = source.courier ?? `${count + 1} 0 R`
   if (stories.size > 0 && source.courier === undefined) added.push(courierFont())
@@ -195,6 +196,13 @@ export function textObjects(pages: readonly Sheet[], source: TextPages, stories:
     if (id === undefined) continue
     const story = stories.get(id),
       space = source.slots.get(id)
+    if (story === undefined && source.stories.has(id)) {
+      const stream = reference(page.contents)
+      if (space === undefined || stream === undefined) return unsupported()
+      replacements.set(page.id, space.prefix + ' /Resources << >> >>')
+      removed.add(stream)
+      continue
+    }
     if (story === undefined || space === undefined) continue
     const body = operators(page, story),
       stream = `<< /Length ${body.length} >>\nstream\n${body}\nendstream`
@@ -206,5 +214,5 @@ export function textObjects(pages: readonly Sheet[], source: TextPages, stories:
     if (remaining < 0) return unsupported()
     replacements.set(page.id, dictionary)
   }
-  return { replacements, added }
+  return { replacements, added, removed }
 }

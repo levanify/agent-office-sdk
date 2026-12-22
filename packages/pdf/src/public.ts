@@ -1,3 +1,7 @@
+import { setTextBox } from './edits/text/set-text-box.ts'
+import { setTextStyle } from './edits/text/set-text-style.ts'
+import { setTextBounds } from './edits/text/set-text-bounds.ts'
+export { setTextBox, setTextStyle, setTextBounds }
 import { setPdfLink } from './edits/links/set-pdf-link.ts'
 import {
   changedRegions,
@@ -28,7 +32,14 @@ import type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
 import type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
 import type { EditText, ImportedRun } from './model/imported-run.ts'
 import type { SetTextStyle } from './model/text-style.ts'
-import { textBoxes, type TextBox, type SetTextBounds, type SetTextBox } from './model/text-box.ts'
+import {
+  textBoxes,
+  type TextBox,
+  type SetTextBounds,
+  type SetTextBox,
+  type StoryState,
+  type BoxUpdate,
+} from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
 import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
 import { updated, type Layer, type LayerState, type LayerUpdate, type SetLayer } from './model/layers.ts'
@@ -59,9 +70,20 @@ import { navigate, type Navigation, type Viewport } from './layout/navigation.ts
 import type { PageRequest, Thumbnail } from './model/page-request.ts'
 export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
 import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
+export const pdfCommands = Object.freeze([
+  imageRotation,
+  insertPage,
+  setBookmarks,
+  setLinkTarget,
+  setPdfLink,
+  setLayer,
+  setTextBox,
+  setTextStyle,
+  setTextBounds,
+])
 export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
   name: 'pdf',
-  edits: [imageRotation, insertPage, setBookmarks, setLinkTarget, setPdfLink, setLayer],
+  edits: pdfCommands,
   inverses: [],
   empty: () => {
     throw Error('Open an uploaded PDF')
@@ -115,6 +137,9 @@ export const pdf = Object.freeze({
     insertPage,
     setPdfLink,
     setLayer,
+    setTextBox,
+    setTextStyle,
+    setTextBounds,
     Object.freeze({
       name: setBookmarks.name,
       role: setBookmarks.role,
@@ -199,9 +224,14 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     if (isRefusal(base)) return undefined
     let entries = data.entries
     let layers: readonly Layer[] = [...groups.values()]
-    const images = new Map(source.images)
+    const images = new Map(source.images),
+      stories = new Map(source.stories)
     const changed = []
-    if (change.kind === 'layer') layers = updated(layers, change.value)
+    if (change.kind === 'story') {
+      const { id, after } = change.value
+      if (after === null) stories.delete(id)
+      else stories.set(id, after)
+    } else if (change.kind === 'layer') layers = updated(layers, change.value)
     else if (change.kind === 'outline') {
       const lookup = new Map(source.targets.map((id, i) => [id, i + 1]))
       entries = change.value.after.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
@@ -218,6 +248,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     const saved = savePdf(file, pages, base.bodies, entries, changed, groups, layers, source, {
       ...source,
       images,
+      stories,
     })
     return isRefusal(saved) ? undefined : saved
   }
@@ -251,13 +282,15 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'story'; readonly value: BoxUpdate }
   | { readonly kind: 'layer'; readonly value: LayerUpdate }
   | { readonly kind: 'region'; readonly value: RegionEdit }
   | { readonly kind: 'outline'; readonly value: Replacement }
   | { readonly kind: 'link'; readonly value: Retarget }
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
-export interface PdfSource extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState {
+export interface PdfSource
+  extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -283,6 +316,17 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get managed() {
+      const { targets, slots, stories, images } = current.source
+      return {
+        targets,
+        slots,
+        stories,
+        hasImages: (id: BoxUpdate['id']) => Array.from(images.values()).some((item) => item.target === id),
+        supports: (value: BoxUpdate) => stage({ kind: 'story', value }) !== undefined,
+        changeBox: (value: BoxUpdate) => apply({ kind: 'story', value }),
+      }
+    },
     get layerSettings() {
       return {
         layers: current.reader.layers(),

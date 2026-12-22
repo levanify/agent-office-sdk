@@ -14,11 +14,9 @@ import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replaceme
 import { editText } from '../edits/text/edit-text.ts'
 import { editableText, EditText, RunUpdate, type RunId, type Literal, type RunWriter } from '../model/imported-run.ts'
 import { replaceStreams } from './imported-runs.ts'
-import { setTextBounds } from '../edits/text/set-text-bounds.ts'
-import { setTextStyle } from '../edits/text/set-text-style.ts'
-import { SetTextStyle } from '../model/text-style.ts'
+import { storyCommands } from './story-commands.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
-import { BoxUpdate, sameStory, SetTextBounds, SetTextBox, textBoxes, type TextWriter } from '../model/text-box.ts'
+import { sameStory, textBoxes, type StoryState, type TextWriter } from '../model/text-box.ts'
 import type { PageData } from './placed-images.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 import { ImageRotation, ImageTurn, rotations, type RotationState } from '../model/image-turn.ts'
@@ -52,6 +50,7 @@ type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   ImageWriter &
   RunWriter &
   TextWriter &
+  StoryState &
   LayerState &
   RegionState &
   LinkWriter &
@@ -97,6 +96,9 @@ export function draft(
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
+    get managed() {
+      return state
+    },
     layerSettings: {
       get layers() {
         return layers
@@ -168,11 +170,6 @@ export function draft(
     latestPage = undefined
     future.length = 0
     return ++revision
-  }
-  function applyText(ready: Prepared<Writer> | Refusal, base: number): number | Refusal {
-    if (isRefusal(ready)) return ready
-    const { before, after } = BoxUpdate.parse(ready.recorded)
-    return apply(ready, base, sameStory(before, after))
   }
   function confirmation(step: Undo<Writer>) {
     const edit = [
@@ -308,24 +305,7 @@ export function draft(
       return apply(ready, base, before === after)
     },
     textBoxes: () => textBoxes(state),
-    setTextBounds: (request) => {
-      const parsed = SetTextBounds.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a box, fit rule, story ID and revision')
-      const { revision: base, ...change } = parsed.data
-      return applyText(setTextBounds.prepare(state, change, context), base)
-    },
-    setTextStyle: (request) => {
-      const parsed = SetTextStyle.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose a text range, font, weight, RGB color and revision')
-      const { revision: base, ...change } = parsed.data
-      return applyText(setTextStyle.prepare(state, change, context), base)
-    },
-    setTextBox: (request) => {
-      const parsed = SetTextBox.safeParse(request)
-      if (!parsed.success) return refuse('invalid', 'Choose printable text, a box or ID and a revision')
-      const { revision: base, ...change } = parsed.data
-      return applyText(setTextBox.prepare(state, change, context), base)
-    },
+    ...storyCommands(state, context, () => revision, apply),
     layers: () => layers.map((item) => ({ ...item })),
     setLayer: (request) => {
       const parsed = SetLayer.safeParse(request)

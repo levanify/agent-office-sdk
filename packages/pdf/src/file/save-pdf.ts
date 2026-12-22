@@ -123,7 +123,8 @@ export function savePdf(
     const item = replacements.get(ref),
       group = optional.objects.get(ref),
       replacement = boxes.replacements.get(ref) ?? pictures.replacements.get(ref)
-    if (replacement !== undefined) output[i] = ascii(`${i + 1} 0 obj\n${replacement}\nendobj`)
+    if (boxes.removed.has(ref)) output[i] = { generation: 1 }
+    else if (replacement !== undefined) output[i] = ascii(`${i + 1} 0 obj\n${replacement}\nendobj`)
     else if (group !== undefined) output[i] = ascii(`${i + 1} 0 obj\n${group}\nendobj`)
     else if (item !== undefined) {
       const dest = ordered[item.target - 1]

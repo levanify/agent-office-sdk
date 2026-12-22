@@ -134,6 +134,9 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('setBookmarks') &&
     !host.canDo?.('setLinkTarget') &&
     !host.canDo?.('setLayer') &&
+    !host.canDo?.('setTextBox') &&
+    !host.canDo?.('setTextStyle') &&
+    !host.canDo?.('setTextBounds') &&
     !host.canDo?.('setPdfLink')
   )
     return null
