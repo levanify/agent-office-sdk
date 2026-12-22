@@ -84,3 +84,9 @@ copy contains no formulas. Reimport into a distinct workbook and
 recalculate on edit. Append OpenDocument spreadsheet (ODS) to Download, preserving the order of every prior command. Add ODS to the exact provider endings list.
 Review the same conversion caveats before saving, with no intervening
 edit or revision change.
+
+The sixteenth recognized file ending, ODS, requires a spreadsheet
+provider with a writer for that format. Refuse an incomplete or
+wrongly typed registration before any user file can be opened.
+Keep all existing formats and retain support for providers without
+Office format handlers.
