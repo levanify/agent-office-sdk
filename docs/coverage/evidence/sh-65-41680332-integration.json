@@ -1,0 +1,14 @@
+{
+  "id": "SH-65",
+  "kind": "integration",
+  "build": "4168033257ea120031d380480324cef72956a2cc",
+  "run": "Bun 1.5.0 isolated cell-note-clients 2c004d01bbf36c04",
+  "fixture": "Costs with a value at A1 and an independent discussion at B1",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with isolated PostgreSQL databases",
+  "scope": "File-specific discovery and permission, note edit and retry, stable identity and history after a server restart, restricted roles, unrelated organization, malformed and conflicting requests, concurrent update, removal, undo and redo.",
+  "expected": "69 matched",
+  "actual": "69 matched",
+  "path": "docs/coverage/evidence/sh-65-41680332-observations.json",
+  "digest": "f846601d39f5a712a8edaf13f4c0b049b254636c21c5eee45e9d49d2ddf47c0b"
+}

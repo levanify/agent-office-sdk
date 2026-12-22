@@ -1,0 +1,213 @@
+{
+  "ids": [
+    "SH-65",
+    "CMD-SPREADSHEET-SET-NOTE"
+  ],
+  "build": "3c99c99fd0674d0031a9c164c7947dcfa6392d0c",
+  "client": "Bun 1.5.0",
+  "archives": [
+    {
+      "name": "office-core-0.1.0.tgz",
+      "sha256": "dc594e7356b3af9174c1ad27182a76569f9e73e5957142ba04693aa58da67ce8"
+    },
+    {
+      "name": "office-draw-0.1.0.tgz",
+      "sha256": "6b9cb8a060ef1c397c37d0c50f54f134a908d71642cd58123c92da4d40dc5f1b"
+    },
+    {
+      "name": "office-ooxml-0.1.0.tgz",
+      "sha256": "b48eb4cd3f2a3e185715841e77ee97a097a9c1150f8c1bd277748c9adc8582fb"
+    },
+    {
+      "name": "office-sheet-0.1.0.tgz",
+      "sha256": "3a106f03c137c0a57d93abce23ea1d1ecd37dbcb306ff725d804780ae4acdc65"
+    }
+  ],
+  "fixture": {
+    "name": "plain-note.ts",
+    "sha256": "aad51c7f7392378610f34e61b13e8dd4d5c582e2ff300d48846ec7221fd82645"
+  },
+  "consumer": [
+    "import { workbooks, type WorkbookEdit } from '@office/sheet'",
+    "import { accepted, manyNotes, movedNotes, noteHost, reopenedNotes } from './plain-note.ts'",
+    "const base = noteHost()",
+    "const host = { context: () => ({...base.context(), authorName:'tc=West'}) }",
+    "const book = workbooks.create('Pricing', host)",
+    "const edit: WorkbookEdit = {edit:'setNote',cell:'Sheet1!C8',text:'Free delivery'}",
+    "accepted(book.editAt(0,[edit]))",
+    "const inspection: string | undefined = accepted(book.objects('Sheet1!C8')).objects[0]?.cell?.note",
+    "const copy = accepted(workbooks.importOffice(accepted(book.exportOffice('full')).bytes, 'Pricing.xlsx', host))",
+    "const reimported: string | undefined = accepted(copy.objects('Sheet1!C8')).objects[0]?.cell?.note",
+    "copy.dispose()",
+    "book.dispose()",
+    "const {full,clean} = movedNotes()",
+    "console.log(JSON.stringify({inspection,reimported,full:reopenedNotes(full), clean:reopenedNotes(clean),large:manyNotes()}))"
+  ],
+  "compiler": "bun --no-install check --no-script --all --no-pretty --threads=1",
+  "actual": {
+    "inspection": "Free delivery",
+    "reimported": "Free delivery",
+    "full": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          "Awaiting filing"
+        ],
+        [
+          "C8",
+          42,
+          "Tax included"
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "in_the_way"
+    },
+    "clean": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          null
+        ],
+        [
+          "C8",
+          42,
+          null
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "available"
+    },
+    "large": {
+      "count": 1481,
+      "pages": [
+        500,
+        500,
+        481
+      ],
+      "over": "invalid"
+    }
+  },
+  "expected": {
+    "inspection": "Free delivery",
+    "reimported": "Free delivery",
+    "full": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          "Awaiting filing"
+        ],
+        [
+          "C8",
+          42,
+          "Tax included"
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "in_the_way"
+    },
+    "clean": {
+      "cells": [
+        [
+          "B7",
+          null,
+          null
+        ],
+        [
+          "C7",
+          null,
+          null
+        ],
+        [
+          "B8",
+          null,
+          null
+        ],
+        [
+          "C8",
+          42,
+          null
+        ],
+        [
+          "D8",
+          8,
+          null
+        ],
+        [
+          "E8",
+          5,
+          null
+        ]
+      ],
+      "discussion": "available"
+    },
+    "large": {
+      "count": 1481,
+      "pages": [
+        500,
+        500,
+        481
+      ],
+      "over": "invalid"
+    }
+  }
+}
