@@ -13,3 +13,9 @@ At `360bc64e`, the [workbook line](evidence/sh-59-360bc64e-line-red.json), [reop
 At `6a5ea0a2`, the [workbook cases](../../packages/checks/src/engines/shared-inline-scales.test.ts) confirmed one group for matching settings and a new group for a different color. Changing a member's source maximum changed its untouched neighbor's rendering. Undo, redo, XLSX reopen, imported columns and win-loss plots, explicit detachment and removal were also checked. The [browser](../../packages/checks/src/beside-chat/shared-inline-scales.test.ts) edited an MCP-created group, preserved one XLSX group and reported the new binding over HTTP and MCP. A viewer could not apply the command.
 
 The five focused suites passed 20 cases and 114 assertions including the older inline trend and workbook file cases. Strict engine, browser and server types, scoped lint, formatting and isolated host cleanup passed. This verifies compatible membership retention. Installed-client retry, native Excel rendering, measured performance and release checks remain separate.
+
+## Client comparison
+
+At `45e8354e`, the [installed client, HTTP and MCP](../../packages/checks/src/server/shared-trend-clients.test.ts) each checked two independent column groups. Changing the second trend's source and retrying it retained the two groups and advanced one revision. An edit covering one member from each group created a separate group and left the two untouched peers independent. Undo restored both memberships. Removing and restoring one target recovered the inspected source. A stale write, mismatched source shape, viewer update and another organization's read were refused.
+
+The comparison passed 78 assertions. Server strict types, scoped lint, formatting and isolated cleanup passed. The SDK installation used local archives. Native Excel and full release evidence remain open.
