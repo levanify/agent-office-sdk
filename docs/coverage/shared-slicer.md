@@ -1,0 +1,5 @@
+# SH-52 · One selection for related summaries and a chart
+
+Use the existing `setPivot` command. Link a second report on the same table or bounded range with `filtersFrom` and point its `chart` at an editable chart. Set `filter.field` and `filter.members` on the controlling pivot. Clear with `filter: null`. Inspect each report, its drill rows and the chart body after a change, clearing the selection, undo, redo and restart. A linked chart must use the filtered body without grand totals or residual categories. Unlinking must leave the report independent.
+
+Verify that editor controls can create and inspect the relationship. Through the installed SDK, HTTP and MCP, test discovery, roles, cross-organization isolation, retries, stale proposals, concurrent edits and refusal before partial writes when an output cannot expand. Direct workbook checks must distinguish preservation in a session snapshot from an editable Excel export. Record the unsupported dynamic workbook features separately from external Excel checks.
