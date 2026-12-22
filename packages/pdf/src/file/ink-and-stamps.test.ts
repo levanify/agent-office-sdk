@@ -1,5 +1,6 @@
+import { readFile } from 'node:fs/promises'
 import { isRefusal, type Refusal } from '@office/core'
-import { shelfContext } from '@office/draw'
+import { loadFonts, shelfContext } from '@office/draw'
 import { expect, it } from 'vitest'
 import { openPdf, pdfCommands, type PdfDraft, type PdfReader } from '../public.ts'
 import { pageBytes } from './physical-page.cases.ts'
@@ -7,6 +8,11 @@ function done<T>(result: T | Refusal): T {
   if (isRefusal(result)) throw Error(result.message)
   return result
 }
+const fonts = await loadFonts(
+  (name) => readFile(new URL('../../../draw/fonts/' + name, import.meta.url)),
+  ['Liberation Mono'],
+)
+const face = fonts.face({ family: 'Liberation Mono', bold: false, italic: false })
 const bytes = pageBytes(2, true, false, true)
 interface Reader extends PdfReader {
   readonly annotations: () => readonly unknown[]
@@ -17,7 +23,7 @@ interface Draft extends PdfDraft {
     input: Omit<typeof seal, 'template'> & { readonly id?: string; readonly template: 'PAID' | 'RECEIVED' },
   ) => number | Refusal
 }
-const read = (raw: Uint8Array): Reader => done(openPdf(raw))
+const read = (raw: Uint8Array): Reader => done(openPdf(raw, face))
 const edit = (raw: Uint8Array): Draft => done(read(raw).edit('editor', shelfContext()))
 const base = { page: 1, revision: 0 }
 const points = [
