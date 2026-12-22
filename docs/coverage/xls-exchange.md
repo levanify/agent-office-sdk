@@ -236,3 +236,28 @@ SHA-256 before and after the comparisons. No samples are distributed.
 | namedinput.xls | `0eb5bfa6befe5cef2b9687444ff4001ae901e9589ffcaf0af96a9a112c7f70e6` |
 | TwoSheetsOneHidden.xls | `1fccc0922a322afff95176fb8781df10d07b5d537415f15a09b79bded7a71a0c` |
 | SingleLetterRanges.xls | `2f70b43129876bda6049deb44e301ad65f2e5a806011a3969730d111ea64ca1f` |
+
+## SH-74 and SH-75 workbook names
+
+Keep unique, visible workbook names bound to absolute internal cells
+or rectangles. Resolve the external-sheet index through an internal
+book entry and a single ordinary worksheet. Preserve live formulas
+through both XLS and XLSX. On a full XLS copy encode ordinary names
+and unbound database fields as distinct kinds of entries. Exclude
+names that point outside the selection, collide across scopes, are
+hidden, or use unsupported definitions. Keep affected cell results
+with conversion notices. A numbers-only copy carries no name records.
+Do not export a hidden or unrelated definition to a selected sheet.
+Test a changed source cell and an unrelated named range independently.
+
+## Workbook name evidence
+
+At 3e8591ca2 after b16095596 neither expected name token was present.
+At 929fda143 both cell and area name records were present and formulas
+using them still reacted to edits after XLS and XLSX reopening. All 18
+focused tests passed along with engine and server types, lint and format.
+The 13 unchanged sources retained 1,766 exact caches. The remaining
+formula in named-cell-in-formula-test now stayed live and exact, raising
+the total to 1,255 live with 1,243 exact after recalculation on both
+output routes. Scope-specific names, relative names, expression names
+and 511 frozen formulas remain unresolved.

@@ -8,6 +8,7 @@ import { Sheet, visibilities } from '../model/workbook.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import { badXls, workbookStream } from './xls-container.ts'
+import { resolveXlsNames, type LegacyName } from './xls-names.ts'
 import { worksheetLayout } from './xls-layout.ts'
 import { xlsFormula } from './xls-expression.ts'
 import { xlsErrors } from './xls-formulas.data.ts'
@@ -25,10 +26,10 @@ function special(kind: number, code: number): Scalar {
   if (kind === 3) return ''
   return badXls('Unsupported cached value.')
 }
-function directory(data: Biff, note: (text: string) => void) {
+function directory(data: Biff) {
   const tabs: { readonly sheet: Sheet; readonly start: number }[] = []
   const used = new Set<string>(),
-    names: (string | undefined)[] = [],
+    entries: (LegacyName | undefined)[] = [],
     seen = new Set<string>(),
     duplicates = new Set<string>()
   const internal: boolean[] = [],
@@ -67,17 +68,17 @@ function directory(data: Biff, note: (text: string) => void) {
         links.push({ source: body.word(at), first: body.word(at + 2), last: body.word(at + 4) })
       }
     } else if (type === 0x18) {
-      if (names.length >= 65536) badXls('Too many defined names.')
+      if (entries.length >= 65536) badXls('Too many defined names.')
       const name = body.text(15, body.byte(3), (body.byte(14) & 1) !== 0),
         key = name.toLowerCase()
       if (seen.has(key)) duplicates.add(key)
       seen.add(key)
-      if (body.word(0) === 0 && body.word(4) === 0 && body.word(8) === 0 && whyBadName(name) === undefined)
-        names.push(name)
-      else {
-        names.push(undefined)
-        note('Defined names with attached expressions or special scope were omitted.')
-      }
+      const start = 15 + name.length * ((body.byte(14) & 1) !== 0 ? 2 : 1)
+      const endOfName = start + body.word(4)
+      if (endOfName > body.bytes.length) badXls('Incomplete defined name.')
+      if (body.word(0) === 0 && body.word(8) === 0 && whyBadName(name) === undefined)
+        entries.push({ name, tokens: body.bytes.subarray(start, endOfName) })
+      else entries.push(undefined)
     }
   }
   if (!tabs.some((tab) => tab.sheet.visibility === 'visible')) badXls('Missing visible worksheet.')
@@ -89,7 +90,7 @@ function directory(data: Biff, note: (text: string) => void) {
   )
   return {
     tabs,
-    names: names.map((n) => (n !== undefined && !duplicates.has(n.toLowerCase()) ? n : undefined)),
+    entries: entries.map((n) => (n !== undefined && !duplicates.has(n.name.toLowerCase()) ? n : undefined)),
     styles,
     formats,
     text,
@@ -104,8 +105,12 @@ export function readXls(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
   ])
-  const { tabs, names, sheets, styles, formats, text, date1904, limits } = directory(data, (text) => notes.add(text))
+  const { tabs, entries, sheets, styles, formats, text, date1904, limits } = directory(data)
   book.putSheets(tabs.map((t) => t.sheet))
+  const first = book.sheets[0] ?? badXls('Missing worksheet.')
+  const { names, definitions } = resolveXlsNames(entries, sheets, { book, sheet: first })
+  if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous defined names were omitted.')
+  book.putNames(definitions)
   book.putCalculation({ ...book.calculation, date1904 })
   const byFormat = new Map<number, number>()
   function styleAt(index: number) {
