@@ -40,9 +40,7 @@ export const ColourInput = z
     }),
     z.strictObject({ fixed: z.string().regex(/^#[0-9a-fA-F]{6}$/), opacity: share }),
   ])
-  .describe(
-    'Prefer one of the theme, such as { "theme": "accent1", "lighter": 0.4 }, so that the deck stays on its template',
-  )
+  .describe('Prefer theme colours like {"theme":"accent1","lighter":0.4} to follow the deck template.')
 export type ColourInput = z.infer<typeof ColourInput>
 
 const whole = (part: number): string => String(Math.round(part * 100_000))

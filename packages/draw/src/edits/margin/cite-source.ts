@@ -22,7 +22,7 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
       .url({ protocol: /^https?$/ })
       .max(2_000)
       .optional()
-      .describe('We keep the address and the day, and never open it. A page can change, so send its words in "quote"'),
+      .describe('Stores URL and date without opening. Send page text in quote as pages may change.'),
     note: Words.optional().describe('Why this number, when nothing can be cited'),
     quote: z.string().trim().min(1).max(2_000).optional().describe('The words or the number as the source has them'),
   }),

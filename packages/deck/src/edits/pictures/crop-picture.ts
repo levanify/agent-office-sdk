@@ -19,7 +19,7 @@ export const cropPicture = defineEdit<DeckReader, Deck>()({
   says: 'Crop edges in place at original scale. Keep the full image.',
   input: z
     .strictObject({ picture: At, left: edge, top: edge, right: edge, bottom: edge })
-    .describe('Shares of the whole picture from 0 to 1. Those left out stay as they are, and 0 brings an edge back'),
+    .describe('Picture fractions 0–1. Omit to keep an edge, use 0 to restore it.'),
   resolve: (deck, input) => {
     const place = shapeAtAddress(deck, input.picture)
     if (isRefusal(place)) return place

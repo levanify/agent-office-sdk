@@ -16,14 +16,8 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
   says: 'Set axis scale, limits, number format, title, unit, labels and grid. Omit to keep, null for auto.',
   input: z.strictObject({
     chart: ChartAt,
-    axis: z
-      .enum(axisNames)
-      .describe(
-        '"labels" and "values", or "x" and "y" in a scatter chart. "second_values" is the axis on the other side',
-      ),
-    least: Limit.describe(
-      'Where the axis starts. null lets Office choose: then it starts above zero when the numbers lie close together, also under columns',
-    ),
+    axis: z.enum(axisNames).describe('labels and values, or x and y for scatter. second_values is opposite.'),
+    least: Limit.describe('Axis start. null lets Office start above zero for tightly grouped values, even on columns.'),
     most: Limit,
     every: Limit.describe('The step between two numbers'),
     minorEvery: Limit,
@@ -37,7 +31,7 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
       .describe('"low" keeps the labels below the chart when there are negative numbers'),
     backwards: z.boolean().optional(),
     unit: Limit.describe(
-      '1000000 shows the numbers in millions. For a fixed 100% target use stacked_column or stacked_bar, unit equal to the target, format "0%", shown true and unitShown false. Limits stay in source units',
+      '1000000 displays millions. For fixed 100% use stacked_column or stacked_bar, unit=target, format="0%", shown=true, unitShown=false. Limits use source units.',
     ),
     unitShown: z.boolean().optional(),
     crosses: z

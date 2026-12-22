@@ -19,9 +19,7 @@ export const moveSeries = defineEdit<HasCharts, WritesCharts>()({
     series: SeriesRef,
     to: z
       .union([z.int().min(1).max(255), z.enum(['earlier', 'later', 'reverse'])])
-      .describe(
-        'A position from 1 within its plot group, earlier or later for one step, or reverse with series all for stacked area layers',
-      ),
+      .describe('Plot group index from 1, earlier/later by one, or reverse stacked area layers with series all.'),
   }),
   resolve: (file, input) => {
     const found = chartAt(file, input.chart)

@@ -22,7 +22,7 @@ const port = z
   .optional()
 export const ConnectorPorts = z
   .strictObject({ start: port, end: port })
-  .describe('Attach either end to a shape. Omit to keep an end, or use null to detach an existing end in place')
+  .describe('Attach either end to a shape. Omit to keep, null to detach in place.')
 type Ports = z.infer<typeof ConnectorPorts>
 type Point = readonly [number, number]
 type EndName = 'a:stCxn' | 'a:endCxn'

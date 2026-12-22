@@ -21,7 +21,7 @@ export const PictureEffects = z.strictObject({
       }),
     ])
     .optional()
-    .describe('Mirror a picture below its edge. Distance is in points. Length is a share of the picture height'),
+    .describe('Reflect below picture. Distance in points, length as fraction of height.'),
   filter: z
     .enum(['none', 'grayscale', 'blackWhite', 'sepia'])
     .optional()

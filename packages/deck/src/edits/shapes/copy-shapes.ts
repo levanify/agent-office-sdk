@@ -20,9 +20,7 @@ export const copyShapes = defineEdit<DeckReader, Deck>()({
   input: z.strictObject({
     shapes: z.array(At).min(1).max(1_000),
     to: At.describe('A slide'),
-    moveX: step
-      .optional()
-      .describe('How far from the place of the first one. On the same slide 14 points unless you say otherwise'),
+    moveX: step.optional().describe('Offset from first shape. Same slide defaults to 14 points.'),
     moveY: step.optional(),
     from: z.strictObject({ artifact: z.string().min(1), revision: z.int().min(0) }).optional(),
   }),

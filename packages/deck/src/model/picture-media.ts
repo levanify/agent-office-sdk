@@ -10,17 +10,12 @@ import { targetIn } from './relations.ts'
 import { vectorArt } from './vector-art.ts'
 
 export const pictureUploads = z.strictObject({
-  upload: z
-    .string()
-    .min(1)
-    .describe('The bitmap upload ID. For SVG artwork supply a same-aspect PNG up to 4096 pixels per side'),
+  upload: z.string().min(1).describe('Bitmap upload ID. SVG needs a matching aspect PNG, ≤4096 px per side.'),
   svg: z
     .string()
     .min(1)
     .optional()
-    .describe(
-      'An optional static SVG upload ID up to 1 MiB with width and height in pixels (1–4096). Use simple paths and solid shapes without links',
-    ),
+    .describe('Optional static SVG upload ID, ≤1 MiB, 1–4096 px per side. Simple paths, solid shapes, no links.'),
 })
 interface PictureMedia {
   readonly changes: readonly DeckChange[]
