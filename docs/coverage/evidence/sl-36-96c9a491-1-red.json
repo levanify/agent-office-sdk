@@ -1,0 +1,11 @@
+{
+  "id": "SL-36",
+  "kind": "red",
+  "build": "96c9a4914e48590017f2a67c6143364899a42f70",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl36-play-red.xml ./packages/checks/src/beside-chat/slide-links.test.ts",
+  "fixture": "D07 follows a linked word over its whole shape during playback and tracks a changed destination [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/slide-links.test.ts",
+  "title": "D07 follows a linked word over its whole shape during playback and tracks a changed destination [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]"
+}

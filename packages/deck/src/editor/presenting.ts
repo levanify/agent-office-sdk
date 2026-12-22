@@ -1,6 +1,6 @@
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { PagePainter } from '@office/draw'
-import { Lifetime, surfaceOf, watchSize } from '@office/draw/editor'
+import { takeKeys, Lifetime, surfaceOf, watchSize } from '@office/draw/editor'
 import type { DeckView } from './deck-view.ts'
 
 export function nextShown(view: DeckView, from: string, by: number): string | undefined {
@@ -18,6 +18,7 @@ export const presentedOn =
         { path: (path) => new Path2D(path), picture: view.pictures.picture },
         view.fonts,
       )
+    takeKeys(canvas)
     let last: readonly unknown[] = []
     const paint = (): void => {
       const { deck, shown, pictures } = view,
