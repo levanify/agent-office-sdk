@@ -65,6 +65,7 @@ export function draft(
   text: PageData,
   role: Role,
   context: Context,
+  available: number,
 ): PdfDraft | Refusal {
   if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   if (groups.size > 0) {
@@ -77,7 +78,7 @@ export function draft(
   if (isRefusal(source)) return source
   const { bodies, runs, limited } = source,
     changes = new Map<RunId, Literal>()
-  const pageOrder = plannedPages(file, pages, bodies),
+  const pageOrder = plannedPages(file, pages, bodies, available),
     { targets, slots } = text,
     stories = new Map(text.stories),
     images = new Map(text.images)
@@ -222,8 +223,11 @@ export function draft(
   }
   return {
     editAt: (base, edits) => {
-      const batch = navigationBatch(state, base, edits, context)
-      return isRefusal(batch) ? batch : apply(batch, base, batch.unchanged)
+      const batch = navigationBatch(state, base, edits, context, base + 1 === revision ? latestPage : undefined)
+      if (isRefusal(batch)) return batch
+      const result = apply(batch, base, batch.unchanged)
+      if (result === base + 1 && !batch.unchanged) latestPage = batch.insertion
+      return result
     },
     insertPage: (request) => {
       const parsed = InsertPage.safeParse(request)

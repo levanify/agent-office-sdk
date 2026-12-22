@@ -25,6 +25,7 @@ type Navigation = { readonly pageOrder: PlannedPages } & LinkWriter & OutlineWri
 
 export interface NavigationBatch {
   readonly edit: 'batch'
+  readonly insertion?: string
   readonly unchanged: boolean
   readonly run: (state: Navigation) => NavigationBatch
 }
@@ -58,10 +59,13 @@ export function navigationBatch(
   base: number,
   edits: readonly PdfEdit[],
   context: Context,
+  previous: string | undefined,
 ): NavigationBatch | Refusal {
   if (!Number.isSafeInteger(base) || base < 0) return refuse('invalid', 'Supply a nonnegative revision number')
   const parsed = commands.safeParse(edits)
   if (!parsed.success) return refuse('invalid', 'Supply one through 1,000 valid PDF edits')
+  const insertion = parsed.data.some((item) => item.edit === 'insertPage') ? JSON.stringify(parsed.data) : undefined
+  if (insertion !== undefined && previous === insertion) return exchange(undefined, [], [], [])
   const links = new Map(state.links),
     touched = new Set<LinkId>()
   let outline = state.outline
@@ -120,10 +124,11 @@ export function navigationBatch(
     if (before !== after) changed.push({ id, before, after })
   }
   const replacement = same(state.outline, outline) ? undefined : { before: state.outline, after: outline }
-  return exchange(
+  const batch = exchange(
     replacement,
     changed,
     [...turns.values()].filter((t) => t.before !== t.after),
     pageOrder.changes.slice(state.pageOrder.changes.length),
   )
+  return insertion === undefined ? batch : { ...batch, insertion }
 }

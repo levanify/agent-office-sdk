@@ -129,8 +129,9 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(file)) return file
   const groups = readGroups(file)
   if (isRefusal(groups)) return groups
-  const pages = pageTree(file.root, file.resolve, groups)
-  if (isRefusal(pages)) return pages
+  const tree = pageTree(file.root, file.resolve, groups)
+  if (isRefusal(tree)) return tree
+  const { pages, available } = tree
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
   const source = readPictures(file, pages, text)
@@ -147,7 +148,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       const data = readOutline(file, pages)
       return isRefusal(data) ? data : data.entries
     },
-    edit: (role, context) => draft(file, pages, links, groups, source, role, context),
+    edit: (role, context) => draft(file, pages, links, groups, source, role, context, available),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),

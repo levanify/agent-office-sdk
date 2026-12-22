@@ -143,6 +143,7 @@ export function plannedPages(
   file: ObjectFile,
   pages: readonly Sheet[],
   bodies: readonly ObjectBody[],
+  available: number,
   initial: readonly PageUpdate[] = [],
 ): PlannedPages {
   const changes = [...initial]
@@ -162,14 +163,14 @@ export function plannedPages(
     },
     supports: (change) =>
       change.append
-        ? !isRefusal(insertedPages(file, pages, bodies, [...changes, change]))
+        ? changes.length < available && !isRefusal(insertedPages(file, pages, bodies, [...changes, change]))
         : changes.at(-1)?.id === change.id,
     apply: (change) => {
       if (change.append) changes.push(change)
       else changes.pop()
       alter(change)
     },
-    fork: () => plannedPages(file, pages, bodies, changes),
+    fork: () => plannedPages(file, pages, bodies, available, changes),
   }
 }
 
