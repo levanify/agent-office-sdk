@@ -16,7 +16,7 @@ function good<T>(value: T | Refusal): T {
 interface Input {
   readonly pages: 'all' | readonly string[]
   readonly layer: 'background' | 'foreground'
-  readonly asset: { readonly text: string } | null
+  readonly asset: { readonly text: string } | { readonly image: string } | null
   readonly opacity: number
   readonly revision: number
 }
@@ -48,8 +48,8 @@ it('L09 keeps original PDF text selectable on rotated watermarked pages and remo
   const disk = Buffer.from(both).toString('latin1')
   expect(disk).toContain('/ca 0.2')
   expect(disk).toContain('/ca 0.55')
-  expect(disk.match(/\\(DRAFT\\) Tj/g)).toHaveLength(2)
-  expect(disk.match(/\\(REVIEW\\) Tj/g)).toHaveLength(1)
+  expect(disk.match(/\(DRAFT\) Tj/g)).toHaveLength(2)
+  expect(disk.match(/\(REVIEW\) Tj/g)).toHaveLength(1)
   const doc = good(openPdf(both, face))
   expect(good(doc.search({ query: 'AB' }))).toEqual(initial)
   const view = JSON.stringify(good(doc.render({ page: 1 })).drawing.instructions)
