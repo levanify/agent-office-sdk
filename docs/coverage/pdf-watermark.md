@@ -1,0 +1,9 @@
+# Background and foreground PDF marks
+
+PD-27 and CMD-PDF-WATERMARK use watermark with pages, layer, asset and opacity. Select all pages, including future insertions, or up to 1,000 distinct generation-zero page references from pdf.pages. Layer is background or foreground. Use a printable ASCII text label of 1 through 64 characters or a managed picture already available in this PDF. The mark uses the entire original picture. The editor previews the label or image identity and the affected pages before applying the change. Label and picture fit within the visible crop on rotated pages. Opacity is a fraction from 0.01 through 1. Use all pages and a null asset to clear only the selected layer, preserving its counterpart and any running text.
+
+The two layers are independent per document. Reads return resolved layer, scope, opacity and asset identity for each affected page. Writes use normal request provenance, role checks and history. A picture mark depends on a stable picture in this PDF. Reject missing, malformed or ambiguous targets before saving. Do not expose another document's content, accept arbitrary asset URLs or turn a page background into redaction.
+
+## Verification
+
+Add a background on a rotated page with original selectable text. Verify the saved content order and opacity, search geometry, thumbnails, full-page rendering, page movement and reopen. Exercise both layers together with running text, then remove only one. Check rejected duplicates, unknown pictures and invalid opacity. Use the installed client, HTTP and MCP to compare roles, exact revisions, retry, undo and redo against a restarted service. Check editor and viewer behavior with a local announcement. Keep independent PDF reading, native viewer certification, performance, owner decisions and deployment distinct.
