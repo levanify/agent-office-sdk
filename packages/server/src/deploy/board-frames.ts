@@ -36,6 +36,7 @@ function objectOf({
   style,
   hidden,
   artwork,
+  noteOwner,
 }: WorldFrame) {
   return {
     id,
@@ -52,6 +53,7 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(noteOwner === undefined ? {} : { noteOwner }),
       ...(style === undefined ? {} : { style: { ...style } }),
       ...(hidden === true ? { hidden } : {}),
       ...(artwork?.kind === 'picture'

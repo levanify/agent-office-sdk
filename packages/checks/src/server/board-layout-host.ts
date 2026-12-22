@@ -66,7 +66,7 @@ export async function layoutHost(
     }
     const id = idIn(await team.boss.do('create', { type: 'board', title: 'Layout', in: team.shared }))
     const inspect = async () => good(await client(viewer).act('fetch', { id, what: 'object' }))
-    const proposal = async (who: Caller, edit: Edit) => {
+    const proposal = async (who: Caller, edit: Edit, ...more: readonly Edit[]) => {
       const view = good(await client(who).act('fetch', { id, what: 'outline' }))
       return {
         id,
@@ -74,11 +74,11 @@ export async function layoutHost(
         seen: [view.seen],
         baseRevision: view.revision,
         exactRevision: true,
-        edits: [edit],
+        edits: [edit, ...more],
         changeId: who.changeId(),
       }
     }
-    async function apply(edit: Edit, invalid: Edit, revision: number) {
+    async function apply(edit: Edit, invalid: Edit, revision: number, ...more: readonly Edit[]) {
       const name = edit.edit,
         operation = 'board.' + name
       const ask = { id, what: 'capabilities', place: operation } as const
@@ -94,7 +94,7 @@ export async function layoutHost(
       record(
         name + ' viewer',
         'not_allowed',
-        rejected.parse(await client(viewer).act('edit', await proposal(viewer, edit))).refused,
+        rejected.parse(await client(viewer).act('edit', await proposal(viewer, edit, ...more))).refused,
       )
       record(
         name + ' invalid',
@@ -104,8 +104,8 @@ export async function layoutHost(
       const after = await inspect()
       expect(after.objects).toEqual(before.objects)
       expect(after.revision).toBe(before.revision)
-      const stale = await proposal(second, edit)
-      const pending = good(client(editor).prepare('edit', await proposal(editor, edit)))
+      const stale = await proposal(second, edit, ...more)
+      const pending = good(client(editor).prepare('edit', await proposal(editor, edit, ...more)))
       const saved = good(await pending.send()),
         again = good(await pending.send()),
         change = idIn(saved, 'change')
@@ -121,7 +121,13 @@ export async function layoutHost(
       record,
       apply,
       attempt: async (first: Edit, ...rest: readonly Edit[]) =>
-        client(editor).act('edit', { ...(await proposal(editor, first)), edits: [first, ...rest] }),
+        client(editor).act('edit', await proposal(editor, first, ...rest)),
+      secondAttempt: async (first: Edit, ...rest: readonly Edit[]) =>
+        client(second).act('edit', await proposal(second, first, ...rest)),
+      actorId: async () => {
+        if (!service) throw Error('Missing open service')
+        return good(await service.settings.me(team.boss.key)).person.id
+      },
       inspect,
       outsideRead: async (place: string) =>
         rejected.parse(await client(outsider).act('fetch', { id, what: 'object', place })).refused,

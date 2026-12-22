@@ -11,6 +11,7 @@ import { z } from 'zod'
 import {
   ancestry,
   extent,
+  noteOwner,
   frame,
   siblings,
   subtreeSize,
@@ -66,6 +67,8 @@ export const replaceTable = record({
   after: matrix.nullable(),
 })
 const dimensions = record({ width: extent, height: extent })
+const noteFace = record({ width: extent, height: extent, style: style.nullable(), owner: noteOwner.nullable() })
+export const reviseNote = record({ kind: z.literal('note'), id: objectId, before: noteFace, after: noteFace })
 export const resize = record({ kind: z.literal('size'), id: objectId, before: dimensions, after: dimensions })
 export const redraw = record({ kind: z.literal('artwork'), id: objectId, before: artwork, after: artwork })
 export const change = z.discriminatedUnion('kind', [
@@ -74,6 +77,7 @@ export const change = z.discriminatedUnion('kind', [
   replaceCalendar,
   replaceBranches,
   resize,
+  reviseNote,
   redraw,
   divider,
   create,
@@ -162,6 +166,30 @@ export function checkFrame(state: BoardReader, edit: Change) {
         return refuse('invalid', 'Move only the selected sibling')
       break
     }
+    case 'note': {
+      if (
+        item.width !== edit.before.width ||
+        item.height !== edit.before.height ||
+        JSON.stringify(item.style ?? null) !== JSON.stringify(edit.before.style) ||
+        (item.noteOwner ?? null) !== edit.before.owner
+      )
+        return stale()
+      if (
+        item.artwork !== undefined ||
+        item.matrix !== undefined ||
+        item.sheet !== undefined ||
+        item.binding !== undefined ||
+        item.calendar !== undefined ||
+        item.branches !== undefined ||
+        item.entity !== undefined
+      )
+        return refuse('invalid', 'Use a plain frame for a sticky note')
+      const offset = origin(chain)
+      const { width, height } = edit.after
+      if (subtreeSize(state, { ...item, width, height }, offset.x + item.x, offset.y + item.y) === undefined)
+        return refuse('invalid', 'Use representable note dimensions')
+      break
+    }
     case 'size': {
       if (item.width !== edit.before.width || item.height !== edit.before.height) return stale()
       const offset = origin(chain)
@@ -213,7 +241,13 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
   if (edit.kind === 'divider') return laneTouches(state, edit)
   if ('item' in edit) return [{ writes: placeFrom(edit.item.id), what: 'existence' }]
   const touches: Touch[] = []
-  if (edit.kind === 'size') touches.push({ uses: placeFrom(edit.id + '/position'), what: 'content' })
+  if (edit.kind === 'note')
+    touches.push(
+      { writes: placeFrom(edit.id + '/style'), what: 'content' },
+      { writes: placeFrom(edit.id + '/size'), what: 'content' },
+    )
+  if (edit.kind === 'size' || edit.kind === 'note')
+    touches.push({ uses: placeFrom(edit.id + '/position'), what: 'content' })
   if (edit.kind === 'stack') {
     for (const key of edit.before)
       touches.push(
@@ -227,7 +261,8 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
     let id = start
     while (id !== undefined && id !== null && !parents.has(id)) {
       parents.add(id)
-      const dependency = edit.kind === 'position' || edit.kind === 'size' ? '/position' : '/parent'
+      const dependency =
+        edit.kind === 'position' || edit.kind === 'size' || edit.kind === 'note' ? '/position' : '/parent'
       touches.push(
         { uses: placeFrom(id + dependency), what: 'content' },
         { uses: placeFrom(id + '/locked'), what: 'content' },
@@ -270,6 +305,20 @@ export function applyFrame(state: Board, edit: Change): Change {
     const { [edit.kind]: _prior, ...rest } = item
     state.put(frame.parse(edit.after === null ? rest : { ...rest, [edit.kind]: edit.after }))
     return change.parse({ ...edit, before: edit.after, after: edit.before })
+  }
+  if (edit.kind === 'note') {
+    const { style: _style, noteOwner: _owner, ...rest } = item
+    const { width, height, style: face, owner } = edit.after
+    state.put(
+      frame.parse({
+        ...rest,
+        width,
+        height,
+        ...(face === null ? {} : { style: face }),
+        ...(owner === null ? {} : { noteOwner: owner }),
+      }),
+    )
+    return { ...edit, before: edit.after, after: edit.before }
   }
   if (edit.kind === 'hidden') {
     const { hidden: _hidden, ...rest } = item

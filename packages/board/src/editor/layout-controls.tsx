@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { Press } from '@office/draw/editor'
-import type { Controls, WorldFrame } from './frame-properties.tsx'
+import type { Command, Controls, WorldFrame } from './frame-properties.tsx'
 
 interface Input extends Controls {
+  readonly actor: string | undefined
+  readonly blocked: ReadonlySet<string>
   readonly frame: WorldFrame
   readonly frames: readonly WorldFrame[]
   readonly revision: number
@@ -96,13 +98,26 @@ function Arrange({ frame, frames, send }: Input): ReactNode {
   )
 }
 
-function Style({ frame, send }: Input): ReactNode {
+function Style({ frame, send, frames, blocked, actor }: Input): ReactNode {
+  const [width, setWidth] = useState(String(frame.width)),
+    [height, setHeight] = useState(String(frame.height))
+  const [owner, setOwner] = useState<'keep' | 'self' | 'clear'>('keep')
+  const [selection, select] = useState<readonly string[]>([])
+  const options = frames.filter(
+    (item) =>
+      item.id !== frame.id &&
+      !item.locked &&
+      !blocked.has(item.id) &&
+      item.style?.preset === 'note' &&
+      item.artwork === undefined,
+  )
   const current = frame.style
   const [preset, setPreset] = useState<'rect' | 'note' | 'diamond'>(current?.preset ?? 'rect')
   const [fill, setFill] = useState(String(current?.fill ?? '#ffffff'))
   const [colour, setColour] = useState(String(current?.colour ?? '#192738'))
   const [size, setSize] = useState(String(current?.size ?? 14))
   const [rotation, setRotation] = useState(String(current?.degrees ?? 0))
+  const sticky = preset === 'note' && frame.artwork === undefined
   const [bold, setBold] = useState(current?.bold ?? false),
     [italic, setItalic] = useState(current?.italic ?? false)
   return (
@@ -110,22 +125,28 @@ function Style({ frame, send }: Input): ReactNode {
       className="ao-board-tools"
       onSubmit={(event) => {
         event.preventDefault()
-        send(
-          [
-            {
-              edit: 'styleFrame',
-              id: frame.id,
-              preset,
-              fill,
-              colour,
-              size: Number(size),
-              degrees: Number(rotation),
-              bold,
-              italic,
-            },
-          ],
-          'Style frame',
-        )
+        const updates: Command[] = [
+          {
+            edit: 'styleFrame',
+            id: frame.id,
+            preset,
+            fill,
+            colour,
+            size: Number(size),
+            degrees: Number(rotation),
+            bold,
+            italic,
+            ...(sticky
+              ? { note: { width: Number(width), height: Number(height), ...(owner === 'keep' ? {} : { owner }) } }
+              : {}),
+          },
+        ]
+        if (sticky)
+          for (const item of options) {
+            if (selection.includes(item.id) && item.style)
+              updates.push({ edit: 'styleFrame', id: item.id, ...item.style, fill })
+          }
+        send(updates, updates.length === 1 ? 'Style frame' : 'Recolor notes')
       }}
     >
       <label>
@@ -144,6 +165,74 @@ function Style({ frame, send }: Input): ReactNode {
           <option value="note">Note</option>
         </select>
       </label>
+      {sticky ? (
+        <>
+          <label>
+            Width
+            <input
+              aria-label="Note width"
+              className="ao-input"
+              type="number"
+              min={0}
+              step="any"
+              required
+              value={width}
+              onChange={(e) => setWidth(e.currentTarget.value)}
+            />
+          </label>
+          <label>
+            Height
+            <input
+              aria-label="Note height"
+              className="ao-input"
+              type="number"
+              min={0}
+              step="any"
+              required
+              value={height}
+              onChange={(e) => setHeight(e.currentTarget.value)}
+            />
+          </label>
+          <label>
+            Attribution
+            <select
+              aria-label="Note attribution"
+              className="ao-input"
+              value={owner}
+              onChange={(e) => {
+                const next = e.currentTarget.value
+                if (next === 'self' || next === 'keep' || next === 'clear') setOwner(next)
+              }}
+            >
+              <option value="keep">Keep current</option>
+              {frame.noteOwner === undefined ? (
+                <option value="self">Assign to me</option>
+              ) : frame.noteOwner === actor ? (
+                <option value="clear">Release mine</option>
+              ) : null}
+            </select>
+          </label>
+          {options.length === 0 ? null : (
+            <label>
+              Also recolor
+              <select
+                multiple
+                size={2}
+                className="ao-input"
+                aria-label="Also recolor"
+                value={selection}
+                onChange={(e) => select(Array.from(e.currentTarget.selectedOptions, (item) => item.value))}
+              >
+                {options.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label === '' ? item.id : item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      ) : null}
       <label>
         Rotation
         <input

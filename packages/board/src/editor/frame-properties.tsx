@@ -21,7 +21,7 @@ import type { Frame } from '../model/frame.ts'
 
 export type WorldFrame = Pick<
   Frame,
-  'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden' | 'artwork'
+  'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden' | 'artwork' | 'noteOwner'
 > & {
   readonly x: number
   readonly y: number
@@ -50,12 +50,13 @@ export interface Controls {
 }
 
 interface Input extends Controls {
+  readonly actor: string | undefined
   readonly frame: WorldFrame
   readonly frames: readonly WorldFrame[]
   readonly blocked: ReadonlySet<string>
 }
 
-export function FrameProperties({ frame, frames, blocked, send, can }: Input): ReactNode {
+export function FrameProperties({ frame, frames, blocked, send, can, actor }: Input): ReactNode {
   const { id, parent, locked } = frame
   const [label, setLabel] = useState(String(frame.label)),
     [x, setX] = useState(String(frame.x)),
@@ -78,7 +79,8 @@ export function FrameProperties({ frame, frames, blocked, send, can }: Input): R
     >
       <label>
         Label
-        <input
+        <textarea
+          rows={frame.style?.preset === 'note' ? 3 : 1}
           className="ao-input"
           aria-label="Frame label"
           maxLength={32767}
@@ -87,6 +89,9 @@ export function FrameProperties({ frame, frames, blocked, send, can }: Input): R
           onChange={(event) => setLabel(event.currentTarget.value)}
         />
       </label>
+      {frame.noteOwner === undefined ? null : (
+        <output aria-label="Note owner">Note owner · {frame.noteOwner === actor ? 'You' : frame.noteOwner}</output>
+      )}
       <label>
         X
         <input

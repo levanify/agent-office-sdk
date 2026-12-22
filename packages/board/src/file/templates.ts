@@ -5,7 +5,7 @@ import { connector, edgeId } from '../model/connector.ts'
 import { objectId } from '../model/spatial-index.ts'
 import { readBoard, saveBoard } from './snapshot.ts'
 
-function detached({ binding: _binding, sheet: _sheet, calendar, ...frame }: Frame): Frame {
+function detached({ noteOwner: _owner, binding: _binding, sheet: _sheet, calendar, ...frame }: Frame): Frame {
   return calendar?.kind === 'standalone' ? { ...frame, calendar } : frame
 }
 export function copyBoard(bytes: Uint8Array, title: string, next: () => string, template?: BoardTemplate) {

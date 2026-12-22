@@ -124,6 +124,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
     setIssue(failure?.refusal.message)
     return failure === undefined
   }
+  const styling = { frames, blocked, actor: view.me?.id, revision: view.revision, can, send }
   const select = (item: WorldFrame, recenter: boolean) => {
     setSelected(item.id)
     setIssue(undefined)
@@ -278,7 +279,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
       !active.locked &&
       !blocked.has(active.id) &&
       (can('styleFrame') || can('arrangeFrames')) ? (
-        <LayoutControls key={active.id} frame={active} frames={frames} revision={view.revision} can={can} send={send} />
+        <LayoutControls key={active.id} frame={active} {...styling} />
       ) : null}
       {active !== undefined &&
       !presenting &&
@@ -383,6 +384,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
           frame={active}
           frames={frames}
           blocked={blocked}
+          actor={view.me?.id}
           can={can}
           send={send}
         />
