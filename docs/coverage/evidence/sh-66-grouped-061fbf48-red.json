@@ -1,0 +1,11 @@
+{
+  "id": "SH-66",
+  "kind": "red",
+  "build": "061fbf485eb466567eb7eff2a52bd2e54424c5e8",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "A coauthor edits during inspection of an earlier grouped change in a 21 by 13 range.",
+  "expected": "Expected: 1",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n",
+  "file": "packages/checks/src/beside-chat/grouped-versions.test.ts",
+  "title": "E09 E07 previews one grouped revision with explicit bounds and prevents restoring over intervening work [cap:SH-66]"
+}
