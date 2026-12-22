@@ -45,3 +45,39 @@ it('W05 changes the binding without moving the margin control and reopens the se
     await site.close()
   }
 }, 180_000)
+it('W05 keeps later-page stroke and stacking settings after a page panel reload [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]', async () => {
+  const site = await Site.open()
+  try {
+    const { boss } = await site.found()
+    const id = idIn(await boss.do('create', { type: 'document', title: 'Print frames' }))
+    await boss.edit(id, [
+      { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Cover' }, { paragraph: 'Body' }] },
+      { edit: 'insertBreak', kind: 'page', where: { before: 'paragraph 2' } },
+    ])
+    const agent = await agentOf(boss)
+    const { page } = await site.as(boss, '/files/' + id, { width: 1600, height: 900 })
+    const choose = (name: string) => page.getByRole('combobox', { name, exact: true })
+    const show = async () => {
+      await page.getByRole('button', { name: 'Layout', exact: true }).click()
+      await page.getByRole('menuitem', { name: 'Page and sections', exact: true }).click()
+      await page.getByRole('region', { name: 'Paper' }).waitFor()
+    }
+    await show()
+    expect(await choose('Border pages').count()).toBe(1)
+    for (const [name, value, words] of [
+      ['Border style', 'triple', 'top triple'],
+      ['Border pages', 'notFirstPage', 'except the first'],
+      ['Border layer', 'back', 'behind text'],
+    ] as const) {
+      await choose(name).selectOption(value)
+      await until(async () => JSON.stringify(await agent.read(id, { what: 'outline' })).includes(words), true)
+    }
+    await page.reload()
+    await show()
+    expect(await choose('Border style').inputValue()).toBe('triple')
+    expect(await choose('Border pages').inputValue()).toBe('notFirstPage')
+    expect(await choose('Border layer').inputValue()).toBe('back')
+  } finally {
+    await site.close()
+  }
+}, 180_000)

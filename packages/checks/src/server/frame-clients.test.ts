@@ -8,7 +8,7 @@ import { overMcp } from './over-mcp.ts'
 import { agentOf, company, good, idIn, joins, type Caller } from './test-office.ts'
 
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
-async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
+async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect, extended = false) {
   const files = await openFiles()
   try {
     const { boss, origin } = files
@@ -37,10 +37,25 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       ['allowed', true, true, true],
       [info?.permission, ...['border', 'gutter', 'gutterSide'].map((name) => Object.hasOwn(properties, name))],
     )
+    if (extended)
+      record(
+        'discover border controls',
+        [true, true, true],
+        ['triple', 'notFirstPage', 'back'].map((key) => JSON.stringify(properties['border']).includes('"' + key + '"')),
+      )
     const rule = {
       gutter: 15,
       gutterSide: 'right',
-      border: { edge: 'bottom', line: { dash: 'double', width: 1 }, space: 3, offsetFrom: 'page' },
+      border: extended
+        ? {
+            edge: 'bottom',
+            line: { dash: 'triple', width: 1 },
+            space: 3,
+            offsetFrom: 'page',
+            display: 'notFirstPage',
+            zOrder: 'back',
+          }
+        : { edge: 'bottom', line: { dash: 'double', width: 1 }, space: 3, offsetFrom: 'page' },
     }
     const command = async (how: Readonly<Record<string, unknown>>) => {
       const answer = good(await client.act('fetch', { id, what: 'outline' }))
@@ -76,10 +91,16 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
           answer.revision,
           cover?.includes('gutter'),
           annex?.includes('15 pt right gutter'),
-          annex?.includes('bottom double'),
+          annex?.includes(extended ? 'bottom triple' : 'bottom double'),
           annex?.includes('from page'),
         ],
       )
+      if (extended)
+        record(
+          operation + ' display and order',
+          [framed, framed],
+          [annex?.includes('except the first'), annex?.includes('behind text')],
+        )
     }
     await inspect('apply to annex only', 2, true)
     const conflict = await client.act('edit', stale)
@@ -117,7 +138,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     if (!isRefusal(denied)) throw Error('Foreign frame details disclosed')
     expect(denied.message).not.toMatch(/Aside|Annex|gutter|double/)
     record('deny unrelated read', 'not_found', denied.refused)
-    process.stdout.write('DO28_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
+    process.stdout.write((extended ? 'DO28_EXT_OBSERVATIONS ' : 'DO28_OBSERVATIONS ') + JSON.stringify(rows) + '\n')
     return rows.map((r) => r.actual)
   } finally {
     await files.close()
@@ -137,5 +158,30 @@ it('W05 protects the binding and page border on HTTP and MCP [cap:DO-28] [cap:CM
     const caller = overMcp(agent, origin)
     return actionClient((name, body) => caller.send(name, body))
   })
+  expect(http).toEqual(mcp)
+}, 120_000)
+
+it('W05 T13 edits later page borders behind text with the installed SDK [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]', async () => {
+  await withInstalledClient(async (connect) => {
+    expect(await compare('sdk', connect, true)).toHaveLength(15)
+  })
+}, 120_000)
+it('W05 edits later page borders behind text on HTTP and MCP [cap:DO-28-EXT] [cap:DO-28] [cap:CMD-DOCUMENT-SET-SECTION]', async () => {
+  const http = await compare(
+    'http',
+    (agent, origin) => {
+      const caller = overHttp(agent, origin).caller
+      return actionClient((name, body) => caller.send(name, body))
+    },
+    true,
+  )
+  const mcp = await compare(
+    'mcp',
+    (agent, origin) => {
+      const caller = overMcp(agent, origin)
+      return actionClient((name, body) => caller.send(name, body))
+    },
+    true,
+  )
   expect(http).toEqual(mcp)
 }, 120_000)
