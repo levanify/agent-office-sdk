@@ -371,7 +371,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index, download }: Can
           key={JSON.stringify([active.id, active.label, active.x, active.y, active.locked, blocked.has(active.id)])}
           frame={active}
           frames={frames}
-          blocked={blocked.has(active.id)}
+          blocked={blocked}
           can={can}
           send={send}
         />
