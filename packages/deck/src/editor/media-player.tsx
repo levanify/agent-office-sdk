@@ -18,6 +18,8 @@ interface Track {
 function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactNode {
   const [state, update] = useState({ playing: false, time: clip.startMs, cue: '', message: '' })
   const [player] = useState(() => mediaPlayer(bytes, clip, update))
+  const video = clip.kind === 'video'
+  const kind = video ? 'Video' : 'Audio'
   const label = state.playing ? 'Pause ' : 'Play '
   return (
     <>
@@ -26,6 +28,22 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
         viewBox={bounds}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}
       >
+        {video ? (
+          <foreignObject x={frame.x} y={frame.y} width={frame.width} height={frame.height}>
+            <video
+              playsInline
+              preload="auto"
+              ref={player.mount}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'fill',
+                visibility:
+                  state.message !== '' || (!state.playing && state.time === clip.startMs) ? 'hidden' : 'visible',
+              }}
+            />
+          </foreignObject>
+        ) : null}
         <rect
           x={frame.x}
           y={frame.y}
@@ -42,7 +60,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
       </svg>
       <div
         role="group"
-        aria-label={'Audio ' + name}
+        aria-label={kind + ' ' + name}
         style={{
           position: 'absolute',
           right: 12,
@@ -61,7 +79,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
           if (event.key === ' ' || event.key === 'Enter') event.stopPropagation()
         }}
       >
-        <audio ref={player.mount} preload="auto" />
+        {video ? null : <audio ref={player.mount} preload="auto" />}
         <button type="button" onClick={player.toggle}>
           {label}
           {name}
@@ -80,7 +98,7 @@ function TrackPlayer({ clip, bytes, name, frame, bounds, index }: Track): ReactN
         <span>
           {((state.time - clip.startMs) / 1000).toFixed(1)} / {((clip.endMs - clip.startMs) / 1000).toFixed(1)} s
         </span>
-        <span role="status" aria-label="Audio bookmark">
+        <span role="status" aria-label={kind + ' bookmark'}>
           {state.message === '' ? state.cue : state.message}
         </span>
       </div>
@@ -102,7 +120,7 @@ export function SlideMedia({
     const frame = page.spots.find((s) => s.id === shape.id)?.position
     if (shape.hidden || frame === undefined) continue
     const track = mediaTrack(view.deck, shape.element, tracks)
-    if (track === undefined || track.clip.kind !== 'audio') continue
+    if (track === undefined) continue
     const index = controls.length
     controls.push(
       <TrackPlayer

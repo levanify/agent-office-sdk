@@ -52,7 +52,8 @@ export function mediaPlayer(bytes: Uint8Array, clip: Playback, update: (progress
     }
     media.play().catch(report)
   }
-  const mount = (media: HTMLMediaElement): Stop => {
+  const mount = (media: HTMLMediaElement | null): Stop | undefined => {
+    if (media === null) return undefined
     const life = new Lifetime()
     const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: clip.format }))
     active = media
