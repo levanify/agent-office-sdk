@@ -1,5 +1,6 @@
 import { isRefusal } from '@office/core'
 import { rowsBehind, type PivotPage } from '../read/pivot-rows.ts'
+import { placeOfRows } from '../model/place.ts'
 import { areaIn } from '../model/boxes.ts'
 import { rangeSource } from '../model/pivot-source.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -194,6 +195,14 @@ function SourceRows({ view }: Open): ReactNode {
   const next = data === undefined || isRefusal(data) ? undefined : data.next
   return (
     <>
+      <Press
+        says="Trace selected result"
+        onPress={() => {
+          const { row, column } = view.state.choice.active
+          setCell(withSheet(view, writeBox({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })))
+          setPage({})
+        }}
+      />
       <Entry
         says="Trace pivot result"
         value={cell}
@@ -208,7 +217,15 @@ function SourceRows({ view }: Open): ReactNode {
         <>
           <p>{data.total} source rows</p>
           {data.rows.map(({ sheet, row, place, column, position }) => (
-            <Jump key={row} view={view} sheet={sheet} at={{ row: position, column }} says="Source" here={place} />
+            <Jump
+              key={row}
+              view={view}
+              sheet={sheet}
+              at={{ row: position, column }}
+              says="Source"
+              here={place}
+              shown={placeOfRows(sheet, row)}
+            />
           ))}
           {next === undefined ? null : (
             <Press

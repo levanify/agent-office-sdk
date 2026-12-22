@@ -221,6 +221,11 @@ export const fetch = reads({
         giving({
           place: z.string(),
           id: id.optional(),
+          pivotRow: id
+            .optional()
+            .describe(
+              'Stable source row of a direct pivot contribution. Use as place in a content read to inspect the row.',
+            ),
           link: z.string().optional().describe('The ID of the link, for a linked number'),
           from: z.string(),
           state: word(traceState)
