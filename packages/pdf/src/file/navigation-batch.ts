@@ -1,3 +1,4 @@
+import { FillCommand } from '../model/form-field.ts'
 import { BatesCommand } from '../model/bates.ts'
 import { WatermarkCommand } from '../model/watermark.ts'
 import { FurnitureCommand } from '../model/page-furniture.ts'
@@ -23,7 +24,7 @@ const command = z
     RotationCommand,
   ])
   .readonly()
-const mixed = z.union([command, ArrangementCommand, FurnitureCommand, WatermarkCommand, BatesCommand])
+const mixed = z.union([command, ArrangementCommand, FurnitureCommand, WatermarkCommand, BatesCommand, FillCommand])
 export type PdfEdit = Readonly<z.input<typeof mixed>>
 export const pdfBatch = z.array(mixed).min(1).max(1000)
 const commands = z.array(command).min(1).max(1000)

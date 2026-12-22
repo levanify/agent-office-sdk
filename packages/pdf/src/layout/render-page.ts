@@ -1,3 +1,5 @@
+import type { FormField } from '../model/form-field.ts'
+import { formDrawing } from './form-drawing.ts'
 import { watermarkDrawing } from './watermarks.ts'
 import { labels, letterWidth } from '../model/page-furniture.ts'
 import { geometry } from '../model/drawing-geometry.ts'
@@ -118,7 +120,7 @@ export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
   request: PageRequest,
-  source: ImageReader & { readonly marks?: Marks; readonly figures?: Figures },
+  source: ImageReader & { readonly marks?: Marks; readonly figures?: Figures; readonly fields?: readonly FormField[] },
   face?: FontFace,
   bold?: FontFace,
 ): Rendition | Refusal {
@@ -225,6 +227,9 @@ export function renderPage(
         path: 'M' + from.x + ' ' + from.y + ' L' + to.x + ' ' + to.y,
       })
   }
+  const widgets = formDrawing(source.fields ?? [], page, face)
+  if (isRefusal(widgets)) return widgets
+  annotations.push(...widgets)
   if (annotations.length > 0) layers.push({ kind: 'group', matrix, inside: annotations })
   const images = pictures.map((picture) => displayed(sheet, picture, matrix))
   return {

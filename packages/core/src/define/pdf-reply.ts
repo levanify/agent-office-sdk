@@ -1,3 +1,4 @@
+import { pdfField } from './pdf-field.ts'
 import { z } from 'zod'
 import { giving } from './action.ts'
 const imagePosition = giving({
@@ -47,6 +48,7 @@ export const pdfReply = giving({
     ])
     .optional()
     .describe('Ink or a visual stamp in displayed page points. A stamp is not a verified signature.'),
+  field: pdfField.optional().describe('One AcroForm field with all visible widgets in original PDF coordinates'),
   markup: giving({
     kind: z.enum(['highlight', 'underline', 'strike']),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),

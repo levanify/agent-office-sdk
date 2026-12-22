@@ -1,3 +1,4 @@
+import { fill } from '../edits/forms/fill.ts'
 import { bates } from '../edits/pages/bates.ts'
 import { watermark } from '../edits/pages/watermark.ts'
 import { pageFurniture } from '../edits/pages/page-furniture.ts'
@@ -47,6 +48,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  fill,
   bates,
   rotatePages,
   deletePages,
@@ -84,6 +86,7 @@ export const pdfCommands = Object.freeze([
   pageBoxes,
   pageFurniture,
   watermark,
+  fill,
   bates,
   rotatePages,
   movePages,
@@ -97,7 +100,7 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
     throw Error('Open an uploaded PDF')
   },
   open: openManifest,
-  save: (reader) => pageManifest(reader.count),
+  save: (reader) => pageManifest(reader.count, reader.hasFields),
   overlaps: (_, a, b) => a === b,
   settle: () => undefined,
   putResults: () => undefined,
@@ -126,6 +129,7 @@ export const pdfOperations = Object.freeze({
     pageBoxes,
     pageFurniture,
     watermark,
+    fill,
     bates,
     rotatePages,
     movePages,

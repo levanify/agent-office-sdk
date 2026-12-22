@@ -59,14 +59,15 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const boxes = new Map(pages.map((p) => [pageId(p.id), p]))
   const annotations = readMarkup(savedDrawings.remaining, file)
   if (isRefusal(annotations)) return annotations
+  const regions = pageLinks(annotations.links, file)
+  if (isRefusal(regions)) return regions
   const source = {
     ...pictures,
+    fields: regions.fields,
     figures: savedDrawings.entries,
     marks: annotations.entries,
     glyphs: glyphReader(pages, file),
   }
-  const regions = pageLinks(annotations.links, file)
-  if (isRefusal(regions)) return regions
   const areas = visibleRegions(regions, source.targets)
   const links = directLinks(areas)
   const data = readOutline(file, pages)
@@ -83,6 +84,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     pageIndex: (include) =>
       isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
     ...inspect,
+    fields: () => regions.fields,
     annotations: () => drawingsOn(source.figures, source.targets, boxes),
     markup: () => visibleMarks(source.marks, source.targets),
     images: () => visibleImages(source),

@@ -47,6 +47,7 @@ export {
   pageBoxes,
   pageFurniture,
   watermark,
+  fill,
   bates,
   rotatePages,
   deletePages,

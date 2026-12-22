@@ -1,3 +1,4 @@
+import type { FormField } from '../model/form-field.ts'
 import type { PageEntry } from '../model/page-arrangement.ts'
 import type { PdfAnnotation } from '../model/drawing-geometry.ts'
 import type { PdfMarkup } from '../model/markup.ts'
@@ -16,6 +17,7 @@ import type { PageRequest, Thumbnail } from '../model/page-request.ts'
 import type { Rendition } from '../layout/render-page.ts'
 import type { Match, Search } from './search.ts'
 export interface IndexedPdfReader extends PdfReader {
+  readonly fields: () => readonly FormField[]
   readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
 }
 export interface PdfReader {
