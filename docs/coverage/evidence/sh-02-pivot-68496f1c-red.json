@@ -1,0 +1,11 @@
+{
+  "id": "SH-02",
+  "kind": "red",
+  "build": "68496f1c2c9897c8c0996aae9776831b362b9650",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Try to move one data row out of a source range for a pivot on another sheet after changing another cell in the same batch.",
+  "expected": "Expected value: \"would_split\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"would_split\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/engines/axis-references.test.ts",
+  "title": "S04 refuses a row move that would drop a record from a pivot on another sheet [cap:SH-02]"
+}
