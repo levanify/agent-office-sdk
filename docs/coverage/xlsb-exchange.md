@@ -293,3 +293,25 @@ One INTERCEPT differs by 4.440892098500626e-16. These results occurred
 on both conversion routes. Keep all sixteen differences open for
 independent verification. The existing numerical thresholds, reference
 files and native holds are unchanged.
+
+## SH-74, SH-75 and SH-78 · scalar area intersection
+
+Ordinary binary cell formulas can supply an entire area as a single
+value. In FormulaEvalTestData.xls, 176 cached expressions begin with
+a value-class area. Among them, 41 align with a vertical range, 59
+with a horizontal range, one denotes a single cell and 75 do not
+intersect uniquely. The saved answers include 67 #VALUE! results
+from the last group. Other expressions can consume the error.
+
+Use the workbook's ordinary scalar calculation mode for these
+operands even if newly typing the same expression would spill.
+Choose the value in the formula's row for a column or in its column
+for a row. Read a single cell regardless of alignment. A scalar
+numeric function receiving a nonintersecting or two-dimensional area
+returns #VALUE!. Preserve the initial cache, update through edits
+and undo, and repeat after XLSX and binary reopening.
+
+If a would-be spill has a reference-class or array-class area,
+keep the existing disclosed cache fallback. Never enable an array
+formula or unknown token by discarding its operand class. Retain
+ordinary aggregations and paired array calculations.
