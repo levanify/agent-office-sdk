@@ -266,6 +266,8 @@ export function Toolbar({ view }: Open): ReactNode {
       view.edit([{ edit: 'setSheetView', sheet: look.sheetName, ...change }], says)
     },
   })
+  const analysis = (needs: 'setPivot' | 'setScenario', says: string): readonly MenuItem[] =>
+    view.can(needs) ? [{ says, off: !look.canEdit, onPress: () => view.openPanel('tables') }] : []
   const still = frozenRows > 0 || frozenColumns > 0
   return (
     <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
@@ -301,32 +303,29 @@ export function Toolbar({ view }: Open): ReactNode {
             'sparklines',
             'table',
           ]),
-          ...(view.can('setPivot')
-            ? [{ says: 'Pivot table', off: !look.canEdit, onPress: () => view.openPanel('tables') }]
-            : []),
+          ...analysis('setPivot', 'Pivot table'),
           ...itemsOf(view, look, ['link', 'comment', 'fileLink', 'source']),
         ]}
       />
       <Menu
         says="Formulas"
         shown="Formulas"
-        items={itemsOf(view, look, [
-          'total',
-          'functions',
-          'names',
-          'line',
-          'trace',
-          'checks',
-          'line',
-          'goalSeek',
-          'fixedArray',
-          'sensitivity',
-          'calculation',
-          'line',
-          'fixReferences',
-          'freeReferences',
-          'recalculate',
-        ])}
+        items={[
+          ...itemsOf(view, look, [
+            'total',
+            'functions',
+            'names',
+            'line',
+            'trace',
+            'checks',
+            'line',
+            'goalSeek',
+            'fixedArray',
+            'sensitivity',
+          ]),
+          ...analysis('setScenario', 'Scenarios'),
+          ...itemsOf(view, look, ['calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate']),
+        ]}
       />
       <Menu
         says="Data"
