@@ -155,7 +155,7 @@ const selections: Readonly<Record<Kind, Fields>> = {
       'setTableLayout',
     ],
     where: ['addSlide'],
-    whole: ['rename', 'setPrintMaster'],
+    whole: ['rename', 'setPrintMaster', 'setSlideSize'],
   },
 }
 function author(context: Context, prefix = 'editor'): Context {
