@@ -9,3 +9,11 @@ For SH-17, compare scale colors, signed data bars and icon thresholds for negati
 ## Signed data bars
 
 After the cell inspector became available, the existing SH-17 case showed that new bars used a legacy axisless scale. With values of −8, 0 and 24, the smallest bar occupied the first tenth of the cell and the zero crossing was absent. The authoring path must retain the sign in the workbook, editor and role-safe reader. For a mixed domain use a zero axis one quarter across this example, and extend negative bars to its left and positive bars to its right. Keep the plain fallback and pair it by ID with the modern native definition. Preserve imported legacy scale and explicit imported axis settings. Check the package directly, reopen and change the source values. Native Excel verification remains separate.
+
+## Focused results
+
+The isolated cases at `3b660f3a4` found missing format reads and rules stuck at B2:B3 after appending two rows. The first repair at `095739b46` extends complete body rules and exposes definitions and effective cell formats. The signed indicator case then showed an axisless negative bar. At `3fc35e5a9` its XLSX lacked the linking ID. The paired writer at `fd6d00bcc` passed both signed and legacy workbook comparisons.
+
+At `57d3c4fab521d9c65e49a4f1c3347c7f50bd2863`, 560 focused engine and contract cases across 16 files passed. Nine more checks passed in the isolated database run, including two repeated boundary cases. The editor revealed each rule on hover, reordered priorities, changed stop and formula behavior, toggled bar values and retained the result across undo, redo and reload. The installed client, HTTP and MCP matched 93 observations for conditional formatting and 141 for earlier pivot and timeline workflows. Engine, browser and server strict types, changed source lint and formatting passed. The ten affected records passed local digest and evidence verification.
+
+These results cover package structure and local reimport. External Excel review, release performance and combined validation remain open. Integration must verify the shared per-range authorization guard against expanded table formatting writes.
