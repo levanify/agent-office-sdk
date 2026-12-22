@@ -298,6 +298,7 @@ export const deckControls = {
   filmstrip: ['moveSlides'],
   diagram: ['setDiagram'],
   path: ['setShapePath'],
+  model: ['setModelView'],
   notes: ['setNotes'],
   mekko: ['addMekko'],
   charts: chartPanel,
