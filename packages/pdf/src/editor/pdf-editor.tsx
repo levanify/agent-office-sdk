@@ -1,3 +1,4 @@
+import { ImportedText } from './import-controls.tsx'
 import { StoryControls } from './story-controls.tsx'
 import { LayerControls } from './layer-controls.tsx'
 import { usePageLinks } from './page-links.tsx'
@@ -276,22 +277,18 @@ function Reader({ host, count, place: initialPlace }: Props): ReactNode {
       visit({ back: [...back, current].slice(-64), current: next, forward: [] })
   }
   const turn = (next: number): void => move(fit('page ' + next))
+  const choose = (result: Highlight | undefined) => {
+    select(result)
+    if (result !== undefined) turn(result.page)
+  }
   const earlier = back.at(-1)
   const later = forward.at(-1)
   const percent = Math.round(zoom * 100) + '%'
   return (
     <section className="pdf-reader" aria-label="PDF reader">
       <nav aria-label="PDF pages">
-        <FindText
-          key={revision}
-          count={count}
-          host={host}
-          revision={revision}
-          select={(result) => {
-            select(result)
-            if (result !== undefined) turn(result.page)
-          }}
-        />
+        <FindText key={revision} count={count} host={host} revision={revision} select={choose} />
+        {page === undefined ? null : <ImportedText host={host} revision={revision} page={page} select={choose} />}
         <Bookmarks host={host} revision={revision} count={count} turn={turn} />
         <LayerControls host={host} revision={revision} place={at} preview={(place) => move(fit(place))} />
         {page === undefined ? null : <StoryControls host={host} page={page} revision={revision} />}

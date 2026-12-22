@@ -1,8 +1,23 @@
-import { setTextBox } from './edits/text/set-text-box.ts'
-import { setTextStyle } from './edits/text/set-text-style.ts'
-import { setTextBounds } from './edits/text/set-text-bounds.ts'
-export { setTextBox, setTextStyle, setTextBounds }
-import { setPdfLink } from './edits/links/set-pdf-link.ts'
+import { replaceStreams } from './file/imported-runs.ts'
+import { editableText, type RunState, type RunUpdate, type RunId, type Literal } from './model/imported-run.ts'
+import { selectHits } from './model/replacement.ts'
+export { pdfReplace, replacementAt } from './model/replacement.ts'
+export {
+  pdf,
+  pdfCommands,
+  pdfEngine,
+  imageRotation,
+  insertPage,
+  setPdfLink,
+  setLayer,
+  setTextBox,
+  setTextStyle,
+  setTextBounds,
+  setBookmarks,
+  setLinkTarget,
+  editText,
+  replaceText,
+} from './file/operations.ts'
 import {
   changedRegions,
   visibleRegions,
@@ -12,24 +27,18 @@ import {
 } from './model/link-regions.ts'
 import { LinkId } from './model/links.ts'
 import { writeRegions } from './file/region-objects.ts'
-export { setPdfLink }
 export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
 export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
 import type { PageState, PageUpdate } from './model/page-insertion.ts'
-import { insertPage } from './edits/pages/insert-page.ts'
 import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
-import { defineType, isRefusal, type Context, type Role, type Refusal } from '@office/core'
-import { setBookmarks, firstOutline } from './edits/collaboration/set-bookmarks.ts'
-export { setBookmarks }
-import { linkExample, setLinkTarget } from './edits/collaboration/set-link-target.ts'
-export { setLinkTarget }
+import { isRefusal, refuse, type Context, type Role, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
 import { visibleImages, type InsertImage, type SetImageBounds, type PlacedImage } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
 import type { HistoryStep, PdfHistory, PdfChange } from './model/history.ts'
-import type { ReplacePlan, ReplaceQuery } from './model/replacement.ts'
+import { type ReplacePlan, ReplaceQuery } from './model/replacement.ts'
 import type { EditText, ImportedRun } from './model/imported-run.ts'
 import type { SetTextStyle } from './model/text-style.ts'
 import {
@@ -43,14 +52,10 @@ import {
 import { readTextPages } from './file/text-boxes.ts'
 import { SetLinkTarget, type PageLink, type Retarget, type LinkState } from './model/links.ts'
 import { updated, type Layer, type LayerState, type LayerUpdate, type SetLayer } from './model/layers.ts'
-import { setLayer } from './edits/layers/set-layer.ts'
-export { setLayer }
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
-import { imageRotation } from './edits/images/image-rotation.ts'
-export { imageRotation, insertPage }
 import { baseObjects, savePdf, writeObjects } from './file/save-pdf.ts'
 import { checkLayerContent } from './file/content.ts'
 import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
@@ -69,31 +74,6 @@ import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
 import type { PageRequest, Thumbnail } from './model/page-request.ts'
 export { pdfRender, pdfPageAt, pdfThumbnail } from './model/page-request.ts'
-import { openManifest, pageManifest, type PdfDocument } from './model/pdf-document.ts'
-export const pdfCommands = Object.freeze([
-  imageRotation,
-  insertPage,
-  setBookmarks,
-  setLinkTarget,
-  setPdfLink,
-  setLayer,
-  setTextBox,
-  setTextStyle,
-  setTextBounds,
-])
-export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
-  name: 'pdf',
-  edits: pdfCommands,
-  inverses: [],
-  empty: () => {
-    throw Error('Open an uploaded PDF')
-  },
-  open: openManifest,
-  save: (reader) => pageManifest(reader.count),
-  overlaps: (_, a, b) => a === b,
-  settle: () => undefined,
-  putResults: () => undefined,
-})
 export { pageManifest, type PdfDocument } from './model/pdf-document.ts'
 import { renderPage, type Rendition } from './layout/render-page.ts'
 import { previews } from './layout/thumbnails.ts'
@@ -130,38 +110,9 @@ export type {
   Viewport,
 }
 
-export const pdf = Object.freeze({
-  name: 'pdf',
-  edits: Object.freeze([
-    imageRotation,
-    insertPage,
-    setPdfLink,
-    setLayer,
-    setTextBox,
-    setTextStyle,
-    setTextBounds,
-    Object.freeze({
-      name: setBookmarks.name,
-      role: setBookmarks.role,
-      version: setBookmarks.version,
-      says: setBookmarks.says,
-      refuses: setBookmarks.refuses,
-      input: SetBookmarks,
-      example: firstOutline,
-    }),
-    Object.freeze({
-      name: setLinkTarget.name,
-      role: setLinkTarget.role,
-      version: setLinkTarget.version,
-      says: setLinkTarget.says,
-      refuses: setLinkTarget.refuses,
-      input: SetLinkTarget,
-      example: linkExample,
-    }),
-  ]),
-})
-
 export interface PdfReader {
+  readonly editableText: () => readonly ImportedRun[] | Refusal
+  readonly previewReplace: (query: ReplaceQuery) => ReplacePlan['hits'] | Refusal
   readonly images: () => readonly PlacedImage[]
   readonly textBoxes: () => readonly TextBox[]
   readonly layers: () => readonly Layer[]
@@ -194,7 +145,33 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const areas = visibleRegions(regions, source.targets)
   const links = directLinks(areas)
   const data = readOutline(file, pages)
+  const collect = () => {
+    if (isRefusal(data)) return data
+    if (groups.size > 0) {
+      const refusal = checkLayerContent(pages, file.resolve)
+      if (refusal !== undefined) return refusal
+    }
+    const base = baseObjects(file, new Set(), pages, source)
+    if (isRefusal(base)) return base
+    return { ...base, changes: new Map<RunId, Literal>() }
+  }
+  let checked: ReturnType<typeof collect> | undefined
+  const imported = () => (checked ??= collect())
   const reader: PdfReader = {
+    editableText: () => {
+      const state = imported()
+      return isRefusal(state)
+        ? state
+        : state.limited
+          ? refuse('unsupported', 'This PDF exceeds the imported text discovery budget')
+          : editableText(state)
+    },
+    previewReplace: (query) => {
+      const state = imported()
+      if (isRefusal(state)) return state
+      const parsed = ReplaceQuery.safeParse(query)
+      return parsed.success ? selectHits(state, parsed.data) : refuse('invalid', 'Choose a replacement query')
+    },
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),
     layers: () => Array.from(groups.values(), (layer) => ({ ...layer })),
@@ -215,6 +192,13 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'runs') {
+      const state = imported()
+      if (isRefusal(state) || state.limited) return undefined
+      const changes = new Map(change.value.map(({ runId, after }) => [runId, after]))
+      const output = writeObjects(file, replaceStreams(state.bodies, state.runs, changes))
+      return isRefusal(output) ? undefined : output
+    }
     if (change.kind === 'region') {
       if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const output = writeRegions(bytes, regions, changedRegions(regions, change.value))
@@ -265,6 +249,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     reader,
     source,
     rewritten,
+    imported,
     bytes,
     inserted,
     outline,
@@ -282,6 +267,7 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
 }
 
 type Rewrite =
+  | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
   | { readonly kind: 'story'; readonly value: BoxUpdate }
   | { readonly kind: 'layer'; readonly value: LayerUpdate }
   | { readonly kind: 'region'; readonly value: RegionEdit }
@@ -290,7 +276,7 @@ type Rewrite =
   | { readonly kind: 'rotation'; readonly value: ImageTurn }
 type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
 export interface PdfSource
-  extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState {
+  extends RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState, RunState {
   readonly reader: PdfReader
   readonly copy: () => Uint8Array
 }
@@ -316,6 +302,17 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get imported() {
+      const state = current.imported()
+      if (isRefusal(state) || state.limited) return undefined
+      return {
+        runs: state.runs,
+        changes: state.changes,
+        limited: state.limited,
+        supportsRuns: (value: readonly RunUpdate[]) => stage({ kind: 'runs', value }) !== undefined,
+        rewrite: (value: readonly RunUpdate[]) => apply({ kind: 'runs', value }),
+      }
+    },
     get managed() {
       const { targets, slots, stories, images } = current.source
       return {

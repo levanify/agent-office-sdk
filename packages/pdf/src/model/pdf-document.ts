@@ -1,3 +1,4 @@
+import type { RunState } from './imported-run.ts'
 import type { StoryState } from './text-box.ts'
 import type { LayerState } from './layers.ts'
 import type { RegionState } from './link-regions.ts'
@@ -16,7 +17,7 @@ export function pageManifest(pages: number) {
 }
 
 export interface PdfDocument
-  extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState {
+  extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState, LayerState, StoryState, RunState {
   readonly count: number
 }
 

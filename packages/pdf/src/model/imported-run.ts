@@ -1,4 +1,4 @@
-import { lastingId, lastingText, record, refuse } from '@office/core'
+import { type Context, lastingId, lastingText, record, refuse } from '@office/core'
 import type { Matrix } from '@office/draw'
 import { z } from 'zod'
 
@@ -6,8 +6,12 @@ export const RunId = lastingId('PdfRun', 'r_')
 export type RunId = z.infer<typeof RunId>
 export const Literal = lastingText('PdfLiteral', 4096, /^[ -~]+$/)
 export type Literal = z.infer<typeof Literal>
-const edit = z.strictObject({ runId: RunId, start: z.int().min(0).max(4095), end: z.int().min(1).max(4096), replacement: Literal })
-export const RunChange = edit.readonly()
+const edit = z.strictObject({
+  runId: RunId,
+  start: z.int().min(0).max(4095),
+  end: z.int().min(1).max(4096),
+  replacement: Literal,
+})
 export const EditText = edit.extend({ revision: z.int().nonnegative() }).readonly()
 export type EditText = z.input<typeof EditText>
 export const RunUpdate = record({ runId: RunId, before: Literal, after: Literal })
@@ -34,11 +38,41 @@ export interface RunReader {
   readonly changes: ReadonlyMap<RunId, Literal>
 }
 export interface RunWriter extends RunReader {
-  readonly rewrite: (update: RunUpdate) => void
+  readonly rewrite: (updates: readonly RunUpdate[]) => void
+  readonly supportsRuns?: (updates: readonly RunUpdate[]) => boolean
+}
+export interface RunState {
+  readonly imported?: RunWriter | undefined
+}
+export function currentRuns({ imported }: RunState, revision: number, context: Context) {
+  if (imported === undefined) {
+    context.leaveToServer?.()
+    return refuse('unsupported', 'Use a PDF with editable imported text')
+  }
+  return revision === context.baseRevision ? imported : refuse('changed_since', 'Use the revision of the PDF you read')
+}
+export function checkUpdates({ imported }: RunState, updates: readonly RunUpdate[]) {
+  if (imported === undefined) return refuse('unsupported', 'Imported text editing is unavailable')
+  const seen = new Set<RunId>()
+  for (const change of updates) {
+    if (seen.has(change.runId)) return refuse('invalid', 'Group all replacements in each run')
+    seen.add(change.runId)
+    const failure = checkRun(imported, change)
+    if (failure !== undefined) return failure
+  }
+  return imported.supportsRuns?.(updates) === false
+    ? refuse('unsupported', 'Cannot safely rewrite this PDF text')
+    : undefined
 }
 
 export function editableText({ runs, changes }: RunReader): readonly ImportedRun[] {
-  return Array.from(runs.values(), ({ runId, page, size, text, font }) => ({ runId, page, size, text: changes.get(runId) ?? text, font }))
+  return Array.from(runs.values(), ({ runId, page, size, text, font }) => ({
+    runId,
+    page,
+    size,
+    text: changes.get(runId) ?? text,
+    font,
+  }))
 }
 
 export function width(run: SourceRun, value: string): number | undefined {
@@ -51,11 +85,12 @@ export function width(run: SourceRun, value: string): number | undefined {
   return total
 }
 
-export function checkRun(state: RunReader, { runId, before, after }: RunUpdate) {
+function checkRun(state: RunReader, { runId, before, after }: RunUpdate) {
   const run = state.runs.get(runId)
   if (run === undefined) return refuse('deleted', 'That editable run no longer exists')
   if ((state.changes.get(runId) ?? run.text) !== before) return refuse('changed_since', 'The imported text changed')
   const total = width(run, after)
-  if (after.length !== before.length || total === undefined || total !== width(run, before)) return refuse('unsupported', 'Use mapped characters with the same total advance')
+  if (after.length !== before.length || total === undefined || total !== width(run, before))
+    return refuse('unsupported', 'Use mapped characters with the same total advance')
   return undefined
 }

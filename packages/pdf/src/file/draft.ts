@@ -12,7 +12,15 @@ import { HistoryStep, type PdfChange } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { editText } from '../edits/text/edit-text.ts'
-import { editableText, EditText, RunUpdate, type RunId, type Literal, type RunWriter } from '../model/imported-run.ts'
+import {
+  editableText,
+  EditText,
+  RunUpdate,
+  type RunId,
+  type Literal,
+  type RunState,
+  type RunWriter,
+} from '../model/imported-run.ts'
 import { replaceStreams } from './imported-runs.ts'
 import { storyCommands } from './story-commands.ts'
 import { setTextBox } from '../edits/text/set-text-box.ts'
@@ -49,6 +57,7 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   ImageWriter &
   RunWriter &
+  RunState &
   TextWriter &
   StoryState &
   LayerState &
@@ -90,12 +99,15 @@ export function draft(
   )
   let outline = initial,
     revision = 0,
-    latestReplacement: string | undefined,
+    latestRun: string | undefined,
     latestPage: string | undefined,
     latestLayer: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
+    get imported() {
+      return state
+    },
     get managed() {
       return state
     },
@@ -134,9 +146,11 @@ export function draft(
       if (image === undefined) throw new Error('Missing checked PDF placement')
       images.set(id, { ...image, box: after })
     },
-    rewrite: ({ runId, after }) => {
-      if (runs.get(runId)?.text === after) changes.delete(runId)
-      else changes.set(runId, after)
+    rewrite: (updates) => {
+      for (const { runId, after } of updates) {
+        if (runs.get(runId)?.text === after) changes.delete(runId)
+        else changes.set(runId, after)
+      }
     },
     changeBox: ({ id, after }) => {
       if (after === null) stories.delete(id)
@@ -166,7 +180,7 @@ export function draft(
     if (isRefusal(inverse)) return inverse
     past.push({ summary: Object.freeze({ change: change.data, edit: ready.edit }), inverse })
     lastStep = undefined
-    latestReplacement = undefined
+    latestRun = undefined
     latestPage = undefined
     future.length = 0
     return ++revision
@@ -212,7 +226,7 @@ export function draft(
     from.pop()
     to.push({ summary: entry.summary, inverse })
     lastStep = { revision, direction, change: entry.summary.change }
-    latestReplacement = undefined
+    latestRun = undefined
     latestPage = undefined
     return ++revision
   }
@@ -278,19 +292,19 @@ export function draft(
     replaceText: (request) => {
       const parsed = ReplacePlan.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Supply a reviewed imported text preview')
-      const { revision: base, ...change } = parsed.data
+      const { revision: base } = parsed.data
       if (base !== revision) {
-        if (base + 1 === revision && latestReplacement === JSON.stringify(parsed.data)) return revision
+        if (base + 1 === revision && latestRun === JSON.stringify(parsed.data)) return revision
         return refuse('changed_since', 'Preview matches on the current revision')
       }
-      const ready = replaceText.prepare(state, change, context)
+      const ready = replaceText.prepare(state, parsed.data, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
       const result = apply(
         ready,
         base,
         Batch.parse(ready.recorded).every((update) => update.before === update.after),
       )
-      if (result === base + 1) latestReplacement = JSON.stringify(parsed.data)
+      if (result === base + 1) latestRun = JSON.stringify(parsed.data)
       return result
     },
     editableText: () => editableText(state),
@@ -298,11 +312,14 @@ export function draft(
     editText: (request) => {
       const parsed = EditText.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a run, text range, replacement and revision')
-      const { revision: base, ...change } = parsed.data
-      const ready = editText.prepare(state, change, context)
+      const { revision: base } = parsed.data
+      if (base + 1 === revision && latestRun === JSON.stringify(parsed.data)) return revision
+      const ready = editText.prepare(state, parsed.data, { ...context, baseRevision: revision })
       if (isRefusal(ready)) return ready
       const { before, after } = RunUpdate.parse(ready.recorded)
-      return apply(ready, base, before === after)
+      const result = apply(ready, base, before === after)
+      if (result === base + 1) latestRun = JSON.stringify(parsed.data)
+      return result
     },
     textBoxes: () => textBoxes(state),
     ...storyCommands(state, context, () => revision, apply),

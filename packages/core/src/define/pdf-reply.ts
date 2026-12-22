@@ -15,7 +15,28 @@ const storyRange = giving({
   weight: z.enum(['normal', 'bold']),
   color: z.string().regex(/^#[a-f0-9]{6}$/),
 })
+const importedText = giving({
+  text: z.string().min(1).max(4096),
+  font: z.string().max(32),
+  size: z.number().positive(),
+})
 export const pdfReply = giving({
+  run: importedText.optional().describe('Visible editable imported text, original font and point size'),
+  hit: giving({
+    runId: z.string().regex(/^r_[0-9A-Za-z]+$/),
+    page: z.int().positive(),
+    start: z.int().nonnegative(),
+    end: z.int().positive(),
+    text: z.string().min(1).max(256),
+    font: z.string().max(32),
+    size: z.number().positive(),
+    advance: z.number().positive(),
+    quads: z.array(z.array(z.number()).length(8).readonly()).min(1).max(256).readonly(),
+  })
+    .optional()
+    .describe(
+      'Reviewed imported glyphs, offsets, font and width. Apply the complete ordered hit list at this revision.',
+    ),
   story: giving({
     box: giving({
       x: z.int().nonnegative(),
