@@ -10,6 +10,7 @@ export function initialCommands() {
       'highlight',
       'imageCrop',
       'imageOrder',
+      'ink',
       'insertImage',
       'insertPage',
       'replaceText',
@@ -19,6 +20,7 @@ export function initialCommands() {
       'setTextBounds',
       'setTextBox',
       'setTextStyle',
+      'stamp',
       'strike',
       'underline',
     ])
