@@ -1,4 +1,5 @@
 import { LineBreaker } from 'linebreak'
+import { wordBreaks } from './word-breaks.ts'
 import type { Paragraph, TabStop } from './paragraph.ts'
 import type { ShapedText } from './shape-paragraph.ts'
 
@@ -71,6 +72,7 @@ export function breakLines(
         }),
       )
     : undefined
+  const automatic = paragraph.hyphenation === undefined ? undefined : wordBreaks(shaped, paragraph.hyphenation)
   let last: LineRange | undefined
   for (const at of openings(text)) {
     if (soft !== undefined && text[at.position - 1] === '\u00ad' && at.position < text.length) continue
@@ -80,11 +82,16 @@ export function breakLines(
         last = line
         break
       }
-      const part = soft === undefined && last !== undefined ? from : longest(shaped, from, at.position, limit - start)
-      if (soft !== undefined) {
+      const part =
+        soft === undefined && automatic === undefined && last !== undefined
+          ? from
+          : longest(shaped, from, at.position, limit - start)
+      if (soft !== undefined || automatic !== undefined) {
+        const withinZone =
+          last !== undefined && limit - last.start - last.width <= (paragraph.hyphenation?.zone ?? 0) + 0.001
         const earliest = Math.max(from + 1, last?.to ?? from)
         for (let end = part; end > earliest; end--) {
-          const hyphen = soft.get(end)
+          const hyphen = soft?.get(end) ?? (withinZone ? undefined : automatic?.get(end))
           if (hyphen === undefined) continue
           const head = measure(end)
           const split = { ...head, width: head.width + hyphen, hyphen }

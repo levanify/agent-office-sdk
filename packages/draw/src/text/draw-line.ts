@@ -56,7 +56,10 @@ function drawItem(
       extra =
         g.from === seen
           ? 0
-          : advanceAt(laid.shaped, line, g.from) - (laid.shaped.widths[g.from] ?? 0) + (run.spacing ?? 0) * laid.scale
+          : advanceAt(laid.shaped, line, g.from) -
+            (g.from === line.to - 1 ? (line.hyphen ?? 0) : 0) -
+            (laid.shaped.widths[g.from] ?? 0) +
+            (run.spacing ?? 0) * laid.scale
     glyphs.push({
       id: g.id,
       x: at + g.right * size,
@@ -67,17 +70,6 @@ function drawItem(
     at += own + extra
     seen = g.from
   }
-  if (line.hyphen !== undefined && from === line.to - 1)
-    out.push({
-      kind: 'glyphs',
-      font: face.key,
-      size,
-      colour: run.colour,
-      ...(run.opacity === undefined ? {} : { opacity: run.opacity }),
-      text: '-',
-      glyphs: [{ id: face.glyphOf(45), x, y: baseline, advance: line.hyphen, from: 0 }],
-      ...named(run.of),
-    })
   const tab = line.tabs.get(from),
     shown = tab?.leader === undefined ? undefined : leader(face, tab.leader, size, x, width, baseline)
   if (shown !== undefined)
@@ -91,6 +83,17 @@ function drawItem(
       ...(run.opacity === undefined ? {} : { opacity: run.opacity }),
       text: laid.shaped.text.slice(from, to),
       glyphs,
+      ...named(run.of),
+    })
+  if (line.hyphen !== undefined && to === line.to)
+    out.push({
+      kind: 'glyphs',
+      font: face.key,
+      size,
+      colour: run.colour,
+      ...(run.opacity === undefined ? {} : { opacity: run.opacity }),
+      text: '-',
+      glyphs: [{ id: face.glyphOf(45), x: x + width - line.hyphen, y: baseline, advance: line.hyphen, from: 0 }],
       ...named(run.of),
     })
   out.push(...decorations(run, face, size, x, width, baseline))
