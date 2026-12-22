@@ -284,12 +284,19 @@ export class Workbench {
           : from.kind === 'copy'
             ? {
                 snapshot: await this.#withCuts((cut) =>
-                  this.#opened(from.of).copy({ role: from.role, from: from.from, cut, title: from.title }),
+                  this.#opened(from.of).copy({
+                    role: from.role,
+                    from: from.from,
+                    cut,
+                    title: from.title,
+                    boardTemplate: from.boardTemplate,
+                  }),
                 ),
                 notes: [],
               }
             : this.#read(name, from)
     if (isRefusal(content)) return content
+    if (isRefusal(content.snapshot)) return content.snapshot
     const file = type.open(content.snapshot),
       signed = from.kind === 'office' && isSigned(from.bytes)
     if (!signed) file.settle({ now, fresh: 'day' })

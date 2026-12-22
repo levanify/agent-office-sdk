@@ -22,6 +22,7 @@ interface Input {
   readonly from?: string | undefined
   readonly cameFrom?: CameFrom | undefined
   readonly asNew?: boolean | undefined
+  readonly boardTemplate?: { readonly tags: readonly string[] } | undefined
   readonly changeId: string
 }
 interface Content extends Start {
@@ -51,6 +52,7 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
       return refuse('invalid', `This is a ${source.type.name}, so the copy has to be one as well`)
     const made = await start(`copy for ${role}`, async () => ({
         kind: 'copy',
+        boardTemplate: input.boardTemplate,
         of: await paperOf(work, source),
         role,
         from: ArtifactId.parse(row.id),
@@ -121,6 +123,14 @@ export const create = (): Carried =>
     run: async (work, call, input: Input) => {
       if ((input.type === 'board' || input.type === 'records') && !work.world.types.has(input.type))
         return refuse('invalid', 'Choose an installed artifact kind')
+      if (
+        input.boardTemplate !== undefined &&
+        (input.type !== 'board' ||
+          !ArtifactId.safeParse(input.from).success ||
+          input.cameFrom !== undefined ||
+          input.asNew !== undefined)
+      )
+        return refuse('invalid', 'Make a template from a saved Board file only')
       const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
         back = type === undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)
       if (!('becomesNew' in back)) return back

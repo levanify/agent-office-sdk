@@ -44,7 +44,7 @@ import { copyBoard, templateLibrary } from './file/templates.ts'
 import { stackFrame } from './edits/frames/stack-frame.ts'
 export { viewport, viewportAt, type Viewport, type WorldPoint, type PixelPoint, type Region } from './model/viewport.ts'
 export { spatialIndex, type SpatialIndex, type Bounds } from './model/spatial-index.ts'
-import { defineType, isRefusal, LocalSession, type EditCommand, type SessionHost } from '@office/core'
+import { defineType, isRefusal, refuse, LocalSession, type EditCommand, type SessionHost } from '@office/core'
 import { Board, type BoardReader } from './model/frame.ts'
 import { readBoard, saveBoard } from './file/snapshot.ts'
 import { connectFrames } from './edits/connectors/connect-frames.ts'
@@ -57,6 +57,7 @@ import { renameFrame } from './edits/frames/rename-frame.ts'
 import { reparentFrame } from './edits/frames/reparent-frame.ts'
 import { restoreFrame } from './edits/undo/restore-frame.ts'
 
+export { copyBoard }
 export { frameInWorld, scene, type BoardReader, type Frame } from './model/frame.ts'
 const edits = Object.freeze([
   arrangeFrames,
@@ -111,7 +112,8 @@ export const board = defineType<BoardReader, Board>()({
 })
 
 function duplicate(bytes: Uint8Array, title: string, host: SessionHost) {
-  const copy = copyBoard(bytes, title, host)
+  const ids = host.context().ids
+  const copy = copyBoard(bytes, title, () => ids.next())
   return isRefusal(copy) ? copy : new LocalSession<BoardReader, Board, BoardEdit>(board, copy, host)
 }
 
@@ -136,7 +138,15 @@ export const boards = Object.freeze({
     new LocalSession<BoardReader, Board, BoardEdit>(board, board.empty(title), host),
   open: (bytes: Uint8Array, host: SessionHost) => {
     const parsed = readBoard(bytes)
-    return isRefusal(parsed) ? parsed : new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, host)
+    if (isRefusal(parsed)) return parsed
+    const access =
+      parsed.template === undefined
+        ? host
+        : {
+            context: () => host.context(),
+            guard: { allow: () => refuse('locked', 'Make an editable copy of this template first') },
+          }
+    return new LocalSession<BoardReader, Board, BoardEdit>(board, bytes, access)
   },
 })
 export { faceBounds } from './model/face.ts'

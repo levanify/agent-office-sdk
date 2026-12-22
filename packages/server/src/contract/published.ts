@@ -44,7 +44,11 @@ export function publishedAction(
   if (name === 'create')
     return {
       does: 'Make a ' + choices.join(' or '),
-      input: inputOf(actions.create.input.extend({ type: z.enum(choices) })),
+      input: inputOf(
+        (installed.has('board') ? actions.create.input : actions.create.input.omit({ boardTemplate: true })).extend({
+          type: z.enum(choices),
+        }),
+      ),
     }
   if (name === 'search')
     return { does: action.does, input: inputOf(actions.search.input.extend({ type: z.enum(choices).optional() })) }

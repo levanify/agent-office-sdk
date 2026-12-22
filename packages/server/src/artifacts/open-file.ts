@@ -89,7 +89,7 @@ export interface OpenFile {
   readonly changed: (recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
-  readonly copy: (of: CopyOf) => Uint8Array
+  readonly copy: (of: CopyOf) => Uint8Array | Refusal
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
