@@ -13,6 +13,18 @@ interface ReviewedRun {
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
+    id: 'WORK-G1',
+    file: 'packages/checks/src/factory/download-wording.test.ts',
+    prior: '90b6b5027b679e9236968061afbc152480881e1cd72d27e35cffe444b6441ba9',
+    current: 'd26534879d54deca7c2164fba89f8f59e67bf359caff89718a745cbaa4261cf3',
+    first: '409a47983c37a6c4d87bf9664d8e600bd5efaac9',
+    repeat: '80033aa9391c21aaf29fd3cec65050259481b2d2',
+    reports: [
+      '4ef3fece590daff2219c636fc2d8286a3487e199d902054702835e18e5d20319',
+      'a0740ed9cf2452b6cad319b89b949e46b73cad340cb431955b8e084c8f321f2d',
+    ],
+  },
+  {
     id: 'SH-01',
     file: 'packages/checks/src/engines/copied-pivots.test.ts',
     prior: 'e696eae29e4aae40fa1ac367c9c483d10c4f02cd5abb6d3ebbdea433576e224c',

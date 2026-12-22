@@ -76,6 +76,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/copied-formula.test.ts',
     'packages/checks/src/factory/document-fixtures.test.ts',
     'packages/checks/src/factory/download-wording.test.ts',
+    'packages/checks/src/factory/download-repeat.test.ts',
     'packages/checks/src/factory/draft-history.test.ts',
     'packages/checks/src/factory/focus-amendment.test.ts',
     'packages/checks/src/factory/history-observer.test.ts',
