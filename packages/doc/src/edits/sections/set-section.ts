@@ -29,7 +29,7 @@ const points = z.number().min(0).max(1_584),
 export const setSection = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSection',
-  says: 'Set paper, margins, binding, borders and columns for one section or all',
+  says: 'Set paper, margins, binding, borders or columns for a section, or hyphenation for all',
   input: z.strictObject({
     section: z
       .union([z.literal('all'), At])
