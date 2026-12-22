@@ -1,5 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
-import { artifact } from '../store/artifact.ts'
+import { artifact, type Artifact } from '../store/artifact.ts'
 import { sharing } from '../store/together/sharing.ts'
 import type { Opened, Work } from './keeper.ts'
 import type { PlacedLink } from './served-type.ts'
@@ -108,6 +108,28 @@ export async function partsFromElsewhere(
       files: [part.from],
       exactly: { people: people.map((p) => p.id).toSorted() },
     })
+  }
+  let source = opened.row.first_from
+  while (source !== null) {
+    const original: Artifact | undefined = await work.tx.one(artifact.one, { id: source })
+    if (original === undefined || original.gone)
+      return refuse(
+        'not_allowed',
+        'The source of this copy is unavailable. Its sharing permissions cannot be confirmed',
+      )
+    const readers = await work.tx.all(sharing.cannotRead, { artifact: opened.row.id, source, role: 1 })
+    const people = readers.filter((p) => among.has(p.id))
+    if (people.length > 0) {
+      if (original.role === null || (original.restricted && original.role < 4))
+        return refuse('not_allowed', 'An owner of the source file must approve sharing this copy with new readers')
+      out.push({
+        name: `Content copied from "${original.title}"`,
+        detail: `${listed(people.map((p) => p.name))} will see this copy but cannot open the source`,
+        files: [source],
+        exactly: { people: people.map((p) => p.id).toSorted() },
+      })
+    }
+    source = original.first_from
   }
   return out
 }
