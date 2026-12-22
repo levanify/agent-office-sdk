@@ -15,3 +15,13 @@ Offer a preview in the table workflow. Changing the spreadsheet or range invalid
 ## Proof
 
 Exercise valid and invalid placement, refusal without mutation, retried insertion, source review, read and update permissions, competing edits, independent undo and returned-file checks. Verify separate observations over the installed SDK, HTTP and MCP. Keep the slide sheet provider's existing behavior. Native Word, performance, deployment and release qualification require separate evidence.
+
+## Evidence on bcbf911a5e0330259f4a58951f33aa2ef43f1292
+
+The isolated Word range case 1a2c8cb3 failed when it submitted a reviewed placement across spreadsheet columns Z and AA. The editor case c0889603 failed at the missing live range control. Both pass with native Word table links, an independent source revision, a real recalculating child sheet, explicit refresh and separate undo histories. The first editor implementation restored focus while the document was hidden. On 5bfe9630 the same case passed with the caret restored after the editor overlay closed.
+
+The SDK, HTTP and MCP each matched 21 expected observations. Revocation and deletion have distinct consequences. While the editor had access to the document and lost spreadsheet access, it retained the last shared Word values and could no longer request an update or inspect later private values. The browser removed the open live grid and denied reentry. After deletion, the document displays the missing-number marker. A restricted editor sees masked source details. The owner sees four gone links with no current values. The early comparison expected the cached value after deletion and then checked owner status as a restricted editor. The prior missing-source and visibility rules govern both observations.
+
+A live table requires a rectangular set of individual, consecutive links on one spreadsheet. It uses native Word linked-number controls and the host's authenticated spreadsheet editor. Editing a child cell recalculates the spreadsheet. Updating the document table is explicit. This evidence covers local application editing and DOCX reimport. It leaves native Word interoperability, arbitrary OLE objects, timing and the combined release gates open.
+
+The complete focused run passed 108 tests across 32 files with 898 assertions. The client receipts contain 63 observations for DO-42 and 153 refreshed observations for DO-14, DO-33, DO-36 and DO-40. Engine, server and browser types, lint and formatting passed on the affected sources.

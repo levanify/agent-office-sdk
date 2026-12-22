@@ -1,0 +1,14 @@
+{
+  "id": "DO-42",
+  "build": "bcbf911a5e0330259f4a58951f33aa2ef43f1292",
+  "kind": "integration",
+  "fixture": "Two linked worksheet rows, an editor, a viewer and a foreign organization",
+  "run": "Bun 1.5.0 isolated DO-42 c9bc952281b73cc1",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Insert at a reviewed revision, recalculate the live sheet, update Word, reopen, undo each file independently, revoke access, remove the source and check missing-value masking.",
+  "expected": "63 matched",
+  "actual": "63 matched",
+  "path": "docs/coverage/evidence/do-42-bcbf911a-observations.json",
+  "digest": "db409d64536ca093df4427f7913da8da92a9c94e699f12241eb501c7d408242e"
+}
