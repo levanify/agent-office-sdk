@@ -1,0 +1,11 @@
+{
+  "id": "DO-26",
+  "kind": "red",
+  "build": "0afe30d35895e34a67a1c230d4f0d0df89daf8f2",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Edited Word paragraph with a discretionary and a hard hyphen",
+  "expected": "Received length: 0",
+  "actual": "AssertionError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\n",
+  "file": "packages/doc/src/layout/soft-docx.test.ts",
+  "title": "W01 W04 keeps a discretionary hyphen as a Word marker through export, editing, undo and reopening [cap:DO-26]"
+}
