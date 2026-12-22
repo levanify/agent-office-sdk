@@ -12,6 +12,7 @@ const at = 'paragraph 1',
 const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   changeDrawing: raw.changeDrawing(picture, { kind: 'text', text: 'Updated label' }),
   rename: raw.rename('Notes'),
+  equation: raw.equation(at, 'a^{2}', { offset: 0, mathStyle: 'inline' }),
   setText: raw.setText(at, 'plums', part),
   setTextStyle: raw.setTextStyle(at, { bold: true }, part),
   setParagraphStyle: raw.setParagraphStyle([at], { named: 'Normal', style: { align: 'centre' } }),

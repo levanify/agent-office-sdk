@@ -1,3 +1,4 @@
+import { equation } from './edits/text/equation.ts'
 import { diagram } from './edits/pictures/diagram.ts'
 import { readOffice, writeOffice, type Left } from './file/office-file.ts'
 import { differences, type Difference } from './read/differences.ts'
@@ -95,6 +96,7 @@ const registered = () => [
   addPicture,
   drawing,
   diagram,
+  equation,
   replacePicture,
   cropPicture,
   setPosition,

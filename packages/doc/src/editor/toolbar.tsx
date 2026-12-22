@@ -234,8 +234,16 @@ const moved = [
   { until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] },
   { until: 1, names: ['outdent', 'indent', 'paragraph'] },
 ] as const
-export function Toolbar({ view, onCode }: Open & { readonly onCode: () => void }): ReactNode {
+export function Toolbar({
+  view,
+  onInsert,
+}: Open & { readonly onInsert: (name: 'code' | 'equation') => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
+    outsideParagraph =
+      look.where !== 'body' ||
+      look.table !== undefined ||
+      look.picture !== undefined ||
+      view.over.from.block !== view.over.to.block,
     keep = (event: MouseEvent): void => {
       if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement))
         event.preventDefault()
@@ -285,14 +293,19 @@ export function Toolbar({ view, onCode }: Open & { readonly onCode: () => void }
                 'contents',
                 'special',
               ]),
+              ...(view.can('equation')
+                ? [
+                    {
+                      says: 'Equation',
+                      off: outsideParagraph,
+                      onPress: () => onInsert('equation'),
+                    },
+                  ]
+                : []),
               {
                 says: 'Code sample',
-                off:
-                  look.where !== 'body' ||
-                  look.table !== undefined ||
-                  look.picture !== undefined ||
-                  view.over.from.block !== view.over.to.block,
-                onPress: onCode,
+                off: outsideParagraph,
+                onPress: () => onInsert('code'),
               },
             ]}
           />

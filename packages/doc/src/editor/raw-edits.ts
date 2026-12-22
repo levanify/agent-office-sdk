@@ -1,4 +1,5 @@
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
+import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
 import type { RawEdit } from '@office/core'
@@ -16,6 +17,11 @@ const said = (edit: string, fields: Change): RawEdit => ({
 })
 
 export const rename = (title: string): RawEdit => said('rename', { title })
+export const equation = (
+  at: string,
+  expression: string | null,
+  how: { readonly index?: number; readonly offset?: number; readonly mathStyle?: MathStyle },
+): RawEdit => said('equation', { at, expression, ...how })
 export const setText = (
   at: string,
   text: string | readonly Change[] | Sample,

@@ -1,3 +1,4 @@
+import { equationsIn } from '../model/equations.ts'
 import { diagramDetails } from '../model/word-hierarchy.ts'
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import type { SessionRead, SourceKind, TraceStep } from '@office/draw'
@@ -62,6 +63,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly equations?: readonly Omit<ReturnType<typeof equationsIn>[number], 'node'>[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -93,7 +95,16 @@ function objectOf(
   const block = index === undefined ? undefined : doc.blocks[index]
   if (block?.kind !== 'paragraph' || block.id !== entry.id) return entry
   const inline = doc.inline(block.element)
-  if (inline.text.replaceAll('\v', '\n') !== entry.text) return entry
+  const equations = original
+    ? []
+    : equationsIn(doc, block.element).map(({ index, offset, expression, mathStyle }) => ({
+        index,
+        offset,
+        expression,
+        mathStyle,
+      }))
+  const inspected = equations.length > 0 ? { ...entry, equations } : entry
+  if (inline.text.replaceAll('\v', '\n') !== entry.text) return inspected
   const runs = inline.pieces.flatMap(({ deleted, from, to, run }) => {
     if (deleted !== undefined || from === to || run === undefined) return []
     const look = doc.formatting.run(run, block.element)
@@ -118,7 +129,7 @@ function objectOf(
   const task = taskOf(block.element, entry.text)
   const rule = lineNumbersOf(sectionOf(doc, block.id)?.properties)
   return {
-    ...entry,
+    ...inspected,
     runs,
     ...(rule === undefined
       ? {}

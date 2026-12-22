@@ -3,6 +3,7 @@ import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
+import { EquationDialog } from './equation-dialog.tsx'
 import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
 import { DeskArea } from './desk-area.tsx'
@@ -24,7 +25,7 @@ export interface DocumentEditorInput {
 function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
-    [code, setCode] = useState(false)
+    [insert, setInsert] = useState<'code' | 'equation'>()
   return (
     <div
       ref={root}
@@ -35,9 +36,9 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
     >
       <Toolbar
         view={view}
-        onCode={() => {
+        onInsert={(name) => {
           view.writing.writer.settle()
-          setCode(true)
+          setInsert(name)
         }}
       />
       <div className="ao-doc-middle">
@@ -49,7 +50,8 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
       <ContextMenus view={view} />
       <QuestionRoom keysAfterwards={view.keysAfterQuestion}>
         <Dialogs view={view} />
-        {code ? <CodeDialog view={view} close={() => setCode(false)} /> : null}
+        {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'equation' ? <EquationDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>
     </div>
