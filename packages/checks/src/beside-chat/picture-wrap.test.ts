@@ -24,8 +24,11 @@ it('W01 selects an inserted picture for resizing and changing text flow in the e
           'base64',
         ),
       })
-    await until(async () => JSON.stringify(await boss.read(id)), expect.stringContaining('Panel'), 8)
     const size = page.getByRole('region', { name: 'Size', exact: true })
+    await Promise.all([
+      until(async () => JSON.stringify(await boss.read(id)), expect.stringContaining('Panel'), 8),
+      size.waitFor({ state: 'visible', timeout: 8000 }),
+    ])
     expect(await size.count()).toBe(1)
     const inspect = async () => {
       const items = z
@@ -51,8 +54,8 @@ it('W01 selects an inserted picture for resizing and changing text flow in the e
     await width.fill('120')
     await width.press('Enter')
     await until(async () => (await inspect())?.width, 120, 8)
-    const wrap = page.getByLabel('Text wrapping', { exact: true })
-    await wrap.selectOption('square')
+    const wrap = page.getByRole('combobox', { name: 'Text wrapping', exact: true })
+    await wrap.selectOption('square', { timeout: 8000 })
     await until(async () => (await inspect())?.wrap, 'square', 8)
     const left = page.getByRole('region', { name: 'Cut off, in percent' }).getByLabel(/^Left/)
     await left.fill('25')
@@ -60,7 +63,7 @@ it('W01 selects an inserted picture for resizing and changing text flow in the e
     await until(async () => (await inspect())?.width, 90, 8)
     await size.getByRole('button', { name: 'Turn right' }).click()
     await until(async () => (await inspect())?.rotation, 90, 8)
-    await wrap.selectOption('topBottom')
+    await wrap.selectOption('topBottom', { timeout: 8000 })
     await until(async () => (await inspect())?.wrap, 'topBottom', 8)
     await page.reload()
     await page.getByRole('textbox', { name: 'Document' }).waitFor({ timeout: 8000 })
