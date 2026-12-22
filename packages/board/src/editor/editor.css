@@ -56,3 +56,5 @@
 .ao-board-frame[data-art] { border-radius: 0; background: transparent; }
 .ao-board-frame[data-art][aria-pressed="false"] { box-shadow: none; }
 .ao-board-frame[data-art][aria-pressed="true"] { outline: 2px solid var(--accent); }
+.ao-board-ports { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ao-board-ports select[aria-label$="side"] { width: 88px; }

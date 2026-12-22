@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import type { EditCommand } from '@office/core'
 import { Press } from '@office/draw/editor'
+import type { connectFrames } from '../edits/connectors/connect-frames.ts'
+import type { reconnectFrames } from '../edits/connectors/reconnect-frames.ts'
 import type { drawStroke } from '../edits/frames/draw-stroke.ts'
 import type { setInkPoint } from '../edits/frames/set-ink-point.ts'
 import type { insertPicture } from '../edits/frames/insert-picture.ts'
@@ -25,6 +27,8 @@ export type WorldFrame = Pick<
   readonly y: number
 }
 export type Command = EditCommand<
+  | typeof connectFrames
+  | typeof reconnectFrames
   | typeof drawStroke
   | typeof setInkPoint
   | typeof insertPicture
@@ -151,4 +155,18 @@ export function FrameProperties({ frame, frames, blocked, send, can }: Input): R
       ) : null}
     </form>
   )
+}
+
+export function newFrame(center: { readonly x: number; readonly y: number }, count: number): Command {
+  const width = 240,
+    height = 140
+  return {
+    edit: 'addFrame',
+    x: center.x - width / 2,
+    y: center.y - height / 2,
+    width,
+    height,
+    label: 'Frame ' + String(count + 1),
+    clip: true,
+  }
 }

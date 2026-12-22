@@ -131,7 +131,10 @@ export function connectorAt(state: BoardReader, id: string) {
   return parsed.success ? state.edges.get(parsed.data) : undefined
 }
 
-export function routeEach(edges: Iterable<Connector>, frames: ReturnType<typeof scene>) {
+export function routeEach(
+  edges: Iterable<Connector>,
+  frames: readonly (Box & { readonly id: FrameId; readonly parent: FrameId | null })[],
+) {
   const boxes = new Map(frames.map((frame) => [frame.id, frame]))
   const result: { readonly edge: Connector; readonly path: Route | Refusal }[] = []
   for (const edge of edges) {
