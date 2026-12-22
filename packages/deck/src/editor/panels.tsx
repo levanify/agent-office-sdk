@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
+import { DiagramPanel, InsertDiagram } from './diagram-panel.tsx'
 import { GradientPanel } from './gradient-panel.tsx'
 import { ConnectorPanel } from './connector-panel.tsx'
 import { Charted } from './charted.tsx'
@@ -26,10 +27,17 @@ const titles: Readonly<Record<PanelName, string>> = {
 function Format({ view }: Open): ReactNode {
   const shapes = usePart(view.followers, 'state', () => view.look.shapes),
     [first] = shapes
-  if (first === undefined) return <SlidePanel view={view} />
+  if (first === undefined)
+    return (
+      <>
+        <InsertDiagram view={view} />
+        <SlidePanel view={view} />
+      </>
+    )
   if (shapes.length > 1) return <ShapePanel view={view} />
   return (
     <>
+      {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
       {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
       {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
