@@ -1,0 +1,11 @@
+{
+  "id": "SH-59",
+  "kind": "red",
+  "build": "360bc64e5a74f64017e9d386b1527aecb092aa36",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh59-red.xml ./packages/checks/src/engines/shared-inline-scales.test.ts ./packages/checks/src/beside-chat/shared-inline-scales.test.ts",
+  "fixture": "S28 retains imported shared columns and win-loss bindings while separating incompatible styles [cap:SH-59]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: 1\nReceived: 2",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 2",
+  "file": "packages/checks/src/engines/shared-inline-scales.test.ts",
+  "title": "S28 retains imported shared columns and win-loss bindings while separating incompatible styles [cap:SH-59]"
+}
