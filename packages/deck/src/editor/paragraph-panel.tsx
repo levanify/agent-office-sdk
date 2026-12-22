@@ -11,7 +11,7 @@ function selected(writing: SlideWriting) {
   const { from, to } = writing.writer.over
   const first = Number(from.block) + 1,
     last = Number(to.block) + (to.at === 0 && from.block !== to.block ? 0 : 1)
-  return { first, last, length: writing.paragraphs.length }
+  return { first, last }
 }
 
 function move({ view }: Open, direction: 1 | -1) {
@@ -33,8 +33,13 @@ function move({ view }: Open, direction: 1 | -1) {
 }
 export function ParagraphPanel({ view }: Open): ReactNode {
   const { text, canEdit } = usePart(view.followers, 'state', () => view.look)
-  usePart(view.followers, 'state', () => view.writing?.writer.state)
-  const selection = view.writing === undefined ? undefined : selected(view.writing)
+  const up = usePart(view.followers, 'state', () =>
+    view.writing === undefined ? undefined : selected(view.writing).first > 1,
+  )
+  const down = usePart(view.followers, 'state', () => {
+    const writing = view.writing
+    return writing !== undefined && selected(writing).last < writing.paragraphs.length
+  })
   if (text === undefined) return null
   const off = !canEdit
   return (
@@ -109,20 +114,10 @@ export function ParagraphPanel({ view }: Open): ReactNode {
           }}
         />
       </div>
-      {selection === undefined ? null : (
+      {up === undefined ? null : (
         <div className="ao-halves">
-          <Press
-            says="Move paragraphs up"
-            look="plain"
-            off={off || selection.first <= 1}
-            onPress={() => move({ view }, -1)}
-          />
-          <Press
-            says="Move paragraphs down"
-            look="plain"
-            off={off || selection.last >= selection.length}
-            onPress={() => move({ view }, 1)}
-          />
+          <Press says="Move paragraphs up" look="plain" off={off || !up} onPress={() => move({ view }, -1)} />
+          <Press says="Move paragraphs down" look="plain" off={off || !down} onPress={() => move({ view }, 1)} />
         </div>
       )}
     </>
