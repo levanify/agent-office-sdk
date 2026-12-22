@@ -35,3 +35,7 @@ At 0282c394 the first page turn on a wrapped editable story was refused as unsup
 ## Orientation of an originally upright image page
 
 PD-22 and CMD-PDF-ROTATE-PAGES must add a page rotation when the source page has no explicit angle. Retain canonical managed image references, the original JPEG, image placement coordinates and the image’s own rotation. After a clockwise quarter turn, hit testing must follow the page transform. Save, reopen and undo must preserve these identities.
+
+## First image angle evidence
+
+The isolated 0614dc79 case observed an invalid object when adding rotation to an upright image page. The writer had appended the new angle after the managed image metadata. At 9d9e2923 it keeps that metadata in the validated order. All 101 focused tests in 40 files passed with 1,259 assertions. The 177 service observations and both browser trials passed. The first-angle case checked unchanged JPEG content and image angle, transformed hit testing, reopening, undo and redo. Separate PD-07 regression testing observed one timeout waiting for a layer movement in a second viewer. An isolated rerun passed. This branch predates the shared acknowledgement change and the cause of that timeout remains unconfirmed.
