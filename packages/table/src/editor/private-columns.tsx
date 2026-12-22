@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { isRefusal, recordGrid, recordOrder, type RecordGrid, type RecordOrder } from '@office/core'
+import { isRefusal, recordGrid, recordOrder, type RecordGrid, type RecordFilter, type RecordOrder } from '@office/core'
 import { Press, tabPreference, rememberInTab } from '@office/draw/editor'
 import { z } from 'zod'
-import type { Definition } from '../model/records.ts'
+import { FilterRecords } from './filter-records.tsx'
+import type { Definition, TableReader } from '../model/records.ts'
 
 interface Layout extends RecordGrid {
   readonly order: RecordOrder
+  readonly filter?: RecordFilter | undefined
 }
 interface Saved {
   readonly active: number
@@ -55,7 +57,13 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
   const layout = views[active] ?? defaults
   const save = (next: Saved) => {
     set(next)
-    const result = scope === undefined ? true : rememberInTab(scope, next)
+    const result =
+      scope === undefined
+        ? true
+        : rememberInTab(scope, {
+            active: next.active,
+            views: next.views.map(({ columns, frozen, order }) => ({ columns, frozen, order })),
+          })
     warn(isRefusal(result) ? result.message : undefined)
   }
   const apply = (next: Layout) => save({ active, views: views.map((view, i) => (i === active ? next : view)) })
@@ -76,6 +84,7 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
   }
   const change = (columns: readonly string[], frozen = layout.frozen) =>
     apply({
+      ...layout,
       columns,
       frozen: Math.min(frozen, columns.length),
       order: layout.order.filter((key) => columns.includes(key.field)),
@@ -84,6 +93,7 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
   const remove = () => save({ active: Math.max(0, active - 1), views: views.filter((_, i) => i !== active) })
   return {
     layout,
+    filter: (filter: RecordFilter | undefined) => apply({ ...layout, filter }),
     sort,
     change,
     add,
@@ -96,15 +106,18 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
 }
 
 export function Columns({
-  fields,
+  table,
   settings,
   busy,
 }: {
-  readonly fields: Definition['fields']
+  readonly table: TableReader
   readonly settings: ReturnType<typeof usePrivateColumns>
   readonly busy: boolean
 }): ReactNode {
-  const [shown, show] = useState(false)
+  const fields = table.definition.fields
+  const [panel, open] = useState<'columns' | 'filters'>()
+  const shown = panel === 'columns'
+  const show = (columns: boolean) => open(columns ? 'columns' : undefined)
   const {
     layout: { columns, frozen },
     change,
@@ -131,9 +144,33 @@ export function Columns({
           ))}
         </select>
         <Press says="Columns" off={busy} onPress={() => show(!shown)} />
-        <small>Private to this tab</small>
+        <Press says="Filter" off={busy} onPress={() => open(panel === 'filters' ? undefined : 'filters')} />
+        {settings.layout.filter === undefined ? (
+          <small>Private to this tab</small>
+        ) : (
+          <Press
+            says="Clear filters"
+            off={busy}
+            onPress={() => {
+              settings.filter(undefined)
+              open(undefined)
+            }}
+          />
+        )}
         {error === undefined ? null : <span role="alert">{error}</span>}
       </div>
+      {panel === 'filters' && !busy ? (
+        <FilterRecords
+          key={active}
+          table={table}
+          initialFilter={settings.layout.filter}
+          close={() => open(undefined)}
+          apply={(filter) => {
+            settings.filter(filter)
+            open(undefined)
+          }}
+        />
+      ) : null}
       {shown && !busy ? (
         <section className="ao-column-picker" aria-label="Columns">
           <div className="ao-grid-tools">

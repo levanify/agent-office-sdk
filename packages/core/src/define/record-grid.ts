@@ -12,7 +12,24 @@ export const recordGrid = taking({
   frozen: z.int().nonnegative().max(256),
 })
 export type RecordGrid = Readonly<z.infer<typeof recordGrid>>
+const mode = z.enum(['all', 'any'])
+const condition = taking({ field: id, equals: z.union([z.string().max(32767), z.number(), z.boolean(), z.null()]) })
+const group = taking({ mode, clauses: z.array(condition).min(1).max(64).readonly() })
+export const recordFilter = taking({
+  mode,
+  clauses: z
+    .array(z.union([condition, group]))
+    .min(1)
+    .max(64)
+    .readonly(),
+})
+export type RecordFilter = Readonly<z.infer<typeof recordFilter>>
 export const recordReads = Object.freeze({
+  recordFilter: recordFilter
+    .optional()
+    .describe(
+      'Private records object read at the table ID. Match all or any clauses against normalized cell values. Use null for unset, Boolean for flag, number for rating and seconds, string for date, decimal, currency, choice IDs and text.',
+    ),
   recordOrder: recordOrder
     .optional()
     .describe(

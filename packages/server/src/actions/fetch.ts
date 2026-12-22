@@ -168,11 +168,10 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
         : [],
     run: async (work, call, asked: Input) => {
       const input = fromAddress(call.desk.origin, asked)
-      if (
-        (input.recordOrder !== undefined || input.recordGrid !== undefined) &&
-        (input.what !== 'object' || input.place === undefined || !input.id.startsWith('a_'))
-      )
-        return refuse('invalid', 'Read a grid or sort using the table ID as place')
+      const records =
+        input.recordOrder !== undefined || input.recordGrid !== undefined || input.recordFilter !== undefined
+      if (records && (input.what !== 'object' || input.place === undefined || !input.id.startsWith('a_')))
+        return refuse('invalid', 'Read, sort or filter a grid using the table ID as place')
       if (
         input.filterView !== undefined &&
         (input.what !== 'object' ||
@@ -236,8 +235,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
       if (isRefusal(about)) return about
       const { role, row } = about
       if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-      if ((input.recordOrder !== undefined || input.recordGrid !== undefined) && row.type !== 'records')
-        return refuse('invalid', 'Read a grid or sort in a records file')
+      if (records && row.type !== 'records') return refuse('invalid', 'Read, sort or filter a grid in a records file')
       if (
         (input.find !== undefined ||
           input.split !== undefined ||
@@ -269,6 +267,7 @@ export const fetch = (presenting: Presenting, { cursor, continuing } = continuat
           input.filterView,
           input.recordOrder,
           input.recordGrid,
+          input.recordFilter,
         ])
         const after = cursor(input.after, scope)
         if (isRefusal(after)) return after

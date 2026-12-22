@@ -56,7 +56,9 @@ export function publishedAction(
     const input = actions.fetch.input.extend({ id })
     return {
       does: action.does,
-      input: inputOf(installed.has('records') ? input : input.omit({ recordOrder: true, recordGrid: true })),
+      input: inputOf(
+        installed.has('records') ? input : input.omit({ recordOrder: true, recordGrid: true, recordFilter: true }),
+      ),
     }
   }
   return { does: action.does, input: inputOf(action.input) }
