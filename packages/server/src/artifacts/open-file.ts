@@ -80,7 +80,7 @@ export interface OpenFile {
   readonly pages: (place: string | undefined, title: string, slides?: SlideOutput) => Pages | Refusal
   readonly seen: (place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (address: string) => Place | undefined
-  readonly selectionAt: (address: string) => Place | undefined
+  readonly selectionAt: (address: string) => Place | Refusal | undefined
   readonly selectionAddress: (place: string) => string | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
