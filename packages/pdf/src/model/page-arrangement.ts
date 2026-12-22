@@ -65,7 +65,9 @@ export const PagePatch = record({
 })
 export type PagePatch = z.output<typeof PagePatch>
 export type Transition = PageChange | PagePatch
+import type { Running } from './page-furniture.ts'
 export interface PageEntry {
+  readonly running?: Running | undefined
   readonly id: string
   readonly page: number
   readonly media?: readonly number[] | undefined
@@ -103,7 +105,9 @@ export function arrangeTouches(): NonEmpty<Touch> {
 export const arrangementReasons = ['invalid', 'deleted', 'changed_since', 'unsupported'] as const
 export function checkArrangement(state: ArrangementState, step: Transition) {
   if (state.arrangement === undefined) return invalid()
-  const error = state.arrangement.check(step)
+  return pageProblem(state.arrangement.check(step))
+}
+export function pageProblem(error: Refusal | undefined) {
   if (error === undefined) return undefined
   if (error.refused === 'changed_since' || error.refused === 'deleted' || error.refused === 'invalid')
     return refuse(error.refused, error.message)

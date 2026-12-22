@@ -90,6 +90,18 @@ export const pdfReply = giving({
       'Editable Courier story with box and baselines measured in points from the visible top left, and end-exclusive ranges',
     ),
   arrangement: giving({
+    running: giving({
+      header: z.string().max(240),
+      footer: z.string().max(240),
+      template: giving({
+        all: z.boolean(),
+        header: z.string().max(120),
+        footer: z.string().max(120),
+        number: giving({ start: z.int().min(0).max(999990000), padding: z.int().min(1).max(9) }),
+      }),
+    })
+      .optional()
+      .describe('Resolved running text plus the template for all pages or only pages where it appears'),
     angle: z.int().min(0).max(270).multipleOf(90),
     unit: z.number().positive(),
     media: z.array(z.number()).length(4).readonly().optional(),

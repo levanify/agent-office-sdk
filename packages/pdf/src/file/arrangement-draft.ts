@@ -1,5 +1,7 @@
+import { pageFurniture } from '../edits/pages/page-furniture.ts'
+import { PageFurniture, type FurnitureState } from '../model/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
-import type { PageState } from '../model/page-insertion.ts'
+import { InsertPage, type PageState } from '../model/page-insertion.ts'
 import type { RotationState } from '../model/image-turn.ts'
 import type { OutlineState } from '../model/outline.ts'
 import type { LinkState } from '../model/links.ts'
@@ -26,7 +28,7 @@ import { deletePages } from '../edits/pages/delete-pages.ts'
 import type { Edition, PdfDraft } from './pdf-draft.ts'
 import { HistoryStep, type PdfChange } from '../model/history.ts'
 
-type Working = ArrangementState & RotationState & PageState & OutlineState & LinkState
+type Working = FurnitureState & ArrangementState & RotationState & PageState & OutlineState & LinkState
 type Action = z.output<typeof pdfBatch>[number]
 function prepare(
   state: Working,
@@ -49,6 +51,12 @@ function prepare(
       return imageRotation.prepare(
         state,
         { object: command.object, angle: command.angle, origin: command.origin },
+        context,
+      )
+    case 'pageFurniture':
+      return pageFurniture.prepare(
+        state,
+        { pages: command.pages, header: command.header, footer: command.footer, number: command.number },
         context,
       )
     case 'pageBoxes':
@@ -98,10 +106,18 @@ export function arrangementDraft(
     }
     return result
   }
-  function change(op: 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages', request: Arrangement) {
-    const schema = { pageBoxes: PageBoxes, rotatePages: RotatePages, movePages: MovePages, deletePages: DeletePages }[
-      op
-    ]
+  function change(
+    op: 'insertPage' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages',
+    request: Arrangement | PageFurniture | InsertPage,
+  ) {
+    const schema = {
+      insertPage: InsertPage,
+      pageFurniture: PageFurniture,
+      pageBoxes: PageBoxes,
+      rotatePages: RotatePages,
+      movePages: MovePages,
+      deletePages: DeletePages,
+    }[op]
     const input = schema.safeParse(request)
     if (!input.success) return invalid()
     const { revision: base, ...command } = input.data
@@ -163,6 +179,7 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    pageFurniture: (req) => change('pageFurniture', req),
     pageBoxes: (req) => change('pageBoxes', req),
     rotatePages: (req) => change('rotatePages', req),
     movePages: (req) => change('movePages', req),
@@ -184,7 +201,13 @@ export function arrangementDraft(
       const result = pdfBatch.safeParse(edits)
       if (!result.success || !Number.isSafeInteger(base) || base < 0)
         return refuse('invalid', 'Supply one through 1,000 valid PDF edits and a nonnegative revision')
-      if (!result.data.some((item) => 'ids' in item)) return ordinary(() => current.editAt(base, edits))
+      if (
+        !result.data.some(
+          (item) =>
+            'ids' in item || item.edit === 'pageFurniture' || (current.running === true && item.edit === 'insertPage'),
+        )
+      )
+        return ordinary(() => current.editAt(base, edits))
       return stage(base, 'batch', result.data)
     },
     get editableTextLimited() {
@@ -199,7 +222,8 @@ export function arrangementDraft(
     layers: () => current.layers(),
     previewReplace: (req) => current.previewReplace(req),
     setPdfLink: (req) => ordinary(() => current.setPdfLink(req)),
-    insertPage: (req) => ordinary(() => current.insertPage(req)),
+    insertPage: (req) =>
+      current.running === true ? change('insertPage', req) : ordinary(() => current.insertPage(req)),
     imageCrop: (req) => ordinary(() => current.imageCrop(req)),
     imageOrder: (req) => ordinary(() => current.imageOrder(req)),
     imageRotation: (req) => ordinary(() => current.imageRotation(req)),

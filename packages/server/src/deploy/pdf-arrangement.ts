@@ -55,6 +55,8 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
       was.media?.some((v, i) => v !== item.media?.[i])
     )
       changed.push({ place, category: 'pageBoxes', detail: item.id + ' changed media, crop or unit' })
+    if (JSON.stringify(was.running) !== JSON.stringify(item.running))
+      changed.push({ place, category: 'pageFurniture', detail: item.id + ' changed running text' })
     if (was.angle !== item.angle)
       changed.push({ place, category: 'rotatePages', detail: item.id + ' rotated to ' + item.angle + '°' })
   }
@@ -63,17 +65,19 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
 export function arrangementSummary(recorded: Recorded, count: number) {
   return recorded.edits.flatMap(({ edit }) => {
     const verb =
-      edit === 'pageBoxes'
-        ? 'Resized'
-        : edit === 'movePages'
-          ? 'Reordered'
-          : edit === 'rotatePages'
-            ? 'Rotated'
-            : edit === 'deletePages'
-              ? 'Removed'
-              : edit === 'restorePages'
-                ? 'Restored'
-                : undefined
+      edit === 'pageFurniture'
+        ? 'Updated running text on'
+        : edit === 'pageBoxes'
+          ? 'Resized'
+          : edit === 'movePages'
+            ? 'Reordered'
+            : edit === 'rotatePages'
+              ? 'Rotated'
+              : edit === 'deletePages'
+                ? 'Removed'
+                : edit === 'restorePages'
+                  ? 'Restored'
+                  : undefined
     return verb === undefined
       ? []
       : [

@@ -1,3 +1,4 @@
+import { pageFurniture } from '../edits/pages/page-furniture.ts'
 import { pageBoxes } from '../edits/pages/page-boxes.ts'
 import { editText } from '../edits/text/edit-text.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
@@ -32,6 +33,7 @@ export {
   editText,
   replaceText,
   pageBoxes,
+  pageFurniture,
   rotatePages,
   deletePages,
   movePages,
@@ -61,6 +63,7 @@ export const pdfCommands = Object.freeze([
   editText,
   replaceText,
   pageBoxes,
+  pageFurniture,
   rotatePages,
   movePages,
   deletePages,
@@ -95,6 +98,7 @@ export const pdfOperations = Object.freeze({
     editText,
     replaceText,
     pageBoxes,
+    pageFurniture,
     rotatePages,
     movePages,
     deletePages,

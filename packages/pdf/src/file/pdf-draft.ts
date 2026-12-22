@@ -12,8 +12,10 @@ import type { SetTextStyle } from '../model/text-style.ts'
 import type { Layer, SetLayer } from '../model/layers.ts'
 import type { PageLink, SetLinkTarget } from '../model/links.ts'
 import type { Bookmark, SetBookmarks } from '../model/outline.ts'
+import type { PageFurniture } from '../model/page-furniture.ts'
 import type { PageBoxes, RotatePages, MovePages, DeletePages } from '../model/page-arrangement.ts'
 export interface PdfDraft {
+  readonly pageFurniture: (input: PageFurniture) => number | Refusal
   readonly pageBoxes: (input: PageBoxes) => number | Refusal
   readonly rotatePages: (input: RotatePages) => number | Refusal
   readonly movePages: (input: MovePages) => number | Refusal
@@ -51,7 +53,8 @@ export interface PdfDraft {
 }
 export interface Edition extends Omit<
   PdfDraft,
-  'historyStep' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
+  'historyStep' | 'pageFurniture' | 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages'
 > {
+  readonly running?: boolean
   readonly advance: (value: number) => void
 }
