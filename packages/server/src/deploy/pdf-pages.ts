@@ -211,13 +211,13 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
       notes: [
         'Find selectable text using pdf.search with query and optional pageRange and options. Read the match text and glyph quadrilaterals in displayed points, following next for more results. Add the file ID to ' +
           JSON.stringify(search),
-        'Use object with place pdf.layers for ordered layer IDs and names, independent view and print choices and lock status. Follow next. Editors can use setLayer with id, revision and view, print or order. For print preview use pdf.render with intent print.',
+        'Use object with place pdf.layers for ordered layer IDs and names, independent view and print choices and lock status. Follow next. Editors can use setLayer with id, revision and view, print or order.',
         'Use object with place pdf.destinations for named PDF pages. Editors can setPdfLink with revision, page, region in PDF coordinates, optional existing id, and destination of kind page, named or web. For named links provide a name and optionally the page to define. A web address is only text.',
         'Use object with place pdf.links 1 for visible links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
         'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         'Fetch a page object for managed image IDs and geometry. Editors can use imageRotation with object, absolute clockwise angle from -360 to 360 and origin center. Download the current PDF without a place to keep editable placements.',
-        'Viewers can fetch pdf.render. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
+        'Viewers can fetch pdf.render. For print preview set intent to print. Use a page number, optional scale (up to 16) and region (x, y, width, height in displayed points). Use object with the same place for dimensions, matrix and warnings. Add the file ID to ' +
           JSON.stringify(example),
         'Viewers can fetch pdf.thumbnails. Choose the page and the maximum long edge in pixels from 1 through 512. Use places for several selections. Add the file ID to ' +
           JSON.stringify(preview),
