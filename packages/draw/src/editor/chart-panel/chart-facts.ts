@@ -1,5 +1,5 @@
 import { bubbleSizing, type BubbleSizing } from '../../charts/bubble-size.ts'
-import { analysisOf, type Analysis } from '../../charts/series-analysis.ts'
+import { analysisOf, errorRanges, type ErrorRanges, type Analysis } from '../../charts/series-analysis.ts'
 import { areaBlanks, type AreaBlanks } from '../../charts/area-blanks.ts'
 import { attribute, child, type Element } from '@office/ooxml'
 import { canSwitchPoints, plainChartKinds } from '../../charts/kind-options.ts'
@@ -30,7 +30,8 @@ export interface SeriesFacts {
   readonly steps: SeriesSteps | undefined
   readonly lineBlanks?: LineBlanks | 'chart'
   readonly dots?: readonly string[]
-  readonly analysis: Analysis
+  readonly canBindErrors: boolean
+  readonly analysis: Analysis & { readonly ranges?: ErrorRanges | undefined }
   readonly count: number
   readonly canFit: boolean
   readonly name: string
@@ -222,7 +223,12 @@ function kindOf({ plot }: Chart['spec']): string {
   return plot.groups.length > 1 ? 'mixed' : (plainChartKinds.find((k) => k === name) ?? 'mixed')
 }
 const asStored: SaysCells = (from) => from
-export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = asStored): ChartFacts | undefined {
+export function chartFacts(
+  file: HasCharts,
+  at: string,
+  cellsSaid: SaysCells = asStored,
+  fixedAddress: SaysCells = cellsSaid,
+): ChartFacts | undefined {
   const files = file.charts.files(at),
     opened = files === undefined ? undefined : openChart(files)
   if (opened === undefined) return undefined
@@ -299,7 +305,11 @@ export function chartFacts(file: HasCharts, at: string, cellsSaid: SaysCells = a
         steps: steps.get(s.number),
         ...dots,
         ...policy,
-        analysis: analysisOf(s.kept, count),
+        analysis: {
+          ...analysisOf(s.kept, count),
+          ranges: file.kind === 'sheet' ? errorRanges(s.kept, fixedAddress) : undefined,
+        },
+        canBindErrors: file.kind === 'sheet',
         canFit,
         count,
         name: nameOf(s, i),

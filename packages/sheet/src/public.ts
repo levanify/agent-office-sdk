@@ -23,6 +23,7 @@ import {
   settleWorkbook,
   startFrom,
 } from './calculator/settle.ts'
+import { setSeries } from './edits/chart/set-series.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
 import { confirmResults } from './edits/calculation/confirm-results.ts'
 import { goalSeek } from './edits/calculation/goal-seek.ts'
@@ -155,7 +156,7 @@ const registered = () => [
   removeLink,
   citeSource,
   removeSource,
-  ...chartEdits(),
+  ...chartEdits(setSeries),
   deleteShapes,
   placeOnSheet,
   addPicture,
