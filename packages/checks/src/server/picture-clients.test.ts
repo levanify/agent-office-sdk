@@ -116,7 +116,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const person = await agentOf(await joins(files.office, files.acme, 'reader', 'viewer'))
     const viewer = connect(person, origin)
     const basis = await read(picture, viewer)
-    record('viewer geometry', square, await observe(viewer))
+    record('viewer geometry', [3, true, 90, 60, 45, 0, 'square', 'Sales mark'], await observe(viewer))
     await reject(
       'deny viewer write',
       'not_allowed',
