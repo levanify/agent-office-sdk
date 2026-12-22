@@ -32,7 +32,7 @@ function imported() {
       },
       { edit: 'setTable', name: 'Deals', range: 'Sheet1!A1:C4' },
       { edit: 'setName', sheet: 'Sheet1', name: 'SalesFigures', means: 'Sheet1!C2:C4' },
-      { edit: 'setCells', at: 'Sheet1!D1', values: [['=SUM(SalesFigures)']] },
+      { edit: 'setCells', at: 'Sheet1!E1', values: [['=SUM(SalesFigures)']] },
     ]),
   )
   return accepted(workbooks.importOffice(accepted(source.exportOffice()).bytes, 'Sales.xlsx', host))
@@ -62,7 +62,7 @@ it('S09 copies a local report, filter link and chart without retaining control o
   const total = (at: string) => accepted(accepted(book.range(at)).read()).cells[0]?.[0]?.value
   accepted(book.edit([{ edit: 'setCells', at: 'Plan!C2', values: [[30]] }]))
   accepted(book.edit([{ edit: 'setPivot', at: 'Plan!F1' }]))
-  expect(['Sheet1!D1', 'Sheet1!I5', 'Plan!D1', 'Plan!I5'].map(total)).toEqual([41, 41, 61, 61])
+  expect(['Sheet1!E1', 'Sheet1!I5', 'Plan!E1', 'Plan!I5'].map(total)).toEqual([41, 41, 61, 61])
   accepted(book.edit([{ edit: 'setPivot', at: 'Plan!F1', filter: { field: 'Region', members: ['East'] } }]))
   expect(title('Sheet1!Trend')).toContain('West')
   expect(title('Plan!Trend')).not.toContain('West')
