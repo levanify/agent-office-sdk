@@ -102,16 +102,22 @@ export function watermarkRun(making: Making, mark: NonNullable<Mark>, shape: Pag
   })
   return element('w:r', {}, [placed])
 }
-export function managedMark(run: Element): boolean {
-  const frame = child(child(run, 'w:drawing'), 'wp:anchor')
-  return (
-    run.name === 'w:r' &&
-    elementsOf(run).every((e) => e.name === 'w:rPr' || e.name === 'w:drawing') &&
-    child(frame, 'wp:docPr')?.attributes['name'] === name
-  )
+export function markKind(run: Element): 'mixed' | 'watermark' | undefined {
+  if (run.name !== 'w:r') return undefined
+  const content = elementsOf(run).filter((e) => e.name !== 'w:rPr')
+  for (const drawing of content) {
+    if (drawing.name !== 'w:drawing') continue
+    const frames = elementsOf(drawing)
+    for (const frame of frames) {
+      if (frame.name !== 'wp:anchor' || !['1', 'true'].includes(frame.attributes['behindDoc'] ?? '')) continue
+      if (child(frame, 'wp:docPr')?.attributes['name'] === name)
+        return content.length === 1 && frames.length === 1 ? 'watermark' : 'mixed'
+    }
+  }
+  return undefined
 }
 export function watermarkLabel(run: Element): string | undefined {
-  if (!managedMark(run)) return undefined
+  if (markKind(run) !== 'watermark') return undefined
   const words = firstElement(run, 'w:t')?.children[0]
   const description = firstElement(run, 'wp:docPr')?.attributes['descr']
   const percent =
