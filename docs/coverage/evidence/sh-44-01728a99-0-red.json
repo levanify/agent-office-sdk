@@ -1,0 +1,11 @@
+{
+  "id": "SH-44",
+  "kind": "red",
+  "build": "01728a998ab7ae098fbfd1df00f770cf3f06299b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/transfer-red.xml ./packages/sheet/src/read/function-transfer.test.ts ./packages/core/src/define/named-function.test.ts ./packages/checks/src/engines/function-transfer.test.ts",
+  "fixture": "packages/sheet/src/read/function-transfer.test.ts",
+  "expected": "Expected path: \"namedFunction\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"namedFunction\"\n\nExpected value: {\n  name: \"Allowance\",\n  parameters: [ \"x\" ],\n  parts: [ \"LAMBDA(x,x+\", {\n      sheet: \"Rates\",\n      address: \"$B$2\",\n    }, \"+LEN(\\\"Rates!$B$2\\\"))\" ],\n}\n\nUnable to find property\n\n      at packages/sheet/src/read/function-transfer.test.ts:32:55",
+  "file": "packages/sheet/src/read/function-transfer.test.ts",
+  "title": "N05 S10 separates direct sheet references from identical words inside a portable function [cap:SH-44]"
+}

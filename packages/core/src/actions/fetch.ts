@@ -1,5 +1,6 @@
 import { traceSources } from '../define/trace-sources.ts'
 import { cellFind, filterView, duplicateKeys, splitFields } from '../define/sheet-requests.ts'
+import { namedFunction } from '../define/named-function.ts'
 import { z } from 'zod'
 import { recordObjectFields, recordProjections } from '../define/record-projections.ts'
 import { recordReads } from '../define/record-grid.ts'
@@ -136,6 +137,7 @@ export const fetch = reads({
           title: z.string(),
           id: z.string().optional(),
           depth: z.int().min(1).max(9).optional(),
+          namedFunction,
           parent: id.optional(),
         }),
       )

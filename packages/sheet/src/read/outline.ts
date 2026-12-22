@@ -1,3 +1,4 @@
+import { portableFunction, type PortableFunction } from './named-functions.ts'
 import type { Refusal } from '@office/core'
 import { textInShape } from '../model/shape-text.ts'
 import { quotedSheet } from '../model/address.ts'
@@ -18,6 +19,7 @@ export interface OutlineEntry {
   readonly place: string
   readonly title: string
   readonly id?: string
+  readonly namedFunction?: PortableFunction
 }
 export interface OutlineAsk {
   readonly place: string | undefined
@@ -164,15 +166,14 @@ function namesOf(book: WorkbookReader): readonly OutlineEntry[] {
     .filter((n) => !n.hidden)
     .flatMap((n) => {
       const sheet = n.sheet === undefined ? book.sheets[0] : book.sheet(n.sheet)
-      return sheet === undefined
-        ? []
-        : [
-            {
-              place: n.name,
-              title: shorter(
-                `Name${n.sheet === undefined ? '' : ` in ${sheet.name}`}: ${writeFormula(loadFormula(n.means), { book, sheet })}`,
-              ),
-            },
-          ]
+      if (sheet === undefined) return []
+      const namedFunction = portableFunction(book, n)
+      const title =
+        namedFunction === null
+          ? 'Workbook-specific function'
+          : shorter(
+              `Name${n.sheet === undefined ? '' : ' in ' + sheet.name}: ${writeFormula(loadFormula(n.means), { book, sheet })}`,
+            )
+      return [{ place: n.name, title, ...(namedFunction ? { namedFunction } : {}) }]
     })
 }
