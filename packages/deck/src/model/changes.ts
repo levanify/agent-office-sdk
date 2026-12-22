@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Amount, ArtifactId, KeptXml, UserText, listOf, record, refuse, type Refusal } from '@office/core'
-import { child, elementsOf, withChild, without, type Element } from '@office/ooxml'
+import { withAttributes, child, elementsOf, withChild, without, type Element } from '@office/ooxml'
 import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, whyNotChartStep } from '@office/draw'
 import { order } from './order.data.ts'
 import { cellPlace } from './cells.ts'
@@ -31,6 +31,7 @@ const seat = {
   before: z.union([ShapeId, z.literal('end')]).optional(),
 } as const
 export const DeckChange = z.discriminatedUnion('kind', [
+  record({ kind: z.literal('firstSlideNumber'), value: UserText.optional() }),
   record({ kind: z.literal('title'), title: UserText }),
   record({
     kind: z.literal('shapePiece'),
@@ -211,6 +212,13 @@ function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
       if (done === undefined) return []
       deck.putTree(change.path, done.tree)
       return [done.back]
+    }
+    case 'firstSlideNumber': {
+      const tree = deck.tree(deck.main)
+      if (!tree) throw Error('This deck has no presentation')
+      const previous = tree.attributes['firstSlideNum']
+      deck.putTree(deck.main, withAttributes(tree, { firstSlideNum: change.value }))
+      return [{ kind: 'firstSlideNumber', ...(previous === undefined ? {} : { value: UserText.parse(previous) }) }]
     }
     case 'presentationPiece': {
       const tree = deck.tree(deck.main)

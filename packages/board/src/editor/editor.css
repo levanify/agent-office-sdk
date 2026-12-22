@@ -53,3 +53,6 @@
 }
 .ao-board-empty { color: var(--ink-2); text-align: center; margin: 15% auto; }
 .ao-board > .ao-wrong { padding: 6px 12px; background: var(--bad-soft); }
+.ao-board-frame[data-art] { border-radius: 0; background: transparent; }
+.ao-board-frame[data-art][aria-pressed="false"] { box-shadow: none; }
+.ao-board-frame[data-art][aria-pressed="true"] { outline: 2px solid var(--accent); }

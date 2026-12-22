@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-ADD-CHART",
+  "kind": "red",
+  "build": "3615a7be21ef6a1593eb3b93b86c0fb00dc0b698",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh58-red.xml ./packages/checks/src/engines/box-snapshot.test.ts ./packages/checks/src/beside-chat/box-snapshot.test.ts",
+  "fixture": "H14 offers a box snapshot in the grid and keeps its quartiles after an agent edit to the sample [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]",
+  "expected": "expect(received).toContain(expected)\n\nExpected to contain: \"Box and whisker\"\nReceived: [\n  \"Columns\", \"Stacked columns\", \"Columns, each 100%\", \"Bars\", \"Stacked bars\", \"Bars, each 100%\",\n  \"Lines\", \"Area\", \"Stacked area\", \"Area, each 100%\", \"Pie\", \"Ring\", \"Points\", \"Bubbles\", \"Columns with a line\",\n  \"Bridge\", \"Football field\", \"Stacked columns with totals\", \"Line with growth\", \"Histogram\",\n  \"Pareto\"\n]",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"Box and whisker\"\nReceived: [\n  \"Columns\", \"Stacked columns\", \"Columns, each 100%\", \"Bars\", \"Stacked bars\", \"Bars, each 100%\",\n  \"Lines\", \"Area\", \"Stacked area\", \"Area, each 100%\", \"Pie\", \"Ring\", \"Points\", \"Bubbles\", \"Columns with a line\",\n  \"Bridge\", \"Football field\", \"Stacked columns with totals\", \"Line with growth\", \"Histogram\",\n  \"Pareto\"\n]",
+  "file": "packages/checks/src/beside-chat/box-snapshot.test.ts",
+  "title": "H14 offers a box snapshot in the grid and keeps its quartiles after an agent edit to the sample [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]"
+}

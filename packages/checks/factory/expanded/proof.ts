@@ -149,7 +149,8 @@ function originalModule(claim: Claim, file: string, build: string, report: strin
               test.fixtures?.some(
                 (link) =>
                   link.path === 'packages/pdf/src/file/registered-commands.cases.ts' &&
-                  link.digest === '1a29104086b496560a395a21343b52ffa7f6f4565d7336d4ff8ba47f39843b04',
+                  (link.digest === '1a29104086b496560a395a21343b52ffa7f6f4565d7336d4ff8ba47f39843b04' ||
+                    link.digest === 'a0770fda4006d5e00240a71e7b0ea726d8c8a7ceee23cb62c7f86b9e2c3b1be0'),
               ) === true,
           ))) &&
     ((claim.id === 'CMD-PDF-SET-BOOKMARKS' &&

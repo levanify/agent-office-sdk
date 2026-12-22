@@ -155,11 +155,13 @@ export { plain as plainFrame } from './layout/pages.ts'
 export { interact } from './layout/interaction.ts'
 export { routes } from './layout/routes.ts'
 
-function openFrames(bytes: Uint8Array, styled: boolean, visibility: boolean) {
+function openFrames(bytes: Uint8Array, styled: boolean, visibility: boolean, pictures = false, ink = false) {
   const state = board.open(bytes)
   if (state.edges.size > 0 || state.margin.comments.length > 0)
     throw new Error('A frame-only board cannot contain connectors or discussions')
-  for (const { style, hidden, ...item } of state.frames.values()) {
+  for (const { style, hidden, artwork, ...item } of state.frames.values()) {
+    if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
+      throw Error('Choose a Board engine that accepts this media')
     if ((!styled && style !== undefined) || (!visibility && hidden !== undefined) || !ordinaryFrame(item))
       throw new Error('A frame-only board cannot contain extended objects')
   }
@@ -184,10 +186,19 @@ export const presentationFrameEngine = defineType<BoardReader, Board>()({
   open: (bytes) => openFrames(bytes, true, true),
 })
 export function frameEngineFor(allow: (name: string) => boolean) {
-  const layout = presentationEdits.filter((edit) => allow(edit.name))
+  const layout = [...presentationEdits, insertPicture, resizePicture, drawStroke, setInkPoint].filter((edit) =>
+    allow(edit.name),
+  )
   return defineType<BoardReader, Board>()({
     ...basicFrameEngine,
     edits: [...basicFrameEngine.edits, ...layout],
-    open: (bytes) => openFrames(bytes, layout.includes(styleFrame), layout.includes(hideFrame)),
+    open: (bytes) =>
+      openFrames(
+        bytes,
+        layout.includes(styleFrame),
+        layout.includes(hideFrame),
+        layout.includes(insertPicture) || layout.includes(resizePicture),
+        layout.includes(drawStroke) || layout.includes(setInkPoint),
+      ),
   })
 }

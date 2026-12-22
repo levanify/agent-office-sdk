@@ -123,6 +123,28 @@ export async function layoutHost(
       attempt: async (first: Edit, ...rest: readonly Edit[]) =>
         client(editor).act('edit', { ...(await proposal(editor, first)), edits: [first, ...rest] }),
       inspect,
+      outsideRead: async (place: string) =>
+        rejected.parse(await client(outsider).act('fetch', { id, what: 'object', place })).refused,
+      mediaAt: async (place: string) => good(await client(viewer).act('fetch', { id, what: 'object', place })),
+      uploadImage: async (data: Uint8Array, foreign: boolean) => {
+        const sender = foreign ? outsider : editor
+        const result = good(
+          await client(sender).act('upload', { name: 'Badge.bmp', size: data.length, changeId: sender.changeId() }),
+        )
+        const response = await fetch(idIn(result, 'url'), {
+          method: 'PUT',
+          body: new Uint8Array(data),
+          headers: { 'content-type': 'application/octet-stream' },
+        })
+        expect(response.status).toBe(200)
+        return result.uploadId
+      },
+      exportMedia: async (place: string) => {
+        const result = good(await client(viewer).act('download', { id, format: 'office', place }))
+        const response = await fetch(idIn(result, 'url'))
+        expect(response.status).toBe(200)
+        return { bytes: new Uint8Array(await response.arrayBuffer()), warnings: result.notExact ?? [] }
+      },
       close,
       seed: (edits: readonly Edit[]) => team.boss.edit(id, edits),
       restart: async () => {

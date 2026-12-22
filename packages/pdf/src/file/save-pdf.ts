@@ -1,3 +1,4 @@
+import { literal } from './inserted-pages.ts'
 import { isRefusal, type Refusal } from '@office/core'
 import { importedRuns } from './imported-runs.ts'
 import { textObjects, type TextPages } from './text-boxes.ts'
@@ -46,7 +47,7 @@ export function baseObjects(file: ObjectFile, removed: ReadonlySet<string>, page
     file.trailer.size !== 2 ||
     file.trailer.get('/Size') !== file.count + 1 ||
     catalog.stream !== undefined ||
-    [...catalog.fields.keys()].some((key) => !['/Type', '/Pages', '/Outlines', '/OCProperties'].includes(key))
+    [...catalog.fields.keys()].some((key) => !['/Type', '/Pages', '/Outlines', '/OCProperties', '/Dests'].includes(key))
   )
     return unsupported()
   const owners = new Map<string, string>()
@@ -110,6 +111,10 @@ export function savePdf(
     outlines = outlineObjects(entries, ordered, root)
   const output = [...bodies]
   const link = entries.length === 0 ? '' : ` /Outlines ${root} 0 R`
+  const dests = catalog.fields.get('/Dests')
+  const named = dests === undefined ? '' : literal(dests)
+  if (named === undefined) return unsupported()
+  const names = named === '' ? '' : ' /Dests ' + named
   const optional = layerObjects(groups, layers)
   const replacements = new Map(changed.map((item) => [item.ref, item]))
   for (const [i, body] of bodies.entries()) {
@@ -127,7 +132,9 @@ export function savePdf(
         `${i + 1} 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${item.rect.join(' ')}] /Border [0 0 0] /Dest [${dest.id} /Fit] >>\nendobj`,
       )
     } else if (ref === file.root)
-      output[i] = ascii(`${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog} >>\nendobj`)
+      output[i] = ascii(
+        `${i + 1} 0 obj\n<< /Type /Catalog /Pages ${pageTree}${link}${optional.catalog}${names} >>\nendobj`,
+      )
   }
   for (const [i, body] of added.entries()) output.push(ascii(`${bodies.length + i + 1} 0 obj\n${body}\nendobj`))
   for (const [i, body] of outlines.entries()) output.push(ascii(`${root + i} 0 obj\n${body}\nendobj`))

@@ -76,7 +76,7 @@ export async function powerPoint(
       names.set(item.id, name)
       const style = item.style ?? plainFrame
       const size = style.size * scale
-      if (area.clipped || size < 1 || size > 4000 || scale > 1584) {
+      if (item.artwork !== undefined || area.clipped || size < 1 || size > 4000 || scale > 1584) {
         const width = area.width * scale,
           height = area.height * scale
         if (width < 0.1 || height < 0.1) return invalid()
@@ -88,7 +88,7 @@ export async function powerPoint(
         if (isRefusal(drawing)) return drawing
         const image = await renderer.picture(drawing, 0)
         if (isRefusal(image)) return image
-        const reason = area.clipped ? 'clipping' : 'text or line size'
+        const reason = item.artwork !== undefined ? 'Board artwork' : area.clipped ? 'clipping' : 'text or line size'
         notExact.push(slide + ' · ' + name + ' is a picture to preserve ' + reason + '.')
         images.set(name, image.bytes)
         edits.push({

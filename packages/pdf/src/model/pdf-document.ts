@@ -1,3 +1,4 @@
+import type { RegionState } from './link-regions.ts'
 import type { LinkState } from './links.ts'
 import { isRefusal, UserText } from '@office/core'
 import { Margin, type HasMargin } from '@office/draw'
@@ -14,7 +15,7 @@ export function pageManifest(pages: number) {
   return Uint8Array.from(snapshotText(pages), (letter) => letter.charCodeAt(0))
 }
 
-export interface PdfDocument extends HasMargin, RotationState, PageState, OutlineState, LinkState {
+export interface PdfDocument extends HasMargin, RotationState, PageState, OutlineState, LinkState, RegionState {
   readonly count: number
 }
 

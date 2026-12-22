@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
 import { documentCell } from './document-cell.ts'
+import { picture, ink } from './board-media.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -209,6 +210,8 @@ const frameReply = giving({
   height: z.number().positive(),
   clip: z.boolean(),
   locked: z.boolean(),
+  picture,
+  ink,
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
 const tableField = tableFieldOf(id)

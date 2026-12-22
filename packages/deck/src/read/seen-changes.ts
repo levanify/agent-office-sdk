@@ -48,6 +48,7 @@ function slidesNamed(
     hidden = (path: string): boolean => ofNotes(before, path) || ofNotes(after, path)
   for (const c of changes) {
     if (
+      c.kind === 'firstSlideNumber' ||
       c.kind === 'presentationPiece' ||
       c.kind === 'chart' ||
       (c.kind === 'partXml' && !hidden(c.path)) ||

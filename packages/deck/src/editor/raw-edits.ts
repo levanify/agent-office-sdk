@@ -142,6 +142,11 @@ export const setBackground = (slides: readonly string[], background: unknown): R
   slides,
   background,
 })
+export const setSlideNumbers = (to: {
+  readonly start?: number
+  readonly slides?: readonly string[]
+  readonly format?: string | null
+}): RawEdit => ({ edit: 'setSlideNumbers', ...to })
 export const setFooter = (to: {
   readonly slides?: readonly string[]
   readonly number?: boolean

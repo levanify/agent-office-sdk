@@ -69,6 +69,7 @@ export class FileConnection<
   #whenFinished: readonly ((end: Finished) => void)[] = []
   #view: WorkView<Reader, K>
 
+  #greeted = false
   readonly #session: FileSession<Reader, Writer>
   constructor(parts: FileParts<Reader, Writer, K>) {
     this.#parts = parts
@@ -83,6 +84,7 @@ export class FileConnection<
         this.#tell(message)
       },
       greeted: () => {
+        this.#greeted = true
         this.#placeSent = undefined
         this.#sayPlace()
       },
@@ -257,6 +259,8 @@ export class FileConnection<
     otherwise?: (changeId: string) => void,
     scope?: string,
   ): string | Attempt {
+    if (this.#session.journal?.pending === true)
+      return { index: 0, refusal: refuse('changed_since', 'Wait for the pending changes to finish before editing') }
     if (!this.#session.isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#session.isSigned)
       return {
@@ -292,6 +296,12 @@ export class FileConnection<
     this.#changed()
   }
   #changed(): void {
+    const session = this.#session
+    if (session.isOpen) {
+      const warning = session.journal?.update(session, this.#greeted, this.#wire.calls.generation)
+      if (warning !== undefined)
+        this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
+    }
     this.#view = this.#look()
     this.#sayAddress()
     for (const listener of this.#listeners) listener()
@@ -318,7 +328,8 @@ export class FileConnection<
       people: isOpen ? this.#session.people.filter((p) => p.connection !== this.#session.connection) : [],
       held: this.#session.holds.others,
       waiting: isLive
-        ? this.#session.copy.waiting.length +
+        ? (this.#session.journal?.count ?? 0) +
+          this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
           this.#session.steps.running +
           this.#sending

@@ -1,3 +1,4 @@
+import { numberDetails } from '../model/slide-numbers.ts'
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { designLayouts, designInfo } from '../model/design-layouts.ts'
 import { designFor } from '../model/theme-tokens.ts'
@@ -61,6 +62,22 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place === 'Slide numbers') {
+    const { items, next } = cut(deck.slides, ask)
+    return {
+      objects: items.map((slide) => ({
+        id: slide.id,
+        kind: 'slideNumber',
+        place: slideAddress(deck, slide),
+        text: JSON.stringify(numberDetails(deck, slide)),
+      })),
+      marks: marksOf(
+        deck,
+        items.map((s) => s.id),
+      ),
+      ...next,
+    }
+  }
   if (ask.what === 'object' && ask.place === 'Slide sections') {
     const { items, next } = cut(deck.sections, ask)
     const members = Map.groupBy(deck.slides, (s) => s.section)

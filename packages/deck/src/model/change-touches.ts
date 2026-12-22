@@ -132,6 +132,8 @@ function touchesOfOne(deck: DeckReader, change: DeckChange): readonly Touch[] {
       return deck.slides
         .filter((s) => deck.related(s.path, 'notesSlide') === change.path)
         .flatMap((s) => paragraphTouches(s.id, deck.tree(change.path), change))
+    case 'firstSlideNumber':
+      return [{ writes: join('part', deck.main, 'firstSlideNum'), what: 'content' }]
     case 'presentationPiece':
       return [{ writes: join('part', deck.main, change.piece), what: 'content' }]
     case 'partXml':

@@ -1,0 +1,11 @@
+{
+  "id": "SH-67",
+  "kind": "red",
+  "build": "ea37ff568dcbb7876c146d583994b824d08ec007",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Restore a private journal after its append was committed and its acknowledgement lost",
+  "expected": "- []",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- []\n+ [\n+   {\n+     \"changeId\": \"g1-m51oMFSHHK7iQRvNf7Ar\",\n+     \"edits\": [\n+       {\n+         \"edit\": \"append\",\n+         \"recorded\": {\n+           \"key\": \"kFCOcwnZgglhQuNj\",\n+           \"value\": 51,\n+         },\n+         \"version\": 1,\n+       },\n+     ],\n+     \"message\": \"This line is there already\",\n+     \"reason\": \"taken\",\n+     \"says\": \"Added 51\",\n+     \"turn\": -1,\n+   },\n+ ]\n\n- Expected  - 1\n+ Received  + 19\n",
+  "file": "packages/react/src/connection/recovery-boundaries.test.ts",
+  "title": "E05 retrieves a committed insertion by its original ID after losing the acknowledgement [cap:SH-67] [cap:DO-63]"
+}

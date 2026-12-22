@@ -1,0 +1,11 @@
+{
+  "id": "CMD-SPREADSHEET-ADD-CHART",
+  "kind": "red",
+  "build": "3615a7be21ef6a1593eb3b93b86c0fb00dc0b698",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh58-red.xml ./packages/checks/src/engines/box-snapshot.test.ts ./packages/checks/src/beside-chat/box-snapshot.test.ts",
+  "fixture": "H14 offers a static box sample only on the spreadsheet addChart command [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]",
+  "expected": "expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: true\nReceived: false",
+  "file": "packages/checks/src/engines/box-snapshot.test.ts",
+  "title": "H14 offers a static box sample only on the spreadsheet addChart command [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]"
+}

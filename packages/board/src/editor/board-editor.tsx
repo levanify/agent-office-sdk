@@ -1,5 +1,7 @@
 import type { FontBook } from '@office/draw'
-import { FrameLabel } from './frame-label.tsx'
+import { FrameFace } from './frame-face.tsx'
+import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
+import { InkPad } from './ink-pad.tsx'
 import { useState, type ReactNode, type PointerEvent } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView, type Refusal } from '@office/core'
 import { IconPress, Press, pointIn, scrolledTo, useRead, usePart, watchSize } from '@office/draw/editor'
@@ -87,6 +89,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
   const faces = usePart({ follow: (_part, notify) => fonts.whenLate(notify) }, 'fonts', () => fonts.arrived)
   const [selected, setSelected] = useState(() => initial?.id),
     [position, setPosition] = useState(() => ({ center: middle(initial), zoom: 1 }))
+  const [brush, ink] = useState<Brush>()
   const [presenting, setPresenting] = useState(false)
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [issue, setIssue] = useState<string>(),
@@ -230,6 +233,16 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
               view.revision,
             )}
         {presenting ? null : template?.(tags)}
+        <AddMedia
+          host={host}
+          revision={view.revision}
+          center={center}
+          issue={setIssue}
+          brush={brush}
+          ink={ink}
+          can={can}
+          send={send}
+        />
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
         {presenting || frames.some((frame) => frame.hidden) ? (
           <Press
@@ -318,54 +331,47 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
           const item = displayed.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
-          const style = item.style
-          const box = { left: at.x, top: at.y, width: width * zoom, height: height * zoom }
-          const button = (
-            <button
+          return (
+            <FrameFace
               key={id}
-              type="button"
-              aria-label={item.label === '' ? id : item.label}
-              aria-pressed={id === active?.id}
-              className="ao-board-frame"
-              style={
-                style === undefined
-                  ? box
-                  : {
-                      left: (item.x - x) * zoom,
-                      top: (item.y - y) * zoom,
-                      width: item.width * zoom,
-                      height: item.height * zoom,
-                      backgroundColor: style.fill,
-                      color: style.colour,
-                      transform: 'rotate(' + String(style.degrees ?? 0) + 'deg)',
-                      pointerEvents: 'auto',
-                      clipPath: style.preset === 'diamond' ? 'polygon(50% 0,100% 50%,50% 100%,0 50%)' : undefined,
-                    }
-              }
-              onPointerDown={(event) => begin(event, item)}
-              onClick={(event) => {
-                if (event.detail === 0) select(item, false)
-              }}
-            >
-              <FrameLabel
-                key={faces}
-                item={item}
-                fonts={fonts}
-                left={style === undefined ? (item.x - x) * zoom : 0}
-                top={style === undefined ? (item.y - y) * zoom : 0}
-                zoom={zoom}
-              />
-            </button>
-          )
-          return style === undefined ? (
-            button
-          ) : (
-            <div key={id} style={{ ...box, position: 'absolute', overflow: 'hidden', pointerEvents: 'none' }}>
-              {button}
-            </div>
+              item={item}
+              x={x}
+              y={y}
+              left={at.x}
+              top={at.y}
+              width={width}
+              height={height}
+              zoom={zoom}
+              selected={id === active?.id}
+              fonts={fonts}
+              faces={faces}
+              begin={begin}
+              select={select}
+            />
           )
         })}
+        {brush !== undefined && can('drawStroke') ? (
+          <InkPad
+            brush={brush}
+            revision={view.revision}
+            viewport={current}
+            send={send}
+            finish={(message) => {
+              ink(undefined)
+              if (message !== undefined) setIssue(message)
+            }}
+          />
+        ) : null}
       </div>
+      {active !== undefined && !active.locked && !blocked.has(active.id) && active.artwork !== undefined ? (
+        <SelectedMedia
+          key={active.id + '/' + view.revision}
+          item={active}
+          revision={view.revision}
+          send={send}
+          can={can}
+        />
+      ) : null}
       {active !== undefined && !active.locked && !blocked.has(active.id) && can('resizeLane') ? (
         <LaneControls key={active.id} frame={active} frames={frames} revision={view.revision} send={send} />
       ) : null}

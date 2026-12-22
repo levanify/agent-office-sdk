@@ -54,6 +54,7 @@ import { setFooter } from './edits/slides/set-footer.ts'
 import { setPrintMaster } from './edits/slides/set-print-master.ts'
 import { setNotes } from './edits/slides/set-notes.ts'
 import { setSlide } from './edits/slides/set-slide.ts'
+import { setSlideNumbers } from './edits/slides/set-slide-numbers.ts'
 import { setSection } from './edits/slides/set-section.ts'
 import { setDesignLayout } from './edits/slides/set-design-layout.ts'
 import { setTheme } from './edits/slides/set-theme.ts'
@@ -104,6 +105,7 @@ const registered = [
   setSlide,
   setSlideSize,
   setTheme,
+  setSlideNumbers,
   setSection,
   setDesignLayout,
   addTable,
