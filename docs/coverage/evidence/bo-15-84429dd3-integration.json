@@ -1,0 +1,14 @@
+{
+  "id": "BO-15",
+  "kind": "integration",
+  "build": "84429dd34b67e187d628e262fb6d3603726d4064",
+  "run": "Bun 1.5.0 focused tests 19dbdadd9d3ed72b",
+  "fixture": "A decision flow followed by related ER and UML imports and ordered two-way messages in a sequence diagram",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/bo-15-84429dd3-observations.json",
+  "digest": "2f1f08fe80fc6793e2fef4a7bd62cc8100032c2012d5824ed63373d7b6d86a55"
+}

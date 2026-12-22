@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-INSERT-PICTURE",
+  "kind": "integration",
+  "build": "84429dd34b67e187d628e262fb6d3603726d4064",
+  "run": "Bun 1.5.0 focused tests 19dbdadd9d3ed72b",
+  "fixture": "Board picture and pressure stroke through the announced file worker and local slide renderer",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare discovery, guarded edits, concurrent changes, retries and undo across three clients. Include only the listed operations from the restart and export scenario.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "33 matched",
+  "actual": "33 matched",
+  "path": "docs/coverage/evidence/cmd-board-insert-picture-84429dd3-observations.json",
+  "digest": "91b5fa424ee2bdf78dbd2b3faa9ee6bb7efbe11528dd00870879d6f657db889f"
+}
