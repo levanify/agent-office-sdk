@@ -17,6 +17,7 @@ export class DrawnObjects {
     this.#make = (drawing, frame) => {
       const { width, height } = frame
       const last = this.#previous.get(drawing)
+      this.#previous.delete(drawing)
       const previous =
         last?.width === width && last.height === height && typeof last.made !== 'string' ? last.made : undefined
       return make(drawing, frame, previous)
@@ -50,7 +51,6 @@ export class DrawnObjects {
     if (use === 'upcoming') this.#upcoming = ready
     else {
       if (this.#upcoming?.drawing.id === drawing.id) this.forgetUpcoming()
-      this.#previous.delete(drawing)
       this.#kept.set(drawing.id, ready)
     }
     return ready.made
