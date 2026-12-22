@@ -6,6 +6,7 @@ import { child } from '@office/ooxml'
 import { placeholderType, surroundings } from '../model/inherit.ts'
 import { ownPosition } from '../model/moving.ts'
 import { cropOf, type Crop } from '../model/picture.ts'
+import { pictureAppearance, type PictureAppearance } from '../model/picture-bounds.ts'
 import { pictureSource, type Rendition } from '../model/picture-media.ts'
 import { onSlide, type ShapePosition } from '../model/position.ts'
 import { notesOf } from '../model/notes.ts'
@@ -20,7 +21,12 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
-  readonly picture?: { readonly crop: Crop; readonly frame: ShapePosition; readonly rendition: Rendition }
+  readonly picture?: {
+    readonly crop: Crop
+    readonly frame: ShapePosition
+    readonly rendition: Rendition
+    readonly effects: PictureAppearance
+  }
 }
 export interface Content {
   readonly text: readonly TextEntry[]
@@ -46,14 +52,16 @@ function shapeEntry(
   if (shape.kind !== 'picture') return entry
   const around = surroundings(deck, slide.path)
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
-  if (position === undefined) return entry
+  if (position === undefined || around === undefined) return entry
+  const frame = onSlide(position, shape.groups)
   const fill = child(shape.shown, 'p:blipFill')
   return {
     ...entry,
     picture: {
       crop: cropOf(fill),
       rendition: pictureSource(deck, fill).rendition,
-      frame: onSlide(position, shape.groups),
+      frame,
+      effects: pictureAppearance(shape.shown, around, frame),
     },
   }
 }
