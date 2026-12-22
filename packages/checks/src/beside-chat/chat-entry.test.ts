@@ -9,7 +9,7 @@ it('U09 keeps the production chat entry and module preloads below 110000 bytes w
   const html = await readFile(join(folder, 'chat.html'), 'utf8')
   const scripts = new Set<string>()
   const collect = (attribute: string) => ({
-    element(element: { getAttribute(name: string): string | null }) {
+    element(element: { readonly getAttribute: (name: string) => string | null }) {
       const path = element.getAttribute(attribute)
       if (path === null || !/^\/assets\/[\w.-]+\.js$/.test(path)) throw new Error('Missing local chat script')
       scripts.add(path)
