@@ -1,9 +1,12 @@
 import { isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
-import { setLinkTarget, type PdfReader, type PdfSource, type PageLink, type Viewport } from '@office/pdf'
+import { setLinkTarget, setPdfLink, type PdfReader, type PdfSource, type PdfLink, type Viewport } from '@office/pdf'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 
-function region({ matrix: [a, b, c, d, e, f], frame }: Viewport, { rect: [x, y, right, top] }: PageLink) {
+function region(
+  { matrix: [a, b, c, d, e, f], frame }: Viewport,
+  { region: { left: x, bottom: y, right, top } }: PdfLink,
+) {
   const x1 = a * x + c * y + e,
     x2 = a * right + c * top + e,
     y1 = b * x + d * y + f,
@@ -21,7 +24,7 @@ export function readLinks(reader: PdfReader, ask: ReadAsk, place: string): ReadP
   const page = Number(source[1])
   const view = reader.navigate({ page, zoom: 1 })
   if (isRefusal(view)) return view
-  const links = reader.links().flatMap((item) => {
+  const links = reader.pdfLinks().flatMap((item) => {
     if (item.page !== page) return []
     const bounds = region(view, item)
     return bounds === undefined ? [] : [{ item, bounds }]
@@ -33,6 +36,13 @@ export function readLinks(reader: PdfReader, ask: ReadAsk, place: string): ReadP
   const marks = new Map<Place, string>()
   const objects = links.slice(start, end).map(({ item, bounds }) => {
     marks.set(placeFrom(item.id), printOfContent(item))
+    const destination = item.destination
+    const data =
+      destination.kind === 'web'
+        ? { url: destination.url }
+        : destination.kind === 'named'
+          ? { name: destination.name, target: destination.page }
+          : { target: destination.page }
     return {
       id: item.id,
       place: placeFrom('page ' + page),
@@ -43,27 +53,64 @@ export function readLinks(reader: PdfReader, ask: ReadAsk, place: string): ReadP
         height: view.frame.height,
         matrix: view.matrix,
         warnings: [],
-        link: { target: item.target, bounds },
+        link: { ...data, region: { ...item.region }, bounds },
       },
     }
   })
   return { objects, marks, ...(end < links.length ? { next: String(end) } : {}) }
 }
-export function linkSummary(item: PageLink) {
+export function readNames(reader: PdfReader, ask: ReadAsk): ReadPart | Refusal {
+  if (ask.what !== 'object') return refuse('invalid', 'Read named destinations with object')
+  const names = reader.namedDestinations()
+  const start = Number(ask.after ?? 0)
+  if (ask.after !== undefined && (!/^[1-9][0-9]*$/.test(ask.after) || start >= names.length))
+    return refuse('invalid', 'Use a named destination continuation')
+  const end = Math.min(names.length, start + ask.limit, start + 64)
+  const objects = []
+  for (const { name, page } of names.slice(start, end)) {
+    const view = reader.navigate({ page, zoom: 1 })
+    if (isRefusal(view)) return view
+    objects.push({
+      id: view.id,
+      place: placeFrom('page ' + page),
+      kind: 'destination',
+      text: name,
+      pdf: { page, width: view.frame.width, height: view.frame.height, matrix: view.matrix, warnings: [] },
+    })
+  }
+  return {
+    objects,
+    marks: new Map([[placeFrom('pdfNames'), printOfContent(names)]]),
+    ...(end < names.length ? { next: String(end) } : {}),
+  }
+}
+export function linkSummary(item: PdfLink) {
+  const dest = item.destination
   return {
     place: placeFrom(item.id),
     shownAt: placeFrom('page ' + item.page),
-    text: item.id + ' links to page ' + item.target,
+    text: dest.kind === 'web' ? item.id + ' links to a web address' : item.id + ' links to page ' + dest.page,
     wrote: true as const,
   }
 }
 export function changedLinks(before: PdfSource, after: PdfSource) {
-  const prior = before.destinations?.links
+  const prior = before.regions?.entries
+  const names = new Map(before.reader.namedDestinations().map((entry) => [entry.name, entry.page]))
   return after.reader
-    .links()
-    .filter((item) => prior?.get(item.id) !== after.destinations?.links.get(item.id))
+    .pdfLinks()
+    .filter(
+      (item) =>
+        JSON.stringify(prior?.get(item.id)) !== JSON.stringify(after.regions?.entries.get(item.id)) ||
+        (item.destination.kind === 'named' && names.get(item.destination.name) !== item.destination.page),
+    )
     .map((item) => {
       const change = linkSummary(item)
-      return { category: setLinkTarget.name, place: change.shownAt, detail: change.text }
+      const old = prior?.get(item.id)
+      return {
+        category:
+          old?.destination.kind === 'page' && item.destination.kind === 'page' ? setLinkTarget.name : setPdfLink.name,
+        place: change.shownAt,
+        detail: change.text,
+      }
     })
 }

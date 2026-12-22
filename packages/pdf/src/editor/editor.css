@@ -182,3 +182,22 @@
   max-height: 28vh;
   overflow-y: auto;
 }
+.pdf-paper nav[aria-label='PDF link regions'] {
+  max-height: 35vh;
+  overflow-y: auto;
+}
+.pdf-paper form[aria-label='PDF link region'] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pdf-paper form[aria-label='PDF link region'] fieldset {
+  min-width: 0;
+  border: 1px solid #c0ccd3;
+}
+.pdf-paper output {
+  display: block;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}

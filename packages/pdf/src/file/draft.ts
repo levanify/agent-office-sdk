@@ -1,6 +1,9 @@
+import { regionDraft, regionCommand } from './region-draft.ts'
+import { setPdfLink } from '../edits/links/set-pdf-link.ts'
+import type { RegionState, RegionData } from '../model/link-regions.ts'
 import { insertPage } from '../edits/pages/insert-page.ts'
 import { InsertPage } from '../model/page-insertion.ts'
-import { insertedPages, plannedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
+import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
 import type { PdfDraft } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
@@ -37,10 +40,9 @@ import { checkLayerContent } from './content.ts'
 import type { Groups } from './optional-content.ts'
 import { setLinkTarget } from '../edits/links/set-link-target.ts'
 import { Retarget, SetLinkTarget, type LinkWriter } from '../model/links.ts'
-import { visibleLinks, type Annotation } from './page-links.ts'
 import { setBookmarks } from '../edits/outline/set-bookmarks.ts'
 import { restoreBookmarks } from '../edits/undo/restore-bookmarks.ts'
-import { Outline, pageId, Replacement, same, SetBookmarks, type OutlineWriter } from '../model/outline.ts'
+import { Outline, Replacement, same, SetBookmarks, type OutlineWriter } from '../model/outline.ts'
 import type { ObjectFile } from './objects.ts'
 import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
@@ -51,6 +53,7 @@ type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   RunWriter &
   TextWriter &
   LayerWriter &
+  RegionState &
   LinkWriter &
   OutlineWriter
 interface Entry {
@@ -60,7 +63,7 @@ interface Entry {
 export function draft(
   file: ObjectFile,
   pages: readonly Sheet[],
-  annotations: readonly Annotation[],
+  annotations: RegionData,
   groups: Groups,
   text: PageData,
   role: Role,
@@ -78,7 +81,8 @@ export function draft(
   if (isRefusal(source)) return source
   const { bodies, runs, limited } = source,
     changes = new Map<RunId, Literal>()
-  const pageOrder = plannedPages(file, pages, bodies, available),
+  const links = regionDraft(annotations, file, pages, bodies, available),
+    pageOrder = links.order,
     { targets, slots } = text,
     stories = new Map(text.stories),
     images = new Map(text.images)
@@ -90,7 +94,6 @@ export function draft(
     latestReplacement: string | undefined,
     latestPage: string | undefined
   const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
-  const links = new Map(annotations.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
     get layers() {
@@ -103,7 +106,10 @@ export function draft(
     get targets() {
       return pageOrder.targets
     },
-    links,
+    regions: links.regions,
+    get links() {
+      return links.links()
+    },
     slots,
     stories,
     get runs() {
@@ -137,23 +143,11 @@ export function draft(
     replace: (value) => {
       outline = value
     },
-    repoint: (id, page) => {
-      links.set(id, page)
-    },
+    repoint: links.repoint,
   }
   const bookmarks = () => {
     const lookup = numbers()
     return outline.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
-  }
-  const current = () => {
-    const lookup = numbers()
-    return annotations.map((item) => {
-      const target = links.get(item.id),
-        source = targets[item.page - 1],
-        page = source === undefined ? item.page : (lookup.get(source) ?? item.page),
-        destination = target === undefined ? item.target : (lookup.get(target) ?? item.target)
-      return page === item.page && destination === item.target ? item : { ...item, page, target: destination }
-    })
   }
   const past: Entry[] = [],
     future: Entry[] = []
@@ -181,6 +175,7 @@ export function draft(
     const edit = [
       setLayer,
       setLinkTarget,
+      setPdfLink,
       restoreBookmarks,
       setTextBox,
       editText,
@@ -351,7 +346,9 @@ export function draft(
       const { after } = Replacement.parse(ready.recorded)
       return apply(ready, parsed.data.revision, same(after, outline))
     },
-    links: () => visibleLinks(current()),
+    links: links.pageLinks,
+    pdfLinks: links.pdfLinks,
+    setPdfLink: regionCommand(state, context, () => revision, apply),
     setLinkTarget: (request) => {
       const parsed = SetLinkTarget.safeParse(request)
       if (!parsed.success) return refuse('invalid', 'Choose a link, page and revision')
@@ -364,7 +361,6 @@ export function draft(
     undo: () => travel('undo'),
     redo: () => travel('redo'),
     save: () => {
-      const changed = current().filter((item, index) => item !== annotations[index])
       const original = [...groups.values()].every((item, i) => {
         const layer = layers[i]
         return layer !== undefined && item.id === layer.id && matches(item, layer)
@@ -384,13 +380,16 @@ export function draft(
         unchanged &&
         original &&
         same(initial, outline) &&
-        changed.length === 0 &&
+        links.unchanged() &&
         changes.size === 0
       )
         return file.bytes.slice()
-      const ordered = insertedPages(file, pages, replaceStreams(bodies, runs, changes), pageOrder.changes)
+      const streams = replaceStreams(bodies, runs, changes)
+      const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
-      return savePdf(file, pages, ordered.bodies, bookmarks(), changed, groups, layers, text, state, ordered.ordered)
+      return links.save(
+        savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered),
+      )
     },
   }
 }

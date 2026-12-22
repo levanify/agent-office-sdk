@@ -8,7 +8,7 @@ import type { Sheet } from './page-tree.ts'
 
 const object = (ref: string, body: string) => ref.slice(0, -1) + 'obj\n' + body + '\nendobj'
 const pageReference = (id: PageUpdate['id']) => id.slice(2, -1).replace('g', ' ') + ' R'
-function literal(value: Value): string | undefined {
+export function literal(value: Value): string | undefined {
   if (typeof value === 'string') return value
   if (typeof value === 'number') return String(value).includes('e') ? undefined : String(value)
   if (value.kind === 'array') {
@@ -21,7 +21,7 @@ function literal(value: Value): string | undefined {
     if (text === undefined) return undefined
     tokens.push(key, text)
   }
-  return '<< ' + tokens.join(' ') + ' >>'
+  return tokens.length === 0 ? '<< >>' : '<< ' + tokens.join(' ') + ' >>'
 }
 
 export function insertedPages(
@@ -29,12 +29,16 @@ export function insertedPages(
   pages: readonly Sheet[],
   original: readonly ObjectBody[],
   changes: readonly PageUpdate[],
+  reserved = 0,
 ) {
-  if (changes.length === 0) return { bodies: original, ordered: pages }
+  if (changes.length === 0 && original.length >= reserved) return { bodies: original, ordered: pages }
   const bodies = [...original],
     ordered = [...pages],
     branches = new Map<string, Map<string, Value>>(),
     parents = new Map<string, string>()
+  if (reserved >= 50000) return unsupported()
+  while (bodies.length < reserved) bodies.push({ generation: 1 })
+  if (changes.length === 0) return { bodies, ordered }
   while (bodies.length < file.count) bodies.push({ generation: 1 })
   const catalog = file.resolve(file.root)
   if (isRefusal(catalog)) return catalog
@@ -146,6 +150,7 @@ export function plannedPages(
   pages: readonly Sheet[],
   bodies: readonly ObjectBody[],
   available: number,
+  reserved: () => number,
   initial: readonly PageUpdate[] = [],
 ): PlannedPages {
   const changes = [...initial]
@@ -161,18 +166,20 @@ export function plannedPages(
       return targets
     },
     get next() {
-      return pageId(String(file.count + changes.length + 1) + ' 0 R')
+      const last = changes.at(-1)
+      const end = last === undefined ? file.count : Number.parseInt(pageReference(last.id), 10)
+      return pageId(String(Math.max(end, reserved()) + 1) + ' 0 R')
     },
     supports: (change) =>
       change.append
-        ? changes.length < available && !isRefusal(insertedPages(file, pages, bodies, [...changes, change]))
+        ? changes.length < available && !isRefusal(insertedPages(file, pages, bodies, [...changes, change], reserved()))
         : changes.at(-1)?.id === change.id,
     apply: (change) => {
       if (change.append) changes.push(change)
       else changes.pop()
       alter(change)
     },
-    fork: () => plannedPages(file, pages, bodies, available, changes),
+    fork: () => plannedPages(file, pages, bodies, available, reserved, changes),
   }
 }
 

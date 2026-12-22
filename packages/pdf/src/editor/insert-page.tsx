@@ -128,7 +128,13 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
   }))
   if (role !== 'editor' && role !== 'owner') return null
   const insert = host.canDo?.('insertPage')
-  if (!insert && !host.canDo?.('imageRotation') && !host.canDo?.('setBookmarks') && !host.canDo?.('setLinkTarget'))
+  if (
+    !insert &&
+    !host.canDo?.('imageRotation') &&
+    !host.canDo?.('setBookmarks') &&
+    !host.canDo?.('setLinkTarget') &&
+    !host.canDo?.('setPdfLink')
+  )
     return null
   return (
     <>

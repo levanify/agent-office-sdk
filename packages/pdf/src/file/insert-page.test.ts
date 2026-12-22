@@ -29,6 +29,7 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
     'insertPage',
     'setBookmarks',
     'setLinkTarget',
+    'setPdfLink',
   ])
   expect(draft.insertPage(edit)).toBe(1)
   expect(draft.insertPage(edit)).toBe(1)
