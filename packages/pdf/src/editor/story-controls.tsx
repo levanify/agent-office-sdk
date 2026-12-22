@@ -132,7 +132,7 @@ function Form({ host, page, revision, item: { id, pdf } }: Props & { readonly it
             min={1}
             max={144}
             value={size}
-            disabled={!canText || story !== undefined}
+            disabled={!ready || !canText || story !== undefined}
             onChange={(event) => resize(event.currentTarget.value)}
           />
         </label>
@@ -203,6 +203,7 @@ function Form({ host, page, revision, item: { id, pdf } }: Props & { readonly it
                     type="number"
                     min={0}
                     max={text.length - 1}
+                    disabled={!ready || changed}
                     value={start}
                     onChange={(event) => from(event.currentTarget.value)}
                   />
@@ -213,20 +214,31 @@ function Form({ host, page, revision, item: { id, pdf } }: Props & { readonly it
                     type="number"
                     min={1}
                     max={text.length}
+                    disabled={!ready || changed}
                     value={end}
                     onChange={(event) => to(event.currentTarget.value)}
                   />
                 </label>
                 <label>
                   Font weight{' '}
-                  <select value={weight} onChange={(event) => bold(event.currentTarget.value)}>
+                  <select
+                    disabled={!ready || changed}
+                    value={weight}
+                    onChange={(event) => bold(event.currentTarget.value)}
+                  >
                     <option value="normal">Courier</option>
                     <option value="bold">Courier Bold</option>
                   </select>
                 </label>
                 <label>
                   Text color{' '}
-                  <input type="text" maxLength={7} value={color} onChange={(event) => ink(event.currentTarget.value)} />
+                  <input
+                    type="text"
+                    maxLength={7}
+                    disabled={!ready || changed}
+                    value={color}
+                    onChange={(event) => ink(event.currentTarget.value)}
+                  />
                 </label>
                 <button type="button" disabled={!ready || changed} onClick={style}>
                   Apply style

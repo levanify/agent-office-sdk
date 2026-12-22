@@ -19,6 +19,7 @@ import { FileSession } from './file-session.ts'
 import type { CitedPage, FileParts, WorkHost, WorkView } from './work-host.ts'
 export type { CitedPage, Ended, FileParts, WorkHost, WorkView } from './work-host.ts'
 const mostSeldom = 120
+const revisionGrace = 1_500
 const uploaded = 'up_'
 const pageIn = (place: string | undefined): number | undefined => {
   const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []
@@ -43,6 +44,7 @@ export class FileConnection<
   #placeAt: string | undefined
   #placing = false
   #sending = 0
+  #confirmation: (() => void) | undefined
   #whenFinished: readonly ((end: Finished) => void)[] = []
   #view: WorkView<Reader, K>
 
@@ -242,6 +244,18 @@ export class FileConnection<
     this.#changed()
   }
   #changed(): void {
+    const session = this.#session
+    if (!session.awaitingRevision || !session.line.isWelcome || session.catchUp.running) {
+      this.#confirmation?.()
+      this.#confirmation = undefined
+    } else {
+      this.#confirmation ??= session.life.after(revisionGrace, () => {
+        this.#confirmation = undefined
+        session.catchUp.begin(session.copy.waiting.map((change) => change.turn))
+        session.catchUp.look()
+        this.#changed()
+      })
+    }
     this.#view = this.#look()
     this.#sayAddress()
     for (const listener of this.#listeners) listener()
@@ -270,6 +284,7 @@ export class FileConnection<
       waiting: isLive
         ? this.#session.copy.waiting.length +
           this.#session.work.waiting.length +
+          Number(this.#session.awaitingRevision) +
           this.#session.steps.running +
           this.#sending
         : 0,
