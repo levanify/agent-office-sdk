@@ -91,7 +91,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     )
     const value = async (who = client, file = id) =>
       good(await who.act('fetch', { id: file, what: 'object', place: table })).objects?.[0]?.text
-    const trace = async () => good(await client.act('fetch', { id, what: 'trace' })).sources ?? []
+    const trace = async (asClient = client) => good(await asClient.act('fetch', { id, what: 'trace' })).sources ?? []
     const links = (await trace()).flatMap((s) => (s.link === undefined ? [] : [s.link]))
     record('linked result', ['62', 4], [await value(), new Set(links).size])
     const refresh = (revision: number) => ({
@@ -175,7 +175,18 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const remove = await boss.do('delete', { id: model })
     if (remove['status'] !== 'done') good(await boss.approve(remove))
     await reject('deleted source', 'invalid', await command(table, [refresh(current.revision)]))
-    const missing = (await trace()).filter((s) => s.link !== undefined)
+    const owner = connect(await agentOf(boss), origin)
+    const masked = (await trace()).filter((s) => s.link !== undefined)
+    record(
+      'hide inaccessible link details',
+      [4, true, false],
+      [
+        masked.length,
+        masked.every((s) => s.state === 'not_visible_to_you' && s.id === undefined && s.now === undefined),
+        /93012|186024|Active market/.test(JSON.stringify(masked)),
+      ],
+    )
+    const missing = (await trace(owner)).filter((s) => s.link !== undefined)
     record(
       'mask deleted values and retain missing links',
       ['[number missing]', 4, true],
@@ -189,7 +200,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
 }
 it('W01 L01 T13 updates a live table and recalculates its child through the installed client [cap:DO-42]', async () => {
   await withInstalledClient(async (connect) => {
-    expect(await compare('sdk', connect)).toHaveLength(20)
+    expect(await compare('sdk', connect)).toHaveLength(21)
   })
 }, 120_000)
 it('W01 L01 compares live Word tables and permissions on HTTP and MCP [cap:DO-42]', async () => {
