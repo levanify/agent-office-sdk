@@ -1,0 +1,20 @@
+[
+  {
+    "id": "CMD-DOCUMENT-SET-PARAGRAPH-STYLE",
+    "field": "inputs",
+    "prior": "82dcde366a95e280af9d1340659870b0be16746518db5c8ab51d847d082203d4",
+    "current": "04a3136d72d88889142198aa4efaf1ea002c8e6790cd5de53db2b2161739dd1c"
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-SECTION",
+    "field": "inputs",
+    "prior": "f415ee99a2cfefe10690dc7f83f2421ade42c38849816c2e026a916bc63c6359",
+    "current": "35c665ced8b87824da41285289755e6c5d093333dd1c0d736acd36549d0171a1"
+  },
+  {
+    "id": "CMD-DECK-SET-TABLE-CELLS",
+    "field": "inputs",
+    "prior": "42ddba436744c48b53af0552e4d8440333f16af8ff9122f327b62c193063d4bf",
+    "current": "48c1d7bcc34ac9115159c145f7f10d238167dfa2b4012cbb2ee87401e743d717"
+  }
+]
