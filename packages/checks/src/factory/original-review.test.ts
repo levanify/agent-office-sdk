@@ -110,3 +110,11 @@ it('M04 requires T02 batch and T11 consent evidence before qualifying the corres
     expect(check(test)).toBe('proven')
   }
 })
+
+it('M04 withholds unsupported batch, file, calculation and search claims [cap:WORK-G1]', async () => {
+  const { coverageGap } = await import('../../factory/release/original-review.ts')
+  for (const id of ['A08', 'F06', 'N02', 'N20', 'T02', 'T08']) {
+    const gap = coverageGap(id, [{ file: 'other.test.ts', title: id + ' reads a file', state: 'passed' }])
+    expect(gap ?? '').toContain('Coverage review required for ' + id)
+  }
+})
