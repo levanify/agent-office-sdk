@@ -1,3 +1,5 @@
+import { iterationAt } from '../calculator/iteration-at.ts'
+import { columnLetters } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Press, Question, Tick, useRead } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
@@ -34,6 +36,16 @@ function startOf({ book }: Open['view']): Calculating {
 }
 export function CalculationDialog({ view }: Open): ReactNode {
   const close = (): void => view.openDialog(undefined)
+  const [selected] = useState(() => ({ sheet: view.sheet.id, ...view.state.choice.active }))
+  const report = useRead(view.host, ({ reader }) => {
+    const sheet = reader.sheet(selected.sheet),
+      run = sheet === undefined ? undefined : iterationAt(reader, sheet, selected)
+    if (!run) return undefined
+    const cell = columnLetters(selected.column) + selected.row
+    const result = run.state === 'limit' ? 'reached the limit' : 'converged'
+    const gap = run.residual === undefined ? '' : ' Last change ' + run.residual + '.'
+    return cell + ' ' + result + ' after ' + run.rounds + (run.rounds === 1 ? ' round.' : ' rounds.') + gap
+  })
   const now = useRead(view.host, ({ reader }) => reader.calculation),
     [draft, setDraft] = useState(() => startOf(view)),
     { mode, loops, count, change, zone } = draft,
@@ -76,6 +88,7 @@ export function CalculationDialog({ view }: Open): ReactNode {
       }
     >
       <div className="ao-stack">
+        {report === undefined ? null : <p className="ao-quiet">{report}</p>}
         <Tick
           says="Formulas may go in a circle"
           on={loops}
