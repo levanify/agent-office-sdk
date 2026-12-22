@@ -50,3 +50,13 @@ bun --no-env-file --no-install packages/checks/run/board-scroll.mjs
 ```
 
 The timing command creates a unique folder under `.local/factory/board-scroll/`. Preserve each trace and accept measurements only from exit zero on an unchanged build. Timing covers normal camera travel with 32 frames. It does not establish whole-product capacity, Office compatibility or release readiness.
+
+## Finite anchors at tiny scales
+
+A one-pixel square at the world origin and zoom `5e-309` has finite world bounds. Zoom to scale one around its center and back. The origin and original bounds must survive. For noncentral anchors, also move between scales whose reciprocals overflow but whose pixel offsets divided by scale are representable. Verify the same world anchor in both directions and on a repeated scale. Use exact binary fractions to make the independently expected centers and anchor coordinates directly comparable.
+
+Reject a scale whose visible region overflows, a change whose distant center collapses the visible region and an invalid pixel anchor. Never mutate the starting camera. The existing ordinary-scale cases and cross-origin pan checks must still pass.
+
+## Viewer access changes
+
+An agent with a viewer grant discovers and reads a Board region. Keep the original read address and continuation. Confirm the same signed-in viewer loses both reads after the file grant is withdrawn. In a separate live session let the access period expire on the isolated server clock and require both requests to stop. An authorized owner can still inspect the same, unchanged frames. Use only synthetic sessions and preserve the ordinary server checks.
