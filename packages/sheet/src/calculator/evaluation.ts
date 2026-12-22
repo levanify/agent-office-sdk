@@ -185,7 +185,7 @@ export class Evaluation {
     this.#path.push(node)
     this.#stack.push(node)
     if (this.#was.has(node)) return
-    this.#was.set(node, { state: node.state, value: node.value, relies: node.relies })
+    this.#was.set(node, { state: node.state, value: node.value, relies: node.relies, iteration: node.iteration })
     const start = this.#starts.get(node)
     if (start !== undefined) node.value = start
   }

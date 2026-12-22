@@ -2,6 +2,7 @@ import type { Scalar } from '../model/cell.ts'
 import type { OfferedResult } from '../model/workbook.ts'
 import type { CellNode, State } from './cell-node.ts'
 export interface Before {
+  readonly iteration?: CellNode['iteration']
   readonly state: State
   readonly value: Scalar
   readonly relies: boolean
