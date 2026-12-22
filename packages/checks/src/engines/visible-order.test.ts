@@ -14,7 +14,9 @@ function client() {
   return { context: () => context }
 }
 function values(book: Book, at: string) {
-  return accepted(accepted(book.range(at)).read()).cells.map((row) => row.map((cell) => cell.value))
+  return accepted(accepted(book.range(at)).read()).cells.map((row) =>
+    row.map((cell) => (cell.state === 'empty' ? null : cell.value)),
+  )
 }
 function xml(book: Book) {
   return new TextDecoder().decode(unpackFiles(accepted(book.exportOffice()).bytes).get('xl/worksheets/sheet1.xml'))
