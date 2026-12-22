@@ -1,0 +1,7 @@
+# SH-57 Chart-only tabs
+
+Use spreadsheet.moveChartToSheet with a chart ID or qualified chart name, a new sheet name, and an optional one-based position. The default position is last. Move one editable chart from a visible worksheet to its own visible chart tab. Keep its identity, underlying data references, chart formatting and other drawings. Refuse missing targets, invalid positions, conflicting sheet names, restricted or hidden sources, embedded charts tied to a pivot, and moving a chart already on a chart tab. Respect workbook structure, sheet object protection and role restrictions. Undo restores its original placement. A competing edit to the same chart must be detected.
+
+Write a native Excel chartsheet and its drawing relationship with one absolute chart and landscape print settings. Read it back as a chart-only tab. Reorder it, follow edits and renames on the original range, keep chart edits after reopening, and preserve unrelated worksheets. Refuse cell edits, extra drawings and detaching the only chart. Keep existing macro and dialog sheets intact. A returned file must not silently replace a chart tab with a grid.
+
+Expose the move in the selected chart panel. Show the chart without editable cells on its own tab and preserve tab navigation. Exercise browser, local and installed SDK, HTTP and MCP. Inspect the actual exported workbook parts and reopened data. Native application checks, combined regression checks and performance qualification remain independent gates.
