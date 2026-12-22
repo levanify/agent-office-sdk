@@ -70,6 +70,7 @@ it('U02 F09 revises a multi-day duration and reconciles grouped elapsed units in
     expect(await first.innerText()).toContain('177063 s')
     await button('Clear groups').click()
     expect(await first.innerText()).not.toContain('177063 s')
+    await page.waitForURL((url) => /^t_[A-Za-z0-9]+$/.test(url.searchParams.get('place') ?? ''))
     await page.reload()
     await button('Edit A').click()
     expect(await input('Elapsed').inputValue()).toBe('25:10:00')
