@@ -24,7 +24,7 @@ const ofCharts = /Chart|Series|setAxis|setFinanceParts|deleteShapes|placeOnSheet
   everyCase = [
     {
       edit: ownerRange.edit,
-      proves: 'S18',
+      proves: 'S18 [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]',
       inputs: [{ range: ownerRange.range, grants: ownerRange.grants }],
       start: rich,
     },
@@ -40,7 +40,7 @@ const refusals: readonly RefusalCases[] = [
   ...everyRefusal,
   {
     edit: ownerRange.edit,
-    proves: 'S18',
+    proves: 'S18 [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]',
     cases: {
       invalid: { input: { range: 'B3', grants: [] } },
       deleted: { input: { range: ownerRange.range, grants: null } },
