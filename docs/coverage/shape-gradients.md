@@ -66,3 +66,13 @@ Use a theme colour object with opacity through the SDK to retain
 that link. Radial gradients, patterned strokes, custom dash creation
 and native PowerPoint qualification are outside this focused result.
 Full validation and measured performance remain open.
+
+## Follow-up contract · SL-25 theme retention
+
+At `8694cd9e`, editing opacity in Format supplies a fixed colour
+to the colour operation. This replaces the theme relationship of
+the selected stop even when the user only intended to adjust alpha.
+Support `gradientEdit` with action `opacity`, index and normalized
+opacity. Change only the alpha transforms of an explicit stop. Keep
+the native colour type, theme slot, tint or shade and every other
+stop. Verify through the editor and the exported presentation.
