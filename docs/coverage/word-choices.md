@@ -26,3 +26,20 @@ reads. Check exported Word markup, reopen, moves, undo, redo, retries,
 revisions, isolated access and invalid batches. Compare the installed
 SDK, HTTP and MCP against explicit expected outcomes. Track native
 Word and performance verification separately.
+
+## Checked on 3b6b9dc09b028fde881ac2cf36a9fc14b1e6fd6e
+
+The editor, engine and service types, lint and formatting passed.
+The focused run passed 76 tests in eight files with 293 assertions,
+including the stale browser dialog and 42 matching installed client,
+HTTP and MCP comparisons. Before implementation, two local attempts
+to add a choice failed and the imported dropdown had no typed reply.
+The browser host initially rejected the unavailable command during
+startup. Only the later browser run exercised its menu and controls.
+
+The separate document T20 case failed on this branch with 40,389
+characters against a strict limit below 40,000. Keep the limit and
+repeat on combined sources. Native Word, performance, registration,
+combined regressions and release validation remain open. The supported
+editing target is one inline dropdown with a single displayed text
+run in a main body paragraph.
