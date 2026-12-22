@@ -1,3 +1,4 @@
+import { pageBoxes } from '../edits/pages/page-boxes.ts'
 import type { PageState } from '../model/page-insertion.ts'
 import type { RotationState } from '../model/image-turn.ts'
 import type { OutlineState } from '../model/outline.ts'
@@ -10,6 +11,7 @@ import { pdfBatch } from './navigation-batch.ts'
 import type { z } from 'zod'
 import { ChangeId, isRefusal, refuse, type Context, type Refusal, type Prepared } from '@office/core'
 import {
+  PageBoxes,
   DeletePages,
   MovePages,
   RotatePages,
@@ -47,6 +49,12 @@ function prepare(
       return imageRotation.prepare(
         state,
         { object: command.object, angle: command.angle, origin: command.origin },
+        context,
+      )
+    case 'pageBoxes':
+      return pageBoxes.prepare(
+        state,
+        { ids: command.ids, media: command.media, crop: command.crop, scale: command.scale },
         context,
       )
     case 'rotatePages':
@@ -90,8 +98,10 @@ export function arrangementDraft(
     }
     return result
   }
-  function change(op: 'rotatePages' | 'movePages' | 'deletePages', request: Arrangement) {
-    const schema = op === 'rotatePages' ? RotatePages : op === 'movePages' ? MovePages : DeletePages
+  function change(op: 'pageBoxes' | 'rotatePages' | 'movePages' | 'deletePages', request: Arrangement) {
+    const schema = { pageBoxes: PageBoxes, rotatePages: RotatePages, movePages: MovePages, deletePages: DeletePages }[
+      op
+    ]
     const input = schema.safeParse(request)
     if (!input.success) return invalid()
     const { revision: base, ...command } = input.data
@@ -153,6 +163,7 @@ export function arrangementDraft(
     return revision + 1
   }
   return {
+    pageBoxes: (req) => change('pageBoxes', req),
     rotatePages: (req) => change('rotatePages', req),
     movePages: (req) => change('movePages', req),
     deletePages: (req) => change('deletePages', req),

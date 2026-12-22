@@ -14,7 +14,7 @@ import type { PageRequest, Thumbnail } from '../model/page-request.ts'
 import type { Rendition } from '../layout/render-page.ts'
 import type { Match, Search } from './search.ts'
 export interface IndexedPdfReader extends PdfReader {
-  readonly pageIndex: () => readonly PageEntry[] | Refusal
+  readonly pageIndex: (include?: { readonly media: boolean }) => readonly PageEntry[] | Refusal
 }
 export interface PdfReader {
   readonly editableText: () => readonly ImportedRun[] | Refusal

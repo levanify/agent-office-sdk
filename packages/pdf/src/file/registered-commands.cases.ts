@@ -13,6 +13,7 @@ export function initialCommands() {
       'insertImage',
       'insertPage',
       'movePages',
+      'pageBoxes',
       'replaceText',
       'rotatePages',
       'setImageBounds',

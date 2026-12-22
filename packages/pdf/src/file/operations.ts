@@ -1,3 +1,4 @@
+import { pageBoxes } from '../edits/pages/page-boxes.ts'
 import { editText } from '../edits/text/edit-text.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { defineType } from '@office/core'
@@ -30,6 +31,7 @@ export {
   setTextBounds,
   editText,
   replaceText,
+  pageBoxes,
   rotatePages,
   deletePages,
   movePages,
@@ -58,6 +60,7 @@ export const pdfCommands = Object.freeze([
   setTextBounds,
   editText,
   replaceText,
+  pageBoxes,
   rotatePages,
   movePages,
   deletePages,
@@ -91,6 +94,7 @@ export const pdfOperations = Object.freeze({
     setTextBounds,
     editText,
     replaceText,
+    pageBoxes,
     rotatePages,
     movePages,
     deletePages,

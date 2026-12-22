@@ -1,3 +1,4 @@
+import { physicalBoxes } from './physical-boxes.ts'
 import type { ArrangementState, PageEntry } from '../model/page-arrangement.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { base64, fromBase64 } from '@office/draw'
@@ -104,6 +105,15 @@ function plan(file: ObjectFile, pages: readonly Sheet[], step: PageChange, updat
   if (destination !== null && picked.has(destination)) return invalid()
   if ([...picked].some((ref) => !known.has(ref)) || (destination !== null && !known.has(destination)))
     return refuse('deleted', 'Choose current page references')
+  if ('media' in step) {
+    for (const page of pages)
+      if (picked.has(page.id)) {
+        const fields = physicalBoxes(file, page, step)
+        if (isRefusal(fields)) return fields
+        if (fields !== undefined) updates.set(page.id, fields)
+      }
+    return undefined
+  }
   if ('angle' in step) {
     for (const id of picked) {
       const leaf = file.resolve(id)
@@ -153,7 +163,7 @@ function altered(file: ObjectFile, pages: readonly Sheet[], bodies: readonly Obj
   const error = plan(file, pages, step, updates)
   if (error !== undefined) return error
   const entries = new Map<number, Uint8Array | null>()
-  if (!('angle' in step)) {
+  if (!('angle' in step) && !('media' in step)) {
     const before = reachable(file, new Map()),
       after = reachable(file, updates)
     if (isRefusal(before)) return before

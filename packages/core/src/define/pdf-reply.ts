@@ -92,6 +92,7 @@ export const pdfReply = giving({
   arrangement: giving({
     angle: z.int().min(0).max(270).multipleOf(90),
     unit: z.number().positive(),
+    media: z.array(z.number()).length(4).readonly().optional(),
     crop: z.array(z.number()).length(4).readonly(),
     bookmarks: z.array(z.int().positive()).max(512).readonly(),
     links: z.array(z.string()).max(4096).readonly(),

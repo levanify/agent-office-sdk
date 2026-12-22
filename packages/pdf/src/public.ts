@@ -5,7 +5,7 @@ import { arrange, arrangementOf } from './file/page-changes.ts'
 import { pageIndex } from './file/page-index.ts'
 import { arrangementDraft } from './file/arrangement-draft.ts'
 import type { ArrangementState, Transition } from './model/page-arrangement.ts'
-export type { RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
+export type { PageBoxes, RotatePages, MovePages, DeletePages, PageEntry } from './model/page-arrangement.ts'
 import { replaceStreams } from './file/imported-runs.ts'
 import type { RunState, RunUpdate } from './model/imported-run.ts'
 import { importedReading } from './file/imported-reading.ts'
@@ -66,6 +66,7 @@ export {
   setTextBounds,
   editText,
   replaceText,
+  pageBoxes,
   rotatePages,
   deletePages,
   movePages,
@@ -114,7 +115,8 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   )
   const raw = (role: Role, context: Context) => draft(file, pages, regions, groups, source, role, context, available)
   const reader: IndexedPdfReader = {
-    pageIndex: () => (isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations())),
+    pageIndex: (include) =>
+      isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
     ...inspect,
     images: () => visibleImages(source),
     textBoxes: () => textBoxes(text),

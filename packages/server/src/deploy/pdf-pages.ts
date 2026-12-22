@@ -54,7 +54,7 @@ function mark({ reader }: PdfSource, place: Place) {
   if (String(place).startsWith('r_')) return runMark(reader, String(place))
   if (String(place).startsWith('p_'))
     return printOfContent(reader.textBoxes().find((item) => String(item.id) === String(place)) ?? null)
-  if (String(place) === 'pdfPages') return printOfContent(reader.pageIndex())
+  if (String(place) === 'pdfPages') return printOfContent(reader.pageIndex({ media: true }))
   if (String(place) === 'pdfLayerConfiguration') return printOfContent(reader.layers())
   if (String(place).startsWith('g_')) {
     const layer = reader.layers().find((item) => item.id === String(place))
@@ -216,6 +216,7 @@ function read(source: PdfSource, ask: ReadAsk): ReadPart | Refusal {
         'Use object with place pdf.links 1 for visible links on page 1. Follow next. Editors can setLinkTarget with link id, current revision and one-based target page.',
         'Read ordered bookmarks using object with place pdf.bookmarks. Follow next for all entries. Editors can use setBookmarks with the current revision and entries of title, one-based page and zero-based depth.',
         'Editors can download format pdf with pdfJob. Use action pdf.combine with name, revision, optional ordered pages from pdf.pages and files of id, revision and optional pages. Use pdf.split with name, revision, output pdf or zip and named partitions of name and distinct pages. Each file requires editor access. Read pdfOutput to trace each output page and check omitted links.',
+        'Editors can use pageBoxes with ids from pdf.pages, media and crop rectangles in left, bottom, right, top PDF coordinates and scale for points per user unit. Cropping does not redact content.',
         'Read object at pdf.pages before editing. Follow next for page IDs, orientation, crop and references. Editors can rotatePages with ids and absolute clockwise angle, movePages with ids and before or null, and deletePages with ids and destinationPolicy set to reject or an object with redirect set to a surviving page ID.',
         'Editors can use insertPage with after set to a page ID or null for the beginning. Supply size with integer width and height in points, and rotation of 0, 90, 180 or 270 degrees.',
         imageHints,

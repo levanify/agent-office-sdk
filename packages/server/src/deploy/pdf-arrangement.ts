@@ -5,7 +5,7 @@ import { printOfContent } from '../store/together/transaction.ts'
 
 export function readPageIndex(reader: IndexedPdfReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what !== 'object') return refuse('invalid', 'Use an object read to inspect PDF pages')
-  const rows = reader.pageIndex()
+  const rows = reader.pageIndex({ media: true })
   if (isRefusal(rows)) return rows
   const start = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(start) || start < 0 || start >= rows.length)
@@ -30,8 +30,8 @@ export function readPageIndex(reader: IndexedPdfReader, ask: ReadAsk): ReadPart 
   }
 }
 export function arrangementDifferences(before: IndexedPdfReader, after: IndexedPdfReader) {
-  const prior = before.pageIndex(),
-    current = after.pageIndex()
+  const prior = before.pageIndex({ media: true }),
+    current = after.pageIndex({ media: true })
   if (isRefusal(prior) || isRefusal(current)) return []
   const from = new Map(prior.map((row) => [row.id, row]))
   const ids = new Set(current.map((row) => row.id))
@@ -49,6 +49,12 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
         category: 'movePages',
         detail: item.id + ' moved from page ' + was.page + ' to ' + item.page,
       })
+    if (
+      was.unit !== item.unit ||
+      was.crop.some((v, i) => v !== item.crop[i]) ||
+      was.media?.some((v, i) => v !== item.media?.[i])
+    )
+      changed.push({ place, category: 'pageBoxes', detail: item.id + ' changed media, crop or unit' })
     if (was.angle !== item.angle)
       changed.push({ place, category: 'rotatePages', detail: item.id + ' rotated to ' + item.angle + '°' })
   }
@@ -57,15 +63,17 @@ export function arrangementDifferences(before: IndexedPdfReader, after: IndexedP
 export function arrangementSummary(recorded: Recorded, count: number) {
   return recorded.edits.flatMap(({ edit }) => {
     const verb =
-      edit === 'movePages'
-        ? 'Reordered'
-        : edit === 'rotatePages'
-          ? 'Rotated'
-          : edit === 'deletePages'
-            ? 'Removed'
-            : edit === 'restorePages'
-              ? 'Restored'
-              : undefined
+      edit === 'pageBoxes'
+        ? 'Resized'
+        : edit === 'movePages'
+          ? 'Reordered'
+          : edit === 'rotatePages'
+            ? 'Rotated'
+            : edit === 'deletePages'
+              ? 'Removed'
+              : edit === 'restorePages'
+                ? 'Restored'
+                : undefined
     return verb === undefined
       ? []
       : [
