@@ -1,0 +1,11 @@
+{
+  "id": "SH-58",
+  "kind": "red",
+  "build": "3615a7be21ef6a1593eb3b93b86c0fb00dc0b698",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sh58-red.xml ./packages/checks/src/engines/box-snapshot.test.ts ./packages/checks/src/beside-chat/box-snapshot.test.ts",
+  "fixture": "H14 includes the median in both halves when selected and separates both tails of even samples [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]",
+  "expected": "expect(received).toMatchObject(expected)\n\n- {\n-   \"kind\": \"edit\",\n+ Refused {\n+   \"message\": \"\"snapshotBox\" is not known\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- {\n-   \"kind\": \"edit\",\n+ Refused {\n+   \"message\": \"\"snapshotBox\" is not known\",\n+   \"old\": [],\n+   \"refused\": \"invalid\",\n+   \"tryAgainIn\": undefined,\n  }\n\n- Expected  - 2\n+ Received  + 5",
+  "file": "packages/checks/src/engines/box-snapshot.test.ts",
+  "title": "H14 includes the median in both halves when selected and separates both tails of even samples [cap:SH-58] [cap:CMD-SPREADSHEET-ADD-CHART]"
+}
