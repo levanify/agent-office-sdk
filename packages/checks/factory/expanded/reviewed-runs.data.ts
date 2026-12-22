@@ -13,6 +13,38 @@ interface ReviewedRun {
 }
 export const reviewedRuns: readonly ReviewedRun[] = [
   {
+    id: 'SH-67',
+    file: 'packages/checks/src/beside-chat/private-recovery.test.ts',
+    prior: '01619aa79753c41930cc3b86039f76dfd26151160a6350fb8f878f87f08c9dd7',
+    current: 'e7b7949e6a1edf2ff97a5f2f0d4ca515173ddfb7115fbed85923912577480568',
+    first: '3f9435138a9729a52f6ccade6fd8fc87547f58ba',
+    reports: ['04c99a1e8bb9540c7b5b5a17eac436189449bb258a6e5ccac69f3ad6959d359c'],
+  },
+  {
+    id: 'DO-63',
+    file: 'packages/checks/src/beside-chat/private-recovery.test.ts',
+    prior: '01619aa79753c41930cc3b86039f76dfd26151160a6350fb8f878f87f08c9dd7',
+    current: 'e7b7949e6a1edf2ff97a5f2f0d4ca515173ddfb7115fbed85923912577480568',
+    first: '3f9435138a9729a52f6ccade6fd8fc87547f58ba',
+    reports: ['146e353d32f772004140c4d39df4ddc06ff42e3329e7f0f8dde82ec4093da713'],
+  },
+  {
+    id: 'DO-37',
+    file: 'packages/checks/src/beside-chat/picture-wrap.test.ts',
+    prior: 'f966db759d23c2d26d54092d5425d070188cca99e9970d9af24136dd92c2426a',
+    current: '1cd07b72cc0c2a00e64f16fcf45ccb92b972671b47caa4724f6e499377ec4470',
+    first: 'aeb5166f3e5c005250a68632f4e29bb2cebfd039',
+    reports: ['2e375b4485540a3f896155aa967586d7f066135c83adeed1a6a9a12e17b46163'],
+  },
+  {
+    id: 'DO-38',
+    file: 'packages/checks/src/beside-chat/picture-wrap.test.ts',
+    prior: 'f966db759d23c2d26d54092d5425d070188cca99e9970d9af24136dd92c2426a',
+    current: '1cd07b72cc0c2a00e64f16fcf45ccb92b972671b47caa4724f6e499377ec4470',
+    first: 'aeb5166f3e5c005250a68632f4e29bb2cebfd039',
+    reports: ['947f44516b5c4cc36bacf246802de9879c063c93766f5e9806e05377aa47dd0f'],
+  },
+  {
     id: 'SH-68',
     file: 'packages/checks/src/server/cell-history.test.ts',
     prior: '739ad3ef5321a04ba8fd49c2c052af924b6db602d0fb58f07f65fbcc0f291b44',
