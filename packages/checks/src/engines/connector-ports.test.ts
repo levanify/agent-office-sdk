@@ -13,7 +13,7 @@ const rectangle = { edit: 'addShape', slide: 'Slide 1', kind: 'rect', name: 'Sta
 const line = { ...rectangle, kind: 'bentConnector3', name: 'Route' } as const
 const ports = { start: { target: left, site: 3 }, end: { target: right, site: 1 } }
 const bound = { ...line, connectorPorts: ports }
-const retie = { edit: 'setPosition', shapes: [arrow], connectorPorts: ports } as const
+const retie = { edit: 'setPosition' as const, shapes: [arrow], connectorPorts: ports }
 function host() {
   let next = 0
   return {
