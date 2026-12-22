@@ -203,6 +203,7 @@ export { contentIn } from './read/content-in.ts'
 export { emptyWorkbook, openSnapshot, saveSnapshot }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'
+export { leaveAsXls } from './file/write-xls.ts'
 export { leaveAsOds } from './file/write-ods.ts'
 export { arrive, leaveAsCsv, leaveAsOffice, officeEndings, type Arrived, type Left } from './file/office-file.ts'
 export { pagesAt } from './read/shown-pages.ts'

@@ -117,7 +117,7 @@ export interface Tasks {
       readonly of: Paper
       readonly how: {
         readonly copy: Copy
-        readonly format: 'office' | 'csv' | 'tsv' | 'ods'
+        readonly format: 'office' | 'csv' | 'tsv' | 'ods' | 'xls'
         readonly place: string | undefined
       }
     },
