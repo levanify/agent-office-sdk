@@ -12,7 +12,8 @@ import { drawingDetails } from '../model/word-drawing.ts'
 import { pictureLayout } from '../model/picture-wrap.ts'
 import { readBlockId } from '../model/ids.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
-import { readerFor } from './for-role.ts'
+import { fieldsFor, type WordField } from '../model/word-fields.ts'
+import { changes, readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
@@ -62,6 +63,7 @@ interface FontRange {
   readonly highlight?: string
 }
 interface DocumentObject extends TextEntry {
+  readonly wordFields?: readonly WordField[]
   readonly diagram?: NonNullable<ReturnType<typeof diagramDetails>>
   readonly documentDrawing?: NonNullable<ReturnType<typeof drawingDetails>>
   readonly documentPicture?: NonNullable<ReturnType<typeof pictureLayout>>
@@ -188,10 +190,16 @@ export function read(
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask),
         here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
+      const inspect = ask.what === 'object' && !original && changes(ask.role) ? fieldsFor(doc) : undefined
+      const object = (entry: TextEntry): DocumentObject => {
+        const shown = ask.place === undefined ? entry : objectOf(doc, entry, original, pagesFor)
+        const id = inspect === undefined ? undefined : readBlockId(entry.id)
+        const p = id === undefined ? undefined : doc.find(id)
+        const fields = p === undefined || p.name !== 'w:p' ? undefined : inspect?.(p)
+        return fields === undefined || fields.length === 0 ? shown : { ...shown, wordFields: fields.map((f) => f.info) }
+      }
       return {
-        ...(ask.what === 'object'
-          ? { objects: ask.place === undefined ? items : items.map((item) => objectOf(doc, item, original, pagesFor)) }
-          : { ...all, text: items }),
+        ...(ask.what === 'object' ? { objects: items.map(object) } : { ...all, text: items }),
         marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]),
         ...next,
       }

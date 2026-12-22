@@ -205,6 +205,15 @@ export const inspectedObjects = z
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
       documentCell: documentCell.optional(),
+      wordFields: z
+        .array(
+          z.strictObject({
+            code: z.string().max(1024),
+            cached: z.string().max(1024),
+            state: z.enum(['current', 'stale', 'unsupported', 'locked', 'time-dependent', 'layout', 'contents']),
+          }),
+        )
+        .optional(),
       documentPicture: documentPicture.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),

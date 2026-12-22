@@ -3,6 +3,7 @@ import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
+import { WordFieldsDialog } from './word-fields-dialog.tsx'
 import { SubjectDialog } from './subject-dialog.tsx'
 import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
@@ -25,7 +26,7 @@ export interface DocumentEditorInput {
 function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
-    [insert, setInsert] = useState<'code' | 'subject'>()
+    [insert, setInsert] = useState<'code' | 'subject' | 'fields'>()
   return (
     <div
       ref={root}
@@ -51,6 +52,7 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
       <QuestionRoom keysAfterwards={view.keysAfterQuestion}>
         <Dialogs view={view} />
         {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'fields' ? <WordFieldsDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'subject' ? <SubjectDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>

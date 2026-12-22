@@ -47,6 +47,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   setPageNumbers: raw.setPageNumbers(section, { start: 1 }),
   addFootnote: raw.addFootnote(at, 2, 'a note'),
   setFootnote: raw.setFootnote('footnote 1', 'a note'),
+  updateWordFields: raw.updateWordFields({ at, insertDate: 'yyyy-MM-dd' }),
   setSubjectIndex: raw.setSubjectIndex({ at, levels: ['Sales'] }),
   setBibliographySource: raw.setBibliographySource({
     key: 'report',

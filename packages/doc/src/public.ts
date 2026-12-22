@@ -17,6 +17,7 @@ import { insertBlocks } from './edits/blocks/insert-blocks.ts'
 import { moveBlocks } from './edits/blocks/move-blocks.ts'
 import { setList } from './edits/blocks/set-list.ts'
 import { rename } from './edits/document/rename.ts'
+import { updateWordFields } from './edits/fields/update-word-fields.ts'
 import { setSubjectIndex } from './edits/fields/set-subject-index.ts'
 import { setBibliographySource } from './edits/fields/set-bibliography-source.ts'
 import { addCaption } from './edits/fields/add-caption.ts'
@@ -121,6 +122,7 @@ const registered = () => [
   citeSource,
   setBibliographySource,
   setSubjectIndex,
+  updateWordFields,
   removeSource,
   ...newCharts(),
   ...chartEdits(),
