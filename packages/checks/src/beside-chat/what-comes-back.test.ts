@@ -118,6 +118,8 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'OpenDocument spreadsheet (ODS)',
       'Excel 97–2003 workbook (XLS)',
       'This sheet as XLS',
+      'Excel binary workbook (XLSB)',
+      'This sheet as XLSB',
     ])
     await page.goto(`${new URL(page.url()).origin}/files/${acme.shared}`)
     await uploads(page, [{ name: 'Brought.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }])
@@ -131,6 +133,8 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'OpenDocument spreadsheet (ODS)',
       'Excel 97–2003 workbook (XLS)',
       'This sheet as XLS',
+      'Excel binary workbook (XLSB)',
+      'This sheet as XLSB',
       'The file as it was uploaded',
     ])
     await context.close()
