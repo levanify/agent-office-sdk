@@ -11,3 +11,9 @@ Verify installed actions separately from HTTP and MCP. Exercise discovery, inspe
 ### Search while saving
 
 After marking text, wait for each pending edit or undo to finish before accepting another search. A search field accepting keystrokes while its Find button ignores Enter loses input. Hold an undo response while a second viewer receives the saved change. Require the search field to stay disabled until the editor is ready, then confirm the next search works by pressing Enter.
+
+### Undo acknowledgement and the saved file
+
+For ACTION-UNDO, include an optional integer revision only on a completed single-file undo or redo without folder changes. Report the final revision even when undoing multiple changes in one file. Return the original result on retry. Multi-file, folder-only and mixed outcomes have no single revision. Keep approval, review and refusal paths unchanged.
+
+For PD-04 and PD-29, if the undo response arrives first, keep search disabled until the local file reaches that revision. Hold back live changes while another viewer sees the undo. Check the editor recovers from a missing notification by fetching the saved file without submitting another undo. Verify redo across a reconnect. Keep supporting prior successful replies without a revision.
