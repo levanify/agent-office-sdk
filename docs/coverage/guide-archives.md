@@ -1,0 +1,7 @@
+# T10 embedding guide installation
+
+T10 and WORK-H4 require a fresh customer folder to install both public entry points and every transitively required Office package from the supplied archives. The guide names the React and server tarballs directly and resolves internal workspace dependencies through local file overrides. Follow the actual package manifests. Include Board and the Table provider introduced by RT-01. Do not infer coverage from a fixed list of older package names or from the compiler harness, which links dependencies from the checkout.
+
+Run the installation part of the guide on its own, without starting an identity provider, database, Office service or browser. Use a private temporary project, prebuilt SDK archives, Bun 1.5.0 and cached third-party libraries. Validate the types in the extracted guide files. Fail on an incomplete package graph and remove the temporary project on success and failure. The full guide must still set up a fresh organisation, use an independent host sign-in and demonstrate a saved edit and calculated total on the spreadsheet.
+
+Test the documented dependency graph from an empty customer directory. Protect the original guide, bundled dependencies and independent sign-in instructions from accidental omissions. Record separate evidence for the actual archived packages, the live local identity and editor workflow, a guide-only agent and the owner review of unit 5.6. Installation success alone cannot close T10.
