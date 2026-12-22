@@ -1,9 +1,10 @@
+import { z } from 'zod'
 import { actionClient, filterScreen, isRefusal, type OfficeActionClient, type FilterView } from '@office/core'
 import { expect, it } from 'vitest'
 import { openFiles, sheetWith } from './changed-in-office.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
-import { overMcp } from './over-mcp.ts'
+import { askMcp, overMcp } from './over-mcp.ts'
 import { agentOf, company, good, joins, type Caller } from './test-office.ts'
 
 type Connect = (agent: Caller, origin: string) => OfficeActionClient
@@ -136,7 +137,25 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
         'not_allowed',
         await inspect(await agentOf(await joins(office, acme, role, role))),
       )
-    refuse('read-only connection cannot open a private session', 'not_allowed', await inspect(await agentOf(mia, true)))
+    const reader = await agentOf(mia, true)
+    const operation = 'read-only connection cannot open a private session'
+    if (surface === 'mcp') {
+      const list = z.object({ result: z.object({ tools: z.array(z.object({ name: z.string() })) }) })
+      const permitted = list.parse((await askMcp(origin, reader.key, 'tools/list')).json)
+      expect(permitted.result.tools.map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open'])
+      const result = await askMcp(origin, reader.key, 'tools/call', {
+        name: 'session',
+        arguments: { id, changeId: reader.changeId(), command: { action, step: 'inspect' } },
+      })
+      const denied = z.object({ error: z.object({ code: z.int(), message: z.string() }) }).parse(result.json)
+      expect(denied.error.message).toContain('There is no tool called session')
+      expect(denied.error.code).toBe(-32602)
+      record(operation, true, denied.error.code === -32602)
+    } else {
+      const result = await inspect(reader)
+      expect(result).toMatchObject({ refused: 'not_allowed' })
+      record(operation, true, isRefusal(result) && result.refused === 'not_allowed')
+    }
     refuse('other organisation', 'not_found', await inspect(await agentOf((await company(office, 'other')).boss)))
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[0]] }])
     refuse('stale workbook', 'changed_since', await replace(west))
