@@ -1,3 +1,4 @@
+import { firstSlideNumber } from '../model/slide-numbers.ts'
 import { matrixOf, mayOpen, rectangle, type Frame, type Instruction, type ParagraphCache } from '@office/draw'
 import { at, child, type Element } from '@office/ooxml'
 import { paletteOf } from '../model/colour.ts'
@@ -140,7 +141,7 @@ export function drawPage(
     number = deck.numberOf(entry.id)
   if (around === undefined || number === undefined) return undefined
   const notes = new Set<string>(),
-    first = Number(around.main?.attributes['firstSlideNum'] ?? 1),
+    first = firstSlideNumber(deck),
     work: PageWork = {
       deck,
       around,

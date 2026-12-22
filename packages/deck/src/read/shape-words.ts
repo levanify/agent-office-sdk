@@ -1,3 +1,4 @@
+import { firstSlideNumber, numberedTree } from '../model/slide-numbers.ts'
 import { chartSays, openChart } from '@office/draw'
 import { child, childrenOf, writeXml } from '@office/ooxml'
 import { anchorOf } from '../model/address.ts'
@@ -60,6 +61,11 @@ export function wordsOf(deck: DeckReader, slide: SlideEntry, shape: ShapeView, o
       .map((row) => row.map(oneLine).join(' | '))
       .join('\n')
   if (shape.kind === 'chart') return chartWords(deck, slide, shape, original)
-  const text = bodyText(textBodyOf(shape.shown)).replaceAll('\v', '\n')
+  const body = textBodyOf(shape.shown)
+  const shown =
+    body === undefined || original
+      ? body
+      : numberedTree(body, String(firstSlideNumber(deck) + (deck.numberOf(slide.id) ?? 1) - 1))
+  const text = bodyText(shown).replaceAll('\v', '\n')
   return text === '' && shape.kind !== 'text' ? shape.description : text
 }

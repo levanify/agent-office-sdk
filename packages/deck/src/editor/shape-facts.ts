@@ -1,3 +1,4 @@
+import { numberDetails } from '../model/slide-numbers.ts'
 import { skippedSlide } from '../model/slide-visibility.ts'
 import { timingOf, type SlideTiming } from '../model/transition.ts'
 import { child } from '@office/ooxml'
@@ -128,6 +129,7 @@ export interface SlideFacts extends SlideTiming {
   readonly layouts: readonly string[]
   readonly hidden: boolean
   readonly background: Background | undefined
+  readonly numbering: ReturnType<typeof numberDetails>
   readonly number: boolean
   readonly date: string | undefined
   readonly footer: string | undefined
@@ -159,6 +161,7 @@ export function slideFacts(deck: DeckReader, entry: SlideEntry): SlideFacts {
     layouts: layoutNames(deck, entry),
     hidden: skippedSlide(tree),
     background: around === undefined ? undefined : slideBackground(around),
+    numbering: numberDetails(deck, entry),
     number: footText(deck, entry.path, 'sldNum') !== undefined,
     date: footText(deck, entry.path, 'dt'),
     footer: footText(deck, entry.path, 'ftr'),
