@@ -1,4 +1,5 @@
 import { isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
+import { connectionSites, endpoints } from '../model/connector-ports.ts'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf, shapeAddress, slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -21,6 +22,8 @@ export interface TextEntry {
   readonly text: string
   readonly id: string
   readonly kind: string
+  readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly connector?: ReturnType<typeof endpoints>
   readonly picture?: {
     readonly crop: Crop
     readonly frame: ShapePosition
@@ -42,6 +45,7 @@ function shapeEntry(
   shape: ShapeView,
   original: boolean,
   place: string,
+  inspect = false,
 ): TextEntry {
   const entry = {
     place,
@@ -49,14 +53,19 @@ function shapeEntry(
     kind: kindInWords(shape),
     text: wordsOf(deck, slide, shape, original),
   }
-  if (shape.kind !== 'picture') return entry
+  if (!inspect && shape.kind !== 'picture') return entry
   const around = surroundings(deck, slide.path)
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
   if (position === undefined || around === undefined) return entry
   const frame = onSlide(position, shape.groups)
+  if (shape.kind === 'line')
+    return { ...entry, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
+  const sites = inspect ? connectionSites(shape, frame) : []
+  const inspected = sites.length === 0 ? entry : { ...entry, connectionSites: sites }
+  if (shape.kind !== 'picture') return inspected
   const fill = child(shape.shown, 'p:blipFill')
   return {
-    ...entry,
+    ...inspected,
     picture: {
       crop: cropOf(fill),
       rendition: pictureSource(deck, fill).rendition,
@@ -120,7 +129,7 @@ export function contentOf(
           .filter((s) => s.groups.includes(shape.element))
           .flatMap((s) => ofShape(deck, slide, s, original))
       : []
-  const text = [shapeEntry(deck, slide, shape, original, address), ...inside]
+  const text = [shapeEntry(deck, slide, shape, original, address, true), ...inside]
   return shape.kind === 'table'
     ? { text, cells: tableRows(shape).map((row) => row.map(typed)), range: address }
     : { text }
