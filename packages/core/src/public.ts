@@ -68,7 +68,6 @@ export * from './maths/round.ts'
 export { power } from './maths/power.ts'
 export { exponent, logarithm, logarithm10 } from './maths/exponent.ts'
 export {
-  cell,
   type CellFind,
   FilterAsk,
   filterView,
@@ -77,6 +76,9 @@ export {
   type DuplicateKeys,
   splitFields,
   type SplitFields,
+} from './define/sheet-requests.ts'
+export {
+  cell,
   type CellReply,
   type PdfReply,
   type FrameReply,
