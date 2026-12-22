@@ -51,7 +51,7 @@ it('W03 changes width, colour, alignment and repeated rows in the table panel [c
       await page.getByRole('region', { name: 'Cell A2', exact: true }).waitFor({ timeout: 8000 })
     }
     const set = async (name: string, value: string) => {
-      const field = page.getByRole('textbox', { name, exact: true })
+      const field = page.getByRole('textbox', { name })
       await field.fill(value, { timeout: 6000 })
       await field.press('Enter')
     }
