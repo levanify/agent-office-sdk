@@ -24,12 +24,13 @@ it('C02 M04 advertises a new download format only with the reviewed viewer reque
     outputs: download.outputs,
   })
   for (const revisions of [[], [response]]) expect(() => evolve([download], revisions, [], [change])).toThrow()
-  for (const alteration of [
+  const alterations: readonly Partial<typeof download>[] = [
     { route: 'session' },
     { operation: 'edit' },
     { inputs: download.inputs.replace('viewer', 'editor') },
     { outputs: download.outputs.replace('reads', 'writes') },
-  ])
+  ]
+  for (const alteration of alterations)
     expect(() => evolve([{ ...download, ...alteration }], [request], [], [change])).toThrow()
   expect(() => evolve([download], [request], [], [{ ...change, prior: 'Something else' }])).toThrow()
   expect(() =>
