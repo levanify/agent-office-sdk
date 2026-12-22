@@ -262,3 +262,34 @@ FormulaEvalTestData_Copy.xlsx identify AVERAGEA. Other rows in the two
 files can be shifted, so a matching address alone cannot establish a
 mapping. Native compatibility and exact recalculation equivalence remain
 separate checks.
+
+### Function comparison
+
+The initial synthetic setup selected a single cell for a grid write.
+The SDK refused that write before testing conversion. With full ranges,
+179ed5f7c demonstrated zero editable functions out of 23 on both routes
+and two missing binary token sequences. At 87940550c, 44 cases passed
+across 13 suites, including four new cases. Engine and server types,
+focused lint and format passed. The three claim histories and 53
+source and test hashes passed.
+
+All 13 XLS and 11 XLSB digests were identical before and after the run.
+The encrypted XLSB remains refused. The 23 readable files matched
+2,234 of 2,234 typed source values on opening and XLSX conversion.
+The 22 eligible binary copies matched the same values. The hidden
+worksheet in TwoSheetsOneHidden.xls still prevents XLS writing.
+
+| Source | Live before | Live now | Exact on forced calculation | Cached formulas only |
+| --- | --- | --- | --- | --- |
+| XLS | 1,255 | 1,402 | 1,386 | 364 |
+| XLSB | 280 | 280 | 280 | 3 |
+
+The six earlier differences in xls-exchange.md remain. Of the 147
+newly active XLS formulas, 137 match exactly. In FormulaEvalTestData.xls
+eight paired sums with no numeric pairs save #DIV/0! and calculate a
+number. One DEVSQ range without numbers saves #NUM! and calculates
+#DIV/0!. The unsupported calculation generation remains unchanged.
+One INTERCEPT differs by 4.440892098500626e-16. These results occurred
+on both conversion routes. Keep all sixteen differences open for
+independent verification. The existing numerical thresholds, reference
+files and native holds are unchanged.
