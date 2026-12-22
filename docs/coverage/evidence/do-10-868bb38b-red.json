@@ -1,0 +1,11 @@
+{
+  "id": "DO-10",
+  "kind": "red",
+  "build": "868bb38bf3d1587235677ae4aadd8e9e5f590828",
+  "run": "Bun 1.5.0 isolated JUnit beta3-do10-menu-red",
+  "fixture": "One writable paragraph opened in Insert in a browser",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0\n\n      at sample (packages/checks/src/beside-chat/code-sample.test.ts:19:30)\n      at packages/checks/src/beside-chat/code-sample.test.ts:48:25",
+  "file": "packages/checks/src/beside-chat/code-sample.test.ts",
+  "title": "W08 pastes, copies and restyles one indented code sample without replacing a newer revision [cap:DO-10]"
+}
