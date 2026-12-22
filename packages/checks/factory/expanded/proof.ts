@@ -73,6 +73,17 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/model-partitions.test.ts',
     'packages/checks/src/factory/model-replies.test.ts',
     'packages/checks/src/factory/child-verification.test.ts',
+    'packages/checks/src/factory/copied-formula.test.ts',
+    'packages/checks/src/factory/document-fixtures.test.ts',
+    'packages/checks/src/factory/download-wording.test.ts',
+    'packages/checks/src/factory/draft-history.test.ts',
+    'packages/checks/src/factory/focus-amendment.test.ts',
+    'packages/checks/src/factory/history-observer.test.ts',
+    'packages/checks/src/factory/layer-inventory.test.ts',
+    'packages/checks/src/factory/link-inventory.test.ts',
+    'packages/checks/src/factory/linked-reviews.test.ts',
+    'packages/checks/src/factory/reviewed-panels.test.ts',
+    'packages/checks/src/factory/selection-order.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
 export function bindingErrors(claim: Claim, changed: readonly string[], history: readonly Coverage[] = []): string[] {
