@@ -38,3 +38,41 @@ imaginary-unit suffixes returns `#NUM!`.
 
 These controls derive from unit definitions and algebra. They do not
 supply independent native application qualification.
+
+## Focused evidence
+
+The isolated cases at `39d65c3ccf80ceac83a945d16101c5a750f538d7`
+captured nine calculation failures. The SDK case already passed.
+At `41a4a3ab934d521894d91d43c0e728b2a736786f` all nine failures pass.
+
+- FN-CONVERT had returned zero for 10⁻²⁰ K in millikelvin and a
+  negative value for the reverse direction. Aliases preserve their
+  quantity directly. Kelvin and Rankine use their common zero point.
+- FN-IMDIV reserves headroom for two terms in the numerator. FN-IMPRODUCT
+  keeps a separate scale in steps of 2⁵¹² when multiplying factors would
+  otherwise exceed the range or collapse to zero. A factor stays below
+  2⁵¹⁰ after rescaling so each sum of two products fits.
+- FN-IMSQRT, FN-IMPOWER, FN-IMLN, FN-IMLOG, FN-IMLOG2 and FN-IMLOG10
+  use scaled magnitudes. An unrepresentable magnitude still fails
+  FN-IMABS. The independent components were calculated with 80-decimal-digit
+  arithmetic using the identities above, then checked at 12 significant
+  digits on both dates and both conjugates.
+
+The [calculator cases](../../packages/sheet/src/calculator/engineering-scale.test.ts)
+and [SDK workflow](../../packages/checks/src/engines/engineering-workbook.test.ts)
+ran with the existing functions, complex extensions, circular, hyperbolic
+and inverse-angle cases. All 127 passed in seven files with one worker.
+The public workflow included FN-COMPLEX and FN-IMCONJUGATE. It changed
+both speed and imaginary-unit suffix, exercised invalid dimensions,
+undid and redid the changes and repeated the edits after native-format
+export and internal re-import. The XLSX passed the package check.
+Both engine and server strict types and all focused lint and format
+checks passed. The prior 20 function bindings to the shared complex
+implementation have current hashes. No previous evidence was removed.
+
+The 17 additional retained inverse-angle, circular and hyperbolic cases
+passed all 376 assertions. The focused proof review validated 61 file
+digests and the recorded failure history across 31 claims. The transport
+tests previously associated with these rows were outside this run.
+The editor, agent, transport, permissions, concurrent operations, native
+application, performance and combined release evidence remain open.
