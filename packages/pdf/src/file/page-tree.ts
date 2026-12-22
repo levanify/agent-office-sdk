@@ -3,7 +3,9 @@ import type { Box, PageSpace } from '../model/page-space.ts'
 import type { Groups } from './optional-content.ts'
 import { invalid, reference, unsupported, type Resolve, type Value } from './objects.ts'
 
+import type { Running } from '../model/page-furniture.ts'
 export interface Sheet extends PageSpace {
+  readonly running?: Running
   readonly media: Box
   readonly groups: Groups
   readonly annotations: Value | undefined

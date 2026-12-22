@@ -46,7 +46,10 @@ import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
 import { pageId, destinations, type OutlineState, type Replacement } from './model/outline.ts'
 export type { SetBookmarks, Bookmark } from './model/outline.ts'
-import { openObjects } from './file/objects.ts'
+import { openRunning, runningPages, withRunning } from './file/running-content.ts'
+import { runningOrder, runningDraft, furnitureOf } from './file/running-draft.ts'
+import type { FurnitureState } from './model/page-furniture.ts'
+export type { PageFurniture } from './model/page-furniture.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate } from './layout/navigation.ts'
 export type { Navigation, Viewport } from './layout/navigation.ts'
@@ -67,6 +70,7 @@ export {
   editText,
   replaceText,
   pageBoxes,
+  pageFurniture,
   rotatePages,
   deletePages,
   movePages,
@@ -90,13 +94,16 @@ import { search } from './read/search.ts'
 export type { Match, Search } from './read/search.ts'
 
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
-  const file = openObjects(bytes)
-  if (isRefusal(file)) return file
+  const opened = openRunning(bytes)
+  if (isRefusal(opened)) return opened
+  const { file, template } = opened
   const groups = readGroups(file)
   if (isRefusal(groups)) return groups
   const tree = pageTree(file.root, file.resolve, groups)
   if (isRefusal(tree)) return tree
-  const { pages, available } = tree
+  const { available } = tree
+  const pages = runningPages(tree.pages, template)
+  if (isRefusal(pages)) return pages
   const text = readTextPages(file, pages)
   if (isRefusal(text)) return text
   const source = readPictures(file, pages, text)
@@ -113,7 +120,8 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     groups.size > 0,
     isRefusal(data) ? data : undefined,
   )
-  const raw = (role: Role, context: Context) => draft(file, pages, regions, groups, source, role, context, available)
+  const raw = (role: Role, context: Context) =>
+    runningDraft(draft(file, pages, regions, groups, source, role, context, available), template)
   const reader: IndexedPdfReader = {
     pageIndex: (include) =>
       isRefusal(data) ? data : pageIndex(file, pages, data.entries, areas, reader.namedDestinations(), include),
@@ -156,7 +164,7 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
     }
     if (change.kind === 'region') {
       if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
-      const output = writeRegions(bytes, regions, changedRegions(regions, change.value))
+      const output = writeRegions(file.bytes, regions, changedRegions(regions, change.value))
       return isRefusal(output) ? undefined : output
     }
     const base = baseObjects(file, data.objects, pages, source)
@@ -203,12 +211,14 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   }
   return {
     reader,
+    bare: file.bytes,
+    template,
     raw,
     rearrange: (change: Transition) => {
       if (isRefusal(data)) return data
       const current = baseObjects(file, new Set(), pages, source)
       if (isRefusal(current)) return current
-      return arrange(file, pages, current.bodies, change)
+      return runningOrder(arrange(file, pages, current.bodies, change), template)
     },
     source,
     rewritten,
@@ -242,6 +252,7 @@ type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate
 export interface PdfSource
   extends
     ArrangementState,
+    FurnitureState,
     PlacementState,
     RotationState,
     PageState,
@@ -265,7 +276,9 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     if (cached?.turn.value === turn.value) return cached.next
     const saved = turn.kind === 'insertion' ? current.inserted(turn.value) : current.rewritten(turn)
     if (saved === undefined) return undefined
-    const next = open(saved)
+    const decorated = withRunning(saved, current.template)
+    if (isRefusal(decorated)) return undefined
+    const next = open(decorated)
     if (isRefusal(next) || next.outline === undefined) return undefined
     cached = { turn, next }
     return next
@@ -273,6 +286,11 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
   const apply = (update: Update) => {
     const next = stage(update)
     if (next === undefined) throw Error('Cannot replay a checked PDF update')
+    current = next
+    cached = undefined
+  }
+  const source = () => current
+  const replace = (next: typeof current) => {
     current = next
     cached = undefined
   }
@@ -306,14 +324,8 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
         changeBox: (value: BoxUpdate) => apply({ kind: 'story', value }),
       }
     },
-    arrangement: arrangementOf(
-      () => current,
-      open,
-      (next) => {
-        current = next
-        cached = undefined
-      },
-    ),
+    arrangement: arrangementOf(source, open, replace),
+    furniture: furnitureOf(source, open, replace),
     get layerSettings() {
       return {
         layers: current.reader.layers(),

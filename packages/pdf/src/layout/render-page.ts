@@ -1,3 +1,4 @@
+import { labels, letterWidth } from '../model/page-furniture.ts'
 import { imageClip, imageMatrix, displayed, imageAt, type ImagePosition } from '../model/image-geometry.ts'
 import type { Picture, ImageReader } from '../model/placed-image.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
@@ -160,6 +161,24 @@ export function renderPage(
   const matrix = transform(sheet, scale, area.x, area.y)
   const placement = story === undefined ? matrix : storyPlacement(sheet, matrix)
   const notExact = preview?.notes ?? []
+  const layers: Instruction[] = [{ kind: 'group', matrix: placement, inside }]
+  if (sheet.running !== undefined) {
+    if (face === undefined || face.key.bold || face.key.italic)
+      return refuse('unsupported', 'Supply a regular PDF font for running text')
+    const rows: Instruction[] = []
+    for (const { text, x, y } of labels(sheet)) {
+      const glyphs = Array.from(text, (char, from) => ({
+        id: face.glyphOf(char.charCodeAt(0)),
+        x: x + from * letterWidth,
+        y,
+        advance: letterWidth,
+        from,
+      }))
+      if (glyphs.some((g) => g.id === 0)) return refuse('unsupported', 'Supply the glyphs for the running text')
+      rows.push({ kind: 'glyphs', font: face.key, size: 9, colour: '#000000', text, glyphs })
+    }
+    layers.push({ kind: 'group', matrix: [scale, 0, 0, scale, -area.x * scale, -area.y * scale], inside: rows })
+  }
   const images = pictures.map((picture) => displayed(sheet, picture, matrix))
   return {
     images,
@@ -173,9 +192,7 @@ export function renderPage(
       width,
       height,
       notExact,
-      instructions: [
-        { kind: 'clip', path: rectangle(0, 0, width, height), inside: [{ kind: 'group', matrix: placement, inside }] },
-      ],
+      instructions: [{ kind: 'clip', path: rectangle(0, 0, width, height), inside: layers }],
     },
   }
 }

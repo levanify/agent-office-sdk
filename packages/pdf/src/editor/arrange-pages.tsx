@@ -21,6 +21,18 @@ const index = z.object({
         pdf: z.object({
           page: z.int().positive(),
           arrangement: z.object({
+            running: z
+              .object({
+                header: z.string(),
+                footer: z.string(),
+                template: z.object({
+                  all: z.boolean(),
+                  header: z.string(),
+                  footer: z.string(),
+                  number: z.object({ start: z.int().nonnegative(), padding: z.int().min(1).max(9) }),
+                }),
+              })
+              .optional(),
             angle: z.int(),
             media: z.array(z.number()).length(4).optional(),
             crop: z.array(z.number()).length(4),
@@ -36,7 +48,7 @@ const index = z.object({
     .min(1)
     .max(64),
 })
-async function readPages({ host, revision }: Props) {
+export async function readPages({ host, revision }: Props) {
   const pages: PageEntry[] = []
   let after: string | undefined
   do {
