@@ -1,0 +1,7 @@
+# T02 and T11 acceptance
+
+T02 extends ACTION-EDIT. An editor acting through an agent inserts two named rows against the same initial workbook, uses each name in its own formula, formats the inserted cells, creates a named sheet and fills it in the same request. Resolve ordinary addresses against the initial sheet and preserve original values. Require one revision, the resolved formulas, calculated values and the displayed formats after a fresh read. Retry the original request without duplicating changes. Reject an unknown row name without changing content or revision. Exercise direct, HTTP and MCP calls with a disposable organization and a real database. Reopen the exported XLSX through the normal importer. No native compatibility claim follows from this test.
+
+T11 extends ACTION-SEARCH. Require explicit consent for a read-only connection. An expired consent form cannot issue a code. A current grant permits a search only through its authorized service. Revocation and expiry stop subsequent searches. Use a synthetic identity, local callback handling and a disposable database. Move only the relevant test expiry timestamps. Never retain keys or submit data to an external app. Use the existing ordinary service timeouts.
+
+M04 requires both named cases in their respective files before crediting these IDs. Missing, failed, duplicate or unrelated cases must leave them open. Existing interoperability, timing and owner decisions still apply. These retrospective checks do not supply a historical first failure for existing product code.
