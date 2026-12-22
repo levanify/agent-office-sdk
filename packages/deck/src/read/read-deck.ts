@@ -1,3 +1,4 @@
+import { skippedSlide } from '../model/slide-visibility.ts'
 import { designLayouts, designInfo } from '../model/design-layouts.ts'
 import { designFor } from '../model/theme-tokens.ts'
 import { printMaster } from '../model/print-master.ts'
@@ -60,6 +61,24 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place === 'Slide sections') {
+    const { items, next } = cut(deck.sections, ask)
+    const members = Map.groupBy(deck.slides, (s) => s.section)
+    return {
+      objects: items.map((section) => {
+        const group = members.get(section.id) ?? []
+        const info = {
+          name: section.name,
+          collapsed: section.collapsed === true,
+          slides: group.map((s) => s.id),
+          firstPlayable: group.find((s) => !skippedSlide(deck.tree(s.path)))?.id ?? null,
+        }
+        return { id: section.id, kind: 'slideSection', place: 'Slide sections', text: JSON.stringify(info) }
+      }),
+      marks: new Map(),
+      ...next,
+    }
+  }
   if (ask.what === 'object' && ask.place === 'Slide designs') {
     if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can inspect slide templates')
     const { items, next } = cut(designLayouts(deck), ask)

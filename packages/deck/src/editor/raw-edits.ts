@@ -113,6 +113,14 @@ export const setSlide = (
   slide: string,
   to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
+export const setSection = (
+  slides: readonly string[],
+  to: {
+    readonly collapsed?: boolean
+    readonly name?: string
+    readonly where?: { readonly before: string } | { readonly after: string }
+  },
+): RawEdit => ({ edit: 'setSection', slides, ...to })
 export const setDesignLayout = (
   action: 'createMaster' | 'createLayout' | 'editMaster' | 'editLayout' | 'bind',
   layout: number,
