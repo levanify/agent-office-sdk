@@ -9,9 +9,11 @@ import type { PageState } from './page-insertion.ts'
 import type { RotationState } from './image-turn.ts'
 import { pdfPageAt } from './page-request.ts'
 
-const manifest = z.strictObject({ pages: z.int().positive().max(10000) })
+const pageLimit = 10000
+const manifest = z.strictObject({ pages: z.int().positive().max(pageLimit) })
+const snapshotText = (pages: number): string => JSON.stringify(manifest.parse({ pages }))
 export function pageManifest(pages: number) {
-  return new TextEncoder().encode(JSON.stringify(manifest.parse({ pages })))
+  return Uint8Array.from(snapshotText(pages), (letter) => letter.charCodeAt(0))
 }
 
 export interface PdfDocument
@@ -20,7 +22,10 @@ export interface PdfDocument
 }
 
 export function openManifest(snapshot: Uint8Array): PdfDocument {
-  const { pages } = manifest.parse(JSON.parse(new TextDecoder().decode(snapshot)))
+  if (snapshot.length > snapshotText(pageLimit).length) throw Error('Oversized PDF page manifest')
+  const text = String.fromCharCode(...snapshot)
+  const { pages } = manifest.parse(JSON.parse(text))
+  if (text !== snapshotText(pages)) throw Error('Invalid PDF page manifest')
   const anchorFor = (address: string) => {
     const request = pdfPageAt(address)
     return isRefusal(request) || request.page > pages ? undefined : UserText.parse(address)
