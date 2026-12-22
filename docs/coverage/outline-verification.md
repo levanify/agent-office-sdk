@@ -46,3 +46,9 @@ Keep only canonical position names, heading labels, levels, relationships, revis
 The clean isolated server run at `899cb7b57f88abb5b424a63db9611c75911e2331` passed both cases in `packages/checks/src/server/outline-clients.test.ts` with 23 assertions. The [integration report](evidence/do-16-899cb7b5-integration.json) links [all 15 observations](evidence/do-16-899cb7b5-observations.json). Each entry in a tree records the original paragraph number, target number, label, heading depth and parent number in that order. A null parent means a top-level heading. The numbers continue to refer to the same paragraphs after the move.
 
 To repeat, run `bun run test --workers=1 packages/checks/src/server/outline-clients.test.ts` with an isolated local database and the frozen dependencies. Preserve the three DO16_OBSERVATIONS lines with the run log. Check every expected and observed value against the fixed tree, both target paragraphs and the unrelated tenant refusal before recording a new comparison. The installed client, service and transport evidence leaves the separate Word and scrolling checks open.
+
+### Browser performance on b1bc8df8
+
+The attempts at 00:38:25 UTC on 99079a18 and 00:44:51 UTC on b1bc8df8 on 22 December 2026 each dropped zero frames. Both were inconclusive because host load exceeded the quiet limit. Their traces stay with the local run records.
+
+The separate 00:45:55 UTC trial on the unchanged b1bc8df8 tree passed both idle controls. Chrome showed 301 frames, with the first picture at 34.1 ms and zero dropped frames across [all 300 measured intervals](evidence/do-16-b1bc8df8-frames.json). The second Profit heading remained selected after scrolling 126,840 pixels. The [performance report](evidence/do-16-b1bc8df8-performance.json) records the exact browser, runtime, fixture and build.
