@@ -23,8 +23,8 @@ interface Scope {
   readonly last: boolean
 }
 
-export const compile = (tree: Tree, arrays: boolean, place: Workplace): Run =>
-  new Compiler(place).run(tree, { arrays, words: [], last: true })
+export const compile = (tree: Tree, arrays: boolean, place: Workplace, words: readonly string[] = []): Run =>
+  new Compiler(place).run(tree, { arrays, words, last: true })
 
 function holdsList(tree: Tree, computed = true): boolean {
   if (tree.kind === 'array') return true
