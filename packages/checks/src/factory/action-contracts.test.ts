@@ -38,10 +38,18 @@ it('C02 M04 retains original Office contracts separately from the additive Board
   expect(folds.map((change) => change.field).sort()).toEqual(['inputs', 'outputs'])
   const registered = evolve(navigation, folds, [], await original(ourRepository, 'folds-wording-revisions.json'))
   expect(registered[0]?.purpose).toContain('document.collapse')
+  const selections = z
+    .array(z.object({ id: z.string(), field: z.enum(['inputs', 'outputs']) }).passthrough())
+    .parse(JSON.parse(await original(ourRepository, 'designs-action-revisions.json')))
+    .filter((row) => row.id === 'ACTION-SESSION')
+  expect(selections.map((change) => change.field).sort()).toEqual(['inputs', 'outputs'])
+  const shared = evolve(registered, selections, [], await original(ourRepository, 'designs-wording-revisions.json'))
+  for (const purpose of ['document.collapse', 'pdf.navigate', 'presentation', 'spreadsheet selection'])
+    expect(shared[0]?.purpose).toContain(purpose)
   expect(
     drift(
       actual.filter((row) => row.id === 'ACTION-SESSION'),
-      registered,
+      shared,
     ),
   ).toEqual([])
   const revisions = await original(ourRepository, 'action-revisions.json')
