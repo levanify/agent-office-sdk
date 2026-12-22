@@ -94,12 +94,17 @@ function selectedLinks(file: HasMargin, links: z.infer<typeof UpdateInput>['link
   }
   return [...selected.values()]
 }
+type Refresh = z.infer<typeof UpdateInput> & {
+  readonly sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[] | undefined
+}
 export function updatedLinks(
   file: HasMargin,
-  { links, oldIsFine }: z.infer<typeof UpdateInput>,
+  { links, oldIsFine, sourceRevisions }: Refresh,
   context: Context,
   charted?: HasCharts,
 ): UpdatedLinks | Stopped {
+  if (sourceRevisions !== undefined && links === 'all')
+    return refuse('invalid', 'Name the links to update with the reviewed spreadsheet revisions')
   const named = selectedLinks(file, links),
     next: Link[] = []
   if (isRefusal(named)) return named
@@ -123,6 +128,19 @@ export function updatedLinks(
       made = linkFrom(context, { ...old, oldIsFine, ...(ownFormat === undefined ? {} : { format: ownFormat }) }, now)
     if (isRefusal(made)) return made
     next.push({ ...made, kind: link.kind })
+  }
+  if (sourceRevisions !== undefined) {
+    const reviewed = new Map(sourceRevisions.map(({ artifact, revision }) => [artifact, revision])),
+      sources = [...next, ...steps.flatMap((step) => step.links.flatMap(({ link }) => link ?? []))]
+    if (
+      reviewed.size !== sourceRevisions.length ||
+      reviewed.size !== new Set(sources.map((l) => l.artifact)).size ||
+      sources.some((l) => !reviewed.has(l.artifact))
+    )
+      return refuse('invalid', 'Give the revision of each selected source exactly once and no other revisions')
+    if (sources.some((l) => reviewed.get(l.artifact) !== l.revision))
+      return refuse('invalid', 'A spreadsheet revision changed. Preview the sources again before refreshing the links')
+    return { links: next, charts: steps }
   }
   const before = new Map(file.margin.links.map((l) => [l.id, l])),
     moved = {
