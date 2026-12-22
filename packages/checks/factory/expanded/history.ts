@@ -14,6 +14,7 @@ interface Failure {
   readonly digest: string
   readonly paths: readonly string[]
   readonly report: string
+  readonly repeatOf?: string
 }
 interface Snapshot {
   readonly build: string
@@ -154,7 +155,7 @@ export class ProofHistory {
         catalogue = requireId(before + specs)
       const required = requested.get(catalogue) ?? new Set<string>()
       requested.set(catalogue, required)
-      for (const { id, digest, title, file, paths: sources, report } of failures) {
+      for (const { id, digest, title, file, paths: sources, report, repeatOf } of failures) {
         const pin = this.#pins.get(id)
         if (pin === undefined) required.add(id)
         else {
@@ -168,7 +169,19 @@ export class ProofHistory {
           if (fingerprint(text) !== digest) throw new Error(file + ' changed after the failure')
         })
         const old = ids.get(before + file)
-        if (old !== undefined)
+        if (repeatOf !== undefined) {
+          if (
+            parents.get(build) !== repeatOf ||
+            old === undefined ||
+            !this.#failures
+              .get(repeatOf)
+              ?.some((first) => first.id === id && first.file === file && first.title === title)
+          )
+            throw Error(report + ' requires its immediately preceding first failure')
+          expectBlob(old, (text) => {
+            if (!text.includes(title)) throw Error(report + ' original case missing')
+          })
+        } else if (old !== undefined)
           expectBlob(old, (text) => {
             if (text.includes(title)) throw new Error(report + ' test already present before red commit')
           })

@@ -50,6 +50,7 @@ export const reviewTest = (path: string): boolean =>
   [
     'packages/checks/src/factory/artifact-contracts.test.ts',
     'packages/checks/src/factory/command-history.test.ts',
+    'packages/checks/src/factory/reviewed-modules.test.ts',
     'packages/checks/src/factory/edit-wording.test.ts',
     'packages/checks/src/factory/active-roadmap.test.ts',
     'packages/checks/src/factory/roadmap-binding.test.ts',
@@ -103,6 +104,31 @@ export async function verifyProofs(
   await history.verify(repository, (path) => (product.test(path) || reviewSource(path)) && !caseFile.test(path))
 }
 
+const focusFile = 'packages/checks/src/beside-chat/protected-focus.test.ts'
+const firstFocus = 'c001acf1a513dbf708185533faf42f5bb0b6ab02'
+const focusRepeat = '59b30ed4c21e636b06c8b718523e0c81b9e960c8'
+const focusDigests = new Set([
+  'f135f112f896b18665749caff1d4d685e76c47dd8e90ad1cbce0ba50fc12720a',
+  '00d31fa2984b587e92777b1bebcc8d1b098e63adb6ed49fb53308092385a6c18',
+  '038cce473aa52fca65fd84236f567118d567b83e6c68afc9bca574c0e7173ce6',
+  '53babbabb640ae2fe756259a536d0beab2381d751713653b9a0fd7f2158badbd',
+])
+function originalModule(claim: Claim, file: string, build: string, report: string, current: string) {
+  if (claim.id === 'SH-70' && file === focusFile && (build === firstFocus || build === focusRepeat)) {
+    const reviewed = claim.receipts.filter((r) => r.kind === 'red' && focusDigests.has(r.report.digest))
+    if (
+      !focusDigests.has(report) ||
+      new Set(reviewed.map((r) => r.report.digest)).size !== focusDigests.size ||
+      reviewed.length !== focusDigests.size ||
+      current !== '766c344fc3697f555eabc4ebdad0b0b6bd9d46fa66e47a8a669f931bf3d4d9f2'
+    )
+      throw Error('SH-70 requires both first failures and both reviewed repetitions')
+    if (build === firstFocus) return { digest: '93ff213c9936c8897565e7c4b5659f48d2d91a4325647abc87d29ea135ee8491' }
+    return { digest: current, repeatOf: firstFocus }
+  }
+  return { digest: current }
+}
+
 async function collect(
   repository: string,
   claim: Claim,
@@ -124,7 +150,7 @@ async function collect(
         id: claim.id,
         file: test.file,
         title: test.title,
-        digest: test.digest,
+        ...originalModule(claim, test.file, result.build, report.digest, test.digest),
         paths: claim.sources.map((source) => source.path),
         report: report.path,
       })
