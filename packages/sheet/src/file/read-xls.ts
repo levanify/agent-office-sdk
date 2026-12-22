@@ -1,0 +1,200 @@
+import type { Formula, Scalar } from '../model/cell.ts'
+import { whyBadName } from '../model/defined-name.ts'
+import { SheetId } from '../model/ids.ts'
+import { sheetNameProblem } from '../model/sheet-name.ts'
+import { emptyParts } from '../model/sheet-parts.ts'
+import { CellStyle, plainStyle } from '../model/style.ts'
+import { Sheet, visibilities } from '../model/workbook.ts'
+import { emptyWorkbook } from './empty-workbook.ts'
+import { builtInFormats } from './number-formats.data.ts'
+import { badXls, workbookStream } from './xls-container.ts'
+import { xlsFormula } from './xls-expression.ts'
+import { xlsErrors } from './xls-formulas.data.ts'
+import { Biff, records, strings } from './xls-records.ts'
+
+function compact(value: number) {
+  const buffer = new Uint8Array(8)
+  new DataView(buffer.buffer).setUint32(4, value & ~3, true)
+  const n = (value & 2) !== 0 ? value >> 2 : new Biff(buffer).number(0)
+  return (value & 1) === 0 ? n : n / 100
+}
+function special(kind: number, code: number): Scalar {
+  if (kind === 1 && code <= 1) return code === 1
+  if (kind === 2) return { error: xlsErrors.get(code) ?? badXls('Unknown error code.') }
+  if (kind === 3) return ''
+  return badXls('Unsupported cached value.')
+}
+function directory(data: Biff, note: (text: string) => void) {
+  const tabs: { readonly sheet: Sheet; readonly start: number }[] = []
+  const used = new Set<string>(),
+    names: (string | undefined)[] = [],
+    seen = new Set<string>(),
+    duplicates = new Set<string>()
+  const internal: boolean[] = [],
+    links: { readonly source: number; readonly first: number; readonly last: number }[] = []
+  const formats = new Map(builtInFormats),
+    styles: number[] = []
+  let text: readonly string[] = [],
+    date1904 = false,
+    after = 0
+  for (const { type, body, chunks, end } of records(data, 0, 5)) {
+    after = end
+    if (type === 0x85) {
+      if (body.byte(5) !== 0) badXls('Only ordinary worksheets can be converted.')
+      const name = body.text(8, body.byte(6), (body.byte(7) & 1) !== 0)
+      if (!name.isWellFormed() || sheetNameProblem(name) !== undefined || used.has(name.toLowerCase()))
+        badXls('Invalid or duplicate sheet name.')
+      used.add(name.toLowerCase())
+      if (tabs.length >= 256) badXls('Too many worksheets.')
+      const sheet = new Sheet(SheetId.parse('w_' + (tabs.length + 1)), name, emptyParts())
+      sheet.show(visibilities[body.byte(4)] ?? badXls('Invalid visibility.'))
+      tabs.push({ sheet, start: body.long(0) })
+    } else if (type === 0x22) date1904 = body.word(0) !== 0
+    else if (type === 0xfc) text = strings(chunks, true)
+    else if (type === 0x41e) {
+      const format = body.text(5, body.word(2), (body.byte(4) & 1) !== 0)
+      if (!format.isWellFormed() || format.length > 255) badXls('Invalid number format.')
+      formats.set(body.word(0), format)
+    } else if (type === 0xe0) {
+      if (styles.length >= 4096) badXls('Too many cell styles.')
+      styles.push(body.word(2))
+    } else if (type === 0x1ae) internal.push(body.bytes.length === 4 && body.word(2) === 0x401)
+    else if (type === 0x17) {
+      for (let i = 0; i < body.word(0); i++) {
+        const at = 2 + i * 6
+        if (links.length >= 65536) badXls('Too many sheet references.')
+        links.push({ source: body.word(at), first: body.word(at + 2), last: body.word(at + 4) })
+      }
+    } else if (type === 0x18) {
+      if (names.length >= 65536) badXls('Too many defined names.')
+      const name = body.text(15, body.byte(3), (body.byte(14) & 1) !== 0),
+        key = name.toLowerCase()
+      if (seen.has(key)) duplicates.add(key)
+      seen.add(key)
+      if (body.word(0) === 0 && body.word(4) === 0 && body.word(8) === 0 && whyBadName(name) === undefined)
+        names.push(name)
+      else {
+        names.push(undefined)
+        note('Defined names with attached expressions or special scope were omitted.')
+      }
+    }
+  }
+  if (!tabs.some((tab) => tab.sheet.visibility === 'visible')) badXls('Missing visible worksheet.')
+  const offsets = tabs.map((tab) => tab.start).toSorted((a, b) => a - b)
+  const limits = new Map(offsets.map((at, i) => [at, offsets[i + 1] ?? data.bytes.length]))
+  if (limits.size !== tabs.length || offsets.some((at) => at < after + 4)) badXls('Worksheet offsets overlap.')
+  const sheets = links.map(({ source, first, last }) =>
+    internal[source] === true && first === last ? tabs[first]?.sheet.name : undefined,
+  )
+  return {
+    tabs,
+    names: names.map((n) => (n !== undefined && !duplicates.has(n.toLowerCase()) ? n : undefined)),
+    styles,
+    formats,
+    text,
+    date1904,
+    limits,
+    sheets,
+  }
+}
+export function readXls(bytes: Uint8Array, title: string) {
+  const data = new Biff(workbookStream(bytes)),
+    book = emptyWorkbook(title)
+  const notes = new Set([
+    'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
+  ])
+  const { tabs, names, sheets, styles, formats, text, date1904, limits } = directory(data, (text) => notes.add(text))
+  book.putSheets(tabs.map((t) => t.sheet))
+  book.putCalculation({ ...book.calculation, date1904 })
+  const byFormat = new Map<number, number>()
+  function styleAt(index: number) {
+    const id = styles[index] ?? badXls('Unknown cell style.')
+    const previous = byFormat.get(id)
+    if (previous !== undefined) return previous
+    const format = formats.get(id)
+    if (format === undefined) notes.add('Unrecognized number formats were replaced by General.')
+    const style =
+      format === undefined || format === 'General'
+        ? 0
+        : book.numberOfStyle(CellStyle.parse({ ...plainStyle(), numberFormat: format }))
+    byFormat.set(id, style)
+    return style
+  }
+  function lost(reason: string): undefined {
+    if (notes.size >= 16) notes.add('Other unsupported formulas were also converted to cached values.')
+    else notes.add('Unsupported XLS ' + reason + ' was converted to a cached value and will not update.')
+  }
+  let left = 200000,
+    characters = 16000000
+  for (const { sheet, start } of tabs) {
+    let pending:
+      | { readonly row: number; readonly column: number; readonly style: number; readonly formula: Formula | undefined }
+      | undefined
+    function put(row: number, column: number, style: number, typed: Scalar, formula?: Formula) {
+      characters -= typeof typed === 'string' ? typed.length : 0
+      if (--left < 0 || characters < 0) badXls('The workbook data exceeds conversion limits.')
+      if (column > 255) badXls('A cell is outside the legacy grid.')
+      const r = sheet.rows.keyAt(row + 1) ?? badXls('Invalid row.'),
+        c = sheet.columns.keyAt(column + 1) ?? badXls('Invalid column.')
+      if (sheet.cell(r, c) !== undefined) badXls('Duplicate cell.')
+      sheet.putCell(r, c, {
+        style: styleAt(style),
+        typed: formula === undefined ? typed : null,
+        formula,
+        result: formula === undefined ? undefined : { state: 'saved', value: typed },
+        rich: undefined,
+        spilledFrom: undefined,
+      })
+    }
+    for (const { type, body, chunks } of records(data, start, 16, limits.get(start))) {
+      if (pending !== undefined) {
+        if (type !== 0x207) {
+          if ([0x221, 0x4bc, 0x236].includes(type)) continue
+          badXls('Missing formula text answer.')
+        }
+        put(
+          pending.row,
+          pending.column,
+          pending.style,
+          strings(chunks, false)[0] ?? badXls('Missing cached answer.'),
+          pending.formula,
+        )
+        pending = undefined
+        continue
+      }
+      if (![0x203, 0x204, 0x205, 0x27e, 0xbd, 0xfd, 6].includes(type)) continue
+      const row = body.word(0),
+        column = body.word(2),
+        style = body.word(4)
+      if (type === 0x203) put(row, column, style, body.number(6))
+      else if (type === 0x27e) put(row, column, style, compact(body.long(6)))
+      else if (type === 0xbd) {
+        const last = body.word(body.bytes.length - 2)
+        if (last < column || body.bytes.length !== 6 + 6 * (last - column + 1)) badXls('Invalid compact number run.')
+        for (let c = column; c <= last; c++) {
+          const at = 4 + 6 * (c - column)
+          put(row, c, body.word(at), compact(body.long(at + 2)))
+        }
+      } else if (type === 0xfd) put(row, column, style, text[body.long(6)] ?? badXls('Missing shared string.'))
+      else if (type === 0x204) put(row, column, style, body.text(9, body.word(6), (body.byte(8) & 1) !== 0))
+      else if (type === 0x205) {
+        if (body.byte(7) > 1) badXls('Invalid boolean or error record.')
+        put(row, column, style, special(1 + body.byte(7), body.byte(6)))
+      } else {
+        const length = body.word(20)
+        if (length === 0 || length + 22 > body.bytes.length) badXls('Truncated cell formula.')
+        characters -= length
+        const formula = xlsFormula(
+          body.bytes.subarray(22, 22 + length),
+          { book, sheet, row: row + 1, column: column + 1 },
+          { names, sheets, lost },
+        )
+        if (body.word(12) !== 65535) put(row, column, style, body.number(6), formula)
+        else if (body.byte(6) === 0) pending = { row, column, style, formula }
+        else put(row, column, style, special(body.byte(6), body.byte(8)), formula)
+      }
+    }
+    if (pending !== undefined) badXls('Missing final cached value.')
+  }
+  return { book, notes: [...notes] }
+}
