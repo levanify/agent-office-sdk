@@ -52,3 +52,7 @@ To repeat, run `bun run test --workers=1 packages/checks/src/server/outline-clie
 The attempts at 00:38:25 UTC on 99079a18 and 00:44:51 UTC on b1bc8df8 on 22 December 2026 each dropped zero frames. Both were inconclusive because host load exceeded the quiet limit. Their traces stay with the local run records.
 
 The separate 00:45:55 UTC trial on the unchanged b1bc8df8 tree passed both idle controls. Chrome showed 301 frames, with the first picture at 34.1 ms and zero dropped frames across [all 300 measured intervals](evidence/do-16-b1bc8df8-frames.json). The second Profit heading remained selected after scrolling 126,840 pixels. The [performance report](evidence/do-16-b1bc8df8-performance.json) records the exact browser, runtime, fixture and build.
+
+### Implementation decision
+
+Ten cases cover the 22 required surfaces. The three independent comparisons above and in the [Word trial](word-outline.md) use the same nine product file digests. The Word trial reached four destinations and the public SDK matched all 24 observations after reopening the saved document. No child capability is pending under DO-16. Record implementation separately from the full execution result. Require all ten linked cases to pass once in the combined run. Keep WORK-D1, W02 and the customer release subject to their own requirements.
