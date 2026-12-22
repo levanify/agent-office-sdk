@@ -1,0 +1,11 @@
+{
+  "id": "SL-24",
+  "kind": "red",
+  "build": "1dc794684884adaa3d97e6e70e18b59a757d2c4d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/placement-red.xml ./packages/checks/src/engines/group-placement.test.ts ./packages/core/src/define/shape-inspection.test.ts",
+  "fixture": "packages/checks/src/engines/group-placement.test.ts",
+  "expected": "-   \"shapePlacement\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"shapePlacement\": {\n-     \"depth\": 1,\n-     \"frame\": {\n-       \"width\": 30,\n+   \"connectionSites\": [\n+     {\n+       \"index\": 0,\n+       \"x\": 25,\n+       \"y\": 30,\n+     },\n+     {\n+       \"index\": 1,\n        \"x\": 10,\n+       \"y\": 40,\n+     },\n+     {\n+       \"index\": 2,\n+       \"x\": 25,\n+       \"y\": 50,\n+     },\n+     {\n+       \"index\": 3,\n+       \"x\": 40,\n+       \"y\": 40,\n      },\n-   },\n+   ],\n+   \"id\": \"p_t1n/s_t2n\",\n+   \"kind\": \"shape\",\n+   \"place\": \"Slide 1/First\",\n+   \"text\": \"\",\n  }\n\n- Expected  - 5\n+ Received  + 24\n\n      at packages/checks/src/engines/group-placement.test.ts:118:30",
+  "file": "packages/checks/src/engines/group-placement.test.ts",
+  "title": "D08 distributes unequal widths and keeps relative order for a noncontiguous pair [cap:SL-24] [cap:CMD-DECK-ARRANGE-SHAPES]"
+}

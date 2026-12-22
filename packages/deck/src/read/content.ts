@@ -14,6 +14,7 @@ import { notesOf } from '../model/notes.ts'
 import { placeholderOf, shapesOn, type ShapeView } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { bodyText } from '../model/text-body.ts'
+import { shapePlacement } from './shape-placement.ts'
 import { found } from './places.ts'
 import { kindInWords, tableRows, wordsOf } from './shape-words.ts'
 
@@ -23,6 +24,7 @@ export interface TextEntry {
   readonly id: string
   readonly kind: string
   readonly connectionSites?: ReturnType<typeof connectionSites>
+  readonly shapePlacement?: ReturnType<typeof shapePlacement>
   readonly connector?: ReturnType<typeof endpoints>
   readonly picture?: {
     readonly crop: Crop
@@ -59,10 +61,11 @@ function shapeEntry(
   const position = around === undefined ? undefined : ownPosition(around, shape.shown)
   if (position === undefined || around === undefined) return entry
   const frame = onSlide(position, shape.groups)
+  const placed = inspect ? { ...entry, shapePlacement: shapePlacement(slide, around.slide, shape, frame) } : entry
   if (shape.kind === 'line')
-    return { ...entry, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
+    return { ...placed, connector: endpoints(slide, shapesOn(around.slide), shape.shown, frame) }
   const sites = inspect ? connectionSites(shape, frame) : []
-  const inspected = sites.length === 0 ? entry : { ...entry, connectionSites: sites }
+  const inspected = sites.length === 0 ? placed : { ...placed, connectionSites: sites }
   if (shape.kind !== 'picture') return inspected
   const fill = child(shape.shown, 'p:blipFill')
   return {
