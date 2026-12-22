@@ -4,13 +4,13 @@ import { ReplaceQuery, selectHits } from '../model/replacement.ts'
 import { baseObjects } from './save-pdf.ts'
 import type { ObjectFile } from './objects.ts'
 import type { Sheet } from './page-tree.ts'
-import type { TextPages } from './text-boxes.ts'
+import type { PageData } from './placed-images.ts'
 import { checkLayerContent } from './content.ts'
 
 export function importedReading(
   file: ObjectFile,
   pages: readonly Sheet[],
-  source: TextPages,
+  source: PageData,
   layered: boolean,
   failure: Refusal | undefined,
 ) {
