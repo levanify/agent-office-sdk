@@ -5,7 +5,7 @@ import { serve } from '@office/server'
 import { sheet } from '@office/sheet'
 import { it, expect } from 'vitest'
 import { z } from 'zod'
-import { openFiles } from './changed-in-office.ts'
+import { openFiles, sheetWith } from './changed-in-office.ts'
 import { notesCore, setLine } from './notes-edits.ts'
 import type { Notes, NotesReader } from './notes-model.ts'
 import { notesType } from './notes-served.ts'
@@ -36,7 +36,10 @@ it('T12 lists every public Office edit with its role and version over typed HTTP
   try {
     const agent = await agentOf(files.boss)
     for (const type of [sheet, doc, deck]) {
+      const ownerOnly = type.edits.filter((edit) => edit.role === 'owner').map((edit) => edit.name)
+      expect(ownerOnly).toEqual(type.name === 'spreadsheet' ? ['rangePolicy'] : [])
       const expected = type.edits
+        .filter((edit) => !ownerOnly.includes(edit.name))
         .map(({ name, version, role }) => ({
           id: type.name + '.' + name,
           name,
@@ -107,3 +110,22 @@ it('T12 exposes an added provider edit with an executable example and keeps priv
     await place.drop()
   }
 }, 60000)
+
+it('P10 T12 withholds owner range management from direct and remote agents [cap:SH-71] [cap:CMD-SPREADSHEET-RANGE-POLICY]', async () => {
+  const files = await openFiles()
+  try {
+    const id = await sheetWith(files.boss, 'Permissions', [[7]], files.acme.shared)
+    const agent = await agentOf(files.boss)
+    for (const caller of [agent, overHttp(agent, files.origin).caller, overMcp(agent, files.origin)]) {
+      for (const what of ['edits', 'capabilities']) {
+        expect(await caller.send('fetch', { what, id, place: 'rangePolicy' })).toHaveProperty('refused', 'invalid')
+      }
+      expect(await caller.tryEdit(id, [{ edit: 'rangePolicy', range: 'Sheet1!A1', grants: [] }])).toHaveProperty(
+        'refused',
+        'not_allowed',
+      )
+    }
+  } finally {
+    await files.close()
+  }
+}, 120000)
