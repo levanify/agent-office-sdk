@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { recordReads } from '../define/record-grid.ts'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { viewOfPart } from '../define/view-of-part.ts'
@@ -10,7 +11,6 @@ import {
   decision,
   cellFind,
   filterView,
-  recordOrder,
   duplicateKeys,
   splitFields,
   dependents,
@@ -89,11 +89,7 @@ export const fetch = reads({
       .max(8)
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
-    recordOrder: recordOrder
-      .optional()
-      .describe(
-        'Private order for a records object read. Set place to the table ID. Supply distinct field IDs in order of precedence. Nulls sort last.',
-      ),
+    ...recordReads,
     filterView: filterView
       .optional()
       .describe(

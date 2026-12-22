@@ -1,0 +1,158 @@
+import { useState, type CSSProperties } from 'react'
+import { isRefusal } from '@office/core'
+import { scrolledTo, watchSize } from '@office/draw/editor'
+import { query } from '../read/query.ts'
+import { type Row, type TableReader } from '../model/records.ts'
+import { type Choice } from './choice-labels.tsx'
+import { details } from './scalar-input.tsx'
+import { Columns, usePrivateColumns } from './private-columns.tsx'
+const controls = 96,
+  height = 60,
+  width = 184,
+  extra = 8
+function frozenStyle(index: number, frozen: number): CSSProperties | undefined {
+  if (index === -1) return { position: 'sticky', left: 0 }
+  return index >= frozen ? undefined : { position: 'sticky', left: controls + index * width }
+}
+function Spacer({ size, columns }: { readonly size: number; readonly columns: number }) {
+  return size <= 0 ? null : (
+    <tr aria-hidden="true" className="ao-grid-gap">
+      <td colSpan={columns + 1} style={{ height: size * height }} />
+    </tr>
+  )
+}
+interface GridProps {
+  readonly scope: string | undefined
+  readonly table: TableReader
+  readonly rename: ((field: Choice) => void) | undefined
+  readonly editable: boolean
+  readonly busy: boolean
+  readonly active: string | undefined
+  readonly choose: (row: Row) => void
+}
+export function Grid({ scope, table, editable, busy, active, choose, rename }: GridProps) {
+  const { label, fields: all } = table.definition
+  const settings = usePrivateColumns(scope, all)
+  const {
+    layout: { columns, frozen, order },
+    sort,
+  } = settings
+  const fields = columns.flatMap((id) => all.find((field) => field.id === id) ?? [])
+  const [area, set] = useState({ first: 0, count: 40 })
+  const update = (box: HTMLDivElement) => {
+    const { y, height: size } = scrolledTo(box)
+    const first = Math.max(0, Math.floor(y / height) - extra),
+      count = Math.ceil(size / height) + 2 * extra + 1
+    set((prev) => (prev.first === first && prev.count === count ? prev : { first, count }))
+  }
+  const [measure] = useState(() => (box: HTMLDivElement | null) => {
+    if (box === null) return
+    const change = () => update(box)
+    change()
+    return watchSize(box, change)
+  })
+  const sorted = query(table, { order })
+  if (isRefusal(sorted)) return <p role="alert">{sorted.message}</p>
+  const rows = new Map<string, Row>(table.rows)
+  const start = Math.min(area.first, Math.max(0, sorted.length - area.count)),
+    stop = start + area.count
+  return (
+    <section className="ao-record-view" aria-label="Table view">
+      <Columns fields={all} settings={settings} busy={busy} />
+      <div
+        className="ao-record-grid"
+        role="region"
+        aria-label="Grid rows"
+        ref={measure}
+        style={{ scrollPaddingInlineStart: controls + width * frozen }}
+        onScroll={(event) => update(event.currentTarget)}
+      >
+        <table aria-label={label} aria-rowcount={sorted.length + 1} style={{ width: controls + fields.length * width }}>
+          <colgroup>
+            <col style={{ width: controls }} />
+            {fields.map((field) => (
+              <col key={field.id} style={{ width }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" style={frozenStyle(-1, frozen)}>
+                Contact
+              </th>
+              {fields.map((field, index) => (
+                <th
+                  key={field.id}
+                  scope="col"
+                  style={frozenStyle(index, frozen)}
+                  aria-sort={
+                    order[0]?.field !== field.id ? undefined : order[0].direction === 'asc' ? 'ascending' : 'descending'
+                  }
+                >
+                  <button type="button" title={'Sort ' + field.label} onClick={() => sort(field.id)}>
+                    {field.label}
+                    {order.map(({ field: id, direction }, index) =>
+                      id === field.id ? (
+                        <span key={id}>
+                          {direction === 'asc' ? ' ↑' : ' ↓'}
+                          {index + 1}
+                        </span>
+                      ) : null,
+                    )}
+                  </button>
+                  {field.kind === 'choice' && rename !== undefined ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={'Rename ' + field.label + ' options'}
+                      onClick={() => rename(field)}
+                    >
+                      Labels
+                    </button>
+                  ) : null}
+                  <small aria-hidden="true">
+                    {details(field)}
+                    {field.required ? ' · required' : ''}
+                  </small>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <Spacer size={start} columns={fields.length} />
+            {sorted.slice(start, stop).map(({ id, cells }, i) => {
+              const byId = new Map<string, (typeof cells)[number]>(cells.map((cell) => [cell.field, cell]))
+              const shown = columns.flatMap((id) => byId.get(id) ?? [])
+
+              const row = rows.get(id)
+              if (row === undefined) throw Error('Missing sorted row')
+              const name =
+                shown.find((cell) => cell.display !== null && cell.display !== '')?.display ?? String(i + start + 1)
+              return (
+                <tr key={row.id} aria-rowindex={i + start + 2} style={{ height }} data-selected={active === row.id}>
+                  <td style={frozenStyle(-1, frozen)}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={(editable ? 'Edit ' : 'View ') + name}
+                      onClick={() => choose(row)}
+                    >
+                      {editable ? 'Edit' : 'View'}
+                    </button>
+                  </td>
+                  {shown.map(({ field, display, value }, index) => (
+                    <td key={field} style={frozenStyle(index, frozen)}>
+                      <span title={display ?? undefined}>{display ?? '—'}</span>
+                      {value === display || value === null ? null : <small>{String(value)}</small>}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+            <Spacer size={sorted.length - stop} columns={fields.length} />
+          </tbody>
+        </table>
+        {table.rows.size === 0 ? <p className="ao-record-empty">No contacts in this table.</p> : null}
+      </div>
+    </section>
+  )
+}
