@@ -9,6 +9,7 @@ import {
   numberAt,
   withAttributes,
   withChildren,
+  withChild,
   without,
   type Element,
 } from '@office/ooxml'
@@ -157,12 +158,14 @@ export function sourceFormat(deck: DeckReader, source: FoundShape) {
   return {
     fill,
     line,
+    lineRef: at(shape, 'p:style', 'a:lnRef'),
+    lineOverrides: child(lookOf(shape), 'a:ln'),
     effects: effect,
     text: sample(settings, runKeys, runNames),
     paragraph: sample(paragraph, paragraphKeys, paragraphNames),
   }
 }
-export type Sample = Readonly<Record<FormatGroup, Element>>
+type Sample = Extract<ReturnType<typeof sourceFormat>, { readonly line: Element }>
 export function transferable(e: Element): boolean {
   return !everyElement(e).some(
     (n) =>
@@ -172,11 +175,17 @@ export function transferable(e: Element): boolean {
 
 export function copiedLook(target: FoundShape, source: Sample, wanted: ReadonlySet<FormatGroup>) {
   const piece = readPiece(target.shape.element, 'look')
-  let next = child(piece, 'p:spPr') ?? element('p:spPr')
+  let next = child(piece, 'p:spPr') ?? element('p:spPr'),
+    style = child(piece, 'p:style')
   if (wanted.has('fill')) next = replaced(next, fills, [source.fill], order.shapeLook)
-  if (wanted.has('line')) next = replaced(next, ['a:ln'], [source.line], order.shapeLook)
+  if (wanted.has('line')) {
+    if (style && source.lineRef && transferable(source.lineRef)) {
+      style = withChild(style, source.lineRef, ['a:lnRef', 'a:fillRef', 'a:effectRef', 'a:fontRef'])
+      next = replaced(next, ['a:ln'], source.lineOverrides ? [source.lineOverrides] : [], order.shapeLook)
+    } else next = replaced(next, ['a:ln'], [source.line], order.shapeLook)
+  }
   if (wanted.has('effects')) next = replaced(next, effects, [source.effects], order.shapeLook)
-  return [next, child(piece, 'p:style')]
+  return [next, style]
 }
 function restyled(
   current: Element,
