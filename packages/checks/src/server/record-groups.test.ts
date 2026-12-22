@@ -20,10 +20,14 @@ const schema = {
 type Connect = (caller: Caller) => OfficeActionClient
 async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) => Connect) {
   const place = await makePlace()
-  const office = openOffice(place, { types: [contactTables({ scalarFields: true })] })
+  const firstServer = openOffice(place)
+  const { port } = await firstServer.listen({ port: 0 })
+  await firstServer.close()
+  const origin = 'http://127.0.0.1:' + port
+  const office = openOffice(place, { origin, types: [contactTables({ scalarFields: true })] })
   try {
-    const { port } = await office.listen({ port: 0 })
-    const connect = via('http://127.0.0.1:' + port)
+    await office.listen({ port })
+    const connect = via(origin)
     const own = await company(office, 'acme')
     const boss = own.boss
     const id = idIn(await boss.do('create', { type: 'records', title: 'Roster', in: own.shared }))
