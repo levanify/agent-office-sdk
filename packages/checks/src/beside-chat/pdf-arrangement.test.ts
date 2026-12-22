@@ -42,6 +42,7 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     const command = button('Arrange pages')
     expect(await other.page.getByRole('button', { name: 'Arrange pages' }).count()).toBe(0)
     const inspect = async () => {
+      await until(() => command.isEnabled(), true)
       await command.press('Enter')
       await page.getByRole('region', { name: 'Page arrangement' }).waitFor()
     }
@@ -50,10 +51,21 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     await button('Apply rotation').press('Enter')
     const read = async () => (await team.boss.read(id, { what: 'outline' }))['revision']
     await until(read, 1)
+    const shown = page.getByRole('img', { name: 'PDF page 1 of 2' })
+    await until(
+      () =>
+        shown.evaluate((image) => (image instanceof HTMLImageElement ? [image.naturalWidth, image.naturalHeight] : [])),
+      [400, 200],
+    )
+    const rotated = await shown.getAttribute('src')
+    expect(rotated === src).toBe(false)
+    await until(() => first.getAttribute('src'), rotated)
     await inspect()
     await page.getByLabel('Move before').selectOption('')
     await button('Move pages').press('Enter')
     await until(read, 2)
+    await until(async () => (await shown.getAttribute('src')) !== rotated, true)
+    await until(() => first.getAttribute('src'), await shown.getAttribute('src'))
     await inspect()
     await page.getByText('No incoming references').first().waitFor()
     await button('Remove pages').press('Enter')
