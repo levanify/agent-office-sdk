@@ -1,0 +1,435 @@
+{
+  "id": "DO-33",
+  "build": "ee822604a3a70b3f2185c091d93678c10f80bc33",
+  "kind": "integration",
+  "fixture": "An inner sales and costs table in the second cell of a document grid",
+  "run": "Bun 1.5.0 isolated DO-33 0b61b61c2b151d82",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover inside",
+      "expected": [
+        "allowed",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "string"
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry append",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inner cell",
+      "expected": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "actual": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale placement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "invalid sibling rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "still one grid",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer append",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "edit and shift",
+      "expected": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "actual": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "outer untouched",
+      "expected": [
+        "West",
+        "Sales",
+        true
+      ],
+      "actual": [
+        "West",
+        "Sales",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo restructure",
+      "expected": [
+        4,
+        "Costs",
+        true
+      ],
+      "actual": [
+        4,
+        "Costs",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 T13 makes and edits a nested table through the installed client [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover inside",
+      "expected": [
+        "allowed",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "string"
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry append",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "inner cell",
+      "expected": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "actual": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale placement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "invalid sibling rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "still one grid",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer append",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "edit and shift",
+      "expected": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "actual": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "outer untouched",
+      "expected": [
+        "West",
+        "Sales",
+        true
+      ],
+      "actual": [
+        "West",
+        "Sales",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo restructure",
+      "expected": [
+        4,
+        "Costs",
+        true
+      ],
+      "actual": [
+        4,
+        "Costs",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover inside",
+      "expected": [
+        "allowed",
+        "string"
+      ],
+      "actual": [
+        "allowed",
+        "string"
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry append",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inner cell",
+      "expected": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "actual": [
+        "Costs",
+        "table 1 B1 table 1 B1",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale placement",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "invalid sibling rollback",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "still one grid",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer append",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "edit and shift",
+      "expected": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "actual": [
+        3,
+        "New",
+        "table 1 B1 table 1 B2",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "outer untouched",
+      "expected": [
+        "West",
+        "Sales",
+        true
+      ],
+      "actual": [
+        "West",
+        "Sales",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo restructure",
+      "expected": [
+        4,
+        "Costs",
+        true
+      ],
+      "actual": [
+        4,
+        "Costs",
+        true
+      ],
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/nested-clients.test.ts",
+      "title": "W03 compares inner table structure and rollback on HTTP and MCP [cap:DO-33]"
+    }
+  ]
+}
