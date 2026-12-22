@@ -1,0 +1,11 @@
+{
+  "id": "ACTION-OPEN",
+  "kind": "red",
+  "build": "108ad29c7ca398e9502dfb647dd79ffb0df829fa",
+  "run": "bun run test --workers=1 packages/checks/src/beside-chat/chat-links.test.ts",
+  "fixture": "packages/checks/src/beside-chat/chat-links.test.ts",
+  "expected": "Received: \"West & East\"",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: \"West & East (hidden)\"\nReceived: \"West & East\"",
+  "file": "packages/checks/src/beside-chat/chat-links.test.ts",
+  "title": "U02 identifies the linked hidden sheet while navigating without unhiding it [cap:ACTION-OPEN]"
+}
