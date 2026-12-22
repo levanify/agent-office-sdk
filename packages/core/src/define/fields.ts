@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { frozen } from './refusal.ts'
+import { picturePlacement } from './picture-placement.ts'
 import { forms, giving, taking, word } from './action.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
@@ -229,6 +230,17 @@ const contactRecord = giving({
 })
 export type TableFieldReply = Readonly<z.infer<typeof tableField>>
 export type RecordReply = Readonly<z.infer<typeof contactRecord>>
+export const contentEntries = z
+  .array(
+    giving({
+      place: z.string(),
+      text: z.string(),
+      id: z.string().optional(),
+      kind: z.string().optional(),
+      picture: picturePlacement,
+    }),
+  )
+  .optional()
 export const inspectedObjects = z
   .array(
     giving({
@@ -246,6 +258,7 @@ export const inspectedObjects = z
       frame: frameReply
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
+      picture: picturePlacement,
       runs: z.array(fontRange).optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
