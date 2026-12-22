@@ -12,18 +12,41 @@ import { undoable } from '../undo/put-back.ts'
 
 const Lines = z.union([RangeAddress, z.array(RangeAddress).min(1)])
 export const setHidden = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setHidden', version: 1, role: 'editor', says: 'Hide rows or columns, or show them again',
-  input: z.strictObject({ rows: Lines.optional().describe('Such as Revenue!5:7'), columns: Lines.optional().describe('Such as Revenue!B:C'), hidden: z.boolean() }),
-  stored: record({ sheet: SheetId, rows: RowRuns.optional(), columns: ColumnRuns.optional(), hidden: z.boolean() }),
+  name: 'setHidden',
+  version: 1,
+  role: 'editor',
+  says: 'Hide rows or columns, or show them again',
+  input: z.strictObject({
+    rows: Lines.optional().describe('Such as Revenue!5:7'),
+    columns: Lines.optional().describe('Such as Revenue!B:C'),
+    hidden: z.boolean(),
+  }),
+  stored: record({
+    sheet: SheetId,
+    rows: RowRuns.optional(),
+    columns: ColumnRuns.optional(),
+    hidden: z.boolean(),
+    independent: z.literal(true).optional(),
+  }),
   refuses: ['deleted', 'not_allowed'],
   resolve: (book, { rows, columns, hidden }) => {
     if ((rows === undefined) === (columns === undefined)) return refuse('invalid', 'Name either rows or columns')
-    const way = rows === undefined ? 'columns' as const : 'rows' as const, said = linesSaid(book, rows ?? columns ?? '', way)
+    const way = rows === undefined ? ('columns' as const) : ('rows' as const),
+      said = linesSaid(book, rows ?? columns ?? '', way)
     if (isRefusal(said)) return said
-    return way === 'rows' ? { sheet: said.sheet.id, rows: rowRuns(said.sheet.rows, said.spans), hidden } : { sheet: said.sheet.id, columns: columnRuns(said.sheet.columns, said.spans), hidden }
+    return way === 'rows'
+      ? { sheet: said.sheet.id, rows: rowRuns(said.sheet.rows, said.spans), independent: true as const, hidden }
+      : { sheet: said.sheet.id, columns: columnRuns(said.sheet.columns, said.spans), hidden }
   },
-  check: linesCheck,
+  check: (book, lines) => linesCheck(book, lines),
   touches: (_book, lines) => linesTouches(lines),
-  apply: (book, { hidden, ...lines }) => undoable(book, (to) => { changeLines(to, lines, ({ size, ...line }) => ({ ...line, hidden, ...(size === undefined || !hidden && size === 0 ? {} : { size }) })) }),
+  apply: (book, { hidden, independent, ...lines }) =>
+    undoable(book, (to) => {
+      changeLines(to, lines, ({ size, manual, ...line }) =>
+        independent === true && line.filtered === true && (manual === true || hidden)
+          ? { ...line, hidden: true, ...(hidden ? { manual: true } : {}), ...(size === undefined ? {} : { size }) }
+          : { ...line, hidden, ...(size === undefined || (!hidden && size === 0) ? {} : { size }) },
+      )
+    }),
   example: { rows: 'Revenue!5:6', hidden: true },
 })

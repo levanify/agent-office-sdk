@@ -186,7 +186,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
       margin: new Margin({ comments, links: [], sources: [] }),
     },
     book = new Workbook(start)
-  for (const sheet of sheets) markFiltered(book, sheet)
+  for (const sheet of sheets) markFiltered(book, sheet, slices.get(sheet.id))
   for (const sheet of sheets)
     if (sheet.parts.drawings.some((d) => d.kind === 'chart'))
       sheet.putPart(

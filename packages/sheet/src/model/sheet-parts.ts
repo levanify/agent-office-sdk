@@ -235,6 +235,7 @@ export const LineSize = record({
   size: Amount.optional(),
   hidden: z.boolean(),
   filtered: z.boolean().optional(),
+  manual: z.literal(true).optional(),
   level: Amount,
   folded: z.boolean(),
   style: Amount.optional(),

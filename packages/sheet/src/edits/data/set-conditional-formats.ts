@@ -1,6 +1,8 @@
 import { Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { loadFormula } from '../../calculator/formula-text.ts'
+import { colourRows, maskTouches, refreshColours } from '../../changing/filtered-colours.ts'
+import { RowRuns } from '../../changing/runs.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { formatRuleWith, rebased } from '../../changing/follow-parts.ts'
 import { hasNoLook, lookMissing, RuleInput, ruleFrom } from '../../changing/format-rule-input.ts'
@@ -59,6 +61,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     area: Area,
     rules: listOf(FormatRule),
     keepOthers: z.boolean(),
+    refresh: RowRuns.optional(),
     only: record({ id: RuleId, areas: listOf(Area), gone: z.boolean(), place: Amount.optional() }).optional(),
   }),
   refuses: ['deleted', 'not_allowed', 'unsupported'],
@@ -104,7 +107,9 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
       if (!bare && one === undefined) return lookMissing()
       made.push(bare || one?.style === undefined ? next : FormatRule.parse({ ...next, style: one.style }))
     }
+    const refresh = colourRows(at.sheet, [at.box, ...(one?.areas ?? []).flatMap((a) => boxIn(at.sheet, a) ?? [])])
     return {
+      ...(refresh.length > 0 ? { refresh } : {}),
       sheet: at.sheet.id,
       area: at.area,
       rules: made,
@@ -121,14 +126,15 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
           }),
     }
   },
-  check: (book, { sheet, area, rules, only }) =>
+  check: (book, { sheet, area, rules, only, refresh }) =>
     within(hereOf(book, sheet, area), 'That range', (here) =>
       only === undefined || here.sheet.parts.formatRules.some((r) => r.id === only.id)
         ? (saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ??
+          (refresh === undefined ? undefined : saysNo(whyProtected(here.sheet, 'autoFilter', 'filtering'))) ??
           whyNotWorkedOut(book, sheet, formulasIn(rules)))
         : missing('That rule'),
     ),
-  touches: (book, { sheet, area, rules, only }) => {
+  touches: (book, { sheet, area, rules, only, refresh }) => {
     const here = hereOf(book, sheet, area),
       touches = new Touches(book)
     if (here !== undefined) {
@@ -138,6 +144,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
           : [...only.areas, ...(here.sheet.parts.formatRules.find((r) => r.id === only.id)?.areas ?? [])].flatMap(
               (a) => boxIn(here.sheet, a) ?? [],
             )
+      if (refresh !== undefined) maskTouches(touches, here.sheet, refresh)
       touches.boxes(here.sheet, boxes, 'writes', 'format')
       touches.linksAndRules(here.sheet, boxes)
     }
@@ -147,18 +154,19 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     )
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, rules, keepOthers, only }) =>
+  apply: (book, { sheet, area, rules, keepOthers, only, refresh }) =>
     undoable(book, (to) => {
       const here = hereOf(book, sheet, area),
         { formatRules } = to.sheet(sheet).parts,
         old = only === undefined ? undefined : formatRules.find((r) => r.id === only.id),
         [next] = rules
       if (here === undefined) return
+      const put = (updated: readonly FormatRule[]): void => {
+        to.part(sheet, 'formatRules', updated)
+        if (refresh !== undefined) refreshColours(to, sheet, refresh)
+      }
       if (only === undefined) {
-        to.part(sheet, 'formatRules', [
-          ...rules,
-          ...(keepOthers ? formatRules : rulesWithout(to, sheet, formatRules, here.box, formatRuleWith)),
-        ])
+        put([...rules, ...(keepOthers ? formatRules : rulesWithout(to, sheet, formatRules, here.box, formatRuleWith))])
         return
       }
       if (old === undefined) return
@@ -179,20 +187,12 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
             },
           ]
       if (only.place === undefined) {
-        to.part(
-          sheet,
-          'formatRules',
-          formatRules.flatMap((r) => (r.id === only.id ? changed : [r])),
-        )
+        put(formatRules.flatMap((r) => (r.id === only.id ? changed : [r])))
         return
       }
       const others = inOrder(formatRules.filter((r) => r.id !== only.id)),
         all = [...others.slice(0, only.place - 1), ...changed, ...others.slice(only.place - 1)]
-      to.part(
-        sheet,
-        'formatRules',
-        all.map((r, i) => (r.priority === i + 1 ? r : { ...r, priority: amount(i + 1) })),
-      )
+      put(all.map((r, i) => (r.priority === i + 1 ? r : { ...r, priority: amount(i + 1) })))
     }),
   example: {
     range: 'Revenue!D3:D7',
