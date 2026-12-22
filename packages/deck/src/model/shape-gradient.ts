@@ -12,6 +12,7 @@ import {
   without,
   type Element,
 } from '@office/ooxml'
+import { isColour } from './colour.ts'
 import { fillNames } from './grouping.ts'
 import { order } from './order.data.ts'
 import { ColourInput, colourElement, FillInput, withFill } from './style-input.ts'
@@ -29,6 +30,7 @@ export const GradientEdit = z
   .discriminatedUnion('action', [
     z.strictObject({ action: z.literal('add'), ...stop.shape }),
     z.strictObject({ action: z.literal('move'), index, at }),
+    z.strictObject({ action: z.literal('opacity'), index, opacity: at }),
     z.strictObject({ action: z.literal('colour'), index, colour: ColourInput }),
     z.strictObject({ action: z.literal('remove'), index }),
     z.strictObject({ action: z.literal('angle'), angle }),
@@ -81,6 +83,15 @@ export function changeGradient(
       if (edit.action === 'remove') {
         if (stops.length <= 2) return refuse('invalid', 'A gradient needs at least two stops')
         stops.splice(edit.index, 1)
+      } else if (edit.action === 'opacity') {
+        const colour = elementsOf(selected).find(isColour)
+        if (colour === undefined) return refuse('invalid', 'Choose a stop with an editable colour')
+        const stripped = without(colour, 'a:alpha', 'a:alphaOff', 'a:alphaMod')
+        const ink = withChildren(stripped, [...stripped.children, element('a:alpha', { val: offset(edit.opacity) })])
+        stops[edit.index] = withChildren(
+          selected,
+          selected.children.map((node) => (node === colour ? ink : node)),
+        )
       } else {
         stops[edit.index] =
           edit.action === 'move'

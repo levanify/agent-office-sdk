@@ -115,7 +115,7 @@ export function GradientPanel({ view }: Open): ReactNode {
               least={0}
               most={100}
               off={off}
-              onDone={(value) => edit({ action: 'colour', index, colour: { fixed: colour, opacity: value / 100 } })}
+              onDone={(value) => edit({ action: 'opacity', index, opacity: value / 100 })}
             />
           </div>
         </div>
