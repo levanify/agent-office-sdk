@@ -5,6 +5,8 @@ import { Axis } from '../model/axis.ts'
 import { bindSheet } from '../calculator/formula-tokens.ts'
 import type { Formula, FormulaPart, StoredFormula } from '../model/cell.ts'
 import { RuleId, TableId, columnKey, rowKey, type SheetId } from '../model/ids.ts'
+import { rangeTableId } from '../model/pivot-source.ts'
+import { filterOwner } from '../model/pivot-status.ts'
 import { readAreaName } from '../model/place.ts'
 import { DrawingId, type SheetParts } from '../model/sheet-parts.ts'
 import { uniqueName } from '../model/table-area.ts'
@@ -63,6 +65,8 @@ export function copySheet(
   }
   const kept = (stored: StoredFormula | undefined): StoredFormula | undefined =>
     stored === undefined ? undefined : storeFormula(own(loadFormula(stored)))
+  const tables = new Map<TableId, TableId>(),
+    copies = new Map<string, DrawingId>()
   const next: SheetParts = {
     ...parts,
     filter: parts.filter,
@@ -70,9 +74,35 @@ export function copySheet(
     formatRules: parts.formatRules.map((r, i) => ({ ...formatRuleWith(r, kept), id: RuleId.parse(`e_${seed}f${i}`) })),
     tables: parts.tables.map((t, i) => {
       const { part: _part, ...table } = tableWith(t, kept)
-      return { ...table, id: TableId.parse(`b_${seed}${i}`), name: words(renamed.get(t.name.toLowerCase()) ?? t.name) }
+      const copy = TableId.parse(`b_${seed}${i}`)
+      tables.set(t.id, copy)
+      return { ...table, id: copy, name: words(renamed.get(t.name.toLowerCase()) ?? t.name) }
     }),
-    drawings: parts.drawings.map((d, i) => ({ ...followedChart(d, kept), id: DrawingId.parse(`g_${seed}${i}`) })),
+    drawings: parts.drawings.map((d, i) => {
+      const copy = DrawingId.parse(`g_${seed}${i}`)
+      copies.set(d.id, copy)
+      return { ...followedChart(d, kept), id: copy }
+    }),
+    pivots: parts.pivots?.map(({ chart, filtersFrom, ...pivot }) => {
+      const local = pivot.source === from
+      const table = local
+        ? pivot.sourceArea === undefined
+          ? (tables.get(pivot.table) ?? pivot.table)
+          : rangeTableId(id, pivot.sourceArea)
+        : pivot.table
+      const drawing = chart === undefined ? undefined : copies.get(chart)
+      const report = {
+        ...pivot,
+        table,
+        source: local ? id : pivot.source,
+        ...(drawing === undefined ? {} : { chart: drawing }),
+      }
+      if (filtersFrom === undefined) return report
+      if (filtersFrom.sheet === from) return { ...report, filtersFrom: { ...filtersFrom, sheet: id } }
+      if (!local) return { ...report, filtersFrom }
+      const owner = filterOwner(book, filtersFrom)?.pivot
+      return { ...report, filter: owner?.filter, dateWindow: owner?.dateWindow }
+    }),
     sparklines: parts.sparklines.map((s) => ({ ...s, source: kept(s.source) ?? s.source })),
   }
   const made = new Sheet(id, name, next, {
@@ -85,13 +115,7 @@ export function copySheet(
     for (const [column, cell] of line)
       made.putCell(row, column, cell.formula === undefined ? cell : { ...cell, formula: own(cell.formula) })
   to.addSheet(made, after, 'copy')
-  const { links, sources } = book.margin,
-    copies = new Map<string, DrawingId>(
-      parts.drawings.flatMap((d, i) => {
-        const copy = next.drawings[i]
-        return copy === undefined ? [] : [[d.id, copy.id]]
-      }),
-    )
+  const { links, sources } = book.margin
   const copyOf = (at: string): string | undefined =>
     copies.get(at) ?? (readAreaName(at)?.sheet === from ? `${id}${at.slice(from.length)}` : undefined)
   to.citedLinks(
