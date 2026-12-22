@@ -1,5 +1,6 @@
 import { at, element, type Element } from '@office/ooxml'
 export interface MediaTiming {
+  readonly kind: 'audio' | 'video'
   readonly number: string
   readonly playback: 'click' | 'automatic'
   readonly durationMs: number
@@ -11,7 +12,7 @@ export function mediaNode(track: MediaTiming, id: number): Element {
       ? element('p:cond', { evt: 'onClick', delay: 0 }, [target])
       : element('p:cond', { delay: 0 })
   const clock = element('p:cTn', { id, dur: track.durationMs, fill: 'hold' }, [element('p:stCondLst', {}, [start])])
-  return element('p:audio', {}, [element('p:cMediaNode', {}, [clock, target])])
+  return element(track.kind === 'audio' ? 'p:audio' : 'p:video', {}, [element('p:cMediaNode', {}, [clock, target])])
 }
 export function timingFromMedia(node: Element): MediaTiming | undefined {
   const number = at(node, 'p:cMediaNode', 'p:tgtEl', 'p:spTgt')?.attributes['spid']
@@ -19,6 +20,7 @@ export function timingFromMedia(node: Element): MediaTiming | undefined {
   const durationMs = Number(clock?.attributes['dur'])
   if (number === undefined || !Number.isSafeInteger(durationMs) || durationMs < 1) return undefined
   return {
+    kind: node.name === 'p:audio' ? 'audio' : 'video',
     number,
     durationMs,
     playback: at(clock, 'p:stCondLst', 'p:cond')?.attributes['evt'] === 'onClick' ? 'click' : 'automatic',

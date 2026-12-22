@@ -13,7 +13,10 @@ export const everyEdit: readonly EditCase[] = [
   {
     edit: 'setMedia',
     proves: 'D11',
-    inputs: [{ at: 'Slide 1', upload: 'u_audio', name: 'Voice', startMs: 200, endMs: 1600 }],
+    inputs: [
+      { at: 'Slide 1', upload: 'u_audio', name: 'Voice', startMs: 200, endMs: 1600 },
+      { at: 'Slide 1', upload: 'u_video', poster: 'u_poster', name: 'Clip' },
+    ],
   },
   { edit: 'rename', proves: 'E01', inputs: [{ title: 'Näme & <more>' }] },
   {

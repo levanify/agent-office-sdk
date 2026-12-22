@@ -21,3 +21,27 @@ At `cf5f5cef2ede13c263768d83eb7b272f31e85969` ten tests in five suites passed wi
 ## Client evidence
 
 The initial client fixture at `abb6012bff35e58417d40461620297de8552b2d5` had the default loopback upload origin instead of its assigned listening port. The corrected trial at `0f4ee91749b264cbb57b33183cbeba108ec91f73` passed both cases, with 89 assertions. The offline installed SDK, HTTP and MCP matched all 29 observations per client. This includes upload ownership and expiry, retained media after cleanup and restart, viewer restrictions, mixed-edit rollback, stale revision, retry, undo and redo. The disposable service reported successful cleanup. These are synthetic local comparisons.
+
+## SL-43 · Video with an independent poster
+
+An editor adds a local H.264 MP4 and a separately uploaded PNG or JPEG poster. The editor can extract the first frame as a local poster. The poster stays visible before playback and on unsupported playback. Viewer copies keep the poster alone. The editor may inspect the dimensions, duration, playback mode, fades, trims and cues without seeing private paths, upload IDs or bytes. No linked URL, file reference or codec download is allowed.
+
+CMD-DECK-SET-MEDIA keeps the original example, output and revision behavior. Add the optional poster upload ID, required for MP4 insertion. The revised input digest is `b6f15a4bda784e6ed69c7d2abd147cf2722808ea67e9a9fb870b38b26b4ac154`. The purpose is “Add WAV or MP4 with a poster upload, or edit a clip. Times in ms, end excluded.” The original command specification remains the historical pin.
+
+Check [movie timing](https://developer.apple.com/documentation/quicktime-file-format/movie_header_atom) and [the video sample description](https://developer.apple.com/documentation/quicktime-file-format/video_sample_description). Store [video timing](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.video?view=openxml-3.0.1) and [the video relationship](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.videofromfile?view=openxml-3.0.1) independently from the poster. Verify the original bytes and reopened trim, poster-only viewer download, denial without mutation, shared timing with audio, and exact undo. Play the source offline in a supporting browser, inspect frames after seeking, then release the source on slide exit. Keep independent native Office playback and codec compatibility separate.
+
+The two-second original fixture consists of eight red frames then eight blue frames. The locally installed FFmpeg generated these solid colors at 96 by 54 pixels, 8 fps, with no soundtrack, external media, encoder identification or third-party assets. The one-thread baseline H.264 encoding uses a four-frame key interval and removes supplemental metadata. The fixture SHA-256 is `2c8a2fae93e7d27534a365e6dae35856949b24b7379f3ba1b1167cde0ac2a972`. No encoder binaries are included.
+
+## Movie file evidence
+
+The initial red trial at `0159fdf878097a71b4fe90bb0a7936bed934dd1f` reused the ordinary picture fixture. The first implementation exposed that its PNG data is malformed. Ordinary picture and video exports both replaced that image with a blank copy. The corrected fixture uses an independently generated 96 by 54 red and blue PNG, verified unchanged by metadata removal. The old fixture remains intact. The video cases still compare the exact poster bytes and also require rejection of the malformed poster.
+
+At `f6800b2f277156330c5934c06a54fd50125cd162` the three corrected cases failed before product changes. At `3ac72fd0aaf5800bca24f2fbc0810f906e4248a8` all 226 tests across 11 suites passed with 1,472 assertions. Types, lint and format passed. The separate catalog suite passed Decks and Docs. On this branch the existing Sheets catalog still exceeded its 46,000 limit at 46,625 characters. That remains an integration issue. Browser, transport and native playback evidence are separate.
+
+## Offline playback evidence
+
+The video panel case failed at `54c7c25753f1dda3e3d4d767c2fe1065cd01a500`. During repair, Chrome decoded the source but exported a fully transparent poster at the first loaded-data event. The same sample after seeking to the beginning gave the expected red first frame. The extractor now waits for the seek to complete. At `b36e3f95f56d04561fee629e5b2e4c5292f348c0`, ten tests across five suites passed with 118 assertions. The browser reloaded the saved file, sampled its red poster, took the isolated browser session offline and sought between actual red and blue frames. The movie paused at the trimmed end. Leaving the slide released the source without editing the file. No native Office player was involved.
+
+## Movie client evidence
+
+The two tests at `dde3bbc64efdccf6aea101d54d0cdce1d90f0f30` passed with 113 assertions. All 37 observations per client matched through the installed SDK, HTTP and MCP. They include independent cross-editor poster and movie refusals, rejected out-of-range cues, stale edits, retry, expiry, persistence after cleanup and restart, isolation, undo and redo. The typed frame includes rotation and both flip flags. The disposable databases were cleaned up. Native Office and broader codec qualification remain open.
