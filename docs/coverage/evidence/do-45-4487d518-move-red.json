@@ -1,0 +1,11 @@
+{
+  "id": "DO-45",
+  "kind": "red",
+  "build": "4487d518eaeb1f60d539eb6291567741317e07c0",
+  "run": "Bun 1.5.0 isolated JUnit do45-move-red",
+  "fixture": "Insert one endnote before moving a section in a three-section document",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/section-endnotes.test.ts:47:73",
+  "file": "packages/doc/src/layout/section-endnotes.test.ts",
+  "title": "W05 moves a Word section with its endnotes and keeps document notes at the end after DOCX reopen [cap:CMD-DOCUMENT-ENDNOTE] [cap:DO-45]"
+}

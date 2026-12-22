@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DOCUMENT-ADD-FOOTNOTE",
+  "build": "321b52a832aab1fdad9380c5f494c8fcb3bfca2a",
+  "kind": "integration",
+  "fixture": "Three Word footnotes across two sections, editor, reader and another organization",
+  "run": "Bun 1.5.0 isolated CMD-DOCUMENT-ADD-FOOTNOTE ef8ec0c3c018925a",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Set Roman section numbering, insert before a note, retry, inspect printed numbers and anchors, reject stale and prohibited edits, change bodies and undo deletion.",
+  "expected": "39 matched",
+  "actual": "39 matched",
+  "path": "docs/coverage/evidence/cmd-document-add-footnote-321b52a8-observations.json",
+  "digest": "0dcc24e4307b4ca4aa4beeb0519777892ed32d8be655c67130716383f3a58c05"
+}
