@@ -38,6 +38,7 @@ function geometry(shape: ShapeView): string | undefined {
   return preset === undefined ? undefined : shape.kind + '/' + preset
 }
 const visible = (s: ShapeView) => ![s.element, ...s.groups].some((e) => flagAt(aboutShape(e), 'hidden') === true)
+export const morphable = (shape: ShapeView) => visible(shape) && geometry(shape) !== undefined
 export function compatiblePair(origin: ShapeView, target: ShapeView): boolean {
   const kind = geometry(target)
   return kind !== undefined && kind === geometry(origin) && visible(origin) && visible(target)

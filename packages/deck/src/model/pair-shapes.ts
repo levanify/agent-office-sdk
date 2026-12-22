@@ -17,10 +17,11 @@ export const MorphMatch = z.strictObject({
   to: At.describe('Object on this slide'),
   renameBoth: ShapeName.min(3).regex(/^!!\S/).describe('Rename both objects to this unique !! name'),
 })
+export type MorphMatch = z.infer<typeof MorphMatch>
 export function pairShapes(
   deck: DeckReader,
   slide: SlideEntry,
-  matches: readonly z.infer<typeof MorphMatch>[],
+  matches: readonly MorphMatch[],
 ): readonly DeckChange[] | Refusal<'invalid'> {
   const previous = deck.slides[deck.slides.findIndex((s) => s.id === slide.id) - 1]
   if (previous === undefined) return refuse('invalid', 'Choose a slide with a preceding slide')

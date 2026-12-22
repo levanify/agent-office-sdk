@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Chosen, Colours, Empty, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
+import { MorphPanel } from './morph-panel.tsx'
 import { printMaster } from '../model/print-master.ts'
 import { setBackground, setFooter, setSlide, setPrintMaster } from './raw-edits.ts'
 import { inkFor, useTheme } from './theme-ink.ts'
@@ -124,6 +125,7 @@ export function SlidePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      {facts.transition === 'morph' ? <MorphPanel key={view.choice.slide} view={view} /> : null}
       <Part title="Footer">
         <Tick
           says="Slide number"

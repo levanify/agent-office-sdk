@@ -1,5 +1,6 @@
 import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
+import type { MorphMatch } from '../model/pair-shapes.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
 import type { Mekko } from '@office/draw'
@@ -104,7 +105,12 @@ export const moveSlides = (slides: readonly string[], where: SlideSpot): RawEdit
 export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'deleteSlides', slides })
 export const setSlide = (
   slide: string,
-  to: SlideTiming & { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null },
+  to: SlideTiming & {
+    readonly matches?: readonly MorphMatch[]
+    readonly layout?: string
+    readonly hidden?: boolean
+    readonly section?: string | null
+  },
 ): RawEdit => ({ edit: 'setSlide', slide, ...to })
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({
   edit: 'setBackground',
