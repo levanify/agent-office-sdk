@@ -9,6 +9,10 @@ const styles = [
   { value: 'none', says: 'None' },
   { value: 'solid', says: 'Solid' },
   { value: 'double', says: 'Double' },
+  { value: 'triple', says: 'Triple' },
+  { value: 'dotDash', says: 'Dot and dash' },
+  { value: 'dotDotDash', says: 'Two dots and dash' },
+  { value: 'dashSmallGap', says: 'Short dashes' },
   { value: 'dotted', says: 'Dotted' },
   { value: 'dashed', says: 'Dashed' },
 ] as const
@@ -25,7 +29,12 @@ export function PageFramePanel({ view, binding, frame, off, set }: Settings): Re
     value = current?.kind === 'single' ? 'solid' : (current?.kind ?? 'none'),
     style = styles.find((option) => option.value === value),
     disabled = off || current === undefined || style === undefined,
-    change = (line: Readonly<Record<string, unknown>>, space = current?.space ?? 0, offsetFrom = frame.offsetFrom) => {
+    change = (
+      line: Readonly<Record<string, unknown>>,
+      space = current?.space ?? 0,
+      offsetFrom = frame.offsetFrom,
+      settings: Readonly<Record<string, string>> = {},
+    ) => {
       set(
         {
           border: {
@@ -38,6 +47,7 @@ export function PageFramePanel({ view, binding, frame, off, set }: Settings): Re
             },
             space,
             offsetFrom,
+            ...settings,
           },
         },
         'Page border',
@@ -115,6 +125,31 @@ export function PageFramePanel({ view, binding, frame, off, set }: Settings): Re
             }}
           />
         </div>
+        <Chosen
+          says="Border pages"
+          off={disabled}
+          value={frame.display}
+          options={[
+            { value: 'allPages', says: 'All pages' },
+            { value: 'firstPage', says: 'First page only' },
+            { value: 'notFirstPage', says: 'All except first' },
+          ]}
+          onChoose={(display) => {
+            change({}, current?.space, frame.offsetFrom, { display })
+          }}
+        />
+        <Chosen
+          says="Border layer"
+          off={disabled}
+          value={frame.zOrder}
+          options={[
+            { value: 'front', says: 'In front of text' },
+            { value: 'back', says: 'Behind text' },
+          ]}
+          onChoose={(zOrder) => {
+            change({}, current?.space, frame.offsetFrom, { zOrder })
+          }}
+        />
         <Chosen
           says="Measure borders from"
           off={disabled}

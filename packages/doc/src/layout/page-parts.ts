@@ -1,5 +1,5 @@
 import { rectangle, type Instruction } from '@office/draw'
-import { child } from '@office/ooxml'
+import { child, type Element } from '@office/ooxml'
 import { readBorders } from '../model/lines.ts'
 import { drawStrips, textsIn } from './draw-strips.ts'
 import { ruled } from './ink.ts'
@@ -69,9 +69,7 @@ function floatsOn(page: LaidPage, placed: readonly PlacedStrip[], behind: boolea
     }),
   )
 }
-function frameAround(doc: DocReader, { section, shape }: LaidPage): readonly Instruction[] {
-  const e = child(section.properties, 'w:pgBorders')
-  if (e === undefined) return []
+function frameAround(doc: DocReader, { shape }: LaidPage, e: Element): readonly Instruction[] {
   const b = readBorders(doc.formatting.sheet.theme, e),
     page = e.attributes['w:offsetFrom'] === 'page',
     gap = (line: { readonly space: number } | undefined): number => line?.space ?? 0
@@ -86,8 +84,15 @@ function frameAround(doc: DocReader, { section, shape }: LaidPage): readonly Ins
     ...ruled(b.right, `M${right} ${top}V${bottom}`, [1, 0]),
   ]
 }
+export function paintedBorder(doc: DocReader, page: LaidPage) {
+  const frame = child(page.section.properties, 'w:pgBorders')
+  if (frame === undefined || page.continuous === true) return undefined
+  const display = frame.attributes['w:display']
+  if (page.first ? display === 'notFirstPage' : display === 'firstPage') return undefined
+  return { behind: frame.attributes['w:zOrder'] === 'back', strokes: frameAround(doc, page, frame) }
+}
 export function drawParts(
-  doc: DocReader,
+  border: ReturnType<typeof paintedBorder>,
   page: LaidPage,
   { body, notes, header, footer, rules }: PageParts,
 ): readonly Instruction[] {
@@ -108,6 +113,7 @@ export function drawParts(
     )
   return [
     ...floatsOn(page, all, true),
+    ...(border?.behind === true ? border.strokes : []),
     ...drawStrips(edges, 0, 0),
     ...drawStrips(body, 0, 0),
     ...between,
@@ -117,7 +123,7 @@ export function drawParts(
       fill: { kind: 'solid', colour: '#000000' },
     })),
     ...drawStrips(notes, 0, 0),
-    ...(page.continuous === true ? [] : frameAround(doc, page)),
+    ...(border?.behind === false ? border.strokes : []),
     ...floatsOn(page, all, false),
   ]
 }
