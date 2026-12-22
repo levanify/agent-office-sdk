@@ -1,3 +1,4 @@
+import { selections } from './office-targets.data.ts'
 import { OpenArtifact, Recorded, type RawEdit, type Context, type ArtifactType, type SettleContext } from '@office/core'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
@@ -6,171 +7,6 @@ import { filled, reopened, TryDeck } from '../decks/try-deck.ts'
 import { players } from './histories.ts'
 
 type Kind = keyof typeof players
-type Fields = Readonly<Record<string, readonly string[]>>
-const shared = {
-  chart: [
-    'setChartData',
-    'addSeries',
-    'removeSeries',
-    'moveSeries',
-    'setSeries',
-    'setAxis',
-    'setChartText',
-    'setChartStyle',
-    'copyChart',
-    'setFinanceParts',
-  ],
-  comment: ['replyToComment', 'editComment', 'resolveComment', 'deleteComment'],
-  links: ['updateLinks'],
-  in: ['replaceText'],
-}
-const selections: Readonly<Record<Kind, Fields>> = {
-  spreadsheet: {
-    ...shared,
-    at: [
-      'setCells',
-      'setHyperlink',
-      'addShape',
-      'addPicture',
-      'setTextStyle',
-      'setPivot',
-      'linkTo',
-      'removeLink',
-      'citeSource',
-      'removeSource',
-      'addComment',
-    ],
-    before: ['insertRows', 'insertColumns'],
-    cell: ['setNote'],
-    columns: ['deleteColumns'],
-    from: ['copyCells', 'moveCells'],
-    name: ['deleteName'],
-    on: ['addChart'],
-    position: ['addSheet'],
-    range: [
-      'rangePolicy',
-      'splitText',
-      'fillCells',
-      'clearCells',
-      'insertCells',
-      'deleteCells',
-      'mergeCells',
-      'setReferences',
-      'moveAxes',
-      'setStyle',
-      'setTable',
-      'sort',
-      'setFilter',
-      'setConditionalFormats',
-      'setInputRule',
-      'setArrayFormula',
-      'setSensitivityTable',
-      'confirmResults',
-    ],
-    result: ['goalSeek'],
-    rows: ['deleteRows', 'setSize', 'setHidden', 'setGroup'],
-    shape: ['placeOnSheet'],
-    shapes: ['deleteShapes'],
-    sheet: [
-      'setScenario',
-      'setPageSetup',
-      'protectSheet',
-      'renameSheet',
-      'moveSheet',
-      'copySheet',
-      'deleteSheet',
-      'setSheetView',
-      'setName',
-    ],
-    table: ['removeTable'],
-    target: ['setSparkline'],
-    workbook: ['setOutsideLinks'],
-    whole: ['rename', 'setCalculation', 'recalculate', 'protectWorkbook'],
-  },
-  document: {
-    ...shared,
-    at: [
-      'setText',
-      'setTextStyle',
-      'setParagraphStyle',
-      'setHyperlink',
-      'splitParagraph',
-      'addFootnote',
-      'addCaption',
-      'addReference',
-      'linkTo',
-      'removeLink',
-      'addComment',
-      'citeSource',
-      'removeSource',
-    ],
-    basedOn: ['setNamedStyle'],
-    blocks: ['deleteBlocks', 'moveBlocks'],
-    changes: ['reviewChanges'],
-    citeAt: ['setBibliographySource'],
-    contents: ['updateContents'],
-    first: ['joinParagraphs'],
-    footnote: ['setFootnote'],
-    paragraphs: ['setList'],
-    picture: ['replacePicture', 'cropPicture'],
-    section: ['setSection', 'setPageNumbers', 'setHeaderFooter'],
-    shapes: ['setPosition'],
-    table: [
-      'insertTableRows',
-      'deleteTableRows',
-      'insertTableColumns',
-      'deleteTableColumns',
-      'mergeTableCells',
-      'setTableLayout',
-      'setTableCells',
-    ],
-    where: ['addPicture', 'insertBreak', 'insertContents', 'insertBlocks', 'addTable', 'addChart'],
-    whole: ['rename'],
-  },
-  deck: {
-    ...shared,
-    at: [
-      'addPicture',
-      'setHyperlink',
-      'setParagraphStyle',
-      'setTextStyle',
-      'setText',
-      'linkTo',
-      'addComment',
-      'citeSource',
-      'removeSource',
-      'removeLink',
-    ],
-    on: ['addChart'],
-    picture: ['cropPicture', 'replacePicture'],
-    shapes: ['arrangeShapes', 'copyShapes', 'deleteShapes', 'groupShapes', 'setPosition', 'setShapeStyle'],
-    slide: [
-      'addShape',
-      'duplicateSlide',
-      'addMekko',
-      'setNotes',
-      'setSlide',
-      'setDesignLayout',
-      'setDiagram',
-      'setShapePath',
-      'setModelView',
-      'addTable',
-    ],
-    scope: ['setTheme'],
-    slides: ['deleteSlides', 'moveSlides', 'setBackground', 'setFooter', 'setSection'],
-    table: [
-      'deleteTableColumns',
-      'deleteTableRows',
-      'insertTableColumns',
-      'insertTableRows',
-      'mergeTableCells',
-      'setTableCells',
-      'setTableLayout',
-    ],
-    where: ['addSlide'],
-    whole: ['rename', 'setPrintMaster', 'setSlideSize'],
-  },
-}
 function author(context: Context, prefix = 'editor'): Context {
   let count = 0
   return {
@@ -297,7 +133,7 @@ function run<R extends { readonly margin: { readonly links: readonly { readonly 
       ({ edit }) =>
         edit.edit === name &&
         !(
-          (name === 'setFooter' && edit['slides'] === undefined) ||
+          ((name === 'setFooter' || name === 'setSlideNumbers') && edit['slides'] === undefined) ||
           (name === 'addSlide' && edit['where'] === 'start') ||
           (kind === 'spreadsheet' && name === 'replaceText' && edit['formulas'] !== 'change')
         ),
@@ -366,12 +202,12 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(59),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(60),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(59),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(60),
   30000,
 )
 it(
