@@ -1,0 +1,11 @@
+# SH-63 · Shared spreadsheet edits
+
+## ACTION-SESSION, E01 and T12
+
+A signed-in editor or that person's authorized writing agent may publish one temporary selection per session and main workbook. Keep the live deck presentation commands, conditions, refusals and required screen status fields. Document the separate spreadsheet commands in the public action contract. HTTP, MCP and the installed typed client must use the same request and reply shapes.
+
+Use `join` to share a cell or rectangle with a named sheet and current `baseRevision`. Return the selection session, its sequence, an expiry, the current workbook revision and selections of people in that room. Resolve the address once to stable sheet, row and column IDs. `observe` reads the current address as rows and columns move. `select` requires the same actor's session, the last sequence and latest workbook revision. Reject an absent cell, deleted or foreign target, stale sequence or stale file revision without publishing a selection. `leave` requires the current sequence and removes the selection immediately. Expire an abandoned session after 30 seconds. A new selection renews it. Observing or repeating a previous action does not. Discard the selection when file access changes or the owner connection ends.
+
+Keep movement separate from edits, durable revisions, undo, holds and the content history. Share label and current visible address with authorized observers. Do not disclose other session keys, raw client identifiers, hidden draft selections, grant lists or internal places through this action. A read-only token or a viewer cannot publish a selection. Never allow a different session, workbook or organization to move it. Deliver the shared selection through existing editor presence so the grid follows the chosen cells after structural changes. Remove it when those cells are deleted.
+
+Exercise retries and stale attempts across the installed SDK, HTTP and MCP. Verify current file rights, visible editor presence, simultaneous disjoint edits, typing holds, row and column movement, deletion, disconnect and expiry. Retain presentation tests. Shared sessions are temporary and have no Office or saved-workbook representation.
