@@ -32,8 +32,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
   const { port } = await first.listen({ port: 0 })
   await first.close()
   const origin = 'http://127.0.0.1:' + port
-  let now = new Date()
-  const office = openOffice(place, { types: [boardFrames()], origin, now: () => now })
+  const office = openOffice(place, { types: [boardFrames()], origin })
   try {
     await office.listen({ port })
     const team = await company(office, 'local'),
@@ -109,7 +108,11 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     )
     const grant = good(await office.signIn.start(requested.arrival, requested.says.print))
     const check = await open(new Caller(office, grant.key), 'expired')
-    now = new Date(grant.endsAt.getTime() + 1)
+    const expired = await place.database.ask(
+      "update session set ends_at = now() - interval '1 second' where organisation_id = $1 and kind = 'agent' and app_name = 'Board reader' and ends_at > now() returning 1 as expired",
+      [team.id],
+    )
+    expect(expired).toEqual([{ expired: 1 }])
     await check('no_session')
     const current = readPage.parse(await boss.read(id, { what: 'object' }))
     expect(current.revision).toBe(1)
