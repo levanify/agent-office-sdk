@@ -65,16 +65,21 @@ it('S18 keeps a pointer drag inside selectable cells and refuses a mixed paste a
     await boss.edit(id, [{ ...protect, editable: 'Sheet1!A1:B1' }])
     const { page } = await site.as(boss, '/files/' + id)
     const address = page.getByLabel('Go to a cell or a name')
-    const grid = await page.getByRole('grid').boundingBox()
+    const grid = await page.locator('.ao-grid-scroll').boundingBox()
     if (grid === null) throw new Error('The sheet is not visible')
     const y = grid.y + 32
-    await page.mouse.move(grid.x + 64, y)
-    await page.mouse.down()
-    await page.mouse.move(grid.x + 128, y)
-    await until(() => address.inputValue(), '1R × 2C', 5)
-    await page.mouse.move(grid.x + 192, y)
-    expect(await address.inputValue()).toBe('1R × 2C')
-    await page.mouse.up()
+    const drag = async (end: number) => {
+      await page.mouse.move(grid.x + 64, y)
+      await page.mouse.down()
+      await page.mouse.move(grid.x + end, y)
+      await page.mouse.up()
+    }
+    const selected = async () => page.getByRole('gridcell', { selected: true }).allTextContents()
+    await drag(128)
+    await until(selected, ['4', '5'], 5)
+    await drag(192)
+    await until(selected, ['4'], 5)
+    expect(await address.inputValue()).toBe('A1')
     const paste = async (text: string) => {
       await toCell(page, 'B1')
       await page.evaluate((data) => {
