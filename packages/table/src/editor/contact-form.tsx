@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { isRefusal, type EditCommand, type RecordGrid } from '@office/core'
+import { BarcodeScan } from './barcode-scan.tsx'
 import { ScalarInput, details } from './scalar-input.tsx'
 import { Press } from '@office/draw/editor'
 import type { Row, TableReader } from '../model/records.ts'
@@ -111,6 +112,9 @@ export function ContactForm({ layout, table, initialRow, can, send, close }: For
                   </small>
                   <ScalarInput field={field} disabled={!write || stale} value={value} change={change} />
                 </label>
+                {field.kind === 'barcode' && write && !stale ? (
+                  <BarcodeScan label={field.label} change={change} />
+                ) : null}
                 {normalized === undefined || normalized === null || normalized === value ? null : (
                   <small>{String(normalized)}</small>
                 )}

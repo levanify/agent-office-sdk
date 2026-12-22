@@ -56,3 +56,5 @@
 .ao-detail-layout span, .ao-detail-layout .ao-input { flex:1; min-width:0; overflow-wrap:anywhere; margin:0; }
 .ao-detail-layout button { padding:4px 8px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
 .ao-detail-layout button:disabled { cursor:default; opacity:.45; }
+.ao-record-scan { margin-top:8px; padding:10px 12px; background:var(--desk); border-radius:8px; }
+.ao-record-scan input { display:block; margin-block:8px; width:100%; font:inherit; }
