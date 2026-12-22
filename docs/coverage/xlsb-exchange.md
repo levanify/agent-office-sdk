@@ -315,3 +315,24 @@ If a would-be spill has a reference-class or array-class area,
 keep the existing disclosed cache fallback. Never enable an array
 formula or unknown token by discarding its operand class. Retain
 ordinary aggregations and paired array calculations.
+
+### Scalar area comparison
+
+At a396b3413, edits and recalculation left four stale results across
+XLS and XLSB. The reference and array controls stayed cached. At
+1381b4ac8 all 49 tests across 14 suites passed, including these
+controls, an XLSX conversion and a second binary copy. Engine and
+server type checks, lint, formatting and proof history passed. The
+three rows cover 54 distinct source and test files.
+
+The 24 retained hashes are unchanged. The 23 readable workbooks still
+matched all 2,234 initial values on import and both eligible export
+routes. On forced calculation, 1,844 of 1,862 live answers matched.
+Of 180 newly live answers, 178 match. XLS now has 1,582 live and
+184 cache-only answers. XLSB retains 280 live and 3 cache-only
+formulas. This is separate from native qualification.
+
+The 16 prior differences remain. One additional TAN differs by
+1.2363443602225743e-12 and one DOLLAR call reads a pound-denominated
+text input but returns #VALUE! instead of a formatted amount. Keep
+the original results and investigate regional input handling.
