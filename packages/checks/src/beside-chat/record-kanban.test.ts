@@ -94,7 +94,7 @@ it('U02 drags a card into another lane and rejects a stale keyboard move [cap:RT
     await button('Move card').click()
     await saved(page)
     await until(() => order('Unassigned'), ['A', 'D'])
-    await card('A').dragTo(editor.getByRole('region', { name: 'Unassigned', exact: true }))
+    await card('A').dragTo(editor.getByText('Drop last in Unassigned'))
     await until(() => order('Unassigned'), ['D', 'A'])
     await button('Grid').click()
     await button('Edit A').click()
