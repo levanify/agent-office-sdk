@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { shapePaint } from './shape-paint.ts'
 import { giving } from './action.ts'
 import { connectorFields } from './connector-fields.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -6,6 +7,7 @@ import { picturePlacement } from './picture-placement.ts'
 const anchors = z.array(z.string().min(1))
 export const shapeInspection = {
   ...connectorFields,
+  shapePaint,
   shapePlacement: giving({
     frame: picturePlacement.unwrap().shape.frame.describe('Slide points before the net rotation in degrees and flips'),
     groups: anchors.describe('Containing group addresses, outermost first'),

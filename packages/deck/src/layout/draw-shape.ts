@@ -17,8 +17,8 @@ import { toPoints } from '../model/ids.ts'
 import { pictureTreatments } from '../model/picture-effects.ts'
 import { behindPicture } from './picture-effects.ts'
 import { pictureSource } from '../model/picture-media.ts'
-import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
-import { effectsOf, fillOf, lineOf, type OuterShadow } from '../model/read-look.ts'
+import { readFill, type Fill } from '../model/read-fill.ts'
+import { effectsOf, fillOf, groupFill, lineOf, type OuterShadow } from '../model/read-look.ts'
 import { geometryOf } from './geometry.ts'
 import { filled, owned, picture } from './paint-fill.ts'
 import { paintingFor, textAroundFor, type PageWork } from './page-work.ts'
@@ -72,14 +72,6 @@ function shaded(fill: Fill, shade: string): Fill {
         ? { ...fill, stops: fill.stops.map((s) => ({ ...s, colour: mix(s.colour) })) }
         : fill
 }
-export function groupFill(groups: readonly Element[], { palette }: PageWork): Fill | undefined {
-  for (const group of [...groups].reverse()) {
-    const e = fillIn(child(group, 'p:grpSpPr'))
-    if (e !== undefined && e.name !== 'a:grpFill') return readFill(e, palette)
-  }
-  return undefined
-}
-
 function ownTextFrame(shape: Element, position: ShapePosition): Frame | undefined {
   const own = child(shape, 'p:txXfrm'),
     from = child(own, 'a:off'),
@@ -146,7 +138,7 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
       ? fillOf(chain, work.around, work.palette, undefined)
       : shape.name === 'p:cxnSp'
         ? { kind: 'none' }
-        : fillOf(chain, work.around, work.palette, groupFill(groups, work))
+        : fillOf(chain, work.around, work.palette, groupFill(groups, work.palette))
   const line = lineOf(chain, work.around, work.palette),
     treatments = shape.name === 'p:pic' ? pictureTreatments(shape, work.palette) : undefined,
     effects = effectsOf(chain, work.around, work.palette, [
