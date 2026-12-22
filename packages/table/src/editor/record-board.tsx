@@ -1,13 +1,10 @@
+import type { Projection } from './record-projection.ts'
 import { useState, type DragEvent } from 'react'
-import { isRefusal, type CardEdits } from '@office/core'
+import { isRefusal } from '@office/core'
 import { Press } from '@office/draw/editor'
 import type { Row, TableReader } from '../model/records.ts'
 import { cardLanes, type Lane } from '../read/kanban.ts'
 
-export interface CardEditor {
-  readonly revision: number
-  readonly write: ((edits: CardEdits, revision: number) => string | undefined) | undefined
-}
 interface Card {
   readonly record: string
   readonly revision: number
@@ -24,21 +21,7 @@ export function boardFields(table: TableReader, columns: readonly string[]) {
     ranks: fields.filter((field) => field.kind === 'decimal'),
   }
 }
-export function RecordBoardView({
-  table,
-  columns,
-  revision,
-  write,
-  busy,
-  choose,
-  close,
-}: CardEditor & {
-  readonly table: TableReader
-  readonly columns: readonly string[]
-  readonly busy: boolean
-  readonly choose: (row: Row) => void
-  readonly close: () => void
-}) {
+export function RecordBoardView({ table, columns, revision, write, busy, choose, close }: Projection) {
   const { groups, ranks } = boardFields(table, columns)
   const [group, setGroup] = useState<string>(groups[0]?.id ?? '')
   const [rank, setRank] = useState<string>(ranks[0]?.id ?? '')
@@ -57,7 +40,7 @@ export function RecordBoardView({
       return
     }
     const edits = board.plan({ record: card.record, destination, position })
-    warn(isRefusal(edits) ? edits.message : edits.length === 0 ? undefined : write(edits, card.revision))
+    warn(isRefusal(edits) ? edits.message : edits.length === 0 ? undefined : write(edits, card.revision, 'Move card'))
   }
   function drop(event: DragEvent, lane: Lane, before?: string) {
     event.preventDefault()

@@ -1,7 +1,9 @@
+import type { ProjectionEditor } from './record-projection.ts'
+import { dateFields, ScheduleView } from './record-schedule.tsx'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { isRefusal, type RecordGrid } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
-import { type CardEditor, boardFields, RecordBoardView } from './record-board.tsx'
+import { boardFields, RecordBoardView } from './record-board.tsx'
 import { RecordDashboardView } from './record-dashboard.tsx'
 import { Subtotals } from './group-records.tsx'
 import { elapsed, privateRows } from '../read/private-rows.ts'
@@ -37,27 +39,30 @@ export function Grid({
   detailsFor,
   ...props
 }: GridProps &
-  CardEditor & {
+  ProjectionEditor & {
     readonly scope: string | undefined
     readonly detailsFor: (layout: RecordGrid) => ReactNode
   }) {
   const settings = usePrivateColumns(scope, props.table.definition.fields)
-  const [kanban, open] = useState(false)
+  const [mode, open] = useState<'kanban' | 'calendar' | 'timeline'>()
   const { columns, group, filter, rules, order } = settings.layout
   const { groups, ranks } = boardFields(props.table, columns)
-  const eligible =
-    group === undefined &&
-    filter === undefined &&
-    rules === undefined &&
-    order.length === 0 &&
-    groups.length > 0 &&
-    ranks.length > 0
+  const full = group === undefined && filter === undefined && rules === undefined && order.length === 0
+  const eligible = full && groups.length > 0 && ranks.length > 0
+  const dates = full && dateFields(props.table, columns).length >= 2
   return (
     <>
-      {kanban && eligible ? (
-        <RecordBoardView {...props} columns={columns} close={() => open(false)} />
+      {mode === 'kanban' && eligible ? (
+        <RecordBoardView {...props} columns={columns} close={() => open(undefined)} />
+      ) : mode !== undefined && mode !== 'kanban' && dates ? (
+        <ScheduleView {...props} columns={columns} close={() => open(undefined)} mode={mode} switchTo={open} />
       ) : (
-        <Rows {...props} settings={settings} board={eligible ? () => open(true) : undefined} />
+        <Rows
+          {...props}
+          settings={settings}
+          board={eligible ? () => open('kanban') : undefined}
+          schedule={dates ? open : undefined}
+        />
       )}
       {detailsFor(settings.layout)}
     </>
@@ -67,13 +72,18 @@ export function Grid({
 function Rows({
   settings,
   board,
+  schedule,
   table,
   editable,
   busy,
   active,
   choose,
   rename,
-}: GridProps & { readonly board: (() => void) | undefined; readonly settings: ReturnType<typeof usePrivateColumns> }) {
+}: GridProps & {
+  readonly schedule: ((mode: 'calendar' | 'timeline') => void) | undefined
+  readonly board: (() => void) | undefined
+  readonly settings: ReturnType<typeof usePrivateColumns>
+}) {
   const { label, fields: all } = table.definition
   const {
     layout: { columns, frozen, order, group, unit = 'hours' },
@@ -97,7 +107,7 @@ function Rows({
   const sorted = privateRows(table, order, settings.layout.filter, grouping, columns, settings.layout.rules)
   const dimensions = grouping?.dimensions ?? []
   const length = dimensions.length + fields.length
-  const tools = <Columns board={board} table={table} settings={settings} busy={busy} />
+  const tools = <Columns schedule={schedule} board={board} table={table} settings={settings} busy={busy} />
   if (isRefusal(sorted))
     return (
       <section className="ao-record-view" aria-label="Table view">

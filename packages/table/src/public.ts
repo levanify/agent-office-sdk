@@ -1,3 +1,4 @@
+export { projectSchedule } from './read/project-schedule.ts'
 export { cardLanes } from './read/kanban.ts'
 export { reportForRows } from './read/record-report.ts'
 import { createTable as createScalarTable, scalarFields } from './edits/scalars/create-table.ts'

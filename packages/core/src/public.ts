@@ -1,3 +1,4 @@
+export type { RecordSchedule, ScheduleWindow } from './define/record-schedule.ts'
 export { cardEdits, type CardEdits, type RecordBoard, type CardMove } from './define/record-kanban.ts'
 export {
   dashboardLayout,

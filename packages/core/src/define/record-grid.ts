@@ -1,3 +1,4 @@
+import { scheduleWindow } from './record-schedule.ts'
 import { recordKanban } from './record-kanban.ts'
 import { z } from 'zod'
 import { taking } from './action.ts'
@@ -31,6 +32,11 @@ export const recordRules = z
   .readonly()
 export type RecordRules = z.infer<typeof recordRules>
 export const recordGrid = taking({
+  schedule: scheduleWindow
+    .optional()
+    .describe(
+      'Use a table ID, visible start and end date fields and at most 366 inclusive days without other view settings. Return clipped recordSchedule entries in stable lanes. Editors can preview a move to a day or UTC instant. Submit the returned nonempty edits together with exactRevision true and this read’s revision, request and seen token.',
+    ),
   kanban: recordKanban
     .optional()
     .describe(

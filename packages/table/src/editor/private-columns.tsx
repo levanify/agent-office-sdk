@@ -149,11 +149,13 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
 }
 
 export function Columns({
+  schedule,
   board,
   table,
   settings,
   busy,
 }: {
+  readonly schedule: ((mode: 'calendar' | 'timeline') => void) | undefined
   readonly board: (() => void) | undefined
   readonly table: TableReader
   readonly settings: ReturnType<typeof usePrivateColumns>
@@ -189,6 +191,12 @@ export function Columns({
           ))}
         </select>
         {board === undefined ? null : <Press says="Kanban" off={busy} onPress={board} />}
+        {schedule === undefined ? null : (
+          <>
+            <Press says="Calendar" off={busy} onPress={() => schedule('calendar')} />
+            <Press says="Timeline" off={busy} onPress={() => schedule('timeline')} />
+          </>
+        )}
         <Press says="Columns" off={busy} onPress={() => show(!shown)} />
         <Press says="Details" off={busy} onPress={() => open(panel === 'detail' ? undefined : 'detail')} />
         <Press says="Filter" off={busy} onPress={() => open(panel === 'filters' ? undefined : 'filters')} />
