@@ -32,3 +32,11 @@ bun --no-env-file --no-install packages/checks/run/outline-scroll.mjs
 The second command prints a fresh folder under `.local/factory/outline-scroll/`. Retain trace.json for every completed attempt. It records the exact commit, machine and browser, test digest, two 300-frame idle controls, all 302 scroll intervals, Chrome frame counts and the verdict. Each run gets one attempt. Exit 2 is inconclusive and exit 1 fails. Preserve that evidence before a separate retry.
 
 Only exit 0 with an unchanged source tree and a quiet measurement produces measurements.json. Keep the trace with that body. Verify the test and source digests at the measured commit before attaching a performance report with one matched series. Re-run after changes to the measured implementation or test. This is a DO-16 normal-scroll comparison. It does not replace the protected speed suite, native Word, transport comparisons or the complete release gate.
+
+## DO-16 · Installed client and authorized transport comparison
+
+Install the public core entry point and its pinned dependency from local archives in a fresh directory with an empty cache, no registry and no install scripts. Type-check a standalone consumer. Send its validated fetch requests directly to the real service in the caller's session. Exercise HTTP and MCP in a separate case with separate credentials and the same role.
+
+Use two Sales headings at level one and two Profit headings at level three. Independently identify the four paragraphs by position before reading any outline. Compare the ordered labels, stable IDs, navigation targets, depths, nearest parents and revision against a fixed expected tree. Move the first section after the second and repeat the comparison. Inspect both moved and stationary Profit targets. Require an unrelated tenant's read to return not_found without content.
+
+Keep only canonical position names, heading labels, levels, relationships, revision numbers and refusal reasons in the comparison. Never persist session or document identifiers, access tokens, cursors or request metadata. A real installed client and both transports must each match the same independent answer for every operation. A passing case alone cannot supply the separate integration receipt.
