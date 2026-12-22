@@ -1,3 +1,4 @@
+import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
 import { company, good, idIn, joins } from '../server/test-office.ts'
 import { sent } from '../server/changed-in-office.ts'
@@ -6,7 +7,11 @@ import { until } from './hands.ts'
 import { Site } from './site.ts'
 
 it('L09 selects a turned PDF image by its displayed corners, rotates it and undoes the change with another viewer open [cap:PD-16] [cap:CMD-PDF-IMAGE-ROTATION]', async () => {
-  const site = await Site.open({ pdfPages: true })
+  const current = await ownList()
+  const site = await Site.open({
+    pdfPages: true,
+    announced: { ...current, announced: { ...current.announced, 'edit pdf imageRotation': '2026-12-22' } },
+  })
   try {
     const team = await company(site.office, 'album')
     const reader = await joins(site.office, team, 'reader', 'viewer')

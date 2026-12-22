@@ -1,5 +1,5 @@
 import { actionClient, isRefusal, type OfficeActionClient } from '@office/core'
-import { pdfPages } from '@office/server'
+import { pdfPages, picturePainter } from '@office/server'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
@@ -30,7 +30,8 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     { port } = await first.listen({ port: 0 })
   await first.close()
   const origin = 'http://127.0.0.1:' + port
-  const launch = () => openOffice(place, { types: [pdfPages()], origin })
+  const painter = await picturePainter(new URL('../../../draw/fonts/', import.meta.url))
+  const launch = () => openOffice(place, { types: [pdfPages()], origin, painter })
   let office = launch()
   try {
     await office.listen({ port })
