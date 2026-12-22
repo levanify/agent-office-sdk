@@ -1,3 +1,4 @@
+import { withFootnoteRule } from '../../model/footnote-numbers.ts'
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
@@ -63,6 +64,14 @@ export const setSection = defineEdit<DocReader, Doc>()({
       })
       .optional()
       .describe('Points'),
+    footnoteNumbers: z
+      .strictObject({
+        format: z.enum(['decimal', 'upperRoman', 'lowerRoman', 'upperLetter', 'lowerLetter']),
+        start: z.int().min(1).max(3999),
+        restart: z.enum(['continuous', 'eachSect']),
+      })
+      .nullable()
+      .optional(),
     lineNumbers: z
       .strictObject({
         step: z.int().min(1).max(32767).describe('Draw multiples of this interval'),
@@ -89,7 +98,7 @@ export const setSection = defineEdit<DocReader, Doc>()({
             : input.paper === undefined
               ? undefined
               : [twips(input.paper.width), twips(input.paper.height)]
-      let next = withLineNumbers(properties, input.lineNumbers)
+      let next = withFootnoteRule(withLineNumbers(properties, input.lineNumbers), input.footnoteNumbers)
       if (input.gutterSide !== undefined)
         next = setOrDrop(next, 'w:rtlGutter', input.gutterSide === 'right' ? true : null)
       if (input.border !== undefined) next = withPageBorder(next, input.border, doc.formatting.sheet.theme)

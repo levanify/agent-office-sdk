@@ -1,3 +1,4 @@
+import { FootnotePanel } from './footnote-panel.tsx'
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, useRead } from '@office/draw/editor'
 import { frameOf } from '../model/page-frame.ts'
@@ -172,6 +173,7 @@ export function PagePanel({ view }: Open): ReactNode {
           }}
         />
       </Part>
+      <FootnotePanel view={view} section={section} all={all || count === 1} off={off} />
       <LineNumberPanel view={view} section={section} all={all || count === 1} off={off} />
       <Part title="Sections">
         {section === 1 ? null : (

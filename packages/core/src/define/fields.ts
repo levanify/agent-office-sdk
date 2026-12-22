@@ -1,5 +1,6 @@
 import { plain, cell, inspectedCell } from './cell-reply.ts'
 export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
+import { documentNote } from './document-note.ts'
 import { equations } from './document-equation.ts'
 import { rowOutline } from './record-outline.ts'
 import { recordHighlight } from './record-highlight.ts'
@@ -120,6 +121,9 @@ const fontRange = giving({
   bold: z.boolean(),
   italic: z.boolean(),
   colour: z.string().optional(),
+  raised: z.enum(['super', 'sub']).optional(),
+  highlight: z.string().optional(),
+  strike: z.boolean().optional(),
 })
 const frameReply = giving({
   ...frameAppearance.shape,
@@ -202,6 +206,7 @@ export const inspectedObjects = z
       documentCell: documentCell.optional(),
       documentPicture: documentPicture.optional(),
       equations: equations.optional(),
+      documentNote: documentNote.optional(),
       documentDrawing: documentDrawing.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
