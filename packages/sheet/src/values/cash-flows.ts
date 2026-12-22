@@ -10,6 +10,10 @@ import type { Numbers } from './samples.ts'
 
 export const hasBothSigns = (amounts: Numbers): boolean => amounts.some((n) => n > 0) && amounts.some((n) => n < 0)
 const sizeOf = (amounts: Numbers): number => amounts.reduce((sum, n) => sum + Math.abs(n), 0)
+function scaled(amounts: Numbers): Numbers {
+  const largest = amounts.reduce((maximum, amount) => Math.max(maximum, Math.abs(amount)), 0)
+  return amounts.map((amount) => amount / largest)
+}
 export function worthNow(amounts: Numbers, rate: number): number {
   let growth = 1,
     sum = 0
@@ -22,22 +26,36 @@ export function worthNow(amounts: Numbers, rate: number): number {
 const otherGuesses: readonly number[] = [0.1, -1 / 11, 2]
 export function rateOfReturn(desk: Desk, given: Numbers, guess: number): number | undefined {
   if (!hasBothSigns(given)) return undefined
-  const amounts = given.slice(given.findIndex((n) => n !== 0))
+  const amounts = given.slice(
+    given.findIndex((n) => n !== 0),
+    given.findLastIndex((n) => n !== 0) + 1,
+  )
   if (amounts.length === 2) {
     const [initial = 0, final = 0] = amounts,
       rate = -final / initial - 1
     return Number.isFinite(rate) && rate > -1 ? rate : undefined
   }
-  const size = sizeOf(amounts),
-    gap = (rate: number): number => {
-      desk.spend(amounts.length)
-      return worthNow(amounts, rate)
-    }
-  for (const start of [guess, ...otherGuesses]) {
-    const found = rootNear(start, gap(start) < 0 ? 'down' : 'up', gap, size)
-    if (found !== undefined && found > closeEnough - 1) return found
+  const size = sizeOf(amounts)
+  const discounted = (flows: Numbers, rate: number): number => {
+    desk.spend(flows.length)
+    return worthNow(flows, rate)
   }
-  return undefined
+  if (Number.isFinite(size)) {
+    const gap = (rate: number) => discounted(amounts, rate)
+    for (const start of [guess, ...otherGuesses]) {
+      const found = rootNear(start, gap(start) < 0 ? 'down' : 'up', gap, size)
+      if (found !== undefined && found > closeEnough - 1) return found
+    }
+  }
+  const normalized = scaled(amounts)
+  const absolute = normalized.map(Math.abs)
+  const magnitude = sizeOf(normalized)
+  return steepest(
+    guess,
+    (rate) => discounted(normalized, rate),
+    (rate, residual) =>
+      Math.abs(residual) <= exact * magnitude && Math.abs(residual) <= exact * discounted(absolute, rate),
+  )
 }
 
 export interface DatedFlows {
@@ -108,7 +126,11 @@ function steepest(
 const step = 0.02,
   farthest = 12,
   exact = 1e-13
-function nearestRate(guess: number, gap: (rate: number) => number): number | undefined {
+function nearestRate(
+  guess: number,
+  gap: (rate: number) => number,
+  balanced: (rate: number, residual: number) => boolean,
+): number | undefined {
   const middle = logarithm(1 + guess),
     at = (place: number): number => gap(exponent(place) - 1),
     positive = at(middle) > 0
@@ -116,13 +138,16 @@ function nearestRate(guess: number, gap: (rate: number) => number): number | und
     for (const side of [1, -1]) {
       let near = middle + side * (away - step),
         far = middle + side * away
-      if (Math.abs(far) > farthest || at(far) > 0 === positive) continue
+      if (Math.abs(far) > farthest) continue
+      const residual = at(far)
+      if (!Number.isFinite(residual) || residual > 0 === positive) continue
       for (let i = 0; i < mostHalvings; i++) {
         const half = near + (far - near) / 2
         if (at(half) > 0 === positive) near = half
         else far = half
       }
-      return exponent(far) - 1
+      const rate = exponent(far) - 1
+      if (balanced(rate, gap(rate))) return rate
     }
   return undefined
 }
@@ -131,12 +156,11 @@ export function datedRateOfReturn(desk: Desk, given: DatedFlows, guess: number):
     0,
     given.amounts.findIndex((n) => n !== 0),
   )
-  let amounts = given.amounts.slice(start)
+  let amounts: Numbers = given.amounts.slice(start)
   if (!hasBothSigns(amounts) || guess <= -1) return undefined
   let size = sizeOf(amounts)
   if (!Number.isFinite(size)) {
-    const scale = amounts.reduce((largest, amount) => Math.max(largest, Math.abs(amount)), 0)
-    amounts = amounts.map((amount) => amount / scale)
+    amounts = scaled(amounts)
     size = sizeOf(amounts)
   }
   const flows = { amounts, days: given.days.slice(start) }
@@ -176,5 +200,5 @@ export function datedRateOfReturn(desk: Desk, given: DatedFlows, guess: number):
     }
     rate = low + (high - low) / 2
   }
-  return steepest(guess, gap, balanced) ?? nearestRate(guess, gap)
+  return steepest(guess, gap, balanced) ?? nearestRate(guess, gap, balanced)
 }
