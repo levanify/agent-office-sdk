@@ -39,8 +39,24 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
     ],
   ],
   ['N15', 'Compare all required calculation runtimes with accurate engine identities'],
-  ['N20', 'Verify current, historical and downloaded result states after reopening'],
-  ['T08', 'Exclude unpublished drafts, deleted files and removed text from search'],
+  [
+    'N20',
+    [
+      {
+        file: 'packages/checks/src/server/result-history.test.ts',
+        title: 'N20 preserves saved, missing and stale results in reopened versions and downloads [cap:ACTION-FETCH]',
+      },
+    ],
+  ],
+  [
+    'T08',
+    [
+      {
+        file: 'packages/checks/src/server/search-published.test.ts',
+        title: 'T08 keeps draft text, removed words and deleted files out of agent searches [cap:ACTION-SEARCH]',
+      },
+    ],
+  ],
   [
     'P07',
     [
@@ -55,7 +71,46 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
       },
     ],
   ],
-  ['P10', 'Prove widening access is subject to sharing checks for people and agents'],
+  [
+    'P10',
+    [
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title:
+          'P10 omits speaker notes only when a destination editor cannot read them at source [cap:CMD-DECK-DUPLICATE-SLIDE]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title: 'P10 waits before exposing private chart and statement values to deck readers [cap:CMD-DECK-LINK-TO]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title:
+          'P10 requires approval before review and keeps a rejected linked draft out of main [cap:CMD-DECK-LINK-TO]',
+      },
+      {
+        file: 'packages/checks/src/server/review-audience.test.ts',
+        title: 'P10 revalidates the audience across all reviewed files before a merge [cap:WORK-R4]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title: 'P10 requires the owner and a human decision before a move to a wider workspace [cap:ACTION-SHARE]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title:
+          'P10 keeps a viewer copy private until the restricted source owner can authorize its wider audience [cap:ACTION-SHARE]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title: 'P10 rechecks source note visibility when sending a draft to a reviewer [cap:ACTION-SHARE]',
+      },
+      {
+        file: 'packages/checks/src/server/wider-audience.test.ts',
+        title: 'P10 rechecks source note visibility when merging a private draft into a shared deck [cap:ACTION-SHARE]',
+      },
+    ],
+  ],
   [
     'R03',
     [
