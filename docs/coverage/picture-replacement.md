@@ -45,3 +45,26 @@ Require four numeric source fractions and a frame with numeric x, y,
 nonnegative width and height, rotation and both boolean flips. A
 negative fraction can extend the image canvas. Preserve older entries
 that omit the entire placement. Reject incomplete or mistyped geometry.
+
+## Focused evidence
+
+At `4e854f7f` all three engine cases failed. The crop reset, the
+inspection omitted placement and replacement accepted an invisible
+source. `b935f69a` repaired placement in the replacement edit and
+object and content reads. At `6da7598f` both the isolated server case
+and the direct reply case failed. `ce7fef40` bound both forms of
+inspection to the shared optional picture contract. `805fc9d3` checked
+the editor's Replace button against separate MCP reads before and
+after undo and redo.
+
+The focused runs passed 85 deck and related cases, 20 contract cases,
+one HTTP and MCP scenario and one Chromium editor scenario. Both server
+runs used isolated temporary databases and passed cleanup. The first
+browser attempt used an incomplete accessible name. Including the
+percent unit matched the existing field. Engine, server and browser
+strict types, focused lint and formatting passed.
+
+Keep SL-19 partial until integrated validation, performance and native
+PowerPoint evidence are available. The coordinator owns merging parallel
+additions to the shared fetch schemas and updating their shared hashes.
+No native application, protected reference or release decision changed.
