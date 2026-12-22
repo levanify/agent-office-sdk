@@ -1,0 +1,11 @@
+{
+  "id": "BO-36",
+  "kind": "red",
+  "build": "ed7e27235c35a2047af34efedc83fe5fe1508d2a",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T17:56:14.009Z",
+  "fixture": "packages/checks/src/server/board-breakout-selection.test.ts",
+  "file": "packages/checks/src/server/board-breakout-selection.test.ts",
+  "title": "A09 P03 returns a nested main Board selection without admitting nested room content [cap:BO-36]",
+  "expected": "Expected path: not \"refused\"",
+  "actual": "AssertionError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"refused\"\n\nReceived value: \"invalid\"\n\n      at packages/checks/src/server/board-breakout-selection.test.ts:39:25\n"
+}

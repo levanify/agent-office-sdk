@@ -11,3 +11,13 @@ Keep room assignments and each connection's position ephemeral. A signed-out con
 ## Main selection
 
 A nested frame is a valid selection on the main Board. Preserve its identity on joining, switching and leaving. The root-frame restriction applies to room assignments only. Keep children outside the projected room content.
+
+## Focused verification
+
+Build `6335922b` after `45a9674d` passed engine, server and browser strict types, lint and formatting. All 281 cases passed across 105 files with 4,703 assertions. The [90 observations](evidence/bo-36-6335922b-observations.json) cover 30 operations each on the installed SDK, HTTP and MCP. A mounted host assigned two room Boards. A second participant chose a main frame, updated a permitted label, switched rooms and returned to the same selection. An independent read verified both room files and the unchanged main file.
+
+- `a173440c` exposed missing discovery, authorizations and editor controls. `a2154f68` implemented the room service and editor. `0cdb2038` compared client paths. `78ac9544` checked competing joins, locks, hidden content and expiry.
+- `ed7e2723` exposed an invalid refusal on entry when the main frame was nested. `6335922b` limited the root requirement to assigned room frames. Nested return and all other service cases passed.
+- The focused run repeated comparisons and verified 49 histories across 84 checked Board and host records. Unchanged inherited discrepancies remain for integration.
+
+Each meeting lasts at most one hour in a single service and supports up to 12 room Boards with 64 assigned root frames each. Participants retain their existing rights outside the meeting. To keep content private, use separately permissioned room Boards. BO-36 remains partial pending joint registrations and release checks. No meeting media, multi-host routing, native or performance qualification is claimed.
