@@ -37,6 +37,7 @@ export const staysBehind = [
   'plan',
   'search_word',
   'sent',
+  'sheet_filter_view',
   'signed_once',
   'signing_key',
   'taken_away',
