@@ -165,6 +165,9 @@ export class FileSession<Reader extends HasMargin, Writer extends Reader> {
   get kept() {
     return this.#kept
   }
+  restoreReview(lost: Lost) {
+    this.#lost = [...this.#lost, lost]
+  }
   dismissLost(id: string) {
     this.#lost = this.#lost.filter((lost) => String(lost.turn) !== id)
   }
