@@ -80,7 +80,7 @@ it('D08 applies one cell’s typography to two other cells without moving data o
   file.shared.takeBack(result)
   expect(file.save()).toEqual(before)
 })
-it('D08 copies a theme line inside a group without restyling its sibling or carrying a related file [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]', () => {
+it('D08 retains theme inheritance and native overrides of a copied line between two members of a group [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]', () => {
   const file = filled()
   file.does({
     edit: 'setShapeStyle',
@@ -94,8 +94,12 @@ it('D08 copies a theme line inside a group without restyling its sibling or carr
   file.does({ ...copy, attributes: ['line'] })
   expect(shape(file, 'Oval 2')).toEqual(before)
   expect(at(shape(file, 'Rectangle 3'), 'p:spPr', 'a:ln')).toEqual(line)
+})
+it('D08 refuses a related picture in a shape fill without changing a group member [cap:SL-13] [cap:CMD-DECK-COPY-FORMAT]', () => {
+  const file = filled()
+  file.does({ edit: 'setShapeStyle', shapes: [source], look: { fill: '#BBCCDD' } })
   const bytes = changedFile(asFile(file.deck), (path, xml) =>
-    path.endsWith('slide3.xml')
+    path === file.deck.slides[2]?.path
       ? xml.replace(
           /<a:solidFill><a:srgbClr val="BBCCDD"\s*\/><\/a:solidFill>/,
           '<a:blipFill><a:blip r:embed="rId17"/></a:blipFill>',
@@ -103,9 +107,11 @@ it('D08 copies a theme line inside a group without restyling its sibling or carr
       : xml,
   )
   const imported = new TryDeck(saveSnapshot(readDeck(bytes).deck))
-  const item = shape(imported, 'Oval 2')
+  const item = imported.shapes(3).find((shape) => shape.name === 'Oval 2')?.element
   if (!item) throw Error('Missing oval')
   expect([...everyElement(item)].some((e) => e.name === 'a:blip')).toBe(true)
   expect(textOf(child(item, 'p:txBody'))).toBe('Round')
+  const before = imported.save()
   expect(imported.tries(copy)).toMatchObject({ refused: 'unsupported' })
+  expect(imported.save()).toEqual(before)
 })
