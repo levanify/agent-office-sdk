@@ -21,3 +21,10 @@ and unrelated tenant through the installed client, HTTP and MCP. Preserve
 the original dated replies. Expose the same numbering choices to editors
 and inspect displayed labels independently of ordinal addresses. Native
 Word and performance remain independent gates.
+
+## Mark formatting
+
+A footnote mark appears as a superscript in the paragraph. Object replies must
+validate the existing document run fields raised (super or sub), strike
+(boolean) and highlight (a colour string), without making these required for
+ordinary runs. Reject incorrect types and spreadsheet-only script names.
