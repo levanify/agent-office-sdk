@@ -35,8 +35,8 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
 
     record(
       'discover automatic word breaks',
-      ['editor', true],
-      [info?.permission, Object.hasOwn(properties, 'hyphenation')],
+      ['editor', 'allowed', true],
+      [info?.role, info?.permission, Object.hasOwn(properties, 'hyphenation')],
     )
     const policy = { language: 'en-US', zone: 7.5, exceptions: ['hyp-henation', 'associate'] }
     const rule = { hyphenation: policy }
