@@ -1,0 +1,14 @@
+{
+  "id": "BO-07-EXT",
+  "kind": "integration",
+  "build": "c6a4ad127a993b0dde4f75a6efb1b65a5b89ba3d",
+  "run": "Bun 1.5.0 focused tests 059bd871daa5433d",
+  "fixture": "A Board with a hidden child, a private template and an independent copy on a restarted host",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Verify private publication, tag search, remapped IDs, read-only template, destination rights, retry, revocation, restart and undo.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "78 matched",
+  "actual": "78 matched",
+  "path": "docs/coverage/evidence/bo-07-ext-c6a4ad12-observations.json",
+  "digest": "67589ccd51fa2dd64c5e6f08f4d9efecab718eb516ba20b74687c0b0dce0d3ce"
+}
