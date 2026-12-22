@@ -171,3 +171,11 @@ Keep the first failing download contract check and its immediately following typ
 The two tests must have the same assertions and observations. Only the typed list of invalid inputs
 may differ. Refuse either missing report, a different revision, an altered test or changed feedback.
 Verify the exact source and reports using local Git history and tracked evidence.
+
+### M04 • WORK-G1 PDF command additions
+
+Check the two original PDF batch failures against the exact reviewed combination
+of layer, link, page arrangement and text box commands. Preserve the earlier
+accepted inventories. Compare the merged additions to both individual revisions.
+Reject a missing operation, extra operation, changed initial assertion or substituted
+fixture. Verify from local Git objects without reading user files or starting a service.
