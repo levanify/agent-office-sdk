@@ -8,6 +8,7 @@ import {
   type Attempt,
   type Change,
   type Context,
+  type EditPrincipal,
   type Recorded,
   type Refusal,
   type StoredEdit,
@@ -53,6 +54,7 @@ export interface Plan {
   readonly decided?: readonly Decided[]
   readonly judge: Judge | undefined
   readonly endsSignature: (opened: Opened) => Refusal | undefined
+  readonly principal?: EditPrincipal | undefined
   readonly makesAgain?: boolean
   readonly make: Making | GoesBack
 }

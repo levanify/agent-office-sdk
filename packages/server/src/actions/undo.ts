@@ -219,6 +219,8 @@ async function takeBack(
     says: `Took back: ${change.says}`,
     undoes: [change.id],
     judge,
+    principal: guard.principal,
+    makesAgain: needs === 'owner',
     endsSignature: endsSignature(call),
     make: (its2, _context, settle) => {
       if (

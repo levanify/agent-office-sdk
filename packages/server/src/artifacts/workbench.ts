@@ -93,7 +93,10 @@ export class Workbench {
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled,
         { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
-      return { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count }
+      return {
+        meant,
+        recorded: { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count },
+      }
     },
     goBack: ({ of, edits, startsFrom, settle, editor }) => {
       const file = this.#opened(of),

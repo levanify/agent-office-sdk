@@ -8,6 +8,7 @@ import type {
   SettleContext,
   SlideOutput,
   StoredEdit,
+  Touch,
   Unsettled,
 } from '@office/core'
 import type { FontBook, Cut, Pages, SeenPart } from '@office/draw'
@@ -128,7 +129,7 @@ export interface Tasks {
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<
     { readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext },
-    Recorded
+    { readonly recorded: Recorded; readonly meant: readonly Touch[] }
   >
   readonly goBack: Task<
     {

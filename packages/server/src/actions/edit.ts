@@ -206,7 +206,8 @@ export const edit = (): Carried =>
       const change = await save(work, opened, {
         author: authorOf(call),
         says: () => `${editsInWords(input.edits)}${old.saidBy(call.who.person)}`,
-        makesAgain: old.isAsked,
+        principal: guard.principal,
+        makesAgain: old.isAsked || manages,
         ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),
         judge,
         endsSignature: endsSignature(call),
