@@ -59,7 +59,8 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     await button('Remove pages').press('Enter')
     await button('Confirm removal').press('Enter')
     await other.page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
-    await page.reload()
+    await other.page.reload()
+    await other.page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
     await page.getByRole('img', { name: 'PDF page 1 of 1' }).waitFor()
     await button('Undo').click()
     await first.waitFor()
@@ -69,6 +70,10 @@ it('L09 arranges PDF pages from the keyboard and verifies changes with another v
     await button('Undo').click()
     await until(read, 6)
     await until(() => first.getAttribute('src'), src)
+    await page.reload()
+    const restored = page.getByRole('img', { name: 'PDF page 1 of 2' })
+    await until(() => restored.getAttribute('src'), src)
+    expect(await button('Undo').isDisabled()).toBe(true)
   } finally {
     await site.close()
   }
