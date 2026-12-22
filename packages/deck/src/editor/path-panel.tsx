@@ -1,3 +1,4 @@
+import { setShapePath } from './raw-edits.ts'
 import { useState, type ReactNode } from 'react'
 import { Amount, Chosen, Part, Press, usePart } from '@office/draw/editor'
 import type { Vertex } from '../model/path-contours.ts'
@@ -19,7 +20,7 @@ export function InsertPolygon({ view }: Open): ReactNode {
       { x: width * 0.7, y: height * 0.7 },
       { x: width * 0.3, y: height * 0.7 },
     ]
-    view.editNew([{ edit: 'setShapePath', operation: 'create', slide: view.choice.slide, vertices }], 'Insert polygon')
+    view.editNew([setShapePath({ operation: 'create', slide: view.choice.slide, vertices })], 'Insert polygon')
   }
   return (
     <Part title="Path">
@@ -27,7 +28,13 @@ export function InsertPolygon({ view }: Open): ReactNode {
     </Part>
   )
 }
-const operations = ['Union', 'Subtract', 'Intersect', 'Combine', 'Fragment'] as const
+const operations = [
+  ['Union', 'union'],
+  ['Subtract', 'subtract'],
+  ['Intersect', 'intersect'],
+  ['Combine', 'combine'],
+  ['Fragment', 'fragment'],
+] as const
 export function PathPanel({ view }: Open): ReactNode {
   const { shapes, canEdit } = usePart(view.followers, 'state', () => view.look)
   const [other, choose] = useState('')
@@ -57,9 +64,14 @@ export function PathPanel({ view }: Open): ReactNode {
   const shape = view.addressOf(first.id)
   const pair = choices.some((c) => c.value === other) ? other : ''
   const operands = shapes.length === 1 ? [shape, pair] : view.addresses
-  const change = (operation: string, point?: Vertex): boolean =>
+  const target = { shape, contour: ring, vertex: index }
+  const change = (...args: [operation: 'remove'] | [operation: 'insert' | 'move', point: Vertex]): boolean =>
     view.edit(
-      [{ edit: 'setShapePath', operation, shape, contour: ring, vertex: index, ...(point ? { point } : {}) }],
+      [
+        setShapePath(
+          args[0] === 'remove' ? { operation: args[0], ...target } : { operation: args[0], ...target, point: args[1] },
+        ),
+      ],
       'Edit a path vertex',
     )
   return (
@@ -79,16 +91,14 @@ export function PathPanel({ view }: Open): ReactNode {
             Keep the style of {first.name}. Subtract cuts from this shape. Combine leaves odd overlaps filled.
           </p>
           <div className="ao-sides">
-            {operations.map((name) => (
+            {operations.map(([name, operation]) => (
               <Press
                 key={name}
                 says={name}
                 look="plain"
                 off={off || (shapes.length === 1 && pair === '')}
                 onPress={() => {
-                  if (
-                    view.edit([{ edit: 'setShapePath', operation: name.toLowerCase(), operands }], name + ' shapes')
-                  ) {
+                  if (view.edit([setShapePath({ operation, operands: [...operands] })], name + ' shapes')) {
                     choose('')
                     chooseContour(0)
                     chooseVertex(0)
