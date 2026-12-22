@@ -24,6 +24,7 @@ export const buildFields = {
       }),
     ])
     .optional(),
+  ink: z.array(z.array(pathPoint)).optional(),
   motionPath: giving({ trigger: z.string(), durationMs: z.int().positive(), points: z.array(pathPoint) }).optional(),
   morph: z
     .union([

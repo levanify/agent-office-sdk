@@ -1,3 +1,4 @@
+import { inkOf, type Stroke } from '../model/slide-ink.ts'
 import type { Clip } from '../model/media.ts'
 import type { PathDetail } from '../model/motion-path.ts'
 import { tableGrid, tableCell } from './table-grid.ts'
@@ -51,6 +52,7 @@ export interface TextEntry {
   }
   readonly morph?: MorphTarget
   readonly media?: Clip
+  readonly ink?: readonly Stroke[]
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
   readonly motionPath?: PathDetail
@@ -193,9 +195,11 @@ export function contentOf(
           .filter((s) => s.groups.includes(shape.element))
           .flatMap((s) => ofShape(deck, slide, s, original))
       : []
+  const ink = inkOf(deck, shape)
   const text = [
     {
       ...shapeEntry(deck, slide, shape, original, address, true),
+      ...(ink === undefined ? {} : { ink }),
       ...(original ? {} : buildInfo(deck, slide, shape, seesNotes(role), atMs)),
     },
     ...inside,
