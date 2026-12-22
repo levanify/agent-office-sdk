@@ -1,0 +1,11 @@
+{
+  "id": "DO-44",
+  "kind": "red",
+  "build": "944f6d813441de38c61d4e7bda506e9520f94dc0",
+  "run": "Bun 1.5.0 isolated JUnit do44-labels-red",
+  "fixture": "Change Word note numbering for two separate sections",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/layout/word-footnote-numbering.test.ts:75:116",
+  "file": "packages/doc/src/layout/word-footnote-numbering.test.ts",
+  "title": "W05 writes ordered Word note properties and clears only the chosen section override [cap:DO-44]"
+}

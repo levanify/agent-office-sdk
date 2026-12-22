@@ -28,3 +28,29 @@ A footnote mark appears as a superscript in the paragraph. Object replies must
 validate the existing document run fields raised (super or sub), strike
 (boolean) and highlight (a colour string), without making these required for
 ordinary runs. Reject incorrect types and spreadsheet-only script names.
+
+## Focused evidence
+
+On 944f6d813441de38c61d4e7bda506e9520f94dc0 the first section printed
+A and B instead of IV and V. The second section's format was being used
+throughout the file. Setting the two section rules also failed. The same
+import, edit, page, export and undo assertions now pass with one counter
+shared by body marks, note bodies and supported NOTEREF references.
+
+On a75fa82c the footnote object lacked its source location and printed
+label. On 26bff7fc reading the paragraph with the raised mark caused a
+server contract failure. The editor case also used an incomplete accessible
+name for the menu item and now matches its shortcut. On 7f952cd6 the
+validator accepted the unrelated spreadsheet script spelling. The current
+paragraph schema accepts only super and sub while leaving ordinary
+paragraphs unchanged.
+
+On a0748f576499e115a2ed321909f4cdea75b4cbbb, 119 tests in 13 files passed
+with 1,145 assertions. All 39 installed-client, HTTP and MCP observations
+matched. Browser checks cover adding a footnote, changing its printed
+number and format, reopening, editing the body, deleting and undoing.
+A separate test checks every line of a 75-line note continuing across a
+section boundary and its stable identity after a preceding insertion.
+Page-specific restart fidelity, native trials, performance and the combined
+checks remain open. Shared document source bindings require revalidation
+after the endnote work.

@@ -1,0 +1,1227 @@
+{
+  "id": "DO-44",
+  "build": "a0748f576499e115a2ed321909f4cdea75b4cbbb",
+  "kind": "integration",
+  "fixture": "Three Word footnotes across two sections, editor, reader and another organization",
+  "run": "Bun 1.5.0 isolated DO-44 c9539462cf377aed",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover footnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry both notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "earlier insertion and section restart",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale footnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no nested footnotes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "renumber after deletion",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo renumbering",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 T13 edits and undoes Word footnotes across sections through the installed client [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover footnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry both notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "earlier insertion and section restart",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale footnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "no nested footnotes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "renumber after deletion",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo renumbering",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover footnotes",
+      "expected": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry both notes",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "earlier insertion and section restart",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stable note and paragraph anchors",
+      "expected": [
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale footnote body",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no nested footnotes",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "atomic rejection",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reader labels",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Later",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot edit",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "revised note",
+      "expected": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "actual": [
+        "Updated",
+        1,
+        4,
+        "V",
+        "upperRoman",
+        4,
+        "eachSect"
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "renumber after deletion",
+      "expected": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Updated",
+          1,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo renumbering",
+      "expected": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "actual": [
+        [
+          "Prior",
+          1,
+          5,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Updated",
+          1,
+          4,
+          "V",
+          "upperRoman",
+          4,
+          "eachSect"
+        ],
+        [
+          "Annex",
+          2,
+          4,
+          "IV",
+          "upperRoman",
+          4,
+          "eachSect"
+        ]
+      ],
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/footnote-clients.test.ts",
+      "title": "W05 compares Word footnote numbering and permissions on HTTP and MCP [cap:CMD-DOCUMENT-ADD-FOOTNOTE] [cap:CMD-DOCUMENT-SET-FOOTNOTE] [cap:DO-44]"
+    }
+  ]
+}

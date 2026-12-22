@@ -1,0 +1,11 @@
+{
+  "id": "DO-44",
+  "kind": "red",
+  "build": "a75fa82cf50089fedde769e8550ba76429f3d013",
+  "run": "Bun 1.5.0 isolated JUnit do44-details-red",
+  "fixture": "Inspect a stable footnote marker before an earlier note is added",
+  "expected": "\"documentNote\"",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"documentNote\": {\n-     \"format\": \"upperRoman\",\n-     \"kind\": \"footnote\",\n-     \"label\": \"IV\",\n-     \"offset\": 4,\n-     \"reference\": \"k_00000002\",\n-     \"restart\": \"eachSect\",\n-     \"section\": 1,\n-     \"start\": 4,\n-   },\n+   \"id\": \"k_00000080\",\n+   \"kind\": \"footnote\",\n+   \"place\": \"footnote 1\",\n+   \"text\": \n+ \"Line0.\n+ Line1.\n+ Line2.\n+ Line3.\n+ Line4.\n+ Line5.\n+ Line6.\n+ Line7.\n+ Line8.\n+ Line9.\n+ Line10.\n+ Line11.\n+ Line12.\n+ Line13.\n+ Line14.\n+ Line15.\n+ Line16.\n+ Line17.\n+ Line18.\n+ Line19.\n+ Line20.\n+ Line21.\n+ Line22.\n+ Line23.\n+ Line24.\n+ Line25.\n+ Line26.\n+ Line27.\n+ Line28.\n+ Line29.\n+ Line30.\n+ Line31.\n+ Line32.\n+ Line33.\n+ Line34.\n+ Line35.\n+ Line36.\n+ Line37.\n+ Line38.\n+ Line39.\n+ Line40.\n+ Line41.\n+ Line42.\n+ Line43.\n+ Line44.\n+ Line45.\n+ Line46.\n+ Line47.\n+ Line48.\n+ Line49.\n+ Line50.\n+ Line51.\n+ Line52.\n+ Line53.\n+ Line54.\n+ Line55.\n+ Line56.\n+ Line57.\n+ Line58.\n+ Line59.\n+ Line60.\n+ Line61.\n+ Line62.\n+ Line63.\n+ Line64.\n+ Line65.\n+ Line66.\n+ Line67.\n+ Line68.\n+ Line69.\n+ Line70.\n+ Line71.\n+ Line72.\n+ Line73.\n+ Line74.\"\n+ ,\n  }\n\n- Expected  - 10\n+ Received  + 80\n\n      at packages/doc/src/layout/footnote-inspection.test.ts:37:20",
+  "file": "packages/doc/src/layout/footnote-inspection.test.ts",
+  "title": "W05 resolves a stable footnote identity after insertion before its long continuation and after removal [cap:DO-44]"
+}
