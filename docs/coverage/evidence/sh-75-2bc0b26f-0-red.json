@@ -1,0 +1,11 @@
+{
+  "id": "SH-75",
+  "kind": "red",
+  "build": "2bc0b26f45db8b3bc23eefdae73d00ceff6c844b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/xls-criteria-red.xml ./packages/checks/src/engines/legacy-criteria.test.ts",
+  "fixture": "packages/checks/src/engines/legacy-criteria.test.ts",
+  "expected": "-   \"Teal\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n-   \"Teal\",\n-   \"Gold\",\n-   \"Red\",\n-   \"Red\",\n+   \"#VALUE!\",\n+   \"#VALUE!\",\n+   \"#VALUE!\",\n+   \"#VALUE!\",\n  ]\n\n- Expected  - 4\n+ Received  + 4\n\n      at packages/checks/src/engines/legacy-criteria.test.ts:79:42",
+  "file": "packages/checks/src/engines/legacy-criteria.test.ts",
+  "title": "N05 preserves XLS field operands independently of their standalone errors through recalculation and edits [cap:SH-75]"
+}

@@ -1,3 +1,4 @@
+import { leaveAsXls } from '../file/write-xls.ts'
 import { leaveAsOds } from '../file/write-ods.ts'
 import { prepareReport } from './workbook-report.ts'
 import { formulaCatalog } from '../read/formula-catalog.ts'
@@ -152,6 +153,9 @@ export class WorkbookSession<Edit extends RawEdit> {
   }
   exportOds(copy: Copy = 'full'): Left | Refusal {
     return this.#session.reader === undefined ? closed() : leaveAsOds(this.#session.reader, copy)
+  }
+  exportXls(copy: Copy = 'full', place?: string): Left | Refusal {
+    return this.#session.reader === undefined ? closed() : leaveAsXls(this.#session.reader, copy, place)
   }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
     if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
