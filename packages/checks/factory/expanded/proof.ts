@@ -43,6 +43,7 @@ export const reviewTest = (path: string): boolean =>
   [
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
+    'packages/checks/src/factory/onboarding-review.test.ts',
     'packages/checks/src/factory/model-counts.test.ts',
     'packages/checks/src/factory/child-verification.test.ts',
   ].includes(path)
