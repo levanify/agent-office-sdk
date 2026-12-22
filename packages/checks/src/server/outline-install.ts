@@ -1,8 +1,9 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { cp, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { once } from 'node:events'
+import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 import { z } from 'zod'
 import type { Caller } from './test-office.ts'
@@ -28,10 +29,11 @@ export async function inspect(send: (input: Readonly<Record<string, unknown>>) =
 type Read = (who: Caller, input: Readonly<Record<string, unknown>>) => Promise<unknown>
 export async function installedOutline(check: (read: Read) => Promise<void>) {
   const folder = await mkdtemp(join(tmpdir(), 'office-headings-'))
+  const env = { PATH: process.env['PATH'], HOME: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') }
   const run = async (cwd: string, ...args: readonly string[]) =>
     promisify(execFile)(process.execPath, ['--no-env-file', ...args], {
       cwd,
-      env: { PATH: process.env['PATH'], HOME: folder, BUN_INSTALL_CACHE_DIR: join(folder, 'cache') },
+      env,
     })
   try {
     const core = join(import.meta.dirname, '../../../core')
@@ -80,13 +82,39 @@ export async function installedOutline(check: (read: Read) => Promise<void>) {
       }),
     )
     await run(folder, '--no-install', 'check', '--no-script', '--all', '--threads=1')
-    const module: unknown = await import(pathToFileURL(file).href)
-    if (typeof module !== 'object' || module === null || !('inspect' in module) || typeof module.inspect !== 'function')
-      throw Error('No installed outline reader')
-    const inspect = module.inspect
+
+    await writeFile(
+      join(folder, 'run.mjs'),
+      `import {inspect} from './consumer.ts'
+const result=await inspect(async body=>{
+  console.log(JSON.stringify(body))
+  return JSON.parse(await Bun.stdin.text())
+},JSON.parse(process.argv[2]))
+console.log(JSON.stringify(result))
+`,
+    )
     await check(async (who, input) => {
-      const answer: unknown = await inspect((body: Readonly<Record<string, unknown>>) => who.send('fetch', body), input)
-      return answer
+      const child = spawn(process.execPath, ['--no-env-file', '--no-install', 'run.mjs', JSON.stringify(input)], {
+        cwd: folder,
+        env,
+        timeout: 30_000,
+      })
+      const stopped = once(child, 'close')
+      const output = createInterface({ input: child.stdout })
+      try {
+        const lines = output[Symbol.asyncIterator]()
+        const request = await lines.next()
+        if (request.done) throw Error('No fetch request from installed client')
+        const body = z.record(z.string(), z.unknown()).parse(JSON.parse(request.value))
+        child.stdin.end(JSON.stringify(await who.send('fetch', body)))
+        const result = await lines.next()
+        if (result.done || (await stopped)[0] !== 0) throw Error('No reply from installed client')
+        return z.record(z.string(), z.unknown()).parse(JSON.parse(result.value))
+      } finally {
+        output.close()
+        if (child.exitCode === null) child.kill()
+        await stopped
+      }
     })
   } finally {
     await rm(folder, { recursive: true, force: true })

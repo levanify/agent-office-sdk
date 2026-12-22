@@ -57,7 +57,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       if (number === undefined) throw Error('Unrecognized paragraph in the outline')
       return number
     }
-    const rows: { surface: string; operation: string; expected: unknown; actual: unknown }[] = []
+    const rows: {
+      readonly surface: string
+      readonly operation: string
+      readonly expected: unknown
+      readonly actual: unknown
+    }[] = []
     const record = (operation: string, expected: unknown, actual: unknown) => {
       expect(actual).toEqual(expected)
       rows.push({ surface, operation, expected, actual })
@@ -100,16 +105,20 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
     expect(denied.message).not.toMatch(/Sales|Profit/)
     record('outline denied', { refused: 'not_found' }, { refused: denied.refused })
     process.stdout.write('DO16_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
+    return rows.map((row) => row.actual)
   } finally {
     await files.close()
   }
 }
 
 it('W02 T13 reads and denies the same moved outline through an installed typed client [cap:DO-16]', async () => {
-  await installedOutline((read) => compare('sdk', () => read))
+  await installedOutline(async (read) => {
+    expect(await compare('sdk', () => read)).toHaveLength(5)
+  })
 }, 120_000)
 
 it('W02 reads and denies the same moved outline over HTTP and MCP [cap:DO-16]', async () => {
-  await compare('http', (origin) => (who, ask) => overHttp(who, origin).caller.send('fetch', ask))
-  await compare('mcp', (origin) => (who, ask) => overMcp(who, origin).send('fetch', ask))
+  const http = await compare('http', (origin) => (who, ask) => overHttp(who, origin).caller.send('fetch', ask))
+  const mcp = await compare('mcp', (origin) => (who, ask) => overMcp(who, origin).send('fetch', ask))
+  expect(mcp).toEqual(http)
 }, 120_000)
