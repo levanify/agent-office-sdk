@@ -6,6 +6,7 @@ export function initialCommands() {
   if (
     JSON.stringify(extra) !==
     JSON.stringify([
+      'bates',
       'deletePages',
       'editText',
       'imageCrop',

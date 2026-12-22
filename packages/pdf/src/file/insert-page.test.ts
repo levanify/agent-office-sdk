@@ -25,6 +25,7 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
     reader = done(openPdf(bytes))
   const draft: Writer = done(reader.edit('owner', shelfContext()))
   expect(pdf.edits.map((item) => item.name).sort()).toEqual([
+    'bates',
     'deletePages',
     'editText',
     'imageCrop',
