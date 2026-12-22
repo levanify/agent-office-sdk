@@ -9,6 +9,9 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'audio-equations-wording-revisions.json': 'c535fe663dd6d4cc8c762c4767052687c3cdfe47873ea0e72666f2bd688ed007',
+    'audio-equations-edit-revisions.json': '15553a369b5dedff24cd3cbb5d76f282e78d8539024f0c27061b5f323e0d66d2',
+    'audio-equations-action-revisions.json': '3647109cf8b61a95d7d1b96867bab2d6cb0fe65b29ed9a7b0dc3b3f837ecf635',
     'pdf-workflows-wording-revisions.json': 'e5953fcdc8ec516ed7c37dd564165fc488e95b1ca8b90e54ec1d8c43d1213614',
     'pdf-workflows-edit-revisions.json': 'c67c61388f25a579d7db13f6dbc0935c8f08a1a921eb116a7e52f762f5c00c42',
     'pdf-workflows-action-revisions.json': '32197f8df2cc1d405b977ee1c445c978172903c1d9fa59448391922924112f91',
@@ -149,6 +152,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-BUILDS', 'c4e1f7ce40f95f8fa32772d53e091bb0dd0f92a930e113060e04eb12e447b2dc'],
   ['CMD-DECK-SET-DESIGN-LAYOUT', 'a881dbbc0b1bcb991a6a20430ae484973e251f264a5e5e76741b488cfd3f64b5'],
   ['CMD-DECK-SET-DIAGRAM', '4ba6257d06a9b99ad5ef9f397331b6cfda225930d6eb0e6103db0fe2a5cdcd37'],
+  ['CMD-DECK-SET-MEDIA', 'c9ebb688204ed3921da03f85c5f4676bcfaac3099e31ff48d088ca6eb3e9528b'],
   ['CMD-DECK-SET-MODEL-VIEW', 'cb017190607dfeb367a4a926a6f5e3b2867bc7af893e4f328b5b29069b14d800'],
   ['CMD-DECK-SET-NAVIGATION', '71dd9600591a74e3b81c3c1c7d6b0a3082e017d367c8b5f53e448a17c478d810'],
   ['CMD-DECK-SET-SECTION', '0d9b8d4d4de081a2a523cade03f401c2a78c9b9ab4b23003e433a41d821ad100'],
@@ -158,6 +162,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
   ['CMD-DOCUMENT-DIAGRAM', '382ed5a380fd80f6a1fba412bc1d76110d67f29c88e0809d87da656e9af0b53b'],
   ['CMD-DOCUMENT-DRAWING', '53267e81dfa0ef02ab2d1f99cc0699b2ebaed67758324721f37827ca1679da96'],
+  ['CMD-DOCUMENT-EQUATION', '5a6c07bdcdb816661f04303346b7b0ed86e723cf71eccab13d9642b9da974ddd'],
   ['CMD-PDF-DELETE-PAGES', 'e4ab63dbeb17fa007cd2a49b6d23862a946cdfca946c4693c98d75bf02de3d9b'],
   ['CMD-PDF-EDIT-TEXT', '6ff7546d7a96f713d9ba2046d78deea725c5d3e1a45627a63d5cb4455099cd88'],
   ['CMD-PDF-IMAGE-CROP', 'edd871cf8ad90b6125d371a048967e31d1a7d60bd2c90028c3c785b3a353e7c1'],
@@ -284,6 +289,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
@@ -307,6 +313,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'linked-views-edit-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-edit-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-edit-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'joint-inspection-wording-revisions.json'))),
@@ -322,6 +329,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'word-diagrams-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'page-fit-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'pdf-workflows-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'audio-equations-wording-revisions.json'))),
     ],
   )
   const errors = drift(
