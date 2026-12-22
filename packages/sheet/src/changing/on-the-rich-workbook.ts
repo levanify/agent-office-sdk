@@ -39,7 +39,7 @@ export function policyGuard(edit: string): Guard {
           person: PersonId.parse('u_1'),
           role: 'owner',
           via: 'person',
-          member: (id) => id === 'u_1' || id === 'u_2',
+          member: (id) => ['u_1', 'u_2'].includes(id),
         },
       }
     : {}
