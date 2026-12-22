@@ -25,7 +25,7 @@ function exercise<R, W extends R>(
   type: ArtifactType<string, R, W>,
   start: Uint8Array,
   prefix: RawEdit,
-  { before, edit, context }: Trial,
+  { before, edit, context, guard }: Trial,
 ) {
   const prepared = new OpenArtifact(type, start)
   if (before.length > 0) {
@@ -38,6 +38,7 @@ function exercise<R, W extends R>(
   const session: LocalSession<R, W, RawEdit> = new LocalSession(type, prepared.save(), {
     context: () => context,
     guard: {
+      ...guard,
       allow: (_touches, command, index) => {
         if (index !== stop) return undefined
         if (Buffer.from(value(session.save())).equals(initial)) throw new Error('prefix never applied')
@@ -99,7 +100,7 @@ function verify<R, W extends R>(type: ArtifactType<string, R, W>, trials: Trials
 }
 const rename = { edit: 'rename', title: 'Pending revision' }
 it('A08 restores bytes and history on each spreadsheet batch refusal [cap:SDK-LOCAL-BATCH]', () => {
-  expect(verify(sheet, trialsOfSheets(), rename)).toBe(76)
+  expect(verify(sheet, trialsOfSheets(), rename)).toBe(77)
 }, 120000)
 it('A08 restores bytes and history on each presentation batch refusal [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(deck, trialsOfDecks(), rename)).toBe(55)

@@ -69,7 +69,7 @@ function make<Reader, Writer extends Reader>(
       } = trial
       const file = new OpenArtifact(type, starts[start] ?? new Uint8Array()),
         showed = shows(file.reader),
-        done = file.request(allOf(trial), context, settle)
+        done = file.request(allOf(trial), context, settle, trial.guard)
       if ('refusal' in done) throw new Error(`${type.name} ${edit}: ${done.refusal.message}`)
       return { edit, start, recorded: done, shows: shows(file.reader), showed }
     }),
