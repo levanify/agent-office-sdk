@@ -11,7 +11,7 @@ export const setSlideNumbers = defineEdit<DeckReader, Deck>()({
   name: 'setSlideNumbers',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Set slide number fields on selected slides or change the first number for the whole presentation. Fetch Slide numbers to inspect each displayed label and its native field.',
+  says: 'Set slide number fields or deck start. Fetch Slide numbers for labels and native fields.',
   input: z.strictObject({
     slides: z.array(At).min(1).max(1000).optional().describe('Leave out for all slides'),
     format: z

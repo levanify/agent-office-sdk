@@ -20,7 +20,7 @@ export const setShapeStyle = defineEdit<DeckReader, Deck>()({
   name: 'setShapeStyle',
   role: 'editor',
   refuses: ['deleted', 'unsupported'],
-  says: 'Changes the fill, the line, the shadow, picture glow, reflection and colour filter, and how text fits in shapes. A description tells people who cannot see it what it shows',
+  says: 'Style fill, line, shadow, glow, reflection, image colour, text fit and alt text.',
   input: z.strictObject({
     shapes: z.array(At).min(1).max(1_000),
     look: LookInput.extend({ ...PictureEffects.shape, gradientEdit: GradientEdit.optional() }),

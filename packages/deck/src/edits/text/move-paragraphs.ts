@@ -12,7 +12,7 @@ export const moveParagraphs = defineEdit<DeckReader, Deck>()({
   name: 'moveParagraphs',
   role: 'editor',
   refuses: ['invalid', 'deleted', 'not_allowed', 'unsupported'],
-  says: 'Move consecutive paragraphs in a shape or table cell with their formatting and links. Inspect Text format of Slide 1/Title 1 for paragraph numbers.',
+  says: 'Move consecutive paragraphs with styles and links. For indices inspect Text format of Slide 1/Title 1.',
   input: z.strictObject({
     at: At,
     paragraphs: z

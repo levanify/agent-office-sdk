@@ -15,7 +15,7 @@ export const deleteShapes = defineEdit<DeckReader, Deck>()({
   name: 'deleteShapes',
   role: 'editor',
   refuses: ['deleted'],
-  says: 'Deletes shapes, pictures, tables and charts, and the animations that belong to them',
+  says: 'Remove shapes, pictures, tables or charts with their animations.',
   input: z.strictObject({ shapes: z.array(At).min(1).max(1_000) }),
   resolve: (deck, input) => {
     const shapes = shapesAt(deck, input.shapes),

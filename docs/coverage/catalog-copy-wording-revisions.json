@@ -1,0 +1,247 @@
+[
+  {
+    "id": "CMD-SPREADSHEET-SET-CHART-DATA",
+    "prior": "Replace chart data. Named rows keep their marks. Pareto takes one series",
+    "current": "Replace data. Keep named row marks. Pareto needs one series."
+  },
+  {
+    "id": "CMD-DOCUMENT-SET-CHART-DATA",
+    "prior": "Replace chart data. Named rows keep their marks. Pareto takes one series",
+    "current": "Replace data. Keep named row marks. Pareto needs one series."
+  },
+  {
+    "id": "CMD-DECK-ADD-PICTURE",
+    "prior": "Adds an uploaded PNG, JPEG, GIF or BMP picture to a slide, or into an empty box of its layout",
+    "current": "Add an uploaded PNG, JPEG, GIF or BMP to a slide or empty placeholder."
+  },
+  {
+    "id": "CMD-DECK-CROP-PICTURE",
+    "prior": "Cuts off the edges of a picture. What stays keeps its size and place. The whole picture stays in the file",
+    "current": "Crop edges in place at original scale. Keep the full image."
+  },
+  {
+    "id": "CMD-DECK-REPLACE-PICTURE",
+    "prior": "Replaces a picture while keeping its crop and independent effects. The cropped part of the new picture fits inside the old frame without stretching.",
+    "current": "Replace a picture, preserving crop and effects. Fit the crop inside the frame without distortion."
+  },
+  {
+    "id": "CMD-DECK-ADD-SHAPE",
+    "prior": "Adds a text box, a shape, a calendar timeline or a line with optional endpoint connections to a slide",
+    "current": "Add text, shape, timeline or line with optional connections."
+  },
+  {
+    "id": "CMD-DECK-SET-DIAGRAM",
+    "prior": "Creates a hierarchy, edits its labels, adds, moves, promotes, demotes or removes a subtree, or changes its layout. Use stable node IDs and zero-based sibling indices.",
+    "current": "Create, label or lay out a tree. Add, move, promote, demote or delete branches by ID and zero-based sibling index."
+  },
+  {
+    "id": "CMD-DECK-SET-MODEL-VIEW",
+    "prior": "Place an indexed triangle mesh as an embedded GLB or change its view. Use coordinates from -1 to 1, zero-based triangle indices, XYZ degrees and perspective camera distance in model units. Regenerate the PNG fallback for each view.",
+    "current": "Embed a GLB mesh or change view. Use coordinates in [-1,1], zero-based indices, XYZ degrees and model units for camera distance. Each view refreshes the PNG."
+  },
+  {
+    "id": "CMD-DECK-SET-SHAPE-PATH",
+    "prior": "Create a closed polygon using slide points. Merge straight-edged shapes by union, subtraction from the first, intersection, odd coverage or individual fragments. Move, insert after or remove a zero-based vertex on a contour.",
+    "current": "Create polygons in points. Combine straight-edged shapes by union, first minus rest, intersection, odd coverage or fragments. Move, insert after or delete vertex by zero-based index."
+  },
+  {
+    "id": "CMD-DECK-ADD-MEKKO",
+    "prior": "Draw an editable PowerPoint shape group with variable-width stacks. Units require widths. Percent uses column totals unless every category supplies a width. Values are a snapshot.",
+    "current": "Group editable snapshot stacks. Units need widths. Percent defaults to column totals unless all widths are given."
+  },
+  {
+    "id": "CMD-DECK-ARRANGE-SHAPES",
+    "prior": "Aligns shapes with each other or with the slide, spaces them evenly, or brings them forward or back",
+    "current": "Align to shapes or slide, distribute or reorder."
+  },
+  {
+    "id": "CMD-DECK-COPY-SHAPES",
+    "prior": "Copies shapes, pictures, tables and charts to a slide, also from another deck. A copied chart is independent of the first one",
+    "current": "Copy shapes, pictures, tables or independent charts across slides or decks."
+  },
+  {
+    "id": "CMD-DECK-DELETE-SHAPES",
+    "prior": "Deletes shapes, pictures, tables and charts, and the animations that belong to them",
+    "current": "Remove shapes, pictures, tables or charts with their animations."
+  },
+  {
+    "id": "CMD-DECK-GROUP-SHAPES",
+    "prior": "Joins shapes into a group, or takes groups apart",
+    "current": "Group or ungroup shapes."
+  },
+  {
+    "id": "CMD-DECK-SET-POSITION",
+    "prior": "Moves, resizes, turns or flips shapes. Lines that are connected to them follow. Use connectorPorts alone to reconnect a line. A picture keeps its proportions when only one size is given",
+    "current": "Transform shapes and attached lines. Use connectorPorts alone to reconnect. One dimension preserves image proportions."
+  },
+  {
+    "id": "CMD-DECK-SET-SHAPE-STYLE",
+    "prior": "Changes the fill, the line, the shadow, picture glow, reflection and colour filter, and how text fits in shapes. A description tells people who cannot see it what it shows",
+    "current": "Style fill, line, shadow, glow, reflection, image colour, text fit and alt text."
+  },
+  {
+    "id": "CMD-DECK-ADD-SLIDE",
+    "prior": "Adds a slide. The text goes into the boxes of its layout, in the order that the layout has them. A tab at the start of a line is one level deeper",
+    "current": "Fill a new slide in layout order. Leading tabs indent."
+  },
+  {
+    "id": "CMD-DECK-DELETE-SLIDES",
+    "prior": "Deletes slides. A deck may have none left",
+    "current": "Delete slides, including the last."
+  },
+  {
+    "id": "CMD-DECK-DUPLICATE-SLIDE",
+    "prior": "Copies a slide with its charts, pictures, notes and animations. Also from another deck: it takes the layout with the same name here, or brings its own. Notes, hidden shapes and the workbook behind a chart come along if everybody who edits this deck may edit that one, else the reply says what stayed. Comments stay there",
+    "current": "Copy slide, charts, pictures and animations without comments. Match or import layout. Copy notes, hidden objects and chart workbooks only if all editors may edit the source. Report omissions."
+  },
+  {
+    "id": "CMD-DECK-MOVE-SLIDES",
+    "prior": "Moves slides, in the order in which they are named. They join the section they land in",
+    "current": "Move slides in given order into the destination section."
+  },
+  {
+    "id": "CMD-DECK-SET-BACKGROUND",
+    "prior": "Gives slides a colour, a gradient or a picture behind everything. null brings back that of the layout",
+    "current": "Set colour, gradient or picture. null restores layout background."
+  },
+  {
+    "id": "CMD-DECK-SET-FOOTER",
+    "prior": "Shows or hides the slide number, the date and the footer text",
+    "current": "Toggle number, date and footer text."
+  },
+  {
+    "id": "CMD-DECK-SET-NOTES",
+    "prior": "Writes the speaker notes of a slide, or a part of them. What stays the same keeps its look",
+    "current": "Edit speaker notes, keeping unchanged formatting."
+  },
+  {
+    "id": "CMD-DECK-SET-PRINT-MASTER",
+    "prior": "Set repeated headers and footers or the handout grid. Fetch object at Notes Master or Handout Master to inspect. Empty text removes a field.",
+    "current": "Repeat header/footer or set handout grid. Inspect Notes Master or Handout Master. Empty text clears."
+  },
+  {
+    "id": "CMD-DECK-SET-SLIDE",
+    "prior": "Sets layout, visibility, section, native transition or time to the next slide",
+    "current": "Set layout, visibility, section, transition or advance time."
+  },
+  {
+    "id": "CMD-DECK-SET-SLIDE-SIZE",
+    "prior": "Resize every slide in points. Fit centers all anchors within the canvas. Crop fills the canvas and lets the edges extend beyond it. Keep text sizes and proportions.",
+    "current": "Resize all slides in points. Fit centers all anchors inside. Crop fills with overflow. Preserve proportions and font sizes."
+  },
+  {
+    "id": "CMD-DECK-SET-THEME",
+    "prior": "Change theme colors and fonts for all slide masters or the shared design of one slide. Inspect Theme of Slide 1 for values and affected slides. Explicit overrides stay fixed.",
+    "current": "Theme all masters or one shared design. Inspect Theme of Slide 1 for values and scope. Keep overrides."
+  },
+  {
+    "id": "CMD-DECK-SET-SLIDE-NUMBERS",
+    "prior": "Set slide number fields on selected slides or change the first number for the whole presentation. Fetch Slide numbers to inspect each displayed label and its native field.",
+    "current": "Set slide number fields or deck start. Fetch Slide numbers for labels and native fields."
+  },
+  {
+    "id": "CMD-DECK-SET-SECTION",
+    "prior": "Fetch Slide sections to inspect member IDs and the first playable slide for a session jump. Name a contiguous range to form a section. Provide its full ordered membership to rename, fold or move it before or after another section by slide.",
+    "current": "Group consecutive slides. Rename, fold or move with the full ordered list. Fetch Slide sections for IDs and first playable slide."
+  },
+  {
+    "id": "CMD-DECK-SET-DESIGN-LAYOUT",
+    "prior": "Inspect Slide designs for layout and placeholder IDs. Create a named master or layout from an existing layout, change placeholder boxes in points, or bind slide placeholders to layout IDs while keeping local overrides.",
+    "current": "Inspect Slide designs for IDs. Derive a master or layout, adjust boxes in points or bind placeholders while preserving overrides."
+  },
+  {
+    "id": "CMD-DECK-ADD-TABLE",
+    "prior": "Adds a table to a slide. The first row is the heading. Columns of numbers stand on the right",
+    "current": "Add a table with header row and right-aligned numeric columns."
+  },
+  {
+    "id": "CMD-DECK-DELETE-TABLE-COLUMNS",
+    "prior": "Deletes columns of a table. The others keep their width",
+    "current": "Delete columns without resizing others."
+  },
+  {
+    "id": "CMD-DECK-DELETE-TABLE-ROWS",
+    "prior": "Deletes rows of a table",
+    "current": "Delete table rows."
+  },
+  {
+    "id": "CMD-DECK-INSERT-TABLE-COLUMNS",
+    "prior": "Inserts columns into a table. They look like the column before them. If the table would leave the slide, all columns become narrower",
+    "current": "Insert columns styled like the previous one. Shrink all if needed to fit."
+  },
+  {
+    "id": "CMD-DECK-INSERT-TABLE-ROWS",
+    "prior": "Inserts rows into a table. They look like the row above",
+    "current": "Insert rows styled like the row above."
+  },
+  {
+    "id": "CMD-DECK-MERGE-TABLE-CELLS",
+    "prior": "Merges cells of a table into one, with all their text, or splits a merged cell again",
+    "current": "Merge cells retaining all text, or unmerge."
+  },
+  {
+    "id": "CMD-DECK-SET-TABLE-CELLS",
+    "prior": "Write table cells, link them to a spreadsheet range or change their appearance",
+    "current": "Write or style cells, or link a sheet range."
+  },
+  {
+    "id": "CMD-DECK-SET-TABLE-LAYOUT",
+    "prior": "Changes the widths, the heights and the style of a table",
+    "current": "Set table widths, heights and style."
+  },
+  {
+    "id": "CMD-DECK-REPLACE-TEXT",
+    "prior": "Finds words everywhere, or on some slides, and replaces them. Their look stays. Speaker notes are not searched: setNotes changes those",
+    "current": "Replace styled text on selected or all slides. Use setNotes for notes."
+  },
+  {
+    "id": "CMD-DECK-SET-HYPERLINK",
+    "prior": "Makes words, or a whole shape, lead to a web page, an email address or another slide. null removes the link",
+    "current": "Link text or shape to URL, email or slide. null unlinks."
+  },
+  {
+    "id": "CMD-DECK-SET-PARAGRAPH-STYLE",
+    "prior": "Changes the alignment, spacing, bullets and level of paragraphs",
+    "current": "Set alignment, spacing, bullets and outline level."
+  },
+  {
+    "id": "CMD-DECK-MOVE-PARAGRAPHS",
+    "prior": "Move consecutive paragraphs in a shape or table cell with their formatting and links. Inspect Text format of Slide 1/Title 1 for paragraph numbers.",
+    "current": "Move consecutive paragraphs with styles and links. For indices inspect Text format of Slide 1/Title 1."
+  },
+  {
+    "id": "CMD-DECK-SET-TEXT-STYLE",
+    "prior": "Changes the font, size, colour and so on of the text in a shape or a cell, or of a part of it",
+    "current": "Style all or part of shape or cell text."
+  },
+  {
+    "id": "CMD-DECK-SET-TEXT",
+    "prior": "Replaces the text of a shape or a table cell, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. The text can hold linked numbers",
+    "current": "Replace all or part of shape or cell text in style. Newlines start paragraphs. Supports linked values."
+  },
+  {
+    "id": "CMD-DECK-ADD-CHART",
+    "prior": "Create an editable chart from cells or values. Use snapshotBins for frequencies or Pareto.",
+    "current": "Chart cells or values. Use snapshotBins for frequencies or Pareto."
+  },
+  {
+    "id": "CMD-DECK-SET-CHART-DATA",
+    "prior": "Replace chart data. Named rows keep their marks. Pareto takes one series",
+    "current": "Replace data. Keep named row marks. Pareto needs one series."
+  },
+  {
+    "id": "CMD-DECK-LINK-TO",
+    "prior": "Shows a number of another file in the place of words, or in an empty box or cell, and keeps the connection to it",
+    "current": "Link another file’s value into text, an empty shape or an empty cell."
+  },
+  {
+    "id": "CMD-DECK-UPDATE-LINKS",
+    "prior": "Takes the present numbers from the files that the texts and the charts of this deck are linked to",
+    "current": "Refresh linked text and charts from source files."
+  },
+  {
+    "id": "CMD-DECK-REMOVE-LINK",
+    "prior": "Cuts the connection to the other file. The number stays, as if typed",
+    "current": "Unlink, keeping the value."
+  }
+]

@@ -43,7 +43,7 @@ export const setShapePath = defineEdit<DeckReader, Deck>()({
   name: 'setShapePath',
   role: 'editor',
   refuses: ['deleted', 'invalid', 'unsupported', 'not_allowed'],
-  says: 'Create a closed polygon using slide points. Merge straight-edged shapes by union, subtraction from the first, intersection, odd coverage or individual fragments. Move, insert after or remove a zero-based vertex on a contour.',
+  says: 'Create polygons in points. Combine straight-edged shapes by union, first minus rest, intersection, odd coverage or fragments. Move, insert after or delete vertex by zero-based index.',
   input: ShapePathEdit,
   example: {
     operation: 'create',

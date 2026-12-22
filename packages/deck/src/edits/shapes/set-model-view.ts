@@ -16,7 +16,7 @@ export const setModelView = defineEdit<DeckReader, Deck>()({
   name: 'setModelView',
   role: 'editor',
   refuses: ['deleted', 'invalid', 'unsupported'],
-  says: 'Place an indexed triangle mesh as an embedded GLB or change its view. Use coordinates from -1 to 1, zero-based triangle indices, XYZ degrees and perspective camera distance in model units. Regenerate the PNG fallback for each view.',
+  says: 'Embed a GLB mesh or change view. Use coordinates in [-1,1], zero-based indices, XYZ degrees and model units for camera distance. Each view refreshes the PNG.',
   input: ModelViewEdit,
   example: {
     action: 'create',

@@ -45,7 +45,7 @@ export const addShape = defineEdit<DeckReader, Deck>()({
   name: 'addShape',
   role: 'editor',
   refuses: ['deleted', 'invalid'],
-  says: 'Adds a text box, a shape, a calendar timeline or a line with optional endpoint connections to a slide',
+  says: 'Add text, shape, timeline or line with optional connections.',
   input: z.strictObject({
     slide: At,
     kind: z
