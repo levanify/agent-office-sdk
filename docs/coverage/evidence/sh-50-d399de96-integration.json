@@ -1,0 +1,14 @@
+{
+  "id": "SH-50",
+  "kind": "integration",
+  "build": "d399de96cf9db34917d7c969da62ae7305787ed8",
+  "run": "Bun 1.5.0 isolated clients d399de96cf9d",
+  "fixture": "Orders with a filtered-out sale, one typed and one calculated contribution and a separate Totals worksheet.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared spreadsheets on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Discover the command, group by quarter, order by subtotal, follow paginated contributors, resolve whole rows, distinguish transitive inputs and deny access across organizations. Insert a source row and verify identity and stale cursors across refresh, undo and redo.",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-50-d399de96-observations.json",
+  "digest": "9c61f37d19338d64dbdc5f42eeb858005dbf9d218fe6f5beb100ad810c0a7818"
+}
