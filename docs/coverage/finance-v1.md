@@ -61,3 +61,18 @@ The payment on 10³⁰⁸ is −7.5 × 10³⁰⁷. A single immediate payment ha
 discount and its opposite amount is its present value. Out-of-range final
 values must still return an error. These are mathematical checks, separate
 from independent Office certification.
+
+### FN-XIRR and FN-IRR · search boundaries
+
+The schedule −100, 90, −200 at annual intervals has no real root for
+either return function. Multiplying all three inputs by 10³⁰⁵ leaves
+the same strictly negative discriminant. A jump across a non-finite
+discounted payment is insufficient evidence for a root. Check a valid
+positive return on the same dates, sign reversal and both date systems.
+
+For −100, 1, 1, 1 the balance is strictly decreasing as positive growth
+increases, starting positive and ending negative. The unique negative
+return must settle the independent polynomial `100g³ − g² − g − 1 = 0`.
+The scale control −100, 90, −50 also has negative discriminant and fits
+the test range up to a multiplier of 10³⁰⁶. Keep the solver budget and
+the existing guess choices for schedules with multiple solutions.
