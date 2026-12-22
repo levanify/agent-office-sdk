@@ -116,7 +116,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
       returned = await importCopy(boss, id, 'docx', bytes, files.acme.shared)
     record('reopen Word copy', latest, await inspect(client, returned))
     const saved = OfficePackage.open(bytes)
-    const xml = saved.paths.find((path) => /^word\/charts\/chart\d+\.xml$/.test(path))
+    const xml = saved.relations('word/document.xml').find((relation) => relation.type.endsWith('/chart'))?.target
     if (xml === undefined) throw Error('Missing chart part')
     const part = saved.text(xml) ?? ''
     const embedded = saved.relations(xml).find((rel) => rel.type.endsWith('/package'))?.target
