@@ -1,0 +1,15 @@
+{
+  "id": "SH-65",
+  "build": "99b03884ed6f4074292516986e274fe96f096353",
+  "rows": [
+    {
+      "fixture": "moved-note",
+      "input": "a5a68408b5ce3459321c70094b1044537852e8dd7b10a4696574025dfc856fda",
+      "saved": "190890c1355ebc2033830f66bdb25eb0eb1f426334a881208a6ab550fde103a9",
+      "at": "B3",
+      "operation": "Inspect note after row insertion",
+      "expected": "Accrual excludes freight",
+      "actual": "Accrual excludes freight"
+    }
+  ]
+}
