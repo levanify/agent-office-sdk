@@ -17,3 +17,33 @@ Check the current registry against the inventory on each run. A new or unclassif
 ## A11 • Repeated selections
 
 The [39 controls and refusal checks](../../packages/checks/src/contracts/repeated-targets.test.ts) cover 37 Office commands. Three cases distinguish repeated print areas, row breaks and column breaks in setPageSetup. The isolated test revision 016b4e00 showed 20 passing controls and 19 failures across 17 commands. The failures applied the selection because resolution collected the same ID again or silently merged repeated entries. At b7133570 all 39 cases passed, including byte-for-byte unchanged files on refusal. The focused source checks and engine types passed. Each red assertion is retained under evidence with the 016b4e00 suffix and the associated command or shared feature ID. Shared references do not represent additional failed runs.
+
+## Inventory and review
+
+The automated inventories compare the sorted names including multiplicity with each public edit registry. Adding, deleting or renaming an edit requires classification. Each addressed command has a valid control, a missing target and a target valid in the source but absent in the destination. Each also exercises insertion, with the conflict and PDF qualifications below. The count is by registered command in a file type. Commands common to different file types have separate controls.
+
+| Registry | Commands | Addressed | Without an existing file target |
+| --- | ---: | ---: | --- |
+| [Sheets](../../packages/checks/src/contracts/office-targets.test.ts) | 76 | 72 | rename, setCalculation, recalculate, protectWorkbook |
+| [Decks](../../packages/checks/src/contracts/office-targets.test.ts) | 55 | 53 | rename, setPrintMaster |
+| [Documents](../../packages/checks/src/contracts/office-targets.test.ts) | 58 | 57 | rename |
+| [Boards](../../packages/checks/src/contracts/other-targets.test.ts) | 33 | 27 | addFrame, insertPicture, drawStroke, insertDiagram, importFlow, importDiagram |
+| [Records](../../packages/checks/src/contracts/other-targets.test.ts) | 19 | 18 | createTable |
+| [PDF](../../packages/pdf/src/file/page-targets.test.ts) | 2 | 2 | None |
+| Total | 243 | 229 | 14 |
+
+The Office inventory groups commands by the field targeted for refusal. The Board and Records inventories list the fixture, bad selection and any repeated selection beside the name. In addition to the 39 Office duplicate cases, nine Board and seven Records commands have repeated or self-referential selections. Separate controls reject repeated field IDs during table creation, repeated or absent participants during diagram creation and an unavailable picture upload. A single-target command has no selection list to repeat. A PDF outline may contain different bookmarks to the same page.
+
+### A04 findings
+
+For Office files the comparison is between complete saved snapshots after delivery of the serialized command and after a fresh request at the new location. A section change on a previously unsectioned presentation gets an extra check through a written and reopened PPTX. The boundary must stay on the original slide. A peer slide outside the original range does not need to acquire the default section that a fresh request would create.
+
+The Board and Records checks insert a frame or record first. Changes to the sibling order invalidate stackFrame. Changes to the outline invalidate moveRecord and collapseRecord. Rewriting placement also invalidates a pending deleteRecord because it protects the complete row. Each of those four checks requires changed_since, identical saved bytes on refusal, a successful fresh request and the correct identities in the reopened file. A separate insertion before an existing record without rewriting placement proves that a recorded deletion goes through directly and keeps the new row.
+
+PDF has no public insert-page edit. The insertion test takes destination IDs from a real PDF and exercises the registered prepare, confirm and apply operations with a prepended page in the model. A11 uses public PDF drafts, checks history and compares saved bytes.
+
+### Limits
+
+Coverage is per command with one or more concrete selections. It does not enumerate every optional parameter, every permutation of concurrent changes or every legal range overlap. Foreign targets are tested using disjoint files. A local address that happens to exist in both files still names an item in the current file. Tenant isolation requires separate authorization evidence. The review covers engine behavior and selected file round trips. It gives no credit for a browser, transport, native Office, independent performance or full release run.
+
+The 16 inventory and supplemental cases passed on the sources committed at 00af40f3, together with strict server types, the 21 repository lint rules, Bun lint, Oxlint and formatting. The [39 repeated-target cases](../../packages/checks/src/contracts/repeated-targets.test.ts) remain independently identified. The combined review lists eight A04 cases and 47 A11 cases. The full development run and the review bindings on the integrated revision remain separate coordinator checks.
