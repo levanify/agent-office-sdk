@@ -62,3 +62,7 @@
 .ao-presenter h3 { margin: 0 0 8px; font-size: 15px; }
 .ao-presenter section { background: white; padding: 18px; flex: 1; }
 .ao-presenter p { font-size: 21px; line-height: 1.5; white-space: pre-wrap; }
+.ao-linked-table { position: absolute; z-index: 3; top: 8px; inset-inline-end: 12px; border-radius: 6px; border: 1px solid var(--line); }
+.ao-linked-table, .ao-live-sheet > .ao-row { flex-wrap: wrap; padding: 6px 12px; background: var(--paper); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ao-live-sheet { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; background: var(--paper); }
+.ao-desk:has(> .ao-live-sheet) > :not(.ao-live-sheet) { visibility: hidden; }

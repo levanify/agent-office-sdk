@@ -91,6 +91,22 @@ export class Office {
     })
     this.#connection?.offered(id)
   }
+  static async openSheetInside(office: Office, parent: string, id: string, place: string): Promise<boolean> {
+    const connection = office.#connection
+    if (connection === undefined || parent === id) return false
+    const about = await connection.calls.act('fetch', { id, what: 'outline', limit: 1 })
+    const { screen } = office.view()
+    if (
+      about.type !== 'spreadsheet' ||
+      connection !== office.#connection ||
+      screen.at !== 'file' ||
+      screen.id !== parent
+    )
+      return false
+    office.offer(id, place)
+    connection.arrive(id)
+    return true
+  }
   readonly takeBack = async (request: string): Promise<TakenBack> => {
     if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')
     return this.#connection.takeBack([request], 'everything from this request')
