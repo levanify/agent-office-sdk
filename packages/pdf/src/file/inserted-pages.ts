@@ -99,8 +99,7 @@ export function insertedPages(
       })
     } else {
       if (ordered[index]?.id !== ref || !(stored instanceof Uint8Array) || latin(stored) !== raw) return unsupported()
-      if (slot === bodies.length - 1) bodies.pop()
-      else bodies[slot] = { generation: 1 }
+      bodies[slot] = { generation: 1 }
       ordered.splice(index, 1)
     }
     let below = child

@@ -43,8 +43,7 @@ export function writeRegions(bytes: Uint8Array, before: RegionData, after: Regio
   for (const [id, item] of before.entries)
     if (!after.entries.has(id)) {
       const index = Number.parseInt(pdfReference(id), 10) - 1
-      if (index === bodies.length - 1) bodies.pop()
-      else bodies[index] = { generation: 1 }
+      bodies[index] = { generation: 1 }
       pages.add(item.page)
     }
   for (const [id, item] of after.entries) {
