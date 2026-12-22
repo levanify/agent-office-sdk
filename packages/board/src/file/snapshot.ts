@@ -45,7 +45,11 @@ export function readBoard(bytes: Uint8Array): Board | Refusal {
     state.template !== undefined &&
     (state.margin.comments.length > 0 ||
       parsed.data.frames.some(
-        (f) => f.binding !== undefined || f.sheet !== undefined || f.calendar?.kind === 'records',
+        (f) =>
+          f.noteOwner !== undefined ||
+          f.binding !== undefined ||
+          f.sheet !== undefined ||
+          f.calendar?.kind === 'records',
       ))
   )
     return invalid()

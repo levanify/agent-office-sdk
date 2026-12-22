@@ -20,6 +20,12 @@ export const ink = giving({
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
 export const frameAppearance = giving({
+  noteOwner: z
+    .string()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('The person who claimed this sticky note. Attribution does not change access.'),
   hidden: z
     .boolean()
     .optional()

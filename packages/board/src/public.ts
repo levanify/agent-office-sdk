@@ -165,10 +165,14 @@ function openFrames(
     throw new Error('A frame-only board cannot contain connectors or discussions')
   for (const edge of state.edges.values())
     if (edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
-  for (const { style, hidden, artwork, ...item } of state.frames.values()) {
+  for (const { style, noteOwner, hidden, artwork, ...item } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
-    if ((!styled && style !== undefined) || (!visibility && hidden !== undefined) || !ordinaryFrame(item))
+    if (
+      (!styled && (style !== undefined || noteOwner !== undefined)) ||
+      (!visibility && hidden !== undefined) ||
+      !ordinaryFrame(item)
+    )
       throw new Error('A frame-only board cannot contain extended objects')
   }
   return state
