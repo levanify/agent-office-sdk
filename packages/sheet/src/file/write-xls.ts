@@ -7,6 +7,7 @@ import { builtInFormats } from './number-formats.data.ts'
 import type { Left } from './office-file.ts'
 import { whatLeaves, type Copy } from './what-leaves.ts'
 import { compoundFile, joinXls, long, numberBytes, record, stringRecords, unicode, words } from './xls-binary.ts'
+import { xlsNameTable, nameRecord } from './xls-names.ts'
 import { errorByte, formulaBytes } from './xls-tokens.ts'
 
 interface Positioned {
@@ -121,7 +122,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
   )
     return refuse('unconfirmed', 'Refresh out-of-date values before exporting XLS')
   const notes = new Set([
-    'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, names and objects are omitted.',
+    'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout and objects are omitted.',
   ])
   const formats = new Map([['General', 15]]),
     strings = new Map<string, number>()
@@ -134,15 +135,16 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     return index
   }
   const defined = new Set(book.names.map((n) => n.name.toLowerCase()))
-  const fields = new Map<string, number>(),
-    names: Uint8Array[] = []
+  const { fields, names } = xlsNameTable(copy === 'full' ? book.names : [], sheets)
+  if (copy !== 'numbers' && names.length < book.names.length)
+    notes.add('Only visible workbook names for included absolute cell ranges were converted.')
   function encoded(formula: NonNullable<Cell['formula']>, where: Where) {
     const extra = new Map<string, string>()
     const tokens = formulaBytes(formula, where, sheets, (name) => {
       const key = name.toLowerCase()
-      if (defined.has(key)) return undefined
       const existing = fields.get(key)
       if (existing !== undefined) return existing
+      if (defined.has(key)) return undefined
       if (!extra.has(key)) extra.set(key, name)
       if (fields.size + extra.size > 4096) return undefined
       return fields.size + [...extra.keys()].indexOf(key) + 1
@@ -150,7 +152,7 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     if (tokens === undefined) return undefined
     for (const [key, name] of extra) {
       fields.set(key, fields.size + 1)
-      names.push(record(0x18, words(0, 256 * name.length, 0, 0, 0, 0, 0), Uint8Array.of(1), unicode(name)))
+      names.push(nameRecord(name))
     }
     return tokens
   }

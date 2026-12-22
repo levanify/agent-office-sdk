@@ -28,7 +28,7 @@ function literal(value: Scalar) {
   const error = errorByte(value.error)
   return error === undefined ? undefined : token(28, error)
 }
-function point(reference: Reference, own: SheetReader, sheets: readonly SheetReader[], byReference: boolean) {
+export function xlsPoint(reference: Reference, own: SheetReader, sheets: readonly SheetReader[], byReference: boolean) {
   if (reference.lastSheet !== undefined || reference.shape === 'columns' || reference.shape === 'rows') return undefined
   const target = reference.sheet === undefined ? own : sheets.find((s) => s.id === reference.sheet)
   if (target === undefined) return undefined
@@ -121,7 +121,7 @@ export function formulaBytes(
     }
     if (t.kind === 'reference') {
       const reference = references[t.at]
-      return reference === undefined ? undefined : point(reference, where.sheet, sheets, byReference)
+      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, byReference)
     }
     if (t.kind === 'operation') {
       const first = emit(t.first, depth)
