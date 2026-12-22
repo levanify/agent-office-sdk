@@ -20,6 +20,10 @@ export const ink = giving({
   .optional()
   .describe('Read this frame by ID for the original frame-local samples, indexed from zero.')
 export const frameAppearance = giving({
+  entity: z
+    .enum(['class', 'er', 'sequence'])
+    .optional()
+    .describe('Participant in a class, entity relationship or sequence diagram.'),
   mindMap: giving({
     count: z.int().min(1).max(1000),
     nodes: z
@@ -68,7 +72,17 @@ export const frameAppearance = giving({
 })
 const port = giving({ id: z.string(), side: z.enum(['left', 'right', 'top', 'bottom']) })
 const point = giving({ x: z.number(), y: z.number() })
+const cardinality = z.enum(['one', 'zeroOrOne', 'oneOrMany', 'zeroOrMany'])
 export const edge = giving({
+  semantic: z
+    .discriminatedUnion('kind', [
+      giving({ kind: z.literal('association') }),
+      giving({ kind: z.literal('inheritance') }),
+      giving({ kind: z.literal('er'), from: cardinality, to: cardinality }),
+      giving({ kind: z.literal('message'), order: z.int().min(0).max(999) }),
+    ])
+    .optional()
+    .describe('Diagram relationship with endpoint counts for ER or zero-based order for messages.'),
   from: port,
   to: port,
   route: giving({ points: z.array(point).min(2).max(6), label: point }).optional(),

@@ -159,19 +159,28 @@ export { routes, routeEach, connectorAt } from './layout/routes.ts'
 
 function openFrames(
   bytes: Uint8Array,
-  { styled = false, visibility = false, pictures = false, ink = false, connectors = false, maps = false } = {},
+  {
+    styled = false,
+    visibility = false,
+    pictures = false,
+    ink = false,
+    connectors = false,
+    maps = false,
+    models = false,
+  } = {},
 ) {
   const state = board.open(bytes)
   if ((!connectors && state.edges.size > 0) || state.margin.comments.length > 0)
     throw new Error('A frame-only board cannot contain connectors or discussions')
   for (const edge of state.edges.values())
-    if (edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
-  for (const { style, noteOwner, hidden, artwork, branches, ...item } of state.frames.values()) {
+    if (!models && edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
+  for (const { style, noteOwner, hidden, artwork, branches, entity, ...item } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
     if (
       (!styled && (style !== undefined || noteOwner !== undefined)) ||
       (!visibility && hidden !== undefined) ||
+      (!models && entity !== undefined) ||
       (!maps && branches !== undefined) ||
       !ordinaryFrame(item)
     )
@@ -200,6 +209,9 @@ export const presentationFrameEngine = defineType<BoardReader, Board>()({
 export function frameEngineFor(allow: (name: string) => boolean) {
   const layout = [
     ...presentationEdits,
+    importFlow,
+    importDiagram,
+    insertDiagram,
     insertPicture,
     resizePicture,
     drawStroke,
@@ -209,19 +221,22 @@ export function frameEngineFor(allow: (name: string) => boolean) {
     addBranch,
     moveBranch,
   ].filter((edit) => allow(edit.name))
+  const models = layout.includes(importDiagram) || layout.includes(insertDiagram),
+    graph = models || layout.includes(importFlow)
   const connectors = layout.includes(connectFrames) || layout.includes(reconnectFrames)
   return defineType<BoardReader, Board>()({
     ...basicFrameEngine,
     edits: [...basicFrameEngine.edits, ...layout],
-    inverses: connectors ? [restoreFrame, restoreConnector] : [restoreFrame],
+    inverses: [restoreFrame, ...(connectors ? [restoreConnector] : []), ...(graph ? [restoreFlow] : [])],
     open: (bytes) =>
       openFrames(bytes, {
-        styled: layout.includes(styleFrame),
+        styled: layout.includes(styleFrame) || layout.includes(importFlow),
+        models,
         maps: layout.includes(addBranch) || layout.includes(moveBranch),
         visibility: layout.includes(hideFrame),
         pictures: layout.includes(insertPicture) || layout.includes(resizePicture),
         ink: layout.includes(drawStroke) || layout.includes(setInkPoint),
-        connectors,
+        connectors: connectors || graph,
       }),
   })
 }
