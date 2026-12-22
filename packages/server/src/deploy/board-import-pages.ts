@@ -1,5 +1,6 @@
 import { board, type BoardEdit } from '@office/board'
 import { OpenArtifact, isRefusal, refuse, type Refusal } from '@office/core'
+import { freshId } from '../store/together/transaction.ts'
 import { shelfContext } from '@office/draw'
 import type { ImportPages } from '../artifacts/served-type.ts'
 import { importSource } from './board-import-source.ts'
@@ -13,7 +14,7 @@ export const importPages: ImportPages = async (source, renderer) => {
   let pixels = 0,
     count = 0,
     bytes = 0
-  const context = shelfContext()
+  const context = { ...shelfContext(), ids: { next: () => freshId('x').slice(2) } }
   function add(edit: BoardEdit, image?: Uint8Array): string | Refusal {
     if (++count > 1000) return smaller()
     const change = output.request([edit], { ...context, upload: () => image }, { now: context.now, fresh: 'no' })
