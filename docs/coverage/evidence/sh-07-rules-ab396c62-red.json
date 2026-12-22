@@ -1,0 +1,11 @@
+{
+  "id": "SH-07",
+  "kind": "red",
+  "build": "ab396c627a6744b22cd2b14473dd7486bffd8997",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Copy an input rule to a protected range and try removing an existing rule.",
+  "expected": "Expected value: \"not_allowed\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"not_allowed\"\n\nUnable to find property\n",
+  "file": "packages/checks/src/engines/paste-permissions.test.ts",
+  "title": "S19 S18 refuses to add or clear an input rule by copying over a protected range [cap:SH-07]"
+}
