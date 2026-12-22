@@ -1,7 +1,7 @@
 import { Press, usePart, useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
 import { readBlockId } from '../model/ids.ts'
-import { Part, Chosen, Entry, type Open, type Pick } from './panel-fields.tsx'
+import { Part, Chosen, Entry, type Open } from './panel-fields.tsx'
 import { setList } from './raw-edits.ts'
 
 function Restart({ view, at, current }: Open & { readonly at: string; readonly current: number }): ReactNode {
@@ -23,10 +23,6 @@ function Restart({ view, at, current }: Open & { readonly at: string; readonly c
     </>
   )
 }
-const levels: readonly Pick<string>[] = Array.from({ length: 9 }, (_, i) => ({
-  value: String(i + 1),
-  says: String(i + 1),
-}))
 export function ListLevels({ view }: Open): ReactNode {
   const at = usePart(view.followers, 'state', () => (view.canEdit ? view.over.from.block : undefined))
   const { current, anchors } = useRead(view.host, ({ reader }) => {
@@ -55,7 +51,10 @@ export function ListLevels({ view }: Open): ReactNode {
         <Chosen
           says="List level"
           value={String(current.depth)}
-          options={levels}
+          options={Array.from({ length: 9 }, (_, i) => ({
+            value: String(i + 1),
+            says: String(i + 1),
+          }))}
           onChoose={(level) => {
             view.edit([setList(view.chosenParagraphs, { level: Number(level) })], 'Change list level')
           }}
