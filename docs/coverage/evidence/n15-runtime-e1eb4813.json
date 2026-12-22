@@ -1,0 +1,91 @@
+{
+  "id": "N15",
+  "related": "GATE-532",
+  "build": "e1eb481380dab7a3e6a275849eb5477f6562d6e0",
+  "run": "bun --no-env-file --no-install packages/checks/run/engine-answers.mjs --require-node",
+  "system": "macOS 26.7.3 arm64",
+  "fixture": "packages/sheet/src/calculator/every-answer.ts",
+  "sources": {
+    "packages/sheet/src/calculator/every-answer.ts": "48d301c9bdb4a78e524ee0dce1d528c4a5c86d967ac83b4f211b21335236b2fc",
+    "packages/checks/run/engine-answers.mjs": "0534df705dc26ca92993d79c06fc31723fab1a25134cee96d8368d87db7b60ee",
+    "packages/checks/src/engines/engine-comparison.ts": "cb2ebe31058949261d71c7946dda6c3a3d1aa8cc03400b2104584e60826975b8"
+  },
+  "installed": {
+    "Chrome": {
+      "CFBundleName": "Chrome",
+      "CFBundleIdentifier": "com.google.Chrome",
+      "CFBundleShortVersionString": "159.0.8154.113",
+      "CFBundleVersion": "8154.113"
+    },
+    "Firefox": {
+      "CFBundleName": "Nightly",
+      "CFBundleIdentifier": "org.mozilla.nightlyunofficial",
+      "CFBundleShortVersionString": "162.0.1",
+      "CFBundleVersion": "16226.12.17"
+    },
+    "Safari": {
+      "CFBundleName": "Safari",
+      "CFBundleIdentifier": "com.apple.Safari",
+      "CFBundleShortVersionString": "27.2",
+      "CFBundleVersion": "21625.2.8.18.4"
+    },
+    "JavaScriptCore": {
+      "CFBundleName": "JavaScriptCore",
+      "CFBundleIdentifier": "com.apple.JavaScriptCore",
+      "CFBundleShortVersionString": "21624",
+      "CFBundleVersion": "21624.5.1.11.3"
+    }
+  },
+  "exit": 2,
+  "result": {
+    "first": "Bun 1.5.0",
+    "engines": [
+      {
+        "engine": "Bun 1.5.0",
+        "answers": 17413,
+        "print": "719b89a0049039cd049b391ab04b37a8b3e26d619b05c1aba636bf04d1c9d0b7",
+        "differs": []
+      },
+      {
+        "engine": "Node 22.23.4",
+        "answers": 17413,
+        "print": "719b89a0049039cd049b391ab04b37a8b3e26d619b05c1aba636bf04d1c9d0b7",
+        "differs": []
+      },
+      {
+        "engine": "Chrome 159.0.8154.113",
+        "answers": 17413,
+        "print": "719b89a0049039cd049b391ab04b37a8b3e26d619b05c1aba636bf04d1c9d0b7",
+        "differs": []
+      },
+      {
+        "engine": "JavaScriptCore 21624.5.1.11.3",
+        "answers": 17413,
+        "print": "719b89a0049039cd049b391ab04b37a8b3e26d619b05c1aba636bf04d1c9d0b7",
+        "differs": []
+      },
+      {
+        "engine": "Firefox 162.0.1",
+        "answers": 17413,
+        "print": "719b89a0049039cd049b391ab04b37a8b3e26d619b05c1aba636bf04d1c9d0b7",
+        "differs": []
+      }
+    ],
+    "missing": [
+      "Safari"
+    ],
+    "matched": true,
+    "qualificationTargets": [
+      "Bun",
+      "Chrome",
+      "Firefox",
+      "Safari",
+      "Node"
+    ],
+    "qualified": false,
+    "originalQualified": false,
+    "unavailable": {
+      "Safari": "N15_SAFARI_PORT was not supplied"
+    }
+  }
+}
