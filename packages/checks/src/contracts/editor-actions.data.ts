@@ -198,6 +198,7 @@ export const deckActions = {
     'setTableCells',
     'setTextStyle',
     'setParagraphStyle',
+    'moveParagraphs',
     'replacePicture',
   ],
   slide: [

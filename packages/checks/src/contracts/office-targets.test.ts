@@ -202,12 +202,12 @@ it(
 )
 it(
   'A04 follows every addressed deck command after insertion [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(60),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'insert')).toBe(61),
   30000,
 )
 it(
   'A11 refuses missing and foreign deck targets without mutation [cap:ACTION-EDIT]',
-  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(60),
+  () => expect(run('deck', players.deck, trialsOfDecks(), 'reject')).toBe(61),
   30000,
 )
 it(
