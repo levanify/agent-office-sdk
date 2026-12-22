@@ -36,6 +36,7 @@ import { share } from './actions/share.ts'
 import { undo } from './actions/undo.ts'
 import { upload } from './actions/upload.ts'
 
+export { workbookRegistration } from './define/registered-function.ts'
 export { presentationControl, audienceMark, type AudienceMark } from './define/presentation.ts'
 export { documentCanvas, drawingText, type DocumentCanvas } from './define/document-drawing.ts'
 export * from './define/ids.ts'

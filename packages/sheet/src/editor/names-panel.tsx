@@ -1,3 +1,4 @@
+import { registrationOf } from '../read/named-functions.ts'
 import { ImportFunction } from './import-function.tsx'
 import { RegisterForm } from './register-form.tsx'
 import { versionedFunction } from '../calculator/named-in.ts'
@@ -79,6 +80,7 @@ export function NamesPanel({ view }: Open): ReactNode {
         .filter((n) => !n.hidden && n.name.toLowerCase().includes(search.toLowerCase()))
         .map((name, i) => ({
           name,
+          registration: i < most ? registrationOf(name) : undefined,
           at: i < most ? view.names.boxOf(name) : undefined,
           means:
             i < most
@@ -160,7 +162,7 @@ export function NamesPanel({ view }: Open): ReactNode {
           </p>
         )}
         <ul className="ao-list">
-          {shown.slice(0, most).map(({ name: n, at, means, on }) => (
+          {shown.slice(0, most).map(({ name: n, at, means, on, registration }) => (
             <li key={`${n.sheet ?? ''} ${n.name}`} className="ao-listed">
               <button
                 type="button"
@@ -176,7 +178,16 @@ export function NamesPanel({ view }: Open): ReactNode {
                 }}
               >
                 <b>{n.name}</b>
-                <span>{means.includes('#REF!') ? 'Its cells are gone' : means}</span>
+                {registration === undefined ? (
+                  <span>{means.includes('#REF!') ? 'Its cells are gone' : means}</span>
+                ) : (
+                  <>
+                    <span>
+                      {registration.parameters.map((p) => p.name + ' ' + p.type).join(', ')} → {registration.returns}
+                    </span>
+                    {registration.functions.length === 0 ? null : <em>Uses {registration.functions.join(', ')}</em>}
+                  </>
+                )}
                 {on === undefined ? null : <em>{on}</em>}
               </button>
               <IconPress

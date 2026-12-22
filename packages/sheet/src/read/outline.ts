@@ -1,5 +1,5 @@
 import { watchSpots } from '../model/watched.ts'
-import { portableFunction, type PortableFunction } from './named-functions.ts'
+import { registrationOf, portableFunction, type PortableFunction } from './named-functions.ts'
 import type { Refusal } from '@office/core'
 import { textInShape } from '../model/shape-text.ts'
 import { quotedSheet } from '../model/address.ts'
@@ -20,6 +20,7 @@ export interface OutlineEntry {
   readonly place: string
   readonly title: string
   readonly id?: string
+  readonly registeredFunction?: NonNullable<ReturnType<typeof registrationOf>>
   readonly namedFunction?: PortableFunction
 }
 export interface OutlineAsk {
@@ -172,6 +173,7 @@ function namesOf(book: WorkbookReader): readonly OutlineEntry[] {
     .flatMap((n) => {
       const sheet = n.sheet === undefined ? book.sheets[0] : book.sheet(n.sheet)
       if (sheet === undefined) return []
+      const registeredFunction = registrationOf(n)
       const namedFunction = portableFunction(book, n)
       const title =
         namedFunction === null
@@ -179,6 +181,13 @@ function namesOf(book: WorkbookReader): readonly OutlineEntry[] {
           : shorter(
               `Name${n.sheet === undefined ? '' : ' in ' + sheet.name}: ${writeFormula(loadFormula(n.means), { book, sheet })}`,
             )
-      return [{ place: n.name, title, ...(namedFunction ? { namedFunction } : {}) }]
+      return [
+        {
+          place: n.name,
+          title,
+          ...(registeredFunction ? { registeredFunction } : {}),
+          ...(namedFunction ? { namedFunction } : {}),
+        },
+      ]
     })
 }
