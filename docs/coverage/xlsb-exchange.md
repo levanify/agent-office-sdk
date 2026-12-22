@@ -170,3 +170,17 @@ name operand in testVarious.xlsb points to a hidden definition
 with no formula. bug66682.xlsb uses an external reference and an
 array invoking a function outside the workbook. None is evidence
 for making hidden or externally bound operands live.
+
+### Name verification
+
+49d705200 exposed four failures. Omitted names stopped a dependent
+SUM from updating, an invalid name length was accepted, and both
+whole-workbook and selected-sheet exports lost their declarations.
+All four passed with a16409567, along with 32 XLS and XLSB regression
+cases. Engine and server types, focused lint and formatting passed.
+The independent record and SDK comparisons across the 10 readable
+XLSB and 13 XLS files matched 2,234 saved values. The same six XLS
+differences remained among 1,535 live results. Three XLSB and 511
+XLS formulas still rely on caches. Formula-based names, local names,
+relative references, signed expressions and hidden names remain
+outside the supported name subset.
