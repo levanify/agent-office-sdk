@@ -234,7 +234,12 @@ export const setParagraphStyle = (at: string, style: Readonly<Record<string, unk
 export const replaceText = (
   find: string,
   replacement: string,
-  how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean },
+  how: {
+    readonly in?: readonly string[]
+    readonly includeNotes?: boolean
+    readonly matchCase: boolean
+    readonly wholeWords: boolean
+  },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
 export const setHyperlink = (
   at: string,
