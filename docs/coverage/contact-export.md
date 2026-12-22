@@ -13,3 +13,17 @@ Compare synthetic expected values and refusal codes against the installed typed 
 ## Original attachment
 
 RT-01 also requires an editor to retrieve the original .records upload byte for byte under its uploaded name. This includes noncanonical JSON spacing and the original embedded title. A viewer must be refused. A current export reflects the new artifact title. An empty base with no upload has no original. The production worker must preserve these distinctions. HTTP description and MCP tools must expose records downloads only while the provider is installed.
+
+## Verification
+
+The first run at `5d6a03d3` rejected the requested format in the action schema, published no records option, refused a valid archive and returned a format error instead of a download. Both client suites reached the same missing format. At `b9a6be1e`, a real worker could export the current snapshot but the server incorrectly required Office writing for the original attachment. Retrieving the stored upload directly after the existing editor and tenant checks repaired that path.
+
+On `fe69f601f716c1fbb5a0dfc4ce9822791e3b84c0`, 22 tests passed with 320 assertions in 10 files. Reproduce on an isolated test database with Bun 1.5.0.
+
+```sh
+bun run test --workers=1 packages/checks/src/server/contact-{attachment,review,clients,tables}.test.ts packages/checks/src/served/contact-{tables,export}.test.ts packages/checks/src/factory/action-contracts.test.ts packages/checks/src/server/{copies-to-refresh,installed-products,format-availability}.test.ts
+```
+
+The [RT-01 comparison](evidence/rt-01-fe69f601-integration.json) records 26 observations on each of the three clients. [CMD-RECORDS-CREATE-TABLE](evidence/cmd-records-create-table-fe69f601-integration.json) uses a 12-observation subset per client. The SDK uses the offline installed core action client with an authenticated local transport. HTTP and MCP each use the same typed requests on independent servers. Conflict cases interleave two agents at a shared revision and require the stale exact-revision write to fail. The attachment case uses the file worker. WORK-K2 has additional discovery evidence and WORK-R1 has a regression check for the shared download path.
+
+Both rows remain partial. The opt-in server accepts flat contacts only. Native Excel compatibility, interactive editing, performance qualification and complete release evidence remain open. Published edit approvals are unchanged.
