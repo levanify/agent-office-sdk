@@ -160,6 +160,7 @@ export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setCondition
 export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
 export const setArrayFormula = (to: To): RawEdit => ({ edit: 'setArrayFormula', ...to })
 export const setSensitivityTable = (to: To): RawEdit => ({ edit: 'setSensitivityTable', ...to })
+export const setCellWatch = (cell: string, watched: boolean): RawEdit => ({ edit: 'setCellWatch', cell, watched })
 export const setScenario = (to: To): RawEdit => ({ edit: 'setScenario', ...to })
 export const setPivot = (to: To): RawEdit => ({ edit: 'setPivot', ...to })
 export const setTable = (to: To): RawEdit => ({ edit: 'setTable', ...to })
