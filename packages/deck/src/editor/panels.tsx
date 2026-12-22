@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
+import { ConnectorPanel } from './connector-panel.tsx'
 import { Charted } from './charted.tsx'
 import { ChecksPanel } from './checks-panel.tsx'
 import type { PanelName } from './deck-view.ts'
@@ -29,6 +30,7 @@ function Format({ view }: Open): ReactNode {
   return (
     <>
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
+      {first.kind === 'line' ? <ConnectorPanel view={view} /> : null}
       {first.kind === 'picture' ? <PictureEffectsPanel view={view} /> : null}
       <ShapePanel key={first.id} view={view} />
     </>
