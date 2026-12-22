@@ -1,0 +1,11 @@
+{
+  "id": "SH-83",
+  "kind": "red",
+  "build": "1717a4db12393bf2891850b9ab8940fadae57d2e",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Use the workbook SDK in Bun to preview a margin report privately, apply the same inputs twice with one identifier, and undo once.",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/checks/src/server/worksheet-report.test.ts",
+  "title": "T12 previews a named worksheet report privately and applies repeated submissions just once [cap:SH-83]"
+}

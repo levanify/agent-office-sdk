@@ -1,4 +1,5 @@
 import { leaveAsOds } from '../file/write-ods.ts'
+import { prepareReport } from './workbook-report.ts'
 import { formulaCatalog } from '../read/formula-catalog.ts'
 import { functionToImport, namedFunctions, type NamedFunction, type FunctionImport } from '../read/named-functions.ts'
 import {
@@ -200,6 +201,7 @@ export class WorkbookSession<Edit extends RawEdit> {
 
 export class WorkbookFactory<Edit extends RawEdit> {
   readonly formulas = formulaCatalog
+  readonly prepareReport = prepareReport
   readonly #engine: Engine
   constructor(engine: Engine) {
     this.#engine = engine
