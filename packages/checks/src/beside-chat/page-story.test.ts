@@ -1,3 +1,4 @@
+import { storyPdf } from '../server/story-pdf.cases.ts'
 import { ownList } from '@office/server'
 import { expect, it } from 'vitest'
 import { company, idIn, joins } from '../server/test-office.ts'
@@ -19,7 +20,7 @@ it('L09 paints managed text along the rotated PDF page axis and restores it on u
         type: 'pdf',
         title: 'Quarter',
         in: team.shared,
-        from: await sent(team.boss, 'Quarter.pdf', pageStory()),
+        from: await sent(team.boss, 'Quarter.pdf', pageStory(storyPdf())),
       }),
     )
     const { page } = await site.as(team.boss, '/files/' + id)

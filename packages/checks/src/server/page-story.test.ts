@@ -1,3 +1,4 @@
+import { storyPdf } from './story-pdf.cases.ts'
 import { openPdf, pdfSearch } from '@office/pdf'
 import { expect, it } from 'vitest'
 import { pdfEdits } from './pdf-edits.ts'
@@ -5,7 +6,7 @@ import { pageStory } from './page-story.cases.ts'
 import { good, idIn } from './test-office.ts'
 
 function compare() {
-  const bytes = pageStory()
+  const bytes = pageStory(storyPdf())
   return pdfEdits(bytes, async ({ id, viewer, editor, record, next, download, restart }) => {
     const ask = { id, what: 'object', place: 'pdf.pages' } as const
     const first = good(await editor.act('fetch', ask))

@@ -1,10 +1,9 @@
 import { shelfContext } from '@office/draw'
 import { openPdf } from '@office/pdf'
-import { storyPdf } from './story-pdf.cases.ts'
 import { good } from './test-office.ts'
 
-export function pageStory() {
-  const draft = good(good(openPdf(storyPdf())).edit('editor', shelfContext()))
+export function pageStory(blank: Uint8Array) {
+  const draft = good(good(openPdf(blank)).edit('editor', shelfContext()))
   const result = draft.setTextBox({
     revision: 0,
     page: 1,
