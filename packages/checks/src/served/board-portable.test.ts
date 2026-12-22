@@ -4,6 +4,7 @@ import { boards, interact, scene, viewport, vector, type PixelPoint } from '@off
 import { isRefusal, type Refusal } from '@office/core'
 import { loadFonts, shelfContext } from '@office/draw'
 import { chromium, type Page } from 'playwright-core'
+import { z } from 'zod'
 import { expect, it } from 'vitest'
 
 const far = 1_000_000_000_000
@@ -50,7 +51,7 @@ it('A01 pans, zooms and edits a portable Board without serializing either privat
   expect(file.revision).toBe(1)
   const bytes = value(file.save())
   const expected = { ...snapshot, frames: [east, { ...detail, x: 165, y: 25 }, west] }
-  expect(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))).toEqual(expected)
+  expect(z.json().parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))).toEqual(expected)
   const reopened = value(boards.open(bytes, host))
   expect(scene(reopened.reader).map(({ id, x, y, parent, paint }) => ({ id, x, y, parent, paint }))).toEqual([
     {

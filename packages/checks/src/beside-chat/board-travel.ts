@@ -1,5 +1,4 @@
 import { ownList } from '@office/server'
-import type { Page } from 'playwright-core'
 import { z } from 'zod'
 import { company, idIn } from '../server/test-office.ts'
 import { Site } from './site.ts'
@@ -60,61 +59,50 @@ export async function editedBoard() {
   }
 }
 
-export function travel(page: Page, cycles: number) {
-  return page.evaluate(async (count) => {
+export function moveCamera(i: number) {
+  const step = i === 0 ? 0 : i === 1 ? 3 : (i - 2) % 5
+  if (step === 4) {
     const choose = document.querySelector('select[aria-label="Choose a frame"]')
-    const canvas = document.querySelector('.ao-board-canvas')
-    if (!(choose instanceof HTMLSelectElement) || !(canvas instanceof HTMLElement))
-      throw Error('Missing Board controls')
-    const beat = () => new Promise<void>((go) => requestAnimationFrame(() => go()))
-    const tools = ['Zoom in', 'Pan left', 'Pan right', 'Zoom out'].map((name) => {
-      const button = document.querySelector('button[aria-label="' + name + '"]')
-      if (!(button instanceof HTMLButtonElement)) throw Error('Missing ' + name)
-      return button
-    })
-    const states = []
-    for (let warmup = 0; warmup < 20; warmup++) await beat()
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight
-    let last = performance.now()
-    for (let i = 0; i < 2 + count * 5; i++) {
-      const step = i === 0 ? 0 : i === 1 ? 3 : (i - 2) % 5
-      if (step === 4) {
-        choose.selectedIndex = 1 - choose.selectedIndex
-        choose.dispatchEvent(new Event('change', { bubbles: true }))
-      } else {
-        const button = tools[step]
-        if (!button) throw Error('Missing step')
-        button.click()
-      }
-      await beat()
-      const frames = canvas.querySelectorAll('.ao-board-frame')
-      const frame = frames.item(0)
-      if (frames.length !== 1 || frame.getAttribute('aria-pressed') !== 'true')
-        throw Error('Lost frame or offscreen frame painted')
-      const box = frame.getBoundingClientRect(),
-        stage = canvas.getBoundingClientRect()
-      const name = frame.getAttribute('aria-label'),
-        zoom = step <= 2 ? 1.25 : 1
-      const dx = box.x - stage.x + box.width / 2 - width / 2,
-        dy = box.y - stage.y + box.height / 2 - height / 2
-      if (
-        name !== (Math.floor(Math.max(0, i - 1) / 5) % 2 === 0 ? 'East' : 'West') ||
-        box.width !== 200 * zoom ||
-        box.height !== 100 * zoom ||
-        Math.abs(dx - (step === 1 ? width / 3 : 0)) > 0.1 ||
-        Math.abs(dy) > 0.1
-      )
-        throw Error(
-          'Unexpected rendered Board geometry at ' +
-            i +
-            ' ' +
-            JSON.stringify({ name, dx, dy, width: box.width, height: box.height }),
-        )
-      const now = performance.now()
-      states.push({ name, width: box.width, height: box.height, dx, dy, interval: now - last })
-      last = now
-    }
-    return { states, width, height }
-  }, cycles)
+    if (!(choose instanceof HTMLSelectElement)) throw Error('Missing frame selector')
+    choose.selectedIndex = 1 - choose.selectedIndex
+    choose.dispatchEvent(new Event('change', { bubbles: true }))
+  } else {
+    const name = ['Zoom in', 'Pan left', 'Pan right', 'Zoom out'][step]
+    const button = document.querySelector('button[aria-label="' + name + '"]')
+    if (!(button instanceof HTMLButtonElement)) throw Error('Missing ' + name)
+    button.click()
+  }
+}
+
+export function renderedFrame(i: number) {
+  const canvas = document.querySelector('.ao-board-canvas')
+  if (!(canvas instanceof HTMLElement)) throw Error('Missing Board canvas')
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight
+  const step = i === 0 ? 0 : i === 1 ? 3 : (i - 2) % 5
+  const frames = canvas.querySelectorAll('.ao-board-frame')
+  const frame = frames.item(0)
+  if (frames.length !== 1 || frame.getAttribute('aria-pressed') !== 'true')
+    throw Error('Lost frame or offscreen frame painted')
+  const box = frame.getBoundingClientRect(),
+    stage = canvas.getBoundingClientRect()
+  const name = frame.getAttribute('aria-label'),
+    zoom = step <= 2 ? 1.25 : 1
+  const dx = box.x - stage.x + box.width / 2 - width / 2,
+    dy = box.y - stage.y + box.height / 2 - height / 2
+  if (
+    name !== (Math.floor(Math.max(0, i - 1) / 5) % 2 === 0 ? 'East' : 'West') ||
+    box.width !== 200 * zoom ||
+    box.height !== 100 * zoom ||
+    Math.abs(dx - (step === 1 ? width / 3 : 0)) > 0.1 ||
+    Math.abs(dy) > 0.1
+  )
+    throw Error(
+      'Unexpected rendered Board geometry at ' +
+        i +
+        ' ' +
+        JSON.stringify({ name, dx, dy, width: box.width, height: box.height }),
+    )
+
+  return { name, width: box.width, height: box.height, dx, dy }
 }

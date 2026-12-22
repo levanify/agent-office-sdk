@@ -86,7 +86,7 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', via: (origin: string) =>
       const request = good(viewport(camera)).request
       expect(request.what).toBe(example.what)
       expect(request.place.startsWith(prefix)).toBe(true)
-      expect(JSON.parse(request.place.slice(prefix.length))).toEqual(camera)
+      expect(z.json().parse(JSON.parse(request.place.slice(prefix.length)))).toEqual(camera)
       return request.place
     }
     const eastView = region(far + 40, -far + 40, 1),

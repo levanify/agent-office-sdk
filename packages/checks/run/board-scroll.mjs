@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { cpus, loadavg, release } from 'node:os'
-import { editedBoard, travel } from '../src/beside-chat/board-travel.ts'
+import { editedBoard, moveCamera, renderedFrame } from '../src/beside-chat/board-travel.ts'
 import { judgeOutline } from '../src/doc-editor/outline-scroll.ts'
 import { busy, gapsInSteps } from './frames-judged.mjs'
 import { shownWhile } from './shown-by-chrome.mjs'
@@ -58,7 +58,28 @@ try {
   trace.before = await control()
   trace.loadBefore = loadavg()
   const loaded = busy()
-  const measurement = await shownWhile(page, () => travel(page, 60))
+  const measurement = await shownWhile(page, () =>
+    page.evaluate(
+      async ([move, check]) => {
+        const action = new Function('return ' + move)(),
+          read = new Function('return ' + check)()
+        const beat = () => new Promise((done) => requestAnimationFrame(done))
+        const states = []
+        for (let i = 0; i < 20; i++) await beat()
+        let last = performance.now()
+        for (let i = 0; i < 302; i++) {
+          action(i)
+          await beat()
+          const state = read(i)
+          const now = performance.now()
+          states.push({ ...state, interval: now - last })
+          last = now
+        }
+        return { states }
+      },
+      [moveCamera.toString(), renderedFrame.toString()],
+    ),
+  )
   trace.rendered = measurement.value
   trace.intervals = trace.rendered.states.map((row) => row.interval)
   trace.shown = measurement.shown

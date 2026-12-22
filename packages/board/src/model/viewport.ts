@@ -53,22 +53,21 @@ const prefix = 'board.viewport:'
 export function viewportAt(place: string | undefined): Viewport | Refusal | undefined {
   if (place === undefined || !place.startsWith(prefix)) return undefined
   if (place.length > 2000) return invalid()
-  let input: unknown
+  let result: ReturnType<typeof camera.safeParse>
   try {
-    input = JSON.parse(place.slice(prefix.length))
+    result = camera.safeParse(JSON.parse(place.slice(prefix.length)))
   } catch (error) {
     if (error instanceof SyntaxError) return invalid()
     throw error
   }
-  return fromCamera(input)
+  return fromCamera(result)
 }
 
 export function viewport(input: z.input<typeof camera>): Viewport | Refusal {
-  return fromCamera(input)
+  return fromCamera(camera.safeParse(input))
 }
 
-function fromCamera(input: unknown): Viewport | Refusal {
-  const result = camera.safeParse(input)
+function fromCamera(result: ReturnType<typeof camera.safeParse>): Viewport | Refusal {
   if (!result.success) return invalid()
   const { center, width, height, zoom } = result.data
   const cx = width / 2,
