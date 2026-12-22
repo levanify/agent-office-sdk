@@ -1,4 +1,14 @@
-import { at, attribute, child, childrenOf, element, textOf, type Element } from '@office/ooxml'
+import {
+  at,
+  attribute,
+  child,
+  childrenOf,
+  element,
+  mapElements,
+  withAttributes,
+  textOf,
+  type Element,
+} from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { diagramDrawing } from './diagram-drawing.ts'
@@ -13,10 +23,10 @@ import {
 import { orderedDiagram, type DiagramTree } from './diagram-tree.ts'
 import { seedOf, type ShapeId } from './ids.ts'
 import { namespaces, ownId } from './names.ts'
-import { keptXml, treePart } from './parts.ts'
+import { keptXml, treePart, withRenamedTargets } from './parts.ts'
 import { withPosition, type ShapePosition } from './position.ts'
 import { readReference, referenceTo } from './relations.ts'
-import { freeName, numberFor, topOf } from './shape-tree.ts'
+import { everyShape, treeWith, freeName, numberFor, topOf } from './shape-tree.ts'
 import type { SlideEntry } from './slides.ts'
 import { path } from './targets.ts'
 
@@ -34,6 +44,15 @@ function paths(id: ShapeId) {
     drawing: uri('drawing'),
   }
 }
+export function drawingIds(deck: DeckReader, slide: SlideEntry) {
+  const used = new Set(deck.part(slide.path)?.relations.map((r) => r.id))
+  return (id: ShapeId) => {
+    let relation = 'rIdDiagram' + seedOf(id)
+    while (used.has(relation)) relation += 'D'
+    used.add(relation)
+    return relation
+  }
+}
 export function addDiagram(
   deck: DeckReader,
   slide: SlideEntry,
@@ -45,9 +64,7 @@ export function addDiagram(
   const before = deck.tree(slide.path)
   const files = paths(id)
   if (Object.values(files).some((p) => deck.part(p) !== undefined)) return undefined
-  const used = new Set(deck.part(slide.path)?.relations.map((r) => r.id))
-  let relation = 'rIdDiagram' + seedOf(id)
-  while (used.has(relation)) relation += 'D'
+  const relation = drawingIds(deck, slide)(id)
   const frame = element('p:graphicFrame', { [ownId]: id }, [
     element('p:nvGraphicFramePr', {}, [
       element('p:cNvPr', { id: numberFor(id, before), name: name ?? freeName(before, 'Diagram') }),
@@ -160,4 +177,41 @@ export function removeDrawings(
     used.add(found.relation)
     return [{ kind: 'relate', path: path(slide.path), relation: path(found.relation), type: path(drawingType) }]
   })
+}
+
+export function diagramCopies(
+  source: DeckReader,
+  from: SlideEntry,
+  shape: Element,
+  to: SlideEntry,
+  allocate: (id: ShapeId) => string,
+) {
+  const copies = everyShape(treeWith(shape)).flatMap(({ id, element }) => {
+    const parts = diagramParts(source, from, element)
+    return parts === undefined ? [] : [{ ...parts, relation: allocate(id) }]
+  })
+  return {
+    drawings: copies.map((copy) => copy.drawing),
+    attach: (renamed: ReadonlyMap<string, string>): readonly DeckChange[] =>
+      copies.flatMap((copy): readonly DeckChange[] => {
+        const tree = source.tree(copy.data),
+          model = renamed.get(copy.data),
+          drawing = renamed.get(copy.drawing)
+        if (!tree || model === undefined || drawing === undefined)
+          throw new Error('A copied diagram needs its data and drawing')
+        const data = mapElements(withRenamedTargets(tree, renamed), (element) =>
+          element.name === 'dsp:dataModelExt' ? withAttributes(element, { relId: copy.relation }) : element,
+        )
+        return [
+          { kind: 'partXml', path: path(model), xml: keptXml(data) },
+          {
+            kind: 'relate',
+            path: path(to.path),
+            relation: path(copy.relation),
+            type: path(drawingType),
+            target: path(drawing),
+          },
+        ]
+      }),
+  }
 }
