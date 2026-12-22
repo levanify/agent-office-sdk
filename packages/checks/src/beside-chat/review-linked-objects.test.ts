@@ -30,14 +30,7 @@ async function prepare(site: Site, access: 'owner' | 'editor' | 'viewer') {
     { boss, shared } = org
   const author = access === 'owner' ? boss : await joins(site.office, org, 'mia', access)
   const ledger = await sheetWith(boss, 'Ledger', figures(17), shared)
-  const model = idIn(
-    await boss.do('create', {
-      type: 'spreadsheet',
-      title: 'Scenario forecasts',
-      ...(access === 'editor' ? {} : { in: shared }),
-    }),
-  )
-  await boss.edit(model, [{ edit: 'setCells', at: 'Sheet1!A1', values: figures(22) }])
+  const model = await sheetWith(boss, 'Scenario forecasts', figures(22), shared)
   const id = idIn(await boss.do('create', { type: 'deck', title: 'Quarterly results', in: shared }))
   await boss.edit(id, [{ edit: 'addSlide', layout: 'Blank', where: 'end' }])
   for (const [name, y] of [
@@ -89,6 +82,10 @@ async function prepare(site: Site, access: 'owner' | 'editor' | 'viewer') {
   }
   const change = async (artifact: string, n: number) =>
     numberIn(await boss.edit(artifact, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[n]] }]))
+  if (access === 'editor') {
+    await boss.approve(await boss.do('share', { id: model, change: { kind: 'restrict', on: true } }))
+    expect(await author.send('fetch', { id: model, what: 'outline' })).toMatchObject({ refused: 'not_found' })
+  }
   const first = await change(ledger, 41)
   await change(model, 573)
   const { page } = await site.as(author, '/files/' + id)
@@ -180,7 +177,7 @@ it('L04 L07 reviews just a table and chart, refuses stale previews and updates b
     await site.close()
   }
 }, 120000)
-it('L04 withholds private sources and prevents a partial reporting group for a slide editor [cap:SL-33]', async () => {
+it('L04 refuses the entire review after losing access to a previously shared chart source [cap:SL-33]', async () => {
   const site = await open()
   try {
     const { group, pick, review, apply, proposal, base, revision } = await prepare(site, 'editor')
