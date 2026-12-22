@@ -68,8 +68,8 @@ export class LocalCopy<Reader, Writer extends Reader> {
     )
     return this.#wait(recorded, changeId, `${says}${old.saidBy(context.authorName ?? 'somebody')}`, since)
   }
-  again(edits: readonly StoredEdit[], changeId: string, says: string): Waiting | Attempt {
-    return this.#wait(this.#file.accept(edits, undefined, this.#guard()), changeId, says, this.#revision)
+  again(edits: readonly StoredEdit[], changeId: string, says: string, since = this.#revision): Waiting | Attempt {
+    return this.#wait(this.#file.accept(edits, undefined, this.#guard()), changeId, says, since)
   }
   #results(): Waiting['results'] {
     return this.#file.behind ? 'behind' : 'same'

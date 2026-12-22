@@ -18,6 +18,7 @@ import { PersonPages } from './person-pages.ts'
 import { EditContext } from './edit-context.ts'
 import { standing, type Finished } from './standing.ts'
 import type { Wire } from './wire.ts'
+import { EditJournal, type Batch } from './edit-journal.ts'
 import { FileSession } from './file-session.ts'
 import type { CitedPage, FileParts, WorkHost, WorkView } from './work-host.ts'
 export type { CitedPage, Ended, FileParts, WorkHost, WorkView } from './work-host.ts'
@@ -69,9 +70,12 @@ export class FileConnection<
   #whenFinished: readonly ((end: Finished) => void)[] = []
   #view: WorkView<Reader, K>
 
+  #greeted = false
+  readonly #journal: EditJournal | undefined
   readonly #session: FileSession<Reader, Writer>
   constructor(parts: FileParts<Reader, Writer, K>) {
     this.#parts = parts
+    this.#journal = parts.recovery === undefined ? undefined : new EditJournal(parts.recovery, parts)
     this.#wire = parts.wire
     this.#context = new EditContext(parts.me.id, parts.me.name)
 
@@ -83,6 +87,7 @@ export class FileConnection<
         this.#tell(message)
       },
       greeted: () => {
+        this.#greeted = true
         this.#placeSent = undefined
         this.#sayPlace()
       },
@@ -291,7 +296,43 @@ export class FileConnection<
     this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message }]
     this.#changed()
   }
+  #reopen(items: readonly Batch[]): void {
+    const session = this.#session
+    for (const [i, item] of items.entries()) {
+      const { changeId, base, says, edits, review } = item
+      if (review !== undefined) {
+        session.restoreReview({ turn: -1 - i, changeId, says, edits, ...review })
+        continue
+      }
+      const made = session.copy.again(edits, changeId, says, base)
+      if ('refusal' in made) {
+        session.restoreReview({
+          turn: -1 - i,
+          changeId,
+          says,
+          edits,
+          reason: made.refusal.refused,
+          message: made.refusal.message,
+        })
+        continue
+      }
+      session.steps.sent(changeId)
+      session.send(made)
+    }
+  }
   #changed(): void {
+    const session = this.#session
+    if (session.isOpen) {
+      const warning = this.#journal?.update(
+        this.#greeted && session.state === 'connected' && !session.catchUp.running,
+        this.#wire.calls.generation,
+        session.may,
+        (items) => this.#reopen(items),
+        () => ({ version: session.copy.version, waiting: session.copy.waiting, lost: session.lost }),
+      )
+      if (warning !== undefined)
+        this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message: warning }]
+    }
     this.#view = this.#look()
     this.#sayAddress()
     for (const listener of this.#listeners) listener()
