@@ -1,0 +1,14 @@
+{
+  "id": "CMD-BOARD-RENAME-FRAME",
+  "kind": "integration",
+  "build": "84429dd34b67e187d628e262fb6d3603726d4064",
+  "run": "Bun 1.5.0 focused tests 19dbdadd9d3ed72b",
+  "fixture": "Independent synthetic Boards with a root and clipped detail, authorized editor, second writer, viewer and outside tenant",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Discovery, refusals, identity-preserving retry, competing writes, world and local geometry, restart and undo for renameFrame.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "30 matched",
+  "actual": "30 matched",
+  "path": "docs/coverage/evidence/cmd-board-rename-frame-84429dd3-observations.json",
+  "digest": "d101106f52dfb0b28ef907c5d0ed167bb867ab53878b2913060354da481191d5"
+}
