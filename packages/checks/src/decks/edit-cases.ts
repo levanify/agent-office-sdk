@@ -40,6 +40,19 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setDiagram',
+    proves: 'D08',
+    inputs: [
+      {
+        action: 'create',
+        slide: 'Slide 1',
+        layout: 'down',
+        nodes: [{ id: 1, parent: null, text: 'Team' }],
+        position: { x: 100, y: 50, width: 600, height: 280 },
+      },
+    ],
+  },
+  {
     edit: 'arrangeShapes',
     proves: 'D08',
     inputs: [

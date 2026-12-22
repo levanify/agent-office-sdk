@@ -5,7 +5,7 @@ import { pictureMedia, pictureUploads } from '../../model/picture-media.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
 import { movedShapes, ownPosition } from '../../model/moving.ts'
-import { cropOf, intoBox, withOtherPicture } from '../../model/picture.ts'
+import { cropOf, intoBox, withCrop, withOtherPicture } from '../../model/picture.ts'
 import { onSlide } from '../../model/position.ts'
 import { pieceChange } from '../../model/shape-changes.ts'
 import { describedPiece } from '../../model/shape-look.ts'
@@ -49,7 +49,12 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
       { frame } = intoBox({ width, height }, now, false)
     return changes(deck, [
       ...next.changes,
-      pieceChange(slide.id, shape.id, 'picture', replacement),
+      pieceChange(
+        slide.id,
+        shape.id,
+        'picture',
+        child(replacement, 'a:srcRect') === undefined ? withCrop(replacement, crop) : replacement,
+      ),
       ...movedShapes(slide.id, around, new Map([[shape.id, { ...now, ...frame }]])),
       ...(input.description === undefined
         ? []
