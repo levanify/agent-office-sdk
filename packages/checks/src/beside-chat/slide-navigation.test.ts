@@ -51,13 +51,16 @@ async function prepared(site: Site) {
   }
   return { page, slide, show, content: async () => JSON.stringify(await http.read(id, { place: at })) }
 }
-it('D06 D07 jumps to a hidden slide and back, follows a hover sequence and resumes normal advance [cap:SL-37]', async () => {
+it('D06 D07 returns from a hidden slide, pauses actions on blackout and resumes a hover sequence [cap:SL-37]', async () => {
   const site = await Site.open({ announced })
   try {
     const { page, slide, show } = await prepared(site)
     await show()
     await slide(1).getByRole('link', { name: 'Go to slide 2' }).click({ timeout: 5000 })
     await slide(2).waitFor({ timeout: 5000 })
+    await page.keyboard.press('b')
+    expect(await slide(2).getByRole('link').count()).toBe(0)
+    await page.keyboard.press('b')
     const back = slide(2).getByRole('link', { name: 'Return to previous slide' })
     expect(await back.count()).toBe(1)
     await back.focus()
@@ -81,12 +84,12 @@ it('D06 D07 jumps to a hidden slide and back, follows a hover sequence and resum
     await site.close()
   }
 }, 90000)
-it('D06 D07 assigns a click sequence from Format, checks the saved slides and replays after reload [cap:SL-37]', async () => {
+it('D06 D07 edits a click sequence in the selection panel, validates destinations and replays after reload [cap:SL-37]', async () => {
   const site = await Site.open({ announced })
   try {
     const { page, slide, show, content } = await prepared(site)
     await page.locator('.ao-slide-scroll').first().click({ timeout: 10000 })
-    await page.getByRole('button', { name: 'Format', exact: true }).click({ timeout: 8000 })
+    await page.getByRole('button', { name: /^Format \(/ }).click({ timeout: 8000 })
     const action = page.getByRole('combobox', { name: 'On click', exact: true })
     expect(await action.count()).toBe(1)
     await action.selectOption({ label: 'Play a sequence' })
