@@ -37,7 +37,7 @@ function values(file: TryDeck, limit = 80, after?: string) {
 const style = (fit: string, minFont?: number) => ({
   edit: 'setShapeStyle',
   shapes: [target],
-  look: { textBox: { fit, anchor: 'top', minFont } },
+  look: { textBox: { fit, anchor: 'top', ...(minFont === undefined ? {} : { minFont }) } },
 })
 const fixture = () => {
   const file = new TryDeck()
