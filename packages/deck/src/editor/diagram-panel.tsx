@@ -1,3 +1,4 @@
+import { setDiagram, type DiagramChange } from './raw-edits.ts'
 import { useId, type ReactNode } from 'react'
 import { Chosen, IconPress, Part, Press, usePart, Written } from '@office/draw/editor'
 import type { Open } from './panel-fields.tsx'
@@ -18,7 +19,7 @@ export function InsertDiagram({ view }: Open): ReactNode {
       { id: 3, parent: 1, text: 'Sales' },
     ]
     view.editNew(
-      [{ edit: 'setDiagram', action: 'create', slide: view.choice.slide, position, layout: 'down', nodes }],
+      [setDiagram({ action: 'create', slide: view.choice.slide, position, layout: 'down', nodes })],
       'Insert hierarchy',
     )
   }
@@ -35,8 +36,8 @@ export function DiagramPanel({ view }: Open): ReactNode {
   const [diagram] = view.addresses
   if (!tree || diagram === undefined) return null
   const { nodes } = tree
-  const change = (what: Readonly<Record<string, unknown>>, says: string): void => {
-    view.edit([{ edit: 'setDiagram', diagram, ...what }], says)
+  const change = (what: DiagramChange, says: string): void => {
+    view.edit([setDiagram({ diagram, ...what })], says)
   }
   const used = new Set(nodes.map((node) => node.id))
   let next = 1

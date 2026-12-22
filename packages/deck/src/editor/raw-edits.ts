@@ -1,3 +1,5 @@
+import type { z } from 'zod'
+import type { DiagramEdit } from '../model/diagram-tree.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
 import type { SlideTiming } from '../model/transition.ts'
@@ -274,3 +276,8 @@ export const citeSource = (at: string, source: Readonly<Record<string, unknown>>
   ...source,
 })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
+
+type DiagramRequest = z.input<typeof DiagramEdit>
+type Fields<T> = T extends { readonly diagram: string } ? Omit<T, 'diagram'> : never
+export type DiagramChange = Fields<DiagramRequest>
+export const setDiagram = (request: DiagramRequest): RawEdit => ({ edit: 'setDiagram', ...request })
