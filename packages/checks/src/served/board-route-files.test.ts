@@ -48,10 +48,11 @@ it('F09 renders a reopened connector as an SVG arrow and remaps both endpoints o
 })
 it('A09 keeps a blocked connector inspectable and computes the path when the obstruction moves [cap:BO-12]', () => {
   const file = open(true)
-  expect(file.read(ask)).toMatchObject({
-    objects: [
-      { id: edge.id, edge: { from: edge.from, to: edge.to, unavailable: expect.stringContaining('orthogonal route') } },
-    ],
+  const blocked = value(file.read(ask))
+  expect(blocked.objects?.[0]?.edge?.unavailable).toContain('orthogonal route')
+  expect(blocked.objects?.[0]?.edge?.route).toBeUndefined()
+  expect(blocked).toMatchObject({
+    objects: [{ id: edge.id, edge: { from: edge.from, to: edge.to } }],
   })
   const context = shelfContext()
   expect(
