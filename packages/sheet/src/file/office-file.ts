@@ -18,6 +18,7 @@ export interface Arrived {
   readonly notes: readonly string[]
 }
 export interface Left {
+  readonly notes?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
   readonly ending: string
@@ -91,8 +92,13 @@ export function leaveAsOffice(
           )
       }
     }
-  const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut, title })
-  return { bytes, ...(fileKinds.get(kind ?? '') ?? ordinaryFile), notCurrent: listed(notCurrent) }
+  const { bytes, kind, notCurrent, notes } = writeWorkbook(book, { copy, now, cut, title })
+  return {
+    bytes,
+    ...(notes === undefined ? {} : { notes }),
+    ...(fileKinds.get(kind ?? '') ?? ordinaryFile),
+    notCurrent: listed(notCurrent),
+  }
 }
 export function leaveAsCsv(
   book: WorkbookReader,

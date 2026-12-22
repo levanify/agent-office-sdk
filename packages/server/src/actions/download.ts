@@ -20,6 +20,7 @@ import { branchOf, nameOfCopy } from './which-draft.ts'
 
 type Input = z.output<typeof actions.download.input>
 interface Made {
+  readonly notes?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string
   readonly name: string
@@ -322,7 +323,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
             ).url,
           }
         : {}
-      const notes =
+      const instructions =
         copy === 'refresh'
           ? [forTheAddIn]
           : input.format === 'original'
@@ -330,6 +331,7 @@ export const download = (inspections = new Map<string, Inspection>()): Carried =
             : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined
               ? [ofADraft]
               : []
+      const notes = [...instructions, ...(made.notes ?? [])]
       const issued = await give(made.bytes, made.name, made.type)
       const body = {
         status: 'ready',
