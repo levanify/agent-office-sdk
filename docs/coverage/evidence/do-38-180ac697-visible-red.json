@@ -1,0 +1,11 @@
+{
+  "id": "DO-38",
+  "kind": "red",
+  "build": "180ac69766e48cc0f113ab3b63b56a85ca2c3d46",
+  "run": "Bun 1.5.0 isolated JUnit do37-visible-red",
+  "fixture": "Viewer and commenter clean reads of a newly placed image before and after DOCX serialization",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/visible-picture.test.ts:40:32",
+  "file": "packages/doc/src/read/visible-picture.test.ts",
+  "title": "W01 keeps visible picture geometry in filtered document reads while withholding crop margins [cap:DO-37] [cap:DO-38]"
+}
