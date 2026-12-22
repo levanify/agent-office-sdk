@@ -24,3 +24,26 @@ document unchanged. No mathematical expression runs code or resolves a link.
 Exercise the editor, installed SDK, HTTP and MCP against independent expected
 values. Keep native Word fidelity and performance evidence separate from the
 synthetic package and browser checks.
+
+## Focused evidence
+
+The isolated engine test on 6ad38099b11deb31f3d82e221a193b6a8db9a589
+refused the requested insertion. The same case now compares the equation
+hierarchy, painted baselines and undo history after a DOCX round trip.
+The editor fixture initially stopped at host startup because the declared edit
+did not exist. With the engine registered on bac9caf8 it reached the Insert menu
+and found zero Equation entries instead of one.
+
+On 06d5b6fcb0b7d2b7cf90f26fff108b93caae34df, 102 tests in 18 files passed
+with 675 assertions. All 348 client comparisons matched, including 36 for
+equations. In the browser, the author can edit after reopening and undo a
+removal. A second writer inserting ahead of a draft disables the stale update
+and leaves the draft available to copy. Code sample checks also passed.
+
+The document tool catalog passed T20 on bac9caf8. The separate Decks catalog
+on this branch was 39,791 characters against the 38,000 limit. Check the
+coordinator's shorter catalog on the combined build. The synthetic Word
+package check does not establish native Word fidelity. Unsupported operator
+styles and imported constructs still use the fallback. Font and spacing
+differences, performance, host announcements, the combined build and release
+checks remain open.
