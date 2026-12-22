@@ -1,5 +1,6 @@
 import type { Instruction } from '@office/draw'
-import { Followers, Lifetime } from '@office/draw/editor'
+import type { Arrival } from './morph-playback.ts'
+import { Followers, Lifetime, motionAllowed } from '@office/draw/editor'
 import { motionAt, type Build } from '../model/builds.ts'
 import type { SlidePage } from './page-drawings.ts'
 
@@ -19,7 +20,9 @@ export class BuildPlayback {
   #life: Lifetime | undefined
   #stop: (() => void) | undefined
   #cached: { readonly page: SlidePage; readonly at: number; readonly frame: BuildFrame } | undefined
-  constructor(builds: readonly Build[]) {
+  readonly #arrival: Arrival | undefined
+  constructor(builds: readonly Build[], arrival?: Arrival) {
+    this.#arrival = arrival
     const last = builds.at(-1)
     this.length = last === undefined ? 0 : last.startMs + last.durationMs
     const tracks = new Map<string, Build[]>()
@@ -36,10 +39,12 @@ export class BuildPlayback {
   get playing(): boolean {
     return this.#stop !== undefined
   }
-  readonly mount = (): (() => void) => {
+  readonly mount = (surface: HTMLDivElement | null): (() => void) | undefined => {
+    if (surface === null) return undefined
     const life = new Lifetime()
     this.#life = life
-    this.play()
+    if (this.#arrival !== undefined && motionAllowed(surface)) this.#at = -this.#arrival.duration
+    if (this.#at < this.length) this.play()
     return () => {
       life.close()
       this.#life = undefined
@@ -70,6 +75,14 @@ export class BuildPlayback {
   }
   frame(page: SlidePage, time = this.#at): BuildFrame {
     if (this.#cached?.at === time && this.#cached.page === page) return this.#cached.frame
+    if (time < 0 && this.#arrival !== undefined) {
+      const frame = this.#arrival.frame(page, 1 + time / this.#arrival.duration)
+      if (frame !== undefined) {
+        this.#cached = { page, at: time, frame }
+        return frame
+      }
+      time = 0
+    }
     const spots = new Map(page.spots.map((s) => [s.id, s]))
     const placements = new Map<string, Placement>()
     const instructions: Instruction[] = [...page.drawn.background, ...page.drawn.behind.flatMap((s) => s.instructions)]

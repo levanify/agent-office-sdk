@@ -1,17 +1,13 @@
 import type { Stop } from './lifetime.ts'
+export function motionAllowed(surface: HTMLElement): boolean {
+  return surface.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches === false
+}
 export function slideTransition(
   surface: HTMLElement,
   effect: 'fade' | 'push' | 'wipe' | 'none' | 'morph' | undefined,
   duration: number,
 ): Stop {
-  const screen = surface.ownerDocument.defaultView
-  if (
-    screen === null ||
-    effect === undefined ||
-    effect === 'none' ||
-    screen.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-    return () => undefined
+  if (effect === undefined || effect === 'none' || !motionAllowed(surface)) return () => undefined
   const start =
     effect === 'fade' || effect === 'morph'
       ? { opacity: 0 }
