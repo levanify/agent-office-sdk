@@ -18,6 +18,19 @@ export const deckSession = Object.freeze({
   input: taking({ id, changeId: callId, ...basis, command: presentationCommand }),
   reply: giving({ id, ...presentation, ...answer }).meta(states),
 })
+export const pdfSession = Object.freeze({
+  does: 'Navigate a private PDF session with pdf.navigate',
+  input: taking({ id, changeId: callId, ...basis, command: pdfCommand }),
+  reply: giving({
+    id,
+    session: id,
+    sequence,
+    expires: z.string(),
+    status: z.enum(['active', 'closed']),
+    screen: pdfScreen,
+    ...answer,
+  }),
+})
 export const session = writes({
   role: 'editor',
   does: 'Control a deck presentation shared by its presenter or navigate a private PDF session with pdf.navigate',

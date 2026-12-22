@@ -8,24 +8,79 @@ import { toolWords } from './tools.data.ts'
 import { z } from 'zod'
 
 const ActionSchema = z.looseObject({ type: z.literal('object') })
-export interface Tool { readonly name: ActionName; readonly inputSchema: z.infer<typeof ActionSchema>; readonly [field: string]: unknown }
-export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] => Object.values(z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide', 'session']).enum).filter((name) => (name !== 'session' || doors.types.has('deck')) && (!who.only_reads || actions[name].kind === 'reads'))
+export interface Tool {
+  readonly name: ActionName
+  readonly inputSchema: z.infer<typeof ActionSchema>
+  readonly [field: string]: unknown
+}
+export const toolNames = (who: Entered, doors: Doors): readonly ActionName[] =>
+  Object.values(
+    z.enum([
+      'search',
+      'fetch',
+      'download',
+      'open',
+      'upload',
+      'create',
+      'edit',
+      'undo',
+      'restore',
+      'merge',
+      'share',
+      'delete',
+      'decide',
+      'session',
+    ]).enum,
+  ).filter(
+    (name) =>
+      (name !== 'session' || doors.types.has('deck') || doors.types.has('pdf')) &&
+      (!who.only_reads || actions[name].kind === 'reads'),
+  )
 
 function editsInWords(doors: Doors): string {
-  const each = [...doors.types].map(([name, type]) => `${name}: ${commonEdits(type).map((e) => `${e.does}: ${JSON.stringify(e.example)}`).join('; ')}`)
+  const each = [...doors.types].map(
+    ([name, type]) =>
+      `${name}: ${commonEdits(type)
+        .map((e) => `${e.does}: ${JSON.stringify(e.example)}`)
+        .join('; ')}`,
+  )
   return `\nCommon edits, by the kind of file.\n${each.join('\n')}\nEvery file: ${JSON.stringify(renaming.example)}. For all others, call fetch with what: "edits".`
 }
 export function toolList(doors: Doors, who: Entered): readonly Tool[] {
   const view = doors.inChat === undefined ? undefined : addressOfView(doors.inChat)
   return toolNames(who, doors).flatMap((name) => {
-    const words = toolWords[name], action = actions[name], isRead = action.kind === 'reads'
+    const words = toolWords[name],
+      action = actions[name],
+      isRead = action.kind === 'reads'
     if (words === undefined) return []
+    const navigate = name === 'session' && doors.types.has('pdf')
+    const title = navigate
+      ? doors.types.has('deck')
+        ? 'Control a presentation or navigate a PDF'
+        : 'Navigate a PDF'
+      : words.title
+    const help = navigate
+      ? (doors.types.has('deck') ? words.says + ' ' : '') +
+        'For a PDF, inspect its outline, then start pdf.navigate with the revision, page and zoom. Supply the session and current sequence to change the view or close it.'
+      : words.says
     const { does, input } = publishedAction(name, doors.types)
-    return [{
-      name, title: words.title, description: `${does}. ${words.says}${name === 'edit' ? editsInWords(doors) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
-      inputSchema: ActionSchema.parse(input),
-      annotations: { title: words.title, readOnlyHint: isRead, destructiveHint: words.destructive, idempotentHint: true, openWorldHint: false },
-      ...(name === 'open' && view !== undefined ? { _meta: { ui: { resourceUri: view, visibility: ['model', 'app'] }, 'ui/resourceUri': view } } : {}),
-    }]
+    return [
+      {
+        name,
+        title,
+        description: `${does}. ${help}${name === 'edit' ? editsInWords(doors) : ''}${isRead ? '' : `\nBegin the changeId with "${who.generation}-".`}`,
+        inputSchema: ActionSchema.parse(input),
+        annotations: {
+          title,
+          readOnlyHint: isRead,
+          destructiveHint: words.destructive,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+        ...(name === 'open' && view !== undefined
+          ? { _meta: { ui: { resourceUri: view, visibility: ['model', 'app'] }, 'ui/resourceUri': view } }
+          : {}),
+      },
+    ]
   })
 }
