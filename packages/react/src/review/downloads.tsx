@@ -1,14 +1,16 @@
-import type { SlideOutput } from '@office/core'
+import type { DelimitedOutput, SlideOutput } from '@office/core'
 import { useState, type ReactNode } from 'react'
 import { fileFormats, stateWords, type FileKind } from '@office/core'
 import { Menu, Press, Question, type MenuItem } from '@office/draw/editor'
 import type { DownloadFormat, DownloadReady } from '../connection/papers.ts'
+import { WorksheetText } from '../controls/worksheet-text.tsx'
 import { Wrong } from '../controls/loads.tsx'
 import { startDownload } from '../hooks/page.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 
 interface Wanted {
+  readonly delimited?: DelimitedOutput
   readonly slides?: SlideOutput
   readonly encoding?: 'jpeg' | 'png'
   readonly width?: number
@@ -58,6 +60,7 @@ export function Downloads({
   const { papers, follow, say, finished } = useConnection(),
     work = useWork(),
     [asked, setAsked] = useState<Asked | undefined>(undefined),
+    [textSettings, setTextSettings] = useState(false),
     [toRefresh, setToRefresh] = useState(false),
     doubt = asked?.ready
   const save = (ready: DownloadReady): void => {
@@ -191,6 +194,10 @@ export function Downloads({
     ...(kind === 'spreadsheet'
       ? [
           {
+            says: 'Text file settings',
+            onPress: () => setTextSettings(true),
+          },
+          {
             says: 'OpenDocument spreadsheet (ODS)',
             onPress: () => {
               get({ format: 'ods' })
@@ -213,6 +220,15 @@ export function Downloads({
   return (
     <>
       <Menu says="Download" icon="download" items={items} off={work.busy} />
+      {textSettings ? (
+        <WorksheetText
+          purpose="download"
+          leave={() => setTextSettings(false)}
+          chooseSettings={(format, delimited) =>
+            get({ format, delimited, ...(place === undefined ? {} : { place: sheetOf(place) }) })
+          }
+        />
+      ) : null}
       {work.failure === undefined ? null : (
         <Question
           title="This could not be downloaded"
