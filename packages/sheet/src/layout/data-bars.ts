@@ -39,6 +39,19 @@ function details(rule: FormatRule, looks: Pick<CellLooks, 'colour'>): Details {
     const e = child(newer, `x14:${name}`)
     return e === undefined ? undefined : looks.colour(readColour(e))
   }
+  if (newer === undefined && rule.signedBar === true)
+    return {
+      least: 0,
+      most: 100,
+      gradient: true,
+      negative: undefined,
+      edge: undefined,
+      axis: 'automatic',
+      axisColour: '#000000',
+      leastIsAutomatic: false,
+      mostIsAutomatic: false,
+      fromRight: false,
+    }
   if (newer === undefined)
     return {
       least: numberAt(plain, 'minLength') ?? 10,
