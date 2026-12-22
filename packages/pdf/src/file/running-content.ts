@@ -116,6 +116,18 @@ function overlay(page: Sheet) {
   }
   return lines + 'Q\n'
 }
+function encodedSettings(settings: string): Value {
+  if (settings.length <= 200) return encode(settings)
+  const items: string[] = []
+  for (let i = 0; i < settings.length; i += 200) items.push(encode(settings.slice(i, i + 200)))
+  return { kind: 'array', items }
+}
+function decodedSettings(value: Value | undefined) {
+  if (typeof value === 'string') return decode(value)
+  if (typeof value !== 'object' || value.kind !== 'array' || value.items.length > 250) return undefined
+  const chunks = value.items.map((item) => decode(item))
+  return chunks.includes(undefined) ? undefined : chunks.join('')
+}
 function draw(file: ObjectFile, markings: Markings) {
   const { template, watermarks } = markings
   if (new Set(watermarks.map((stamp) => stamp.layer)).size !== watermarks.length) return invalid()
@@ -136,7 +148,7 @@ function draw(file: ObjectFile, markings: Markings) {
   const bodies = originalBodies(file, file.count)
   if (isRefusal(bodies)) return bodies
   const catalog = new Map(root.fields)
-    .set('/AORunning', encode(JSON.stringify(saved)))
+    .set('/AORunning', encodedSettings(JSON.stringify(saved)))
     .set('/AOOriginalCount', file.count)
   const size = bodies.replace(file.root, catalog)
   if (isRefusal(size)) return size
@@ -219,8 +231,8 @@ export function openRunning(bytes: Uint8Array) {
     count = root.fields.get('/AOOriginalCount')
   if (code === undefined && count === undefined)
     return { file, markings: { template: null, watermarks: Stamps.parse([]) } }
-  if (typeof code !== 'string' || code.length > 200000 || typeof count !== 'number') return invalid()
-  const raw = decode(code)
+  if (typeof count !== 'number') return invalid()
+  const raw = decodedSettings(code)
   if (raw === undefined) return invalid()
   let parsed
   try {
