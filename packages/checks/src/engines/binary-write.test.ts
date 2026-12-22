@@ -198,10 +198,36 @@ it('F04 refuses invalid, protected, hidden and stale XLSB copies without changin
     value(book.undo())
     value(
       book.edit([
-        { edit: 'setCalculation', mode: 'manual' },
+        { edit: 'setCalculation', inExcel: 'manual' },
+        {
+          edit: 'setCells',
+          at: 'Sheet1!A4',
+          values: [
+            ['Region', 'Quarter', 'Sales'],
+            ['East', 'Q1', 5],
+            ['West', 'Q2', 7],
+          ],
+        },
+        { edit: 'setTable', name: 'Orders', range: 'Sheet1!A4:C6' },
+        {
+          edit: 'setPivot',
+          at: 'Sheet1!F4',
+          source: 'Orders',
+          rows: 'Region',
+          columns: 'Quarter',
+          values: 'Sales',
+          aggregate: 'sum',
+        },
+      ]),
+    )
+    expect(value(book.pivots())[0]?.state).toBe('current')
+    value(
+      book.edit([
+        { edit: 'setCells', at: 'Sheet1!C5', values: [[11]] },
         { edit: 'setCells', at: 'Sheet1!B1', values: [[9]] },
       ]),
     )
+    expect(value(book.pivots())[0]?.state).toBe('stale')
     const revision = book.revision
     expect(send(book)).toHaveProperty('refused', 'unconfirmed')
     expect(book.revision).toBe(revision)
