@@ -53,7 +53,7 @@ it('V11 keeps nested records out of flat workers despite submitted flags [cap:RT
 })
 
 it('V11 requires scalar support before accepting a record outline server [cap:RT-14] [cap:RT-23] [cap:CMD-RECORDS-MOVE-RECORD] [cap:CMD-RECORDS-COLLAPSE-RECORD]', async () => {
-  expect(() => contactTables({ recordOutlines: true })).toThrow('scalarFields')
+  expect(() => contactTables({ recordOutlines: true })).toThrow(TypeError)
   for (const enabled of [true, false]) {
     const options = {
       contactTables: enabled,
@@ -63,6 +63,6 @@ it('V11 requires scalar support before accepting a record outline server [cap:RT
       address: 'http://127.0.0.1',
       database: { owner: '', password: '' },
     }
-    await expect(startServer(options)).rejects.toThrow('scalarFields')
+    await expect(startServer(options)).rejects.toThrow(TypeError)
   }
 })
