@@ -19,11 +19,14 @@ interface Observation {
 async function compare(surface: Surface, connect: (origin: string) => Connection) {
   const types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url)),
     place = await makePlace()
-  let office = openOffice(place, { types })
+  const probe = openOffice(place),
+    { port } = await probe.listen({ port: 0 })
+  await probe.close()
+  const origin = 'http://127.0.0.1:' + port,
+    client = connect(origin)
+  let office = openOffice(place, { types, origin })
   try {
-    const { port } = await office.listen({ port: 0 })
-    const origin = 'http://127.0.0.1:' + port,
-      client = connect(origin)
+    await office.listen({ port })
     const team = await company(office, 'acme'),
       editor = await joins(office, team, 'clara', 'editor')
     const writer = await agentOf(editor),
