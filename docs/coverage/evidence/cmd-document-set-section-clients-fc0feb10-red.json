@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DOCUMENT-SET-SECTION",
+  "kind": "red",
+  "build": "fc0feb10c6a3b44a15410b4fdc98f6a064b509f5",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Installed client reading both sections after an explicitly requested word break policy",
+  "expected": "-   true,",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  [\n    2,\n    2,\n-   true,\n-   true,\n+   false,\n+   false,\n  ]\n\n- Expected  - 2\n+ Received  + 2\n",
+  "file": "packages/checks/src/server/word-break-clients.test.ts",
+  "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+}

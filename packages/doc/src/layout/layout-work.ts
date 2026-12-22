@@ -38,6 +38,7 @@ export interface FieldValues {
   readonly pageOf: (bookmark: string) => string | undefined
 }
 export interface KnownParagraph {
+  readonly hyphenation: Paragraph['hyphenation']
   readonly from: unknown
   readonly inside: StyleLayers
   readonly byKey: Kept<string, ShownParagraph>
@@ -129,6 +130,7 @@ export interface LayoutWork {
   readonly stack: (blocks: readonly Element[], width: number, work: LayoutWork) => Stack
 }
 export interface LayoutRules {
+  readonly hyphenation?: Paragraph['hyphenation']
   readonly version: number
   readonly gapsAdd: boolean
   readonly tabEvery: number

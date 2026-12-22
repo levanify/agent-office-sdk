@@ -1,3 +1,4 @@
+import { wordPolicy } from '../model/hyphenation.ts'
 import { noteMarks } from '../model/footnote-numbers.ts'
 import { child, childrenOf, elementsOf, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
@@ -20,6 +21,7 @@ function readRules(doc: DocReader, settings: Element | undefined): LayoutRules {
       ?.attributes['w:val']
   const mode = wholeOf(version) ?? 12
   return {
+    hyphenation: wordPolicy(settings),
     version: mode,
     justify: {
       alsoBeforeBreaks: switchOf(compat, 'w:doNotExpandShiftReturn') !== true,

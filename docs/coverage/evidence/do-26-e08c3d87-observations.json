@@ -1,0 +1,81 @@
+{
+  "id": "DO-26",
+  "kind": "integration",
+  "build": "e08c3d8720d7ca9572ba68d0e8ac243f85d22858",
+  "run": "Bun 1.5.0 section clients single worker",
+  "fixture": "Author spelling preference in a shared document, with a separate viewer",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-sdk.test.ts",
+      "title": "W04 T13 finds word breaks in the installed section command and disables dictionary overrides [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-sdk.test.ts",
+      "title": "W04 T13 finds word breaks in the installed section command and disables dictionary overrides [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover automatic word breaks",
+      "expected": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "actual": [
+        "editor",
+        "allowed",
+        true
+      ],
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer cannot read custom spelling",
+      "expected": false,
+      "actual": false,
+      "file": "packages/checks/src/server/word-break-clients.test.ts",
+      "title": "W04 T13 controls Word dictionary overrides across the installed SDK and both transports [cap:DO-26] [cap:CMD-DOCUMENT-SET-SECTION]"
+    }
+  ]
+}

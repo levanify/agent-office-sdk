@@ -3,6 +3,7 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { child, element, withAttributes, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
+import { Hyphenation, planHyphenation } from '../../model/hyphenation.ts'
 import { withLineNumbers } from '../../model/line-numbers.ts'
 import { Making } from '../../model/making.ts'
 import { mirroredMargins, pageShape } from '../../model/measures.ts'
@@ -35,7 +36,7 @@ const points = z.number().min(0).max(1_584),
 export const setSection = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'setSection',
-  says: 'Set paper, margins, binding, borders and columns for one section or all',
+  says: 'Set paper, margins, binding, borders or columns for a section, or hyphenation for all',
   input: z.strictObject({
     section: z
       .union([z.literal('all'), At])
@@ -50,6 +51,9 @@ export const setSection = defineEdit<DocReader, Doc>()({
       ])
       .optional(),
     direction: z.enum(['portrait', 'landscape']).optional(),
+    hyphenation: Hyphenation.nullable()
+      .optional()
+      .describe('All sections. Zone in points. Spell exceptions as hy-phen or unbroken words. Null turns off.'),
     mirror: z
       .boolean()
       .optional()
@@ -192,6 +196,12 @@ export const setSection = defineEdit<DocReader, Doc>()({
           'invalid',
           `The margins and columns leave no room for text in section ${s.number}: ${Math.round(wide)} by ${Math.round(tall)} points`,
         )
+    }
+    if (input.hyphenation !== undefined) {
+      if (one !== undefined)
+        return refuse('invalid', 'Automatic hyphenation applies to the entire document. Use section "all"')
+      const failure = planHyphenation(doc, making, input.hyphenation)
+      if (failure !== undefined) return failure
     }
     if (input.mirror !== undefined) {
       if (one !== undefined)
