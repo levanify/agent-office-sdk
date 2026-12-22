@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-HYPERLINK",
+  "kind": "red",
+  "build": "27997f87103a4232b50180d0a1d97e80b5c790bc",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl36-inspect-red.xml ./packages/checks/src/engines/hyperlink-destinations.test.ts ./packages/checks/src/server/hyperlink-destinations.test.ts",
+  "fixture": "D07 T13 T16 compares hyperlink destinations through installed SDK, HTTP and MCP across viewer, editor and other workspace roles [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]",
+  "expected": "expect(received).toMatchObject(expected)\n\n  {\n-   \"hyperlinks\": [\n-     {\n-       \"to\": \"Slide 2\",\n-     },\n-     {\n-       \"part\": {\n-         \"from\": 9,\n-         \"to\": 14,\n-       },\n-       \"to\": \"Slide 3\",\n-     },\n-   ],\n+   \"id\": \"p_9U7FXKGqwt15bUL9lkdBXy/s_U2Zn71fRKmZGh9SC7t2mha\",\n+   \"kind\": \"text\",\n+   \"place\": \"Slide 1/Details\",\n+   \"text\": \"Sales by month\",\n  }\n\n- Expected  - 12\n+ Received  + 4",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"hyperlinks\": [\n-     {\n-       \"to\": \"Slide 2\",\n-     },\n-     {\n-       \"part\": {\n-         \"from\": 9,\n-         \"to\": 14,\n-       },\n-       \"to\": \"Slide 3\",\n-     },\n-   ],\n+   \"id\": \"p_9U7FXKGqwt15bUL9lkdBXy/s_U2Zn71fRKmZGh9SC7t2mha\",\n+   \"kind\": \"text\",\n+   \"place\": \"Slide 1/Details\",\n+   \"text\": \"Sales by month\",\n  }\n\n- Expected  - 12\n+ Received  + 4",
+  "file": "packages/checks/src/server/hyperlink-destinations.test.ts",
+  "title": "D07 T13 T16 compares hyperlink destinations through installed SDK, HTTP and MCP across viewer, editor and other workspace roles [cap:SL-36] [cap:CMD-DECK-SET-HYPERLINK]"
+}
