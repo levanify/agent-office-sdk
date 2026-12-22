@@ -149,6 +149,7 @@ export interface OfficeSelection {
   }
 }
 export interface Written {
+  readonly notes?: readonly string[]
   readonly notExact?: readonly string[]
   readonly bytes: Uint8Array
   readonly type: string

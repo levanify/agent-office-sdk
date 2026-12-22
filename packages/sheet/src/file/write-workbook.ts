@@ -10,6 +10,7 @@ import { blankTheme } from './blank-theme.ts'
 import { ChangedPackage, sameBytes } from './changed-package.ts'
 import { chartDataIn } from './chart-data-found.ts'
 import { withChartData } from './chart-data-sheet.ts'
+import { packageReview } from './package-review.ts'
 import { cleanBook } from './clean-copy.ts'
 import { blankPackage } from './empty-workbook.ts'
 import { contentTypes } from './part-kinds.data.ts'
@@ -38,6 +39,7 @@ export interface HowToWrite {
   readonly title?: string | undefined
 }
 export interface Written {
+  readonly notes?: readonly string[]
   readonly bytes: Uint8Array
   readonly kind: string | undefined
   readonly notCurrent: readonly NotCurrent[]
@@ -64,8 +66,11 @@ export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
     { own: original !== undefined, when: how.now, charts: data.charts },
   )
   const changed = writer.write(clean)
+  const bytes = changed === undefined && original !== undefined ? original : (changed ?? source.save(1))
+  const notes = packageReview(book, base.file, bytes, clean)
   return {
-    bytes: changed === undefined && original !== undefined ? original : (changed ?? source.save(1)),
+    bytes,
+    ...(notes.length === 0 ? {} : { notes }),
     kind: base.file.parts.contentType(base.file.workbook),
     notCurrent: leaving.notCurrent,
   }
