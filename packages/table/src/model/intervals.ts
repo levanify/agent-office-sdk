@@ -1,7 +1,7 @@
 import { record, refuse } from '@office/core'
 import { z } from 'zod'
 import { calendarDay } from './contact.ts'
-import { recordId } from './records.ts'
+import { recordId, type TableReader } from './records.ts'
 
 const instant = z.string().datetime({ precision: 0 })
 const dayLength = 86_400_000
@@ -70,6 +70,23 @@ export function timeline(
     lanes[lane] = end
     return { id: item.id, lane, offset: start - range.start, days: end - start + 1 }
   })
+}
+
+export function scheduledItems(data: TableReader, first: string, last: string) {
+  const start = data.definition.fields.findIndex((f) => f.id === first && f.kind === 'date')
+  const end = data.definition.fields.findIndex((f) => f.id === last && f.kind === 'date')
+  if (start < 0 || end < 0 || start === end) return invalidDates()
+  const items = new Map<string, Interval>()
+  for (const row of data.rows.values()) {
+    const a = row.values[start]?.display ?? null,
+      b = row.values[end]?.display ?? null
+    if (a === null && b === null) continue
+    if (a === null || b === null) return invalidDates()
+    const task = interval(row.id, a, b)
+    if (task === undefined) return invalidDates()
+    items.set(row.id, task)
+  }
+  return items
 }
 
 export function successors(items: ReadonlyMap<string, Interval>, input: readonly Dependency[]) {

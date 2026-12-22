@@ -30,7 +30,14 @@ import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 function header(table: TableReader) {
   const { id, label, fields } = table.definition
-  return { id, place: placeFrom(id), kind: 'table', text: label, fields }
+  return {
+    id,
+    place: placeFrom(id),
+    kind: 'table',
+    text: label,
+    fields,
+    ...(table.planning === undefined ? {} : { planMark: printOfContent(table.planning) }),
+  }
 }
 function contact(table: TableReader, row: Row, grid?: RecordGrid) {
   const cells = table.schema.row(row.values)
@@ -116,7 +123,10 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
       !grid.columns.includes(schedule.end)
     )
       return refuse('invalid', 'Choose visible dates on the full table')
-    if ((schedule.move !== undefined || schedule.resize !== undefined) && !atLeast(ask.role, 'editor'))
+    if (
+      (schedule.preview === true || schedule.move !== undefined || schedule.resize !== undefined) &&
+      !atLeast(ask.role, 'editor')
+    )
       return refuse('not_allowed', 'Only an editor can prepare a date change')
     let local: string | undefined
     try {
@@ -220,7 +230,11 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   if (ask.what === 'object')
     return {
       ...more,
-      objects: page,
+      objects: page.map((item) =>
+        'fields' in item
+          ? { id: item.id, place: item.place, kind: item.kind, text: item.text, fields: item.fields }
+          : item,
+      ),
       ...(recordSchedule === undefined ? {} : { recordSchedule }),
       ...(recordBoard === undefined ? {} : { recordBoard }),
       ...(recordDashboard === undefined ? {} : { recordDashboard }),

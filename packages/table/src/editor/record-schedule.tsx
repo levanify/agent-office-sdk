@@ -45,6 +45,7 @@ export function ScheduleView({
   columns,
   revision,
   write,
+  planner,
   busy,
   choose,
   close,
@@ -302,6 +303,7 @@ export function ScheduleView({
           entries={projection.entries}
           revision={revision}
           write={write}
+          planner={planner}
           busy={busy}
           title={title}
           pick={pick}
