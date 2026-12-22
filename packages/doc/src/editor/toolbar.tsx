@@ -293,6 +293,17 @@ export function Toolbar({
                 'contents',
                 'special',
               ]),
+              ...(view.can('endnote')
+                ? [
+                    {
+                      says: 'Endnote',
+                      off: outsideParagraph,
+                      onPress: () => {
+                        if (view.panel !== 'notes') view.openPanel('notes')
+                      },
+                    },
+                  ]
+                : []),
               ...(view.can('equation')
                 ? [
                     {

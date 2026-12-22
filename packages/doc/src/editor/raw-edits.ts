@@ -107,6 +107,8 @@ export const setPageNumbers = (
 ): RawEdit => said('setPageNumbers', { section, ...how })
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
+export const endnote = (at: string, text: string | null, offset?: number): RawEdit =>
+  said('endnote', { at, text, ...(offset === undefined ? {} : { offset }) })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
 export const setBibliographySource = (source: Change): RawEdit => said('setBibliographySource', source)
 export const addCaption = (at: string, text: string, label?: string, place?: 'above' | 'below'): RawEdit =>
