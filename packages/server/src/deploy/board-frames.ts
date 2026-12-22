@@ -40,6 +40,7 @@ function objectOf({
   artwork,
   noteOwner,
   branches,
+  entity,
 }: WorldFrame) {
   return {
     id,
@@ -56,6 +57,7 @@ function objectOf({
       locked,
       local,
       paint: paint === null ? null : { ...paint },
+      ...(entity === undefined ? {} : { entity }),
       ...(branches === undefined ? {} : { mindMap: { count: branches.length } }),
       ...(noteOwner === undefined ? {} : { noteOwner }),
       ...(style === undefined ? {} : { style: { ...style } }),
@@ -69,8 +71,14 @@ function objectOf({
     },
   }
 }
-function connector({ id, label, from, to }: Connector) {
-  return { id, place: placeFrom(id), kind: 'connector', text: label, edge: { from: { ...from }, to: { ...to } } }
+function connector({ id, label, from, to, semantic }: Connector) {
+  return {
+    id,
+    place: placeFrom(id),
+    kind: 'connector',
+    text: label,
+    edge: { ...(semantic === undefined ? {} : { semantic: { ...semantic } }), from: { ...from }, to: { ...to } },
+  }
 }
 type FrameObject = ReturnType<typeof objectOf>
 type Item = FrameObject | ReturnType<typeof connector>

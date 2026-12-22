@@ -6,7 +6,7 @@ import { crop, plain, labelLayout } from './pages.ts'
 import type { z } from 'zod'
 import { scene, type BoardReader } from '../model/frame.ts'
 import { mapDiagram } from './mind-map.ts'
-import { routes } from './routes.ts'
+import { routes, semanticLabels } from './routes.ts'
 
 const translated = (x: number, y: number) => 'translate(' + x + ' ' + y + ')'
 
@@ -45,7 +45,11 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
     const paint = item.paint
     if (paint === null || paint.right <= x || paint.left >= right || paint.bottom <= y || paint.top >= bottom) continue
     const { fill, colour, preset, bold, italic, size } = item.style ?? plain
-    const shape = shapePath(preset === 'diamond' ? 'diamond' : 'rect', item.width, item.height)
+    const shape = shapePath(
+      preset === 'diamond' ? 'diamond' : 'rect',
+      item.width,
+      item.entity === 'sequence' ? Math.min(40, item.height) : item.height,
+    )
     if (shape === undefined) return refuse('unsupported', 'Choose a shape supported by the drawing provider')
     const clip = element('rect', {
       x: paint.left - item.x,
@@ -97,6 +101,17 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
       continue
     }
     const paths = shape.paths.map((outline) => element('path', { d: outline.path, fill, stroke: '#44566c' }))
+    if (item.entity === 'sequence' && item.height > 40)
+      paths.push(
+        element('line', {
+          x1: item.width / 2,
+          y1: 40,
+          x2: item.width / 2,
+          y2: item.height,
+          'stroke-dasharray': '5 3',
+          stroke: colour,
+        }),
+      )
     const font = { family: 'Arial', bold, italic }
     const layout = labelLayout(item.label, font, colour, size, shape.textFrame, fonts)
     for (const problem of layout.notExact) warnings.add(problem)
@@ -137,7 +152,17 @@ export function vector(state: BoardReader | undefined, bounds: z.input<typeof cr
     contents.push(
       element('g', { transform: translated(edge.origin.x - x, edge.origin.y - y) }, [
         element('path', { d: edge.arrow.path, stroke: '#192738', 'stroke-width': 2, fill: 'none' }),
-        ...edge.arrow.heads.map((head) => element('path', { d: head.path, fill: '#192738' })),
+        ...semanticLabels(edge).map(({ x, y, text }) =>
+          element('text', { x, y, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Arial', fill: '#192738' }, [
+            text,
+          ]),
+        ),
+        ...edge.arrow.heads.map((head) =>
+          element('path', {
+            d: head.path,
+            ...(edge.semantic?.kind === 'inheritance' ? { fill: '#ffffff', stroke: '#192738' } : { fill: '#192738' }),
+          }),
+        ),
         element(
           'text',
           {

@@ -27,6 +27,7 @@ function endpoints({ before, after }: Change) {
   return ids
 }
 function check(state: BoardReader, { before, after }: Change) {
+  if (state.template !== undefined) return refuse('locked', 'Make an editable copy of this template first')
   const edge = after ?? before
   if (edge === null || (before !== null && after !== null && before.id !== after.id))
     return refuse('invalid', 'Change one connector')

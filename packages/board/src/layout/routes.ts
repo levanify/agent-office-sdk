@@ -126,6 +126,26 @@ function route(edge: Connector, source: Box, target: Box, obstacles: readonly Bo
   return { id: edge.id, semantic: link, origin: start, points: best, arrow, label: { ...middle, text: edge.label } }
 }
 
+export const counts = Object.freeze({ one: '1', zeroOrOne: '0..1', oneOrMany: '1..*', zeroOrMany: '0..*' })
+export function semanticLabels({ points, origin, label, semantic }: Route) {
+  if (semantic === undefined) return []
+  if (semantic.kind !== 'er')
+    return [
+      {
+        x: label.x - origin.x,
+        y: label.y - origin.y + 15,
+        text: semantic.kind === 'message' ? String(semantic.order + 1) : semantic.kind,
+      },
+    ]
+  const end = points.at(-1) ?? origin
+  const mark = (at: Point, near: Point | undefined, text: string) => ({
+    x: at.x - origin.x + Math.sign((near ?? at).x - at.x) * 18,
+    y: at.y - origin.y + ((near ?? at).y < at.y ? -10 : 16),
+    text,
+  })
+  return [mark(origin, points.at(1), counts[semantic.from]), mark(end, points.at(-2), counts[semantic.to])]
+}
+
 export function connectorAt(state: BoardReader, id: string) {
   const parsed = edgeId.safeParse(id)
   return parsed.success ? state.edges.get(parsed.data) : undefined

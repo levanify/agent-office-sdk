@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { isRefusal } from '@office/core'
-import { routeEach } from '../layout/routes.ts'
+import { routeEach, semanticLabels } from '../layout/routes.ts'
 import type { Connector } from '../model/connector.ts'
 import type { Viewport } from '../model/viewport.ts'
 import type { Controls, WorldFrame } from './frame-properties.tsx'
@@ -32,8 +32,17 @@ export function ConnectorLayer({ edges, frames, omitted, viewport }: Layer): Rea
               fill="#192738"
             >
               <path d={path.arrow.path} stroke="#192738" strokeWidth={2} fill="none" />
+              {semanticLabels(path).map(({ x, y, text }, i) => (
+                <text x={x} y={y} key={i} textAnchor="middle" fontSize={12} fontFamily="Arial">
+                  {text}
+                </text>
+              ))}
               {path.arrow.heads.map((head, index) => (
-                <path key={index} d={head.path} />
+                <path
+                  key={index}
+                  d={head.path}
+                  {...(edge.semantic?.kind === 'inheritance' ? { fill: '#ffffff', stroke: '#192738' } : {})}
+                />
               ))}
               <text
                 x={path.label.x - path.origin.x}

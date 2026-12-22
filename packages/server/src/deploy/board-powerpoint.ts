@@ -137,7 +137,11 @@ export async function powerPoint(
         })
       }
     }
-    if (Array.from(board.edges.values()).some((edge) => names.has(edge.from.id) && names.has(edge.to.id))) {
+    if (members.some((item) => item.entity === 'sequence' && names.has(item.id))) {
+      if (notExact.length >= 200) return smaller()
+      notExact.push(slide + ' · Sequence lifelines are omitted from this frame export.')
+    }
+    if (Array.from(board.edges.values()).some((edge) => names.has(edge.from.id) || names.has(edge.to.id))) {
       if (notExact.length >= 200) return smaller()
       notExact.push(slide + ' · Board connectors are omitted from this frame export.')
     }
