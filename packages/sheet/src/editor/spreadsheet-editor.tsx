@@ -9,6 +9,7 @@ import { GridArea } from './grid-area.tsx'
 import { GridPaint } from './grid-paint.ts'
 import { Dialogs } from './dialogs.tsx'
 import { Panels } from './panels.tsx'
+import { followSelection } from './protected-focus.ts'
 import { Questions } from './questions-shown.tsx'
 import { SheetPictures } from './sheet-pictures.ts'
 import { SheetTabs } from './sheet-tabs.tsx'
@@ -39,7 +40,11 @@ function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
 function Opened(input: SpreadsheetEditorInput): ReactNode {
   const [view] = useState(() => openView(input)),
     id = useId(),
-    { root } = view
+    [root] = useState(() => (element: HTMLDivElement) => {
+      const close = view.root(element)
+      followSelection(view)
+      return close
+    })
   return (
     <div
       ref={root}
