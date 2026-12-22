@@ -1,6 +1,8 @@
+import { subjectLevels, sortLanguage } from '@office/core'
+export { subjectLevels, sortLanguage }
 import { compareText, lower } from '@office/draw'
 import { child, childrenOf, element, textOf, type Element } from '@office/ooxml'
-import { z } from 'zod'
+import type { z } from 'zod'
 import { fieldRuns, fieldSeats, type FieldSeat } from './field-results.ts'
 import { sharedName } from './ids.ts'
 import { tagOf } from './inline.ts'
@@ -8,14 +10,6 @@ import { bookmark } from './marks.ts'
 import { runOf } from './text-changes.ts'
 import { sameTree } from './tree.ts'
 
-const level = z
-  .string()
-  .trim()
-  .min(1)
-  .max(80)
-  .regex(/^[^"\\:\p{Cc}]+$/u)
-export const subjectLevels = z.array(level).min(1).max(3)
-export const sortLanguage = z.enum(['en', 'de', 'sv'])
 export type SortLanguage = z.infer<typeof sortLanguage>
 export interface IndexMark {
   readonly name: string

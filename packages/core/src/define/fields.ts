@@ -1,3 +1,4 @@
+import { subjectFields } from './subject-index.ts'
 import { publicationFields } from './publication.ts'
 import { plain, cell, inspectedCell } from './cell-reply.ts'
 export { plain, cell, contentCell, inspectedCell, type CellReply } from './cell-reply.ts'
@@ -150,6 +151,7 @@ export const contentEntries = z
   .array(
     giving({
       ...publicationFields,
+      ...subjectFields,
       place: z.string(),
       text: z.string(),
       id: z.string().optional(),
@@ -166,6 +168,7 @@ export const inspectedObjects = z
   .array(
     giving({
       ...publicationFields,
+      ...subjectFields,
       id: z.string(),
       place: z.string(),
       kind: z.string(),

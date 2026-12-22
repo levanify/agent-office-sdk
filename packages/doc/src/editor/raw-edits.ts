@@ -1,6 +1,7 @@
 import type { DrawingChange } from '../edits/pictures/drawing.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
+import type { SortLanguage } from '../model/index-marks.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
 
@@ -103,6 +104,12 @@ export const setPageNumbers = (
 export const addFootnote = (at: string, offset: number, text: string): RawEdit =>
   said('addFootnote', { at, offset, text })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const setSubjectIndex = (input: {
+  readonly at?: string
+  readonly levels?: readonly string[]
+  readonly collation?: SortLanguage
+  readonly remove?: true
+}): RawEdit => said('setSubjectIndex', input)
 export const setBibliographySource = (source: Change): RawEdit => said('setBibliographySource', source)
 export const addCaption = (at: string, text: string, label?: string, place?: 'above' | 'below'): RawEdit =>
   said('addCaption', { at, text, label, place })
