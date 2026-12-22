@@ -115,6 +115,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'PDF',
       'This sheet as CSV',
       'This sheet as TSV',
+      'Text file settings',
       'OpenDocument spreadsheet (ODS)',
     ])
     await page.goto(`${new URL(page.url()).origin}/files/${acme.shared}`)
@@ -126,6 +127,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
       'PDF',
       'This sheet as CSV',
       'This sheet as TSV',
+      'Text file settings',
       'OpenDocument spreadsheet (ODS)',
       'The file as it was uploaded',
     ])
