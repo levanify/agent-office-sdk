@@ -66,7 +66,7 @@ it('U02 A02 builds, sorts and revises a scalar ledger in the browser [cap:RT-02]
     await input('Amount').fill('9007199254740993.0009')
     await button('Save contact').click()
     await saved(page)
-    await button('Sort Amount').click()
+    await editor.getByRole('columnheader', { name: 'Amount', exact: true }).getByTitle('Sort Amount').click()
     const table = editor.getByRole('table', { name: 'Billing' })
     expect(await table.locator('tbody tr td:nth-child(2)').allTextContents()).toEqual(['West', 'North'])
     await button('Rename Status options').click()
