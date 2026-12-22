@@ -118,9 +118,11 @@ describe('agents that connect over MCP', () => {
     const authorized = async () => {
       const app = await connect('Let it only read', person)
       const tokens = Tokens.parse((await app.tokens()).json)
-      expect((await tool(tokens.access_token, 'search', {})).structuredContent).toMatchObject({
-        results: expect.any(Array),
-      })
+      const answer = await tool(tokens.access_token, 'search', {})
+      expect(answer.isError).not.toBe(true)
+      expect(
+        z.array(z.object({ id: z.string(), title: z.string() })).safeParse(answer.structuredContent['results']).success,
+      ).toBe(true)
       return { app, tokens }
     }
     const search = { name: 'search', arguments: {} }
