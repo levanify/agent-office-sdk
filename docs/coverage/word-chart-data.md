@@ -11,3 +11,9 @@ Test on the real browser with an independent agent changing the underlying value
 ## Links
 
 Exercise a chart with a linked spreadsheet range, distinguish row and column layouts, change the source and refresh with access. Check the updated values in the saved file. Refuse stale or denied updates. Keep unsupported chart imports, native Word validation, high-load timings and unrelated chart families separate from the observed coverage.
+
+## CMD-DOCUMENT-UPDATE-LINKS
+
+A reviewer can pin every selected spreadsheet to the revision they inspected. Accept the same optional sourceRevisions array as a slide refresh on document.updateLinks. Every selected source appears exactly once with its artifact ID and a nonnegative integer revision. Refuse a missing, extra, duplicate or stale source. Only explicit link selections accept a review. Refuse the entire update before any values change if one source fails review. Retain the source access check on each refresh. Unpinned links continue to work.
+
+Check two charts with distinct sources. Change both source values and retain one old revision. Verify both charts still show the original data after refusal. After reviewing both revisions, refresh both together, verify displayed data and undo the change. Exercise the existing Decks path against the identical schema.
