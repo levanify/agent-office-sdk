@@ -1,6 +1,7 @@
 import { pdfReply } from './pdf-reply.ts'
 import { z } from 'zod'
 import { subtotal } from './record-group.ts'
+import { documentCell } from './document-cell.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -276,6 +277,7 @@ export const inspectedObjects = z
       task: giving({ checked: z.boolean(), label: z.string() })
         .optional()
         .describe('Document checklist state and its label without the checkbox. Pass this item ID to setList.'),
+      documentCell: documentCell.optional(),
       cell: inspectedCell.optional(),
       numberFormat: z.string().optional(),
     }),

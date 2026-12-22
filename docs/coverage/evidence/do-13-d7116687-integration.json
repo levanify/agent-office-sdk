@@ -1,0 +1,14 @@
+{
+  "id": "DO-13",
+  "build": "d71166871c23692be70851c4341efda84a73e8f0",
+  "kind": "integration",
+  "fixture": "Two identically named subtasks, a family move and a separate undo",
+  "run": "Bun 1.5.0 isolated DO-13 fdc0b82f8cfa6bff",
+  "client": "Offline @office/core actionClient, HTTP and MCP",
+  "provider": "Local isolated server with synthetic documents",
+  "scope": "Inspect task states and literal fallbacks, retry completion, refuse a stale edit, check the same tasks after moving and undoing the family, reject a viewer edit and deny an unrelated tenant.",
+  "expected": "24 matched",
+  "actual": "24 matched",
+  "path": "docs/coverage/evidence/do-13-d7116687-observations.json",
+  "digest": "d7c5f2791a5876a8246cfdbf9a6eb992aa7849940b1248ed5f73fa12a4d92647"
+}

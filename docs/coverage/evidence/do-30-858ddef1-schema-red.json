@@ -1,0 +1,11 @@
+{
+  "id": "DO-30",
+  "kind": "red",
+  "build": "858ddef1dd8a10c4cea5456da536ec68ddd630be",
+  "run": "Bun 1.5.0 isolated JUnit do30-red",
+  "fixture": "A document table cell with row span zero",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/core/src/define/document-cell-reply.test.ts:19:102",
+  "file": "packages/core/src/define/document-cell-reply.test.ts",
+  "title": "T13 validates document cell span replies while accepting legacy inspection results [cap:DO-30]"
+}

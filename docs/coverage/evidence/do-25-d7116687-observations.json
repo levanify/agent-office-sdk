@@ -1,0 +1,567 @@
+{
+  "id": "DO-25",
+  "build": "d71166871c23692be70851c4341efda84a73e8f0",
+  "kind": "integration",
+  "fixture": "A cover page and a two-paragraph annex starting at seven with an interval of two",
+  "run": "Bun 1.5.0 isolated DO-25 fdc0b82f8cfa6bff",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover section rules",
+      "expected": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "actual": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "scope to annex",
+      "expected": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "exclude one paragraph",
+      "expected": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "reject zero step",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo suppression",
+      "expected": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 T13 sets section line counts and suppresses a paragraph through the installed client [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover section rules",
+      "expected": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "actual": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "scope to annex",
+      "expected": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "exclude one paragraph",
+      "expected": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "reject zero step",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo suppression",
+      "expected": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover section rules",
+      "expected": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "actual": {
+        "permission": "allowed",
+        "configurable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry section change",
+      "expected": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "actual": {
+        "revision": 2,
+        "retry": 2,
+        "same": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "scope to annex",
+      "expected": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 2,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "exclude one paragraph",
+      "expected": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 3,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": true
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "reject zero step",
+      "expected": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "actual": {
+        "refused": "invalid",
+        "revision": 3
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo suppression",
+      "expected": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "start": 7,
+          "step": 2,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "actual": {
+        "revision": 4,
+        "cover": null,
+        "annex": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "aside": {
+          "step": 2,
+          "start": 7,
+          "restart": "section",
+          "suppressed": false
+        },
+        "stable": true
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer removal",
+      "expected": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "actual": {
+        "refused": "not_allowed",
+        "revision": 4
+      },
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated read",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/line-clients.test.ts",
+      "title": "W04 sets the annex rule and undoes suppression on HTTP and MCP [cap:DO-25]"
+    }
+  ]
+}

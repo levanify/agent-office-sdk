@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Colours, Press, usePart, useRead } from '@office/draw/editor'
+import { merge } from './command-edits.ts'
 import { Amount, Chosen, Empty, Part, Tick, type Open } from './panel-fields.tsx'
 import { setTableCells, setTableLayout } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
@@ -66,6 +67,14 @@ export function TablePanel({ view }: Open): ReactNode {
         </div>
       </Part>
       <Part title={table.many ? `Cells ${table.address}` : `Cell ${table.address}`}>
+        {table.many || table.fromRow !== table.toRow || table.fromColumn !== table.toColumn ? (
+          <Press
+            says={table.many ? 'Merge selected cells' : 'Split merged cell'}
+            look="plain"
+            off={off}
+            onPress={() => merge(view)}
+          />
+        ) : null}
         <div className="ao-row">
           <span>Background</span>
           <Colours
