@@ -6,7 +6,7 @@ import { recordChange } from '../undo/restore-record.ts'
 
 export const recordInput = Object.freeze({
   input: z.strictObject({ table: z.string(), values: answerList }),
-  example: { table: 't_1', values: [{ field: 'f_1', display: 'team@example.org' }] },
+  example: { table: 't_1', values: [{ field: 'f_1', display: 'team@example.org' }] } as const,
 })
 export const addRecord = defineEdit<BaseReader, Base>()({
   ...recordChange,

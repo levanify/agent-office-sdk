@@ -15,7 +15,7 @@ export const createTable = defineEdit<BaseReader, Base>()({
   role: fullTable.role,
   says: fullTable.says,
   input: z.strictObject({ label: z.string(), fields: z.array(field).min(1).readonly() }),
-  stored: create.refine(({ definition }) => contactFields(definition)),
+  stored: create.describe('A table of flat contact fields').refine(({ definition }) => contactFields(definition)),
   example: { label: 'Contacts', fields: [{ id: 'f_1', kind: 'email', label: 'Work', required: true }] },
   resolve: (_state, input, context) => resolveTable(_state, input, context),
 })

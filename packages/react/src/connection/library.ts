@@ -1,4 +1,4 @@
-import { fileFormats, fileKindForName, fileKinds, type FileKind, type ArtifactKind } from '@office/core'
+import { fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
 import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
@@ -6,7 +6,7 @@ import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
-export const editorKinds = [...fileKinds, 'board'] as const satisfies readonly ArtifactKind[]
+export const editorKinds = [...fileKinds, 'board'] as const
 export type EditorKind = (typeof editorKinds)[number]
 export type Extension = Exclude<EditorKind, FileKind>
 export type EntryKind<E extends Extension = Extension> = FileKind | E | 'folder' | 'workspace'
