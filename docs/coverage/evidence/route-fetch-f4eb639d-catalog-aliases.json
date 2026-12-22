@@ -1,0 +1,11 @@
+{
+  "id": "ROUTE-FETCH",
+  "kind": "red",
+  "build": "f4eb639d91a8d206b203a2c538f6ab8921390e35",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/server/src/actions/catalog-aliases.test.ts",
+  "fixture": "packages/server/src/actions/catalog-aliases.test.ts",
+  "expected": "Expected to contain: \"number\"",
+  "actual": "AssertionError: expect(received).toContain(expected)\n\nExpected to contain: \"number\"\nReceived: [ \"(text‹N and T are literal field names›)[]\" ]\n\n      at packages/server/src/actions/catalog-aliases.test.ts:25:39",
+  "file": "packages/server/src/actions/catalog-aliases.test.ts",
+  "title": "T20 keeps compact names scoped to types and preserves bounds, quoted values and descriptions [cap:ROUTE-FETCH]"
+}
