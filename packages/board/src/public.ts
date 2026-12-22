@@ -142,22 +142,33 @@ export const boards = Object.freeze({
 export { interact } from './layout/interaction.ts'
 export { routes } from './layout/routes.ts'
 
+function openFrames(bytes: Uint8Array, styled: boolean) {
+  const state = board.open(bytes)
+  if (state.edges.size > 0 || state.margin.comments.length > 0)
+    throw new Error('A frame-only board cannot contain connectors or discussions')
+  for (const { style, ...item } of state.frames.values()) {
+    if ((!styled && style !== undefined) || !ordinaryFrame(item))
+      throw new Error('A frame-only board cannot contain extended objects')
+  }
+  return state
+}
 export const basicFrameEngine = defineType<BoardReader, Board>()({
   ...board,
   edits: [addFrame, lockFrame, moveFrame, renameFrame, reparentFrame],
   inverses: [restoreFrame],
-  open: (bytes) => {
-    const state = board.open(bytes)
-    if (state.edges.size > 0 || state.margin.comments.length > 0)
-      throw new Error('A frame-only board cannot contain connectors or discussions')
-    for (const item of state.frames.values()) {
-      if (!ordinaryFrame(item)) throw new Error('A frame-only board cannot contain extended objects')
-    }
-    return state
-  },
+  open: (bytes) => openFrames(bytes, false),
 })
-
+const layoutEdits = Object.freeze([resizeLane, arrangeFrames, styleFrame])
 export const frameEngine = defineType<BoardReader, Board>()({
   ...basicFrameEngine,
-  edits: [...basicFrameEngine.edits, resizeLane],
+  edits: [...basicFrameEngine.edits, ...layoutEdits],
+  open: (bytes) => openFrames(bytes, true),
 })
+export function frameEngineFor(allow: (name: string) => boolean) {
+  const layout = layoutEdits.filter((edit) => allow(edit.name))
+  return defineType<BoardReader, Board>()({
+    ...basicFrameEngine,
+    edits: [...basicFrameEngine.edits, ...layout],
+    open: (bytes) => openFrames(bytes, layout.includes(styleFrame)),
+  })
+}

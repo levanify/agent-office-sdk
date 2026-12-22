@@ -4,6 +4,7 @@ import { IconPress, Press, pointIn, scrolledTo, useRead, watchSize } from '@offi
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport } from '../model/viewport.ts'
+import { LayoutControls } from './layout-controls.tsx'
 import { LaneControls } from './lane-controls.tsx'
 import { FrameProperties, type Command, type Controls, type WorldFrame } from './frame-properties.tsx'
 
@@ -225,6 +226,12 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
         />
         <IconPress says="Zoom in" icon="plus" onPress={() => scale(1.25)} />
       </div>
+      {active !== undefined &&
+      !active.locked &&
+      !blocked.has(active.id) &&
+      (can('styleFrame') || can('arrangeFrames')) ? (
+        <LayoutControls key={active.id} frame={active} frames={frames} revision={view.revision} can={can} send={send} />
+      ) : null}
       {issue === undefined ? null : (
         <p className="ao-wrong" role="alert">
           {issue}
@@ -260,26 +267,56 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           const item = byId.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
-          return (
+          const style = item.style
+          const box = { left: at.x, top: at.y, width: width * zoom, height: height * zoom }
+          const button = (
             <button
               key={id}
               type="button"
               aria-label={item.label === '' ? id : item.label}
               aria-pressed={id === active?.id}
               className="ao-board-frame"
-              style={{
-                left: at.x,
-                top: at.y,
-                width: width * zoom,
-                height: height * zoom,
-              }}
+              style={
+                style === undefined
+                  ? box
+                  : {
+                      left: (item.x - x) * zoom,
+                      top: (item.y - y) * zoom,
+                      width: item.width * zoom,
+                      height: item.height * zoom,
+                      backgroundColor: style.fill,
+                      color: style.colour,
+                      transform: 'rotate(' + String(style.degrees ?? 0) + 'deg)',
+                      pointerEvents: 'auto',
+                      clipPath: style.preset === 'diamond' ? 'polygon(50% 0,100% 50%,50% 100%,0 50%)' : undefined,
+                    }
+              }
               onPointerDown={(event) => begin(event, item)}
               onClick={(event) => {
                 if (event.detail === 0) select(item, false)
               }}
             >
-              <span>{item.label === '' ? id : item.label}</span>
+              <span
+                style={
+                  style === undefined
+                    ? undefined
+                    : {
+                        fontWeight: style.bold ? 700 : 400,
+                        fontStyle: style.italic ? 'italic' : 'normal',
+                        fontSize: style.size * zoom,
+                      }
+                }
+              >
+                {item.label === '' ? id : item.label}
+              </span>
             </button>
+          )
+          return style === undefined ? (
+            button
+          ) : (
+            <div key={id} style={{ ...box, position: 'absolute', overflow: 'hidden', pointerEvents: 'none' }}>
+              {button}
+            </div>
           )
         })}
       </div>

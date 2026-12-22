@@ -213,6 +213,17 @@ const fontRange = giving({
   colour: z.string().optional(),
 })
 const frameReply = giving({
+  style: giving({
+    preset: z.enum(['rect', 'diamond', 'note']),
+    fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    size: z.number().positive().max(1000),
+    degrees: z.number().min(-360).max(360).optional(),
+    bold: z.boolean(),
+    italic: z.boolean(),
+  })
+    .optional()
+    .describe('Face style and local clockwise rotation about the frame center'),
   local: giving({ x: z.number(), y: z.number() })
     .optional()
     .describe('Origin relative to the parent, or the world origin of a root frame'),
