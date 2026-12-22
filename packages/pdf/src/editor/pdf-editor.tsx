@@ -1,3 +1,4 @@
+import { usePageLinks } from './page-links.tsx'
 import { Bookmarks } from './bookmarks.tsx'
 import { FindText, HighlightText, type Highlight } from './find-text.tsx'
 import { PageControls } from './insert-page.tsx'
@@ -148,6 +149,7 @@ function Page({
 }): ReactNode {
   const { loaded, start } = usePicture(host, place)
   const [chosen, select] = useState('')
+  const links = usePageLinks(host, place, (target) => move(fit('page ' + target)))
   const art = loaded === undefined || 'error' in loaded ? undefined : loaded.page
   const picked = art?.images.find((item) => item.id === chosen)
   return (
@@ -160,6 +162,7 @@ function Page({
         </p>
       ) : (
         <>
+          {links.controls}
           {art === undefined ? null : (
             <ImageControls host={host} images={art.images} revision={art.revision} selected={chosen} select={select} />
           )}
@@ -186,6 +189,7 @@ function Page({
               }}
             />
 
+            {links.regions}
             {match === undefined ? null : <HighlightText result={match} />}
             {picked === undefined || art === undefined ? null : (
               <svg aria-hidden="true" viewBox={'0 0 ' + art.width + ' ' + art.height}>

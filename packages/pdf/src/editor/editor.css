@@ -165,3 +165,20 @@
   border: 1px solid #c0ccd3;
   border-radius: 5px;
 }
+.pdf-reader .pdf-canvas button.pdf-link {
+  position: absolute;
+  padding: 0;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  background: #1c72d50d;
+  box-shadow: inset 0 -1px 0 #1c72d587;
+}
+.pdf-reader .pdf-canvas button.pdf-link:hover,
+.pdf-reader .pdf-canvas button.pdf-link:focus-visible {
+  border-color: #1c72d5;
+  background: #1c72d522;
+}
+.pdf-paper nav[aria-label='PDF links'] {
+  max-height: 28vh;
+  overflow-y: auto;
+}
