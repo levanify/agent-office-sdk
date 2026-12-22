@@ -78,6 +78,7 @@ export {
   splitFields,
   type SplitFields,
   type CellReply,
+  type PdfReply,
   type FrameReply,
   type TableFieldReply,
   type RecordReply,

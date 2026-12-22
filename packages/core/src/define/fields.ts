@@ -3,7 +3,7 @@ import { frozen } from './refusal.ts'
 import { forms, giving, taking, word } from './action.ts'
 
 export const fileKinds = ['spreadsheet', 'deck', 'document'] as const
-export const artifactKinds = [...fileKinds, 'board', 'records'] as const
+export const artifactKinds = [...fileKinds, 'board', 'records', 'pdf'] as const
 export type ArtifactKind = (typeof artifactKinds)[number]
 export const kinds = [...artifactKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]
@@ -212,6 +212,14 @@ const fontRange = giving({
   italic: z.boolean(),
   colour: z.string().optional(),
 })
+const pdfReply = giving({
+  page: z.int().positive(),
+  width: z.number().positive(),
+  height: z.number().positive(),
+  matrix: z.array(z.number()).length(6).readonly(),
+  warnings: z.array(z.string()).readonly(),
+})
+export type PdfReply = Readonly<z.infer<typeof pdfReply>>
 const frameReply = giving({
   local: giving({ x: z.number(), y: z.number() })
     .optional()
@@ -250,6 +258,9 @@ export const inspectedObjects = z
       record: contactRecord
         .optional()
         .describe('Cells with original display and validated value. Use this object’s place to reread the record'),
+      pdf: pdfReply
+        .optional()
+        .describe('Selected PDF page, drawing dimensions, PDF-to-drawing matrix and fidelity warnings'),
       frame: frameReply
         .optional()
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),

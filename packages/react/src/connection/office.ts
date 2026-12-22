@@ -1,3 +1,4 @@
+import type { Extension } from './library.ts'
 import type { Connection, TakenBack } from './connection.ts'
 import { Failure } from './failure.ts'
 import { Store } from './store.ts'
@@ -47,7 +48,7 @@ export class Office {
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
   #standard: Connection | undefined
-  #extended: Connection<'board'> | undefined
+  #extended: Connection<Extension> | undefined
   get #connection() {
     return this.#standard ?? this.#extended
   }
@@ -182,7 +183,7 @@ export class Office {
     this.#joined?.()
     return this.#standard
   }
-  static withBoards(office: Office, make: (office: Office) => Connection<'board'>) {
+  static withExtensions(office: Office, make: (office: Office) => Connection<Extension>) {
     if (office.#standard !== undefined) throw new Error('Mount separate Office providers for different editors')
     office.#extended ??= make(office)
     office.#joined?.()

@@ -18,6 +18,7 @@ const names = [
   'OFFICE_ISOLATED_WORKERS',
   'OFFICE_LICENCE_FILE',
   'OFFICE_OTHER_ADDRESSES',
+  'OFFICE_PDF_PAGES',
   'OFFICE_PORT',
   'OFFICE_RECORD',
   'OFFICE_SERVER_NAME',
@@ -39,7 +40,9 @@ const ProviderFile = z.array(
   }),
 )
 
-export function artifactProviders(environment: Environment): Pick<StartOptions, 'boardFrames' | 'contactTables'> {
+export function artifactProviders(
+  environment: Environment,
+): Pick<StartOptions, 'boardFrames' | 'contactTables' | 'pdfPages'> {
   const enabled = (name: Name): boolean => {
     const mode = z.enum(['true', 'false']).optional().safeParse(environment[name])
     if (!mode.success) throw new CannotStart(`${name} must be true or false`)
@@ -48,6 +51,7 @@ export function artifactProviders(environment: Environment): Pick<StartOptions, 
   return {
     ...(enabled('OFFICE_BOARD_FRAMES') ? { boardFrames: true } : {}),
     ...(enabled('OFFICE_CONTACT_TABLES') ? { contactTables: true } : {}),
+    ...(enabled('OFFICE_PDF_PAGES') ? { pdfPages: true } : {}),
   }
 }
 

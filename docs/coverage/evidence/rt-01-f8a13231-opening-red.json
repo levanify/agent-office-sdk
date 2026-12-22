@@ -1,0 +1,11 @@
+{
+  "id": "RT-01",
+  "kind": "red",
+  "build": "f8a132311f4dc4d3234cdb1a8e73bf61ba603da8",
+  "run": "Bun 1.5.0 isolated contact-opening test",
+  "fixture": "packages/checks/src/beside-chat/contact-opening.test.ts",
+  "expected": "Expected: 1\nReceived: 0",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 1\nReceived: 0",
+  "file": "packages/checks/src/beside-chat/contact-opening.test.ts",
+  "title": "U01 opens an agent contact file and offers only announced table creation [cap:RT-01] [cap:CMD-RECORDS-CREATE-TABLE] [cap:WORK-K2]"
+}

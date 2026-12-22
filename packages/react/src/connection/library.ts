@@ -1,4 +1,4 @@
-import { fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
+import { artifactKinds, fileFormats, fileKindForName, fileKinds, type FileKind } from '@office/core'
 import { z } from 'zod'
 import { Calls } from './calls.ts'
 import { Failure } from './failure.ts'
@@ -6,7 +6,7 @@ import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
-export const editorKinds = [...fileKinds, 'board'] as const
+export const editorKinds = artifactKinds
 export type EditorKind = (typeof editorKinds)[number]
 export type Extension = Exclude<EditorKind, FileKind>
 export type EntryKind<E extends Extension = Extension> = FileKind | E | 'folder' | 'workspace'
@@ -54,11 +54,17 @@ const most = 2_000
 const onePage = 500
 const mostLooked = 200
 export const isFile = (kind: EntryKind): boolean => editorKinds.some((k) => k === kind)
-export const acceptedEndings = (): string =>
-  fileKinds.flatMap((kind) => fileFormats[kind].endings.map((ending) => `.${ending}`)).join(',')
-export const kindOfName = fileKindForName
+const uploadTypes = (available: readonly Extension[]) =>
+  available.filter((kind) => kind === 'records' || kind === 'pdf')
+export const acceptedEndings = (available: readonly Extension[] = []): string =>
+  [...fileKinds.flatMap((kind) => fileFormats[kind].endings), ...uploadTypes(available)]
+    .map((ending) => '.' + ending)
+    .join(',')
+export const kindOfName = (name: string, available: readonly Extension[] = []) =>
+  uploadTypes(available).find((kind) => name.toLowerCase().endsWith('.' + kind)) ?? fileKindForName(name)
 
-const announced = z.object({ edits: z.object({ board: z.array(z.object({ name: z.string() })).optional() }) })
+const names = z.array(z.object({ name: z.string() })).optional()
+const announced = z.object({ edits: z.object({ board: names, records: names, pdf: names }) })
 export class Library<E extends Extension = never> {
   readonly #kinds: readonly EntryKind<E>[]
   readonly #entriesFrom = (
@@ -93,7 +99,7 @@ export class Library<E extends Extension = never> {
       refresh: this.refresh,
       upload: this.upload,
       bringBack: this.bringBack,
-      boardCreation: this.#boardCreation,
+      creation: this.#creation,
       create: async (type: EditorKind | 'folder', title: string, into: string | undefined) => {
         const kind = requireKind(type)
         if (kind === 'workspace') throw new Failure('unsupported', 'Create a file or folder here')
@@ -108,7 +114,7 @@ export class Library<E extends Extension = never> {
       remove: async (entry: Entry) => this.remove(registered(entry)),
     }
   }
-  readonly #boardCreation: Resource<boolean>
+  readonly #creation: Resource<readonly Extension[]>
   readonly #wire: Wire
   readonly known: Store<ReadonlyMap<string, Known<E>>>
   readonly order = new Store<Order>('name')
@@ -123,11 +129,15 @@ export class Library<E extends Extension = never> {
   constructor(wire: Wire, scope: Scope, additional: readonly E[] = []) {
     this.#kinds = [...fileKinds, ...additional, 'folder', 'workspace']
     this.#wire = wire
-    this.#boardCreation = scope.resource(async () => {
-      if (additional.length === 0) return false
+    this.#creation = scope.resource<readonly Extension[]>(async () => {
+      if (additional.length === 0) return []
       const answer = await wire.calls.send({ method: 'GET', path: '/v1/description' })
       const { edits } = await wire.calls.read(answer, announced)
-      return edits.board?.some(({ name }) => name === 'addFrame') === true
+      return additional.filter((kind) =>
+        kind === 'pdf'
+          ? edits.pdf !== undefined
+          : edits[kind]?.some(({ name }) => name === (kind === 'board' ? 'addFrame' : 'createTable')) === true,
+      )
     })
     this.known = scope.store<ReadonlyMap<string, Known<E>>>(new Map())
     this.workspaces = scope.resource(() => this.#workspaces())
@@ -202,9 +212,11 @@ export class Library<E extends Extension = never> {
     return made.id
   }
   readonly upload = async (file: Chosen, into: string | undefined): Promise<Uploaded> => {
-    const kind = kindOfName(file.name)
-    if (kind === undefined)
-      throw new Failure('unsupported', `${file.name} is not an Excel, PowerPoint, Word or CSV file`)
+    const available = this.#creation.view()
+    const requested = kindOfName(file.name, available.state === 'ready' ? available.value : [])
+    const kind = this.#kinds.find((item) => item === requested)
+    if (kind === undefined || kind === 'folder' || kind === 'workspace')
+      throw new Failure('unsupported', `${file.name} is not a supported file in this workspace`)
     const { check } = Calls.callerOf(this.#wire.calls)
     const from = await this.#wire.sendFile(file, into),
       title = file.name.replace(/\.[^.]+$/, '')

@@ -8,6 +8,8 @@ export const icons: Readonly<Record<EntryKind, IconName>> = {
   deck: fileFormats.deck.icon,
   document: fileFormats.document.icon,
   board: 'shape',
+  records: 'table',
+  pdf: 'file',
   folder: 'folder',
   workspace: 'people',
 }

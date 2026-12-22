@@ -68,6 +68,7 @@ function publishedReply(name: ActionName, installed: Installed): unknown {
         jsonSchema.description = 'One of ' + known.join(', ') + ', or a word we add later'
       }
       if (zodSchema === objects.unwrap().element && jsonSchema.properties !== undefined) {
+        if (!installed.has('pdf')) delete jsonSchema.properties['pdf']
         if (!installed.has('board')) delete jsonSchema.properties['frame']
         if (!installed.has('records')) {
           delete jsonSchema.properties['fields']
