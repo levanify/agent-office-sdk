@@ -234,7 +234,10 @@ export const linkTo = (
   from: { readonly artifact: string; readonly address: string; readonly format?: string },
   part?: Part,
 ): RawEdit => ({ edit: 'linkTo', at, ...from, ...within(part) })
-export const updateLinks = (links: readonly string[] | 'all'): RawEdit => ({ edit: 'updateLinks', links })
+export const updateLinks = (
+  links: readonly string[] | 'all',
+  sourceRevisions?: readonly { readonly artifact: string; readonly revision: number }[],
+): RawEdit => ({ edit: 'updateLinks', links, ...(sourceRevisions === undefined ? {} : { sourceRevisions }) })
 export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at, oldIsFine: true })
 export const addComment = (at: string, text: string): RawEdit => ({ edit: 'addComment', at, text })
 export const replyToComment = (comment: string, text: string): RawEdit => ({ edit: 'replyToComment', comment, text })

@@ -1,0 +1,103 @@
+import { useState, type ReactNode } from 'react'
+import { Press, type SheetFrameInput } from '@office/draw/editor'
+import type { Opened } from '../connection/connection.ts'
+import { report } from '../connection/failure.ts'
+import { Office } from '../connection/office.ts'
+import { isSaved } from '../connection/standing.ts'
+import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
+import { useStore } from '../hooks/use-store.ts'
+
+const back = (leave: () => void, off = false): ReactNode => <Press says="Return to slide" onPress={leave} off={off} />
+const unavailable = (leave: () => void): ReactNode => (
+  <div className="ao-row">
+    <p role="alert">Check your access to the linked spreadsheet. It could not be opened.</p>
+    {back(leave)}
+  </div>
+)
+interface Frame extends SheetFrameInput {
+  readonly leave: () => void
+}
+
+function Workbook({ opened, frame }: { readonly opened: Opened; readonly frame: Frame }): ReactNode {
+  const current = useStore(opened.host)
+  if (current.kind !== 'spreadsheet' || current.ended !== undefined) return unavailable(frame.leave)
+  const saved = isSaved(current)
+  const { refresh } = frame
+  return (
+    <>
+      <div className="ao-row">
+        <strong>{current.title}</strong>
+        <span>{frame.range}</span>
+        <span role="status">{saved ? 'Revision ' + current.revision : 'Saving spreadsheet…'}</span>
+        {refresh === undefined ? null : (
+          <Press
+            says="Update slide table"
+            look="main"
+            off={!current.connected || !saved || current.lost.length > 0}
+            onPress={() => {
+              refresh(current.revision)
+            }}
+          />
+        )}
+        {back(frame.leave, !saved)}
+      </div>
+      {current.notices.map(({ id, message }) => (
+        <span role="alert" key={id}>
+          {message}
+        </span>
+      ))}
+      <div className="ao-editor">{opened.editor()}</div>
+    </>
+  )
+}
+function Model(frame: Frame): ReactNode {
+  const connection = useConnection()
+  const file = useStore(connection.file(frame.artifact))
+  if (file.state === 'failed') return unavailable(frame.leave)
+  if (file.state === 'opening')
+    return (
+      <div className="ao-row">
+        <span role="status">Opening spreadsheet…</span>
+        {back(frame.leave)}
+      </div>
+    )
+  return <Workbook opened={file.opened} frame={frame} />
+}
+export function SlideSheet(frame: SheetFrameInput): ReactNode {
+  const office = useOffice(),
+    { tabs } = useOfficeView()
+  const [state, show] = useState<'closed' | 'checking' | 'open' | 'denied'>('closed')
+  const leave = (): void => {
+    show('closed')
+    frame.returnFocus()
+  }
+  const enter = (): void => {
+    show('checking')
+    Office.openSheetInside(office, frame.parent, frame.artifact, frame.range).then(
+      (ok) => {
+        show(ok ? 'open' : 'denied')
+      },
+      (error: unknown) =>
+        report(error, () => {
+          show('denied')
+        }),
+    )
+  }
+  if (state === 'closed' || state === 'checking' || (state === 'open' && !tabs.includes(frame.artifact)))
+    return (
+      <div className="ao-row ao-linked-table">
+        <Press says="Edit live sheet" off={state === 'checking'} onPress={enter} />
+      </div>
+    )
+  return (
+    <section
+      aria-label="Live spreadsheet"
+      className="ao-live-sheet"
+      onKeyDown={(event) => {
+        event.stopPropagation()
+      }}
+    >
+      {state === 'denied' ? unavailable(leave) : <Model {...frame} leave={leave} />}
+    </section>
+  )
+}

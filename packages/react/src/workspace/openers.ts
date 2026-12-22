@@ -5,6 +5,7 @@ import type { OpenerOf, Openers } from '../connection/connection.ts'
 import { oldPage } from '../connection/failure.ts'
 import type { Wire } from '../connection/wire.ts'
 import { deckFaces, documentFaces, sheetFaces } from './first-faces.ts'
+import { SlideSheet } from './slide-sheet.tsx'
 import { openerOf } from './opening.ts'
 
 const partOf = <T>(part: Promise<T>): Promise<T> =>
@@ -46,7 +47,7 @@ function editors<E extends Extension>(wire: Wire) {
             (await wire.calls.act('fetch', { id, what: 'presentation', place: session })).presentation,
         })
       })
-      return createElement(DeckEditor, { ...input, presentation })
+      return createElement(DeckEditor, { ...input, presentation, sheet: SlideSheet })
     }
     return openerOf(its.deck, Connected, loaded, deckFaces)
   }
