@@ -94,12 +94,17 @@ function valueRecord(at: Uint8Array, value: Scalar, formula: Uint8Array | undefi
   const body = record(6, at, result, words(0, 0, 0, formula.length), formula)
   return typeof value === 'string' ? joinXls([body, stringRecords([value])]) : body
 }
-function globalRecords(sheets: readonly SheetReader[], formats: readonly string[], date1904: boolean) {
+function globalRecords(
+  sheets: readonly SheetReader[],
+  formats: readonly string[],
+  settings: WorkbookReader['calculation'],
+) {
   return [
     opening(5),
     record(0x42, words(1200)),
     record(0x3d, words(0, 0, 16000, 10000, 0x38, 0, 0, 1, 600)),
-    record(0x22, words(Number(date1904))),
+    record(0x22, words(Number(settings.date1904))),
+    ...(settings.legacyCalcId === undefined ? [] : [record(0x1c1, words(0x1c1, 0), long(settings.legacyCalcId))]),
     record(0xe, words(1)),
     record(0x31, words(200, 0, 0x7fff, 400, 0, 0, 0), shortText('Arial')),
     ...styleRecords(formats),
@@ -198,8 +203,14 @@ export function leaveAsXls(book: WorkbookReader, copy: Copy, place?: string): Le
     )
   }
   const labels = sheets.map((sheet) => sheetLabel(0, sheet.name))
-  const head = joinXls(globalRecords(sheets, [...formats.keys()], book.calculation.date1904))
-  const tail = joinXls([...names, stringRecords([...strings.keys()], count), record(10)])
+  const head = joinXls(globalRecords(sheets, [...formats.keys()], book.calculation))
+  const country = book.calculation.currencyRegion === 'GB' ? 44 : 1
+  const tail = joinXls([
+    record(0x8c, words(1, country)),
+    ...names,
+    stringRecords([...strings.keys()], count),
+    record(10),
+  ])
   let offset = head.length + tail.length + labels.reduce((size, item) => size + item.length, 0)
   for (const [i, label] of labels.entries()) {
     label.set(long(offset), 4)

@@ -9,6 +9,7 @@ export interface Desk {
   readonly plainFormula: boolean
   readonly calculationGeneration: 12 | 15 | undefined
   readonly legacyTextArguments: boolean
+  readonly currencyRegion: () => 'US' | 'GB'
   readonly macRoman: boolean
   readonly date1904: boolean
   readonly today: number

@@ -4,7 +4,7 @@ import { SheetId } from '../model/ids.ts'
 import { sheetNameProblem } from '../model/sheet-name.ts'
 import { emptyParts } from '../model/sheet-parts.ts'
 import { CellStyle, plainStyle } from '../model/style.ts'
-import { Sheet, visibilities } from '../model/workbook.ts'
+import { Calculation, legacyGeneration, Sheet, visibilities } from '../model/workbook.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { builtInFormats } from './number-formats.data.ts'
 import { badXls, workbookStream } from './xls-container.ts'
@@ -37,6 +37,8 @@ function directory(data: Biff) {
   const formats = new Map(builtInFormats),
     styles: number[] = []
   let text: readonly string[] = [],
+    country: number | undefined,
+    engine: number | undefined,
     date1904 = false,
     after = 0
   for (const { type, body, chunks, end } of records(data, 0, 5)) {
@@ -52,6 +54,8 @@ function directory(data: Biff) {
       sheet.show(visibilities[body.byte(4)] ?? badXls('Invalid visibility.'))
       tabs.push({ sheet, start: body.long(0) })
     } else if (type === 0x22) date1904 = body.word(0) !== 0
+    else if (type === 0x8c) country = body.word(2)
+    else if (type === 0x1c1 && body.word(0) === 0x1c1) engine = body.long(4)
     else if (type === 0xfc) text = strings(chunks, true)
     else if (type === 0x41e) {
       const format = body.text(5, body.word(2), (body.byte(4) & 1) !== 0)
@@ -95,6 +99,8 @@ function directory(data: Biff) {
     formats,
     text,
     date1904,
+    country,
+    engine,
     limits,
     sheets,
   }
@@ -105,13 +111,23 @@ export function readXls(bytes: Uint8Array, title: string) {
   const notes = new Set([
     'XLS conversion keeps values, number formats and supported formulas. Other formatting, layout, objects and scripts are omitted.',
   ])
-  const { tabs, entries, sheets, styles, formats, text, date1904, limits } = directory(data)
+  const { tabs, entries, sheets, styles, formats, text, date1904, country, engine, limits } = directory(data)
   book.putSheets(tabs.map((t) => t.sheet))
   const first = book.sheets[0] ?? badXls('Missing worksheet.')
   const { names, definitions } = resolveXlsNames(entries, sheets, { book, sheet: first })
   if (names.includes(undefined)) notes.add('Unsupported, hidden or ambiguous defined names were omitted.')
   book.putNames(definitions)
-  book.putCalculation({ ...book.calculation, date1904 })
+  const currencyRegion = country === 44 ? 'GB' : country === 1 ? 'US' : undefined
+  if (country !== undefined && currencyRegion === undefined)
+    notes.add('DOLLAR uses US formatting because this workbook has an unsupported currency region.')
+  book.putCalculation(
+    Calculation.parse({
+      ...book.calculation,
+      date1904,
+      ...(currencyRegion === undefined ? {} : { currencyRegion }),
+      ...(legacyGeneration(engine) === undefined ? {} : { legacyCalcId: engine }),
+    }),
+  )
   const byFormat = new Map<number, number>()
   function styleAt(index: number) {
     const id = styles[index] ?? badXls('Unknown cell style.')
