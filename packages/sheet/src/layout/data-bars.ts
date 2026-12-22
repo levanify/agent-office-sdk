@@ -3,7 +3,7 @@ import { attribute, child, elementsOf, flagAt, localName, numberAt, readXml, typ
 import { readColour } from '../file/colours.ts'
 import type { FormatRule } from '../model/sheet-parts.ts'
 import type { CellLooks } from './cell-looks.ts'
-import { mixed } from './mixing.ts'
+import { mixed } from '../calculator/mixing.ts'
 
 export interface Bar {
   readonly from: number
