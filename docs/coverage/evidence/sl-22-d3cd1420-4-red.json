@@ -1,0 +1,11 @@
+{
+  "id": "SL-22",
+  "kind": "red",
+  "build": "d3cd1420a2b706d46f7e3ddedd951209307a847b",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/beta4/ports-sdk-red.xml ./packages/checks/src/engines/connector-ports.test.ts ./packages/core/src/define/connector-fields.test.ts",
+  "fixture": "packages/core/src/define/connector-fields.test.ts",
+  "expected": "Expected value: \"invalid\"",
+  "actual": "AssertionError: expect(received).toHaveProperty(path, value)\n\nExpected path: \"refused\"\n\nExpected value: \"invalid\"\n\nUnable to find property\n\n      at packages/core/src/define/connector-fields.test.ts:39:47",
+  "file": "packages/core/src/define/connector-fields.test.ts",
+  "title": "D08 T13 validates points and complete native attachment references in object and content replies [cap:SL-22]"
+}
