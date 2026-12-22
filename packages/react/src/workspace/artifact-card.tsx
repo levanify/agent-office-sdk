@@ -1,5 +1,5 @@
 import type { EditorKind } from '../connection/library.ts'
-import { kindNames } from '../controls/kind-icon.tsx'
+import { kindNames } from '../controls/kind-names.ts'
 import type { ReactNode } from 'react'
 import { useOffice } from '../hooks/use-office.ts'
 
