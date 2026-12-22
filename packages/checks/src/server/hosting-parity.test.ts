@@ -284,7 +284,13 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
     const team = await company(office, 'Parity')
     const invitation = good(await office.settings.invite(team.boss.key, email, false))
     const web = await enter(origin, service, invitation.key)
-    if (setup === 'hosted analogue') expect((await web.get('/v1/organisation')).json).toMatchObject({ plan: 'Trial' })
+    if (setup === 'hosted analogue') {
+      expect((await web.get('/v1/organisation')).json).toMatchObject({ error: { refused: 'not_allowed' } })
+      const admin = new Browser(origin)
+      expect((await admin.get('/v1/organisation', { authorization: 'Bearer ' + team.boss.key })).json).toMatchObject({
+        plan: 'Trial',
+      })
+    }
     const id = await create(web, office, origin, team.boss)
     await office.close()
     await backend.close()
@@ -301,7 +307,7 @@ async function exercise(setup: Setup, sheet: ReturnType<typeof spreadsheets>) {
   }
 }
 
-it('V02 preserves workbook edits and access across three local storage and sign-in configurations [cap:WORK-H1]', async () => {
+it('V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]', async () => {
   const fonts = await loadFonts((file) => readFile(new URL(file, new URL('../../../draw/fonts/', import.meta.url))))
   const sheet = spreadsheets(fonts)
   const expected = { revision: 3, values: [7, 21], xlsx: [7, 21] }
@@ -314,15 +320,17 @@ it('V02 preserves workbook edits and access across three local storage and sign-
   expect(new Set([local.name, customer.name, hosted.name]).size).toBe(3)
 }, 120_000)
 
-it('V02 refuses an incomplete file store before accepting work [cap:WORK-H1]', async () => {
+it('V02 requires all six file store operations at startup [cap:WORK-H1]', async () => {
   const place = await makePlace()
   let office: Office | undefined
   try {
-    const files = filesOnDisk(place.folder)
-    Reflect.deleteProperty(files, 'removeAll')
-    expect(() => {
-      office = openOffice(place, { files })
-    }).toThrow(TypeError)
+    for (const method of ['put', 'putAt', 'get', 'writtenBefore', 'remove', 'removeAll']) {
+      const files = filesOnDisk(place.folder)
+      Reflect.deleteProperty(files, method)
+      expect(() => {
+        office = openOffice(place, { files })
+      }).toThrow(TypeError)
+    }
   } finally {
     await office?.close()
     await place.drop()
