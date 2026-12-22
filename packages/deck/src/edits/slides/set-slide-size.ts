@@ -1,5 +1,5 @@
 import { defineEdit, refuse, UserText } from '@office/core'
-import { element, isElement, mapElements, withChild, withChildren, type Element } from '@office/ooxml'
+import { element, isElement, mapElements, withChildren, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -7,7 +7,6 @@ import { toUnits } from '../../model/ids.ts'
 import { layoutsOf } from '../../model/inherit.ts'
 import { isLocked } from '../../model/locks.ts'
 import { positioned } from '../../model/moving.ts'
-import { order } from '../../model/order.data.ts'
 import { keptXml } from '../../model/parts.ts'
 import { readTransform, transformOf } from '../../model/position.ts'
 import { pieceChange } from '../../model/shape-changes.ts'
@@ -43,9 +42,7 @@ export const setSlideSize = defineEdit<DeckReader, Deck>()({
     const left = (width - before.width * scale) / 2,
       top = (height - before.height * scale) / 2
     const size = element('p:sldSz', { cx: toUnits(width), cy: toUnits(height), type: 'custom' })
-    const edits: DeckChange[] = [
-      { kind: 'partXml', path: UserText.parse(deck.main), xml: keptXml(withChild(main, size, order.presentation)) },
-    ]
+    const edits: DeckChange[] = [{ kind: 'presentationPiece', piece: 'p:sldSz', xml: keptXml(size) }]
     const slides = new Map(deck.slides.map((slide) => [String(slide.path), slide.id]))
     const paths = new Set([...slides.keys(), ...layoutsOf(deck).flatMap((layout) => [layout.path, layout.master])])
     for (const path of paths) {
