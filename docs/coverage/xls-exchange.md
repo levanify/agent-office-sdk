@@ -117,3 +117,21 @@ must remain #NAME? while DGET evaluates it against each database row.
 A change to a matching row must update the caller. Never substitute
 an unresolved name for an actual defined name or an external name.
 Retain the earlier result and repeat the independent comparison.
+
+## SH-75 field repair evidence
+
+The initial attempt to type unbound criteria via setCells stopped at
+the ordinary unknown-name refusal. Importing a synthetic worksheet
+with field operands reproduced the XLS defect at 2bc0b26f4. Four
+DGET results became errors after recalculation. The independent
+reader could not find the unbound field formula in a separate case
+with a real defined name.
+
+At d08c94e60, 15 focused cases passed, including both new failures,
+XLS conversion, named criteria, XLSX field handling, an edit and undo.
+Engine and server types, focused lint and format passed. The independent
+reader matched all 1,097 exported live records exactly against the
+original caches. Reopening the binary copies matched all 1,670 answers.
+Forced recalculation now matches all 163 in DGet.xls, including rows
+47–49. The twelve earlier differences elsewhere and 573 cached-only
+answers remain. This does not qualify native Office compatibility.
