@@ -213,7 +213,7 @@ export const edit = (): Carried =>
         make: (its, given, settle) =>
           old.through(given, (edits, context) => {
             if (base === its.revision) return its.file.request(edits, context, settle, guard)
-            const stored = resolvedAt(its, base, edits, context, settle)
+            const stored = resolvedAt(its, base, edits, context, settle, actor)
             if ('refusal' in stored) return stored
             others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
             const tried = its.file.accept(stored.edits, settle, guard)
