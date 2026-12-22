@@ -1,0 +1,11 @@
+{
+  "id": "CMD-BOARD-RESIZE-LANE",
+  "kind": "red",
+  "build": "9c34caa9b910c438132fdf9c1abdbca9c23765d0",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T09:17:17.223Z",
+  "fixture": "packages/board/src/layout/lane-routes.test.ts",
+  "file": "packages/board/src/layout/lane-routes.test.ts",
+  "title": "A01 routes between nested cards through only their own lane boundaries [cap:BO-03] [cap:CMD-BOARD-RESIZE-LANE]",
+  "expected": "Move the frames to leave room for an orthogonal route",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n- [\n-   {\n-     \"origin\": {\n-       \"x\": 110,\n-       \"y\": 40,\n-     },\n-     \"points\": [\n-       {\n-         \"x\": 110,\n-         \"y\": 40,\n-       },\n-       {\n-         \"x\": 118,\n-         \"y\": 40,\n-       },\n-       {\n-         \"x\": 202,\n-         \"y\": 40,\n-       },\n-       {\n-         \"x\": 210,\n-         \"y\": 40,\n-       },\n-     ],\n-   },\n- ]\n+ Refused {\n+   \"message\": \"Move the frames to leave room for an orthogonal route\",\n+   \"old\": [],\n+   \"refused\": \"unsupported\",\n+   \"tryAgainIn\": undefined,\n+ }\n\n- Expected  - 26\n+ Received  + 6\n\n      at packages/board/src/layout/lane-routes.test.ts:28:31\n"
+}
