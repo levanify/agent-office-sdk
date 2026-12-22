@@ -96,7 +96,7 @@ function compare() {
       true,
       good(openPdf(bytes))
         .links()
-        .some((item) => item.id === 'l_9g0R'),
+        .some((item) => String(item.id) === 'l_9g0R'),
     )
     const back = await restart()
     record('restart', active, shown(await read(back)))
