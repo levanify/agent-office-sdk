@@ -1,0 +1,7 @@
+# SL-06 · Master and layout editing
+
+Inspect Slide designs as an editor to obtain the native master and layout IDs, their placeholder drawing IDs and types, geometry in points, and affected slide identities. Report any slide-local placeholder geometry that overrides inherited positions. Restricted roles must not be able to read unused templates, sample text, paths or metadata. Reject ambiguous layout names. Accept a unique layout name or native layout ID.
+
+Create a named layout from an existing one on its master. Create a new named master together with a first layout and its own design, starting from an imported layout. Retain existing layouts and their placeholders. Author or rename a layout or its master, add placeholders, position an existing placeholder or restore layout inheritance. Preserve unedited content, theme references, media and unsupported markup. Resolve native IDs without relying on array order. Refuse conflicting names, invalid boxes, missing placeholders, unsafe locks and invalid binding requests atomically.
+
+Bind a slide to the target layout, including explicit shape-to-placeholder bindings by ID. Preserve shape identities, text, styling, notes and manual geometry. Show which positions will continue to use a local override before applying. Verify imported layout variants, saved PPTX relationships, typed clients, editor controls, restart, retries, permissions, undo, redo and conflicts. Keep PowerPoint trials and timed qualification separate.
