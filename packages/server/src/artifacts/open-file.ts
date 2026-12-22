@@ -12,6 +12,7 @@ import {
   type EditRole,
   type ArtifactKind,
   type Guard,
+  type PersonId,
   type Place,
   type RawEdit,
   type Recorded,
@@ -89,7 +90,7 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
-  readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
+  readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string, editingAs?: PersonId) => Uint8Array
   readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly inNewestShape: (change: Change) => Change
@@ -207,7 +208,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
-      snapshotFor: (role, cut, title) => type.snapshotFor(file.reader, role, cut, title),
+      snapshotFor: (role, cut, title, editingAs) => type.snapshotFor(file.reader, role, cut, title, editingAs),
       shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       inNewestShape: (change) => newestOf(type.core.inNewestShape, change),
