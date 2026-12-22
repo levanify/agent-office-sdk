@@ -11,3 +11,13 @@ Exercise the mounted editor, installed SDK, HTTP and MCP on isolated fixtures. C
 ## Interrupted page
 
 When the page loses the session identifier but the original sign-in is still valid, starting again with no new time resumes the pending batch. Preserve its earliest reveal time, sequence and contents. Do not extend its lifetime on inspection or reuse it across a new sign-in. An explicit close discards the batch. A disconnected agent cannot complete a pending approval. A deleted Board cannot return a private session.
+
+## Focused verification
+
+Board build `702d0b70` after `6beee4b9` passed affected engine, server and browser types, lint and formatting. All 274 cases in 100 files passed with 4,554 assertions. The [78 client observations](evidence/bo-33-702d0b70-observations.json) compare 26 operations on each of the installed SDK, HTTP and MCP. The mounted editor revealed two notes in one revision to an independent viewer only after explicit confirmation.
+
+- `a5413a84` exposed missing Board session discovery, creation and editor controls. `0b8e25fa` introduced guarded sessions and explicit approval. `a1e7a47f` added the client comparisons.
+- `ebb2b921` reproduced a lost session after reloading the page on the original sign-in. Disconnection and deletion were already refused. `702d0b70` allowed recovery without overriding the original reveal time. The same service checks passed.
+- Historical receipts remain in place. The focused run repeated the shared Board comparisons and verified 48 histories across 83 Board and host records. Unchanged inherited source discrepancies remain for combined verification.
+
+BO-33 remains partial pending combined contract registration and the comprehensive run. Private sessions are local to one running service. Native and performance checks for the affected Board workflows remain open where applicable.

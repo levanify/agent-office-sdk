@@ -1,0 +1,14 @@
+{
+  "id": "BO-49",
+  "kind": "integration",
+  "build": "702d0b70642ec4f3780921f156f618d6cc52e081",
+  "run": "Bun 1.5.0 focused tests 70ae917614afdf25",
+  "fixture": "A distant root with a native label, an overlapping omitted root, clipped and hidden children under a production worker",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Compare selection discovery, download rights, grouped shapes, rendered pictures, current and older revisions, retry, restart and undo.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "36 matched",
+  "actual": "36 matched",
+  "path": "docs/coverage/evidence/bo-49-702d0b70-observations.json",
+  "digest": "109f8bea846011913ebe749dfdbcefd9697972e9b51805f8bb9f77e0174d53e7"
+}
