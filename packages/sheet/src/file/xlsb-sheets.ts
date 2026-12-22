@@ -8,6 +8,7 @@ import { binaryGroups, binaryRecords, binaryText, invalidBinary } from './xlsb-r
 
 interface Source {
   readonly book: WorkbookReader
+  readonly names: readonly (string | undefined)[]
   readonly strings: readonly string[]
   readonly sheets: readonly (string | undefined)[]
   readonly styleAt: (index: number) => number
@@ -88,7 +89,7 @@ export function readBinarySheet(data: Uint8Array, sheet: Sheet, source: Source) 
         formula = xlsFormula(
           tokens,
           { book: source.book, sheet, row: row + 1, column: column + 1 },
-          { version: 12, shared, sheets: source.sheets, names: [], lost: source.lost },
+          { version: 12, shared, sheets: source.sheets, names: source.names, lost: source.lost },
         )
       } else source.spend(length)
       const r = sheet.rows.keyAt(row + 1) ?? invalidBinary('Invalid row.'),
