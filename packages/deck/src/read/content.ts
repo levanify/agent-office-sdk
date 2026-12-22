@@ -150,7 +150,7 @@ export function contentOf(
   const address = deck.addressOf(anchorOf(at)) ?? place
   if (cell !== undefined) {
     const text = bodyText(bodyIn(shape, cell))
-    const target = original ? undefined : tableCell(shape.shown, cell)
+    const target = original ? undefined : tableCell(deck, slide.path, shape.shown, cell)
     return {
       text: [{ place: address, id: anchorOf(at), kind: 'table cell', text, ...(target ? { tableCell: target } : {}) }],
       cells: [[typed(text)]],

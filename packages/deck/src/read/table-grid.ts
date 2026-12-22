@@ -1,3 +1,5 @@
+import type { DeckReader } from '../model/deck.ts'
+import { tableAppearance } from './table-appearance.ts'
 import { numberAt, type Element } from '@office/ooxml'
 import { columnLetters, type CellPlace } from '../model/address.ts'
 import { cellPlace } from '../model/cells.ts'
@@ -36,15 +38,18 @@ export function tableGrid(shape: Element) {
     spans,
   }
 }
-export function tableCell(shape: Element, cell: CellPlace) {
+export function tableCell(deck: DeckReader, slide: string, shape: Element, cell: CellPlace) {
   const table = tableIn(shape)
   if (!table) return undefined
   const here = cellPlace(table, cell)?.at
   if (!here) return undefined
-  const owner = ownersOf(table)[here.row]?.[here.column]
+  const owners = ownersOf(table),
+    owner = owners[here.row]?.[here.column]
   if (!owner || !Number.isInteger(owner.down) || !Number.isInteger(owner.across) || owner.down < 1 || owner.across < 1)
     return undefined
+  const appearance = tableAppearance(deck, slide, table, owners, owner)
   return {
+    ...(appearance ? { appearance } : {}),
     owner: address(owner.row, owner.column),
     covered: owner.row !== here.row || owner.column !== here.column,
     rowSpan: owner.down,
