@@ -1,0 +1,11 @@
+{
+  "id": "WORK-G1",
+  "kind": "red",
+  "build": "388630cd66a139807b393dfcaa131934c11b5410",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/checks/src/factory/copied-formula.test.ts",
+  "fixture": "packages/checks/src/factory/copied-formula.test.ts",
+  "expected": "copied-pivots.test.ts changed after the failure",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"status\": \"fulfilled\",\n-   \"value\": undefined,\n+   \"reason\": [Error: packages/checks/src/engines/copied-pivots.test.ts changed after the failure],\n+   \"status\": \"rejected\",\n  }\n\n- Expected  - 2\n+ Received  + 2\n\n      at packages/checks/src/factory/copied-formula.test.ts:28:20",
+  "file": "packages/checks/src/factory/copied-formula.test.ts",
+  "title": "M04 retains chart and range failures when the test formula moves beyond the growing table [cap:WORK-G1]"
+}
