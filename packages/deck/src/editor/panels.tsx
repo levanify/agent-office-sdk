@@ -1,3 +1,4 @@
+import { InsertModelView, ModelViewPanel } from './model-view-panel.tsx'
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
 import { InsertPolygon, PathPanel } from './path-panel.tsx'
@@ -33,6 +34,7 @@ function Format({ view }: Open): ReactNode {
       <>
         <InsertPolygon view={view} />
         <InsertDiagram view={view} />
+        <InsertModelView view={view} />
         <SlidePanel view={view} />
       </>
     )
@@ -46,6 +48,7 @@ function Format({ view }: Open): ReactNode {
   return (
     <>
       {first.kind === 'shape' ? <PathPanel key={first.id} view={view} /> : null}
+      {first.kind === 'kept' ? <ModelViewPanel view={view} /> : null}
       {first.kind === 'kept' ? <DiagramPanel view={view} /> : null}
       {first.kind === 'table' ? <TablePanel view={view} /> : null}
       {first.kind === 'shape' || first.kind === 'text' ? <GradientPanel view={view} /> : null}
