@@ -1,5 +1,5 @@
 import { actionClient, type OfficeActionClient } from '@office/core'
-import { pdfPages, picturePainter } from '@office/server'
+import { pdfPages, picturePainter, type Office } from '@office/server'
 import { expect } from 'vitest'
 import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
@@ -22,11 +22,45 @@ interface Trial {
 type Connect = (who: Caller) => OfficeActionClient
 type Test = (trial: Trial) => Promise<void>
 type Surface = 'sdk' | 'http' | 'mcp'
-async function compare(surface: Surface, via: (origin: string) => Connect, bytes: Uint8Array, trial: Test) {
+export type PdfConnect = Connect
+export async function pdfPlace() {
   const place = await makePlace(),
     first = openOffice(place),
     { port } = await first.listen({ port: 0 })
   await first.close()
+  return { place, port }
+}
+export function comparisons(surface: Surface) {
+  const rows: {
+    readonly operation: string
+    readonly surface: string
+    readonly expected: unknown
+    readonly actual: unknown
+  }[] = []
+  return {
+    rows,
+    record: (operation: string, expected: unknown, actual: unknown) => {
+      expect(actual, operation).toEqual(expected)
+      rows.push({ operation, surface, expected, actual })
+    },
+  }
+}
+export async function pdfReaders(office: Office, bytes: Uint8Array) {
+  const team = await company(office, 'press')
+  const agent = await agentOf(await joins(office, team, 'reader', 'viewer'), true)
+  const id = idIn(
+    await team.boss.do('create', {
+      type: 'pdf',
+      title: 'Proof',
+      from: await sent(team.boss, 'Proof.pdf', bytes),
+      in: team.shared,
+    }),
+  )
+  const other = await agentOf((await company(office, 'other')).boss, true)
+  return { id, agent, other }
+}
+async function compare(surface: Surface, via: (origin: string) => Connect, bytes: Uint8Array, trial: Test) {
+  const { place, port } = await pdfPlace()
   const origin = 'http://127.0.0.1:' + port
   const painter = await picturePainter(new URL('../../../draw/fonts/', import.meta.url))
   const launch = () => openOffice(place, { types: [pdfPages()], origin, painter })
@@ -44,12 +78,7 @@ async function compare(surface: Surface, via: (origin: string) => Connect, bytes
         in: team.shared,
       }),
     )
-    const rows: {
-      readonly operation: string
-      readonly surface: string
-      readonly expected: unknown
-      readonly actual: unknown
-    }[] = []
+    const { rows, record } = comparisons(surface)
     await trial({
       id,
       editor: connect(writer),
@@ -63,10 +92,7 @@ async function compare(surface: Surface, via: (origin: string) => Connect, bytes
         await office.listen({ port })
         return connect(writer.on(office))
       },
-      record: (operation, expected, actual) => {
-        expect(actual, operation).toEqual(expected)
-        rows.push({ operation, surface, expected, actual })
-      },
+      record,
       download: async (client, format) => {
         const result = good(await client.act('download', { id, format }))
         const file = await fetch(z.string().parse(result.url))

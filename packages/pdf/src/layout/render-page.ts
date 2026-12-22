@@ -6,7 +6,9 @@ import { Request, type PageRequest } from '../model/page-request.ts'
 import { pieces } from '../model/text-style.ts'
 import { advance, baseline, type Story } from '../model/text-box.ts'
 import { pageId } from '../model/outline.ts'
-import { commands } from '../file/content.ts'
+import { letters } from '../file/letters.ts'
+import { latin } from '../file/objects.ts'
+import { commands, contents } from '../file/content.ts'
 import { dimensions, transform } from '../model/page-space.ts'
 import { pageImages } from '../file/images.ts'
 import type { Resolve } from '../file/objects.ts'
@@ -51,6 +53,37 @@ function drawStory(story: Story, regular: FontFace | undefined, heavy: FontFace 
   return { rows, notes: [...notes] }
 }
 
+function drawnText(page: Sheet, resolve: Resolve, face: FontFace) {
+  const stream = contents(page, resolve)
+  if (isRefusal(stream)) return stream
+  if (face.key.bold || face.key.italic) return refuse('unsupported', 'Supply an upright PDF text face')
+  const lines = letters(page, resolve, latin(stream), 100000)
+  if (isRefusal(lines)) return lines
+  const inside: Instruction[] = []
+  const notes = new Set<string>()
+  for (const { text, glyphs } of lines) {
+    for (const [i, glyph] of glyphs.entries()) {
+      const { size, font, baseline, ink, left } = glyph
+      if (font !== '/Courier' && font !== '/Helvetica')
+        return refuse('unsupported', 'This PDF font needs a matching face')
+      const id = face.glyphOf(text.charCodeAt(i))
+      if (id === 0) return refuse('unsupported', 'Supply a font with the requested glyphs')
+      notes.add('Showing ' + font.slice(1) + ' with ' + face.key.family + ' at the PDF advances')
+      inside.push({
+        kind: 'glyphs',
+        font: face.key,
+        size,
+        colour: ink,
+        text: text.charAt(i),
+        glyphs: [{ id, x: left, y: -baseline, advance: glyph.right - left, from: 0 }],
+      })
+    }
+  }
+  if (inside.length === 0) return refuse('unsupported', 'This page has no drawable text')
+  const rows: Instruction[] = [{ kind: 'group', matrix: [1, 0, 0, -1, 0, 0], inside }]
+  return { rows, notes: [...notes] }
+}
+
 export function renderPage(
   pages: readonly Sheet[],
   resolve: Resolve,
@@ -82,9 +115,16 @@ export function renderPage(
   const target = pageId(sheet.id),
     story = source.stories.get(target)
   const { image, media } = pageImages(sheet.resources, resolve)
-  const preview = story === undefined ? undefined : drawStory(story, face, bold)
+  const artwork = story === undefined ? commands(sheet, resolve, image, parsed.data.intent) : undefined
+  const preview =
+    story === undefined
+      ? isRefusal(artwork) && face !== undefined
+        ? drawnText(sheet, resolve, face)
+        : undefined
+      : drawStory(story, face, bold)
   if (isRefusal(preview)) return preview
-  const inside = preview?.rows ?? commands(sheet, resolve, image, parsed.data.intent)
+  const inside = preview?.rows ?? artwork
+  if (inside === undefined) throw Error('Missing PDF page drawing')
   if (isRefusal(inside)) return inside
   const matrix = transform(sheet, scale, area.x, area.y)
   const placement: Matrix = story === undefined ? matrix : [scale, 0, 0, scale, -area.x * scale, -area.y * scale]

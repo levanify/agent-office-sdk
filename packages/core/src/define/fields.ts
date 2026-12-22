@@ -1,5 +1,6 @@
 import { pdfReply } from './pdf-reply.ts'
 import { tableFieldOf } from './table-field.ts'
+export type { PdfReply } from './pdf-reply.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
@@ -177,7 +178,6 @@ const fontRange = giving({
   italic: z.boolean(),
   colour: z.string().optional(),
 })
-export type PdfReply = Readonly<z.infer<typeof pdfReply>>
 const frameReply = giving({
   hidden: z
     .boolean()

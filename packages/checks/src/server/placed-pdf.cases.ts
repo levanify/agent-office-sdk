@@ -1,9 +1,12 @@
 import { openPdf } from '@office/pdf'
-import { good } from './test-office.ts'
+import { isRefusal } from '@office/core'
 import { mixedPdf } from './mixed-pdf.cases.ts'
 
 export function placedPdf() {
-  const scan = good(good(openPdf(mixedPdf())).render({ page: 2 }))
+  const pdf = openPdf(mixedPdf())
+  if (isRefusal(pdf)) throw Error(pdf.message)
+  const scan = pdf.render({ page: 2 })
+  if (isRefusal(scan)) throw Error(scan.message)
   const bytes = scan.media.values().next().value?.bytes
   if (bytes === undefined) throw Error('Expected the fixture scan')
   const first = 'q 60 0 0 20 50 70 cm /i_A Do Q'

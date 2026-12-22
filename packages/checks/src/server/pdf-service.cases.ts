@@ -1,9 +1,7 @@
 import { join } from 'node:path'
 import { actionClient, type OfficeActionClient } from '@office/core'
 import { startServer, type Office } from '@office/server'
-import { expect } from 'vitest'
-import { agentOf, company, idIn, joins, makePlace, openOffice, type Caller } from './test-office.ts'
-import { sent } from './changed-in-office.ts'
+import { pdfPlace, pdfReaders, comparisons, type PdfConnect } from './pdf-edits.ts'
 import { withInstalledClient } from './installed-client.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
@@ -18,12 +16,8 @@ interface Trial {
 }
 type Surface = 'sdk' | 'http' | 'mcp'
 type Run = (trial: Trial) => Promise<void>
-type Connect = (who: Caller) => OfficeActionClient
-async function compare(surface: Surface, via: (origin: string) => Connect, run: Run, bytes: Uint8Array) {
-  const place = await makePlace(),
-    first = openOffice(place),
-    { port } = await first.listen({ port: 0 })
-  await first.close()
+async function compare(surface: Surface, via: (origin: string) => PdfConnect, run: Run, bytes: Uint8Array) {
+  const { place, port } = await pdfPlace()
   const address = 'http://127.0.0.1:' + port
   const setup = {
     database: { owner: place.database.owner, password: place.database.password },
@@ -35,26 +29,11 @@ async function compare(surface: Surface, via: (origin: string) => Connect, run: 
     pdfPages: true,
   }
   let office: Office | undefined
-  const rows: {
-    readonly surface: string
-    readonly operation: string
-    readonly expected: unknown
-    readonly actual: unknown
-  }[] = []
+  const { rows, record } = comparisons(surface)
   try {
     office = (await startServer(setup)).office
-    const team = await company(office, 'press'),
+    const { id, agent, other } = await pdfReaders(office, bytes),
       connect = via(address)
-    const agent = await agentOf(await joins(office, team, 'reader', 'viewer'), true)
-    const id = idIn(
-      await team.boss.do('create', {
-        type: 'pdf',
-        title: 'Proof',
-        from: await sent(team.boss, 'Proof.pdf', bytes),
-        in: team.shared,
-      }),
-    )
-    const other = await agentOf((await company(office, 'other')).boss, true)
     await run({
       id,
       reader: connect(agent),
@@ -64,10 +43,7 @@ async function compare(surface: Surface, via: (origin: string) => Connect, run: 
         office = (await startServer(setup)).office
         return connect(agent.on(office))
       },
-      record: (operation, expected, actual) => {
-        expect(actual, operation).toEqual(expected)
-        rows.push({ surface, operation, expected, actual })
-      },
+      record,
     })
     process.stdout.write('PDF_READ_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
     return rows.map((row) => row.actual)
