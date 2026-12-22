@@ -9,6 +9,7 @@ import {
   type Refusal,
 } from '@office/core'
 import {
+  projectSchedule,
   cardLanes,
   contactEngine,
   scalarEngine,
@@ -77,6 +78,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   const start = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
   let size: number, page: Item[]
+  let recordSchedule: ReadPart['recordSchedule']
   let recordBoard: ReadPart['recordBoard']
   let recordDashboard: ReadPart['recordDashboard']
   const table = tableAt(base, ask.place)
@@ -100,7 +102,47 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     )
       return refuse('invalid', 'Choose columns from the requested table')
   }
-  if (grid?.kanban !== undefined) {
+  if (grid?.schedule !== undefined) {
+    const { schedule } = grid
+    if (
+      table === undefined ||
+      grid.kanban !== undefined ||
+      grid.rules !== undefined ||
+      grid.dashboard !== undefined ||
+      ask.recordOrder !== undefined ||
+      ask.recordGroup !== undefined ||
+      ask.recordFilter !== undefined ||
+      !grid.columns.includes(schedule.start) ||
+      !grid.columns.includes(schedule.end)
+    )
+      return refuse('invalid', 'Choose visible dates on the full table')
+    if (schedule.move !== undefined && !atLeast(ask.role, 'editor'))
+      return refuse('not_allowed', 'Only an editor can prepare a date change')
+    let local: string | undefined
+    try {
+      const zone = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: schedule.timezone,
+        calendar: 'iso8601',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      })
+      if (schedule.move !== undefined && 'utc' in schedule.move) local = zone.format(new Date(schedule.move.utc))
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error
+      return refuse('invalid', 'Choose a valid time zone and instant')
+    }
+    const projected = projectSchedule(table, schedule, local)
+    if (isRefusal(projected)) return projected
+    size = projected.total
+    const entries = projected.entries.slice(start, start + ask.limit)
+    recordSchedule = { ...projected, entries }
+    page = entries.map(({ id }) => {
+      const row = table.rows.get(recordId.parse(id))
+      if (row === undefined) throw Error('Missing scheduled record')
+      return contact(table, row, grid)
+    })
+  } else if (grid?.kanban !== undefined) {
     const { group, rank, move } = grid.kanban
     if (
       table === undefined ||
@@ -179,6 +221,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     return {
       ...more,
       objects: page,
+      ...(recordSchedule === undefined ? {} : { recordSchedule }),
       ...(recordBoard === undefined ? {} : { recordBoard }),
       ...(recordDashboard === undefined ? {} : { recordDashboard }),
     }

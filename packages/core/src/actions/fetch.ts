@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { recordBoard } from '../define/record-kanban.ts'
-import { recordDashboard } from '../define/record-dashboard.ts'
+import { recordObjectFields, recordProjections } from '../define/record-projections.ts'
 import { recordReads } from '../define/record-grid.ts'
 import { presentation, presentationStates, showFields } from '../define/presentation.ts'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
@@ -144,8 +143,7 @@ export const fetch = reads({
       .optional(),
     cells: z.array(z.array(cell)).optional(),
     objects: inspectedObjects,
-    recordBoard: recordBoard.optional(),
-    recordDashboard: recordDashboard.optional(),
+    ...recordProjections,
     range: z.string().optional(),
     text: z
       .array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() }))
@@ -367,7 +365,7 @@ export const fetch = reads({
       'what',
       {
         outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'],
-        object: ['objects', 'recordDashboard?', 'recordBoard?', 'notCurrent?', 'notCheckable?', 'notes?'],
+        object: recordObjectFields,
         content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'],
         picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'],
         view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'],
