@@ -1,4 +1,4 @@
-import { isRefusal, refuse } from '@office/core'
+import { type DelimitedOutput, isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
   workbooks,
@@ -40,6 +40,10 @@ import {
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { citedFiles } from './cited-files.ts'
 
+function textSheet(book: WorkbookReader, format: 'csv' | 'tsv', place: string | undefined, settings?: DelimitedOutput) {
+  const on = sheetAt(book, place)
+  return isRefusal(on) ? on : leaveAsCsv(book, on, format, settings)
+}
 export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
   serve<WorkbookReader, Workbook, 'spreadsheet'>({
     name: 'spreadsheet',
@@ -48,6 +52,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
     common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'],
     endings: officeEndings,
     readOffice: arrive,
+    delimited: { read: arrive, write: textSheet },
     writeOds: leaveAsOds,
     writeOffice: (book, { copy, format, place, cut, title }) => {
       if (format === 'office')
@@ -57,8 +62,7 @@ export const spreadsheets = (fonts: FontBook): Served<'spreadsheet'> =>
               'invalid',
               'An Office file always holds the whole workbook. Leave out "place", or ask for csv, tsv, pdf or png',
             )
-      const on = sheetAt(book, place)
-      return isRefusal(on) ? on : leaveAsCsv(book, on, format)
+      return textSheet(book, format, place)
     },
     read: (book, ask) => readSheet(book, { ...ask, includeNotes: true }),
     searchEntries,

@@ -327,9 +327,9 @@ export class Workbench {
   }
   #read(
     type: string,
-    { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>,
+    { bytes, name, delimited }: Extract<Beginning, { readonly kind: 'office' }>,
   ): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal {
-    return this.#readable(() => this.#type(type).readOffice(bytes, name))
+    return this.#readable(() => this.#type(type).readOffice(bytes, name, delimited))
   }
   #readable<T>(read: () => T): T | Refusal {
     try {

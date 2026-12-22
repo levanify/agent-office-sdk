@@ -1,3 +1,4 @@
+import { delimitedInput } from '../define/delimited.ts'
 import { z } from 'zod'
 import { forms, giving, taking, word, writes } from '../define/action.ts'
 import { answer, basis, callId, id, kinds, taken, type, version } from '../define/fields.ts'
@@ -6,6 +7,11 @@ export const create = writes({
   role: 'editor',
   does: 'Make a spreadsheet, deck, document or folder',
   input: taking({
+    delimited: delimitedInput
+      .optional()
+      .describe(
+        'Spreadsheet upload only. Choose the separator, encoding and number convention for CSV or TSV. Omit for automatic detection.',
+      ),
     type: z.enum(kinds),
     title: z.string().min(1).max(255),
     in: z.string().max(2_000).optional().describe('A workspace or folder, by ID or by path'),

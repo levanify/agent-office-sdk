@@ -1,5 +1,7 @@
 import type { PdfInputs, PdfFiles } from './pdf-files.ts'
 import type {
+  DelimitedInput,
+  DelimitedOutput,
   ArtifactId,
   CameBack,
   PersonId,
@@ -52,7 +54,12 @@ export interface Begun {
 }
 export type Beginning =
   | { readonly kind: 'empty'; readonly title: string }
-  | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
+  | {
+      readonly kind: 'office'
+      readonly delimited?: DelimitedInput | undefined
+      readonly bytes: Uint8Array
+      readonly name: string
+    }
   | {
       readonly kind: 'copy'
       readonly boardTemplate?: CopyOf['boardTemplate']
@@ -119,6 +126,7 @@ export interface Tasks {
       readonly of: Paper
       readonly how: {
         readonly copy: Copy
+        readonly delimited?: DelimitedOutput | undefined
         readonly format: 'office' | 'csv' | 'tsv' | 'ods'
         readonly place: string | undefined
       }

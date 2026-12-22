@@ -1,5 +1,5 @@
 import type { Navigation, Viewport } from '@office/pdf'
-import type { SlideOutput } from '@office/core'
+import type { DelimitedInput, DelimitedOutput, SlideOutput } from '@office/core'
 import {
   isRefusal,
   OpenArtifact,
@@ -73,6 +73,7 @@ export interface OpenFile {
   readonly exportSelection?: (selection: OfficeSelection) => Promise<Written | Refusal>
   readonly writeOffice: (how: {
     readonly copy: Copy
+    readonly delimited?: DelimitedOutput | undefined
     readonly format: 'office' | 'csv' | 'tsv' | 'ods'
     readonly place: string | undefined
     readonly cut?: PictureCutter
@@ -137,6 +138,7 @@ export interface Served<Name extends ArtifactKind = ArtifactKind> {
   readonly readOffice: (
     bytes: Uint8Array,
     name: string,
+    settings?: DelimitedInput,
   ) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
 export type Registry = ReadonlyMap<string, Served>
@@ -165,6 +167,14 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     (!Array.isArray(type.endings) || typeof type.readOffice !== 'function' || typeof type.writeOffice !== 'function')
   )
     throw new TypeError(`The ${name} Office provider needs endings, readOffice and writeOffice`)
+  if (
+    type.delimited !== undefined &&
+    (name !== 'spreadsheet' ||
+      !office ||
+      typeof type.delimited.read !== 'function' ||
+      typeof type.delimited.write !== 'function')
+  )
+    throw new TypeError('Configured text settings require a workbook reader and writer')
   const ods = type.endings?.includes('ods') === true
   if ((ods || type.writeOds !== undefined) && (!ods || name !== 'spreadsheet' || typeof type.writeOds !== 'function'))
     throw new TypeError('An ODS provider needs the spreadsheet engine, the ods ending and writeOds')
@@ -214,6 +224,11 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
         ? {}
         : { exportSelection: (selection: OfficeSelection) => exportSelection(file.reader, selection) }),
       writeOffice: ({ format, ...how }) => {
+        if (how.delimited !== undefined)
+          return format === 'csv' || format === 'tsv'
+            ? (type.delimited?.write(file.reader, format, how.place, how.delimited) ??
+                refuse('unsupported', 'The host does not support worksheet text settings'))
+            : refuse('invalid', 'Choose CSV or TSV for text settings')
         if (format !== 'ods') return type.writeOffice?.(file.reader, { ...how, format }) ?? noOffice()
         if (how.place !== undefined) return refuse('invalid', 'ODS holds the whole workbook. Leave out place')
         return type.writeOds?.(file.reader, how.copy) ?? refuse('invalid', 'Only a workbook can be downloaded as ODS')
@@ -276,7 +291,11 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     common: type.common,
     capabilities,
     endings: type.endings ?? [],
-    readOffice: type.readOffice ?? noOffice,
+    readOffice: (bytes: Uint8Array, name: string, settings?: DelimitedInput) =>
+      settings === undefined
+        ? (type.readOffice?.(bytes, name) ?? noOffice())
+        : (type.delimited?.read(bytes, name, settings) ??
+          refuse('unsupported', 'The host does not support worksheet text settings')),
     cameBack: type.cameBack,
     wentIn: type.wentIn ?? (() => undefined),
     trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })),

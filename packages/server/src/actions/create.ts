@@ -1,4 +1,12 @@
-import { actions, type ArtifactKind, ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
+import {
+  actions,
+  type DelimitedInput,
+  type ArtifactKind,
+  ArtifactId,
+  isRefusal,
+  refuse,
+  type Refusal,
+} from '@office/core'
 import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
 import { begin, startOf, type Start } from '../artifacts/begin.ts'
@@ -16,6 +24,7 @@ import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-ba
 import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input {
+  readonly delimited?: DelimitedInput | undefined
   readonly type: ArtifactKind | 'folder'
   readonly title: string
   readonly in?: string | undefined
@@ -81,8 +90,11 @@ async function contentOf(work: Work, type: Served, input: Input, workspace: stri
   const { path, name, arrived } = its
   if (!arrived || path === null)
     return refuse('invalid', 'This file has not arrived yet. Send it to the address from upload first')
+  if (input.delimited !== undefined && !/\.(csv|tsv|txt)$/i.test(name))
+    return refuse('invalid', 'Use delimited settings with CSV or TSV uploads')
   const made = await start('upload', async () => ({
     kind: 'office',
+    delimited: input.delimited,
     bytes: await work.world.files.get(work.asking.organisation, path),
     name,
   }))
@@ -139,8 +151,16 @@ export const create = (): Carried =>
           input.asNew !== undefined)
       )
         return refuse('invalid', 'Make a template from a saved Board file only')
+      if (
+        input.delimited !== undefined &&
+        (input.type !== 'spreadsheet' || input.from?.startsWith('up_') !== true || input.cameFrom !== undefined)
+      )
+        return refuse('invalid', 'Choose text settings for a new spreadsheet from a delimited upload')
       const type = input.type === 'folder' ? undefined : work.world.types.get(input.type),
-        back = type === undefined ? { becomesNew: [] } : await cameBack(work, call, type, input)
+        back =
+          type === undefined || input.delimited !== undefined
+            ? { becomesNew: [] }
+            : await cameBack(work, call, type, input)
       if (!('becomesNew' in back)) return back
       const at = await movingThings(() =>
         locate(work.tx, call.who, input.in, input.type === 'folder' ? call.request : undefined),
