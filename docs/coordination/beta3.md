@@ -35,3 +35,9 @@ At `5184eb0e` the five static stages passed. The full execution recorded 8,335 p
 On the combined repair `7013d479`, six focused suites passed 22 tests and 77 assertions including both original failures. Retain the failed full run and require a fresh complete report.
 
 The updated client evidence at `6ebc7ba2` retained 69 matching results across the three interfaces. The final importer submission at `ce49f0a8` retained the earlier first failures and added the partial discussion deletion case. On the combined revision both active note records use the corrected service and client results. The separate fresh Excel hold remains.
+
+## Development and performance remain separate decisions
+
+At `3beeb94f`, all seven development stages passed. The runner completed 8,339 tests in 1,072 files in 2,294 seconds with a sampled peak of 3,609 MiB. In this execution all 210 active rows had passing linked tests. DO-10, DO-16 and BO-01 met their individual evidence requirements. The other 207 and all 357 distinct dependencies remained open. Keep the 196 deferred entries separate. The original checks still need a fresh release replay.
+
+The speed suite passed 20 of 21 cases. R03 lost four pictures at quarter processor speed in the no-edit case and three in a separate trial. The prior main lost two in an independent trial. Follow the [chart, indicator and text investigations](../coverage/r03-scrolling.md). Retain each failure, the unchanged performance suite and the clean main check. Keep customer readiness on hold.

@@ -94,3 +94,16 @@ Both unmodified speed runs still exceeded the zero-miss limit at quarter speed w
 R01, R03 and GATE-530 require the repeated display of a cell, label or heading to preserve the original glyphs and spacing. The previous text path key compared text, typeface, size, glyph count and the rounded distance between the first and last glyph. The positions of intervening glyphs and their vertical offsets can differ even when those fields match. Compare a reused painter with a fresh one using real font outlines for the same text and endpoints, a changed middle glyph position and a return to the first instruction. Require reuse of an unchanged instruction. Verify the browser images across edits and scrolls.
 
 Keep each painter independent. Do not retain more than the existing upper bound of 24,000 text paths. A displaced entry must still reproduce the original geometry when needed again. Keep ordinary shape paths separate. Measure the same large browser workload and distinguish Chrome's memory collection from actual drawing time. The frame limit remains unchanged.
+
+### Text path results
+
+The label at `46251f8f` returned the old path after its middle glyph moved. At `b9fe5284` all 12 assertions passed, including both axes, reuse and eviction. All 16 Chrome canvas digests matched `3beeb94f` with zero page errors. The cache uses the immutable instruction itself. It retires one entry at a time instead of dropping a generation in bulk.
+
+In instrumented trials Chrome spent 19.8 and 19.1 ms on major garbage collections during two long intervals. Reducing the path and cell caches to 2,048 entries per generation increased work and did not eliminate the pauses. Neither adjustment was retained. With a bounded queue of text instructions the three diagnostic 300-step runs used 3,066, 2,875 and 2,773 ms of Chrome task time versus 3,232, 2,992 and 2,912 ms on the prior renderer. These profiles include instrumentation. Only the unmodified checks count toward qualification.
+
+| Build | Normal | Normal with edits | 4× slowdown | 4× with edits |
+| --- | --- | --- | --- | --- |
+| b9fe5284 | 37 / 0 / 297 / 17 | 35 / 0 / 300 / 24 | 36 / 1 / 299 / 28 | 42 / 14 / 299 / 39 |
+| b9fe5284 repeat | 34 / 0 / 299 / 17 | 35 / 0 / 301 / 24 | 37 / 1 / 299 / 30 | 48 / 18 / 299 / 27 |
+
+Both unmodified runs failed one interval at quarter speed without edits. The geometry correction stands independently. R03 remains open.

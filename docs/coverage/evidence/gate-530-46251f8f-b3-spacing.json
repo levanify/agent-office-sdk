@@ -1,0 +1,11 @@
+{
+  "id": "GATE-530",
+  "kind": "red",
+  "build": "46251f8f945d370e3298c08ad9d628c4d63ff08d",
+  "run": "bun test --isolate --parallel=1 --timeout=120000 ./packages/draw/src/paint/run-geometry.test.ts",
+  "fixture": "packages/draw/src/paint/run-geometry.test.ts",
+  "expected": "Received: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/draw/src/paint/run-geometry.test.ts:41:34",
+  "file": "packages/draw/src/paint/run-geometry.test.ts",
+  "title": "R03 preserves internal glyph spacing and reuses only current text geometry while scrolling [cap:GATE-530]"
+}
