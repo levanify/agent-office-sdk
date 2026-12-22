@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'catalog-copy-wording-revisions.json': 'c85f5b3e4f9bd83a30221de402644b186b1592b03b5842c7ec04954bcf9eca27',
     'layers-paragraphs-action-revisions.json': 'ac240522e4794867b5eafa165d0978e76863d62573ef536e87e35ece5f474ce3',
     'board-schedule-action-revisions.json': '847867e7aa00800f3a57169b1f3957995e5b92fe81b9122fd8c2c0d4371ad919',
     'spill-wrap-edit-revisions.json': 'd051ffbdf5428fa6d79f26a4768599d5cf7370f6a702833cbc6451cb87f39772',
@@ -257,6 +258,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'slide-page-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'designs-wording-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-wording-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'catalog-copy-wording-revisions.json'))),
     ],
   )
   const errors = drift(
