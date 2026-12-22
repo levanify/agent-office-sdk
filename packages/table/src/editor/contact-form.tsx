@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { isRefusal, type EditCommand } from '@office/core'
+import { ScalarInput, details } from './scalar-input.tsx'
 import { Press } from '@office/draw/editor'
 import type { Row, TableReader } from '../model/records.ts'
 import type { addRecord } from '../edits/contacts/add-record.ts'
@@ -77,18 +78,10 @@ export function ContactForm({ table, initialRow, can, send, close }: Form): Reac
             <label>
               {field.label}
               <small>
-                {field.kind}
+                {details(field)}
                 {field.required ? ' · required' : ''}
               </small>
-              <textarea
-                aria-label={field.label}
-                className="ao-input"
-                rows={1}
-                disabled={!write || stale}
-                value={value ?? ''}
-                maxLength={32767}
-                onChange={(event) => change(event.currentTarget.value)}
-              />
+              <ScalarInput field={field} disabled={!write || stale} value={value} change={change} />
             </label>
             {normalized === undefined || normalized === null || normalized === value ? null : (
               <small>{String(normalized)}</small>

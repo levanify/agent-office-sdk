@@ -1,3 +1,4 @@
+import { createTable as createScalarTable, scalarFields } from './edits/scalars/create-table.ts'
 import { createTable as createContactTable, contactFields } from './edits/contacts/create-table.ts'
 import { addRecord as addContactRecord } from './edits/contacts/add-record.ts'
 import { importXlsx } from './file/xlsx.ts'
@@ -220,28 +221,36 @@ export const tables = Object.freeze({
 
 export type { BaseReader, TableReader, Row } from './model/records.ts'
 export { tableId, recordId, ordered } from './model/records.ts'
+function flatBase(bytes: Uint8Array, accepts: typeof contactFields) {
+  const base = records.open(bytes)
+  if (
+    base.margin.comments.length > 0 ||
+    base.forms.size > 0 ||
+    base.mappings.size > 0 ||
+    base.calculations.size > 0 ||
+    base.relations.size > 0
+  )
+    throw new Error('Expected an ordinary contact base')
+  for (const table of base.tables.values()) {
+    if (!accepts(table.definition)) throw new Error('Unsupported flat table field')
+    for (const row of table.rows.values())
+      if (row.placement !== undefined) throw new Error('Expected flat contact records')
+  }
+  return base
+}
 export const contactEngine = defineType<BaseReader, Base>()({
   ...records,
   edits: [createContactTable, addContactRecord, setField, deleteRecord],
   inverses: [restoreRecord],
-  open: (bytes) => {
-    const base = records.open(bytes)
-    if (
-      base.margin.comments.length > 0 ||
-      base.forms.size > 0 ||
-      base.mappings.size > 0 ||
-      base.calculations.size > 0 ||
-      base.relations.size > 0
-    )
-      throw new Error('Expected an ordinary contact base')
-    for (const table of base.tables.values()) {
-      if (!contactFields(table.definition)) throw new Error('Expected text, URL, email or phone fields')
-      for (const row of table.rows.values())
-        if (row.placement !== undefined) throw new Error('Expected flat contact records')
-    }
-    return base
-  },
+  open: (bytes) => flatBase(bytes, contactFields),
 })
+export const scalarEngine = defineType<BaseReader, Base>()({
+  ...records,
+  edits: [createScalarTable, addContactRecord, setField, deleteRecord, renameOption],
+  inverses: [restoreRecord],
+  open: (bytes) => flatBase(bytes, scalarFields),
+})
+export { query }
 export function contactSnapshot(base: BaseReader, title = base.title) {
   return saveBase({
     title,

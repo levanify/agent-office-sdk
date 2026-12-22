@@ -11,6 +11,7 @@ import {
   inspectedObjects,
   contentEntries,
   decision,
+  recordOrder,
   dependents,
   id,
   lately,
@@ -86,6 +87,11 @@ export const fetch = reads({
       .max(8)
       .optional()
       .describe('For picture: several slides, pages or ranges at once, instead of "place"'),
+    recordOrder: recordOrder
+      .optional()
+      .describe(
+        'Private order for a records object read. Set place to the table ID. Supply distinct field IDs in order of precedence. Nulls sort last.',
+      ),
     filterView: filterView
       .optional()
       .describe(

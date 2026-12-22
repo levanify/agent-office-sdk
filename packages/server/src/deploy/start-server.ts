@@ -32,6 +32,7 @@ export interface StartOptions extends Pick<
   readonly announced?: Announced
   readonly boardFrames?: boolean
   readonly contactTables?: boolean
+  readonly scalarFields?: boolean
   readonly pdfPages?: boolean
   readonly address: string
   readonly port: number
@@ -59,7 +60,15 @@ export const fileWorkers = (
   report: (error: unknown) => void,
   limits: Pick<
     PoolOptions,
-    'workers' | 'seconds' | 'secondsToStart' | 'megabytes' | 'sockets' | 'boardFrames' | 'contactTables' | 'pdfPages'
+    | 'workers'
+    | 'seconds'
+    | 'secondsToStart'
+    | 'megabytes'
+    | 'sockets'
+    | 'boardFrames'
+    | 'contactTables'
+    | 'scalarFields'
+    | 'pdfPages'
   > = {},
 ): WorkerPool =>
   new WorkerPool({
@@ -134,6 +143,7 @@ export async function startServer({
   announced,
   boardFrames: frames = false,
   contactTables: contacts = false,
+  scalarFields = false,
   pdfPages: pages = false,
   licence: given,
   report = toTheLog,
@@ -143,6 +153,8 @@ export async function startServer({
   if (typeof frames !== 'boolean') throw new TypeError('boardFrames must be a boolean')
   if (typeof pages !== 'boolean') throw new TypeError('pdfPages must be a boolean')
   if (typeof contacts !== 'boolean') throw new TypeError('contactTables must be a boolean')
+  if (typeof scalarFields !== 'boolean' || (scalarFields && !contacts))
+    throw new TypeError('Use scalarFields only with contactTables enabled')
   const origin = new URL(address).origin,
     fontFolder = new URL('../../../draw/fonts/', import.meta.url),
     licence = given === undefined ? undefined : await licenceIn(given),
@@ -166,7 +178,7 @@ export async function startServer({
     types = [
       ...officeTypes,
       ...(frames ? [boardFrames({ layout: promises.has(nameOfEdit('board', 'resizeLane')) })] : []),
-      ...(contacts ? [contactTables()] : []),
+      ...(contacts ? [contactTables({ scalarFields })] : []),
       ...(pages ? [pdfPages()] : []),
     ],
     office = createServer({
@@ -175,7 +187,12 @@ export async function startServer({
       report,
       origin,
       types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))),
-      workshop: fileWorkers(fontFolder, report, { boardFrames: frames, contactTables: contacts, pdfPages: pages }),
+      workshop: fileWorkers(fontFolder, report, {
+        boardFrames: frames,
+        contactTables: contacts,
+        scalarFields,
+        pdfPages: pages,
+      }),
       ...(licence === undefined ? {} : { licence }),
       ...(inChat === undefined ? {} : { inChat }),
       morePages: (http) => {

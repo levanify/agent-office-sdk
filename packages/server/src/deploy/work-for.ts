@@ -18,6 +18,7 @@ interface WorkerTasks {
     readonly takes: Tasks[K]['takes']
     readonly boardFrames?: true
     readonly contactTables?: true
+    readonly scalarFields?: true
     readonly pdfPages?: true
   }) => Promise<Tasks[K]['gives'] | Refusal>
 }

@@ -1,14 +1,25 @@
 import { useState, type ReactNode } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView } from '@office/core'
 import { IconPress, Press, useRead } from '@office/draw/editor'
-import { ordered, type BaseReader, type Row, type TableReader } from '../model/records.ts'
+import { query, type Query } from '../read/query.ts'
+import { ChoiceLabels, type Choice } from './choice-labels.tsx'
+import { details } from './scalar-input.tsx'
+import { type BaseReader, type Row, type TableReader } from '../model/records.ts'
 import { TableSetup } from './table-setup.tsx'
 import { ContactForm } from './contact-form.tsx'
 
 type Host = FileHost<BaseReader>
 type Panel =
-  { readonly kind: 'schema' } | { readonly kind: 'record'; readonly row: Row | undefined; readonly table: string }
-export function ContactEditor({ host }: { readonly host: Host }): ReactNode {
+  | { readonly kind: 'options'; readonly table: string; readonly field: Choice }
+  | { readonly kind: 'schema' }
+  | { readonly kind: 'record'; readonly row: Row | undefined; readonly table: string }
+export function ContactEditor({
+  host,
+  scalarFields = false,
+}: {
+  readonly host: Host
+  readonly scalarFields?: boolean
+}): ReactNode {
   const { view, tables } = useRead(host, (view) => ({
     view,
     tables: Array.from(view.reader.tables.values(), ({ definition, schema, rows }) => ({
@@ -17,16 +28,18 @@ export function ContactEditor({ host }: { readonly host: Host }): ReactNode {
       rows: new Map(rows),
     })),
   }))
-  return <Records key={view.goTo?.turn ?? 0} view={view} tables={tables} host={host} />
+  return <Records scalarFields={scalarFields} key={view.goTo?.turn ?? 0} view={view} tables={tables} host={host} />
 }
 
 function Records({
   host,
   view,
   tables,
+  scalarFields,
 }: {
   readonly host: Host
   readonly view: FileView<BaseReader>
+  readonly scalarFields: boolean
   readonly tables: readonly TableReader[]
 }): ReactNode {
   const [destination, record] = view.goTo?.place.split('/') ?? []
@@ -111,6 +124,10 @@ function Records({
           </div>
         ) : (
           <Grid
+            key={table.definition.id}
+            rename={
+              can('renameOption') ? (field) => show({ kind: 'options', field, table: table.definition.id }) : undefined
+            }
             table={table}
             editable={can('setField') || can('deleteRecord')}
             active={panel?.kind === 'record' ? panel.row?.id : undefined}
@@ -120,6 +137,7 @@ function Records({
         )}
         {panel?.kind === 'schema' && can('createTable') ? (
           <TableSetup
+            scalarFields={scalarFields}
             onCancel={close}
             onCreate={(edit) => {
               const error = host.edit([edit], 'Create contact table')
@@ -128,6 +146,17 @@ function Records({
               if (id !== undefined) showTable(id)
               return undefined
             }}
+          />
+        ) : null}
+        {panel?.kind === 'options' &&
+        table !== undefined &&
+        panel.table === table.definition.id &&
+        can('renameOption') ? (
+          <ChoiceLabels
+            table={table}
+            initial={panel.field}
+            close={close}
+            save={(edits) => host.edit(edits, 'Rename options', view.revision)?.refusal.message}
           />
         ) : null}
         {panel?.kind === 'record' && table !== undefined && panel.table === table.definition.id ? (
@@ -147,12 +176,25 @@ function Records({
 
 interface GridProps {
   readonly table: TableReader
+  readonly rename: ((field: Choice) => void) | undefined
   readonly editable: boolean
   readonly busy: boolean
   readonly active: string | undefined
   readonly choose: (row: Row) => void
 }
-function Grid({ table, editable, busy, active, choose }: GridProps) {
+function Grid({ table, editable, busy, active, choose, rename }: GridProps) {
+  const [order, sort] = useState<NonNullable<Query['order']>>([])
+  const sorted = query(table, { order })
+  if (isRefusal(sorted)) return <p role="alert">{sorted.message}</p>
+  const rows = new Map(Array.from(table.rows.values(), (row) => [String(row.id), row]))
+  const toggle = (field: string) => {
+    const current = order.find((key) => key.field === field)
+    if (current === undefined) sort([...order, { field, direction: 'asc' }])
+    else if (current.direction === 'asc')
+      sort(order.map((key) => (key.field === field ? { field, direction: 'desc' } : key)))
+    else sort(order.filter((key) => key.field !== field))
+  }
+
   const { label, fields } = table.definition
   return (
     <div className="ao-record-grid">
@@ -161,10 +203,36 @@ function Grid({ table, editable, busy, active, choose }: GridProps) {
           <tr>
             <th scope="col">Contact</th>
             {fields.map((field) => (
-              <th key={field.id} scope="col">
-                {field.label}
+              <th
+                key={field.id}
+                scope="col"
+                aria-sort={
+                  order[0]?.field !== field.id ? undefined : order[0].direction === 'asc' ? 'ascending' : 'descending'
+                }
+              >
+                <button type="button" title={'Sort ' + field.label} onClick={() => toggle(field.id)}>
+                  {field.label}
+                  {order.map(({ field: id, direction }, index) =>
+                    id === field.id ? (
+                      <span key={id}>
+                        {direction === 'asc' ? ' ↑' : ' ↓'}
+                        {index + 1}
+                      </span>
+                    ) : null,
+                  )}
+                </button>
+                {field.kind === 'choice' && rename !== undefined ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={'Rename ' + field.label + ' options'}
+                    onClick={() => rename(field)}
+                  >
+                    Labels
+                  </button>
+                ) : null}
                 <small aria-hidden="true">
-                  {field.kind}
+                  {details(field)}
                   {field.required ? ' · required' : ''}
                 </small>
               </th>
@@ -172,14 +240,9 @@ function Grid({ table, editable, busy, active, choose }: GridProps) {
           </tr>
         </thead>
         <tbody>
-          {ordered(table.rows).map((row, i) => {
-            const cells = table.schema.row(row.values)
-            if (isRefusal(cells))
-              return (
-                <tr key={row.id}>
-                  <td colSpan={1 + fields.length}>{cells.message}</td>
-                </tr>
-              )
+          {sorted.map(({ id, cells }, i) => {
+            const row = rows.get(id)
+            if (row === undefined) throw Error('Missing sorted row')
             const name = cells.find((cell) => cell.display !== null && cell.display !== '')?.display ?? String(i + 1)
             return (
               <tr key={row.id} data-selected={active === row.id}>

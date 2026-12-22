@@ -30,6 +30,7 @@ export const request = z.strictObject({
   takes: z.looseObject({}),
   boardFrames: z.literal(true).optional(),
   contactTables: z.literal(true).optional(),
+  scalarFields: z.literal(true).optional(),
   pdfPages: z.literal(true).optional(),
 })
 const reports = z.array(z.string())

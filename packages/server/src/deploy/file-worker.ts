@@ -23,7 +23,10 @@ workFor(async (report) => {
   const office = await joinedTypes(fontFolder),
     painter = await picturePainter(fontFolder)
   const defaults = new Workbench(registryOf(office), painter, report)
-  let boards: Workbench | undefined, tables: Workbench | undefined, pages: Workbench | undefined
+  let boards: Workbench | undefined,
+    tables: Workbench | undefined,
+    scalars: Workbench | undefined,
+    pages: Workbench | undefined
   return {
     async carryOut(task) {
       if (uses('pdf', task.takes)) {
@@ -43,6 +46,10 @@ workFor(async (report) => {
       if (uses('records', task.takes)) {
         if (task.contactTables !== true || uses('board', task.takes))
           return refuse('unsupported', 'Use an installed contact table for this operation')
+        if (task.scalarFields === true) {
+          scalars ??= new Workbench(registryOf([contactTables({ scalarFields: true })]), painter, report)
+          return scalars.carryOut(task)
+        }
         tables ??= new Workbench(registryOf([contactTables()]), painter, report)
         return tables.carryOut(task)
       }
