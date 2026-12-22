@@ -71,3 +71,9 @@ At `f0547ff4`, the unrelated edit rebuilt the displayed chart. At `bec3e5db` the
 | bec3e5db repeat | 34 / 0 / 298 / 18 | 34 / 0 / 301 / 23 | 43 / 1 / 299 / 31 | 44 / 14 / 299 / 47 |
 
 The first speed trial passed. The repeat failed the zero-miss limit at quarter speed without edits. Keep R03 open.
+
+## Empty cell indicators
+
+On the same R03 workload, profiling traced about 208 ms over 300 warm frames to painting spreadsheet indicators. When a pane has no notes, open discussions, filter buttons or waiting edits, scrolling must not probe cell indicator maps per visible cell. A sheet with any of these indicators must keep the original placement, hidden row and merge rules. Page breaks, print areas and the active list control remain independent.
+
+Exercise the real browser through a remote note insertion and removal on a visible cell. Scroll to the same position for each comparison. Require zero note lookups on scroll before insertion and after removal, a visibly different grid with the note and restoration of the original image on removal. Check canvas parity on the large shared fixture. Keep the same GATE-530 scroll judge and all existing limits.
