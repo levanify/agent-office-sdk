@@ -1,0 +1,11 @@
+{
+  "id": "DO-31",
+  "kind": "red",
+  "build": "c461ac483fd2f4a45572c7578d7b2d24caec5c4b",
+  "run": "Bun 1.5.0 isolated JUnit do31-red",
+  "fixture": "Two resized columns beneath a merged cell with shared edge settings",
+  "expected": "-     \"format\": {",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n    \"documentCell\": {\n-     \"format\": {\n-       \"alignment\": \"right\",\n-       \"borders\": {\n-         \"right\": {\n-           \"colour\": \"#325784\",\n-           \"width\": 2,\n-         },\n-       },\n-       \"columnWidths\": [\n-         90,\n-         120,\n-       ],\n-       \"fill\": \"#DDEEFF\",\n-       \"vertical\": \"middle\",\n-       \"width\": 210,\n-     },\n+     \"anchor\": \"A2\",\n+     \"columnSpan\": 2,\n+     \"rowSpan\": 1,\n+     \"table\": \"k_00000018\",\n    },\n+   \"id\": \"k_00000009\",\n+   \"kind\": \"table cell\",\n+   \"place\": \"table 1 A2\",\n+   \"text\": \"North\",\n  }\n\n- Expected  - 16\n+ Received  + 8\n\n      at packages/doc/src/read/cell-layout.test.ts:48:35",
+  "file": "packages/doc/src/read/cell-layout.test.ts",
+  "title": "W03 inspects resized merged widths and the same styled edge from both sides after DOCX reopen [cap:DO-31]"
+}

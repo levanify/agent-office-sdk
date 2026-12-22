@@ -1,0 +1,933 @@
+{
+  "id": "DO-32",
+  "build": "a320400653210160dfaa2690ca59c3e86e024938",
+  "kind": "integration",
+  "fixture": "A three-row table with a repeated header on two short pages and a single width change",
+  "run": "Bun 1.5.0 isolated DO-32 be1f22a759e89ecb",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover layout",
+      "expected": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "split row",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "retry layout",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "keep row",
+      "expected": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "resolved style",
+      "expected": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "actual": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny stale layout",
+      "expected": [
+        "changed_since",
+        2
+      ],
+      "actual": [
+        "changed_since",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny invalid width",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer layout",
+      "expected": [
+        160,
+        false
+      ],
+      "actual": [
+        160,
+        false
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny viewer layout",
+      "expected": [
+        "not_allowed",
+        2
+      ],
+      "actual": [
+        "not_allowed",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "deny unrelated layout",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore split",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restore width",
+      "expected": [
+        3,
+        180
+      ],
+      "actual": [
+        3,
+        180
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 T13 inspects styled rows and their page fragments through the installed client [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover layout",
+      "expected": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "split row",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "retry layout",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "keep row",
+      "expected": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "resolved style",
+      "expected": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "actual": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny stale layout",
+      "expected": [
+        "changed_since",
+        2
+      ],
+      "actual": [
+        "changed_since",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny invalid width",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer layout",
+      "expected": [
+        160,
+        false
+      ],
+      "actual": [
+        160,
+        false
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny viewer layout",
+      "expected": [
+        "not_allowed",
+        2
+      ],
+      "actual": [
+        "not_allowed",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "deny unrelated layout",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore split",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "http",
+      "operation": "restore width",
+      "expected": [
+        3,
+        180
+      ],
+      "actual": [
+        3,
+        180
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover layout",
+      "expected": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        "allowed",
+        "allowed",
+        true,
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "split row",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "retry layout",
+      "expected": [
+        2,
+        2,
+        true
+      ],
+      "actual": [
+        2,
+        2,
+        true
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "keep row",
+      "expected": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        false,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "resolved style",
+      "expected": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "actual": [
+        160,
+        "middle",
+        "right",
+        "#DDEEFF",
+        2,
+        "#325784"
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny stale layout",
+      "expected": [
+        "changed_since",
+        2
+      ],
+      "actual": [
+        "changed_since",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny invalid width",
+      "expected": [
+        "invalid",
+        2
+      ],
+      "actual": [
+        "invalid",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer layout",
+      "expected": [
+        160,
+        false
+      ],
+      "actual": [
+        160,
+        false
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny viewer layout",
+      "expected": [
+        "not_allowed",
+        2
+      ],
+      "actual": [
+        "not_allowed",
+        2
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "deny unrelated layout",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore split",
+      "expected": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "actual": [
+        true,
+        1,
+        true,
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            3,
+            false
+          ],
+          [
+            2,
+            3,
+            false
+          ]
+        ]
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restore width",
+      "expected": [
+        3,
+        180
+      ],
+      "actual": [
+        3,
+        180
+      ],
+      "file": "packages/checks/src/server/table-layout-clients.test.ts",
+      "title": "W03 compares table styling and repeated rows on HTTP and MCP [cap:DO-31] [cap:DO-32]"
+    }
+  ]
+}
