@@ -175,7 +175,12 @@ async function compare(surface: 'sdk' | 'http' | 'mcp', connect: Connect) {
     const remove = await boss.do('delete', { id: model })
     if (remove['status'] !== 'done') good(await boss.approve(remove))
     await reject('deleted source', 'invalid', await command(table, [refresh(current.revision)]))
-    record('preserve cached value on removal', '62', await value())
+    const missing = (await trace()).filter((s) => s.link !== undefined)
+    record(
+      'mask deleted values and retain missing links',
+      ['[number missing]', 4, true],
+      [await value(), missing.length, missing.every((s) => s.state === 'gone' && s.value === undefined)],
+    )
     process.stdout.write('DO42_OBSERVATIONS ' + JSON.stringify(rows) + '\n')
     return rows.map((r) => r.actual)
   } finally {
