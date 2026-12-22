@@ -1,0 +1,21 @@
+{
+  "id": "CMD-SPREADSHEET-RANGE-POLICY",
+  "operation": "spreadsheet.edit.rangePolicy",
+  "family": "Command",
+  "purpose": "Restrict changes to a range or remove an existing rule. Only a workbook owner may manage these rules.",
+  "inputs": "owner v1 {\"range\":\"Revenue!B3:C6\",\"grants\":[\"u_2\"]} under schema d362a3f48a1fa5bd4fb56330365d2d2777d2a2cea1920e6faad03a3a218bc403",
+  "outputs": "Change only resolved spreadsheet targets. Compare the stored revision and undo. Check refusals deleted, not_allowed",
+  "route": "edit",
+  "acceptance": "Exercise rangePolicy on an independent spreadsheet fixture. Check the reopened effect, original after undo, retry without duplication and refusal without mutation.",
+  "parents": [
+    "ACTION-EDIT",
+    "SH-71"
+  ],
+  "lines": [
+    659,
+    1261,
+    1422,
+    2135,
+    2189
+  ]
+}
