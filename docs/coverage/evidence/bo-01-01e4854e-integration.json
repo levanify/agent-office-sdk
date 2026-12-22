@@ -1,0 +1,14 @@
+{
+  "id": "BO-01",
+  "kind": "integration",
+  "build": "01e4854e048bc09f725a989a83133bb48a4aaf1a",
+  "run": "Bun 1.5.0 focused tests c574c454079f30fd",
+  "fixture": "Opposite trillion-unit origins, clipped child, camera changes, parent move, grant withdrawal and session expiry",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "scope": "Recheck viewer discovery, camera results, pagination, authorization and refusal parity after adding optional Board geometry to reads.",
+  "provider": "Board frames on isolated local PostgreSQL",
+  "expected": "60 matched",
+  "actual": "60 matched",
+  "path": "docs/coverage/evidence/bo-01-01e4854e-observations.json",
+  "digest": "656ac6322730fb970a910f4ab4b0863c4936ce20c2778dd54e96ac919be222e3"
+}

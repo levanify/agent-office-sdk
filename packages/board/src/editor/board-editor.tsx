@@ -1,6 +1,7 @@
 import type { FontBook } from '@office/draw'
 import { FrameFace } from './frame-face.tsx'
 import { AddMedia, SelectedMedia, type Brush } from './media-controls.tsx'
+import { ConnectorLayer, ConnectorControls } from './connectors.tsx'
 import { InkPad } from './ink-pad.tsx'
 import { useState, type ReactNode, type PointerEvent } from 'react'
 import { atLeast, isRefusal, type FileHost, type FileView, type Refusal } from '@office/core'
@@ -11,7 +12,7 @@ import { viewport, type Viewport } from '../model/viewport.ts'
 import { LayerControls } from './layer-controls.tsx'
 import { LayoutControls } from './layout-controls.tsx'
 import { LaneControls } from './lane-controls.tsx'
-import { FrameProperties, type Command, type Controls, type WorldFrame } from './frame-properties.tsx'
+import { FrameProperties, newFrame, type Controls, type WorldFrame } from './frame-properties.tsx'
 
 type Host = FileHost<BoardReader>
 interface Position {
@@ -85,7 +86,9 @@ function middle(frame: WorldFrame | undefined) {
 
 function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download, template, tags }: Canvas): ReactNode {
   const destination = view.goTo?.place.split('/')[0]
-  const initial = byId.get(destination ?? '') ?? frames[0]
+  const edges = useRead(host, (snapshot) => Array.from(snapshot.reader.edges.values()))
+  const edge = edges.find((e) => e.id === destination)
+  const initial = byId.get(edge?.from.id ?? destination ?? '') ?? frames[0]
   const faces = usePart({ follow: (_part, notify) => fonts.whenLate(notify) }, 'fonts', () => fonts.arrived)
   const [selected, setSelected] = useState(() => initial?.id),
     [position, setPosition] = useState(() => ({ center: middle(initial), zoom: 1 }))
@@ -138,18 +141,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
   const scale = (factor: number, anchor: Position = { x: size.width / 2, y: size.height / 2 }) =>
     navigate(current.zoomAt({ ...anchor, space: 'pixel' }, Math.max(1 / 64, Math.min(64, zoom * factor))))
   const add = (): void => {
-    const width = 240,
-      height = 140
-    const input = {
-      edit: 'addFrame',
-      x: center.x - width / 2,
-      y: center.y - height / 2,
-      width,
-      height,
-      label: 'Frame ' + String(frames.length + 1),
-      clip: true,
-    } satisfies Command
-    if (send([input], 'Add frame')) {
+    if (send([newFrame(center, frames.length)], 'Add frame')) {
       const created = Array.from(host.view().reader.frames.values()).at(-1)
       if (created !== undefined) select(created, false)
     }
@@ -350,6 +342,7 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
             />
           )
         })}
+        <ConnectorLayer frames={moving ?? frames} edges={edges} omitted={omitted} viewport={current} />
         {brush !== undefined && can('drawStroke') ? (
           <InkPad
             brush={brush}
@@ -363,6 +356,15 @@ function FrameCanvas({ host, fonts, view, frames, byId, blocked, index, download
           />
         ) : null}
       </div>
+      <ConnectorControls
+        initial={edge?.id}
+        frames={frames}
+        edges={edges}
+        blocked={blocked}
+        can={can}
+        send={send}
+        revision={view.revision}
+      />
       {active !== undefined && !active.locked && !blocked.has(active.id) && active.artwork !== undefined ? (
         <SelectedMedia
           key={active.id + '/' + view.revision}

@@ -153,12 +153,18 @@ export { faceBounds } from './model/face.ts'
 export { boardPowerPoint, slideSelection, clippedFace } from './layout/powerpoint.ts'
 export { plain as plainFrame } from './layout/pages.ts'
 export { interact } from './layout/interaction.ts'
-export { routes } from './layout/routes.ts'
+export type { Connector } from './model/connector.ts'
+export { routes, routeEach, connectorAt } from './layout/routes.ts'
 
-function openFrames(bytes: Uint8Array, styled: boolean, visibility: boolean, pictures = false, ink = false) {
+function openFrames(
+  bytes: Uint8Array,
+  { styled = false, visibility = false, pictures = false, ink = false, connectors = false } = {},
+) {
   const state = board.open(bytes)
-  if (state.edges.size > 0 || state.margin.comments.length > 0)
+  if ((!connectors && state.edges.size > 0) || state.margin.comments.length > 0)
     throw new Error('A frame-only board cannot contain connectors or discussions')
+  for (const edge of state.edges.values())
+    if (edge.semantic !== undefined) throw Error('Choose a Board engine that accepts diagram semantics')
   for (const { style, hidden, artwork, ...item } of state.frames.values()) {
     if ((artwork?.kind === 'picture' && !pictures) || (artwork?.kind === 'ink' && !ink))
       throw Error('Choose a Board engine that accepts this media')
@@ -171,34 +177,42 @@ export const basicFrameEngine = defineType<BoardReader, Board>()({
   ...board,
   edits: [addFrame, lockFrame, moveFrame, renameFrame, reparentFrame],
   inverses: [restoreFrame],
-  open: (bytes) => openFrames(bytes, false, false),
+  open: (bytes) => openFrames(bytes),
 })
 const layoutEdits = Object.freeze([resizeLane, arrangeFrames, styleFrame])
 const presentationEdits = Object.freeze([...layoutEdits, stackFrame, hideFrame])
 export const frameEngine = defineType<BoardReader, Board>()({
   ...basicFrameEngine,
   edits: [...basicFrameEngine.edits, ...layoutEdits],
-  open: (bytes) => openFrames(bytes, true, false),
+  open: (bytes) => openFrames(bytes, { styled: true }),
 })
 export const presentationFrameEngine = defineType<BoardReader, Board>()({
   ...basicFrameEngine,
   edits: [...basicFrameEngine.edits, ...presentationEdits],
-  open: (bytes) => openFrames(bytes, true, true),
+  open: (bytes) => openFrames(bytes, { styled: true, visibility: true }),
 })
 export function frameEngineFor(allow: (name: string) => boolean) {
-  const layout = [...presentationEdits, insertPicture, resizePicture, drawStroke, setInkPoint].filter((edit) =>
-    allow(edit.name),
-  )
+  const layout = [
+    ...presentationEdits,
+    insertPicture,
+    resizePicture,
+    drawStroke,
+    setInkPoint,
+    connectFrames,
+    reconnectFrames,
+  ].filter((edit) => allow(edit.name))
+  const connectors = layout.includes(connectFrames) || layout.includes(reconnectFrames)
   return defineType<BoardReader, Board>()({
     ...basicFrameEngine,
     edits: [...basicFrameEngine.edits, ...layout],
+    inverses: connectors ? [restoreFrame, restoreConnector] : [restoreFrame],
     open: (bytes) =>
-      openFrames(
-        bytes,
-        layout.includes(styleFrame),
-        layout.includes(hideFrame),
-        layout.includes(insertPicture) || layout.includes(resizePicture),
-        layout.includes(drawStroke) || layout.includes(setInkPoint),
-      ),
+      openFrames(bytes, {
+        styled: layout.includes(styleFrame),
+        visibility: layout.includes(hideFrame),
+        pictures: layout.includes(insertPicture) || layout.includes(resizePicture),
+        ink: layout.includes(drawStroke) || layout.includes(setInkPoint),
+        connectors,
+      }),
   })
 }

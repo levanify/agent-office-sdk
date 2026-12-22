@@ -7,8 +7,8 @@ import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
 import { documentPicture } from './document-picture.ts'
 import { documentCell } from './document-cell.ts'
-import { picture, ink } from './board-media.ts'
 import { spillBlocker } from './spill-address.ts'
+import { frameAppearance, picture, ink, edge } from './board-media.ts'
 import { frozen } from './refusal.ts'
 import { shapeInspection } from './shape-inspection.ts'
 import { picturePlacement } from './picture-placement.ts'
@@ -184,28 +184,7 @@ const fontRange = giving({
   colour: z.string().optional(),
 })
 const frameReply = giving({
-  hidden: z
-    .boolean()
-    .optional()
-    .describe('Hide this frame and its descendants during presentation only. The editor still shows them.'),
-  style: giving({
-    preset: z.enum(['rect', 'diamond', 'note']),
-    fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    colour: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    size: z.number().positive().max(1000),
-    degrees: z.number().min(-360).max(360).optional(),
-    bold: z.boolean(),
-    italic: z.boolean(),
-  })
-    .optional()
-    .describe('Face style and local clockwise rotation about the frame center'),
-  local: giving({ x: z.number(), y: z.number() })
-    .optional()
-    .describe('Origin relative to the parent, or the world origin of a root frame'),
-  paint: giving({ left: z.number(), top: z.number(), right: z.number(), bottom: z.number() })
-    .nullable()
-    .optional()
-    .describe('Visible world bounds after ancestor clipping, or null when fully clipped'),
+  ...frameAppearance.shape,
   parent: id.nullable(),
   x: z.number(),
   y: z.number(),
@@ -262,6 +241,7 @@ export const inspectedObjects = z
         .describe('Board frame in world coordinates, with its stable parent ID or null at the root'),
       picture: picturePlacement,
       ...shapeInspection,
+      edge,
       runs: z.array(fontRange).optional(),
       lineNumbers: giving({
         step: z.int().positive(),

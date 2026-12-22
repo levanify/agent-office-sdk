@@ -21,6 +21,7 @@ import type {
   CellReply,
   PdfReply,
   FrameReply,
+  EdgeReply,
   TableFieldReply,
   RecordReply,
   ChangesAsked,
@@ -79,6 +80,7 @@ export interface ReadPart {
     readonly text?: string
     readonly pdf?: PdfReply
     readonly frame?: FrameReply
+    readonly edge?: EdgeReply
     readonly fields?: readonly TableFieldReply[]
     readonly record?: RecordReply
     readonly cell?: CellReply

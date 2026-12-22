@@ -1,0 +1,11 @@
+{
+  "id": "BO-12",
+  "kind": "red",
+  "build": "959ca2bec494dea9c281905e66e10725baa2583b",
+  "run": "Bun 1.5.0 isolated JUnit 2026-12-22T13:34:31.222Z",
+  "fixture": "packages/checks/src/served/board-connectors.test.ts",
+  "file": "packages/checks/src/served/board-connectors.test.ts",
+  "title": "T13 A01 reads connected ports on an announced Board and reroutes after moving an endpoint [cap:BO-12] [cap:CMD-BOARD-CONNECT-FRAMES] [cap:CMD-BOARD-RECONNECT-FRAMES]",
+  "expected": "\"connectFrames\"",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n- [\n-   \"connectFrames\",\n-   \"reconnectFrames\",\n- ]\n+ []\n\n- Expected  - 4\n+ Received  + 1\n\n      at packages/checks/src/served/board-connectors.test.ts:50:5\n"
+}
