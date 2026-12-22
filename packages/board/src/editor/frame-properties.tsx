@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { EditCommand } from '@office/core'
 import { Press } from '@office/draw/editor'
 import type { arrangeFrames } from '../edits/frames/arrange-frames.ts'
+import type { stackFrame } from '../edits/frames/stack-frame.ts'
+import type { hideFrame } from '../edits/frames/hide-frame.ts'
 import type { styleFrame } from '../edits/frames/style-frame.ts'
 import type { addFrame } from '../edits/frames/add-frame.ts'
 import type { lockFrame } from '../edits/frames/lock-frame.ts'
@@ -11,7 +13,7 @@ import type { resizeLane } from '../edits/frames/resize-lane.ts'
 import type { reparentFrame } from '../edits/frames/reparent-frame.ts'
 import type { Frame } from '../model/frame.ts'
 
-export type WorldFrame = Pick<Frame, 'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style'> & {
+export type WorldFrame = Pick<Frame, 'id' | 'parent' | 'label' | 'locked' | 'width' | 'height' | 'style' | 'hidden'> & {
   readonly x: number
   readonly y: number
 }
@@ -24,6 +26,8 @@ export type Command = EditCommand<
   | typeof resizeLane
   | typeof arrangeFrames
   | typeof styleFrame
+  | typeof stackFrame
+  | typeof hideFrame
 >
 export interface Controls {
   readonly can: (edit: Command['edit']) => boolean

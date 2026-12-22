@@ -4,6 +4,7 @@ import { IconPress, Press, pointIn, scrolledTo, useRead, watchSize } from '@offi
 import { scene, type BoardReader } from '../model/frame.ts'
 import { spatialIndex, type SpatialIndex } from '../model/spatial-index.ts'
 import { viewport, type Viewport } from '../model/viewport.ts'
+import { LayerControls } from './layer-controls.tsx'
 import { LayoutControls } from './layout-controls.tsx'
 import { LaneControls } from './lane-controls.tsx'
 import { FrameProperties, type Command, type Controls, type WorldFrame } from './frame-properties.tsx'
@@ -69,6 +70,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   const initial = byId.get(destination ?? '') ?? frames[0]
   const [selected, setSelected] = useState(() => initial?.id),
     [position, setPosition] = useState(() => ({ center: middle(initial), zoom: 1 }))
+  const [presenting, setPresenting] = useState(false)
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [issue, setIssue] = useState<string>(),
     [drag, setDrag] = useState<Drag>(),
@@ -87,7 +89,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
   if (isRefusal(current)) return <p role="alert">{current.message}</p>
   const { zoom, center } = current.camera,
     active = byId.get(selected ?? '')
-  const can: Controls['can'] = (edit) => atLeast(view.role, 'editor') && host.canDo?.(edit) === true
+  const can: Controls['can'] = (edit) => !presenting && atLeast(view.role, 'editor') && host.canDo?.(edit) === true
   const send: Controls['send'] = (edits, message, since) => {
     if (!edits.every(({ edit }) => can(edit))) return false
     if (since !== undefined && since !== host.view().revision) {
@@ -164,6 +166,11 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
       else if (x !== 0 || y !== 0) send([{ edit: 'moveFrame', ...target }], 'Move frame', drag.revision)
     }
   }
+  const omitted = new Set<string>()
+  if (presenting)
+    for (const frame of frames) {
+      if (frame.hidden || (frame.parent !== null && omitted.has(frame.parent))) omitted.add(frame.id)
+    }
   const moving = drag?.revision === view.revision ? preview : undefined
   const displayed = moving === undefined ? byId : new Map(moving.map((frame) => [frame.id, frame]))
   const visible =
@@ -189,14 +196,22 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           }}
         >
           {active === undefined ? <option value="">Choose a frame</option> : null}
-          {frames.map((frame) => (
-            <option key={frame.id} value={frame.id}>
-              {frame.label === '' ? frame.id : frame.label}
-            </option>
-          ))}
+          {frames
+            .filter((frame) => !omitted.has(frame.id))
+            .map((frame) => (
+              <option key={frame.id} value={frame.id}>
+                {frame.label === '' ? frame.id : frame.label}
+              </option>
+            ))}
         </select>
         {can('addFrame') ? <Press icon="plus" says="Add frame" look="main" onPress={add} /> : null}
-        {atLeast(view.role, 'editor') ? (
+        {presenting || frames.some((frame) => frame.hidden) ? (
+          <Press
+            says={presenting ? 'Exit preview' : 'Presentation preview'}
+            onPress={() => setPresenting(!presenting)}
+          />
+        ) : null}
+        {!presenting && atLeast(view.role, 'editor') ? (
           <>
             <IconPress
               icon="undo"
@@ -234,6 +249,13 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
       (can('styleFrame') || can('arrangeFrames')) ? (
         <LayoutControls key={active.id} frame={active} frames={frames} revision={view.revision} can={can} send={send} />
       ) : null}
+      {active !== undefined &&
+      !presenting &&
+      !active.locked &&
+      !blocked.has(active.id) &&
+      (can('stackFrame') || can('hideFrame')) ? (
+        <LayerControls key={active.id} frame={active} frames={frames} can={can} send={send} revision={view.revision} />
+      ) : null}
       {issue === undefined ? null : (
         <p className="ao-wrong" role="alert">
           {issue}
@@ -266,6 +288,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
           </p>
         ) : null}
         {visible.map(({ id, x, y, width, height }) => {
+          if (omitted.has(id)) return null
           const item = displayed.get(id),
             at = current.project({ space: 'world', x, y })
           if (item === undefined || isRefusal(at)) return null
@@ -325,7 +348,7 @@ function FrameCanvas({ host, view, frames, byId, blocked, index }: Canvas): Reac
       {active !== undefined && !active.locked && !blocked.has(active.id) && can('resizeLane') ? (
         <LaneControls key={active.id} frame={active} frames={frames} revision={view.revision} send={send} />
       ) : null}
-      {active === undefined ? null : (
+      {active === undefined || presenting ? null : (
         <FrameProperties
           key={JSON.stringify([active.id, active.label, active.x, active.y, active.locked, blocked.has(active.id)])}
           frame={active}

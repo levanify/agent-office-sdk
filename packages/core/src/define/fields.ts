@@ -175,6 +175,10 @@ const fontRange = giving({
 })
 export type PdfReply = Readonly<z.infer<typeof pdfReply>>
 const frameReply = giving({
+  hidden: z
+    .boolean()
+    .optional()
+    .describe('Hide this frame and its descendants during presentation only. The editor still shows them.'),
   style: giving({
     preset: z.enum(['rect', 'diamond', 'note']),
     fill: z.string().regex(/^#[0-9a-fA-F]{6}$/),

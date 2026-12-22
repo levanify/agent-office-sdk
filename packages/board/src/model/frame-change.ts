@@ -218,6 +218,7 @@ export function frameTouches(state: BoardReader, edit: Change): NonEmpty<Touch> 
       touches.push(
         { writes: placeFrom(key + '/stack'), what: 'content' },
         { uses: placeFrom(key + '/parent'), what: 'content' },
+        { uses: placeFrom(key + '/locked'), what: 'content' },
       )
   }
   const parents = new Set<FrameId>()

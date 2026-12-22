@@ -1,6 +1,6 @@
 import {
   basicFrameEngine,
-  frameEngine,
+  presentationFrameEngine,
   frameEngineFor,
   frameInWorld,
   scene,
@@ -16,7 +16,7 @@ import { serve, type Served } from '../artifacts/open-file.ts'
 import type { ReadAsk, ReadPart } from '../artifacts/served-type.ts'
 
 type WorldFrame = NonNullable<ReturnType<typeof frameInWorld>>
-function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint, style }: WorldFrame) {
+function objectOf({ id, label, x, y, width, height, parent, clip, locked, local, paint, style, hidden }: WorldFrame) {
   return {
     id,
     place: placeFrom(id),
@@ -33,6 +33,7 @@ function objectOf({ id, label, x, y, width, height, parent, clip, locked, local,
       local,
       paint: paint === null ? null : { ...paint },
       ...(style === undefined ? {} : { style: { ...style } }),
+      ...(hidden === true ? { hidden } : {}),
     },
   }
 }
@@ -44,7 +45,7 @@ function objects(board: BoardReader, place?: string) {
 type FrameObject = ReturnType<typeof objects>[number]
 const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
 function frameSnapshot(state: BoardReader, title = state.title) {
-  return frameEngine.save({
+  return presentationFrameEngine.save({
     title,
     frames: state.frames,
     edges: state.edges,
@@ -153,7 +154,7 @@ export function boardFrames({
   allow,
 }: { readonly layout?: boolean; readonly allow?: (name: string) => boolean } = {}): Served<'board'> {
   if (typeof layout !== 'boolean') throw new TypeError('Board layout must be a boolean')
-  const core = !layout ? basicFrameEngine : allow === undefined ? frameEngine : frameEngineFor(allow)
+  const core = !layout ? basicFrameEngine : allow === undefined ? presentationFrameEngine : frameEngineFor(allow)
   return serve({
     name: 'board',
     core,
