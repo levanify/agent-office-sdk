@@ -179,7 +179,32 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
       },
     ],
   ],
-  ['T09', 'Embed chat offline, in a small window and with hidden data stripped'],
+  [
+    'T09',
+    [
+      {
+        file: 'packages/checks/src/beside-chat/chat-embedding.test.ts',
+        title: 'T09 keeps the target on retry after losing the first host fetch [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-embedding.test.ts',
+        title:
+          'T09 preserves the copyable location when only open text survives and server tools are absent [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-embedding.test.ts',
+        title: 'T09 ignores unrelated or unreadable text in place of an open result [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-embedding.test.ts',
+        title: 'T09 polls and saves in a narrow offline frame after the host drops open metadata [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/quoted-open.test.ts',
+        title: 'T09 U02 follows the copyable text link to a sheet name containing a quote [cap:WORK-K1]',
+      },
+    ],
+  ],
   ['T10', 'Verify guide-only onboarding from an empty project with independent sign-in'],
   [
     'T11',
@@ -225,7 +250,31 @@ const reviews: ReadonlyMap<string, Review> = new Map<string, Review>([
       },
     ],
   ],
-  ['U02', 'Open chat links with hidden, deleted, inaccessible and changed targets'],
+  [
+    'U02',
+    [
+      {
+        file: 'packages/checks/src/beside-chat/quoted-open.test.ts',
+        title: 'T09 U02 follows the copyable text link to a sheet name containing a quote [cap:WORK-K1]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-links.test.ts',
+        title: 'U02 follows an old chat link to the exact cell and current value on a quoted sheet [cap:ACTION-OPEN]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-links.test.ts',
+        title: 'U02 identifies the linked hidden sheet while navigating without unhiding it [cap:ACTION-OPEN]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-links.test.ts',
+        title: 'U02 explains a deleted chat target without selecting the same cell on another sheet [cap:ACTION-OPEN]',
+      },
+      {
+        file: 'packages/checks/src/beside-chat/chat-links.test.ts',
+        title: 'U02 refuses a forwarded chat link without revealing the workbook [cap:ACTION-OPEN]',
+      },
+    ],
+  ],
   ['V02', 'Compare local, hosted and self-hosted behavior with independent backing services'],
 ])
 

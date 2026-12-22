@@ -36,6 +36,7 @@ export const reviewSource = (path: string): boolean =>
     'packages/checks/factory/release/model-counts.ts',
     'packages/checks/factory/model-check.ts',
     'packages/checks/factory/expanded/proof.ts',
+    'packages/checks/factory/expanded/assess.ts',
     'packages/checks/factory/expanded/verify.ts',
   ].includes(path)
 export const reviewTest = (path: string): boolean =>
@@ -43,6 +44,7 @@ export const reviewTest = (path: string): boolean =>
     'packages/checks/src/factory/original-review.test.ts',
     'packages/checks/src/factory/review-binding.test.ts',
     'packages/checks/src/factory/model-counts.test.ts',
+    'packages/checks/src/factory/child-verification.test.ts',
   ].includes(path)
 export const caseFile = /\.(test|cases)\.tsx?$/
 export function bindingErrors(claim: Claim, changed: readonly string[], history: readonly Coverage[] = []): string[] {
