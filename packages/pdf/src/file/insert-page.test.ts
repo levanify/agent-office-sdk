@@ -30,6 +30,7 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
     'imageCrop',
     'imageOrder',
     'imageRotation',
+    'ink',
     'insertImage',
     'insertPage',
     'replaceText',
@@ -41,6 +42,7 @@ it('L09 inserts a blank rotated PDF page and preserves link and bookmark identit
     'setTextBounds',
     'setTextBox',
     'setTextStyle',
+    'stamp',
     'strike',
     'underline',
   ])
