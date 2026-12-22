@@ -12,6 +12,7 @@ import {
   contactEngine,
   scalarEngine,
   privateRows,
+  reportForRows,
   type ProjectedRow,
   contactSnapshot,
   ordered,
@@ -75,6 +76,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   const start = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
   let size: number, page: Item[]
+  let recordDashboard: ReadPart['recordDashboard']
   const table = tableAt(base, ask.place)
   const grid = ask.recordGrid
   if (grid !== undefined) {
@@ -97,6 +99,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
       return refuse('invalid', 'Choose columns from the requested table')
   }
   if (
+    grid?.dashboard !== undefined ||
     grid?.rules !== undefined ||
     ask.recordOrder !== undefined ||
     ask.recordFilter !== undefined ||
@@ -106,6 +109,12 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
       return refuse('invalid', 'Sort, group or filter an existing table using its ID')
     const rows = privateRows(table, ask.recordOrder, ask.recordFilter, ask.recordGroup, grid?.columns, grid?.rules)
     if (isRefusal(rows)) return rows
+    if (grid?.dashboard !== undefined) {
+      if (ask.recordGroup === undefined) return refuse('invalid', 'Group the table before requesting a dashboard')
+      const dashboard = reportForRows(rows, ask.recordGroup, grid.dashboard)
+      if (isRefusal(dashboard)) return dashboard
+      recordDashboard = dashboard
+    }
     size = rows.length
     page = rows.slice(start, start + ask.limit).map((row) => record(table.definition.id, row, grid))
   } else if (ask.place === undefined) {
@@ -128,7 +137,8 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     marks: new Map(page.map((item) => [item.place, printOfContent(item)])),
     ...(end < size ? { next: String(end) } : {}),
   }
-  if (ask.what === 'object') return { ...more, objects: page }
+  if (ask.what === 'object')
+    return { ...more, objects: page, ...(recordDashboard === undefined ? {} : { recordDashboard }) }
   if (ask.what === 'outline')
     return {
       ...more,
