@@ -18,7 +18,7 @@ it('M01 labels only the erased selection as deleted and reverses the full thread
         await boss.read(id, { what: 'comments', ...(place === undefined ? {} : { place }) }),
         'comments',
         z.object({ id: z.string(), place: z.string(), text: z.string(), replyTo: z.string().optional() }),
-      )
+      ).toSorted((a, b) => a.text.localeCompare(b.text))
     const [root] = await comments()
     if (root === undefined) throw new Error('Missing thread')
     await boss.edit(id, [
