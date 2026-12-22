@@ -1,0 +1,5 @@
+# SH-04 · Review a merge before replacing cells
+
+A merge keeps the first populated cell in reading order, moving it to the top left if necessary. Merging across keeps the first populated cell of each row. Before any move or deletion, show the affected addresses and destinations, leaving the original values in place. A refused client request must identify which cells move and which would be removed without embedding their contents. Use an authorized content read for values. Keep the existing would_lose refusal and contentMayGo confirmation contract. Summarize large selections with a bounded sample and an exact count.
+
+In the editor provide both modes and show the affected values. Require explicit approval for displacement, reset it on mode changes and prevent stale approval from applying to new content. A split restores separate cells and keeps the anchors. Undoing the merge restores displaced values and formulas. Check the downloaded regions and values, rejection on protected or stale edits, retry and inverse through the installed SDK, HTTP and MCP. Preserve source, protection and visibility rules on every affected range.
