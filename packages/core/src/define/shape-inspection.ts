@@ -1,3 +1,4 @@
+import { model3d } from './model-view.ts'
 import { z } from 'zod'
 import { shapePath } from './shape-path.ts'
 import { shapePaint } from './shape-paint.ts'
@@ -10,6 +11,7 @@ export const shapeInspection = {
   ...connectorFields,
   shapePaint,
   shapePath,
+  model3d,
   diagram: giving({
     layout: z.enum(['down', 'right']),
     nodes: z

@@ -53,6 +53,28 @@ export const everyEdit: readonly EditCase[] = [
     ],
   },
   {
+    edit: 'setModelView',
+    proves: 'D10',
+    inputs: [
+      {
+        action: 'create',
+        slide: 'Slide 1',
+        position: { x: 50, y: 50, width: 220, height: 150 },
+        asset: {
+          vertices: [
+            { x: 1, y: 1, z: 1 },
+            { x: 1, y: -1, z: 1 },
+            { x: -1, y: 0, z: 0 },
+          ],
+          triangles: [{ a: 0, b: 1, c: 2 }],
+          colour: '#6655DD',
+        },
+        camera: { distance: 5, fieldOfView: 48 },
+        rotation: { x: 20, y: 10, z: 40 },
+      },
+    ],
+  },
+  {
     edit: 'setShapePath',
     proves: 'D04',
     inputs: [
