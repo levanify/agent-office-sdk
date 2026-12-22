@@ -6,22 +6,43 @@ import { lineNumbersOf } from '../model/line-numbers.ts'
 import { points } from '../model/tree.ts'
 import type { Filled } from './fill-column.ts'
 
+interface Room {
+  readonly left: number
+  readonly width: number
+  readonly right: number
+}
 export interface MarginNumber {
   readonly value: number
   readonly distance: number
+  readonly room: Room
+  readonly note: string | undefined
   readonly draw: (x: number, baseline: number) => readonly Instruction[]
 }
-function label(value: number, distance: number, cache: ParagraphCache): MarginNumber {
+function label(value: number, distance: number, room: Room, cache: ParagraphCache): MarginNumber {
+  const font = { family: 'Arial', bold: false, italic: false }
+  const text = plainParagraph([{ text: String(value), font, size: 9, colour: '#42454A' }])
+  const place = (width: number) => {
+    const gap = Math.max(1, distance)
+    if (room.left >= width + 1) return -width - Math.min(gap, room.left - width)
+    if (room.right >= width + 1) return room.width + Math.min(gap, room.right - width)
+    return undefined
+  }
   return {
     value,
     distance,
+    room,
+    get note() {
+      const line = cache.lay(text, 120).lines[0]
+      const offset = line === undefined ? undefined : place(line.width)
+      if (offset === undefined) return 'Some line numbers do not fit in the available margin'
+      return offset < 0 ? undefined : 'Line numbers that do not fit on the left are shown on the right'
+    },
     draw: (x, baseline) => {
-      const font = { family: 'Arial', bold: false, italic: false }
-      const laid = cache.lay(plainParagraph([{ text: String(value), font, size: 9, colour: '#42454A' }]), 120)
+      const laid = cache.lay(text, 120)
       const line = laid.lines[0]
-      return line === undefined
-        ? []
-        : drawLine(laid, line, Math.max(0, x - distance - line.width), baseline - line.baseline)
+      if (line === undefined) return []
+      const offset = place(line.width)
+      return offset === undefined ? [] : drawLine(laid, line, x + offset, baseline - line.baseline)
     },
   }
 }
@@ -35,7 +56,7 @@ export class BodyLines {
     this.#doc = doc
     this.#cache = cache
   }
-  column(filled: Filled, section: Section, page: number): Filled {
+  column(filled: Filled, section: Section, page: number, room: Room): Filled {
     const numbers = lineNumbersOf(section.properties)
     if (numbers === undefined) {
       this.#next = undefined
@@ -63,7 +84,7 @@ export class BodyLines {
         return p
       const value = next++
       if (value % numbers.step !== 0) return p
-      return { ...p, strip: { ...strip, counter: label(value, distance, this.#cache) } }
+      return { ...p, strip: { ...strip, counter: label(value, distance, room, this.#cache) } }
     })
     this.#next = next
     return { ...filled, placed }

@@ -22,6 +22,9 @@ function sameStrip(a: Strip, b: Strip): boolean {
       b.kind === 'text' &&
       a.counter?.value === b.counter?.value &&
       a.counter?.distance === b.counter?.distance &&
+      a.counter?.room.left === b.counter?.room.left &&
+      a.counter?.room.width === b.counter?.room.width &&
+      a.counter?.room.right === b.counter?.room.right &&
       a.text === b.text &&
       a.laid === b.laid &&
       a.line === b.line &&
@@ -122,6 +125,8 @@ function addNotes(placed: readonly PlacedStrip[], add: (why: string) => void): v
   for (const { strip, brokeKeep } of placed) {
     if (brokeKeep === true) add('A group of lines or rows was too tall to keep together in one column')
     if (strip.kind === 'text') {
+      const note = strip.counter?.note
+      if (note !== undefined) add(note)
       strip.text.notExact.forEach(add)
       strip.laid.shaped.notExact.forEach(add)
       continue
