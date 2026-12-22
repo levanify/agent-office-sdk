@@ -26,3 +26,28 @@ if 2x cannot be represented. With two offsets both totals are zero.
 Check x = ±10³⁰⁸, multiple rescalings, blocks and ranges, both date
 systems and propagated errors. Retain the range traversal and work
 budget. These identities are arithmetic controls pending native evidence.
+
+## Focused evidence
+
+The [scale cases](../../packages/sheet/src/calculator/aggregate-scale.test.ts)
+at `17b3698fcaec25ec4b17664f822e96a3a67b2bd9` both failed with
+`#NUM!` on finite answers. The public SDK controls passed before the fix.
+At `b268e6f297bd22de79c598a839ed1332c62b6aa1`, SUM and AVERAGE share
+one pass over the existing numeric input visitor. The accumulator halves
+both current terms when their sum overflows. Further values use the new
+scale. The result is rescaled after dividing by the count for a mean.
+This keeps memory constant, preserves the traversal order and does not
+revisit ranges. COUNT retains its own error and text coercion rules.
+
+The [public workbook test](../../packages/checks/src/engines/aggregate-workbook.test.ts)
+checked all three catalog entries and 15 cached cells, the exported
+hidden-row flag, imported values, exact stale retry, conflicting edit,
+undo and redo. The single-worker run passed 128 tests in seven files,
+including the prior hidden-row, weighted-mean, revision and worksheet
+cases. Both strict type projects, focused lint and formatting passed.
+
+All six retained Excel and LibreOffice comparisons passed. The four
+claim histories and nine current source and test hashes were checked.
+The SDK revision checks concern local retries and concurrent edits.
+Transport, permissions, editor, agent, native application, performance
+and combined release checks remain open.
