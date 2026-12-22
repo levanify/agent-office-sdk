@@ -1,10 +1,9 @@
 import { isRefusal, refuse } from '@office/core'
 import { compareText } from '@office/draw'
-import { child, childrenOf, everyElement, type Element } from '@office/ooxml'
+import { child, childrenOf, elementsOf, everyElement, type Element } from '@office/ooxml'
 import { z } from 'zod'
-import { textOfBlock } from './address.ts'
 import type { DocReader } from './doc.ts'
-import { rowsOf } from './flow.ts'
+import { paragraphsIn, rowsOf } from './flow.ts'
 import { mapRows } from './table-changes.ts'
 import { columnCount, seatsOf, type Seat } from './table-grid.ts'
 import type { Invalid } from './targets.ts'
@@ -83,7 +82,13 @@ function keys(doc: DocReader, seats: readonly Seat[], sort: TableSort): Value[] 
   const result: Value[] = []
   for (const key of sort.columns) {
     const target = seats.find((s) => s.column < key.column && s.column + s.wide >= key.column)
-    const text = target === undefined ? '' : textOfBlock(doc, target.cell).trim()
+    const text =
+      target === undefined
+        ? ''
+        : [...paragraphsIn(elementsOf(target.cell))]
+            .map((p) => doc.inline(p).text)
+            .join('\n')
+            .trim()
     if (text === '') {
       result.push(undefined)
       continue
