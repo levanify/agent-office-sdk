@@ -261,3 +261,24 @@ formula in named-cell-in-formula-test now stayed live and exact, raising
 the total to 1,255 live with 1,243 exact after recalculation on both
 output routes. Scope-specific names, relative names, expression names
 and 511 frozen formulas remain unresolved.
+
+## SH-74, SH-75 and FN-DOLLAR · workbook currency settings
+
+A retained BIFF8 file has COUNTRY default 1 and current 44. Six
+DOLLAR results use a leading pound sign, including a minus sign
+before the pound sign on the negative result. Read the current
+country only. Preserve US (1) and GB (44) currency display through
+snapshots, binary copies and the workbook extension list in XLSX.
+Existing workbooks without the setting retain US formatting.
+Disclose other regions when imported and keep their existing
+fallback. Do not infer a region from a cached answer or sheet title.
+Read and write a supported calculation engine ID separately. Keep
+the existing rules for recognized generations 12 and 15 only.
+
+CMD-SPREADSHEET-SET-CALCULATION remains version 1. Add optional
+currencyRegion taking US or GB to setCalculation, expose it through
+How this file calculates, and keep editor permissions, invalid input
+refusals, undo, redo and recalculation of dependent cells. This choice
+affects DOLLAR text in the SDK. Excel uses its own regional settings
+when recalculating. Preserve unrelated workbook extensions. Verify
+both signs, grouping, decimals, unchanged defaults and override.
