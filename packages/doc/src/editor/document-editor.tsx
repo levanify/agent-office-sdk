@@ -5,6 +5,7 @@ import { goRound, QuestionRoom, type SheetFrameInput } from '@office/draw/editor
 import type { DocReader } from '../model/doc.ts'
 import { BookmarkDialog } from './bookmark-dialog.tsx'
 import { EquationDialog } from './equation-dialog.tsx'
+import { SubjectDialog } from './subject-dialog.tsx'
 import { CodeDialog } from './code-dialog.tsx'
 import { ContextMenus } from './context-menus.tsx'
 import { DeskArea } from './desk-area.tsx'
@@ -15,7 +16,7 @@ import { LinkedTable } from './linked-table.tsx'
 import { Panels } from './panels.tsx'
 import { Questions } from './questions-shown.tsx'
 import { StatusLine } from './status-line.tsx'
-import { Toolbar } from './toolbar.tsx'
+import { Toolbar, type InsertDialog } from './toolbar.tsx'
 
 export interface DocumentEditorInput {
   readonly host: FileHost<DocReader>
@@ -26,7 +27,7 @@ export interface DocumentEditorInput {
 function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
   const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)),
     { root } = view,
-    [insert, setInsert] = useState<'code' | 'equation' | 'bookmark'>()
+    [insert, setInsert] = useState<InsertDialog>()
   return (
     <div
       ref={root}
@@ -54,6 +55,7 @@ function Opened({ host, fonts, place, sheet }: DocumentEditorInput): ReactNode {
         {insert === 'code' ? <CodeDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'equation' ? <EquationDialog view={view} close={() => setInsert(undefined)} /> : null}
         {insert === 'bookmark' ? <BookmarkDialog view={view} close={() => setInsert(undefined)} /> : null}
+        {insert === 'subject' ? <SubjectDialog view={view} close={() => setInsert(undefined)} /> : null}
         <Questions view={view} />
       </QuestionRoom>
     </div>

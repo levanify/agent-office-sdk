@@ -234,10 +234,8 @@ const moved = [
   { until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] },
   { until: 1, names: ['outdent', 'indent', 'paragraph'] },
 ] as const
-export function Toolbar({
-  view,
-  onInsert,
-}: Open & { readonly onInsert: (name: 'code' | 'equation' | 'bookmark') => void }): ReactNode {
+export type InsertDialog = 'code' | 'equation' | 'bookmark' | 'subject'
+export function Toolbar({ view, onInsert }: Open & { readonly onInsert: (name: InsertDialog) => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.lookShown),
     outsideParagraph =
       look.where !== 'body' ||
@@ -320,6 +318,11 @@ export function Toolbar({
                 says: 'Code sample',
                 off: outsideParagraph,
                 onPress: () => onInsert('code'),
+              },
+              {
+                says: 'Subject index',
+                off: look.where !== 'body' || look.table !== undefined || look.picture !== undefined,
+                onPress: () => onInsert('subject'),
               },
             ]}
           />

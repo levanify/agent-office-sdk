@@ -1,0 +1,11 @@
+{
+  "id": "DO-50",
+  "kind": "red",
+  "build": "bdd26c839b382ee46dc5336f2a510347996b7f9e",
+  "run": "Bun 1.5.0 isolated JUnit with one worker",
+  "fixture": "Inspect the source paragraph and the destination list for a Swedish-sorted two-level subject.",
+  "expected": "\"subjectMarks\": [",
+  "actual": "AssertionError: expect(received).toMatchObject(expected)\n\n  {\n-   \"subjectMarks\": [\n-     {\n-       \"levels\": [\n-         \"Income\",\n-         \"Retail\",\n-       ],\n-     },\n-   ],\n+   \"id\": \"k_00000001\",\n+   \"kind\": \"paragraph\",\n+   \"place\": \"paragraph 1\",\n    \"text\": \"First\",\n  }\n\n- Expected  - 8\n+ Received  + 3\n",
+  "file": "packages/checks/src/engines/subject-inspection.test.ts",
+  "title": "W06 T12 exposes subject mark identities, sorting and destination links through both typed reads [cap:DO-50] [cap:CMD-DOCUMENT-SET-SUBJECT-INDEX]"
+}

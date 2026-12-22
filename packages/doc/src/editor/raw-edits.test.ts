@@ -50,6 +50,7 @@ const sent: Readonly<Record<keyof typeof raw, RawEdit>> = {
   bookmark: raw.bookmark('Sales', { at, part: { from: 0, to: 2 } }),
   endnote: raw.endnote(at, 'a note', 2),
   setFootnote: raw.setFootnote('footnote 1', 'a note'),
+  setSubjectIndex: raw.setSubjectIndex({ at, levels: ['Sales'] }),
   setBibliographySource: raw.setBibliographySource({
     key: 'report',
     author: 'K. Lee',

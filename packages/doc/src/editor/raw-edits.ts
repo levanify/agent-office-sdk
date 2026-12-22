@@ -3,6 +3,7 @@ import type { DrawingChange } from '../edits/pictures/drawing.ts'
 import type { MathStyle } from '../model/equations.ts'
 import type { DiagramChange } from '../edits/pictures/diagram.ts'
 import type { Sample } from '../model/code-sample.ts'
+import type { SortLanguage } from '../model/index-marks.ts'
 import type { RawEdit } from '@office/core'
 import { setChartData } from '@office/draw/editor'
 
@@ -116,6 +117,12 @@ export const bookmark = (
 export const endnote = (at: string, text: string | null, offset?: number): RawEdit =>
   said('endnote', { at, text, ...(offset === undefined ? {} : { offset }) })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const setSubjectIndex = (input: {
+  readonly at?: string
+  readonly levels?: readonly string[]
+  readonly collation?: SortLanguage
+  readonly remove?: true
+}): RawEdit => said('setSubjectIndex', input)
 export const setBibliographySource = (source: Change): RawEdit => said('setBibliographySource', source)
 export const addCaption = (at: string, text: string, label?: string, place?: 'above' | 'below'): RawEdit =>
   said('addCaption', { at, text, label, place })

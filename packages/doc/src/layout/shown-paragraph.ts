@@ -1,3 +1,4 @@
+import { indexLabels } from '../model/index-marks.ts'
 import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
 import { fieldName, type Field, type Piece } from '../model/inline.ts'
@@ -81,12 +82,13 @@ export function keyOf(p: Element, label: ListLabel | undefined, work: LayoutWork
       .filter((x) => x.kind === 'note')
       .map((x) => work.noteNumbers.get(noteKey(x.node)) ?? '')
       .join()
+  const labels = indexLabels(p, (seat) => fieldShown({ ...seat, simple: true }, '?', work, idOf(p)))
   const pages = !work.doc.holds(p).fields
     ? ''
     : inline.pieces
         .flatMap((x) =>
           x.field !== undefined && live.has(fieldName(x.field.code))
-            ? [fieldShown(x.field, x.text, work, idOf(p))]
+            ? [labels?.get(x.field.start) ?? fieldShown(x.field, x.text, work, idOf(p))]
             : [],
         )
         .join()
@@ -152,6 +154,7 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     at += text.length
   }
   const first = label === undefined ? 0 : writeLabel(label, p, mark, work, (text, look) => write(text, look, undefined))
+  const labels = indexLabels(p, (seat) => fieldShown({ ...seat, simple: true }, '?', work, block))
   const { pieces } = doc.inline(p),
     looks = new Map<Element | undefined, RunFormat>()
   pieces.forEach((piece, i) => {
@@ -194,7 +197,7 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     if (piece.field !== undefined && piece.kind !== 'tab') {
       const begins = !sameField(pieces[i - 1], piece),
         stored = begins ? storedFrom(pieces, i) : '',
-        next = begins ? fieldShown(piece.field, stored, work, block) : ''
+        next = begins ? (labels?.get(piece.field.start) ?? fieldShown(piece.field, stored, work, block)) : ''
       if (next !== stored && begins) {
         write(next, look, piece, link)
         return

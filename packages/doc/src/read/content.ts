@@ -1,3 +1,4 @@
+import { subjectInfo, type SortLanguage } from '../model/index-marks.ts'
 import { publicationInfo } from '../model/publication.ts'
 import { isRefusal, type PublicationEntry, type CellReply, type Refusal } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
@@ -15,6 +16,9 @@ import type { PageNumbers } from './outline.ts'
 import { reachOf } from './reach.ts'
 
 export interface TextEntry {
+  readonly subjectMarks?: readonly { readonly levels: readonly string[]; readonly name: string }[]
+  readonly subjectCollation?: SortLanguage
+  readonly subjectEntry?: { readonly label: string; readonly destinations: readonly string[] }
   readonly publications?: readonly PublicationEntry[]
   readonly citations?: readonly string[]
   readonly place: string
@@ -57,7 +61,7 @@ const entry = (doc: DocReader, place: string, id: BlockId, e: Element, live?: Li
   id,
   kind: kindOfBlock(doc, id, e),
   text: textOfBlock(doc, e, live),
-  ...(e.name === 'w:p' ? publicationInfo(e) : {}),
+  ...(e.name === 'w:p' ? { ...publicationInfo(e), ...subjectInfo(e) } : {}),
 })
 function* ofBlocks(
   doc: DocReader,
