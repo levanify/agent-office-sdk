@@ -11,3 +11,7 @@ Use a second fixture with A at 4 plus 6, B at 4 plus 6 and C at 2 plus 3. Filter
 The first SH-51 failure at `66244abe` showed both the third cumulative amount and the grouped subtotal as 0. The pivot group also loses the small term when a later large term cancels the first. Check the shared accumulator separately. A source with Q1 amounts 10,000,000,000,000,000, 1 and −10,000,000,000,000,000 should give a subtotal of 1 under both a member filter and a 2024 date window. A second linked pivot should double it to 2 with a calculation on the grouped sales, and its linked chart must show 2. Widen the date range, clear the member selection and verify the restored amounts across undo, redo and saved state.
 
 This case covers the common summation path for SH-49, SH-50, SH-52, SH-53, SH-54 and SH-56. The remaining requirements for each ID stay separate.
+
+## Independent menu access
+
+An editor with the pivot operation enabled and table operations disabled must still be able to open the pivot panel directly from Insert. The first browser attempt timed out waiting for the unrelated Table menu item. Require an explicit Pivot table item and check that table creation and removal controls stay unavailable. Keep the existing Table route for users with table access. Preserve all server permission checks.
