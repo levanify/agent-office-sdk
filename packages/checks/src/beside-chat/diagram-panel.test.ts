@@ -7,8 +7,10 @@ import { agentOf, company, idIn, joins, listIn, numberIn } from '../server/test-
 import { until } from './hands.ts'
 import { Site } from './site.ts'
 
-it('D08 A07 creates and reorganizes a diagram in Format before agent changes and PowerPoint reimport [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM]', async () => {
-  const site = await Site.open({})
+it('D08 A07 creates and reorganizes an announced hierarchy in Format before agent changes and PowerPoint reimport [cap:SL-26] [cap:CMD-DECK-SET-DIAGRAM]', async () => {
+  const site = await Site.open({
+    announced: { announced: { 'edit deck addSlide': '2026-12-22', 'edit deck setDiagram': '2026-12-22' }, able: {} },
+  })
   try {
     const acme = await site.found(),
       boss = acme.boss,
