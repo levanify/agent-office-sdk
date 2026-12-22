@@ -9,6 +9,7 @@ import {
   answer,
   basis,
   cell,
+  contentCell,
   inspectedObjects,
   contentEntries,
   decision,
@@ -138,7 +139,7 @@ export const fetch = reads({
         }),
       )
       .optional(),
-    cells: z.array(z.array(cell)).optional(),
+    cells: z.array(z.array(contentCell)).optional(),
     objects: inspectedObjects,
     range: z.string().optional(),
     text: contentEntries,
