@@ -9,3 +9,7 @@ SH-23 requires sorting by the rendered fill or font of each original cell. Apply
 ## Filter masks
 
 SH-20, SH-21 and CMD-SPREADSHEET-SET-FILTER must intersect inclusion and date predicates independently of manual hiding. Clearing or replacing a filter preserves manually hidden rows, including hidden values excluded by the filter. Check shared, table and private masks against the same effective colors as ordering. Refresh color masks when a rule changes. Preserve undo, redo, command validation and editing rights. Compare the SDK, HTTP, MCP and editor. Retain native Excel and performance qualification as separate gates.
+
+## Overlapping visibility reasons
+
+When a row is both hidden by hand and rejected by a filter, SUBTOTAL with function 9 counts only values accepted by the filter. Function 109 also omits manually hidden rows. Clearing either reason retains the other, in either order. Preserve the overlap through saved SDK state and local XLSX reimport, use the worksheet's own hidden attribute for display and avoid extra extension data for ordinary rows. Existing resolved commands must continue to replay their recorded changes.
