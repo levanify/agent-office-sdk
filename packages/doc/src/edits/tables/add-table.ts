@@ -7,6 +7,7 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { roomAt } from '../../model/measures.ts'
 import { cellSeat, tableDepth } from '../../model/nested-tables.ts'
+import { Conversion, convertTable } from '../../model/table-conversion.ts'
 import { At, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
@@ -14,18 +15,23 @@ export const addTable = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'addTable',
   says: 'Puts a table into the document. Columns of numbers stand on the right, and the heading rows repeat on each page',
-  input: z.strictObject({
-    where: z.union([
-      Where,
-      z.strictObject({
-        inside: At.describe(
-          'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
-        ),
-      }),
-    ]),
-    ...TableInput.shape,
-  }),
-  resolve: (doc, { where, ...input }, context) => {
+  input: z.union([
+    z.strictObject({
+      where: z.union([
+        Where,
+        z.strictObject({
+          inside: At.describe(
+            'Append inside a cell by ID or address, such as table 1 A2. Name a child cell as table 1 A2 table 1 B3',
+          ),
+        }),
+      ]),
+      ...TableInput.shape,
+    }),
+    z.strictObject({ convert: Conversion }),
+  ]),
+  resolve: (doc, request, context) => {
+    if ('convert' in request) return convertTable(doc, request.convert, context)
+    const { where, ...input } = request
     const inside = typeof where === 'object' && 'inside' in where
     const seat = inside ? cellSeat(doc, where.inside) : seatAt(doc, where)
     if (isRefusal(seat)) return seat
