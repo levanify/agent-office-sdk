@@ -31,7 +31,7 @@ it('U02 U03 turns a clipped member and aligns its group in the announced Board e
     const team = await site.found()
     const { boss, shared } = team
     const viewer = await joins(site.office, team, 'design', 'viewer')
-    const id = idIn(await boss.do('create', { type: 'board', title: 'Arrange', in: shared }))
+    const id = idIn(await boss.do('create', { type: 'board', title: 'Rotated groups', in: shared }))
     const root = { edit: 'addFrame', x: 0, y: 0, width: 120, height: 110, label: 'Group', clip: true }
     await boss.edit(id, [
       root,
@@ -59,10 +59,10 @@ it('U02 U03 turns a clipped member and aligns its group in the announced Board e
     expect([face.width, face.height]).toEqual([60, 100])
     await page.mouse.click(base.x + 45, base.y + 20)
     await until(() => input('Choose a frame').inputValue(), a.id)
+    await page.mouse.click(base.x + 85, base.y - 10)
+    expect(await input('Choose a frame').inputValue()).toBe(a.id)
     await page.mouse.click(base.x + 85, base.y + 20)
     await until(() => input('Choose a frame').inputValue(), b.id)
-    await page.mouse.click(base.x + 85, base.y - 10)
-    expect(await input('Choose a frame').inputValue()).toBe(b.id)
     await input('Choose a frame').selectOption(a.id)
     const arrange = async () => {
       await hit('Arrange').click()
