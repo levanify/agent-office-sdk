@@ -51,7 +51,7 @@ it('D03 previews inherited slide colors without publishing and applies a shared 
     await hex.fill('#135724')
     await heading.fill('Georgia')
     expect(await pixel('Slide 1')).toEqual([19, 87, 36, 255])
-    await page.getByLabel('Preview slide', { exact: true }).selectOption('Slide 2')
+    await page.getByRole('combobox', { name: 'Preview slide', exact: true }).selectOption('Slide 2', { timeout: 8000 })
     expect(await pixel('Slide 2')).toEqual([119, 136, 153, 255])
     expect(await current()).toBe(before)
     await apply.click()
