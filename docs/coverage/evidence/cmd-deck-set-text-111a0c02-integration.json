@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-TEXT",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated type comparison 231a7f09fac3165c",
+  "fixture": "A shared title, two editors, a viewer, a commenter and an outside organization.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Style both words and replace a title. Compare discovery, formatting inspection, invalid selections, permissions, retries, restart, rollback, peer notes and conflicting text edits.",
+  "expected": "90 matched",
+  "actual": "90 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-text-111a0c02-observations.json",
+  "digest": "0c340bc46b49e0f8f2962aa98d9c734544e73bec67c545dfc0d93ec35fe3f8bc"
+}

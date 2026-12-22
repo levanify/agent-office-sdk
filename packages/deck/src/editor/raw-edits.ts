@@ -1,6 +1,7 @@
 import type { ShapePathEdit } from '../model/path-input.ts'
 import type { z } from 'zod'
 import type { DiagramEdit } from '../model/diagram-tree.ts'
+import type { ProofSelection } from '../model/proofing.ts'
 import type { FormatGroup } from '../model/format-transfer.ts'
 import type { PlaceholderEdit } from '../model/design-placeholders.ts'
 import type { ThemeTokens } from '../model/theme-tokens.ts'
@@ -241,6 +242,7 @@ export const setParagraphStyle = (at: string, style: Readonly<Record<string, unk
   style,
   ...within(part),
 })
+export const applyProofing = (selection: ProofSelection): RawEdit => ({ edit: 'applyProofing', ...selection })
 export const replaceText = (
   find: string,
   replacement: string,

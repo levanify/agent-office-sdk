@@ -1,0 +1,14 @@
+{
+  "id": "CMD-DECK-SET-THEME",
+  "kind": "integration",
+  "build": "111a0c028b6fe7a84176dc7bf08e406c54c5ee3a",
+  "run": "Bun 1.5.0 isolated theme comparison 231a7f09fac3165c",
+  "fixture": "Two slides sharing a design with a title layout and a blank layout.",
+  "client": "Offline installed @office/core actionClient, HTTP and MCP",
+  "provider": "Synthetic shared presentations on local Office servers with disposable isolated PostgreSQL databases",
+  "scope": "Inspect the palette, typefaces and scope. Edit the shared theme, retry and restart. Test role and organization restrictions, invalid requests, rollback, concurrent notes, stale requests and undo after another editor changes the design.",
+  "expected": "72 matched",
+  "actual": "72 matched",
+  "path": "docs/coverage/evidence/cmd-deck-set-theme-111a0c02-observations.json",
+  "digest": "166b5141b3ea0f553ec45495fe00d2b583c17d2764973586407f675dc61bdf7b"
+}

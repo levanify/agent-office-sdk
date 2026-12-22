@@ -1,3 +1,4 @@
+import { proofing } from '../model/proofing.ts'
 import { formatTarget, groupsFor, sourceFormat, transferable } from '../model/format-transfer.ts'
 import { paletteOf } from '../model/colour.ts'
 import { readFill } from '../model/read-fill.ts'
@@ -69,6 +70,38 @@ function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): Re
 export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
   const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
+  if (ask.what === 'object' && ask.place?.startsWith('Proofing ')) {
+    if (!seesNotes(ask.role)) return refuse('not_allowed', 'Only editors can request corrections')
+    const [, language, name] = /^Proofing (en-US|en-GB) of (.+)$/.exec(ask.place) ?? []
+    if ((language !== 'en-US' && language !== 'en-GB') || name === undefined)
+      return refuse('invalid', 'Name a language and slide or Deck')
+    const where = name === 'Deck' ? undefined : found(deck, name)
+    if (isRefusal(where)) return where
+    if (where && (where.shape !== undefined || where.notes)) return refuse('invalid', 'Choose a slide or Deck')
+    const first = Number(ask.after ?? '0')
+    const objects: TextEntry[] = []
+    let index = 0
+    for (const { id, place, fix } of proofing(deck, where ? [where.slide] : deck.slides, language)) {
+      if (index++ < first) continue
+      if (objects.length >= ask.limit)
+        return {
+          objects,
+          marks: marksOf(
+            deck,
+            objects.map((o) => o.id),
+          ),
+          next: String(first + objects.length),
+        }
+      objects.push({ id, place, kind: 'proofing', text: JSON.stringify(fix) })
+    }
+    return {
+      objects,
+      marks: marksOf(
+        deck,
+        objects.map((o) => o.id),
+      ),
+    }
+  }
   if (ask.what === 'object' && ask.place?.startsWith('Format of ')) {
     const target = formatTarget(deck, ask.place.slice('Format of '.length))
     if (isRefusal(target)) return target

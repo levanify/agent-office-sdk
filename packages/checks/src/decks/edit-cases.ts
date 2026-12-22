@@ -313,6 +313,18 @@ export const everyEdit: readonly EditCase[] = [
   },
   { edit: 'moveParagraphs', proves: 'D07', inputs: [{ at: words, paragraphs: [2], to: 1 }] },
   {
+    edit: 'applyProofing',
+    proves: 'D07',
+    inputs: [
+      {
+        at: words,
+        language: 'en-US',
+        was: '6b813ed750fc76851668efaec5df7c0c',
+        fixes: [{ from: 0, to: 5, replacement: 'Opening' }],
+      },
+    ],
+  },
+  {
     edit: 'setParagraphStyle',
     proves: 'D07',
     inputs: [{ at: words, style: { bullet: { numbers: '1.' }, level: 2, align: 'centre', spaceBefore: 6 } }],
