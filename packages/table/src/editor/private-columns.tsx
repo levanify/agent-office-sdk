@@ -149,10 +149,12 @@ export function usePrivateColumns(scope: string | undefined, fields: Definition[
 }
 
 export function Columns({
+  board,
   table,
   settings,
   busy,
 }: {
+  readonly board: (() => void) | undefined
   readonly table: TableReader
   readonly settings: ReturnType<typeof usePrivateColumns>
   readonly busy: boolean
@@ -186,6 +188,7 @@ export function Columns({
             </option>
           ))}
         </select>
+        {board === undefined ? null : <Press says="Kanban" off={busy} onPress={board} />}
         <Press says="Columns" off={busy} onPress={() => show(!shown)} />
         <Press says="Details" off={busy} onPress={() => open(panel === 'detail' ? undefined : 'detail')} />
         <Press says="Filter" off={busy} onPress={() => open(panel === 'filters' ? undefined : 'filters')} />

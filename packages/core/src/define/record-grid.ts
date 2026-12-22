@@ -1,3 +1,4 @@
+import { recordKanban } from './record-kanban.ts'
 import { z } from 'zod'
 import { taking } from './action.ts'
 import { dashboardLayout } from './record-dashboard.ts'
@@ -30,6 +31,11 @@ export const recordRules = z
   .readonly()
 export type RecordRules = z.infer<typeof recordRules>
 export const recordGrid = taking({
+  kanban: recordKanban
+    .optional()
+    .describe(
+      'Use a table ID, visible single choice group and decimal rank without other view settings. Return recordBoard lanes with total counts and current page IDs. For editors a move also plans edits without writing. Submit all nonempty edits together with exactRevision true and this read’s revision, request and seen token.',
+    ),
   dashboard: dashboardLayout
     .optional()
     .describe(

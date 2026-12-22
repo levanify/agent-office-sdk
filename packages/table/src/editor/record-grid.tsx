@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { isRefusal, type RecordGrid } from '@office/core'
 import { scrolledTo, watchSize } from '@office/draw/editor'
+import { type CardEditor, boardFields, RecordBoardView } from './record-board.tsx'
 import { RecordDashboardView } from './record-dashboard.tsx'
 import { Subtotals } from './group-records.tsx'
 import { elapsed, privateRows } from '../read/private-rows.ts'
@@ -35,14 +36,29 @@ export function Grid({
   scope,
   detailsFor,
   ...props
-}: GridProps & {
-  readonly scope: string | undefined
-  readonly detailsFor: (layout: RecordGrid) => ReactNode
-}) {
+}: GridProps &
+  CardEditor & {
+    readonly scope: string | undefined
+    readonly detailsFor: (layout: RecordGrid) => ReactNode
+  }) {
   const settings = usePrivateColumns(scope, props.table.definition.fields)
+  const [kanban, open] = useState(false)
+  const { columns, group, filter, rules, order } = settings.layout
+  const { groups, ranks } = boardFields(props.table, columns)
+  const eligible =
+    group === undefined &&
+    filter === undefined &&
+    rules === undefined &&
+    order.length === 0 &&
+    groups.length > 0 &&
+    ranks.length > 0
   return (
     <>
-      <Rows {...props} settings={settings} />
+      {kanban && eligible ? (
+        <RecordBoardView {...props} columns={columns} close={() => open(false)} />
+      ) : (
+        <Rows {...props} settings={settings} board={eligible ? () => open(true) : undefined} />
+      )}
       {detailsFor(settings.layout)}
     </>
   )
@@ -50,13 +66,14 @@ export function Grid({
 
 function Rows({
   settings,
+  board,
   table,
   editable,
   busy,
   active,
   choose,
   rename,
-}: GridProps & { readonly settings: ReturnType<typeof usePrivateColumns> }) {
+}: GridProps & { readonly board: (() => void) | undefined; readonly settings: ReturnType<typeof usePrivateColumns> }) {
   const { label, fields: all } = table.definition
   const {
     layout: { columns, frozen, order, group, unit = 'hours' },
@@ -80,7 +97,7 @@ function Rows({
   const sorted = privateRows(table, order, settings.layout.filter, grouping, columns, settings.layout.rules)
   const dimensions = grouping?.dimensions ?? []
   const length = dimensions.length + fields.length
-  const tools = <Columns table={table} settings={settings} busy={busy} />
+  const tools = <Columns board={board} table={table} settings={settings} busy={busy} />
   if (isRefusal(sorted))
     return (
       <section className="ao-record-view" aria-label="Table view">

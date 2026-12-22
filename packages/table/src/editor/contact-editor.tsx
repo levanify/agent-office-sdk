@@ -136,6 +136,12 @@ function Records({
               can('renameOption') ? (field) => show({ kind: 'options', field, table: table.definition.id }) : undefined
             }
             table={table}
+            revision={view.revision}
+            write={
+              can('setField')
+                ? (edits, revision) => host.edit(edits, 'Move card', revision)?.refusal.message
+                : undefined
+            }
             editable={can('setField') || can('deleteRecord')}
             active={panel?.kind === 'record' ? panel.row?.id : undefined}
             choose={showContact}

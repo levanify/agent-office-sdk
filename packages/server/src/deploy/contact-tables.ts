@@ -9,6 +9,7 @@ import {
   type Refusal,
 } from '@office/core'
 import {
+  cardLanes,
   contactEngine,
   scalarEngine,
   privateRows,
@@ -76,6 +77,7 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
   const start = Number(ask.after ?? 0)
   if (!Number.isSafeInteger(start) || start < 0) return refuse('invalid', 'Use the previous page continuation')
   let size: number, page: Item[]
+  let recordBoard: ReadPart['recordBoard']
   let recordDashboard: ReadPart['recordDashboard']
   const table = tableAt(base, ask.place)
   const grid = ask.recordGrid
@@ -98,7 +100,43 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     )
       return refuse('invalid', 'Choose columns from the requested table')
   }
-  if (
+  if (grid?.kanban !== undefined) {
+    const { group, rank, move } = grid.kanban
+    if (
+      table === undefined ||
+      grid.rules !== undefined ||
+      grid.dashboard !== undefined ||
+      ask.recordOrder !== undefined ||
+      ask.recordGroup !== undefined ||
+      ask.recordFilter !== undefined ||
+      !grid.columns.includes(group) ||
+      !grid.columns.includes(rank)
+    )
+      return refuse('invalid', 'Choose visible lane and rank columns on the full table')
+    if (move !== undefined && !atLeast(ask.role, 'editor'))
+      return refuse('not_allowed', 'Only an editor can prepare a card move')
+    const board = cardLanes(table, group, rank)
+    if (isRefusal(board)) return board
+    const edits = move === undefined ? undefined : board.plan(move)
+    if (isRefusal(edits)) return edits
+    size = board.rows.size
+    const ids = board.lanes.flatMap((lane) => lane.ids).slice(start, start + ask.limit)
+    const shown = new Set(ids)
+    recordBoard = {
+      lanes: board.lanes.map(({ id, label, ids }) => ({
+        id,
+        label,
+        count: ids.length,
+        ids: ids.filter((key) => shown.has(key)),
+      })),
+      ...(edits === undefined ? {} : { edits }),
+    }
+    page = ids.map((key) => {
+      const row = board.rows.get(key)
+      if (row === undefined) throw Error('Missing Kanban card')
+      return record(table.definition.id, row, grid)
+    })
+  } else if (
     grid?.dashboard !== undefined ||
     grid?.rules !== undefined ||
     ask.recordOrder !== undefined ||
@@ -138,7 +176,12 @@ function read(base: BaseReader, ask: ReadAsk): ReadPart | Refusal {
     ...(end < size ? { next: String(end) } : {}),
   }
   if (ask.what === 'object')
-    return { ...more, objects: page, ...(recordDashboard === undefined ? {} : { recordDashboard }) }
+    return {
+      ...more,
+      objects: page,
+      ...(recordBoard === undefined ? {} : { recordBoard }),
+      ...(recordDashboard === undefined ? {} : { recordDashboard }),
+    }
   if (ask.what === 'outline')
     return {
       ...more,
