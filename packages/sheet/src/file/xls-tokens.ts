@@ -30,11 +30,13 @@ function literal(value: Scalar, binary: boolean) {
   const error = errorByte(value.error)
   return error === undefined ? undefined : token(28, error)
 }
+const operandClass = { reference: 0x20, value: 0x40, array: 0x60 } as const
+type Operand = keyof typeof operandClass
 export function xlsPoint(
   reference: Reference,
   own: SheetReader,
   sheets: readonly SheetReader[],
-  byReference: boolean,
+  operand: Operand,
   binary = false,
 ) {
   if (reference.lastSheet !== undefined || reference.shape === 'columns' || reference.shape === 'rows') return undefined
@@ -43,8 +45,7 @@ export function xlsPoint(
   const index = sheets.indexOf(target),
     box = boxOfReference(target, reference)
   if (box === undefined || (!binary && (box.toColumn > 256 || box.toRow > 65536))) return undefined
-  const code =
-    (byReference ? 0x20 : 0x40) + (reference.sheet === undefined ? 4 : 26) + (reference.shape === 'cell' ? 0 : 1)
+  const code = operandClass[operand] + (reference.sheet === undefined ? 4 : 26) + (reference.shape === 'cell' ? 0 : 1)
   const prefix = reference.sheet === undefined ? token(code) : joinXls([token(code), words(index)])
   const column = (position: number, c: boolean, r: boolean) => position - 1 + (c ? 0 : 16384) + (r ? 0 : 32768)
   const fixed = reference.fixed,
@@ -79,6 +80,11 @@ function referenceInput(name: string, index: number): boolean {
       'ROWS',
       'COLUMNS',
       'COUNTBLANK',
+      'ISREF',
+      'AVERAGEA',
+      'MAXA',
+      'MINA',
+      'DEVSQ',
     ].includes(name)
   )
     return true
@@ -100,8 +106,12 @@ function referenceInput(name: string, index: number): boolean {
     ].includes(name)
   )
     return index !== 1
-  if (['VLOOKUP', 'HLOOKUP', 'MATCH'].includes(name)) return index === 1
-  return index === 0 && ['COUNTIF', 'INDEX', 'IRR', 'MIRR'].includes(name)
+  if (['VLOOKUP', 'HLOOKUP', 'MATCH', 'RANK'].includes(name)) return index === 1
+  return index === 0 && ['COUNTIF', 'INDEX', 'IRR', 'MIRR', 'PERCENTILE'].includes(name)
+}
+function inputClass(name: string, index: number): Operand {
+  if (['SUMXMY2', 'SUMX2MY2', 'SUMX2PY2', 'INTERCEPT', 'SLOPE'].includes(name)) return 'array'
+  return referenceInput(name, index) ? 'reference' : 'value'
 }
 export function formulaBytes(
   formula: Formula,
@@ -119,16 +129,16 @@ export function formulaBytes(
     throw error
   }
   const references = formula.parts.filter((p) => typeof p !== 'string')
-  function emit(t: Tree, depth: number, byReference = false): Uint8Array | undefined {
+  function emit(t: Tree, depth: number, operand: Operand = 'value'): Uint8Array | undefined {
     if (t.kind === 'omitted') return token(22)
     if (t.kind === 'value') return literal(t.value, version === 12)
     if (t.kind === 'name' && t.sheet === undefined && whyBadName(t.name) === undefined) {
       const index = field(t.name)
-      return index === undefined ? undefined : joinXls([token(byReference ? 0x23 : 0x43), long(index)])
+      return index === undefined ? undefined : joinXls([token(operandClass[operand] + 3), long(index)])
     }
     if (t.kind === 'reference') {
       const reference = references[t.at]
-      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, byReference, version === 12)
+      return reference === undefined ? undefined : xlsPoint(reference, where.sheet, sheets, operand, version === 12)
     }
     if (t.kind === 'operation') {
       const first = emit(t.first, depth)
@@ -142,7 +152,7 @@ export function formulaBytes(
       return joinXls(parts)
     }
     if (t.kind === 'group' || t.kind === 'plus' || t.kind === 'minus' || t.kind === 'percent') {
-      const argument = emit(t.of, depth, byReference)
+      const argument = emit(t.of, depth, operand)
       return argument === undefined
         ? undefined
         : joinXls([argument, token({ plus: 18, minus: 19, percent: 20, group: 21 }[t.kind])])
@@ -153,7 +163,7 @@ export function formulaBytes(
     if (fn === undefined || (fn[1] !== undefined && t.inputs.length !== fn[1])) return undefined
     const parts: Uint8Array[] = []
     for (const [index, input] of t.inputs.entries()) {
-      const bytes = emit(input, depth + 1, referenceInput(name, index))
+      const bytes = emit(input, depth + 1, inputClass(name, index))
       if (bytes === undefined) return undefined
       parts.push(bytes)
     }
