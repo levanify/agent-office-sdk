@@ -1,0 +1,11 @@
+{
+  "id": "PD-12-EXT",
+  "kind": "red",
+  "build": "2b6adae1d5e2d6d2ebff0b2f8d372840f7bc6653",
+  "run": "Bun 1.5.0 isolated JUnit PDF sdk",
+  "fixture": "L09 discovers a reviewed PDF replacement with all hit geometry and rejects a partial review [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-REPLACE-TEXT]",
+  "expected": "Received: undefined",
+  "actual": "AssertionError: expect(received).toBeDefined()\n\nReceived: undefined\n",
+  "file": "packages/pdf/src/file/registered-imports.test.ts",
+  "title": "L09 discovers a reviewed PDF replacement with all hit geometry and rejects a partial review [cap:PD-12] [cap:PD-12-EXT] [cap:CMD-PDF-REPLACE-TEXT]"
+}
