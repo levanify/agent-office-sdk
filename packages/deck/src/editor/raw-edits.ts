@@ -1,3 +1,4 @@
+import type { BuildInput } from '../model/builds.ts'
 import type { NavigationAction } from '../model/navigation.ts'
 import type { SlideTiming } from '../model/transition.ts'
 import type { RawEdit } from '@office/core'
@@ -201,6 +202,11 @@ export const replaceText = (
   replacement: string,
   how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean },
 ): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
+export const setBuilds = (slide: string, builds: readonly BuildInput[]): RawEdit => ({
+  edit: 'setBuilds',
+  slide,
+  builds,
+})
 export const setNavigation = (at: string, trigger: 'click' | 'hover', action: NavigationAction | null): RawEdit => ({
   edit: 'setNavigation',
   at,
