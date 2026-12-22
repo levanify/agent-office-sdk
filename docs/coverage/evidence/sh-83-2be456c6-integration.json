@@ -1,0 +1,14 @@
+{
+  "id": "SH-83",
+  "kind": "integration",
+  "build": "2be456c6db99b7649d99aa57f898d133acce3a06",
+  "run": "2026-12-22T16:52:01Z",
+  "fixture": "A margin report with two scalar inputs and an existing formula, one conflicting revision, a protected second input and revocation after preparation.",
+  "scope": "Compare discovery, refused roles, private previews, discard, exact apply, recalculation, unchanged retry, attribution and undo on all clients.",
+  "client": "Installed @office/core, HTTP and MCP clients",
+  "provider": "Bun 1.5.0 Office server with an isolated local database",
+  "expected": "57 matched",
+  "actual": "57 matched",
+  "path": "docs/coverage/evidence/sh-83-2be456c6-observations.json",
+  "digest": "2e589eda2500179e75b1e65b8c213e26a25a895865adaffbe239a7509889e5ae"
+}
