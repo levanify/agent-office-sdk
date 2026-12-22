@@ -1,4 +1,5 @@
 import { buildsOn } from '../model/builds.ts'
+import { morphArrival } from './morph-playback.ts'
 import { BuildPlayer } from './build-player.tsx'
 import { timingOf } from '../model/transition.ts'
 import type { NavigationAction } from '../model/navigation.ts'
@@ -30,7 +31,14 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
     ),
     number = usePart(view.followers, 'state', () => view.deck.slides.findIndex((s) => s.id === slide) + 1)
   const currentSlide = view.deck.slides[number - 1]
-  const builds = currentSlide === undefined ? undefined : buildsOn(view.deck.tree(currentSlide.path))
+  const tree = currentSlide === undefined ? undefined : view.deck.tree(currentSlide.path)
+  const builds = buildsOn(tree) ?? []
+  const { transition, transitionSpeed, advanceMs } = timingOf(tree)
+  const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
+  const arrival =
+    transition === 'morph' && previous !== undefined && view.deck.slides[number - 2]?.id === previous
+      ? morphArrival(view, previous, duration)
+      : undefined
   const leave = (): void => {
     view.showSlide(slide)
     view.present(undefined)
@@ -83,11 +91,7 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
   }
   const enter = (surface: HTMLDivElement): (() => void) => {
     const life = new Lifetime()
-    const current = view.deck.slides.find((s) => s.id === slide)
-    if (current === undefined) return life.close
-    const { transition, transitionSpeed, advanceMs } = timingOf(view.deck.tree(current.path))
-    const duration = transitionSpeed === 'slow' ? 1000 : transitionSpeed === 'med' ? 650 : 350
-    life.until(slideTransition(surface, transition, duration))
+    if (arrival === undefined) life.until(slideTransition(surface, transition, duration))
     if (advanceMs !== undefined && advanceMs !== null)
       life.after(advanceMs, () => {
         if (view.presenting === slide) go(1)
@@ -157,8 +161,15 @@ function Show({ view, slide }: { readonly view: DeckView; readonly slide: string
         <p>End of the slides. Click to leave</p>
       ) : black ? null : (
         <div key={slide} ref={enter} style={{ position: 'absolute', inset: 0 }}>
-          {builds !== undefined && builds.length > 0 ? (
-            <BuildPlayer key={JSON.stringify(builds)} view={view} slide={slide} builds={builds} follow={follow} />
+          {arrival !== undefined || builds.length > 0 ? (
+            <BuildPlayer
+              arrival={arrival}
+              key={JSON.stringify([builds, arrival?.duration, previous])}
+              view={view}
+              slide={slide}
+              builds={builds}
+              follow={follow}
+            />
           ) : (
             <>
               <canvas tabIndex={-1} ref={presentedOn(view, slide)} aria-hidden="true" />

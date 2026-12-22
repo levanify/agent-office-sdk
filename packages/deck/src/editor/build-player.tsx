@@ -6,14 +6,16 @@ import type { Open } from './panel-fields.tsx'
 import { presentedOn } from './presenting.ts'
 import { PlaybackLinks } from './playback-links.tsx'
 import { BuildPlayback } from './build-playback.ts'
+import type { Arrival } from './morph-playback.ts'
 interface Player extends Open {
+  readonly arrival: Arrival | undefined
   readonly slide: string
   readonly builds: readonly Build[]
   readonly follow: (action: NavigationAction) => void
 }
-export function BuildPlayer({ view, slide, builds, follow }: Player): ReactNode {
+export function BuildPlayer({ view, slide, builds, follow, arrival }: Player): ReactNode {
   const [{ clock, show }] = useState(() => {
-    const clock = new BuildPlayback(builds)
+    const clock = new BuildPlayback(builds, arrival)
     return { clock, show: presentedOn(view, slide, clock) }
   })
   const at = usePart(clock.followers, 'frame', () => clock.at)
@@ -31,7 +33,7 @@ export function BuildPlayer({ view, slide, builds, follow }: Player): ReactNode 
           bottom: 12,
           left: '50%',
           transform: 'translateX(-50%)',
-          display: 'flex',
+          display: at < 0 || clock.length === 0 ? 'none' : 'flex',
           alignItems: 'center',
           gap: 10,
           padding: '8px 12px',

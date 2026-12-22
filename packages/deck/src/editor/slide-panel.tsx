@@ -205,9 +205,16 @@ export function SlidePanel({ view }: Open): ReactNode {
             { value: 'fade', says: 'Fade' },
             { value: 'push', says: 'Push' },
             { value: 'wipe', says: 'Wipe' },
+            { value: 'morph', says: 'Morph objects' },
           ]}
           onChoose={(transition) => {
-            if (transition === 'none' || transition === 'fade' || transition === 'push' || transition === 'wipe')
+            if (
+              transition === 'none' ||
+              transition === 'fade' ||
+              transition === 'push' ||
+              transition === 'wipe' ||
+              transition === 'morph'
+            )
               each({ transition }, 'Change transition')
           }}
         />

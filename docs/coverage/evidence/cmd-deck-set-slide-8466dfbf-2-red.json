@@ -1,0 +1,11 @@
+{
+  "id": "CMD-DECK-SET-SLIDE",
+  "kind": "red",
+  "build": "8466dfbff070f954be1f83d81bf07aff8f4b1278",
+  "run": "bun --no-env-file --no-install test --isolate --parallel=1 --timeout=120000 --reporter=junit --reporter-outfile=.local/sl40-browser-red.xml ./packages/checks/src/beside-chat/slide-morph.test.ts",
+  "fixture": "D12 D06 moves a red rectangle and its link across the center then skips motion on request [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]",
+  "expected": "expect(received).toEqual(expected)\n\n  {\n-   \"over\": true,\n+   \"over\": false,\n    \"pixel\": [\n      255,\n-     0,\n-     0,\n+     255,\n+     255,\n    ],\n  }\n\n- Expected  - 3\n+ Received  + 3",
+  "actual": "AssertionError: expect(received).toEqual(expected)\n\n  {\n-   \"over\": true,\n+   \"over\": false,\n    \"pixel\": [\n      255,\n-     0,\n-     0,\n+     255,\n+     255,\n    ],\n  }\n\n- Expected  - 3\n+ Received  + 3",
+  "file": "packages/checks/src/beside-chat/slide-morph.test.ts",
+  "title": "D12 D06 moves a red rectangle and its link across the center then skips motion on request [cap:SL-40] [cap:CMD-DECK-SET-SLIDE]"
+}

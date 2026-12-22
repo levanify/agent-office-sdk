@@ -1,3 +1,4 @@
+import { MorphMatch, pairShapes } from '../../model/pair-shapes.ts'
 import { timedPiece } from '../../model/transition.ts'
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse, UserText } from '@office/core'
@@ -28,8 +29,14 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
       .nullable()
       .optional()
       .describe('Milliseconds before advancing. null restores manual advance'),
+    matches: z
+      .array(MorphMatch)
+      .min(1)
+      .max(256)
+      .optional()
+      .describe('With morph, pair existing objects by renaming both'),
     transitionSpeed: z.enum(['slow', 'med', 'fast']).optional(),
-    transition: z.enum(['none', 'fade', 'push', 'wipe']).optional(),
+    transition: z.enum(['none', 'fade', 'push', 'wipe', 'morph']).optional(),
     layout: z.string().min(1).max(500).optional(),
     hidden: z.boolean().optional(),
     section: z
@@ -44,6 +51,13 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
     if (isRefusal(slide)) return slide
     const list: DeckChange[] = [],
       tree = deck.tree(slide.path)
+    if (input.matches !== undefined) {
+      if (input.transition !== 'morph' || input.layout !== undefined)
+        return refuse('invalid', 'Use matches with morph and keep the layout')
+      const paired = pairShapes(deck, slide, input.matches)
+      if (isRefusal(paired)) return paired
+      list.push(...paired)
+    }
     if (input.layout !== undefined) {
       const layout = layoutNamed(deck, input.layout),
         relation = deck.part(slide.path)?.relations.find((r) => kindOfRelation(r.type) === 'slideLayout')

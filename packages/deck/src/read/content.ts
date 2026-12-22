@@ -2,6 +2,7 @@ import { tableGrid, tableCell } from './table-grid.ts'
 import { modelView } from '../model/model-view.ts'
 import { shapePath, type ShapePath } from '../model/shape-path.ts'
 import { diagramParts } from '../model/diagram-parts.ts'
+import { morphInfo, type MorphTarget } from '../model/morph.ts'
 import { navigationFor, type Navigation } from '../model/navigation.ts'
 import { refuse, isRefusal, type CellReply, type Refusal, type Role } from '@office/core'
 import { connectionSites, endpoints } from '../model/connector-ports.ts'
@@ -46,6 +47,7 @@ export interface TextEntry {
     readonly rendition: Rendition
     readonly effects: PictureAppearance
   }
+  readonly morph?: MorphTarget
   readonly builds?: readonly BuildTiming[]
   readonly motion?: Motion
   readonly navigation?: Navigation
@@ -74,6 +76,7 @@ function shapeEntry(
     text: wordsOf(deck, slide, shape, original),
     ...(!original && inspect ? hyperlinkTargets(deck, shape) : {}),
     ...(!original && inspect ? navigationFor(deck, shape.element) : {}),
+    ...(!original && inspect ? morphInfo(deck, slide, shape) : {}),
   }
   if (original) return entry
   if (!inspect && shape.kind !== 'picture') return entry
