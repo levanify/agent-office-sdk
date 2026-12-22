@@ -1,4 +1,5 @@
 import { pdfReply } from './pdf-reply.ts'
+import { tableFieldOf } from './table-field.ts'
 import { z } from 'zod'
 import { shownDetail } from './record-detail.ts'
 import { subtotal } from './record-group.ts'
@@ -209,21 +210,7 @@ const frameReply = giving({
   locked: z.boolean(),
 })
 export type FrameReply = Readonly<z.infer<typeof frameReply>>
-const tableField = giving({
-  id,
-  label: z.string(),
-  kind: z.string(),
-  required: z.boolean(),
-  precision: z.int().nonnegative().optional(),
-  unit: z.string().optional(),
-  currency: z.string().optional(),
-  maximum: z.int().positive().optional(),
-  multiple: z.boolean().optional(),
-  options: z
-    .array(giving({ id, label: z.string() }))
-    .readonly()
-    .optional(),
-})
+const tableField = tableFieldOf(id)
 const contactRecord = giving({
   detail: shownDetail.optional(),
   groups: z.array(subtotal).readonly().optional(),
