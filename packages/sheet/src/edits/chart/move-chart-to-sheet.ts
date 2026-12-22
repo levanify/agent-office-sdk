@@ -11,7 +11,7 @@ import { whyNotName, whyStructure } from '../../changing/sheet-names.ts'
 import { withoutShapes } from '../../changing/sheet-shapes.ts'
 import { sheetComes } from '../../changing/sheet-spans.ts'
 import { whyNoCells, whyProtected } from '../../changing/writing.ts'
-import { drawingWithId } from '../../model/drawing-place.ts'
+import { drawingWithId, isHiddenDrawing } from '../../model/drawing-place.ts'
 import { columnKey, rowKey, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfName } from '../../model/place.ts'
@@ -44,6 +44,7 @@ export const moveChartToSheet = defineEdit<WorkbookReader, Workbook>()({
     if (found === undefined || found.sheet.id !== from || (after !== null && book.sheet(after) === undefined))
       return missing('The chart or tab')
     const { sheet, drawing } = found
+    if (isHiddenDrawing(drawing)) return refuse('not_allowed', 'Show the chart in Excel before moving it')
     if (sheet.visibility !== 'visible') return refuse('not_allowed', 'Show the source sheet before moving a chart')
     const blocked =
       whyStructure(book.structure, 'add') ??
