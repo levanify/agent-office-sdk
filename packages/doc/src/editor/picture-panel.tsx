@@ -1,3 +1,5 @@
+import { HierarchyPanel } from './hierarchy-panel.tsx'
+import { diagramDetails } from '../model/word-hierarchy.ts'
 import { drawingDetails } from '../model/word-drawing.ts'
 import { DrawingPanel } from './drawing-panel.tsx'
 import type { ReactNode } from 'react'
@@ -53,6 +55,21 @@ export function PicturePanel({ view }: Open): ReactNode {
   const drawing = useRead(view.host, ({ reader }) =>
     picture === undefined || chart || facts?.picture ? undefined : drawingDetails(reader, picture),
   )
+  const tree = useRead(view.host, ({ reader }) =>
+    picture === undefined || chart || facts?.picture || drawing !== undefined
+      ? undefined
+      : diagramDetails(reader, picture),
+  )
+  if (picture !== undefined && tree)
+    return (
+      <HierarchyPanel
+        key={picture}
+        view={view}
+        picture={picture}
+        tree={tree}
+        off={!canEdit || !view.can('diagram') || facts?.locked === true}
+      />
+    )
   if (picture === undefined || facts === undefined) return <Empty>Click a picture or a chart first</Empty>
   if (drawing !== undefined)
     return (

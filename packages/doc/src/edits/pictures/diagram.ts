@@ -21,6 +21,7 @@ const input = z.strictObject({
     ...diagramChanges,
   ]),
 })
+export type DiagramChange = z.input<typeof input>['change']
 export const diagram = defineEdit<DocReader, Doc>()({
   ...asSteps,
   name: 'diagram',
