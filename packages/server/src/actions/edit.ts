@@ -15,6 +15,7 @@ import type { Opened, Work } from '../artifacts/keeper.ts'
 import { keptAsTheyAre } from '../artifacts/linked-numbers.ts'
 import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
 import { ChangedByOthers, guardFor, resolvedAt, save, someoneHolds, type Author } from '../artifacts/save.ts'
+import { principalFor } from '../artifacts/edit-principal.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { folders } from '../store/together/folders.ts'
@@ -151,12 +152,16 @@ export const edit = (): Carried =>
         no = needs(role, 'commenter')
       if (no !== undefined || role === undefined) return no ?? notThere()
       if (row.gone) return refuse('deleted', 'This file is in the bin. Use restore to bring it back')
+      let manages = false
       for (const request of input.edits) {
         const required = opened.type.edits.find((entry) => entry.name === request.edit)?.role
         if (required === undefined) continue
+        if (required === 'owner') manages = true
         const denied = needs(role, required)
         if (denied !== undefined) return denied
       }
+      const actor = await principalFor(work, role, call.via, manages)
+      if (isRefusal(actor)) return actor
       const [only] = input.edits,
         renames = input.edits.some((e) => e.edit === 'rename')
       if (input.exactRevision && renames) return refuse('unsupported', 'File names are outside the file revision')
@@ -182,10 +187,13 @@ export const edit = (): Carried =>
       await work.reach(held, base)
       const links = await placedLinks(work, opened)
       let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
-      const guard = guardFor(opened, role, (touches) => {
-        others.meets(touches)
-        return someoneHolds(held, touches, call.connection)
-      })
+      const guard = {
+        ...actor,
+        ...guardFor(opened, role, (touches) => {
+          others.meets(touches)
+          return someoneHolds(held, touches, call.connection)
+        }),
+      }
       const judge = (touches: readonly Touch[]): Refusal | undefined => {
         others.meets(touches)
         return someoneHolds(held, touches, call.connection) ?? others.refusal

@@ -34,6 +34,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly name: Name
   readonly edits: readonly ListedEdit<Reader, Writer>[]
   readonly inverses: readonly ListedInverse<Reader, Writer>[]
+  readonly restricted?: (state: Reader) => boolean
   readonly authorize?: (
     state: Reader,
     change: ProposedChange,

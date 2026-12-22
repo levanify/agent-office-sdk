@@ -165,6 +165,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet',
   inverses: [putBack, restoreAxes, putMarginBack, ...chartInverses()],
   edits: registered(),
+  restricted: (book) => book.sheets.some((sheet) => (sheet.parts.rangePolicies?.length ?? 0) > 0),
   authorize: authorizeRanges,
   checkpoint: (book) => book.checkpoint(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)),
