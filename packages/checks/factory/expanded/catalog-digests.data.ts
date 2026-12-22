@@ -1,5 +1,8 @@
 export const locked: ReadonlyMap<string, string> = new Map(
   Object.entries({
+    'annotation-controls-wording-revisions.json': '8a335185675fa417ec7b9fa22f5d13351f46861cd82a6f343389b6051147ad75',
+    'annotation-controls-edit-revisions.json': '49e887bfeb7220e7ff77451acf0c56d865c01a5014fb5329c7172b495d20fdf5',
+    'annotation-controls-action-revisions.json': '03589e45b091ea6a83f30294af7c990f2540d15ab55eff145857991e34ac1ad3',
     'brainstorm-wording-revisions.json': 'cbcd23b04cf70d9c2982c2f593f1c00889f78bdb3035da39359368819381cb4c',
     'brainstorm-action-revisions.json': '97f35b0108451892a2a8639da2318753bdada30e7b48b9e8fe6bdab92a3b2f0d',
     'page-xls-wording-revisions.json': '1cc4eef934d0c3d744c7a19eeab5ac8568fe697e3242a18c29361e686b608375',
