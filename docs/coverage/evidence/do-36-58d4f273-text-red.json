@@ -1,0 +1,11 @@
+{
+  "id": "DO-36",
+  "kind": "red",
+  "build": "58d4f27399437e782c267547aa6e369110c925ec",
+  "run": "Bun 1.5.0 isolated JUnit do36-red",
+  "fixture": "A two-row table with an embedded comma and paired quotation marks",
+  "expected": "Expected: false\nReceived: true",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: false\nReceived: true\n\n      at packages/doc/src/read/table-conversion.test.ts:70:114",
+  "file": "packages/doc/src/read/table-conversion.test.ts",
+  "title": "W03 quotes comma output and rejects ragged and malformed ranges atomically [cap:DO-36]"
+}
