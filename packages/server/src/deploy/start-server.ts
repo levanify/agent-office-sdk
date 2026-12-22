@@ -24,8 +24,9 @@ export interface LicenceFile {
 }
 export interface StartOptions extends Pick<
   ServerOptions,
-  'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'
+  'database' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'
 > {
+  readonly files: string
   readonly record?: string
   readonly announced?: Announced
   readonly boardFrames?: boolean

@@ -1,0 +1,11 @@
+{
+  "id": "WORK-H1",
+  "kind": "red",
+  "build": "050a0f110027bce1fb18cbe20354d942cc5c74b3",
+  "run": "bun run test --workers=1 packages/checks/src/server/hosting-parity.test.ts",
+  "fixture": "packages/checks/src/server/hosting-parity.test.ts",
+  "expected": "Received: 500",
+  "actual": "AssertionError: expect(received).toBe(expected)\n\nExpected: 200\nReceived: 500",
+  "file": "packages/checks/src/server/hosting-parity.test.ts",
+  "title": "V02 preserves workbook edits and viewer access under local, customer and simulated hosted trial policies [cap:WORK-H1]"
+}
