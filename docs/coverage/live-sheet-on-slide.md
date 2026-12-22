@@ -1,0 +1,7 @@
+# SL-34 • Live spreadsheet on a slide
+
+A person can select a slide table mapped to one rectangular source and open its spreadsheet editor in the slide area. The slide stays active. Use the existing table position and dimensions as the display frame, and the saved cell links as the sheet ID and source range. Enter live mode explicitly. Show where the numbers come from and start at the mapped source. Unlinked tables, ambiguous sources and incomplete rectangles do not offer the whole-sheet action.
+
+Use the real spreadsheet editor and its own authorized file connection, calculation, selection, save state and undo stack. Keep a workbook tab available for unsaved work. Neither viewing nor changing the workbook writes a deck revision. Only an explicit slide update may copy current results to the deck. Bind the update to the saved source revision. Leave the workbook unchanged when undoing the slide update. A workbook undo has no effect on the last saved slide. Refuse access to a private model even for an editor of the deck. Do not show the model title or live editor on denial.
+
+Build a two-column linked slide table showing an input and a calculated result. Change the input inside the slide and observe recalculation, then update the slide, reopen the exported PPTX and compare both histories. Exercise the independent undo paths and check a second person without workbook access. This unit covers the workspace mount and explicit refresh of a pre-existing linked table. Creation from the agent, other host surfaces and native Office trials need separate evidence.
