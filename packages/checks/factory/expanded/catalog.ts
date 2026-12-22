@@ -9,6 +9,7 @@ import { surface } from './assess.ts'
 export const fingerprint = (value: string): string => createHash('sha256').update(value).digest('hex')
 const locked = new Map(
   Object.entries({
+    'layers-paragraphs-action-revisions.json': 'ac240522e4794867b5eafa165d0978e76863d62573ef536e87e35ece5f474ce3',
     'board-schedule-action-revisions.json': '847867e7aa00800f3a57169b1f3957995e5b92fe81b9122fd8c2c0d4371ad919',
     'spill-wrap-edit-revisions.json': 'd051ffbdf5428fa6d79f26a4768599d5cf7370f6a702833cbc6451cb87f39772',
     'spill-wrap-action-revisions.json': 'b8d7032b65cf9d0bb87f6197ee7b540c2f67f1906f82f08b27ec925ebc771321',
@@ -120,6 +121,7 @@ export const specification = z
     return entry.id === 'ROUTE-' + entry.route.toUpperCase()
   }, 'Use the policy matching the operation in the route contract')
 export const commandPins: ReadonlyMap<string, string> = new Map<string, string>([
+  ['CMD-DECK-MOVE-PARAGRAPHS', 'eff6431577e74dd771ff909946e18e114da6da5ac8b61fc0dea97cccc14ce13c'],
   ['CMD-DECK-SET-DESIGN-LAYOUT', 'a881dbbc0b1bcb991a6a20430ae484973e251f264a5e5e76741b488cfd3f64b5'],
   ['CMD-DECK-SET-DIAGRAM', '4ba6257d06a9b99ad5ef9f397331b6cfda225930d6eb0e6103db0fe2a5cdcd37'],
   ['CMD-DECK-SET-MODEL-VIEW', 'cb017190607dfeb367a4a926a6f5e3b2867bc7af893e4f328b5b29069b14d800'],
@@ -130,6 +132,7 @@ export const commandPins: ReadonlyMap<string, string> = new Map<string, string>(
   ['CMD-DECK-SET-THEME', 'f05ef735d707422419c5d020ff344dc9bdc94afff4441c580b56c47248c43823'],
   ['CMD-PDF-IMAGE-ROTATION', '2ded10f492ed10fd31b97d4eea4bda610a10972f39975699e4a66a6ee1111e32'],
   ['CMD-PDF-INSERT-PAGE', 'dfa586cf46f497200760f777d4a86e3a21766dc1dbe6a7eb8ab145774eb53d57'],
+  ['CMD-PDF-SET-LAYER', '38c5a58571f6e5ebf332d76b517cdd108665dda3f2cd466c300e3ceec3772f94'],
   ['CMD-PDF-SET-PDF-LINK', '301a85c4e534ea739b8cdca87f005141ad5858c9513866532b4a8d61af20facb'],
   ['CMD-RECORDS-FREEZE-BASELINE', 'd2b901c1a53b7ed9434b76ac87ae63156e576da02f916f1b1f59425f3a51dee0'],
   ['CMD-RECORDS-SET-DEPENDENCIES', '527af7aa12e0e6c06800b225762ee9cd7cbf1c9ed15981149bdc9e0f174ec130'],
@@ -227,6 +230,7 @@ export async function scopeAt(repository: string) {
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'spill-wrap-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'board-schedule-action-revisions.json'))),
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'delimited-action-revisions.json'))),
+      ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'layers-paragraphs-action-revisions.json'))),
     ],
     [
       ...z.array(z.unknown()).parse(JSON.parse(await original(repository, 'edit-revisions.json'))),
