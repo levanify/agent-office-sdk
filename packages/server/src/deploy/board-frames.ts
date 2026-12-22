@@ -1,6 +1,6 @@
 import {
   basicFrameEngine,
-  frameEngine,
+  presentationFrameEngine,
   frameEngineFor,
   frameInWorld,
   scene,
@@ -45,7 +45,7 @@ function objects(board: BoardReader, place?: string) {
 type FrameObject = ReturnType<typeof objects>[number]
 const mark = (item: FrameObject) => printOfContent([item.text, item.frame])
 function frameSnapshot(state: BoardReader, title = state.title) {
-  return frameEngine.save({
+  return presentationFrameEngine.save({
     title,
     frames: state.frames,
     edges: state.edges,
@@ -154,7 +154,7 @@ export function boardFrames({
   allow,
 }: { readonly layout?: boolean; readonly allow?: (name: string) => boolean } = {}): Served<'board'> {
   if (typeof layout !== 'boolean') throw new TypeError('Board layout must be a boolean')
-  const core = !layout ? basicFrameEngine : allow === undefined ? frameEngine : frameEngineFor(allow)
+  const core = !layout ? basicFrameEngine : allow === undefined ? presentationFrameEngine : frameEngineFor(allow)
   return serve({
     name: 'board',
     core,

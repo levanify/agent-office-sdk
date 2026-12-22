@@ -158,14 +158,20 @@ export const basicFrameEngine = defineType<BoardReader, Board>()({
   inverses: [restoreFrame],
   open: (bytes) => openFrames(bytes, false, false),
 })
-const layoutEdits = Object.freeze([resizeLane, arrangeFrames, styleFrame, stackFrame, hideFrame])
+const layoutEdits = Object.freeze([resizeLane, arrangeFrames, styleFrame])
+const presentationEdits = Object.freeze([...layoutEdits, stackFrame, hideFrame])
 export const frameEngine = defineType<BoardReader, Board>()({
   ...basicFrameEngine,
   edits: [...basicFrameEngine.edits, ...layoutEdits],
+  open: (bytes) => openFrames(bytes, true, false),
+})
+export const presentationFrameEngine = defineType<BoardReader, Board>()({
+  ...basicFrameEngine,
+  edits: [...basicFrameEngine.edits, ...presentationEdits],
   open: (bytes) => openFrames(bytes, true, true),
 })
 export function frameEngineFor(allow: (name: string) => boolean) {
-  const layout = layoutEdits.filter((edit) => allow(edit.name))
+  const layout = presentationEdits.filter((edit) => allow(edit.name))
   return defineType<BoardReader, Board>()({
     ...basicFrameEngine,
     edits: [...basicFrameEngine.edits, ...layout],

@@ -59,12 +59,12 @@ function editors<E extends Extension>(wire: Wire) {
     return openerOf(doc, DocumentEditor, loaded, documentFaces)
   }
   const board = async (): Promise<OpenerOf<E>> => {
-    const [{ frameEngine }, { BoardEditor }, loaded] = await Promise.all([
+    const [{ presentationFrameEngine }, { BoardEditor }, loaded] = await Promise.all([
       partOf(import('@office/board')),
       partOf(import('@office/board/editor')),
       fonts(),
     ])
-    return openerOf(frameEngine, BoardEditor, loaded, () => [])
+    return openerOf(presentationFrameEngine, BoardEditor, loaded, () => [])
   }
   return { spreadsheet, deck, document: writing, board }
 }

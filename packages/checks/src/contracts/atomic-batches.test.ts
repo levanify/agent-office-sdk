@@ -1,4 +1,4 @@
-import { board, frameEngine } from '@office/board'
+import { basicFrameEngine, board, frameEngine, presentationFrameEngine } from '@office/board'
 import {
   isRefusal,
   LocalSession,
@@ -109,7 +109,9 @@ it('A08 restores bytes and history on each document batch refusal [cap:SDK-LOCAL
 }, 120000)
 it('A08 restores bytes and history on every Board batch refusal including the frame provider [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(board, examples(board), frame)).toBe(33)
-  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(5)
+  expect(verify(basicFrameEngine, examples(basicFrameEngine), frame)).toBe(5)
+  expect(verify(frameEngine, examples(frameEngine), frame)).toBe(8)
+  expect(verify(presentationFrameEngine, examples(presentationFrameEngine), frame)).toBe(10)
 })
 it('A08 restores bytes and history on each Records batch refusal [cap:SDK-LOCAL-BATCH]', () => {
   expect(verify(records, examples(records), table)).toBe(19)
