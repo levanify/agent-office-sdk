@@ -1,0 +1,1029 @@
+{
+  "id": "SH-52",
+  "kind": "integration",
+  "build": "519feb9de5d0f3c568211b566c0831e5c235000d",
+  "run": "Bun 1.5.0 isolated slicer comparison 8ff51d37703108fe",
+  "fixture": "Two sales in each of two channels across two quarters, member counts, sums and a linked chart.",
+  "rows": [
+    {
+      "surface": "sdk",
+      "operation": "discover linked chart and filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "restart keeps all three consumers",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "inspect persisted relationship",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "drill selected source rows",
+      "expected": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "actual": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "viewer clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "commenter clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "follower cannot override filters",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no filter cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no self link",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "owner removal",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "another chart owner",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "incompatible source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "empty chart data",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "occupied follower rollback",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "no partial chart or pivot change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo previous cell in failed batch",
+      "expected": null,
+      "actual": null,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "stale exact clear",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "clearing restores both totals and chart categories",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "undo shared change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "redo shared change",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "detached sum stays independent",
+      "expected": 29,
+      "actual": 29,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "sdk",
+      "operation": "peer cell survives undo and detachment",
+      "expected": 19,
+      "actual": 19,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T13 drives two reports and a linked chart through the installed client [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "discover linked chart and filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "restart keeps all three consumers",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "inspect persisted relationship",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "drill selected source rows",
+      "expected": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "actual": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "viewer clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "commenter clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "follower cannot override filters",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no filter cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no self link",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "owner removal",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "another chart owner",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "incompatible source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "empty chart data",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "occupied follower rollback",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "no partial chart or pivot change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo previous cell in failed batch",
+      "expected": null,
+      "actual": null,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "stale exact clear",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "clearing restores both totals and chart categories",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "undo shared change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "redo shared change",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "detached sum stays independent",
+      "expected": 29,
+      "actual": 29,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "http",
+      "operation": "peer cell survives undo and detachment",
+      "expected": 19,
+      "actual": 19,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "discover linked chart and filters",
+      "expected": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "actual": [
+        "spreadsheet.setPivot",
+        "edit",
+        1,
+        "editor",
+        "allowed",
+        [
+          "at"
+        ],
+        [
+          "source",
+          "rows",
+          "columns",
+          "values",
+          "aggregate",
+          "filtersFrom",
+          "filter",
+          "chart"
+        ]
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "acknowledge once on retry",
+      "expected": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "actual": [
+        2,
+        3,
+        3,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "restart keeps all three consumers",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "inspect persisted relationship",
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "drill selected source rows",
+      "expected": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "actual": [
+        "Sheet1!O5",
+        "Sheet1!C2",
+        "Sheet1!C3"
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "viewer clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter write permission",
+      "expected": "denied",
+      "actual": "denied",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "commenter clear",
+      "expected": "not_allowed",
+      "actual": "not_allowed",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organization trace",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "other organization discovery",
+      "expected": "not_found",
+      "actual": "not_found",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "follower cannot override filters",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no filter cycle",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no self link",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "owner removal",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "another chart owner",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "incompatible source",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "empty chart data",
+      "expected": "invalid",
+      "actual": "invalid",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "occupied follower rollback",
+      "expected": "in_the_way",
+      "actual": "in_the_way",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "no partial chart or pivot change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo previous cell in failed batch",
+      "expected": null,
+      "actual": null,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "stale exact clear",
+      "expected": "changed_since",
+      "actual": "changed_since",
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "clearing restores both totals and chart categories",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "undo shared change",
+      "expected": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        2,
+        13,
+        true,
+        false,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "redo shared change",
+      "expected": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "actual": [
+        4,
+        29,
+        true,
+        true,
+        false
+      ],
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "detached sum stays independent",
+      "expected": 29,
+      "actual": 29,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    },
+    {
+      "surface": "mcp",
+      "operation": "peer cell survives undo and detachment",
+      "expected": 19,
+      "actual": 19,
+      "file": "packages/checks/src/server/slicer-clients.test.ts",
+      "title": "S11 T16 compares shared filter discovery, drill, rollback, clear and detachment over HTTP and MCP [cap:SH-52] [cap:CMD-SPREADSHEET-SET-PIVOT]"
+    }
+  ]
+}

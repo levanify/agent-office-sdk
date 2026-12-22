@@ -248,6 +248,8 @@ export const LineSize = record({
 export type LineSize = z.infer<typeof LineSize>
 
 export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const timelineUnits = ['day', 'month', 'quarter', 'year'] as const
+export type TimelineUnit = (typeof timelineUnits)[number]
 export const dateGroups = ['none', 'month', 'quarter', 'year'] as const
 export const pivotOrders = ['label', 'largest', 'smallest'] as const
 export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfColumn', 'shareOfTotal', 'rank'] as const
@@ -269,7 +271,12 @@ export const Pivot = record({
   ...pivotGrouping,
   filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(),
   filter: selection.optional(),
-  dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
+  dateWindow: record({
+    column: ColumnKey,
+    from: UserText,
+    through: UserText,
+    granularity: z.enum(timelineUnits).optional(),
+  }).optional(),
   area: Area,
   source: SheetId,
   table: TableId,
