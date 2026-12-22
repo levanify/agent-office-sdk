@@ -1,3 +1,6 @@
+import type { PlannedPages } from './inserted-pages.ts'
+import { insertPage } from '../edits/pages/insert-page.ts'
+import { PageCommand, type PageUpdate } from '../model/page-insertion.ts'
 import { imageRotation } from '../edits/images/image-rotation.ts'
 import { RotationCommand, type ImageTurn, type RotationState } from '../model/image-turn.ts'
 import type { ImageId } from '../model/placed-image.ts'
@@ -12,12 +15,13 @@ const command = z
   .discriminatedUnion('edit', [
     z.strictObject({ edit: z.literal('setBookmarks'), entries: Bookmarks }),
     LinkCommand,
+    PageCommand,
     RotationCommand,
   ])
   .readonly()
 export type PdfEdit = Readonly<z.input<typeof command>>
 const commands = z.array(command).min(1).max(1000)
-type Navigation = LinkWriter & OutlineWriter & RotationState
+type Navigation = { readonly pageOrder: PlannedPages } & LinkWriter & OutlineWriter & RotationState
 
 export interface NavigationBatch {
   readonly edit: 'batch'
@@ -29,11 +33,13 @@ function exchange(
   outline: Replacement | undefined,
   links: readonly Retarget[],
   turns: readonly ImageTurn[],
+  pages: readonly PageUpdate[],
 ): NavigationBatch {
   return {
     edit: 'batch',
-    unchanged: outline === undefined && links.length === 0 && turns.length === 0,
+    unchanged: pages.length === 0 && outline === undefined && links.length === 0 && turns.length === 0,
     run(state) {
+      for (const page of pages) state.pageOrder.apply(page)
       if (outline !== undefined) state.replace(outline.after)
       for (const { id, after } of links) state.repoint(id, after)
       for (const turn of turns) state.rotations?.turn(turn)
@@ -41,6 +47,7 @@ function exchange(
         outline === undefined ? undefined : { before: outline.after, after: outline.before },
         links.map(({ id, before, after }) => ({ id, before: after, after: before })),
         turns.map(({ id, before, after }) => ({ id, before: after, after: before })),
+        pages.map((page) => ({ ...page, append: !page.append })).reverse(),
       )
     },
   }
@@ -60,6 +67,7 @@ export function navigationBatch(
   let outline = state.outline
   const turns = new Map<ImageId, ImageTurn>()
   const { rotations } = state
+  const pageOrder = state.pageOrder.fork()
   const staged: Navigation = {
     ...(rotations === undefined
       ? {}
@@ -71,7 +79,10 @@ export function navigationBatch(
               turns.set(change.id, { ...change, before: turns.get(change.id)?.before ?? change.before }),
           },
         }),
-    targets: state.targets,
+    pageOrder,
+    get targets() {
+      return pageOrder.targets
+    },
     links,
     get outline() {
       return outline
@@ -88,13 +99,15 @@ export function navigationBatch(
     const ready =
       change.edit === 'setBookmarks'
         ? setBookmarks.prepare(staged, change.entries, context)
-        : change.edit === 'imageRotation'
-          ? imageRotation.prepare(
-              staged,
-              { object: change.object, angle: change.angle, origin: change.origin },
-              context,
-            )
-          : setLinkTarget.prepare(staged, { id: change.id, target: change.target }, context)
+        : change.edit === 'insertPage'
+          ? insertPage.prepare(staged, { after: change.after, size: change.size, rotation: change.rotation }, context)
+          : change.edit === 'imageRotation'
+            ? imageRotation.prepare(
+                staged,
+                { object: change.object, angle: change.angle, origin: change.origin },
+                context,
+              )
+            : setLinkTarget.prepare(staged, { id: change.id, target: change.target }, context)
     if (isRefusal(ready)) return ready
     const applied = ready.run(staged)
     if (isRefusal(applied)) return applied
@@ -111,5 +124,6 @@ export function navigationBatch(
     replacement,
     changed,
     [...turns.values()].filter((t) => t.before !== t.after),
+    pageOrder.changes.slice(state.pageOrder.changes.length),
   )
 }

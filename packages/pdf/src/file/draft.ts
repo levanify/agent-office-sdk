@@ -1,3 +1,6 @@
+import { insertPage } from '../edits/pages/insert-page.ts'
+import { InsertPage } from '../model/page-insertion.ts'
+import { insertedPages, plannedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
 import type { PdfDraft } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
 import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
@@ -43,7 +46,13 @@ import { readOutline } from './outlines.ts'
 import type { Sheet } from './page-tree.ts'
 import { baseObjects, savePdf } from './save-pdf.ts'
 
-type Writer = RotationState & ImageWriter & RunWriter & TextWriter & LayerWriter & LinkWriter & OutlineWriter
+type Writer = { readonly pageOrder: PlannedPages } & RotationState &
+  ImageWriter &
+  RunWriter &
+  TextWriter &
+  LayerWriter &
+  LinkWriter &
+  OutlineWriter
 interface Entry {
   readonly summary: PdfChange
   readonly inverse: Undo<Writer> | NavigationBatch
@@ -68,7 +77,8 @@ export function draft(
   if (isRefusal(source)) return source
   const { bodies, runs, limited } = source,
     changes = new Map<RunId, Literal>()
-  const { targets, slots } = text,
+  const pageOrder = plannedPages(file, pages, bodies),
+    { targets, slots } = text,
     stories = new Map(text.stories),
     images = new Map(text.images)
   const initial = Outline.parse(
@@ -76,8 +86,9 @@ export function draft(
   )
   let outline = initial,
     revision = 0,
-    latestReplacement: string | undefined
-  const numbers = new Map(targets.map((id, i) => [id, i + 1]))
+    latestReplacement: string | undefined,
+    latestPage: string | undefined
+  const numbers = () => new Map(pageOrder.targets.map((id, i) => [id, i + 1]))
   const links = new Map(annotations.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   let layers: readonly Layer[] = [...groups.values()]
   const state: Writer = {
@@ -87,11 +98,16 @@ export function draft(
     changeLayer: (update) => {
       layers = updated(layers, update)
     },
-    targets,
+    pageOrder,
+    get targets() {
+      return pageOrder.targets
+    },
     links,
     slots,
     stories,
-    runs,
+    get runs() {
+      return numberedRuns(runs, targets, pageOrder)
+    },
     changes,
     limited,
     images,
@@ -124,13 +140,20 @@ export function draft(
       links.set(id, page)
     },
   }
-  const bookmarks = () => outline.map(({ title, depth, target }) => ({ title, depth, page: numbers.get(target) ?? 0 }))
-  const current = () =>
-    annotations.map((item) => {
+  const bookmarks = () => {
+    const lookup = numbers()
+    return outline.map(({ title, depth, target }) => ({ title, depth, page: lookup.get(target) ?? 0 }))
+  }
+  const current = () => {
+    const lookup = numbers()
+    return annotations.map((item) => {
       const target = links.get(item.id),
-        page = target === undefined ? undefined : numbers.get(target)
-      return page === undefined || page === item.target ? item : { ...item, target: page }
+        source = targets[item.page - 1],
+        page = source === undefined ? item.page : (lookup.get(source) ?? item.page),
+        destination = target === undefined ? item.target : (lookup.get(target) ?? item.target)
+      return page === item.page && destination === item.target ? item : { ...item, page, target: destination }
     })
+  }
   const past: Entry[] = [],
     future: Entry[] = []
   let lastStep: HistoryStep | undefined
@@ -144,6 +167,7 @@ export function draft(
     past.push({ summary: Object.freeze({ change: change.data, edit: ready.edit }), inverse })
     lastStep = undefined
     latestReplacement = undefined
+    latestPage = undefined
     future.length = 0
     return ++revision
   }
@@ -160,6 +184,7 @@ export function draft(
       setTextBox,
       editText,
       replaceText,
+      insertPage,
       imageRotation,
       insertImage,
       setImageBounds,
@@ -192,12 +217,24 @@ export function draft(
     to.push({ summary: entry.summary, inverse })
     lastStep = { revision, direction, change: entry.summary.change }
     latestReplacement = undefined
+    latestPage = undefined
     return ++revision
   }
   return {
     editAt: (base, edits) => {
       const batch = navigationBatch(state, base, edits, context)
       return isRefusal(batch) ? batch : apply(batch, base, batch.unchanged)
+    },
+    insertPage: (request) => {
+      const parsed = InsertPage.safeParse(request)
+      if (!parsed.success) return refuse('invalid', 'Choose a page, size, rotation and revision')
+      const { revision: base, ...change } = parsed.data
+      if (base + 1 === revision && latestPage === JSON.stringify(parsed.data)) return revision
+      const ready = insertPage.prepare(state, change, context)
+      if (isRefusal(ready)) return ready
+      const result = apply(ready, base, false)
+      if (result === base + 1) latestPage = JSON.stringify(parsed.data)
+      return result
     },
     images: () => visibleImages(state),
     imageRotation: (request) => {
@@ -337,19 +374,19 @@ export function draft(
           const old = text.images.get(id)
           return old !== undefined && sameImage(old, image)
         })
-      if (samePictures && unchanged && original && same(initial, outline) && changed.length === 0 && changes.size === 0)
-        return file.bytes.slice()
-      return savePdf(
-        file,
-        pages,
-        replaceStreams(bodies, runs, changes),
-        bookmarks(),
-        changed,
-        groups,
-        layers,
-        text,
-        state,
+      if (
+        pageOrder.changes.length === 0 &&
+        samePictures &&
+        unchanged &&
+        original &&
+        same(initial, outline) &&
+        changed.length === 0 &&
+        changes.size === 0
       )
+        return file.bytes.slice()
+      const ordered = insertedPages(file, pages, replaceStreams(bodies, runs, changes), pageOrder.changes)
+      if (isRefusal(ordered)) return ordered
+      return savePdf(file, pages, ordered.bodies, bookmarks(), changed, groups, layers, text, state, ordered.ordered)
     },
   }
 }

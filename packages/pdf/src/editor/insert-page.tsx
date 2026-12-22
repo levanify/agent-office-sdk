@@ -1,0 +1,155 @@
+import type { FileHost } from '@office/core'
+import { useRead } from '@office/draw/editor'
+import { useState, type ReactNode } from 'react'
+import { z } from 'zod'
+import type { PdfDocument } from '../model/pdf-document.ts'
+
+const selected = z.object({ revision: z.int(), outline: z.array(z.object({ id: z.string() })) })
+type Host = FileHost<PdfDocument>
+function Blank({
+  host,
+  place,
+  revision,
+  ready,
+}: {
+  readonly host: Host
+  readonly place: string
+  readonly revision: number
+  readonly ready: boolean
+}): ReactNode {
+  const [width, setWidth] = useState('612')
+  const [height, setHeight] = useState('792')
+  const [angle, setAngle] = useState('0')
+  const [start, first] = useState(false)
+  const [error, report] = useState<string>()
+  const [shown, display] = useState(false)
+  const [loading, load] = useState(false)
+  const submit = async () => {
+    load(true)
+    try {
+      const result = await host.ask('fetch', { id: host.view().id, what: 'outline', place }, selected)
+      const anchor = result.outline[0]
+      if (result.revision !== revision || anchor === undefined)
+        throw Error('This page has changed. Choose a page again.')
+      const problem = host.edit(
+        [
+          {
+            edit: 'insertPage',
+            after: start ? null : anchor.id,
+            size: { width: Number(width), height: Number(height) },
+            rotation: Number(angle),
+          },
+        ],
+        'Insert PDF page',
+        revision,
+      )
+      report(problem?.refusal.message)
+      if (problem === undefined) display(false)
+    } catch (reason) {
+      report(reason instanceof Error ? reason.message : 'Could not insert this page.')
+    } finally {
+      load(false)
+    }
+  }
+  return (
+    <>
+      <button type="button" aria-expanded={shown} onClick={() => display(!shown)} disabled={loading || !ready}>
+        Insert page
+      </button>
+      {shown ? (
+        <form
+          aria-label="Insert blank page"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submit()
+          }}
+        >
+          <label>
+            Insert{' '}
+            <select
+              value={start ? 'start' : 'after'}
+              onChange={(event) => first(event.currentTarget.value === 'start')}
+            >
+              <option value="after">after this page</option>
+              <option value="start">at the beginning</option>
+            </select>
+          </label>
+          <label>
+            Page width{' '}
+            <input
+              type="number"
+              min={1}
+              max={14400}
+              required
+              value={width}
+              onChange={(e) => setWidth(e.currentTarget.value)}
+            />
+          </label>{' '}
+          pt
+          <label>
+            Page height{' '}
+            <input
+              type="number"
+              min={1}
+              max={14400}
+              required
+              value={height}
+              onChange={(e) => setHeight(e.currentTarget.value)}
+            />
+          </label>{' '}
+          pt
+          <label>
+            Page rotation{' '}
+            <select value={angle} onChange={(e) => setAngle(e.currentTarget.value)}>
+              {[0, 90, 180, 270].map((value) => (
+                <option key={value} value={value}>
+                  {value}°
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit" disabled={loading || !ready}>
+            Add blank page
+          </button>
+          {error === undefined ? null : <span role="alert">{error}</span>}
+        </form>
+      ) : null}
+    </>
+  )
+}
+
+export function PageControls({ host, place }: { readonly host: Host; readonly place: string }): ReactNode {
+  const { canUndo, canRedo, role, ready, revision } = useRead(host, (v) => ({
+    role: v.role,
+    canUndo: v.canUndo,
+    canRedo: v.canRedo,
+    ready: v.connected && v.waiting === 0,
+    revision: v.revision,
+  }))
+  if (role !== 'editor' && role !== 'owner') return null
+  const insert = host.canDo?.('insertPage')
+  if (!insert && !host.canDo?.('imageRotation')) return null
+  return (
+    <>
+      {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
+      <button
+        type="button"
+        disabled={!canUndo || !ready}
+        onClick={() => {
+          void host.undo()
+        }}
+      >
+        Undo
+      </button>
+      <button
+        type="button"
+        disabled={!canRedo || !ready}
+        onClick={() => {
+          void host.redo()
+        }}
+      >
+        Redo
+      </button>
+    </>
+  )
+}
