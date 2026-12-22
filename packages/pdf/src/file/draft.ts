@@ -1,3 +1,5 @@
+import { reviewDraft, reviewEdits, reviewCommands } from './review-draft.ts'
+import type { Reviews, ReviewState } from '../model/annotation-review.ts'
 import { drawingCommands, drawingDraft, drawingEdits } from './drawing-draft.ts'
 import type { DrawingState, Figures } from '../model/page-drawing.ts'
 import { highlight } from '../edits/markup/highlight.ts'
@@ -16,8 +18,8 @@ import { InsertPage } from '../model/page-insertion.ts'
 import { insertedPages, numberedRuns, type PlannedPages } from './inserted-pages.ts'
 import type { PdfDraft } from './pdf-draft.ts'
 import { navigationBatch, type NavigationBatch } from './navigation-batch.ts'
-import { atLeast, ChangeId, isRefusal, refuse } from '@office/core'
-import type { Context, Refusal, Role, Undo, Prepared } from '@office/core'
+import { ChangeId, isRefusal, refuse } from '@office/core'
+import type { Context, Refusal, Undo, Prepared } from '@office/core'
 import { HistoryStep, type PdfChange } from '../model/history.ts'
 import { replaceText } from '../edits/text/replace-text.ts'
 import { Batch, ReplacePlan, ReplaceQuery, selectHits } from '../model/replacement.ts'
@@ -41,9 +43,7 @@ import { rotations, type RotationState } from '../model/image-turn.ts'
 import { insertImage } from '../edits/images/insert-image.ts'
 import { setImageBounds } from '../edits/images/set-image-bounds.ts'
 import {
-  pagePictures,
-  sameIds,
-  sameImage,
+  samePictures,
   visibleImages,
   type ImageReader,
   type PlacementState,
@@ -65,6 +65,7 @@ import { baseObjects, savePdf } from './save-pdf.ts'
 
 type Writer = { readonly pageOrder: PlannedPages } & RotationState &
   MarkupState &
+  ReviewState &
   DrawingState &
   ImageReader &
   PlacementState &
@@ -84,12 +85,10 @@ export function draft(
   pages: readonly Sheet[],
   annotations: RegionData,
   groups: Groups,
-  text: PageData & { readonly marks: Marks; readonly figures: Figures },
-  role: Role,
+  text: PageData & { readonly marks: Marks; readonly figures: Figures; readonly reviews: Reviews },
   context: Context,
   available: number,
 ): PdfDraft | Refusal {
-  if (!atLeast(role, setBookmarks.role)) return refuse('not_allowed', 'Editing this PDF requires editor access')
   if (groups.size > 0) {
     const failure = checkLayerContent(pages, file.resolve)
     if (failure !== undefined) return failure
@@ -117,7 +116,9 @@ export function draft(
   let layers: readonly Layer[] = [...groups.values()]
   const art = drawingDraft(text.figures, pages, () => pageOrder.targets)
   const marks = markDraft(text.marks, pages, file, () => pageOrder.targets, text.stories, stories, changes, runs)
+  const review = reviewDraft(text.reviews, pages, marks.marking, art.drawings)
   const state: Writer = {
+    review: review.review,
     marking: marks.marking,
     drawings: art.drawings,
     supportsRuns: marks.supportsRuns,
@@ -214,6 +215,7 @@ export function draft(
       insertPage,
       imageCrop,
       imageOrder,
+      ...reviewEdits,
       ...drawingEdits,
       highlight,
       underline,
@@ -273,6 +275,7 @@ export function draft(
       return result
     },
     images: () => visibleImages(state),
+    ...reviewCommands(state, context, () => revision, apply),
     ...drawingCommands(state, context, () => revision, apply),
     ...markCommands(state, context, () => revision, apply),
     ...imageCommands(state, context, apply),
@@ -368,22 +371,14 @@ export function draft(
       const unchanged =
         stories.size === text.stories.size &&
         [...stories].every(([id, story]) => sameStory(story, text.stories.get(id) ?? null))
-      const samePictures =
-        images.size === text.images.size &&
-        [...new Set([...images.values()].map((picture) => picture.target))].every((target) =>
-          sameIds(pagePictures(images, target), pagePictures(text.images, target)),
-        ) &&
-        [...images].every(([id, image]) => {
-          const old = text.images.get(id)
-          return old !== undefined && sameImage(old, image)
-        })
       if (
         pageOrder.changes.length === 0 &&
-        samePictures &&
+        samePictures(images, text.images) &&
         unchanged &&
         original &&
         same(initial, outline) &&
         marks.unchanged() &&
+        review.unchanged() &&
         art.unchanged() &&
         links.unchanged() &&
         changes.size === 0
@@ -393,7 +388,7 @@ export function draft(
       const ordered = insertedPages(file, pages, streams, pageOrder.changes, links.reserved())
       if (isRefusal(ordered)) return ordered
       const saved = savePdf(file, pages, ordered.bodies, bookmarks(), [], groups, layers, text, state, ordered.ordered)
-      return art.save(marks.save(links.save(saved)))
+      return review.save(art.save(marks.save(links.save(saved))))
     },
   }
 }

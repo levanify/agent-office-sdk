@@ -1,3 +1,5 @@
+import { replyAnnotation } from '../edits/markup/reply-annotation.ts'
+import { reviewAnnotation } from '../edits/markup/review-annotation.ts'
 import { ink } from '../edits/markup/ink.ts'
 import { stamp } from '../edits/markup/stamp.ts'
 import { highlight } from '../edits/markup/highlight.ts'
@@ -23,6 +25,8 @@ import { SetLinkTarget } from '../model/links.ts'
 import { defineType } from '@office/core'
 import { openManifest, pageManifest, type PdfDocument } from '../model/pdf-document.ts'
 export {
+  replyAnnotation,
+  reviewAnnotation,
   ink,
   stamp,
   highlight,
@@ -45,6 +49,8 @@ export {
   replaceText,
 }
 export const pdfCommands = Object.freeze([
+  replyAnnotation,
+  reviewAnnotation,
   ink,
   stamp,
   highlight,
@@ -82,6 +88,8 @@ export const pdfEngine = defineType<PdfDocument, PdfDocument>()({
 export const pdf = Object.freeze({
   name: 'pdf',
   edits: Object.freeze([
+    replyAnnotation,
+    reviewAnnotation,
     ink,
     stamp,
     highlight,

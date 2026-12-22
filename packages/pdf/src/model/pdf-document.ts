@@ -1,3 +1,4 @@
+import type { ReviewState } from './annotation-review.ts'
 import type { DrawingState } from './page-drawing.ts'
 import type { MarkupState } from './markup.ts'
 import type { PlacementState } from './placed-image.ts'
@@ -24,6 +25,7 @@ export interface PdfDocument
     HasMargin,
     PlacementState,
     MarkupState,
+    ReviewState,
     DrawingState,
     RotationState,
     PageState,

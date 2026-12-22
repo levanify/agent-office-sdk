@@ -1,3 +1,4 @@
+import { ReviewControls } from './review-controls.tsx'
 import type { FileHost } from '@office/core'
 import { useRead } from '@office/draw/editor'
 import { useState, type ReactNode } from 'react'
@@ -126,10 +127,14 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     ready: v.connected && v.waiting === 0,
     revision: v.revision,
   }))
-  if (role !== 'editor' && role !== 'owner') return null
-  const insert = host.canDo?.('insertPage')
+  const review = <ReviewControls key={place} host={host} revision={revision} place={place} />
+  const editor = role === 'editor' || role === 'owner'
+  if (!editor && !(role === 'commenter' && host.canDo?.('replyAnnotation'))) return review
+  const insert = editor && host.canDo?.('insertPage')
   if (
     !insert &&
+    !host.canDo?.('replyAnnotation') &&
+    !host.canDo?.('reviewAnnotation') &&
     !host.canDo?.('insertImage') &&
     !host.canDo?.('setImageBounds') &&
     !host.canDo?.('ink') &&
@@ -150,9 +155,10 @@ export function PageControls({ host, place }: { readonly host: Host; readonly pl
     !host.canDo?.('setTextBounds') &&
     !host.canDo?.('setPdfLink')
   )
-    return null
+    return review
   return (
     <>
+      {review}
       {insert ? <Blank key={place + revision} host={host} place={place} revision={revision} ready={ready} /> : null}
       <button
         type="button"

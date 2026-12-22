@@ -1,41 +1,48 @@
+import type { Rewrite, Update, PdfSource } from './read/pdf-source.ts'
+export type { PdfSource } from './read/pdf-source.ts'
+import { threads, reviewed, type ReviewChange } from './model/annotation-review.ts'
+import { readAnnotations, writeReviews } from './file/review-objects.ts'
+import { accessDraft } from './file/review-draft.ts'
+export type { PdfReview, ReplyAnnotation, ReviewAnnotation } from './model/annotation-review.ts'
+export type { PdfCommentDraft } from './file/pdf-draft.ts'
 import { replaceStreams } from './file/imported-runs.ts'
-import { editableText, type RunState, type RunUpdate, type RunId, type Literal } from './model/imported-run.ts'
+import { editableText, type RunUpdate, type RunId, type Literal } from './model/imported-run.ts'
 import { selectHits } from './model/replacement.ts'
 export { pdfReplace, replacementAt } from './model/replacement.ts'
 export * from './file/operations.ts'
-import { readDrawings, writeDrawings } from './file/drawing-objects.ts'
-import { updatedFigures, type DrawingState, type FigureEdit } from './model/page-drawing.ts'
+import { writeDrawings } from './file/drawing-objects.ts'
+import { updatedFigures, type FigureEdit } from './model/page-drawing.ts'
 import { annotations as drawingsOn } from './model/drawing-geometry.ts'
 export type { Ink, Stamp } from './model/page-drawing.ts'
 export type { PdfAnnotation } from './model/drawing-geometry.ts'
-import { changedRegions, visibleRegions, type RegionState, type RegionEdit } from './model/link-regions.ts'
+import { changedRegions, visibleRegions, type RegionEdit } from './model/link-regions.ts'
 import { LinkId } from './model/links.ts'
 import { writeRegions } from './file/region-objects.ts'
 export type { PdfLink, SetPdfLink } from './model/link-regions.ts'
 export { pdfSearch, searchAt, type SearchRequest } from './model/search-request.ts'
 export type { InsertPage, PageState } from './model/page-insertion.ts'
-import type { PageState, PageUpdate } from './model/page-insertion.ts'
+import type { PageUpdate } from './model/page-insertion.ts'
 import { insertedPages } from './file/inserted-pages.ts'
 export type { PdfEdit } from './file/navigation-batch.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { FontFace } from '@office/draw'
-import { visibleImages, pictureEdits, type PlacementUpdate, type PlacementState } from './model/placed-image.ts'
+import { visibleImages, pictureEdits, type PlacementUpdate } from './model/placed-image.ts'
 import { readPictures } from './file/placed-images.ts'
 import { ReplaceQuery } from './model/replacement.ts'
-import { textBoxes, type StoryState, type BoxUpdate } from './model/text-box.ts'
+import { textBoxes, type BoxUpdate } from './model/text-box.ts'
 import { readTextPages } from './file/text-boxes.ts'
-import { type Retarget, type LinkState } from './model/links.ts'
-import { updated, type Layer, type LayerState, type LayerUpdate } from './model/layers.ts'
+import { type Retarget } from './model/links.ts'
+import { updated, type Layer, type LayerUpdate } from './model/layers.ts'
 import { readGroups } from './file/optional-content.ts'
 import { directLinks, pageLinks, visibleLinks } from './file/page-links.ts'
 import type { PdfDraft } from './file/pdf-draft.ts'
 export type { ImageRotation, RotationState } from './model/image-turn.ts'
 import { baseObjects, savePdf, writeObjects } from './file/save-pdf.ts'
 import { checkLayerContent } from './file/content.ts'
-import { rotations, type ImageTurn, type RotationState } from './model/image-turn.ts'
+import { rotations } from './model/image-turn.ts'
 import { draft } from './file/draft.ts'
 import { readOutline } from './file/outlines.ts'
-import { pageId, destinations, type OutlineState, type Replacement } from './model/outline.ts'
+import { pageId, destinations, type Replacement } from './model/outline.ts'
 import { openObjects } from './file/objects.ts'
 import { pageTree } from './file/page-tree.ts'
 import { navigate, type Navigation, type Viewport } from './layout/navigation.ts'
@@ -57,8 +64,8 @@ export type { SetBookmarks, Bookmark } from './model/outline.ts'
 export type { PdfDraft, PdfReader, Match, Search, Navigation, PageRequest, Rendition, Thumbnail, Viewport }
 
 import type { PdfReader } from './read/pdf-reader.ts'
-import { visibleMarks, markedPage, type MarkupState, type MarkUpdate } from './model/markup.ts'
-import { changedMarks, readMarkup, writeMarkup, glyphReader } from './file/markup-objects.ts'
+import { visibleMarks, markedPage, type MarkUpdate } from './model/markup.ts'
+import { changedMarks, writeMarkup, glyphReader } from './file/markup-objects.ts'
 export type { Highlight, LineMark, PdfMarkup } from './model/markup.ts'
 function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const file = openObjects(bytes)
@@ -72,15 +79,14 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   if (isRefusal(text)) return text
   const pictures = readPictures(file, pages, text)
   if (isRefusal(pictures)) return pictures
-  const savedDrawings = readDrawings(pages, file)
-  if (isRefusal(savedDrawings)) return savedDrawings
   const boxes = new Map(pages.map((p) => [pageId(p.id), p]))
-  const annotations = readMarkup(savedDrawings.remaining, file)
+  const annotations = readAnnotations(pages, file)
   if (isRefusal(annotations)) return annotations
   const source = {
     ...pictures,
-    figures: savedDrawings.entries,
-    marks: annotations.entries,
+    figures: annotations.figures,
+    marks: annotations.marks,
+    reviews: annotations.reviews,
     glyphs: glyphReader(pages, file),
   }
   const regions = pageLinks(annotations.links, file)
@@ -127,7 +133,8 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
       Array.from(regions.names, ([name, target]) => ({ name, page: source.targets.indexOf(target) + 1 })),
     count: pages.length,
     bookmarks: () => (isRefusal(data) ? data : data.entries),
-    edit: (role, context) => draft(file, pages, regions, groups, source, role, context, available),
+    ...accessDraft((context) => draft(file, pages, regions, groups, source, context, available)),
+    reviews: () => threads(source.marks, source.figures, source.reviews, source.targets),
     navigate: (request) => navigate(pages, request),
     thumbnail: previews(pages, file.resolve, source, face, bold),
     render: (request) => renderPage(pages, file.resolve, request, source, face, bold),
@@ -137,6 +144,11 @@ function parsePdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace) {
   const targetIds = new Map(links.map(({ id, target }) => [id, pageId(pages[target - 1]?.id ?? '')]))
   const rewritten = (change: Rewrite) => {
     if (isRefusal(data) || (groups.size > 0 && checkLayerContent(pages, file.resolve) !== undefined)) return undefined
+    if (change.kind === 'review') {
+      if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
+      const saved = writeReviews(bytes, pages, source.reviews, reviewed(source.reviews, change.value))
+      return isRefusal(saved) ? undefined : saved
+    }
     if (change.kind === 'drawing') {
       if (isRefusal(baseObjects(file, new Set(), pages, source))) return undefined
       const saved = writeDrawings(bytes, pages, source.figures, updatedFigures(source.figures, change.value))
@@ -233,35 +245,6 @@ export function openPdf(bytes: Uint8Array, face?: FontFace, bold?: FontFace): Pd
   return isRefusal(result) ? result : result.reader
 }
 
-type Rewrite =
-  | { readonly kind: 'drawing'; readonly value: FigureEdit }
-  | { readonly kind: 'markup'; readonly value: MarkUpdate }
-  | { readonly kind: 'runs'; readonly value: readonly RunUpdate[] }
-  | { readonly kind: 'story'; readonly value: BoxUpdate }
-  | { readonly kind: 'layer'; readonly value: LayerUpdate }
-  | { readonly kind: 'region'; readonly value: RegionEdit }
-  | { readonly kind: 'outline'; readonly value: Replacement }
-  | { readonly kind: 'link'; readonly value: Retarget }
-  | { readonly kind: 'placement'; readonly value: PlacementUpdate }
-  | { readonly kind: 'rotation'; readonly value: ImageTurn }
-type Update = Rewrite | { readonly kind: 'insertion'; readonly value: PageUpdate }
-export interface PdfSource
-  extends
-    RotationState,
-    PlacementState,
-    MarkupState,
-    DrawingState,
-    PageState,
-    OutlineState,
-    LinkState,
-    RegionState,
-    LayerState,
-    StoryState,
-    RunState {
-  readonly reader: PdfReader
-  readonly checkpoint: () => () => void
-  readonly copy: () => Uint8Array
-}
 export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFace): PdfSource | Refusal {
   const open = (raw: Uint8Array) => parsePdf(raw, face, bold)
   const first = open(bytes.slice())
@@ -284,6 +267,15 @@ export function openPdfSource(bytes: Uint8Array, face?: FontFace, bold?: FontFac
     cached = undefined
   }
   return {
+    get review() {
+      return {
+        entries: current.source.reviews,
+        marks: current.source.marks,
+        figures: current.source.figures,
+        supports: (value: ReviewChange) => stage({ kind: 'review', value }) !== undefined,
+        apply: (value: ReviewChange) => apply({ kind: 'review', value }),
+      }
+    },
     get drawings() {
       return {
         entries: current.source.figures,

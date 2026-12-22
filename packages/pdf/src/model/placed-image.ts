@@ -140,3 +140,16 @@ export function insidePage(state: ImageReader, item: Picture): boolean {
   const space = state.slots.get(target)
   return space !== undefined && box.width <= 1000000 && box.height <= 1000000 && withinCrop(item, space)
 }
+
+export function samePictures(images: ImageReader['images'], original: ImageReader['images']) {
+  return (
+    images.size === original.size &&
+    [...new Set([...images.values()].map((picture) => picture.target))].every((target) =>
+      sameIds(pagePictures(images, target), pagePictures(original, target)),
+    ) &&
+    [...images].every(([id, image]) => {
+      const old = original.get(id)
+      return old !== undefined && sameImage(old, image)
+    })
+  )
+}
