@@ -78,6 +78,10 @@ function read(source: Source, ask: ReadAsk): ReadPart | Refusal {
           JSON.stringify(example),
         'Viewers can fetch pdf.thumbnails. Choose the page and the maximum long edge in pixels from 1 through 512. Use places for several selections. Add the file ID to ' +
           JSON.stringify(preview),
+        'Editors can start a private pdf.navigate session. Use the current revision and add the file ID and change ID. Use inspect, poll or resume with the session ID. Supply the current sequence to set a new view, go back, go forward or close. To zoom around a point add both position in PDF coordinates and anchor in screen coordinates to view. ' +
+          JSON.stringify({
+            command: { action: 'pdf.navigate', step: 'start', revision: 0, view: { page: 1, zoom: 1 } },
+          }),
       ],
     }
   }
@@ -138,6 +142,7 @@ export function pdfPages(fonts?: FontBook): Served<'pdf'> {
     differences: () => [],
     changed: () => ({ places: [], errors: [], notWritten: new Set<string>(), notes: [] }),
     snapshotFor: (source) => source.copy(),
+    pdfViewport: ({ reader }, request) => reader.navigate(request),
     clientSnapshot: (source) => pageManifest(source.reader.count),
     copy: (source) => source.copy(),
     guarded: () => [],

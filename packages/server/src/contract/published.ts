@@ -1,4 +1,4 @@
-import { actions, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
+import { actions, deckSession, pdfSession, artifactKinds, fileKinds, reasons, type ActionName } from '@office/core'
 import { z } from 'zod'
 import { problemsIn } from './strict-form.ts'
 
@@ -35,6 +35,8 @@ export function publishedAction(
   const action = actions[name],
     kinds = artifactKinds.filter((kind) => installed.has(kind))
   const choices = [...kinds, 'folder']
+  if (name === 'session' && !installed.has('pdf')) return { does: deckSession.does, input: inputOf(deckSession.input) }
+  if (name === 'session' && !installed.has('deck')) return { does: pdfSession.does, input: inputOf(pdfSession.input) }
   if (name === 'download') {
     const { input, does } = actions.download
     return installed.has('records')
@@ -60,6 +62,8 @@ export function publishedAction(
 }
 
 function publishedReply(name: ActionName, installed: Installed): unknown {
+  if (name === 'session' && !installed.has('pdf')) return z.toJSONSchema(deckSession.reply)
+  if (name === 'session' && !installed.has('deck')) return z.toJSONSchema(pdfSession.reply)
   const known = [...artifactKinds.filter((kind) => installed.has(kind)), 'folder', 'workspace']
   const { type, objects } = actions.fetch.reply.shape
   return z.toJSONSchema(actions[name].reply, {

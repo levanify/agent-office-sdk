@@ -1,4 +1,5 @@
 import type { CellFind, RecordOrder, FilterView, DuplicateKeys, SplitFields, SlideOutput } from '@office/core'
+import type { Navigation, Viewport } from '@office/pdf'
 import type {
   Address,
   ArtifactId,
@@ -182,6 +183,7 @@ interface ArtifactProvider<Reader, Writer extends Reader> {
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
+  readonly pdfViewport?: (reader: Reader, request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (reader: Reader, role: Role) => Uint8Array
   readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly cameBack?: (how: Returning) => CameBack | Refusal

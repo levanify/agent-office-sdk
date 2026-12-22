@@ -1,3 +1,4 @@
+import type { Navigation, Viewport } from '@office/pdf'
 import type { SlideOutput } from '@office/core'
 import {
   isRefusal,
@@ -88,6 +89,7 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
+  readonly pdfViewport?: (request: Navigation) => Viewport | Refusal
   readonly clientSnapshot?: (role: Role) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
@@ -167,7 +169,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
     values: type.valueAt !== undefined,
   })
   const open = (snapshot: Uint8Array): OpenFile => {
-    const clientSnapshot = type.clientSnapshot,
+    const { clientSnapshot, pdfViewport } = type,
       file = new OpenArtifact<Reader, Writer>(type.core, snapshot),
       shownTo = (role: Role, cut?: PictureCutter): Reader =>
         role === 'editor' || role === 'owner'
@@ -175,6 +177,7 @@ export function serve<Reader, Writer extends Reader, Name extends ArtifactKind =
           : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader
     return {
       type: type.name,
+      ...(pdfViewport === undefined ? {} : { pdfViewport: (request: Navigation) => pdfViewport(file.reader, request) }),
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
       accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
       replay: (recorded) => {
