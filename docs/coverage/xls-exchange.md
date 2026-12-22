@@ -341,3 +341,28 @@ to GB must be observable from HTTP and MCP. A caller with read access
 can inspect the results and cannot change the setting. A later agent
 edit to US and its undo must restore the correct region-dependent
 answers.
+
+### Regional input comparison
+
+At dfb199409 all three engine cases failed. DOLLAR and VALUE
+accepted US amounts in a GB workbook and rejected GB text. This
+also affected spilled inputs. The browser at e99852115 found no
+label naming both functions. At 584a53c13 all 715 focused file and
+calculation checks and 5 browser checks passed. The browser changed
+the region, observed both results through HTTP and MCP, refused a
+viewer change, then reversed an agent change. Engine, server and
+browser type checks, lint and format passed. The initial proof
+omitted the shared parser from the XLS claim. After linking the
+affected sources all seven histories and 76 file digests passed.
+
+All 24 source hashes stayed unchanged. Both L436 and E1484 now
+match their independently saved answers after forced calculation
+on both conversion routes. On 23 readable inputs, all 2,234 initial
+values matched. Binary output remained available on 22 files and
+preserved all 2,234 compared values. TwoSheetsOneHidden.xls remains
+refused. Forced calculation now exactly matches 1,846 of 1,862
+live formulas. There are 187 cache-only formulas, including three
+in XLSB. The remaining 16 differences are two AVEDEV, one DEVSQ,
+eight paired sums, INTERCEPT, TAN, SUMPRODUCT, FV and VLOOKUP.
+No reference or native qualification changed. Currency handling
+outside DOLLAR and VALUE is unchanged.
