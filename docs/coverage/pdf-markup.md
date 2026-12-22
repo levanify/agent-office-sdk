@@ -7,3 +7,7 @@ An editor supplies a revision, one-based page and one to 256 matching glyph quad
 Persist each mark with a standard PDF annotation, its native quadrilaterals and normal appearance. Keep page and annotation references intact, including link annotations. Do not execute actions, styles or arbitrary streams from imports. Render the same selection in the editor, thumbnails, print and saved file. Check a wrapped phrase, a rotated page and text spanning different styles. Check the physical result in an independent renderer.
 
 Verify installed actions separately from HTTP and MCP. Exercise discovery, inspection, permissions, tenant isolation, rejected input, atomic rollback, conflicting edits, retry, restart, export, undo and redo. Observe an editor and independent viewer, including persistence after reload. Preserve the original bytes. Keep unsupported PDF formats, external signoff and performance visible.
+
+### Search while saving
+
+After marking text, wait for each pending edit or undo to finish before accepting another search. A search field accepting keystrokes while its Find button ignores Enter loses input. Hold an undo response while a second viewer receives the saved change. Require the search field to stay disabled until the editor is ready, then confirm the next search works by pressing Enter.
